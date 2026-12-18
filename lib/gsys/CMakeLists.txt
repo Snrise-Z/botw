@@ -120,6 +120,8 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleDrawArg.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysParticleScene.h
+  include/gsys/gsysParticleSystemCoreState.h
+  include/gsys/gsysParticleSystemLayout.h
   include/gsys/gsysPartialSkeletalAnmBase.h
   include/gsys/gsysPartialSkeletalAnmEx.h
   include/gsys/gsysPointLight.h
@@ -261,6 +263,7 @@ add_library(gsys OBJECT
   src/gsys/gsysPartialSkeletalAnmBase.cpp
   src/gsys/gsysParticleCS.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysParticleDrawArg.cpp
   src/gsys/gsysParticleMgr.cpp
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPartialSkeletalAnmEx.cpp
