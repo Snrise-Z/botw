@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiExceededImpulseCheck.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actImpulseBaseProcLink.h"
+
 namespace uking::ai {
 
 ExceededImpulseCheck::ExceededImpulseCheck(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,20 @@ bool ExceededImpulseCheck::init_(sead::Heap* heap) {
 }
 
 void ExceededImpulseCheck::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    changeChild("オフ");
+}
+
+void ExceededImpulseCheck::calc_() {
+    ksys::act::Actor* actor = getActor();
+    if (!isCurrentChild("オフ"))
+        return;
+
+    auto* impulse = actor->getImpulseBaseProcLink();
+    if (!impulse)
+        return;
+
+    if (impulse->mImpulse > 0.0f && impulse->mExceededImpulse > 0.0f)
+        changeChild("オン");
 }
 
 void ExceededImpulseCheck::leave_() {

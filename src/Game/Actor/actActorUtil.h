@@ -5,6 +5,7 @@
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actNoticedActorLinks.h"
+#include "KingSystem/System/VFR.h"
 
 namespace sead {
 class Heap;
@@ -50,6 +51,10 @@ class Guardian;
 /// Held state of a DynamicActor; not modelled yet (only pointers to it are passed around).
 class HeldState;
 struct WeaponModifierInfo;
+
+/// Applies @a setter's time rate to the automatic animation frame rate of @a actor's model.
+/// The body (0x7100ee9b68) has not been decompiled yet; only its signature is known.
+void updateModelAnimationFrameRate(ksys::act::Actor* actor, ksys::VFR::ScopedDeltaSetter* setter);
 
 /// @return the actor that is currently riding @a actor, or nullptr if there is none.
 /// The body (0x7100e81140) has not been decompiled yet; only its signature is known.

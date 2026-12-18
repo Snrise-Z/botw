@@ -28,6 +28,9 @@ public:
     bool tryStartGlobalNoAtkTime();
     void resetAttackIntervalTimer();
 
+    /// Resets the actor's global no-attack timer to @a seconds. Negative values are ignored.
+    void setAttackInterval(s32 seconds);
+
 protected:
     // static_param at offset 0x38
     const int* mRetFrmGrdAtkTimer_s{};
