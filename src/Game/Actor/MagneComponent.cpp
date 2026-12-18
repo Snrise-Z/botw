@@ -1,27 +1,46 @@
 #include "Game/Actor/MagneComponent.h"
 
+#include <aal/Handle.h>
+#include <aal/SoundSource.h>
+#include <aal/SpatialSetting.h>
+#include <cfloat>
+#include <gsys/gsysModel.h>
 #include <math/seadMathCalcCommon.h>
+#include <xlink2/xlink2AssetExecutorSLink.h>
+#include <xlink2/xlink2Event.h>
 #include <xlink2/xlink2EventELink.h>
 #include <xlink2/xlink2EventSLink.h>
 #include <xlink2/xlink2HandleELink.h>
 #include <xlink2/xlink2HandleSLink.h>
 #include <xlink2/xlink2Util.h>
 
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/Reaction/actReactionMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/System/physContactPointInfo.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/physDefines.h"
+#include "KingSystem/Resource/Actor/resResourceModelList.h"
 #include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/System/VFR.h"
+#include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/XLink/LineMarkerExtraParam.h"
 #include "KingSystem/XLink/SLinkEventParams.h"
 
 namespace uking {
 
 namespace {
+
+/// Message that cancels the Magnesis grab of the receiving actor. The sender class has not been
+/// decompiled yet, so the message type is spelled out here.
+constexpr u32 cMagneGrabCancelMessageType = 0x080000b4;
 
 bool isHandleValid(xlink2::Handle& handle) {
     auto* event = handle.getEvent();
@@ -62,6 +81,21 @@ void killELink(xlink2::HandleELink& handle) {
         handle.getEvent(), "HandleELink::kill(%s)",
         xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
     handle.getEvent()->kill();
+}
+
+/// Fades the SLink event held by @a handle, logging the asset key name.
+void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
+    auto* event = handle.getEvent();
+    if (event == nullptr || event->getCreateId() != u32(handle.getCreateId()))
+        return;
+
+    auto* user = event->getUserInstance();
+    user->checkAndErrorCallInCalc(
+        "HandleSLink::fade(%s)", xlink2::solveOffset<char>(event->getAssetCallTable()->keyNamePos));
+    user->printLogFadeOrKill(
+        handle.getEvent(), "HandleSLink::fade(%s)",
+        xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
+    handle.getEvent()->fade(fade);
 }
 
 /// Points the marker effect held by @a handle at @a pos and gives it a unit scale.
@@ -311,6 +345,378 @@ void MagneComponent::updateMagneCatchSounds(MagneMgr::GrabState* grab_state) {
         }
         grab_state->mCatchFastCooldown = 8;
     }
+}
+
+// NON_MATCHING: only register allocation and stack spilling differ. The compiler keeps the
+// grab position, force components and several intermediates in registers where the original
+// spills them to the stack, so the frame is smaller; every computation and call is identical.
+void MagneComponent::applyMagneForceToRigidBody(MagneMgr::GrabState* grab_state) {
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    f32 damp_and_vel_rate[2];
+    MagneMgr::instance()->getMagneForceDampAndVelRate(damp_and_vel_rate);
+    const f32 damp = damp_and_vel_rate[0];
+    const f32 vel_rate = damp_and_vel_rate[1];
+
+    sead::Vector3f grab_pos;
+    bool used_world_pos = true;
+    getMagneGrabPos(&grab_pos, &used_world_pos);
+
+    sead::Vector3f body_vel;
+    body->getLinearVelocity(&body_vel);
+
+    const sead::Vector3f& force_pos = MagneMgr::instance()->getMagneForcePos();
+    const f32 rotation_scale = grab_state->mRotationScale;
+
+    sead::Vector3f grabbed_vel = grab_state->mVec2;
+    const f32 grabbed_vel_len = grabbed_vel.length();
+    if (grabbed_vel_len > 0.0f)
+        grabbed_vel /= grabbed_vel_len;
+
+    const bool has_constraint = body->hasConstraintWithUserData();
+
+    if (has_constraint || grab_state->mVec2.y - body_vel.y <= 0.5f) {
+        if (grabbed_vel_len * -10.0f <= grabbed_vel.dot(body_vel)) {
+            sead::Mathf::chase(&grab_state->mRotationZ, 1.0f,
+                               ksys::VFR::instance()->getDeltaFrame() * 0.1f);
+            mFlags.setBitOff(4);
+            mFlags.setBitOn(5);
+        } else {
+            sead::Mathf::chase(&grab_state->mRotationZ, 0.0f,
+                               ksys::VFR::instance()->getDeltaFrame() * 0.1f);
+            mFlags.setBitOff(4);
+            mFlags.setBitOff(5);
+        }
+    } else {
+        sead::Mathf::chase(&grab_state->mRotationZ, 1.0f,
+                           ksys::VFR::instance()->getDeltaFrame() * 0.1f);
+        mFlags.setBitOn(4);
+        mFlags.setBitOff(5);
+    }
+
+    const f32 body_vel_y = body_vel.y;
+    f32 force_x = (force_pos.x - grab_pos.x) * vel_rate * rotation_scale - damp * body_vel.x;
+    f32 force_z = (force_pos.z - grab_pos.z) * vel_rate * rotation_scale - damp * body_vel.z;
+
+    const f32 body_vel_len = body_vel.length();
+    if (body_vel_len > 0.0f)
+        body_vel /= body_vel_len;
+
+    const f32 max_speed = static_cast<s32>(mActor->mMagneForceFlags.getDirect()) > 0 ? 6.5f : 25.0f;
+    const f32 rotation_amount = sead::Mathf::max(grab_state->mRotationZ, 0.1f);
+    const f32 speed = rotation_amount * sead::Mathf::min(max_speed, body_vel_len);
+    body_vel *= speed;
+    body->setLinearVelocity(body_vel);
+
+    f32 mass = body->getMass();
+    if (sead::Mathf::abs(mass) > FLT_MAX)
+        mass = 10000.0f;
+
+    f32 force_len = sead::Mathf::sqrt(force_x * force_x + force_z * force_z);
+    if (force_len > 0.0f) {
+        force_x /= force_len;
+        force_z /= force_len;
+    }
+    const f32 force_len_clamped = sead::Mathf::clamp(force_len, -4.0f, 4.0f);
+
+    const f32 impulse_scale = has_constraint ? 2.0f : 1.0f;
+    const f32 force_y = (force_pos.y - grab_pos.y) * vel_rate * rotation_scale - damp * body_vel_y;
+    const sead::Vector3f impulse(
+        impulse_scale * force_x * rotation_amount * force_len_clamped * mass,
+        force_y * impulse_scale * mass,
+        impulse_scale * force_z * rotation_amount * force_len_clamped * mass);
+
+    if (!used_world_pos)
+        body->applyPointImpulse(impulse, grab_pos);
+    else
+        body->applyLinearImpulse(impulse);
+
+    body->getLinearVelocity(&grab_state->mVec2);
+}
+
+// NON_MATCHING: only code generation differs. The compiler picks branch chains where the
+// original uses jump tables for the direction and basis switches, allocates registers and
+// inlines the contact-point iterator differently; all computations and calls are identical.
+void MagneComponent::applyMagnesisRotationTowardPlayer(MagneMgr::GrabState* grab_state) {
+    if (static_cast<s32>(mActor->mMagneForceFlags.getDirect()) > 0)
+        return;
+
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    const auto motion_type = body->getMotionType();
+    if (static_cast<u32>(motion_type) - 1u < 2u)
+        return;
+
+    if (ksys::act::hasTag(mActor, 0xb00b1821))
+        return;
+
+    if (body->isConstrainedToNonDynamicBody(1))
+        return;
+
+    sead::Vector3f ang_vel;
+    body->getAngularVelocity(&ang_vel);
+    sead::Vector3f lin_vel;
+    body->getLinearVelocity(&lin_vel);
+
+    const sead::Vector3f& player_pos = act::getPlayerPosition();
+    const sead::Matrix34f& actor_mtx = mActor->getMtx();
+
+    sead::Vector3f to_player(player_pos.x - actor_mtx.m[0][3], 0.0f,
+                             player_pos.z - actor_mtx.m[2][3]);
+    const f32 to_player_len = to_player.length();
+    if (to_player_len > 0.0f)
+        to_player /= to_player_len;
+
+    sead::Vector3f axis_a(actor_mtx.m[0][0], 0.0f, actor_mtx.m[2][0]);
+    const f32 axis_a_len = axis_a.length();
+    if (axis_a_len > 0.0f)
+        axis_a /= axis_a_len;
+
+    sead::Vector3f axis_b(actor_mtx.m[0][2], 0.0f, actor_mtx.m[2][2]);
+    const f32 axis_b_len = axis_b.length();
+    if (axis_b_len > 0.0f)
+        axis_b /= axis_b_len;
+
+    f32 best;
+    if (mFlags.isBitOn(11)) {
+        best = -1.0f;
+    } else {
+        const f32 d = to_player.x * axis_b.x + to_player.z * axis_b.z;
+        if (d >= 1.0f) {
+            best = -1.0f;
+            if (d > -1.0f) {
+                grab_state->mPlayerDirIndex = 1;
+                best = d;
+            }
+        } else {
+            best = -d;
+            grab_state->mPlayerDirIndex = 0;
+            if (-d < d) {
+                grab_state->mPlayerDirIndex = 1;
+                best = d;
+            }
+        }
+    }
+
+    if (!mFlags.isBitOn(12)) {
+        const f32 d = to_player.x * axis_a.x + to_player.z * axis_a.z;
+        if (best < -d) {
+            grab_state->mPlayerDirIndex = 2;
+            best = -d;
+        }
+        if (best < d)
+            grab_state->mPlayerDirIndex = 3;
+    }
+
+    sead::Vector3f dir;
+    switch (grab_state->mPlayerDirIndex) {
+    case 0:
+        dir.x = -to_player.x;
+        dir.z = -to_player.z;
+        break;
+    case 1:
+        dir.x = to_player.x;
+        dir.z = to_player.z;
+        break;
+    case 2:
+        dir.x = to_player.z;
+        dir.z = -to_player.x;
+        break;
+    case 3:
+        dir.x = -to_player.z;
+        dir.z = to_player.x;
+        break;
+    }
+
+    sead::Vector3f up = sead::Vector3f::ey;
+    if (mFlags.isBitOn(13) && actor_mtx.m[1][1] < 0.0f)
+        up = -up;
+
+    sead::Matrix34f target_mtx;
+    if (up.y > 0.0f) {
+        target_mtx.m[0][0] = dir.z;
+        target_mtx.m[0][1] = up.x;
+        target_mtx.m[0][2] = dir.x;
+        target_mtx.m[1][0] = 0.0f;
+        target_mtx.m[1][1] = up.y;
+        target_mtx.m[1][2] = 0.0f;
+        target_mtx.m[2][0] = -dir.x;
+        target_mtx.m[2][1] = up.z;
+        target_mtx.m[2][2] = dir.z;
+    } else {
+        switch (grab_state->mPlayerDirIndex) {
+        case 0:
+        case 1:
+            target_mtx.m[0][0] = -dir.z;
+            target_mtx.m[0][1] = up.x;
+            target_mtx.m[0][2] = dir.x;
+            target_mtx.m[1][0] = -up.x;
+            target_mtx.m[1][1] = up.y;
+            target_mtx.m[1][2] = 0.0f;
+            target_mtx.m[2][0] = dir.x;
+            target_mtx.m[2][1] = up.z;
+            target_mtx.m[2][2] = dir.z;
+            break;
+        case 2:
+        case 3:
+            target_mtx.m[0][0] = dir.z;
+            target_mtx.m[0][1] = up.x;
+            target_mtx.m[0][2] = -dir.x;
+            target_mtx.m[1][0] = 0.0f;
+            target_mtx.m[1][1] = up.y;
+            target_mtx.m[1][2] = up.x;
+            target_mtx.m[2][0] = -dir.x;
+            target_mtx.m[2][1] = up.z;
+            target_mtx.m[2][2] = -dir.z;
+            break;
+        }
+    }
+
+    const sead::Vector3f body_pos = body->getPosition();
+    target_mtx.m[0][3] = body_pos.x;
+    target_mtx.m[1][3] = body_pos.y;
+    target_mtx.m[2][3] = body_pos.z;
+
+    sead::Vector3f comp_ang_vel;
+    body->computeAngularVelocity(&comp_ang_vel, target_mtx);
+
+    f32 corr_x = comp_ang_vel.x - ang_vel.x;
+    f32 corr_y = comp_ang_vel.y - ang_vel.y;
+    f32 corr_z = comp_ang_vel.z - ang_vel.z;
+    if (!mFlags.isBitOn(4)) {
+        const sead::Vector3f cross = to_player.cross(lin_vel);
+        corr_x += cross.x * 0.35f;
+        corr_y += cross.y * 0.35f;
+        corr_z += cross.z * 0.35f;
+    }
+
+    const f32 factor = grab_state->mRotationZ * 0.13f + 0.02f;
+    const f32 delta = ksys::VFR::instance()->getDeltaFrame();
+    sead::Vector3f new_ang_vel(ang_vel.x + factor * corr_x * delta,
+                               ang_vel.y + factor * corr_y * delta,
+                               ang_vel.z + factor * corr_z * delta);
+
+    const f32 new_len = new_ang_vel.length();
+    if (new_len > 0.0f)
+        new_ang_vel /= new_len;
+    new_ang_vel *= sead::Mathf::clamp(new_len, -2.0f, 2.0f);
+    body->setAngularVelocity(new_ang_vel);
+
+    if (auto* contact_info = body->getContactPointInfo()) {
+        for (const auto& contact : *contact_info)
+            (void)contact;
+    }
+
+    body->setGravityFactor(0.0f);
+}
+
+// NON_MATCHING: only register allocation and instruction scheduling differ. The compiler
+// reassociates the matrix multiply and drops a dead translation store, so the function is a
+// little shorter; the computed position is identical.
+void MagneComponent::getMagneGrabPos(sead::Vector3f* pos, bool* out_valid) {
+    if (auto* param = mActor->getParam()) {
+        if (auto* model_list = param->getRes().mModelList) {
+            ksys::act::InfoData::Locator locator;
+            if (model_list->getLocatorInfo(&locator,
+                                           ksys::act::InfoData::Locator::Type::MagnePos)) {
+                if (auto* model = mActor->getModel()) {
+                    const sead::Vector3f& scale = model->getScale();
+                    sead::Vector3f grab_pos = locator.pos;
+                    grab_pos.x *= scale.x;
+                    grab_pos.y *= scale.y;
+                    grab_pos.z *= scale.z;
+                    grab_pos.mul(model->getMatrix());
+                    *pos = grab_pos;
+                    if (out_valid)
+                        *out_valid = false;
+                    return;
+                }
+            }
+        }
+    }
+
+    mActor->getWorldPos(pos);
+    if (out_valid)
+        *out_valid = true;
+}
+
+void MagneComponent::killMagneMarkerEffects(MagneMgr::GrabState* grab_state) {
+    killELink(grab_state->mMagneMarkerGround);
+    killELink(grab_state->mMagneMarkerLine1);
+    killELink(grab_state->mMagneMarkerLine2);
+}
+
+void MagneComponent::stopMagneCatchSound(MagneMgr::GrabState* grab_state, bool play_release_sound) {
+    if (!isHandleValid(grab_state->mMagneCatchSound))
+        return;
+
+    fadeSLink(grab_state->mMagneCatchSound, -1);
+
+    if (!mFlags.isBitOn(3))
+        return;
+
+    if (play_release_sound) {
+        auto handle = ksys::snd::searchAndEmitSLink(
+            ksys::reaction::ReactionMgr::instance()->getHitProc(), "MagneCatchRelease", false);
+
+        sead::Vector3f pos = sead::Vector3f::zero;
+        if (mActor)
+            pos = mActor->getMtx().getTranslation();
+
+        if (isHandleValid(handle)) {
+            auto* event = static_cast<xlink2::EventSLink*>(handle.getEvent());
+            event->setPos(pos);
+            if (auto* executor = event->getAliveAssetExecutor()) {
+                auto* sound =
+                    reinterpret_cast<aal::Handle*>(executor->getHandle())->getSoundSource();
+                if (sound)
+                    sound->getSpatialSetting().setActorPositioning(pos, sead::Vector3f::ones);
+            }
+        }
+    }
+
+    mFlags.setBitOff(3);
+}
+
+bool MagneComponent::handleActorMessage(const ksys::Message* message) {
+    if (message->getType().value == cMagneGrabCancelMessageType) {
+        auto* mgr = MagneMgr::instance();
+        if (mgr) {
+            if (mgr->mGrabbedComponent.load() == this) {
+                endMagneGrab(&mgr->mGrabState, 1);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    if (!isMagneGrabbed())
+        return false;
+
+    auto* mgr = MagneMgr::instance();
+    if (!mgr || mgr->mGrabbedComponent.load() != this)
+        return false;
+
+    auto& grab_state = mgr->mGrabState;
+    if (grab_state.mFollowRatio.receive(*message) & 1) {
+        const f32 ratio = grab_state.mFollowRatio.getFollowRatio();
+        if (isMagneGrabbed()) {
+            auto* current_mgr = MagneMgr::instance();
+            if (current_mgr && current_mgr->mGrabbedComponent.load() == this)
+                current_mgr->mGrabState.mRotationScale = ratio;
+        }
+
+        act::MessageReceiverLink& receiver = grab_state.mFollowRatio;
+        receiver.mReceived = false;
+        receiver.mLink.reset();
+        receiver.resetPayload();
+    }
+
+    return false;
 }
 
 }  // namespace uking
