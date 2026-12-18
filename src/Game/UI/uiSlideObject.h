@@ -16,6 +16,8 @@ namespace uking::ui {
 /// A scrollable list control (used by the pause menu, album, etc.).
 class SlideObject : public eui::ControlBase {
 public:
+    NN_RUNTIME_TYPEINFO(eui::ControlBase)
+
     SlideObject();
     virtual ~SlideObject();
 
