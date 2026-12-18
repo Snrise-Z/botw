@@ -195,6 +195,11 @@ bool isActorNameInEquipStandSlots(const sead::SafeString& name);
 /// The body (0x7100700a78) has not been decompiled yet; only its signature is known.
 bool isEquipStandSlotOccupied(s32 slot);
 
+/// Clears the in-use flags of the equipment stand slot @a slot so that another actor can be
+/// displayed there.
+/// The body (0x7100700f1c) has not been decompiled yet; only its signature is known.
+void clearEquipStandSlotFlags(s32 slot);
+
 /// @return whether @a proc is a weapon that can be displayed on the equipment stand in slot
 /// @a slot.
 /// The body (0x7100701774) has not been decompiled yet; only its signature is known.

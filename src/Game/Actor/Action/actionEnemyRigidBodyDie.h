@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calcDieVelocities(sead::Vector3f* vel, sead::Vector3f* angVel) const override;
+
 protected:
     void calc_() override;
 

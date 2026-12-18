@@ -17,12 +17,9 @@ public:
 
     MessageSenderPriestBossIronBallCtrl() : uking::act::MessageSender(nullptr, cMessageType) {}
 
-    ~MessageSenderPriestBossIronBallCtrl() override;
+    ~MessageSenderPriestBossIronBallCtrl() override = default;
 
     void* getUserData() override;
-
-private:
-    static constexpr u32 cMessageType = 0x080000da;
 
     struct Payload {
         /* 0x00 */ u32 mCommand = 0;
@@ -33,6 +30,9 @@ private:
     };
 
     /* 0x18 */ Payload mPayload;
+
+private:
+    static constexpr u32 cMessageType = 0x080000da;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderPriestBossIronBallCtrl, 0x40);
 
