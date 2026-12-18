@@ -46,7 +46,7 @@ protected:
     /// The hide position reserved through EnemyHideMgr.
     // 0x248
     sead::Vector3f mHidePos{0.0f, 0.0f, 0.0f};
-    /// Countdown until the actor looks around again; reset to RepathTime.
+    /// Counts down while the actor is hiding; when it elapses the hide goal is re-issued.
     // 0x254
     ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
     // dynamic_param at offset 0x260

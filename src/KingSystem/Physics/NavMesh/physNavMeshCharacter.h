@@ -116,11 +116,6 @@ public:
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
 
-    /// Sets the position the character should move towards and marks it as pending. NaN values
-    /// are ignored.
-    /// The body (0x7100f75f8c) has not been decompiled yet; only its signature is known.
-    void setGoalPosition(const sead::Vector3f& position);
-
     /// Sets the goal direction the character should steer towards. NaN values are ignored.
     void setGoalDir(const sead::Vector3f& dir) {
         if (dir.isNan())

@@ -129,7 +129,7 @@ void EnemyHide::calc_() {
         if (mTimer.value <= sead::Mathf::epsilon()) {
             mTimer.reset(*mHideTime_s);
             if (control && control->getImpl()) {
-                control->getImpl()->setGoalPosition(mHidePos);
+                control->getImpl()->setGoalPos(mHidePos);
                 control->setState(0);
             }
             return;
