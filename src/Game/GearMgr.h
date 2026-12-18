@@ -29,8 +29,7 @@ struct FloatFraction {
     s32 denominator;
 };
 
-/// Approximates @p value as a fraction. The low word holds the numerator and the high word holds
-/// the denominator.
+/// Approximates @p value as a rational fraction and returns its numerator and denominator.
 FloatFraction approximateFloatAsFraction(f32 value);
 
 /// Registers (or unregisters, when @p delegate is null) the cog wheel state handler.

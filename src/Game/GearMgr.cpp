@@ -45,7 +45,8 @@ FloatFraction approximateFloatAsFraction(f32 value) {
         hi_error = sead::Mathf::abs(value - static_cast<f32>(hi.numerator) /
                                                 static_cast<f32>(hi.denominator));
 
-        if (denominator > 1000u || numerator > 1000u || lo_error < 1e-4f || hi_error < 1e-4f)
+        if (static_cast<u32>(denominator) > 1000 || static_cast<u32>(numerator) > 1000 ||
+            lo_error < 1e-4f || hi_error < 1e-4f)
             break;
     }
 
@@ -175,7 +176,6 @@ bool GearMgr::isActorRegistered(ksys::act::Actor* actor) const {
     return false;
 }
 
-// NON_MATCHING: instruction scheduling differs; the computation is identical.
 void GearMgr::registerRotationSpeed(f32 speed) {
     const FloatFraction fraction = approximateFloatAsFraction(speed > 0.0f ? 1.0f / speed : 0.0f);
     const u32 lcm = sead::MathCalcCommon<u32>::lcm(static_cast<u32>(mMaxRotationRate),

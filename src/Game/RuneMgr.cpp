@@ -189,6 +189,9 @@ void RuneMgr::updateRemoteBombs() {
     mRemoteBombSlots.updateRemoteBombs();
 }
 
+// NON_MATCHING: chooses the unit config name without branching and loads the actor creator and
+// heap singletons once, whereas the original chooses the name in branches and loads the singletons
+// separately in each outer branch; the selected names and all other operations are identical.
 ksys::act::Actor* doSpawnRemoteBomb(RuneMgr::RemoteBombSlotsMaybe* slots, s32 index,
                                     const sead::Matrix34f& mtx, s32 bomb_type,
                                     bool sleep_after_init) {
@@ -203,38 +206,18 @@ ksys::act::Actor* doSpawnRemoteBomb(RuneMgr::RemoteBombSlotsMaybe* slots, s32 in
 
     const bool lv2 = ksys::gdt::getFlag_IsGet_Obj_RemoteBombLv2();
 
-    ksys::act::Actor* actor;
+    const char* name;
     if (bomb_type == 2 && uking::act::DamageInfoMgr::enableBoomerangRemoteBombs()) {
-        if (lv2) {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBombBoomerang2", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
-                nullptr, sleep_after_init, false);
-        } else {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBombBoomerang", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
-                nullptr, sleep_after_init, false);
-        }
+        name = lv2 ? "RemoteBombBoomerang2" : "RemoteBombBoomerang";
     } else if (lv2) {
-        if (bomb_type == 1) {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBombCube2", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr,
-                sleep_after_init, false);
-        } else {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBomb2", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr,
-                sleep_after_init, false);
-        }
+        name = bomb_type == 1 ? "RemoteBombCube2" : "RemoteBomb2";
     } else {
-        if (bomb_type == 1) {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBombCube", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr,
-                sleep_after_init, false);
-        } else {
-            actor = ksys::act::ActorCreator::instance()->createActor(
-                "RemoteBomb", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr,
-                sleep_after_init, false);
-        }
+        name = bomb_type == 1 ? "RemoteBombCube" : "RemoteBomb";
     }
+
+    ksys::act::Actor* actor = ksys::act::ActorCreator::instance()->createActor(
+        name, ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr, sleep_after_init,
+        false);
     if (!actor)
         return nullptr;
 
