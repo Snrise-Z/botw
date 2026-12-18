@@ -22,6 +22,13 @@ public:
     CameraControlBlock& getControlBlock() { return mControlBlock; }
     const CameraControlBlock& getControlBlock() const { return mControlBlock; }
 
+    /// Requests the camera to use the pack with the highest priority.
+    void applyHighestPriorityCameraPackRequest();
+
+    /// Returns the name of the camera pack the camera is currently using, or the name of the
+    /// default pack when no pack has been requested.
+    const char* getCameraPackNameMaybe() const;
+
     /// Sets the turn parameters the sand seal camera follows from @a turn_param.
     static void setSunazarashiTurnParam(const ksys::act::ActorLinkConstDataAccess& accessor,
                                         void* turn_param);
@@ -37,6 +44,12 @@ private:
 
 /// Returns the camera actor the given accessor is attached to, if any.
 Camera* getCamera(CameraAccessor* accessor);
+
+/// Name of the camera pack that is used when the camera has no pack request.
+extern const char* sDefaultCameraPackName;
+
+/// Camera pack name used instead of #sDefaultCameraPackName while the player is indoors.
+extern const char* sDefaultIndoorCameraPackName;
 
 /// Commits the camera state offsets computed by the event camera actions to the camera state.
 void commitCameraStateOffsets(Camera* camera);

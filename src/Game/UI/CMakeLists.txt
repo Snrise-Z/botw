@@ -177,6 +177,7 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenShopBG.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h
   uiScreenSystemWindow00.cpp
