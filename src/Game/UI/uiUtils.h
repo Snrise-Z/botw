@@ -137,6 +137,10 @@ bool isItemDownloadDemoScreenOpen();
 /// The body (0x7100a963c0) has not been decompiled yet; only its signature is known.
 bool openPickUpScreenWithName(const sead::SafeString& name, s32 num);
 
+/// Opens the item pickup screen for @a actor.
+/// The body (0x7100a96490) has not been decompiled yet; only its signature is known.
+void openPickUpScreen(ksys::act::Actor* actor);
+
 /// Opens the porch (cooking pot) menu for the given @a category.
 /// The body (0x7100a9e584) has not been decompiled yet; only its signature is known.
 void openPorchWithCategory(s32 category);
