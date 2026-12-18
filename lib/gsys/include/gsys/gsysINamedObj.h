@@ -13,12 +13,12 @@ public:
     INamedObj();
     virtual ~INamedObj();
 
-    virtual const sead::SafeString& getObjName() const;
-    virtual const sead::SafeString& getGroupName() const;
+    virtual const sead::SafeString* getObjName() const;
+    virtual const sead::SafeString* getGroupName() const;
     virtual s32 getObjType() const;
     virtual bool isHostIOEnabled() const;
 
-    static const sead::SafeString& getDefaultGroupName();
+    static const sead::SafeString* getDefaultGroupName();
 };
 
 }  // namespace agl::utl

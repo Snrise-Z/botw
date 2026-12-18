@@ -42,7 +42,7 @@ void LightRig<T>::bindBone_(Model* model, const BoneAccessKey& key, const sead::
         return;
 
     obj->setEnvObjNameCopy(name);
-    obj->setGroupNameCopy(getEnvObjName());
+    obj->setGroupNameCopy(*getEnvObjName());
     obj->mModelUnitIndex = key.bone_index;
     model->pushBack(key.model_unit_index, obj);
     mInstances.pushBack(obj);
