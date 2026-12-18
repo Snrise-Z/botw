@@ -64,7 +64,7 @@ public:
     virtual void getNextStateOnChildEnd(NextState& out);
     virtual void getNextStateOnChildChangeable(NextState& out);
     virtual void applyNextStateFlags(NextState& out);
-    virtual bool overrideNextState();
+    virtual bool overrideNextState(NextState& out);
     virtual void resetTarget();
     virtual void allocTargetInfoMaybe();
     virtual bool findNoticeableSound(TargetInfo* target, NextState& next);

@@ -14,6 +14,9 @@
 
 namespace uking::ai {
 
+/// AI of a Stal part actor: it keeps a link to the enemy that owns the part, notices the target
+/// the enemy reports to it, moves/jumps back to a position next to the enemy and asks it to repair
+/// the part.
 class StalPartNormal : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(StalPartNormal, ksys::act::ai::Ai)
 public:
@@ -54,7 +57,7 @@ protected:
         changeChild("待機", nullptr);
     }
 
-    // static_param at offset 0x38
+    // static_param at offset 0x38; nothing in this AI reads it
     const float* mTerritoryArea_s;
     // static_param at offset 0x40
     const float* mCatchArea_s;
@@ -64,15 +67,18 @@ protected:
     const sead::Vector3f* mTgtOffset_s;
     /* 0x58 */ ksys::act::BaseProcLink mPartLink;
     /* 0x68 */ MessageReceiverTargetNotice mTargetNotice;
-    /// Unused so far.
+    /// Zero-initialized by the constructor and never read or written anywhere in the binary;
+    /// kept only to preserve the original layout.
     /* 0xb0 */ u32 _b0{};
     /* 0xb8 */ uking::action::MessageSenderRepairParts mRepairPartsSender;
+    /// Counts down the WaitTimer parameter after a repair message was sent; while it is still
+    /// running, notice messages are deferred and the linked actor is not caught again.
     /* 0xe8 */ ksys::Timer mTimer;
     /// Whether the part's main rigid body had Havok deactivation enabled before entering the AI;
     /// used to restore the flag when leaving.
     /* 0xf4 */ bool mDeactivationWasEnabled{true};
     /// Whether the actor is a giant skeleton bone eye inside Hyrule Castle, which widens the
-    /// notice range.
+    /// vertical range tolerated when catching the linked actor.
     /* 0xf5 */ bool mIsInHyruleCastleArea{};
 };
 KSYS_CHECK_SIZE_NX150(StalPartNormal, 0xf8);

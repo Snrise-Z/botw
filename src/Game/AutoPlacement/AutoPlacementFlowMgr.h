@@ -2,15 +2,23 @@
 
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
+#include <evfl/Action.h>
 #include <evfl/Flowchart.h>
+#include <evfl/Query.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/System/StatisticsMgr.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking {
 
 class AutoPlacement;
+
+/// Allocates memory for the event flow library from the heap passed as user data.
+void* autoPlacementBfevflAlloc(size_t size, size_t alignment, void* userdata);
+/// Releases memory allocated by autoPlacementBfevflAlloc.
+void autoPlacementBfevflFree(void* ptr, void* userdata);
 
 struct AutoPlacementFlowRes {
     /// Storage for the actor names listed in the flow. While a name is referenced from mNames the
@@ -46,6 +54,52 @@ struct AutoPlacementFlowRes {
     NamePool mNamePool;                    // 0x110
 };
 KSYS_CHECK_SIZE_NX150(AutoPlacementFlowRes, 0x430);
+
+/// Flow action that stores the "Category" parameter in the item-use field of the placement.
+void apActionEquipCategory(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+/// Flow action without parameters; it only marks itself as finished.
+void apActionUnknown(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+/// Flow query that checks the ground normal of the active raycast against the "Angle" parameter.
+int apQueryGroundNorm(const evfl::QueryArg& arg);
+/// Flow query that returns the index of the ground material in the ground material name table.
+int apQueryGroundMat(const evfl::QueryArg& arg);
+/// Flow query that checks the forest density at the query position against the "Rate" parameter.
+int apQueryTreeRate(const evfl::QueryArg& arg);
+/// Flow query that checks the ground height against the "Height" parameter.
+int apQueryPosHeight(const evfl::QueryArg& arg);
+/// Flow query that checks whether the query position is under water deeper than "Depth".
+int apQueryWaterDepth(const evfl::QueryArg& arg);
+/// Flow query that checks the route distance at the query position against "Distance".
+int apQueryRouteDistance(const evfl::QueryArg& arg);
+/// Flow query that checks the grass height against the "Height" parameter.
+int apQueryGrassHeight(const evfl::QueryArg& arg);
+/// Flow query that returns whether the query position is under water; records the underwater state.
+int apQueryWaterSurface(const evfl::QueryArg& arg);
+/// Flow query that returns whether the player is riding a horse.
+int apQueryPlayerRideHorse(const evfl::QueryArg& arg);
+/// Flow query that compares the "ActorName" parameter with the flow's unit name.
+int apQueryEcoAreaActorName(const evfl::QueryArg& arg);
+/// Flow query that returns the index of the water sub material.
+int apQueryWaterSubMat(const evfl::QueryArg& arg);
+/// Flow query that reads a boolean game data flag named by the "Label" parameter.
+int apQueryCheckGameData(const evfl::QueryArg& arg);
+/// Flow query that checks a pouch item counter against the "Count" parameter.
+int apQueryCheckPouchItemCount(const evfl::QueryArg& arg);
+/// Flow query that checks the value of the "Actor" item against the "Count" parameter.
+int apQueryCheckPouchItemCountFromActor(const evfl::QueryArg& arg);
+/// Flow query that returns the current time type.
+int apQueryCheckTimeType(const evfl::QueryArg& arg);
+/// Flow query that checks the distance to a rail against the "Distance" parameter.
+int apQueryRailDistance(const evfl::QueryArg& arg);
+/// Flow query that checks the distance to water at the query position against "Distance".
+int apQueryWaterDistance(const evfl::QueryArg& arg);
+/// Flow query that returns whether the query position lies on a nav mesh face.
+int apQueryNavMeshFace(const evfl::QueryArg& arg);
+/// Fallback flow query handler.
+int apQueryUnknown(const evfl::QueryArg& arg);
+
+/// Queries the grid cell indices of @a pos in the field grid. The indices are clamped to the grid.
+void getFieldGridIndexFromPos(s32* out_x, s32* out_y, const sead::Vector3f* pos);
 
 inline AutoPlacementFlowRes::NamePool::NamePool() {
     for (int i = 0; i < 31; ++i)

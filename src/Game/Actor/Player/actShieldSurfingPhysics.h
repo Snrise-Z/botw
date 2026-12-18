@@ -27,6 +27,9 @@ namespace phys {
 class BAndSCs;
 class InstanceSet;
 }  // namespace phys
+namespace xlink {
+class ActorEffects;
+}  // namespace xlink
 }  // namespace ksys
 
 namespace uking::act {
@@ -119,6 +122,9 @@ public:
     /// Writes a linear velocity to both rigid bodies.
     void setBodiesLinearVelocity(const sead::Vector3f& velocity);
 
+    /// Updates the XLink SLink properties that describe the shield's angle.
+    void setShieldSurfAngleXLinkProperties();
+
 private:
     ShieldSurfingPhysics(ksys::phys::RigidBody* rigid_body,
                          ksys::phys::RigidBody* character_rigid_body,
@@ -146,7 +152,8 @@ private:
     /* 0x88 */ sead::Matrix34f mStartTransform2 = sead::Matrix34f::ident;
     /* 0xb8 */ sead::Vector3f mInertiaLocal{1.0f, 1.0f, 0.2f};
     /* 0xc4 */ f32 mAirTimer = 0.0f;
-    /* 0xc8 */ f32 _c8 = 0.0f;
+    /// Time the shield has been in the landing animation.
+    /* 0xc8 */ f32 mLandTimer = 0.0f;
     /// Time the shield has been resting in the air while airborne.
     /* 0xcc */ f32 mAirRestTimer = 0.0f;
     /// Constraint connecting the shield to the character.
@@ -167,10 +174,12 @@ private:
     /// Number of frames the controller has been stuck against something.
     /* 0x158 */ u32 mCounter = 0;
     /* 0x160 */ void* _160 = nullptr;
-    /* 0x168 */ void* _168 = nullptr;
+    /// The actor's XLink effects; the SLink user instance is used to emit the surfing sounds.
+    /* 0x168 */ ksys::xlink::ActorEffects* mActorEffects = nullptr;
     /// Sound effect played while bumping into something after a big impact.
     /* 0x170 */ xlink2::HandleSLink mBumpSound;
-    /* 0x180 */ xlink2::HandleSLink _180;
+    /// Sound emitted while the shield is being launched into the air.
+    /* 0x180 */ xlink2::HandleSLink mJumpSound;
     /// Time accumulated since the last SLink event.
     /* 0x190 */ f32 mSLinkTimer = 0.0f;
 };
