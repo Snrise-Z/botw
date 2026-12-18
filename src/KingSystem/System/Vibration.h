@@ -17,19 +17,18 @@ public:
     Vibration();
     virtual ~Vibration();
 
-    /// Request flags for Request::flags. A request is rejected if its power is zero, its count is
-    /// zero or its pattern is out of range; on top of that, a non-positive range is rejected
-    /// unless cFlagSkipRangeCheck is set and a zero count is rejected unless
-    /// cFlagSkipCountCheck is set.
-    static constexpr u8 cFlagSkipCountCheck = 1 << 0;
+    /// Request flags for Request::flags. `start` ignores a request whose axis is the zero vector
+    /// or whose power is zero, and rejects one whose pattern is out of range; in addition a
+    /// non-positive range is rejected unless cFlagSkipRangeCheck is set, and a zero count is
+    /// rejected when cFlagCheckCount is set.
+    static constexpr u8 cFlagCheckCount = 1 << 0;
     static constexpr u8 cFlagSkipRangeCheck = 1 << 2;
 
     /// A request to play a vibration pattern, optionally at a world position and along an axis.
     struct Request {
-        Request();
         /// @param pattern   pattern to play, 0 to 7
         /// @param position  world position the vibration originates from
-        /// @param flags     see cFlagSkipCountCheck and cFlagSkipRangeCheck
+        /// @param flags     see cFlagCheckCount and cFlagSkipRangeCheck
         /// @param owner     transceiver the id of the started vibration is reported to, if any
         /// @param axis      axis the vibration is played along
         /// @param count     how many times the pattern is played

@@ -28,7 +28,7 @@ void CameraRumbleLoop::enter_(ksys::act::ai::InlineParamPack* params) {
         const ksys::Vibration::Request request{
             pattern,
             sead::Vector3f::zero,
-            static_cast<u8>(ksys::Vibration::cFlagSkipCountCheck |
+            static_cast<u8>(ksys::Vibration::cFlagCheckCount |
                             ksys::Vibration::cFlagSkipRangeCheck),
             &actor->getMessageTransceiver(),
             *mSideways_d ? sead::Vector3f::ex : sead::Vector3f::ey,
