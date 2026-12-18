@@ -62,6 +62,12 @@ public:
     /// final so that accesses through a concrete Enemy are devirtualized, as in the original.
     ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
 
+    /// Returns whether the actor accessed by @a accessor has a parts actor named @a name whose
+    /// proc link has been acquired.
+    /// The body (0x710001aaa8) has not been decompiled yet; only its signature is known.
+    static bool hasEnemyPartsActorMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                        sead::SafeStringBase<char>* name);
+
     /// Returns the enemy's ride information, if it has any.
     FootRotationRideInfo* getRideInfo() override;
 

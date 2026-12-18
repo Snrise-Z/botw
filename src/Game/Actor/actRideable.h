@@ -66,7 +66,7 @@ public:
         // 0x0c
         u32 mAppliedRideState;
         // 0x10
-        u32 mFlags;
+        sead::Atomic<u32> mFlags;
         // 0x14
         u32 _14;
         // 0x18
@@ -95,6 +95,8 @@ public:
     virtual s32 getGearTopChargeNum();
     virtual void setExtraChargeNum(s32 num);
     virtual s32 getExtraChargeNum();
+    /// @return the number of calm-down frames the animal needs before it can be tamed.
+    s32 getCalmDownNum() const;
     virtual void setRideState(u64 state);
 
     /// @return the actor that holds the reins, or nullptr if there is none.

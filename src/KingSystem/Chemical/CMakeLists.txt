@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
   chmBody.h
+  chmChemicalState.h
   chmChemicalStateAccum.h
   chmElement.h
   chmElementBase.h
