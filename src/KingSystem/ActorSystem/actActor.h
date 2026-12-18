@@ -479,7 +479,8 @@ public:
     virtual bool isMassInfinite();
     /// Returns the actor's active rigid body, or null if there is none.
     virtual phys::RigidBody* getActiveRigidBody();
-    virtual void getPhysicsMtx();
+    /// Writes the matrix the actor is positioned with into @a out.
+    virtual void getPhysicsMtx(sead::Matrix34f* out);
     virtual void nullsub_710000088c();
     virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
@@ -618,7 +619,8 @@ public:
     virtual void beforeModelMatrixUpdate();
     /// Advances the actor's bone control and reports whether it succeeded.
     virtual bool calcBoneControl();
-    virtual void nullsub_7100000ab0();
+    /// Recomputes the links of the actors held by this actor's weapons.
+    virtual void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors);
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
     /// reason is written to @a out_reason.
