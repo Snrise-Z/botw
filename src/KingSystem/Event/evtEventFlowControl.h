@@ -1,20 +1,17 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadRuntimeTypeInfo.h>
 
 namespace ksys::evt {
 
 /// Object that implements the actual event flow logic. It is created by the event actor factory
 /// and owned by an Event.
 class EventFlowControl {
+    SEAD_RTTI_BASE(EventFlowControl)
+
 public:
     virtual ~EventFlowControl() = default;
-
-    /// Cleans up the control before the event flow is destroyed.
-    virtual void reset() = 0;
-
-    /// Destroys and frees the object.
-    virtual void destroy() = 0;
 
     /// Starts the event flow (e.g. starts the movie or the flowchart).
     virtual void start() = 0;
@@ -30,6 +27,12 @@ public:
 
     /// Called once the event metadata and resources have been loaded.
     virtual void init(void* arg1, void* arg2) = 0;
+
+    /// Cleans up the control before the event flow is destroyed.
+    virtual void reset() = 0;
+
+    /// Destroys and frees the object.
+    virtual void destroy() = 0;
 };
 
 }  // namespace ksys::evt

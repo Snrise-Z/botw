@@ -124,6 +124,14 @@ public:
     bool isDepthShadowCheckOnly() const { return mDepthShadowCheckOnly.ref(); }
     /// Returns the number of projection shadows.
     s32 getProjectionShadowNum() const { return mProjectionShadowNum.ref(); }
+    /// Returns the cascade settings of the given depth shadow parameter set.
+    const DepthShadowParam& getDepthShadowParam(s32 index) const {
+        return mDepthShadowParams[index];
+    }
+    /// Returns true if the depth shadow maps are forced into array textures.
+    bool isDepthShadowForceArray() const { return mDepthShadowForceArray.ref(); }
+    /// Returns the near/far margin applied to the cascades of the depth shadows.
+    f32 getDepthShadowNearFarMargin() const { return mDepthShadowNearFarMargin.ref(); }
 
     bool preRead_() override;
     void postRead_() override;
