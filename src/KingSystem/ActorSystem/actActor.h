@@ -264,6 +264,10 @@ public:
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 
+    /// Restores the actor's Talk and LockOn attention clients, enabling them when the schedule
+    /// allows the NPC to be talked to and disabling them otherwise.
+    void updateTalkAndLockOnAttention();
+
     const sead::Matrix34f& getMtx() const { return mMtx; }
     sead::Matrix34f& getMtx() { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
@@ -294,6 +298,10 @@ public:
     /// Returns the rigid body set with the given name, or nullptr if there is none.
     phys::RigidBodySet* getRigidBodyByName(const char* name);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Sets the actor's model matrix from a position, a rotation matrix and an optional scale,
+    /// then recomputes the home matrix (0x71011c7020).
+    void setMatrix(const sead::Vector3f& pos, const sead::Matrix33f& rot,
+                   const sead::Vector3f* scale);
     /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
     /// transform as updated (0x71011c88c0).
     void setMtxAndFlag(const sead::Matrix34f& mtx);
@@ -440,7 +448,8 @@ public:
     virtual bool canWakeUp_() override;
     /// Called just before the actor is woken up.
     void preWakeUp(BaseProc::SleepWakeReason reason);
-    virtual s32 getMaxLife();
+    /// Returns the actor's maximum HP.
+    virtual s32 getMaxHp();
     /// Returns the actor this actor is attached to, or null if there is none.
     virtual Actor* getAttachedActor();
     /// Forwards the job push to the second-stage job push callback.

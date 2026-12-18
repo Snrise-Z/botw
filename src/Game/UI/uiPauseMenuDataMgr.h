@@ -90,9 +90,7 @@ constexpr bool isPouchItemNotWeapon(PouchItemType type) {
     return !isPouchItemWeapon(type);
 }
 
-constexpr bool isPouchItemArmor(PouchItemType type) {
-    return PouchItemType::ArmorHead <= type && type <= PouchItemType::ArmorLower;
-}
+bool isPouchItemArmor(PouchItemType type);
 
 constexpr bool isPouchItemEquipment(PouchItemType type) {
     return isPouchItemWeapon(type) || isPouchItemArmor(type);
@@ -286,6 +284,17 @@ public:
 
     int countItems(PouchItemType type, bool count_any_weapon = false) const;
     bool isWeaponSectionFull(const sead::SafeString& weapon_type) const;
+
+    /// Number of one-handed swords in the pouch.
+    s32 getNumSmallSwords() const { return mNumSmallSwords; }
+    /// Number of two-handed swords in the pouch.
+    s32 getNumLargeSwords() const { return mNumLargeSwords; }
+    /// Number of spears in the pouch.
+    s32 getNumSpears() const { return mNumSpears; }
+    /// Number of shields in the pouch.
+    s32 getNumShields() const { return mNumShields; }
+    /// Number of bows in the pouch.
+    s32 getNumBows() const { return mNumBows; }
 
     void itemGet(const sead::SafeString& name, int value, const act::WeaponModifierInfo* modifier);
     void cookItemGet(const uking::CookItem& cook_item);

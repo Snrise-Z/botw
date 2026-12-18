@@ -12,6 +12,7 @@
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
+class NpcShopData;
 class Player;
 }  // namespace uking::act
 
@@ -42,6 +43,9 @@ class TraceGaugeControl;
 }  // namespace eui
 
 namespace uking::ui {
+
+class HeartGauge;
+class HeartGaugeState;
 
 /// @return whether the main HUD screen is turned on.
 /// The body (0x7100aa8fc4) has not been decompiled yet; only its signature is known.
@@ -136,6 +140,7 @@ enum class PouchItemType;
 class ItemSpIconListPart;
 class PouchItem;
 class ScreenEx;
+class SheikSensorGaugeState;
 
 struct WeaponStats {
     int durability{};
@@ -209,6 +214,12 @@ void getSheikSensorItemMessageIds(void*, s32 mode, sead::FixedSafeString<256>* o
 
 /// Builds the icon path ("...bitemico") for the given item.
 void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
+
+/// Builds the icon path ("...bitemico") for the given pouch item.
+void makePouchItemIconPath(const PouchItem* item, sead::BufferedSafeString* path);
+
+/// Assigns the glyph text of @a icon to the button widget with the given name.
+void setButtonIconGlyphText(eui::LayoutEx* layout, const sead::SafeString& name, s32 frame);
 
 /// Assigns a localized message to the widget with the given id.
 void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_name,
@@ -296,6 +307,14 @@ T* findControlWithParentLayoutTyped(ScreenEx* screen, const char* name, const ch
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
 nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
 
+/// @return whether the Sheik Sensor is available. The original ignores @a state.
+/// The body (0x710096828c) has not been decompiled yet; only its signature is known.
+bool isSheikSensorAvailableGlobal(const SheikSensorGaugeState* state);
+
+/// @return whether the Sheik Sensor's search is enabled. The original ignores @a state.
+/// The body (0x71009682b4) has not been decompiled yet; only its signature is known.
+bool isSheikSensorSearchEnabledGlobal(const SheikSensorGaugeState* state);
+
 /// Updates the cooking-effect icons and text of @a part from @a info.
 /// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.
 void setCookEffectInfoPart(ItemSpIconListPart* part, const CookEffectDisplayInfo& info);
@@ -379,6 +398,18 @@ void setHeartGaugeMoveCenter();
 /// Updates the displayed life and maximum life values.
 /// The body (0x7100a9b468) has not been decompiled yet; only its signature is known.
 void updateLifeAndMaxLife(s32 life, s32 max_life);
+
+/// @return the given life value (in quarter hearts) as a heart count.
+f32 lifeToHeartCount(s32 life);
+
+/// @return the number of hearts that the given life value (in quarter hearts) fills, rounding up.
+s32 calcHeartCountFromQuarterLife(u32 life);
+
+/// Plays the heart gauge's pinch animation from the beginning.
+void playHeartGaugePinchAnim(HeartGauge* gauge);
+
+/// Clears the preview flags of @a state unless the gauge is highlighted.
+void clearHeartGaugePreviewFlagsMaybe(HeartGaugeState* state);
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
@@ -466,6 +497,24 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+/// @return whether the shop's sale-collected-item screen is open.
+/// The body (0x7100a983b0) has not been decompiled yet; only its signature is known.
+bool isShopSaleCollectedItemOpen();
+/// Opens the shop's sale-collected-item screen for the given shop data.
+/// The body (0x7100a98370) has not been decompiled yet; only its signature is known.
+void openShopSaleCollectedItem(uking::act::NpcShopData* shop_data);
+/// @return whether the shop's sale screen is open.
+/// The body (0x7100a98304) has not been decompiled yet; only its signature is known.
+bool isShopSaleOpen();
+/// Opens the shop's sale screen for the given shop data.
+/// The body (0x7100a982bc) has not been decompiled yet; only its signature is known.
+void openShopSale(uking::act::NpcShopData* shop_data, bool is_select_purchase);
+/// Opens the shop's sale-picture screen for the given shop data.
+/// The body (0x7100a985b8) has not been decompiled yet; only its signature is known.
+void openShopSalePicture(uking::act::NpcShopData* shop_data);
+/// Executes a shop trade using the current game data flags.
+/// The body (0x7100a98340) has not been decompiled yet; only its signature is known.
+void npcSellItemImpl();
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
@@ -558,7 +607,9 @@ void calcFrame();
 /// Advances the UI manager's menu close transition.
 void advanceMenuCloseState();
 
-void createAndLoadScreenIfNeededImpl(int screen, bool flag);
+/// Creates and loads the screen with the given id if it is not loaded yet. @a arg is unused;
+/// callers pass null.
+void createAndLoadScreenIfNeededImpl(int screen, const void* arg);
 bool isScreenInStageUnloadListImpl(int screen);
 bool isResidentScreenImplMaybe(int screen);
 void setPauseState(bool paused);
@@ -613,6 +664,19 @@ void setCounterNumberStringWithRoll(eui::LayoutEx* layout, const sead::SafeStrin
 
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);
+
+/// Resolves the name of the cooking effect of the item named @a name.
+/// The effect and its level are read from the fields that follow the string.
+/// @return whether a message was found.
+bool getCookEffectItemNameMessageForTag(const sead::SafeString& name, eui::MessageString* message);
+/// Resolves the description of the cooking effect of the item named @a name.
+/// @return whether a message was found.
+bool getCookEffectDescMessageForTag(const sead::SafeString& name, eui::MessageString* message);
+
+/// Fills in the cooking effect shown for the given food item.
+void fillCookEffectDisplayInfo(const PouchItem* item, CookEffectDisplayInfo* info);
+/// Fills in the effect of the medicine that cures the given item's effect.
+void getCureItemEffectInfo(const sead::SafeString& name, CookEffectDisplayInfo* info);
 bool isDebugBoardInactiveMaybe();
 
 /// Asks the UI manager to stop the event demo; the request is only honoured while the UI

@@ -18,6 +18,10 @@ public:
 protected:
     // static_param at offset 0x38
     const bool* mIsCheckDelete_s{};
+    /// Element states of the object's chemical element: bit 0 is set while the element is
+    /// burning and bit 1 while an element state of type 3 is active on it. Updated by calc_ and
+    /// read by shouldForceVanishMaybe.
+    u8 mElementStates{};  // 0x40
 };
 
 }  // namespace uking::ai
