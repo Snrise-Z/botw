@@ -380,6 +380,14 @@ s32 getWaterHeight(f32* out, const sead::Vector3f& pos);
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 
+/// Marks the attacked NPC as saved (i.e. as having granted its reward).
+/// The body (0x71007136bc) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSavedIfRewarded(ksys::act::Actor* actor);
+
+/// Sets whether the attacked NPC's "saved" flag is set.
+/// The body (0x7100713780) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSetSavedFlag(ksys::act::Actor* actor, bool flag);
+
 /// Removes the given @a flags from all of the noticed actor links in @a links.
 void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 
@@ -700,6 +708,10 @@ bool isPlayingOneHitObliteratorQuest();
 /// Writes the rotation part of @a actor's transform to @a mtx.
 void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
 
+/// Writes the rotation part of @a actor's transform to @a mtx. Identical to
+/// getActorRotationMatrix, which the original duplicates.
+void getActorRotationMatrix2(sead::Matrix33f* mtx, ksys::act::Actor* actor);
+
 /// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
 /// @a random. @a max_angle and @a min_angle bound the resulting rotation.
 /// @return whether @a mtx was rotated.
@@ -707,9 +719,22 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
                             const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
                             f32 min_angle);
 
+/// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
+/// @a random. @a max_angle and @a min_angle bound the resulting rotation. Unlike
+/// rotateMatrixTowardsDir, the axis calculation is always given the non-parallel case.
+/// @return whether @a mtx was rotated.
+bool rotateMatrixTowardsDir2(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                             const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
+                             f32 min_angle);
+
 /// Applies the rotation matrix @a mtx to @a cc.
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
                                           ksys::phys::CharacterController* cc);
+
+/// Applies the rotation matrix @a mtx to @a cc. Identical to setCharacterControllerRotationMatrix,
+/// which the original duplicates.
+void setCharacterControllerRotationMatrix2(sead::Matrix33f* mtx,
+                                           ksys::phys::CharacterController* cc);
 
 /// Applies the rotation matrix @a mtx to @a body.
 void setRigidBodyRotationFromMtx33(sead::Matrix33f* mtx, ksys::phys::RigidBody* body);
@@ -739,6 +764,14 @@ s32 getMainFieldDungeonType(const sead::SafeString& map_name);
 /// such rail exists.
 /// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
 ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
+
+/// Sets whether the obstacle-targeting sensor of @a actor ignores obstacles.
+/// The body (0x71007a458c) has not been decompiled yet; only its signature is known.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore_obstacle);
+
+/// Stores @a pos as the BGCamera position of the divine beast of type @a dungeon_type.
+/// The body (0x71002ca6ac) has not been decompiled yet; only its signature is known.
+void setBGCameraPosForDivineBeast(s32 dungeon_type, const sead::Vector3f& pos);
 
 /// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
 /// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
@@ -849,6 +882,11 @@ struct RefPosVibrateCheckerData;
 
 /// Updates the position history and the stuck timer of @a checker with @a pos.
 void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
+
+/// Moves @a out toward @a target, limiting the step so that the movement is independent of the
+/// frame rate. The body (0x710002fac8) has not been decompiled yet; only its signature is known.
+bool approachVec3FrameRateAdjusted(sead::Vector3f* out, const sead::Vector3f& target, f32 rate,
+                                   f32 max_step, f32 min_step);
 
 }  // namespace uking::act
 

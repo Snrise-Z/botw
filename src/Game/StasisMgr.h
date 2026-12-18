@@ -7,6 +7,9 @@
 
 namespace uking {
 
+/// The rate at which the stasis-flash colour is blended in.
+f32 getStasisFlashRate();
+
 /// Manages the objects affected by the stasis rune.
 class StasisMgr {
     SEAD_SINGLETON_DISPOSER(StasisMgr)

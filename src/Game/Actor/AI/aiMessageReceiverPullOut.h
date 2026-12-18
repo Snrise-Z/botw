@@ -18,7 +18,7 @@ public:
     MessageReceiverPullOut();
     ~MessageReceiverPullOut() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     /// Link to the actor that sent the message.

@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiBezierRailMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::ai {
 
@@ -16,8 +17,20 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    class ModelBindInfo : public ksys::act::ModelBindInfo {
+    public:
+        bool updateAfterWorldMatrix(ksys::act::Actor* actor) override;
+
+    protected:
+        /* 0xa0 */ RemainsFireDroneNormal* mOwner{};
+    };
+
 protected:
     f32 calcRailMoveSpeed() override;
+
+    /// Emits the searchlight effect and sound for the light that is aimed at @a actor and
+    /// returns whether the light is active.
+    bool updateSearchlight(ksys::act::Actor* actor);
 
     // static_param at offset 0xa0
     const float* mLightLengthOffset_s{};

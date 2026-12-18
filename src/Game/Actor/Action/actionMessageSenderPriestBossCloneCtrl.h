@@ -9,6 +9,10 @@ namespace ksys {
 class MessageTransceiverBase;
 }
 
+namespace uking::ai {
+class PriestBossCloneBulletRoot;
+}
+
 namespace uking::action {
 
 class PriestBossClonesSpawn;
@@ -24,6 +28,7 @@ public:
 
 private:
     friend class PriestBossClonesSpawn;
+    friend class uking::ai::PriestBossCloneBulletRoot;
 
     static constexpr u32 cMessageType = 0x080000d5;
 

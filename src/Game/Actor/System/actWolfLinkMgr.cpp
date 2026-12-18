@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking {
@@ -27,6 +28,27 @@ namespace {
 /// Default (unregistered) transceiver id the manager falls back to on teardown.
 ksys::MesTransceiverId sDefaultMesTransceiverId;
 }  // namespace
+
+bool isEventBlockingWolfLink() {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager)
+        return false;
+
+    if (manager->isActiveEventTimeline())
+        return true;
+
+    if (!manager->hasActiveEvent())
+        return false;
+
+    if (manager->isActiveEventNameEqualTo("Demo000_0", "") ||
+        manager->isActiveEventNameEqualTo("Demo001_0", "") ||
+        manager->isActiveEventNameEqualTo("Demo002_0", "") ||
+        manager->isActiveEventNameEqualTo("Demo006_0", "") ||
+        manager->isActiveEventNameEqualTo("Demo007_1", ""))
+        return false;
+
+    return true;
+}
 
 WolfLinkMgr::WolfLinkMgr() : mReinitSlot(this, &WolfLinkMgr::init_) {}
 

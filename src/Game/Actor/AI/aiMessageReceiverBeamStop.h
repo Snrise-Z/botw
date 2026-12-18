@@ -14,7 +14,7 @@ class MessageReceiverBeamStop : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBeamStop() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverBeamStop, 0x38);

@@ -11,7 +11,7 @@ class MessageReceiverRopeCut : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverRopeCut() override = default;
 
-    int receive(const ksys::Message& message) override {
+    bool receive(const ksys::Message& message) override {
         if (message.getType().value != cMessageType)
             return false;
 

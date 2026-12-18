@@ -53,8 +53,6 @@ void LinkageEnemyNormal::changeToCoordinateChild(const ksys::act::BaseProcLink& 
     changeChild("連携", &pack);
 }
 
-// NON_MATCHING: identical control flow, but the true and false return blocks of the final
-// receive() bit test are emitted in the opposite order (the test is inverted).
 bool LinkageEnemyNormal::handleMessage_(const ksys::Message& message) {
     if (!isChangeable())
         return EnemyNormal::handleMessage_(message);

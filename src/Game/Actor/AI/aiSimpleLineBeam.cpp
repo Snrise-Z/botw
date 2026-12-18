@@ -10,7 +10,7 @@ static constexpr u32 cBeamStopMessageType = 0x08000039;
 
 MessageReceiverBeamStart::~MessageReceiverBeamStart() = default;
 
-int MessageReceiverBeamStart::receive(const ksys::Message& message) {
+bool MessageReceiverBeamStart::receive(const ksys::Message& message) {
     if (message.getType().value != cBeamStartMessageType)
         return false;
 
@@ -23,7 +23,7 @@ void MessageReceiverBeamStart::resetPayload() {}
 
 MessageReceiverBeamStop::~MessageReceiverBeamStop() = default;
 
-int MessageReceiverBeamStop::receive(const ksys::Message& message) {
+bool MessageReceiverBeamStop::receive(const ksys::Message& message) {
     if (message.getType().value != cBeamStopMessageType)
         return false;
 

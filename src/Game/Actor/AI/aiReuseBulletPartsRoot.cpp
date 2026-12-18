@@ -59,8 +59,6 @@ void ReuseBulletPartsRoot::leave_() {
         chemical->reset();
 }
 
-// NON_MATCHING: the compiler lays out the `return false` block before the success block instead of
-// after it; the instructions and the function size are otherwise identical.
 bool ReuseBulletPartsRoot::handleMessage_(const ksys::Message& message) {
     if (message.getType().value == cSleepMessageType) {
         disappearAndSleepOrDelete();

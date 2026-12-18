@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x08000046;
 
 MessageReceiverStopOrderMaybe::~MessageReceiverStopOrderMaybe() = default;
 
-int MessageReceiverStopOrderMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverStopOrderMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

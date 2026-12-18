@@ -15,7 +15,7 @@ class MessageReceiverFortressDance : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverFortressDance() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     /// The actor that asked this actor to dance.
     /* 0x38 */ ksys::act::BaseProcLink mTargetLink;

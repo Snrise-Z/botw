@@ -25,7 +25,7 @@ public:
 
 protected:
     void update(sead::Matrix34f* mtx) override;
-    bool updateAfterWorldMatrix() override;
+    bool updateAfterWorldMatrix(ksys::act::Actor* actor) override;
 };
 KSYS_CHECK_SIZE_NX150(ModelBindInfo, 0xa0);
 

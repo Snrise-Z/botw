@@ -79,6 +79,7 @@ target_sources(uking PRIVATE
   seadXmlDocument.h
   seadXmlElement.h
   seadXmlUtil.h
+  StasisMgr.cpp
   StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
