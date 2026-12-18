@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
@@ -53,10 +54,10 @@ private:
     HavokWorkerThreadPool* mThreadPool{};  // 0x20
     hkJobQueue* mJobQueue{};               // 0x28
     sead::CriticalSection mCS;             // 0x30
-    u32 _70{};
-    u32 _74{};
-    ContactLayerType mLayerType;  // 0x78
-    u8 _7c[0x80 - 0x7c];
+    u32 _70{};                             // 0x70
+    /// Number of physics queries currently in progress against this world.
+    sead::Atomic<u32> mNumQueries{};  // 0x74
+    ContactLayerType mLayerType;      // 0x78
 };
 KSYS_CHECK_SIZE_NX150(World, 0x80);
 

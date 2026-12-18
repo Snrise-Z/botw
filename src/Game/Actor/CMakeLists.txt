@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
   actDynamicActor.h
   actEnemy.cpp
   actEnemyAttackInterval.h
+  actEnemyEyeLidBones.h
   actEnemyNavCostModifier.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
@@ -109,6 +110,7 @@ target_sources(uking PRIVATE
   actPriestBossAttackSelector.h
   actRagdollHelper.h
   actRainStopsASKeyState.h
+  actRefPosVibrateCheckerData.h
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h
