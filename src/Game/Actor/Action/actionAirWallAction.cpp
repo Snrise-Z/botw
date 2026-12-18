@@ -19,10 +19,10 @@ AirWallAction::AirWallAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 // NON_MATCHING: codegen only. The results of the ownership checks are accumulated as plain boolean
 // values by the original while this build widens and narrows them when combining them; the repeat
-// of the checks after the collision body loop is folded away; the contact point loop is guarded
-// the other way round (the original compares the begin iterator with the point count first and
-// only constructs the end iterator afterwards, this build constructs both up front); and the
-// register allocation and stack slot layout differ. The logic is identical.
+// of the checks after the collision body loop is folded away; the original folds the begin()/end()
+// comparison in the contact point early return into an index-vs-point-count comparison while this
+// build constructs both iterators; and the register allocation and stack slot layout differ. The
+// control flow and results are the same.
 void AirWallAction::calc_() {
     if (!sead::IsDerivedFrom<uking::act::AirWall>(mActor))
         return;
@@ -52,13 +52,13 @@ void AirWallAction::calc_() {
 
     auto* points = uking::act::AreaActor::getContactPointInfoMaybe(accessor);
     bool owned = false;
-    if (points->getNumContactPoints() != 0) {
-        for (auto it = points->begin(); it != points->end(); ++it) {
-            const bool is_owned = isBodyOwnedByPlayerOrMount(nullptr, (*it)->body_b);
-            owned |= is_owned;
-            if (is_owned)
-                break;
-        }
+    if (points->getNumContactPoints() != 0 && points->begin() != points->end())
+        return;
+    for (auto it = points->begin(); it != points->end(); ++it) {
+        const bool is_owned = isBodyOwnedByPlayerOrMount(nullptr, (*it)->body_b);
+        owned |= is_owned;
+        if (is_owned)
+            break;
     }
     if (owned)
         uking::ui::showInfoOverlay(46);

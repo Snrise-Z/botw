@@ -58,11 +58,10 @@ void AirOctaReactionKorog::applyPushImpulse() {
 void AirOctaReactionKorog::calc_() {
     applyPushImpulse();
 
-    // The reaction only continues while the actor's chemical element is still changing;
-    // otherwise there is nothing left to react to.
+    // The reaction keeps going only while this state flag is set; the flag's actual meaning is
+    // unknown.
     auto* chemical = mActor->getChemicalObject(0);
-    if (!chemical ||
-        (chemical->getStateFlags() & ksys::chm::Object::StateFlag_ElementChanging) == 0)
+    if (!chemical || (chemical->getStateFlags() & ksys::chm::Object::StateFlag_ReactionActive) == 0)
         setFinished();
 
     if (isFinishedAS(0, 0)) {

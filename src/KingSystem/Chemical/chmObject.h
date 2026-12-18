@@ -64,8 +64,9 @@ public:
     /// Returns the chemical state flags of the object.
     u16 getStateFlags() const { return mStateFlags; }
 
-    /// State flag set while the element accumulators of the object are still changing.
-    static constexpr u16 StateFlag_ElementChanging = 1 << 14;
+    /// State flag bit tested by AirOctaReactionKorog::calc_, which keeps reacting while this
+    /// flag is set. The flag's actual meaning is otherwise unknown.
+    static constexpr u16 StateFlag_ReactionActive = 1 << 14;
 
     /// The accumulated element state the chemical simulation recorded for this object.
     ChemicalState* getChemicalState() const { return mChemicalState; }
