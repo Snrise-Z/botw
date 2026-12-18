@@ -154,6 +154,10 @@ public:
     /// horse. The body (0x710084ef78) has not been decompiled yet; only its signature is known.
     static bool checkControllerX(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the player referenced by @a accessor is in a damage or death action.
+    static bool
+    isDamageOrDeathActionActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Returns whether the player referenced by the accessor can start the just-avoid slow motion.
     static bool canStartJustAvoidSlowMotion(const ksys::act::ActorLinkConstDataAccess& accessor);
 
