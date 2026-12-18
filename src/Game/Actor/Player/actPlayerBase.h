@@ -39,6 +39,10 @@ public:
     /// The weapon bonus rate of the player referenced by the accessor (1 if there is no player).
     static f32 getWeaponBonusRate(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Sets the transform of the player referenced by the accessor.
+    static void setMtx(const ksys::act::ActorLinkConstDataAccess& accessor,
+                       const sead::Matrix34f& mtx);
+
     /// Sets the extra energy/life of the player referenced by the accessor.
     static void setExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor, f32 energy);
     static void setExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor, f32 life);
