@@ -1445,7 +1445,6 @@ target_sources(uking PRIVATE
   aiMessageSenderDemoCall.h
   aiMessageSenderDisableDeleteByDistance.cpp
   aiMessageSenderDisableDeleteByDistance.h
-  aiMessageSenderDropNecklacePart.cpp
   aiMessageSenderDropNecklacePart.h
   aiMessageSenderDropOre.cpp
   aiMessageSenderDropOre.h
