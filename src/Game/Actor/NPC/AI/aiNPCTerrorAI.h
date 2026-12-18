@@ -11,8 +11,11 @@ public:
     ~NPCTerrorAI() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isChangeable() const override;
 
 protected:
     // static_param at offset 0x38
@@ -33,6 +36,11 @@ protected:
     sead::Vector3f* mTargetVel_d{};
     // dynamic_param at offset 0x78
     ksys::act::BaseProcLink* mTerrorEmitter_d{};
+
+    u8 _80[0xc]{};  // 0x80
+    /// Terror level the AI was entered with; the value of the TerrorLevel dynamic param.
+    int mTerrorLevel = 0;  // 0x8c
 };
+KSYS_CHECK_SIZE_NX150(NPCTerrorAI, 0x90);
 
 }  // namespace uking::ai

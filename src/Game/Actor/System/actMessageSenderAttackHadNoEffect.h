@@ -10,7 +10,11 @@ namespace uking::act {
 class MessageSenderAttackHadNoEffect : public MessageSender {
 public:
     explicit MessageSenderAttackHadNoEffect(ksys::act::Actor& actor)
-        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
+        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {
+        mPayload.lock.lock();
+        mPayload.link.acquire(&actor, false);
+        mPayload.lock.unlock();
+    }
 
     void* getUserData() override;
 
