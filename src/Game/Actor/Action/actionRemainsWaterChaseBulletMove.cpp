@@ -13,6 +13,17 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the two inlined core-id temporaries are assigned to the opposite stack slots;
+// the instructions, the control flow and the called functions are otherwise identical.
+void lerpVec3FrameRateIndependent(sead::Vector3f* from, const sead::Vector3f* to, f32 t) {
+    if ((from->x == 0.0f && from->y == 0.0f && from->z == 0.0f) ||
+        (to->x == 0.0f && to->y == 0.0f && to->z == 0.0f)) {
+        ksys::VFR::lerp(from, *to, t);
+    } else {
+        ksys::util::slerpVec3(from, to, ksys::VFR::getLerpFactor(t));
+    }
+}
+
 RemainsWaterChaseBulletMove::RemainsWaterChaseBulletMove(const InitArg& arg)
     : RemainsWaterBulletAction(arg), mWeakTimer(mActor, 0.0f, 0.0f),
       mTargetOffset(0.0f, 1.0f, 0.0f) {}

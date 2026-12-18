@@ -21,6 +21,10 @@ class GParamListObjectWolfLink;
 
 namespace uking::act {
 
+class ClothReactionUnit;
+
+// NON_MATCHING: the RTTI check helper is referenced by its own symbol rather than the original's
+// address; the runtime type check itself is identical.
 class WolfLink : public Enemy {
     SEAD_RTTI_OVERRIDE(WolfLink, Enemy)
 
@@ -78,6 +82,7 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
+    void preCalc() override;
     bool shouldUnload(u32* out_reason) override;
     bool startPreparingForPreDelete_() override;
     bool handleActorMessage(const ksys::Message* message) override;
@@ -121,6 +126,9 @@ public:
     /// Returns the restriction type of the current target, or 0 if it is not restricted.
     u64 getCurrentTargetRestrictedType();
 
+    /// Returns Wolf Link's maximum HP.
+    s32 getMaxHp() override;
+
     /// Returns Wolf Link's defense power, derived from its heart level.
     s32 getDefensePower();
 
@@ -142,6 +150,26 @@ public:
     void clearBoneControlLookAt();
 
 private:
+    /// Expires the restrictions on targets that can be attacked again, and re-sorts the list.
+    void updateRestrictedTargets();
+
+    /// Ends invincibility and the power-up food effect once their timers have run out, and
+    /// updates the attack-attitude animation state flag.
+    void updateInvincibleAndPowerUpTimers();
+
+    /// Samples the "player safety restart" statistics and records a safe respawn position when
+    /// Wolf Link is on the ground.
+    void updateSafeRestartPos();
+
+    /// Updates the flag that records whether the current target can be reached on the nav mesh.
+    void updateTargetReachableFlag();
+
+    /// Drives the tackle attack state machine from the animation sequence events.
+    void updateTackleAttackMaybe();
+
+    /// Starts a tackle attack against the current target.
+    void startTackleAttackMaybe();
+
     /// Returns the index of the restricted target with the given actor id, or -1 if there is none.
     s32 findRestrictedTargetIndex(u32 actor_id) const {
         const s32 size = mRestrictedTargets.size();
@@ -205,12 +233,16 @@ private:
     /* 0x1694 */ s32 mNumRestrictedTargets = 0;
 
 public:
-    /// State flags of the Wolf Link actor; bit 2 is set while Wolf Link is invincible, bit 3 while
-    /// the bone control is looking at a target and bit 13 while the current target is reachable.
+    /// State flags of the Wolf Link actor; bit 0 is set while a tackle attack is active, bit 2
+    /// while Wolf Link is invincible, bit 3 while the bone control is looking at a target, bit 9
+    /// while the attack attribute should be chosen from the target and bit 13 while the current
+    /// target is reachable.
     /* 0x1698 */ sead::BitFlag16 mFlags;
 
 private:
-    /* 0x169a */ u8 _169a{};
+    /// Number of times a critical hit against a Stalfos has been rolled for without succeeding;
+    /// it lowers the chance of the next roll.
+    /* 0x169a */ u8 mVSStalfosCritCounter{};
 };
 KSYS_CHECK_SIZE_NX150(WolfLink, 0x16a0);
 

@@ -12,11 +12,18 @@ namespace uking {
 /// today.
 class AmiiboHistoryEntry {
 public:
-    sead::FixedSafeString<48> mName;                          // 0x00
-    AmiiboCharacterId mCharacterId{AmiiboCharacterId::None};  // 0x48
-    AmiiboId mAmiiboId{0x1869f};                              // 0x4c
+    AmiiboHistoryEntry();
+
+    /// Parses an entry from the string @a str was stored as by
+    /// generateAmiiboHistoryEntryString(): "<name>_<character id>_<amiibo id>_<times used
+    /// today>". Returns whether @a str contained exactly the four expected fields.
+    bool fromString(const sead::SafeString& str);
+
+    sead::FixedSafeString<48> mName;  // 0x00
+    AmiiboCharacterId mCharacterId;   // 0x48
+    AmiiboId mAmiiboId;               // 0x4c
     /// How many times the amiibo was used today.
-    s32 mUseCount = 0;  // 0x50
+    s32 mUseCount;  // 0x50
 };
 KSYS_CHECK_SIZE_NX150(AmiiboHistoryEntry, 0x58);
 
