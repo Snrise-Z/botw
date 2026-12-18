@@ -22,6 +22,9 @@ protected:
     const int* mDgnRotDir_m{};
     // map_unit_param at offset 0xd0
     const float* mTiltAngle_m{};
+    // 0xd8
+    f32 mTargetRotRad{};
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateInOrder, 0xe0);
 
 }  // namespace uking::action

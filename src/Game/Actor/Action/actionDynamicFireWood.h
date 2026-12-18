@@ -18,6 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    bool canTriggerDemo() override;
+
+    // 0x41
+    bool mIsEaten{};
 };
+KSYS_CHECK_SIZE_NX150(DynamicFireWood, 0x48);
 
 }  // namespace uking::action

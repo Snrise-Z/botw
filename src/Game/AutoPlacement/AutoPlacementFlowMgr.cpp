@@ -2,11 +2,61 @@
 #include <container/seadBuffer.h>
 #include <evfl/ResActor.h>
 #include <heap/seadExpHeap.h>
+#include <math/seadMathCalcCommon.h>
+#include "Game/AutoPlacement/AutoPlacement.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 
 namespace uking {
 
 SEAD_SINGLETON_DISPOSER_IMPL(AutoPlacementFlowMgr)
+
+void* autoPlacementBfevflAlloc(size_t size, size_t alignment, void* userdata) {
+    return static_cast<sead::Heap*>(userdata)->alloc(size, alignment);
+}
+
+void autoPlacementBfevflFree(void* ptr, void* userdata) {
+    static_cast<sead::Heap*>(userdata)->free(ptr);
+}
+
+/// Marks the flow node of @a done as finished, unless it is already being processed.
+static void finishFlowNode(evfl::ActionDoneHandler& done) {
+    if (done.IsFlowchart()) {
+        if (done.GetFlowchartContext() && done.GetNodeIdx() >= 0 && done.GetFlowchartObj() &&
+            !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (done.GetFlowchartObj() && !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromTimelineImpl();
+        }
+    }
+}
+
+void apActionEquipCategory(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    auto* placement = static_cast<AutoPlacementFlowRes*>(arg.actor_user_data)->placement;
+
+    s32 category = -1;
+    if (arg.param_accessor.FindInt(&category, "Category"))
+        placement->setItemUseCategory(category);
+
+    finishFlowNode(done);
+}
+
+void apActionUnknown(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    finishFlowNode(done);
+}
+
+int apQueryGroundNorm(const evfl::QueryArg& arg) {
+    f32 angle;
+    if (!arg.param_accessor.FindFloat(&angle, "Angle"))
+        return -1;
+
+    auto* flow = static_cast<AutoPlacementFlowRes*>(arg.actor_user_data);
+    const f32 normal_y = flow->placement->getActiveThing()->getHitNormal().y;
+    return normal_y > sead::Mathf::cos(sead::Mathf::deg2rad(angle));
+}
 
 const char* sFlowResNamesData[] = {
     "AutoPlacement_Animal.bfevfl",
