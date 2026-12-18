@@ -11,12 +11,15 @@ public:
     ~MessageReceiverBossBattleRoomRotate() override = default;
     int receive(const ksys::Message& message) override;
 
+    /// The command of the last message copied into the payload.
+    u32 getCommand() const { return mCommand; }
+
 private:
     // The first two fields of the payload form an 8-byte value that is always copied as a
     // whole; keep them grouped so that the compiler can do that with a single access.
     struct Rotation {
-        /* 0x00 */ u32 x = 0;
-        /* 0x04 */ u32 y = 0;
+        /* 0x00 */ f32 x = 0;
+        /* 0x04 */ f32 y = 0;
     };
 
     struct Payload {
