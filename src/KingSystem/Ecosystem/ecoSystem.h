@@ -146,6 +146,9 @@ public:
 
     s32 getFieldMapArea(f32 x, f32 z) const { return getMapArea(mFieldMapArea, x, z); }
 
+    /// Returns the map area of the MapTower map at the given position.
+    s32 getMapTowerArea(f32 x, f32 z) const { return getMapArea(mMapTower, x, z); }
+
     void getAreaItems(s32 areaNum, AreaItemType type, AreaItemSet* out) const;
     void getStatusEffectInfo(StatusEffect statusEffectIdx, s32 idx, StatusEffectInfo* out) const;
     void getAreaNameByNum(s32 areaNum, const char** out) const;
