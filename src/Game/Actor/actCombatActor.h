@@ -1,10 +1,14 @@
 #pragma once
 
+#include <container/seadBuffer.h>
+#include <prim/seadSafeString.h>
+
 #include "Game/Actor/actDynamicActor.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
-}
+class WeaponBase;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -38,11 +42,25 @@ public:
     void dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
 
     /// Recomputes the links of the actors held by this actor's weapons.
-    virtual void fixupLinkedActorArray();
+    void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors) override;
+
+    // The virtuals below are declared in vtable order because subclasses override them and the
+    // slots have to line up with the original binary.
+
     /// Returns whether every equipped weapon is prepared.
     virtual bool isEquippedWeaponPreparedMaybe();
+    /// Equips @a weapon in the given slot.
+    virtual bool equipWeapon(s32 slot, ksys::act::WeaponBase* weapon, bool a, bool b);
+    /// Writes the name of the arrow the actor shoots into @a out; returns whether one was found.
+    virtual bool getArrowName(sead::BufferedSafeString* out) const;
+    /// Returns whether the actor is currently blocking with its shield.
+    virtual bool isGuard();
+    /// Returns whether the actor just blocked an attack (a parry).
+    virtual bool isGuardJust();
     /// Returns the base attack power of the actor.
     virtual s32 getBaseAtkPower();
+    /// Returns whether the actor uses the horse rider parameters.
+    virtual bool usesHorseRiderParams() const;
     /// Returns whether any equipped weapon has attack information.
     virtual bool hasAnyWeaponAttackInfo();
     /// Returns whether any equipped weapon is guarding.
@@ -51,6 +69,11 @@ public:
     virtual bool isAnyWeaponGuardJust();
     /// Returns whether the actor has a watchdog weapon equipped.
     virtual bool hasWatchmanEquipWeapon();
+    /// Equips the actor with its initial weapons.
+    virtual bool createInitialWeapons();
+    /// Returns the name of the equipment item parameter of the given slot, or null if there is
+    /// no such parameter.
+    virtual const char* getEquipItemParamName(s32 slot) const;
     /// Updates the damage of every equipped weapon.
     virtual void updateWeaponsDamage();
 

@@ -19,11 +19,19 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Part, 0xb8);
 
+    /// Returns the part whose chemical object is named @a name, or nullptr if there is none.
+    /// The body (0x7100708d6c) has not been decompiled yet; only its signature is known.
+    Part* findPartByName(const sead::SafeString& name);
+
     /* 0x08 */ sead::Buffer<Part> mParts;
 };
 KSYS_CHECK_SIZE_NX150(GolemChemicalController, 0x18);
 
 /// Returns whether any of @a controller's parts is in the chemical vanished state.
 bool hasGolemPartChemicalVanished(const GolemChemicalController* controller);
+
+/// Adds @a part's chemical to the world, enables its power and starts its chemical animation.
+/// The body (0x71007089bc) has not been decompiled yet; only its signature is known.
+void activateGolemPartChemical(GolemChemicalController::Part* part);
 
 }  // namespace uking::act

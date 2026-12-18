@@ -14,7 +14,7 @@ public:
     OffsetActorBind();
 
     void update(sead::Matrix34f* mtx) override;
-    bool updateAfterWorldMatrix() override;
+    bool updateAfterWorldMatrix(ksys::act::Actor* actor) override;
 
     /// The transform of the bound actor relative to the actor this bind is attached to.
     /* 0x28 */ sead::Matrix34f mOffsetMtx = sead::Matrix34f::ident;

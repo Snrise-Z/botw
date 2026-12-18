@@ -82,6 +82,8 @@ public:
     const ParamPack& getAiTreeParams() const { return mAiTreeParams; }
     u32 getI() const { return mI; }
     bool isActorDeletedOrDeleting() const;
+    /// Returns the flags that control the root AI's state machine.
+    const sead::BitFlag16& getRootAiFlags() const { return mRootAiFlags; }
 
     const Actions& getActions() const { return mActions; }
     const Ais& getAis() const { return mAis; }

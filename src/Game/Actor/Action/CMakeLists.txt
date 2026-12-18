@@ -2399,6 +2399,7 @@ target_sources(uking PRIVATE
   actionOpenThanksE3.h
   actionPauseMenuPlayerWait.cpp
   actionPauseMenuPlayerWait.h
+  actionPlaceIgniteActorASController.cpp
   actionPlaceIgniteActorASController.h
   actionPhysBodyPartLod.cpp
   actionPhysBodyPartLod.h
