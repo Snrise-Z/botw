@@ -341,6 +341,13 @@ bool cannotSeeEnemyTarget(ksys::act::Actor* actor, f32 range, f32 min_height, f3
 /// The body (0x710072e304) has not been decompiled yet; only its signature is known.
 bool isPosOnNavMesh(const sead::Vector3f& pos, f32 radius);
 
+/// @return whether the nav mesh line of sight from @a from to @a to is clear within
+/// @a tolerance, writing the clearance position to @a out when it is not null. @a height_diff
+/// bounds the vertical difference between the two positions.
+bool checkNavMeshLineOfSightPosToPosWithTolerance(const sead::Vector3f& from,
+                                                  const sead::Vector3f& to, sead::Vector3f* out,
+                                                  f32 tolerance, f32 height_diff);
+
 /// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
 /// parts.
 /// The body (0x7100726f28) has not been decompiled yet; only its signature is known.
@@ -781,6 +788,12 @@ void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& na
 /// boss's body is moved by the character controller.
 /// The body (0x710071e0d8) has not been decompiled yet; only its signature is known.
 void setPriestBossFreeMoving(bool free_moving, ksys::act::Actor* actor);
+
+/// Writes the height of the grass at @a pos to @a height and returns whether @a pos is in grass:
+/// 0 if there is no grass at @a pos, 1 if there is, and 2 if the grass also satisfies an extra
+/// state condition.
+/// The body (0x710072c278) has not been decompiled yet; only its signature is known.
+s32 getGrassHeightIfPosInGrass(f32* height, const sead::Vector3f& pos);
 
 }  // namespace uking::act
 
