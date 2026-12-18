@@ -793,4 +793,114 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
     syncSubSlotAS();
 }
 
+void RideableBase::ASController::clearPendingASIfNamedMaybe(const char* name, va_list args) {
+    if ((mASRequestFlags & 0x400) != 0)
+        return;
+
+    const sead::SafeString& current = mASList->getCurrentASName(0, 0);
+    while (name != nullptr) {
+        if (current == name)
+            mASRequestFlags |= 0x10;
+        if (mPendingASName == name) {
+            mPendingASName = sead::SafeString::cEmptyString;
+            mPendingASSlot = 0;
+        }
+        name = va_arg(args, const char*);
+    }
+}
+
+// NON_MATCHING: code generation only; this build emits the block that turns "the current AS was
+// found in the name list" into a return once for each of the two loop paths that reach it, while
+// the original shares a single copy. The calls, the flags and the control flow are identical.
+void RideableBase::ASController::cancelRequestedASByNames(const char* name, va_list args) {
+    if ((mASRequestFlags & 0x400) != 0)
+        return;
+
+    const sead::SafeString& current = mASList->getCurrentASName(0, 0);
+    if (name == nullptr) {
+        mASRequestFlags |= 0x10;
+        mPendingASName = sead::SafeString::cEmptyString;
+        mPendingASSlot = 0;
+        return;
+    }
+
+    // Whether the current AS and the pending AS have not been found in the name list yet.
+    bool current_not_listed = true;
+    bool pending_not_listed = true;
+    do {
+        if (current_not_listed && current == name)
+            current_not_listed = false;
+        if (pending_not_listed) {
+            if (mPendingASName == name) {
+                // Once the pending AS has been found too the request is kept as is.
+                if (!current_not_listed)
+                    return;
+                pending_not_listed = false;
+            }
+        } else if (!current_not_listed) {
+            return;
+        }
+        name = va_arg(args, const char*);
+    } while (name != nullptr);
+
+    if (current_not_listed)
+        mASRequestFlags |= 0x10;
+    if (pending_not_listed) {
+        mPendingASName = sead::SafeString::cEmptyString;
+        mPendingASSlot = 0;
+    }
+}
+
+bool RideableBase::ASController::isRequestedASAnyOf(const char* name, va_list args) {
+    while (name != nullptr) {
+        if (mPendingASName == name)
+            return true;
+        name = va_arg(args, const char*);
+    }
+    return false;
+}
+
+void RideableBase::ASController::requestSubSlotResync() {
+    mASRequestFlags |= 0x80;
+}
+
+// NON_MATCHING: code generation only; this build zero-extends the 16-bit AS request flags with a
+// redundant mask before testing the sub-slot resync bit. The flags, the calls and the control flow
+// are identical.
+void RideableBase::ASController::syncSubSlotAS() {
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    for (s32 i = 0; i < 3; ++i) {
+        if ((mASRequestFlags & 0x40) == 0)
+            continue;
+
+        if ((mASRequestFlags & 0x80) == 0) {
+            const sead::SafeString& cur_sub = mASList->getCurrentASName(1, i);
+            if (!cur_sub.isEmpty() && cur_sub != mSlotASNames[i])
+                continue;
+        }
+
+        const sead::SafeString& cur_sub = mASList->getCurrentASName(1, i);
+        const sead::SafeString& cur_main = mASList->getCurrentASName(0, i);
+        if (cur_main.isEmpty()) {
+            if (mASList->invokeSequenceFunction(1, i, &ksys::as::Sequence::hasAnim))
+                mASList->resetSequence(1, i, true);
+            mSlotASNames[i] = sead::SafeString::cEmptyString;
+            continue;
+        }
+
+        if (cur_sub == cur_main) {
+            if ((mASRequestFlags & 0x80) == 0)
+                continue;
+        } else {
+            mASList->startAnimationMaybe(-1.0f, -1.0f, cur_main, 1, i, true);
+        }
+        mASList->linkSequences(1, 0, i, i);
+        mSlotASNames[i] = cur_main;
+    }
+
+    mASRequestFlags &= ~0x80;
+}
+
 }  // namespace uking::act

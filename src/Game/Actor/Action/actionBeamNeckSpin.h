@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionNeckSpin.h"
+#include "Game/Actor/actBeamHelper.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,14 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
+    /// Returns the name of the actor to create the beam with.
+    virtual const sead::SafeString& getBeamActorName() const;
+    /// Returns the key the beam actor is registered under.
+    virtual const sead::SafeString& getBeamActorKey() const;
+    /// Returns how many frames the beam is allowed to grow, or -1 for no limit.
+    virtual s32 getMaxLengthTime() const;
 
 protected:
     void calc_() override;
@@ -33,6 +42,9 @@ protected:
     const sead::Vector3f* mBeamDirection_s{};
     // map_unit_param at offset 0xb0
     const float* mBeamRange_m{};
+    // 0xb8
+    uking::act::BeamHelper mBeamHelper;
 };
+KSYS_CHECK_SIZE_NX150(BeamNeckSpin, 0x178);
 
 }  // namespace uking::action
