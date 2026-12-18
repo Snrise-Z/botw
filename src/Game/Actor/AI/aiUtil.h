@@ -138,6 +138,10 @@ void debugPrintMaybe(const u32* flags, const sead::Vector3f& pos, const sead::Co
 /// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
 bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 
+/// Returns whether @a actor is expected to hit the ground during this frame.
+/// The body (0x71005e1064) has not been decompiled yet; only its signature is known.
+bool willHitGroundThisFrame(ksys::act::Actor* actor);
+
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
