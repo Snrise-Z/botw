@@ -4,6 +4,8 @@
 #include <prim/seadSafeString.h>
 
 #include "Game/UI/uiAddOnContentShop.h"
+#include "Game/UI/uiButtonGuide.h"
+#include "Game/UI/uiGuideTable.h"
 #include "Game/UI/uiPartBase.h"
 #include "KingSystem/Framework/frmState.h"
 #include "KingSystem/Utils/Types.h"
@@ -17,18 +19,6 @@ class LayoutEx;
 namespace uking::ui {
 
 class PaPauseSavePart;
-
-/// One variant of a button guide: the icon frame to show and the message id to display.
-struct ButtonGuide {
-    s32 frame;
-    sead::SafeString message;
-};
-
-/// A set of button guide variants and the number of variants that are actually available.
-struct GuideTable {
-    s32 count;
-    const ButtonGuide* guides;
-};
 
 /// The part of the pause menu's save screen that owns the six sub-menu tabs (options, system,
 /// controller, DLC, eShop and "to title") and the control guide shown in "Pa_AllTips_00".

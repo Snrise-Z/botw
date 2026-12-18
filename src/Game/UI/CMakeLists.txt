@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiArmorInfo.h
+  uiButtonGuide.h
   uiCheckAnimPart.h
   uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
@@ -16,6 +17,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiFullSizeJpegTextureResource.h
+  uiGuideTable.h
   uiHeartDisplayMgr.cpp
   uiHeartDisplayMgr.h
   uiHeartGauge.cpp
