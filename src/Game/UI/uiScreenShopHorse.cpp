@@ -533,9 +533,9 @@ void ScreenShopHorse::onButtonDownStart(eui::AnimButton* button) {
     ksys::gdt::setFlag_Horse_IsSelected(true, false);
 }
 
-// NON_MATCHING: sead's non-trivial HorseColorInfo constructors emit default-initialization that the
-// original omitted (the values are overwritten immediately afterwards), making this function
-// larger.
+// NON_MATCHING: setAnimFrameFromNameSuffixNumber() is still undecompiled in this build, so the
+// compiler cannot drop its unused first argument and sets it up on every call; logic is otherwise
+// identical.
 void ScreenShopHorse::updateShopHorseAppearancePanes(s32* animal_type, s32* nature,
                                                      s32 collar_type) {
     if (mSpAnimator) {
@@ -552,7 +552,11 @@ void ScreenShopHorse::updateShopHorseAppearancePanes(s32* animal_type, s32* natu
 
     mgr->applyColorMaterialAnim(*animal_type, *nature, collar_type);
 
-    HorseColorInfo info;
+    // initHorseColorInfoDefaults() fills in every field below, so the original does not
+    // default-construct `info`; sead's Color4f/FixedSafeString constructors would otherwise emit
+    // stores that the original does not have.
+    alignas(HorseColorInfo) u8 info_buffer[sizeof(HorseColorInfo)];
+    HorseColorInfo& info = *reinterpret_cast<HorseColorInfo*>(info_buffer);
     initHorseColorInfoDefaults(&info);
     mgr->getHorseColorInfo(&info);
 
