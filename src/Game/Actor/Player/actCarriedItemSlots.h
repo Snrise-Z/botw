@@ -67,6 +67,10 @@ public:
     bool calcItemMtx(sead::Matrix34f* out, s32 index);
     bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool isInActiveCarryBoxDemo() const;
+    /// Returns whether the player carry box manager has an active player and these slots are the
+    /// slots it is currently managing. The body (0x710065f954) has not been decompiled yet; only
+    /// its signature is known.
+    bool isHeldByPlayer() const;
 
     s32 getNumItems();
     s32 getNumFairyItems();

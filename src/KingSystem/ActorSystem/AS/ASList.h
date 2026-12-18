@@ -76,6 +76,8 @@ void initSlotNames(void* names);
 
 /// Callback used by ASList::getSequenceValue to read the current frame of a sequence slot.
 f32 getSlotFrame(void* slot);
+/// Callback used by ASList::getSequenceValue to read the start frame of a sequence slot.
+f32 getSlotStartFrame(void* slot);
 /// Callback used by ASList::getSequenceValue to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 /// Callback used by ASList::getSequenceValue to read the end frame of a sequence slot.
@@ -263,6 +265,10 @@ public:
 
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
+
+    /// Links the animation of the sequence at (@a set_a, @a seq_a) to the frame range of the
+    /// sequence at (@a set_b, @a seq_b) of this list.
+    void linkSequences(s32 set_a, s32 set_b, s32 seq_a, s32 seq_b);
 
     /// Sets the weight of the animation of the sequence at (@a set_idx, @a seq_idx). When the
     /// sequence set is bound to the bone pair of this list, the pending partial animation update
