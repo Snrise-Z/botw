@@ -3,6 +3,7 @@
 #include <gfx/seadTextWriter.h>
 #include <heap/seadDisposer.h>
 #include <heap/seadHeap.h>
+#include <prim/seadBitFlag.h>
 
 #include "KingSystem/Effect/eftEffect.h"
 #include "KingSystem/Effect/eftEffectModelMgr.h"
@@ -51,7 +52,15 @@ public:
     void searchAndEmitELink(const sead::SafeString& asset_key_name, xlink2::HandleELink* handle);
 
 private:
-    u8 _192b0[0x193e0 - 0x192b0];
+    u8 _192b0[0x192f4 - 0x192b0];
+
+public:
+    /// Various flags that control the effect system. Bit 12 is set while the water surface is
+    /// moving and cleared once it stops.
+    sead::BitFlag32 mFlags;  // 0x192f4
+
+private:
+    u8 _192f8[0x193e0 - 0x192f8];
 
 public:
     // Countdown that delays killing the ELink event until it reaches two.

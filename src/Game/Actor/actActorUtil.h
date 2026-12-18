@@ -258,6 +258,16 @@ bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
 
+/// Checks whether @a actor is within @a dist of the actor referenced by @a link.
+/// The body (0x710073033c) has not been decompiled yet; only its signature is known.
+bool isActorWithinDistOfLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, f32 dist);
+
+/// Checks whether the segment from @a from to @a to is far enough (at least @a dist) away from
+/// the enemy threats of @a actor.
+/// The body (0x710001a2b0) has not been decompiled yet; only its signature is known.
+bool isSegmentAwayFromEnemyThreats(ksys::act::Actor* actor, const sead::Vector3f* from,
+                                   const sead::Vector3f* to, f32 dist);
+
 /// Checks whether there is a clear line of sight from @a actor to @a target_pos within @a radius.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072cb78) has not been decompiled yet; only its signature is known.

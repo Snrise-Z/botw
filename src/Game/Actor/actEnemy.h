@@ -80,6 +80,20 @@ public:
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
 
+    /// Returns whether the weapon in slot @a slot is currently held by the player.
+    /// The body (0x7100016284) has not been decompiled yet; only its signature is known.
+    bool isWeaponSlotTakenByPlayerMaybe(s32 slot);
+
+    /// Returns whether the weapon in slot @a slot was lost (dropped or destroyed).
+    /// The body (0x71000161a4) has not been decompiled yet; only its signature is known.
+    bool isWeaponSlotLostMaybe(s32 slot);
+
+    /// Returns the number of weapon slots the enemy has.
+    u32 getNumWeaponSlots() const { return mNumWeaponSlots; }
+
+    /// Returns the array of weapon slot links; it has getNumWeaponSlots() entries.
+    ksys::act::BaseProcLink* getWeaponSlots() { return mWeaponSlots; }
+
     /// Returns whether the enemy is currently blocking with its shield.
     virtual bool isGuard();
     /// Returns whether the enemy just blocked an attack (a parry).
