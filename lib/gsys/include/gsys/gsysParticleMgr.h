@@ -34,6 +34,13 @@ public:
 
     nn::vfx::System* getNnVfxSystem() const { return mPtclSystem; }
 
+    /// True if the particle system calculates its emitters in batches with stream out.
+    bool isBatchProcessStreamOutEnabled() const {
+        // nn::vfx::System does not model its flag bytes yet, so the flag is read at its real
+        // offset inside the first opaque member.
+        return mPtclSystem->_8[0x35 - 0x08] != 0;
+    }
+
     /// True if the given particle groups have to be drawn for the given pass mask.
     bool isNeedDraw(const s32* groups, s32 count, u32 mask) const;
     /// Draws the given particle groups.

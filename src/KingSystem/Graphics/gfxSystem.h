@@ -37,10 +37,15 @@ public:
     void calcModelSceneCalcRenderView(u32 view_index) override;
     void drawModelSceneBG(agl::DrawContext* draw_context, u32 view_index, gsys::ModelScene* scene,
                           gsys::ModelSceneContext* context) override;
-    void drawModelSceneOpa(u32 view_index) override;
-    void drawModelSceneXlu(u32 view_index) override;
-    void drawModelScenePfx(u32 view_index) override;
-    void drawModelSceneFinalImage(u32 view_index) override;
+    void drawModelSceneOpa(agl::DrawContext* draw_context, u32 pass_index, gsys::ModelScene* scene,
+                           gsys::ModelSceneContext* context) override;
+    void drawModelSceneXlu(agl::DrawContext* draw_context, u32 pass_index, gsys::ModelScene* scene,
+                           gsys::ModelSceneContext* context) override;
+    void drawModelScenePfx(agl::DrawContext* draw_context, u32 pass_index, gsys::ModelScene* scene,
+                           gsys::ModelSceneContext* context) override;
+    void drawModelSceneFinalImage(agl::DrawContext* draw_context, u32 pass_index,
+                                  gsys::ModelScene* scene,
+                                  gsys::ModelSceneContext* context) override;
 
     void drawProcedural(int index, gsys::ModelRenderCache* cache) override;
 

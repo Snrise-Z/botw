@@ -6,11 +6,18 @@
 #include <mc/seadWorkerMgr.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
+#include "KingSystem/Graphics/aglLightPrePass.h"
 #include "KingSystem/Graphics/gsysLayer3D.h"
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneDebug.h"
+#include "gsys/gsysModelSceneFx.h"
+#include "gsys/gsysModelSceneGI.h"
+#include "gsys/gsysModelScenePfx.h"
+#include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysParticleMgr.h"
+#include "gsys/gsysRenderBufferContext.h"
 #include "gsys/gsysShaderContext.h"
 #include "gsys/gsysSnapshotTextureMgr.h"
 
@@ -297,6 +304,418 @@ void ModelScene::calc(sead::WorkerMgr* worker, u32 type, u32 num, u32 first_job)
     // Without a worker manager the jobs run one after another.
     for (u32 i = 0; i < first_job; ++i)
         mJobs[i].invoke();
+}
+
+// NON_MATCHING: only register allocation and instruction selection differ. The original keeps the
+// view context and the draw context in different registers, uses the 32-bit multiply-add form for
+// the view lookups where this build uses the 64-bit one, and materialises the alpha mask at a
+// different point. The operations and the control flow are identical (2656 vs 2664 bytes).
+void ModelScene::drawOpa(agl::DrawContext* draw_context, s32 view) const {
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
+    if (!context.isDrawEnabled())
+        return;
+
+    mBuffer.allocRenderBuffer(draw_context, &context, mDebug);
+
+    RenderBufferContext* buffer_context = mBuffer.mRenderBufferContext;
+    context.bindDefaultFrameBuffer(draw_context, false);
+
+    if (!mBuffer.isPreDeferredShadingValid(context))
+        mShadow.drawDepthShadow(draw_context, &context);
+
+    mGI.drawPlanarReflection(draw_context, &context);
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneOpa(
+            draw_context, 0, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    const bool bind_gbuffer = mBuffer.bindGBuffer(draw_context, &context);
+    const bool draw_z_pre_pass = mBuffer.drawZPrePass(draw_context, &context);
+
+    // bVar2: the G-Buffer or the Z pre-pass was drawn, so the deferred shading passes follow.
+    bool gbuffer_used = false;
+    // bVar3: the pre-deferred-shading pass was set up and has to be invalidated afterwards.
+    bool pre_shading_used = false;
+
+    if (bind_gbuffer) {
+        mBuffer.drawGBufferOpa(draw_context, context);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 2, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluSeal))
+            mBuffer.drawGBufferXluSeal(draw_context, context);
+
+        mBuffer.drawGBufferOpaBlend(draw_context, &context);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 3, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        if (!mBuffer.isPreDeferredShadingValid(context)) {
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 1, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Xlu))
+                mBuffer.drawGBufferXlu(draw_context, &context, false);
+
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 7, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            mBuffer.expandGBuffer(draw_context, &context);
+        } else {
+            if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Xlu))
+                mBuffer.drawGBufferXluOpa(draw_context, context);
+
+            mBuffer.beginGBufferPreShading(draw_context, &context, mGI);
+
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 4, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            mShadow.drawDepthShadow(draw_context, &context);
+            mShadow.drawSSAO(draw_context, &context, *buffer_context);
+            mBuffer.drawGBufferPreShading(draw_context, &context, mShadow);
+            mShadow.releaseSSAO(&context);
+
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 6, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            mBuffer.endGBufferPreShading(draw_context, &context);
+
+            if (ParticleMgr::instance()->isBatchProcessStreamOutEnabled() &&
+                (context.mParticleFlags & 2) != 0)
+                ParticleMgr::instance()->BatchCalculationStreamOutEmitter(
+                    draw_context, context.mParticleDrawArg, 2);
+
+            pre_shading_used = true;
+        }
+
+        gbuffer_used = true;
+    } else if (draw_z_pre_pass) {
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 7, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        mBuffer.expandGBuffer(draw_context, &context);
+        gbuffer_used = true;
+    }
+
+    if (gbuffer_used) {
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 8, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        if (!pre_shading_used)
+            mFx.drawVolumeMask(draw_context, &context, *buffer_context, &mShadow);
+
+        if (mShadow.isDepthShadowEnabled() &&
+            (mShadow.mDepthShadowCascadeMask & (1 << context.mViewIndex)) != 0) {
+            mShadow.mDepthShadowInfo.getDepthShadow(context.mViewIndex).mShadowMap.freeHalf();
+        }
+
+        mGI.drawLocalReflection(draw_context, &context, *buffer_context);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 9, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        mGI.drawLightPrePass(draw_context, &context, *buffer_context);
+        buffer_context->release(context.mViewIndex, 0x20000);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 0xa, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        if (mGI.isLightPrePassEnabled()) {
+            mGI.drawSSII(draw_context, &context, *buffer_context,
+                         mGI.mLightPrePass->getContext(context.mViewIndex)
+                             .mLightBufferSampler.getTextureData());
+        }
+
+        if ((context.mRenderFlags & 0x200) == 0)
+            buffer_context->release(context.mViewIndex, 4);
+
+        if (!pre_shading_used)
+            mShadow.drawSSAO(draw_context, &context, *buffer_context);
+
+        mShadow.drawShadowPrePass(draw_context, &context, *buffer_context);
+
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal)) {
+            mFx.drawDecal(draw_context, &context, *buffer_context, &mShadow);
+            mFx.drawDecalTrailShadowPrePassAlpha(
+                draw_context, context.mViewIndex, *buffer_context, mShadow.mShadowPrePass,
+                &mShadow.mShadowPrePass->getView(context.mViewIndex).mSampler.getTextureData());
+        }
+
+        mGI.drawSSSSS(draw_context, &context);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 0xb, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        if (mBuffer.isDeferredShadingValid(context)) {
+            mBuffer.beginDeferredShading(draw_context, &context);
+
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 0xc, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            mBuffer.drawDeferredShading(draw_context, &context);
+
+            if (mPassCallback != nullptr)
+                mPassCallback->drawModelSceneOpa(
+                    draw_context, 0xd, const_cast<ModelScene*>(this),
+                    const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+            mBuffer.endDeferredShading(draw_context, &context);
+        }
+    }
+
+    context.bindDefaultFrameBuffer(draw_context, false);
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OpaqueAlphaMask)) {
+        // The option forces the alpha-masked models into the pass with an extra mask bit.
+        const u32 mask = (mOptionFlags & 0x10000) != 0 ? 0x20000200 : 0x20000000;
+        ModelRenderContext::DrawArg arg(
+            "Model(Opa+AlphaMask)", context.getRenderQueue(ModelSceneContext::QueueType::Opa),
+            sead::BitFlag<u32>(mask), 0, static_cast<ModelEnum::ShaderAssignType>(0), 0, 0x20,
+            0xffff);
+        arg.mPassIndex = 1;
+        context.draw(draw_context, arg);
+    }
+
+    if (pre_shading_used)
+        mBuffer.invalidateGBufferPreShading(&context, mGI);
+
+    mBuffer.drawOutline(draw_context, &context);
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::DepthSilhouette)) {
+        context.drawQueue(draw_context, "Model(DepthSilhoutte/ZOnly)",
+                          ModelSceneContext::QueueType::Opa, sead::BitFlag<u32>(1), 0,
+                          static_cast<ModelEnum::ShaderAssignType>(3),
+                          ModelSceneContext::ViewProjType::View, 2, 0xffff);
+    }
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OpaqueAlphaMask)) {
+        context.drawQueue(draw_context, "Model(AfterDepthSilhoutte/Opa+AlphaMask)",
+                          ModelSceneContext::QueueType::Opa, sead::BitFlag<u32>(3), 0,
+                          static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+    }
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Xlu)) {
+        context.drawQueue(draw_context, "Model(XluDepthFill)", ModelSceneContext::QueueType::Xlu,
+                          sead::BitFlag<u32>(0x10), 0, static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+    }
+
+    if (!gbuffer_used)
+        mBuffer.expandDepthBuffer(draw_context, &context);
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluSeal)) {
+        context.drawQueue(draw_context, "Model(XluSeal)", ModelSceneContext::QueueType::Xlu,
+                          sead::BitFlag<u32>(0x100), 0, static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x30, 0xffff);
+    }
+
+    if (mDebug != nullptr)
+        mDebug->drawVisualizeOpa(draw_context, &context);
+
+    mBuffer.releaseOpa(context);
+    mShadow.releaseShadowPrePass(&context);
+    mShadow.releaseSSAO(&context);
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneOpa(
+            draw_context, 0xe, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    mGI.copyForSSIIReprojection(draw_context, &context, *buffer_context);
+    context.bindDefaultFrameBuffer(draw_context, false);
+}
+
+// NON_MATCHING: only register allocation and instruction scheduling differ. The original reloads
+// the view index at a different point and assigns the context and the draw context to other
+// registers. The operations and the control flow are identical (1248 vs 1244 bytes).
+void ModelScene::drawXlu(agl::DrawContext* draw_context, s32 view) const {
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
+    if (!context.isDrawEnabled())
+        return;
+
+    RenderBufferContext* buffer_context = mBuffer.mRenderBufferContext;
+    context.bindDefaultFrameBuffer(draw_context, false);
+
+    if ((buffer_context->getContext(context.mViewIndex).mRenderFlags &
+         RenderBufferContext::Context::RenderFlag_Water) != 0) {
+        mBuffer.updateIndirectBuffer(draw_context, &context, "UpdateIndirect(Water)");
+    }
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneXlu(
+            draw_context, 0, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    if ((buffer_context->getContext(context.mViewIndex).mRenderFlags &
+         RenderBufferContext::Context::RenderFlag_Water) != 0) {
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer))
+            mFx.drawWaterNormalModify(draw_context, &context, *buffer_context);
+
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluWater)) {
+            context.drawQueue(draw_context, "Model(OpaWater)", ModelSceneContext::QueueType::Opa,
+                              sead::BitFlag<u32>(0x100), 0,
+                              static_cast<ModelEnum::ShaderAssignType>(0),
+                              ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+            context.drawQueue(draw_context, "Model(XluWater)", ModelSceneContext::QueueType::Xlu,
+                              sead::BitFlag<u32>(0x400), 0,
+                              static_cast<ModelEnum::ShaderAssignType>(0),
+                              ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+        }
+
+        context.drawParticle(draw_context, *buffer_context, ParticlePass::Water,
+                             ParticleShaderType::Normal, 0, nullptr);
+
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer))
+            mFx.releaseWaterNormalModify(context.mViewIndex);
+    }
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneXlu(
+            draw_context, 1, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Xlu)) {
+        context.drawQueue(draw_context, "Model(Xlu)", ModelSceneContext::QueueType::Xlu,
+                          sead::BitFlag<u32>(0x20000000), 0,
+                          static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+    }
+
+    if (mFx.isCloudEnabled() && !mFx.isCloudDrawReduceBufffer() && !mFx.isCloudDrawAllocBufffer())
+        mFx.drawCloud(draw_context, &context);
+
+    if ((buffer_context->getContext(context.mViewIndex).mRenderFlags &
+         RenderBufferContext::Context::RenderFlag_Indirect) != 0) {
+        mBuffer.updateIndirectBuffer(draw_context, &context, "UpdateIndirect(Xlu)");
+    }
+
+    // Slot 0x11 of the pass textures has no enumerator in PassTextureType yet.
+    mGI.copyForLocalReflection(draw_context, &context, context.mPassTextures[17]->getTextureData());
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluIndirect)) {
+        context.drawQueue(draw_context, "Model(OpaIndirect)", ModelSceneContext::QueueType::Opa,
+                          sead::BitFlag<u32>(0x8), 0, static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+        context.drawQueue(draw_context, "Model(XluIndirect)", ModelSceneContext::QueueType::Xlu,
+                          sead::BitFlag<u32>(0x3), 0, static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+    }
+
+    if ((buffer_context->getContext(context.mViewIndex).mRenderFlags &
+         RenderBufferContext::Context::RenderFlag_ReducedBuffer) != 0 &&
+        mBuffer.beginReducedBuffer(draw_context, &context,
+                                   (buffer_context->getContext(context.mViewIndex).mRenderFlags &
+                                    RenderBufferContext::Context::RenderFlag_ReducedQuarter) !=
+                                       0)) {
+        context.drawQueue(draw_context, "Model(ReducedBuffer/Xlu)",
+                          ModelSceneContext::QueueType::Xlu, sead::BitFlag<u32>(0xc), 0,
+                          static_cast<ModelEnum::ShaderAssignType>(0),
+                          ModelSceneContext::ViewProjType::View, 0x20, 0xffff);
+        mBuffer.endReducedBuffer(draw_context, &context);
+    }
+
+    mShadow.drawShadowMask(draw_context, &context, *buffer_context);
+    context.bindDefaultFrameBuffer(draw_context, false);
+}
+
+// NON_MATCHING: only register allocation and instruction scheduling differ. This build saves one
+// callee-saved register fewer, tests the bound-layer flag with a byte load instead of loading the
+// whole flag word, and folds the screen buffer lookup that the original recomputes for the depth
+// of field texture. The operations and the control flow are identical (704 vs 716 bytes).
+void ModelScene::drawPostEffects(agl::DrawContext* draw_context, s32 view) const {
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
+    if (!context.isDrawEnabled())
+        return;
+
+    RenderBufferContext* buffer_context = mBuffer.mRenderBufferContext;
+    context.bindDefaultFrameBuffer(draw_context, false);
+
+    const bool bound_layer = isBoundLayer();
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelScenePfx(
+            draw_context, 0, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    if (bound_layer) {
+        const RenderBufferContext::Context& screen_buffer =
+            buffer_context->getContext(context.mViewIndex);
+
+        const agl::TextureData* dof_texture = nullptr;
+        if ((screen_buffer.mValidFlags & RenderBufferContext::Context::ValidFlag_FullColor) != 0)
+            dof_texture = &screen_buffer.mBufferData[0].mSampler2.getTextureData();
+
+        mPfx.drawDOF(draw_context, &context, dof_texture);
+        mPfx.drawGlareFilter(draw_context, context);
+        mFx.drawRadialBlur(draw_context, &context,
+                           buffer_context->getContext(context.mViewIndex)
+                               .mBufferData[1]
+                               .mSampler0.getTextureData());
+        mFx.drawRadialBlur2D(draw_context, &context,
+                             buffer_context->getContext(context.mViewIndex)
+                                 .mBufferData[0]
+                                 .mSampler0.getTextureData(),
+                             buffer_context->getContext(context.mViewIndex)
+                                 .mBufferData[1]
+                                 .mSampler0.getTextureData());
+    }
+
+    // The passes 7 and 9 have no enumerators in ParticlePass yet.
+    context.drawParticle(draw_context, *buffer_context, static_cast<ParticlePass>(7),
+                         ParticleShaderType::Normal, 0, nullptr);
+
+    const agl::TextureData* bloom_depth = mBuffer.selectBloomDepth(context.mViewIndex);
+    drawModelXluZPrePass(draw_context, &context, &bloom_depth);
+
+    context.drawParticle(draw_context, *buffer_context, static_cast<ParticlePass>(9),
+                         ParticleShaderType::Normal, 0, nullptr);
+
+    if (mDebug != nullptr)
+        mDebug->drawVisualizeXlu(draw_context, &context);
+
+    releaseTexture_(draw_context, context.mViewIndex);
+    mBuffer.releaseXlu(context);
+    mPfx.drawAutoExposure(draw_context, &context);
+
+    if (bound_layer) {
+        mPfx.drawFlareFilter(draw_context, context, *context.mFrameBuffer->getRenderTargetColor(0));
+        mPfx.drawBloom(draw_context, &context, bloom_depth);
+        mFx.drawOccludedEffect(draw_context, context);
+    }
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelScenePfx(
+            draw_context, 2, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    buffer_context->release(context.mViewIndex, 0xffffe7fe);
 }
 
 }  // namespace gsys
