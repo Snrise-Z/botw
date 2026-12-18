@@ -17,9 +17,6 @@
 
 namespace gsys {
 
-// NON_MATCHING: the compiler expands the implicit default constructor of the repository's
-// partial agl::env::EnvObjMgr model (base construction plus a vtable store) inline instead of
-// calling it, which makes this constructor 16 bytes larger. The constructed objects are identical.
 SnapshotTextureMgr::SnapshotTextureMgr() {}
 
 SnapshotTextureMgr::ExpansionColor::~ExpansionColor() = default;

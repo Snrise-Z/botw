@@ -15,7 +15,8 @@ class Heap;
 
 namespace agl {
 class DrawContext;
-}
+class TextureData;
+}  // namespace agl
 
 namespace agl::env {
 class EnvObjMgr;
@@ -25,9 +26,15 @@ namespace agl::fx {
 class OccludedEffectMgr;
 }
 
+namespace agl::sdw {
+class ShadowPrePass;
+}
+
 namespace gsys {
 
 class ModelSceneContext;
+class ModelSceneShadow;
+class RenderBufferContext;
 
 /// The component that owns the scene's post effects.
 class ModelSceneFx : public ModelSceneComponent, public agl::utl::IParameterObj {
@@ -77,6 +84,27 @@ public:
     /// True if the cloud effect allocates the reduced quarter buffer itself.
     bool isCloudDrawAllocBufffer() const;
     void drawCloud(agl::DrawContext* draw_context, const ModelSceneContext* scene_context) const;
+
+    /// Draws the normal modification of the water effect.
+    void drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
+                               const RenderBufferContext& buffer_context) const;
+    void releaseWaterNormalModify(s32 view_index) const;
+    /// Draws the volume mask of the scene.
+    void drawVolumeMask(agl::DrawContext* draw_context, ModelSceneContext* context,
+                        const RenderBufferContext& buffer_context,
+                        const ModelSceneShadow* shadow) const;
+    /// Draws the decals of the scene.
+    void drawDecal(agl::DrawContext* draw_context, ModelSceneContext* context,
+                   const RenderBufferContext& buffer_context, const ModelSceneShadow* shadow) const;
+    void drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
+                                          const RenderBufferContext& buffer_context,
+                                          const agl::sdw::ShadowPrePass* shadow_pre_pass,
+                                          const agl::TextureData* texture) const;
+    void drawOccludedEffect(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    void drawRadialBlur(agl::DrawContext* draw_context, ModelSceneContext* context,
+                        const agl::TextureData& texture) const;
+    void drawRadialBlur2D(agl::DrawContext* draw_context, ModelSceneContext* context,
+                          const agl::TextureData& texture0, const agl::TextureData& texture1) const;
 
 private:
     u8 _280[0x2e0 - 0x280];  // 0x280

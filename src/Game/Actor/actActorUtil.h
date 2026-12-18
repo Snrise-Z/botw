@@ -52,6 +52,7 @@ namespace uking::act {
 class Guardian;
 /// Held state of a DynamicActor; not modelled yet (only pointers to it are passed around).
 class HeldState;
+class Rideable;
 struct WeaponModifierInfo;
 
 /// Applies @a setter's time rate to the automatic animation frame rate of @a actor's model.
@@ -65,6 +66,11 @@ ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
 /// @return the actor referenced by @a actor's ride info, or nullptr if there is none.
 /// The body (0x710073d318) has not been decompiled yet; only its signature is known.
 ksys::act::Actor* getRideInfoActor(ksys::act::Actor* actor);
+
+/// @return the rideable component (e.g. a horse) of the actor referenced by @a actor's ride
+/// info, or nullptr if there is none.
+/// The body (0x710073d3c8) has not been decompiled yet; only its signature is known.
+Rideable* getRideInfoActorHorseOptionsMaybe(ksys::act::Actor* actor);
 
 /// Acquires the actor that is currently riding @a actor into @a accessor.
 /// @return whether the actor was acquired.
@@ -819,6 +825,15 @@ bool isTgtBodyGroupInactiveMaybe(const ksys::act::ActorLinkConstDataAccess& acce
 /// damage reaction for the Arrow attack material. Returns true when there is no damage manager.
 /// The body (0x71006e3cec) has not been decompiled yet; only its signature is known.
 bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+}  // namespace uking::act
+
+namespace uking::act {
+
+struct RefPosVibrateCheckerData;
+
+/// Updates the position history and the stuck timer of @a checker with @a pos.
+void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
 
 }  // namespace uking::act
 
