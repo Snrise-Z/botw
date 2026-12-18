@@ -621,6 +621,10 @@ void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* p
 /// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
 bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
 
+/// @return whether @a actor is within @a distance of its home position.
+/// The body (0x710072c9fc) has not been decompiled yet; only its signature is known.
+bool canReturnAlongPlacementRail(ksys::act::Actor* actor, f32 distance);
+
 /// @return which divine beast @a map_name is the remains of.
 /// The body (0x71002ca850) has not been decompiled yet; only its signature is known.
 s32 getMainFieldDungeonType(const sead::SafeString& map_name);

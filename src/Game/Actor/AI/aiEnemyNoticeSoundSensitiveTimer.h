@@ -11,14 +11,22 @@ public:
     explicit EnemyNoticeSoundSensitiveTimer(const InitArg& arg);
     ~EnemyNoticeSoundSensitiveTimer() override;
 
+    bool isFinished() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    void onSoundDetected() override;
 
 protected:
     // static_param at offset 0x70
     const int* mTimer_s{};
+    // 0x78
+    f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyNoticeSoundSensitiveTimer, 0x80);
 
 }  // namespace uking::ai
