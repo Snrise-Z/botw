@@ -80,6 +80,8 @@ public:
 
     void initializeScene(s32 view_index, s32 num_contexts, sead::Heap* heap, sead::Heap* heap2);
     void calc(bool enable_shader_clear, bool param, s32 view_index);
+    /// True if the context draws the scene; the scene only queues jobs for the views that draw.
+    bool isDrawEnabled() const { return (mFlags & 1) != 0; }
     bool isQueueMaskValid(QueueType type, const sead::BitFlag<u32>& mask) const;
     const ModelRenderQueue& getRenderQueue(QueueType type) const;
     void drawQueue(agl::DrawContext* draw_context, const sead::SafeStringBase<char>& name,
