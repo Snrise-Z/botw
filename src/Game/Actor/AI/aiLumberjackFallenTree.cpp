@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiLumberjackFallenTree.h"
 
+#include "Game/Actor/Damage/actDamageManagerBase.h"
+
 namespace uking::ai {
 
 LumberjackFallenTree::LumberjackFallenTree(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -31,6 +33,35 @@ void LumberjackFallenTree::loadParams_() {
     getAITreeVariable(&mLumberjackType_a, "LumberjackType");
     getAITreeVariable(&mForceSetDropPos_a, "ForceSetDropPos");
     getAITreeVariable(&mMoveDirection_a, "MoveDirection");
+}
+
+void LumberjackFallenTree::DamageCallbackA::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
+                                                 u64 a6) {
+    // -1 means the damage type was cleared, i.e. the hit is already being ignored.
+    if (static_cast<s32>(*a5) == -1)
+        return;
+
+    *a1 = 0;
+}
+
+void LumberjackFallenTree::DamageCallbackB::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
+                                                 u64 a6) {
+    // -1 means the damage type was cleared, i.e. the hit is already being ignored.
+    if (static_cast<s32>(*a5) == -1)
+        return;
+
+    auto* mgr = uking::act::getDamageMgrDerived(mOwner->getActor());
+    if (!mgr)
+        return;
+
+    const bool has_damage_flag_4 = mgr->checkDamageFlags(4);
+
+    sead::Vector3f pos;
+    mgr->getPosition(&pos);
+    mOwner->calcTrunkHitPos(pos);
+
+    if (has_damage_flag_4)
+        *a1 = 0;
 }
 
 }  // namespace uking::ai
