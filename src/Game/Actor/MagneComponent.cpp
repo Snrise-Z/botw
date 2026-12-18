@@ -16,6 +16,8 @@
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/XLink/LineMarkerExtraParam.h"
+#include "KingSystem/XLink/SLinkEventParams.h"
 
 namespace uking {
 
@@ -31,24 +33,9 @@ bool isHandleValid(xlink2::HandleSLink& handle) {
     return event != nullptr && event->getCreateId() == u32(handle.getCreateId());
 }
 
-/// The SLink event parameters that follow the xlink2::Event base. xlink2::EventSLink declares
-/// them private, so model the ones used to control the sound's volume and pitch here.
-struct SLinkEventParams {
-    /* 0x00 */ u16 bitFlag1;
-    /* 0x02 */ u16 bitFlag2;
-    /* 0x04 */ f32 volumeScale;
-    /* 0x08 */ f32 volumeTvScale;
-    /* 0x0c */ f32 pitchScale;
-};
-
-SLinkEventParams* getSLinkEventParams(xlink2::Event* event) {
-    return reinterpret_cast<SLinkEventParams*>(reinterpret_cast<u8*>(event) +
-                                               sizeof(xlink2::Event));
-}
-
 /// Sets the sound's volume scale and marks it as explicitly set.
 void setSLinkVolume(xlink2::HandleSLink& handle, f32 volume) {
-    auto* params = getSLinkEventParams(handle.getEvent());
+    auto* params = ksys::xlink::getSLinkEventParams(handle.getEvent());
     params->bitFlag1 |= 1;
     params->volumeScale = volume;
     params->bitFlag2 |= 1;
@@ -56,7 +43,7 @@ void setSLinkVolume(xlink2::HandleSLink& handle, f32 volume) {
 
 /// Sets the sound's pitch scale and marks it as explicitly set.
 void setSLinkPitch(xlink2::HandleSLink& handle, f32 pitch) {
-    auto* params = getSLinkEventParams(handle.getEvent());
+    auto* params = ksys::xlink::getSLinkEventParams(handle.getEvent());
     params->bitFlag1 |= 1 << 2;
     params->pitchScale = pitch;
     params->bitFlag2 |= 1 << 2;
@@ -65,16 +52,6 @@ void setSLinkPitch(xlink2::HandleSLink& handle, f32 pitch) {
 xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
     return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
                                                                  sizeof(xlink2::Event));
-}
-
-/// The line marker's two extra delay emit parameters that the library does not model.
-struct LineMarkerExtraParam {
-    /* 0x00 */ f32 blend;
-    /* 0x04 */ f32 length;
-};
-
-LineMarkerExtraParam* getLineMarkerExtraParam(xlink2::EventELink::DelayEmitParam* param) {
-    return reinterpret_cast<LineMarkerExtraParam*>(reinterpret_cast<u8*>(param) + 0x74);
 }
 
 /// Kills the ELink event held by @a handle, logging the asset key name.
@@ -103,7 +80,7 @@ void setMarkerParam(xlink2::HandleELink& handle, const sead::Vector3f& pos) {
 /// Sets the line marker's blend flag and its length.
 void setLineMarkerLength(xlink2::HandleELink& handle, f32 length) {
     auto* param = getDelayEmitParam(handle.getEvent());
-    auto* extra = getLineMarkerExtraParam(param);
+    auto* extra = ksys::xlink::getLineMarkerExtraParam(param);
     extra->blend = 1.0f;
     param->flag1.setBit(10);
     extra->length = length;

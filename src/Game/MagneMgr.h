@@ -7,6 +7,7 @@
 #include <thread/seadAtomic.h>
 
 #include "Game/Actor/System/MessageReceiverMagneFollowRatio.h"
+#include "Game/GrabbedPose.h"
 #include "Game/Screen.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -30,16 +31,6 @@ class MagneComponent;
 /// Returns whether @a body is a metal rigid body, i.e. whether the Magnesis rune can grab it.
 /// The body (0x71009059fc) has not been decompiled yet; only its signature is known.
 bool isMetalRigidBody(ksys::phys::RigidBody* body);
-
-/// The pose of an object that the Magnesis rune is grabbing: the object's position and the
-/// half-extent of its bounding box, followed by its rotation.
-class GrabbedPose {
-public:
-    /* 0x00 */ sead::Vector3f position;
-    /* 0x0c */ sead::Vector3f halfExtent;
-    /* 0x18 */ sead::Quatf rotation;
-};
-KSYS_CHECK_SIZE_NX150(GrabbedPose, 0x28);
 
 /// Manages the Magnesis rune: tracks the target actor, the grab state and the force applied to
 /// grabbed objects, and drives the focus/screen and connect effect while the rune is active.
