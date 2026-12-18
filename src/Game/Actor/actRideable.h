@@ -16,6 +16,8 @@ class Actor;
 
 namespace uking::act {
 
+class HorseBase;
+
 /// A rideable actor (e.g. a horse) that can be mounted by another actor.
 class Rideable : public RideableBase {
     SEAD_RTTI_OVERRIDE(Rideable, RideableBase)
@@ -99,12 +101,31 @@ public:
     s32 getCalmDownNum() const;
     virtual void setRideState(u64 state);
 
+    /// @return the currently effective gear of the rideable.
+    virtual s32 getEffectiveGear();  // 0xb8
+    // 0xc0: virtuals whose purpose has not been determined yet.
+    virtual void clearFlagMaybe();
+    virtual void nullsubMaybe();
+    virtual f32 getAlertProbability();  // 0xd0
+    virtual f32 getAlertFramesMin();
+    virtual f32 getAlertFramesMax();
+    virtual void setFamiliarity(f32 familiarity);  // 0xe8
+    virtual void addFamiliarity(f32 familiarity);
+    virtual f32 getFamiliarity();                  // 0xf8
+    virtual f32 getFamiliarityIncreasePerFrame();  // 0x100
+    virtual f32 getFamiliarityIncreaseSootheAtFirstRun();
+    virtual f32 getFamiliarityIncreaseSootheAfterRun();
+    virtual f32 getFamiliarityIncreaseSootheAfterGearTop();
+    virtual f32 getFamiliarityIncreaseSootheAfterJump();
+    virtual f32 getFamiliarityIncreaseSootheWhileResisting();
+    virtual f32 getFamiliarityIncreaseEat();  // 0x130
+
     /// @return the actor that holds the reins, or nullptr if there is none.
-    virtual ksys::act::Actor* getReinsActor();
+    virtual HorseBase* getReinsActor();  // 0x138
     /// @return the actor holding the mane, or nullptr if there is none.
-    virtual ksys::act::Actor* getManeGrabbedActor();
+    virtual HorseBase* getManeGrabbedActor();  // 0x140
     /// @return the actor of the saddle, or nullptr if there is none.
-    virtual ksys::act::Actor* getSaddleActor();
+    virtual HorseBase* getSaddleActor();  // 0x148
 
     ProcLink& getProcLink() { return mProcLink; }
     const ProcLink& getProcLink() const { return mProcLink; }

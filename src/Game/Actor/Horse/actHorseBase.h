@@ -60,7 +60,16 @@ public:
 
 public:
     // 0x840: fields that have not been decompiled yet.
-    u8 _840[0x2f0];
+    u8 _840[0x10];
+    /// Link to the actor that is attached to this horse (e.g. the player riding it).
+    ksys::act::BaseProcLink mAttachedActorLink;  // 0x850
+    // 0x860: fields that have not been decompiled yet.
+    u8 _860[0x8];
+    /// Flags of the actor that grabbed this horse (reins/mane/saddle), set by the player's
+    /// ride-info update.
+    sead::BitFlag8 mGrabbedFlags;  // 0x868
+    // 0x869: fields that have not been decompiled yet.
+    u8 _869[0x2c7];
     // 0xb30: link to the horse that this horse should follow.
     ksys::act::BaseProcLink mLeaderLink;
     // 0xb40: rail the horse walks along, if any.
