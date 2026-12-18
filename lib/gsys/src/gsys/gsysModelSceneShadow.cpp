@@ -14,6 +14,108 @@ namespace gsys {
 
 using DepthShadowCallbackArg = agl::sdw::DepthShadow::CallbackArg;
 
+// NON_MATCHING: the register allocation and the instruction scheduling of the string temporaries
+// differ (the original keeps this in one register while our build spills and reloads it, and the
+// string temporaries are set up in a different order), and the frame is 16 bytes smaller. Every
+// allocation, loop bound, call and field offset is identical.
+void ModelSceneShadow::DepthShadowInfo::initialize(
+    int cascade_num, const ModelSceneConfig* config, ModelSceneShadow* shadow,
+    void (ModelSceneShadow::*callback)(const agl::sdw::DepthShadow::CallbackArg&) const,
+    sead::Heap* heap) {
+    mLight = nullptr;
+
+    mLightName.init(sead::SafeString::cEmptyString, "light_name", "light_name", this);
+    mLightType.init(sead::SafeString::cEmptyString, "light_type", "light_type", this);
+
+    const s32 cascade_num_cfg =
+        sead::Mathi::max(sead::Mathi::max(config->getDepthShadowParam(0).cascade_num.ref(), 1),
+                         config->getDepthShadowParam(1).cascade_num.ref());
+    const s32 depth_shadow_cascade_num = cascade_num_cfg != 1 ? cMaxCascadeNum : 1;
+
+    if (cascade_num >= 1) {
+        agl::sdw::DepthShadow* depth_shadows =
+            new (heap, 8, std::nothrow) agl::sdw::DepthShadow[cascade_num];
+        if (depth_shadows != nullptr) {
+            mCascadeNum = cascade_num;
+            mDepthShadows = depth_shadows;
+        }
+
+        const s32 camera_num = cascade_num * depth_shadow_cascade_num;
+
+        sead::DirectCamera* cameras = new (heap, 8, std::nothrow) sead::DirectCamera[camera_num];
+        if (cameras != nullptr) {
+            mCameraNum = cascade_num;
+            mCameraCascadeNum = depth_shadow_cascade_num;
+            mCameras = cameras;
+        }
+
+        sead::DirectProjection* projections =
+            new (heap, 8, std::nothrow) sead::DirectProjection[camera_num];
+        if (projections != nullptr) {
+            mProjectionNum = cascade_num;
+            mProjectionCascadeNum = depth_shadow_cascade_num;
+            mProjections = projections;
+        }
+    }
+
+    agl::sdw::DepthShadow::CreateArg arg;
+    arg.mCascadeNum = depth_shadow_cascade_num;
+
+    for (s32 i = 0; i < mCascadeNum; ++i) {
+        agl::sdw::DepthShadow& depth_shadow = mDepthShadows[i];
+        depth_shadow.initialize(arg, heap);
+
+        depth_shadow.mpCallback = new (depth_shadow.mCallbackStorage)
+            sead::Delegate1<const ModelSceneShadow, const DepthShadowCallbackArg&>(
+                shadow, reinterpret_cast<void (ModelSceneShadow::*)(const DepthShadowCallbackArg&)>(
+                            callback));
+
+        depth_shadow.mShadowMap.mType = 0;
+        depth_shadow.mShadowMap.mForceArray = config->isDepthShadowForceArray();
+        depth_shadow.mShadowMap.mEnableHiZ = true;
+
+        depth_shadow.mCascadeNum =
+            sead::Mathi::max(sead::Mathi::min(depth_shadow.mUnits.size(),
+                                              config->getDepthShadowParam(0).cascade_num.ref()),
+                             1);
+
+        for (s32 j = 0; j < depth_shadow_cascade_num; ++j) {
+            agl::sdw::DepthShadowUnit& unit = depth_shadow.getUnit(j);
+            unit.mUseUniformMtx = config->getDepthShadowParam(0).use_uniform_mtx.ref();
+            depth_shadow.mCascadeDepthRanges[j] = config->getDepthShadowParam(0).near[j].ref();
+            depth_shadow.mCascadeNearFarMargins[j] = config->getDepthShadowNearFarMargin();
+        }
+
+        depth_shadow.mCascadeDepthRanges[depth_shadow.mCascadeNum] =
+            config->getDepthShadowParam(0).far.ref();
+    }
+}
+
+// NON_MATCHING: the destructor stores the class's own vtable before its body, a store the original
+// does not have (its class vtable is the same as the base's, and the store is overwritten by the
+// base destructor right after); the rest differs only in register allocation.
+ModelSceneShadow::DepthShadowInfo::~DepthShadowInfo() {
+    if (mDepthShadows != nullptr) {
+        delete[] mDepthShadows;
+        mDepthShadows = nullptr;
+        mCascadeNum = 0;
+    }
+
+    if (mCameras != nullptr) {
+        delete[] mCameras;
+        mCameras = nullptr;
+        mCameraNum = 0;
+        mCameraCascadeNum = 0;
+    }
+
+    if (mProjections != nullptr) {
+        delete[] mProjections;
+        mProjections = nullptr;
+        mProjectionNum = 0;
+        mProjectionCascadeNum = 0;
+    }
+}
+
 // NON_MATCHING: the register allocation, the instruction scheduling and the stack slots of the
 // temporaries differ (the create argument and the shadow map size are swapped, and the values that
 // survive the allocation calls are spilled to different slots). Every allocation, loop bound, call
