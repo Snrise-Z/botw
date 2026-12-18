@@ -36,7 +36,4 @@ struct RefPosVibrateCheckerData {
 };
 KSYS_CHECK_SIZE_NX150(RefPosVibrateCheckerData, 0xa8);
 
-/// Updates the position history and the stuck timer of @a checker with @a pos.
-void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
-
 }  // namespace uking::act

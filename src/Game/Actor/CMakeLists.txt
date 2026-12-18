@@ -157,7 +157,7 @@ target_sources(uking PRIVATE
   actNoticedActorLinks.h
   actNpcShopData.h
   actPickOutFromPorch.h
-  actRefPosVibrateChecker.h
+  actRefPosVibrateCheckerData.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp

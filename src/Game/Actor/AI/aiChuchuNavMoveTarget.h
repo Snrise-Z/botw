@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiNavMoveTarget.h"
-#include "Game/Actor/actRefPosVibrateChecker.h"
+#include "Game/Actor/actRefPosVibrateCheckerData.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
