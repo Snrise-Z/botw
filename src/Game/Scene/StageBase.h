@@ -7,7 +7,7 @@ namespace uking {
 class StageBase {
 public:
     virtual ~StageBase() = default;
-    virtual void init() {}
+    virtual void onInit() {}
 };
 
 }  // namespace uking
