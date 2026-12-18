@@ -1,22 +1,28 @@
 #include "gsys/gsysModelScene.h"
 
+#include <common/aglDrawContext.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
+#include <prim/seadMemUtil.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglLightPrePass.h"
 #include "KingSystem/Graphics/gsysLayer3D.h"
+#include "gsys/gsysGBuffer.h"
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelMgr.h"
+#include "gsys/gsysModelRenderCache.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneDebug.h"
 #include "gsys/gsysModelSceneFx.h"
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelScenePfx.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleMgr.h"
+#include "gsys/gsysParticleScene.h"
 #include "gsys/gsysRenderBufferContext.h"
 #include "gsys/gsysShaderContext.h"
 #include "gsys/gsysSnapshotTextureMgr.h"
@@ -724,6 +730,229 @@ void ModelScene::drawPostEffects(agl::DrawContext* draw_context, s32 view) const
             const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
 
     buffer_context->release(view, 0xffffe7fe);
+}
+
+void ModelScene::addParticleGroup(s32 group, s32 view) {
+    if (view >= 0) {
+        ModelSceneContext& context = mViews[view];
+        context.mParticleDrawArg->addParticleGroup(group);
+        // Adding group 0 tells the context that it draws the scene's default particle group.
+        if (group == 0)
+            context.mParticleFlags |= 0x10;
+        return;
+    }
+
+    for (ModelSceneContext& context : mViews) {
+        context.mParticleDrawArg->addParticleGroup(group);
+        if (group == 0)
+            context.mParticleFlags |= 0x10;
+    }
+}
+
+void ModelScene::clearParticleGroup(s32 view) {
+    if (view >= 0) {
+        ModelSceneContext& context = mViews[view];
+        context.mParticleDrawArg->clearParticleGroup();
+        context.mParticleFlags &= ~0x10u;
+        return;
+    }
+
+    for (ModelSceneContext& context : mViews) {
+        context.mParticleDrawArg->clearParticleGroup();
+        context.mParticleFlags &= ~0x10u;
+    }
+}
+
+// NON_MATCHING: the view loop is rotated differently (its entry test compares the view count
+// against one instead of zero), the view bit is shifted with an explicit widened index and the
+// group view mask is updated through base-plus-index addressing instead of a biased base; the
+// operations and the control flow are identical.
+void ModelScene::calcParticleGroupInfo() {
+    ParticleMgr* const mgr = ParticleMgr::instance();
+    mParticleScene->mScene = this;
+    sead::MemUtil::fillZero(mParticleScene->mGroupViewMask, sizeof(mParticleScene->mGroupViewMask));
+
+    const ModelSceneContext* const views = mViews.getBufferPtr();
+    const s32 num_views = mViews.size();
+    for (s32 view_index = 0; view_index < num_views; ++view_index) {
+        const ModelSceneContext& context = views[view_index];
+        const ParticleDrawArg* arg = context.mParticleDrawArg;
+        if (arg->mParticleGroupCount < 0)
+            continue;
+
+        // Group 63 is the group that every context with particle groups draws; the groups that
+        // were added to the context follow it.
+        for (s32 i = 0; i <= arg->mParticleGroupCount; ++i) {
+            const s32 group = i == 0 ? 0x3f : arg->mParticleGroupList[i - 1];
+            mgr->addGroupInfo(group, mParticleScene);
+            mParticleScene->mGroupViewMask[group] |= 1u << view_index;
+        }
+    }
+}
+
+bool ModelScene::isForceZPrePassEnabled(s32 view) const {
+    return mBuffer.isZPrePassEnabled(mViews[view]) && mConfig->isZPrePassSelectable();
+}
+
+void ModelScene::releaseTexture_(agl::DrawContext* draw_context, s32 view) const {
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
+    if ((context.mFlags & 8) == 0)
+        return;
+
+    mShadow.releaseDepthShadow(draw_context, context, true);
+    mGI.releaseLightPrePass(context);
+    mGI.releaseSSSSS(context);
+    mGI.releasePlanarReflection(context);
+    mGI.releaseLocalReflection(context);
+    mFx.releaseVolumeMaskTexture(context.mViewIndex);
+    context.mFlags &= ~8u;
+}
+
+// NON_MATCHING: one more callee-saved register holds the address of the context's view index, so
+// the prologue, the epilogue and the schedule of the independent loads and calls differ; the
+// operations and the control flow are identical.
+void ModelScene::drawFinalImage(agl::DrawContext* draw_context, s32 view) const {
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
+    if ((context.mFlags & 1) == 0)
+        return;
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneFinalImage(
+            draw_context, 0, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    releaseTexture_(draw_context, context.mViewIndex);
+
+    mBuffer.drawFinalImage(draw_context, &context, mPfx, (mRenderFlags & 8) != 0);
+
+    mBuffer.mRenderBufferContext->release(view, 0xffffffff);
+
+    // The particle draw argument keeps the view matrix and the camera position of the frame that
+    // was just drawn.
+    ParticleDrawArg* arg = context.mParticleDrawArg;
+    arg->mCameraDirection = arg->mCameraPosition;
+    arg->mInvViewMatrix = arg->mViewMatrix;
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneFinalImage(
+            draw_context, 1, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+}
+
+// NON_MATCHING: only the register allocation and the order of the independent setup instructions
+// differ; the operations and the control flow are identical.
+void ModelScene::drawProcedural(s32 index, ModelRenderCache* cache) const {
+    agl::DrawContext* draw_context = cache->mDrawContext;
+    const s32 view_index = cache->mViewIndex;
+    ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view_index]);
+
+    switch (index) {
+    case 0:
+        // The occlusion queries of the scene are drawn once for every view and frame; the flag
+        // then makes the render caches load them.
+        if ((context.ModelRenderContext::mFlags & ModelRenderContext::Flag_LoadOcclusionQuery) != 0)
+            break;
+        mOcclusionQueryDrawer->draw(draw_context, context.mViewIndex);
+        cache->mRenderFlags |= ModelRenderCache::Flag_LoadOcclusionQuery;
+        context.ModelRenderContext::mFlags |= ModelRenderContext::Flag_LoadOcclusionQuery;
+        break;
+    case 1: {
+        mFx.drawDecalTrail(draw_context, view_index, *mBuffer.mRenderBufferContext);
+
+        const sead::BitFlag<u32> mask(0x200000);
+        const ModelViewData& view_data = mJobQueue.mViewData[context.mRenderViewIndex];
+        if (!mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluZPrePass) ||
+            !view_data.mXluZPrePass.isValid(mask))
+            break;
+        context.bindDefaultFrameBuffer(draw_context, false);
+        view_data.mXluZPrePass.draw(draw_context, context, mask, true);
+        break;
+    }
+    case 2: {
+        RenderBufferContext* buffer_context = mBuffer.mRenderBufferContext;
+        const RenderBufferContext::Context& screen_buffer =
+            buffer_context->getContext(context.mViewIndex);
+        GBuffer* gbuffer = screen_buffer.mGBuffer;
+
+        mShadow.releaseDepthShadow(draw_context, context, false);
+        // Slot 0x10 of the pass textures has no enumerator in PassTextureType yet.
+        cache->mPassTextures[16] =
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Expand)]
+                 .mSampler;
+
+        // The half resolution shadow map of the view fills the first two pass texture slots.
+        const agl::sdw::DepthShadow& depth_shadow =
+            mShadow.mDepthShadowInfo.getDepthShadow(context.mViewIndex);
+        if (depth_shadow.mShadowMap.mCreateHalf) {
+            const agl::TextureSampler* sampler = &depth_shadow.mShadowMap.mHalfSampler;
+            context.mPassTextures[0] = sampler;
+            context.mPassTextures[1] = sampler;
+            cache->mPassTextures[0] = sampler;
+            cache->mPassTextures[1] = sampler;
+        }
+
+        mFx.drawVolumeMask(draw_context, &context, *buffer_context, &mShadow);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 5, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        const agl::lght::LightPrePass* light_pre_pass =
+            mGI.isLightPrePassEnabled() ? mGI.mLightPrePass : nullptr;
+        gbuffer->forwardPreShadingStepAfterShadow(draw_context, context.mViewIndex, light_pre_pass);
+        gbuffer->bindRenderBuffer(draw_context, GBuffer::Resolution::Half);
+        cache->setChannelMask(gbuffer->mPreShadingColorMask);
+        cache->mGraphicsContext.applyColorMask(draw_context);
+        break;
+    }
+    case 3: {
+        const RenderBufferContext::Context& screen_buffer =
+            mBuffer.mRenderBufferContext->getContext(context.mViewIndex);
+        GBuffer* gbuffer = screen_buffer.mGBuffer;
+
+        // These pass texture slots have no enumerators in PassTextureType yet.
+        context.pushPassTexture(
+            static_cast<ModelRenderContext::PassTextureType>(0x10),
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Expand)]
+                 .mSampler);
+        context.pushPassTexture(
+            static_cast<ModelRenderContext::PassTextureType>(4),
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Shadow)]
+                 .mSampler);
+        context.pushPassTexture(
+            static_cast<ModelRenderContext::PassTextureType>(0x16),
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Fog)]
+                 .mSampler);
+        context.pushPassTexture(
+            static_cast<ModelRenderContext::PassTextureType>(5),
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Diffuse)]
+                 .mSampler);
+        context.pushPassTexture(
+            static_cast<ModelRenderContext::PassTextureType>(7),
+            &gbuffer->mPreShadingTextures[static_cast<s32>(GBuffer::PreShadingBufferType::Upscale)]
+                 .mSampler);
+
+        gbuffer->invalidateGPUWriteCachePreShading(draw_context, "GBufferXlu(Invalidate)");
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 1, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        mBuffer.drawGBufferXlu(draw_context, &context, true);
+
+        if (mPassCallback != nullptr)
+            mPassCallback->drawModelSceneOpa(
+                draw_context, 7, const_cast<ModelScene*>(this),
+                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+        mBuffer.expandGBuffer(draw_context, &context);
+        gbuffer->forwardPreShadingStepForXlu(draw_context, context.mViewIndex);
+        gbuffer->bindRenderBuffer(draw_context, GBuffer::Resolution::Half);
+        break;
+    }
+    }
 }
 
 }  // namespace gsys

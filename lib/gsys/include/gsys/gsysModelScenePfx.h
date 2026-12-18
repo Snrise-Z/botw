@@ -13,6 +13,10 @@ class Heap;
 namespace agl {
 class DrawContext;
 class TextureData;
+
+namespace pfx {
+class Bloom;
+}
 }  // namespace agl
 
 namespace gsys {
@@ -38,6 +42,9 @@ public:
     void calcGPU();
     void calcGPUDrawBackGround() const;
     void calcGPUDrawBackGround(ModelSceneContext* context) const;
+    /// True if the bloom effect is enabled for the view with the given index; -1 asks for all
+    /// views.
+    bool isBloomEnabled(s32 view_index) const;
     /// Draws the depth of field effect with the colour texture of @a texture.
     void drawDOF(agl::DrawContext* draw_context, ModelSceneContext* context,
                  const agl::TextureData* texture) const;
@@ -49,7 +56,11 @@ public:
     void drawAutoExposure(agl::DrawContext* draw_context, ModelSceneContext* context) const;
 
 private:
-    u8 _280[0x2e8 - 0x280];  // 0x280
+    friend class ModelScene;
+
+    u8 _280[0x288 - 0x280];   // 0x280
+    agl::pfx::Bloom* mBloom;  // 0x288
+    u8 _290[0x2e8 - 0x290];   // 0x290
 };
 KSYS_CHECK_SIZE_NX150(ModelScenePfx, 0x2e8);
 
