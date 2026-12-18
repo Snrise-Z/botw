@@ -33,6 +33,10 @@ public:
     void setResAnimation(void* animation) { mResAnimation = animation; }
     void updateNameHash(const sead::SafeStringBase<char>& name);
 
+    /// Collects the names of the textures the material animation shows at `frame`, skipping the
+    /// names that are already in `out_names`, and returns the resulting number of names.
+    s32 getTextureNameList(f32 frame, const char** out_names, s32 max_count) const;
+
     /// The name of the wrapped animation.
     const char* getName() const { return mName; }
 
