@@ -114,7 +114,12 @@ private:
         Info7();
         ~Info7() override;
     } mInfo7;
+
+public:
+    // Read directly by uking::action::DemoApplyDamageForPlayer::oneShot_.
     PlayerBase* mPlayerActor = nullptr;
+
+private:
     ksys::act::BaseProcLink mPlayerLink;
     ksys::act::BaseProcLink mHorseLink;
     sead::Vector3f mPlayerPos{0, 0, 0};
