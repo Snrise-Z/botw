@@ -50,6 +50,7 @@ public:
         /// The actor factory failed to create the actor (e.g. no link data could be acquired,
         /// or its post-create initialization failed).
         CreateFailed = 0x11,
+        /// Not passed by any decompiled caller yet, so its meaning is unknown.
         _15 = 0x15,
         /// Deleting the actor because its connected calc child/parent is being deleted.
         ConnectedCalcChild = 0x16,
@@ -73,6 +74,9 @@ public:
 
     struct CreateArg {
         const ClassInfo* class_info;  // 0x00
+        /// ActorFactory::constructActor, the only function that builds a CreateArg, always sets
+        /// this to null and the two dwords below to 0; no function reads them back, so their
+        /// purpose is unknown yet. They are kept to preserve the class layout.
         void* _8;                     // 0x08
         u32 _10;                      // 0x10
         u32 _14;                      // 0x14
@@ -192,6 +196,8 @@ protected:
         RequestWakeUp = 8,
         RequestWakeUpAny = RequestWakeUp2 | RequestWakeUp,
         RequestChangeCalcJobPriority = 0x10,
+        /// The bits below are not used by any decompiled function yet, so their meaning is
+        /// unknown.
         _20 = 0x20,
         _40 = 0x40,
         _80 = 0x80,
@@ -229,6 +235,9 @@ protected:
         bool sleep_after_init;
     };
 
+    /// Argument passed to prepareInit_ and onPreDeleteStart_. Only _0 is ever written (cleared by
+    /// BaseProc::init and processPreDelete), _4 is left uninitialised and neither field is read by
+    /// any decompiled callback, so their purpose is unknown yet.
     struct PrepareArg {
         bool _0 = false;
         int _4;

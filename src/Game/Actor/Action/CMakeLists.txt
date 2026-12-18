@@ -183,6 +183,7 @@ target_sources(uking PRIVATE
   actionAscendingCurrentFixedSize.h
   actionAscendingCurrentShieldable.cpp
   actionAscendingCurrentShieldable.h
+  actionASController.cpp
   actionASController.h
   actionASPlayRotateTurnToTarget.cpp
   actionASPlayRotateTurnToTarget.h

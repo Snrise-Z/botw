@@ -29,6 +29,10 @@ class Heap;
 class WorkerMgr;
 }  // namespace sead
 
+namespace agl {
+class DrawContext;
+}
+
 namespace agl::env {
 class EnvObjMgr;
 }
@@ -36,6 +40,7 @@ class EnvObjMgr;
 namespace gsys {
 
 class ModelSceneConfig;
+class ModelSceneContext;
 class ModelSceneEnv;
 
 /// Number of cascade parameters shared by every model scene shadow. Defined by the model scene
@@ -168,6 +173,11 @@ public:
                     sead::Heap* heap, sead::Heap* heap2);
     void reset();
 
+    /// Calculates the GPU work of the scene's background shadows.
+    void calcGPUDrawBackGround(ModelSceneContext* context) const;
+    /// Draws the static depth shadow of \a context.
+    void drawStaticDepthShadow(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+
     /// Updates the depth shadows and the shadow map contents of the scene.
     void calc(sead::WorkerMgr* worker);
 
@@ -183,6 +193,7 @@ public:
 
 private:
     friend class VfxDrawProcedural;
+    friend class ModelScene;
 
     agl::env::EnvObjMgr* mEnvObjMgr;          // 0x420
     agl::sdw::SSAO* mSSAO;                    // 0x428

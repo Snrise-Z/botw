@@ -54,6 +54,10 @@ public:
     /// Updates the damage of every equipped weapon.
     virtual void updateWeaponsDamage();
 
+    /// Prepares the combat actor for deletion; returns false if the actor cannot be deleted yet.
+    /// The body (0x71000080fc) has not been decompiled yet.
+    bool startPreparingForPreDelete_() override;
+
 private:
     /// CombatActor's own members are not modelled yet; only the size of the class is needed so
     /// that the members of derived classes end up at the right offsets.
