@@ -22,6 +22,10 @@ namespace agl {
 class DrawContext;
 }
 
+namespace gsys {
+class SystemTask;
+}
+
 namespace agl::lyr {
 
 class DrawMethod;
@@ -35,6 +39,8 @@ class RenderDisplay;
 /// declared here with just the layout and interface the decompiled callers need.
 class Renderer : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(Renderer)
+    friend class gsys::SystemTask;
+
 public:
     /// The stages a callback draw method can be registered for.
     enum CallbackType {

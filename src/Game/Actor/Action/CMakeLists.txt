@@ -32,6 +32,7 @@ target_sources(uking PRIVATE
   actionAirOctaReactionKorog.h
   actionAirOctaWoodBridge.cpp
   actionAirOctaWoodBridge.h
+  actionAirOctaWoodBridgeUserTag.cpp
   actionAirOctaWoodBridgeUserTag.h
   actionAirWallAction.cpp
   actionAirWallAction.h

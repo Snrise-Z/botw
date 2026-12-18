@@ -88,6 +88,14 @@ public:
     void drawSSII(agl::DrawContext* draw_context, ModelSceneContext* context,
                   const RenderBufferContext& buffer_context, const agl::TextureData& texture) const;
     void drawSSSSS(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+    /// Releases the light pre-pass textures of @a context.
+    void releaseLightPrePass(const ModelSceneContext& context) const;
+    /// Releases the screen space subsurface scattering textures of @a context.
+    void releaseSSSSS(const ModelSceneContext& context) const;
+    /// Releases the planar reflection textures of @a context.
+    void releasePlanarReflection(const ModelSceneContext& context) const;
+    /// Releases the local reflection textures of @a context.
+    void releaseLocalReflection(const ModelSceneContext& context) const;
     /// Copies the render buffer of @a context for the local reflection pass.
     void copyForLocalReflection(agl::DrawContext* draw_context, ModelSceneContext* context,
                                 const agl::TextureData& texture) const;

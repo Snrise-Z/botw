@@ -213,9 +213,12 @@ public:
     /* 0x150 */ u32 mMotionType;
 
 private:
-    u8 _154[0x18c - 0x154];  // 0x154
+    u8 _154[0x180 - 0x154];  // 0x154
 
 public:
+    /// The controller's current movement velocity; used by the water actions to steer.
+    /* 0x180 */ sead::Vector3f mMoveVelocity{};
+
     /// State used by the prey AI to detect a special motion state.
     /* 0x18c */ s32 mState;
 
