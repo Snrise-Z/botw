@@ -10,6 +10,9 @@ public:
     explicit InWaterSelect(const InitArg& arg);
     ~InWaterSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -17,6 +20,10 @@ public:
     void calc_() override;
 
 protected:
+    /// Switches to the in-water or on-water child action, depending on how deep the actor is
+    /// below the water surface.
+    void selectWaterStateChild(ksys::act::ai::InlineParamPack* params);
+
     // static_param at offset 0x38
     const float* mInWaterDepth_s{};
     // static_param at offset 0x40

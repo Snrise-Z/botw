@@ -10,11 +10,20 @@ public:
     explicit InTerritorySelector(const InitArg& arg);
     ~InTerritorySelector() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Returns whether the actor or the player is inside the territory around the actor's home
+    /// position.
+    bool isInTerritory() const;
+
     // static_param at offset 0x38
     const float* mTerritoryArea_s{};
 };
