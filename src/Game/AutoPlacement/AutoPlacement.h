@@ -83,6 +83,8 @@ public:
     void onRaycastHit(ksys::phys::RigidBody*);
     const char* getCurrentGroundMat() const;
     const char* getCurrentWaterSubMat() const;
+    /// Normal of the surface hit by the last raycast.
+    const sead::Vector3f& getHitNormal() const { return mHitNormal; }
 
 private:
     friend class AutoPlacement;
@@ -188,6 +190,11 @@ public:
                          s32& locator_type, s32& equip_limit, bool& near_create, s32& spawn_count,
                          bool& is_mimicry, s32& equip_index);
     void stepAllRaycasts();
+
+    /// The placement thing that is currently being stepped.
+    PlacementThing* getActiveThing() const { return mActiveThing; }
+    /// Sets the item-use category used when picking a weighted weapon entry.
+    void setItemUseCategory(s8 category) { mItemUse.setDirect(category); }
 
 private:
     friend class AutoPlacementMgr;
