@@ -4,6 +4,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actEnemy.h"
@@ -13,6 +14,7 @@
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
@@ -174,6 +176,23 @@ bool BreathAttackEnemyBattle::isTargetInAttackAngle() {
         return false;
 
     return uking::act::isPosInMtxFrontConeHorizontal(target_pos, mActor->getMtx(), *mAttackAngle_s);
+}
+
+bool BreathAttackEnemyBattle::canStartAttack() {
+    if (!isTargetInAttackAngle())
+        return false;
+
+    if (!mBreathHandle.isProcReady())
+        return false;
+
+    // A negative "global no attack time" always allows the attack.
+    if (*mGlobalNoAtkTime_s >= 0 && ksys::act::isPlayerProfile(&getTargetLink())) {
+        return uking::act::tryStartEnemyAttackPermitInterval(
+            &uking::act::DamageInfoMgr::instance()->getEnemyNoticeLimitList(), mActor,
+            *mGlobalNoAtkTime_s);
+    }
+
+    return true;
 }
 
 // NON_MATCHING: codegen only - the compiler writes the parameter object's vtable pointer twice
