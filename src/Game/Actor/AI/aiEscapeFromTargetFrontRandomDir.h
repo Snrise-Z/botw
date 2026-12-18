@@ -15,8 +15,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    s32 getEscapeSide() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x60
     const int* mInverseDirRatio_s{};
 };

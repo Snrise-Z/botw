@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
     actDropMgr.h
     actFarActorMerge.cpp
     actFarActorMerge.h
+    actImpulseBaseProcLink.h
     actLifeRecoverParams.h
     actLifeRecoveryInfo.cpp
     actLODMgr.cpp
