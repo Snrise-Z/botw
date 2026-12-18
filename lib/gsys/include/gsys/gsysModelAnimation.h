@@ -40,6 +40,11 @@ public:
 
     void setAnimationDebugInfo(ModelAnimationDebugInfo* info) { mAnimationDebugInfo = info; }
 
+    /// Rebinds the skeletal animations of the model units.
+    void forceRebindSkeletalAnm();
+    /// Rebinds the material animations of the model units.
+    void forceRebindMaterialAnm();
+
 private:
     u8 _00[0x10];                                     // 0x00
     sead::Buffer<void*> _10;                          // 0x10
