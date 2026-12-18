@@ -93,7 +93,8 @@ void calcRandomizedLaunchVelocityTowardTarget(sead::Vector3f* out_velocity,
                                               f32 gravity_y, f32 min_speed);
 
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a grab_idx selects the grab
-/// point of the carrier that the actor is attached to (see the offset table at 0x71011db1e4).
+/// point of the carrier that the actor is attached to (the helper at 0x71011db1e4 switches over
+/// the six grab point offsets).
 void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, s32 grab_idx);
 
 /// Puts the actor referenced by @a actor into the "held" carried state.

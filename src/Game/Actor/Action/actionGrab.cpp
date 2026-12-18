@@ -40,6 +40,7 @@ void Grab::calc_() {
             else
                 getActor()->resetConnectedCalcChild(false);
         } else {
+            // The original resets the connected calc child in both failure paths.
             getActor()->resetConnectedCalcChild(false);
         }
     }

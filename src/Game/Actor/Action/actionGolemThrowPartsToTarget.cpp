@@ -34,10 +34,11 @@ void GolemThrowPartsToTarget::calc_() {
     GolemThrowPartsBase::calc_();
 }
 
-// NON_MATCHING: codegen only. The original also computes the length of the actor's forward
-// vector and drops the result, which this build's optimizer removes; the function is therefore
-// smaller and a few stack slots are assigned different offsets. The values written to the
-// velocity, the angular velocity and the transform are identical.
+// NON_MATCHING: codegen only. The original keeps the unused getBase(2).length() statement below
+// (only the square root slow-path call it may perform survives); this build's optimizer elides
+// that statement, so the function is smaller and a few stack slots are assigned different
+// offsets. The values written to the velocity, the angular velocity and the transform are
+// identical.
 void GolemThrowPartsToTarget::calcPartLaunchVelocityAndMtx(sead::Vector3f* velocity,
                                                            sead::Vector3f* ang_vel,
                                                            sead::Matrix34f* mtx,
@@ -57,6 +58,9 @@ void GolemThrowPartsToTarget::calcPartLaunchVelocityAndMtx(sead::Vector3f* veloc
 
     sead::Vector3f dir = rb->getLinearVelocity() * (1.0f / 30.0f);
     const f32 speed = dir.normalize();
+
+    // The original computes the length of the actor's forward vector here; the result is unused.
+    (void)getActor()->getMtx().getBase(2).length();
 
     // The pitch limits are combined with the yaw limits of the launch cone.
     const f32 half_pi = sead::Mathf::pi() / 2.0f;
