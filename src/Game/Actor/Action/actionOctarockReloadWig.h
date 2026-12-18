@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionIgniteActorReloadBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -21,6 +22,9 @@ protected:
 
     // aitree_variable at offset 0x88
     void* mOctarockFormChangeUnit_a{};
+    // 0x90: set once the form change unit's hide state has been refreshed
+    bool mIsHideStateUpdated{};
 };
+KSYS_CHECK_SIZE_NX150(OctarockReloadWig, 0x98);
 
 }  // namespace uking::action
