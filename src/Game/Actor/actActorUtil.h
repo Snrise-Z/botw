@@ -612,6 +612,23 @@ const char* getCanGetItemTags();
 ksys::phys::SystemGroupHandler*
 getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
 
+/// Points @a actor's physics group handler at the handler of the actor referenced by @a link.
+/// The body (0x7100738cb0) has not been decompiled yet; only its signature is known.
+void setPhysicsGroupHandlerFromProcLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
+/// Restores the physics group handler @a actor had before setPhysicsGroupHandlerFromProcLink was
+/// called.
+/// The body (0x7100738dc8) has not been decompiled yet; only its signature is known.
+void restorePhysicsGroupHandler(ksys::act::Actor* actor);
+
+/// @return the actor name of the Stal head part.
+/// The body (0x71007251d0) has not been decompiled yet; only its signature is known.
+const char* getStalHeadPartsActorName();
+
+/// @return the actor name of the Stal left arm part.
+/// The body (0x71007251dc) has not been decompiled yet; only its signature is known.
+const char* getStalLeftArmPartsActorName();
+
 /// @return the drop table index registered on the parts actor that @a link refers to, or -1 if
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
