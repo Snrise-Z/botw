@@ -3,11 +3,13 @@
 #include <basis/seadTypes.h>
 #include <gfx/seadViewport.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
 
 #include <common/aglGPUMemAddr.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
 #include <common/aglTextureData.h>
+#include <common/aglTextureEnum.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglUniformBlock.h"
@@ -60,8 +62,46 @@ public:
 
         /// The per-view render flags of the screen buffer.
         enum RenderFlag : u32 {
+            /// The normalized linear depth pass is drawn for this view.
+            RenderFlag_NLD = 1 << 0,
+            /// The half resolution normalized linear depth buffers are drawn for this view.
+            RenderFlag_HalfNLD = 1 << 13,
             /// The reduced quarter buffer pass is drawn for this view.
             RenderFlag_ReducedQuarter = 1 << 22,
+        };
+
+        /// State flags of the screen buffer; they tell which of its buffers hold valid data.
+        enum Flag : u32 {
+            /// The colour target of the screen buffer is copied with the gamma 2.2 filter.
+            Flag_Gamma = 1 << 0,
+            /// The colour target of the normalized linear depth pass is valid.
+            Flag_ColorTarget = 1 << 1,
+            /// The colour target of the normalized linear depth pass is allocated as
+            /// R8_G8_B8_A8_uNorm.
+            Flag_ColorTargetRGBA8 = 1 << 2,
+            /// The normalized linear depth buffers were updated in this frame.
+            Flag_NLDUpdated = 1 << 3,
+            /// The screen buffer was allocated and cleared at least once since invalidate().
+            Flag_Allocated = 1 << 4,
+            /// The screen buffer was cleared when it was last allocated, so its depth buffer can
+            /// be expanded into the half and quarter resolution buffers.
+            Flag_Cleared = 1 << 5,
+            /// The view of the screen buffer is not orthographic, so the normalized linear depth
+            /// pass uses the perspective depth variation.
+            Flag_Perspective = 1 << 6,
+        };
+
+        /// Bits of mValidFlags: the buffers of the two reduced normalized linear depth
+        /// resolutions that hold valid data.
+        enum ValidFlag : u32 {
+            /// The colour target of the half resolution buffer.
+            ValidFlag_HalfColor = 1 << 11,
+            /// The depth target of the half resolution buffer.
+            ValidFlag_HalfDepth = 1 << 12,
+            /// The colour target of the quarter resolution buffer.
+            ValidFlag_QuarterColor = 1 << 15,
+            /// The depth target of the quarter resolution buffer.
+            ValidFlag_QuarterDepth = 1 << 16,
         };
 
     private:
@@ -70,16 +110,18 @@ public:
         friend class RenderBufferContext;
         friend class VfxDrawProcedural;
 
-        u32 _0 = 0;                 // 0x0000
+        u32 mFlags = 0;             // 0x0000: Context::Flag
         u32 mRenderFlags = 0;       // 0x0004: Context::RenderFlag
-        u32 _8 = 0;                 // 0x0008
+        u32 mValidFlags = 0;        // 0x0008: Context::ValidFlag
         sead::Viewport mViewport0;  // 0x0010
 
         agl::RenderBuffer mRenderBuffer0;  // 0x0038
         agl::RenderTargetColor mColor0;    // 0x00a0
         agl::TextureData mTexture0;        // 0x0218
         agl::TextureSampler mSampler0;     // 0x0340
-        u64 _4b0;                          // 0x04b0
+        /// The size of the screen buffer in framebuffer pixels, scaled by the resolution scale;
+        /// the copy pass scales the texture coordinates with its reciprocal.
+        sead::Vector2f mCopyScale;         // 0x04b0
         BufferData mBufferData[3];         // 0x04b8
         agl::RenderBuffer mRenderBuffer1;  // 0x29d8
         agl::RenderTargetColor mColor1;    // 0x2a40
@@ -106,8 +148,61 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Context, 0x3878);
 
+    /// The options of the render buffers; they tell which of the buffers are allocated and how
+    /// they are drawn.
+    enum Option : u32 {
+        /// Allocates the hierarchical Z buffer of the full resolution depth target.
+        Option_EnableHiZ = 1 << 0,
+        /// Allocates the hierarchical Z buffer of the half and quarter resolution depth targets.
+        Option_EnableHiZReduced = 1 << 8,
+        /// Renders the half and quarter resolution depth buffers with the depth reduce variation
+        /// of the normalized linear depth shader.
+        Option_DepthReduce = 1 << 18,
+    };
+
+    /// Switches that change how the render buffers are cleared and drawn.
+    enum DebugFlag : u32 {
+        /// Skips the normalized linear depth pass of the half and quarter resolution buffers.
+        DebugFlag_DisableReducedNLD = 1 << 1,
+        /// Clears the render buffers with RenderBuffer::clear() instead of fastClear().
+        DebugFlag_SlowClear = 1 << 2,
+        /// Filters the sampler of the reduced normalized linear depth pass linearly instead of
+        /// nearest.
+        DebugFlag_LinearCopyFilter = 1 << 5,
+        /// Skips the texture barrier that follows the normalized linear depth passes.
+        DebugFlag_DisableTextureBarrier = 1 << 6,
+    };
+
     RenderBufferContext();
     virtual ~RenderBufferContext();
+
+    /// Allocates the depth and colour targets of the screen buffer that is drawn for the given
+    /// view index and clears it. The flags select which of the colour and depth targets are
+    /// cleared and copied.
+    void allocRenderBuffer(agl::DrawContext* draw_context, s32 view_index, u32 flags,
+                           const sead::Color4f& clear_color);
+
+    /// Expands the hierarchical Z buffer of the screen buffer that is drawn for the given view
+    /// index and updates its normalized linear depth buffers.
+    void expandDepthBuffer(agl::DrawContext* draw_context, s32 view_index);
+
+    /// Updates the half or the quarter resolution normalized linear depth buffers of the screen
+    /// buffer that is drawn for the given view index. The flags are the Context::ValidFlag bits
+    /// that select the buffers to update, the depth reduce option selects the variation of the
+    /// shader that reduces the depth buffer and the last argument selects the quarter instead of
+    /// the half resolution buffer.
+    void updateHalfNLD(agl::DrawContext* draw_context, s32 view_index, u32 flags, bool depth_reduce,
+                       bool quarter);
+
+    /// Updates the full resolution normalized linear depth buffer of the screen buffer that is
+    /// drawn for the given view index. The edge adjust option also draws the edge and blur adjust
+    /// textures the shader pass uses.
+    void updateNLD(agl::DrawContext* draw_context, s32 view_index, agl::TextureFormat format,
+                   bool edge_adjust);
+
+    /// Releases the normalized linear depth buffers of the screen buffer that is drawn for the
+    /// given view index that the Context::ValidFlag bits select.
+    void release(s32 view_index, u32 flags);
 
     /// Clears the render buffers of the screen buffer that is drawn for the given view index.
     void clear(s32 view_index);
@@ -136,8 +231,19 @@ private:
     s32 mScreenBufferCount;  // 0x008
     u8 _c[0x10 - 0xc];       // 0x00c
     /// The screen buffer contexts; the entry that is drawn is selected by the view index.
-    Context* mContexts;   // 0x010
-    u8 _18[0xc0 - 0x18];  // 0x018
+    Context* mContexts;  // 0x010
+    u32 mFlags;          // 0x018: Option
+    u32 mDebugFlags;     // 0x01c: DebugFlag
+    /// The format of the colour target that the screen buffer allocates.
+    agl::TextureFormat mColorFormat;  // 0x020
+    /// The format of the depth target that the screen buffer allocates.
+    agl::TextureFormat mDepthFormat;  // 0x024
+    u8 _28[0x3c - 0x28];              // 0x028
+    /// The texture format of the full resolution normalized linear depth buffer.
+    agl::TextureFormat mNLDFormat;  // 0x03c
+    /// The texture format of the reduced normalized linear depth pass.
+    agl::TextureFormat mNLDHalfFormat;  // 0x040
+    u8 _44[0xc0 - 0x44];                // 0x044
 };
 KSYS_CHECK_SIZE_NX150(RenderBufferContext, 0xc0);
 
