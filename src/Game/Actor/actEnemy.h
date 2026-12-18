@@ -120,6 +120,9 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
     bool startPreparingForPreDelete_() override;
+    void onPreDeleteStart_(PrepareArg& arg) override;
+    bool shouldUnload(u32* out_reason) override;
+    bool handleActorMessage(const ksys::Message* message) override;
     void onDeleteRequested_(ksys::act::BaseProc::DeleteReason reason) override;
 
     /// Called when the enemy's calc setup begins.
