@@ -1,5 +1,6 @@
 #include "Game/Actor/AI/aiUtil.h"
 
+#include <limits>
 #include <math/seadMathCalcCommon.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -14,13 +15,25 @@
 #include "Game/Actor/AI/aiCliffStopEnemyNormal.h"
 #include "Game/Actor/AI/aiDomesticNormal.h"
 #include "Game/Actor/AI/aiDragonFireRoot.h"
+#include "Game/Actor/AI/aiEnemyHide.h"
+#include "Game/Actor/AI/aiEnemyMoveToGround.h"
+#include "Game/Actor/AI/aiEnemyNoiseTarget.h"
+#include "Game/Actor/AI/aiEnemyRecognizeTarget.h"
+#include "Game/Actor/AI/aiEnemyRecognizeTargetBase.h"
+#include "Game/Actor/AI/aiIsEnemyPickableWeaponActorFilter.h"
+#include "Game/Actor/AI/aiProcHandleLink.h"
+#include "Game/Actor/AI/aiTargetInfo.h"
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actBullet.h"
 #include "Game/Actor/actDragonChallengeMgr.h"
 #include "Game/Actor/actEnemy.h"
+#include "Game/Actor/actNavSearchControl.h"
+#include "Game/Actor/actWeapon.h"
+#include "Game/EnemyHideMgr.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
@@ -36,6 +49,7 @@
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/Map/mapRailMover.h"
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
@@ -475,6 +489,257 @@ void registerDragonToChallengeMgr(DragonFireRoot* ai) {
     const bool success = ksys::gdt::getFlag_BalladOfHeroRito_DragonSuccess(false);
     mgr->setStateFlag(0, effect && !success);
     act::DragonChallengeMgr::instance()->clearDropWait();
+}
+
+void setTargetFromActorLink(TargetInfo* target, ksys::act::BaseProcLink* link) {
+    target->mLink = link;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    accessor.getActorMtx().getTranslation(target->mPosition);
+    target->mMtx = accessor.getActorMtx();
+}
+
+void initNoticeTargetFromAwarenessInstance(TargetInfo* target, ksys::act::AwarenessSource* source) {
+    target->mLink = &source->getTargetLink();
+    target->mPosition = source->getLastPos();
+    target->mMtx = source->getMtx();
+}
+
+/// How close a dragon has to be to the Dragon Challenge dungeon to make the challenge pass.
+static constexpr f32 cDragonChallengeDistance = 500.0f;
+
+void updateDragonChallengePassingFlag(DragonFireRoot* ai) {
+    if (!act::DragonChallengeMgr::instance())
+        return;
+
+    const auto distanceToDungeon = [&]() -> f32 {
+        auto* mgr = act::DragonChallengeMgr::instance();
+        const sead::Vector3f dragon_pos = ai->getActor()->getMtx().getTranslation();
+        const sead::Vector3f& dungeon_pos = mgr->getDungeon129Pos();
+        const f32 dx = dragon_pos.x - dungeon_pos.x;
+        const f32 dz = dragon_pos.z - dungeon_pos.z;
+        return sead::Mathf::sqrt(dx * dx + dz * dz);
+    };
+
+    if (distanceToDungeon() <= cDragonChallengeDistance &&
+        !act::DragonChallengeMgr::instance()->testStateFlag(3)) {
+        ksys::gdt::setFlag_BalladOfHeroRito_Dragon_Passing(true, false);
+        act::DragonChallengeMgr::instance()->setStateFlagBit(3);
+    }
+
+    if (act::DragonChallengeMgr::instance() && distanceToDungeon() <= cDragonChallengeDistance) {
+        act::DragonChallengeMgr::instance()->setStateFlagBit(4);
+    } else if (act::DragonChallengeMgr::instance()->testStateFlag(4)) {
+        ksys::gdt::setFlag_BalladOfHeroRito_Dragon_Passing(false, false);
+        act::DragonChallengeMgr::instance()->clearStateFlag(4);
+    }
+}
+
+void acquireReadyProcHandlesToLinks(sead::Buffer<ProcHandleLink>* handles) {
+    for (ProcHandleLink& entry : *handles) {
+        if (!entry.mHandle.isAllocatedOrFailed())
+            continue;
+        if (!entry.mHandle.isProcReady())
+            continue;
+
+        if (auto* proc = sead::DynamicCast<ksys::act::BaseProc>(entry.mHandle.getProc())) {
+            entry.mLink.acquire(proc, false);
+            entry.mHandle.releaseAndWakeProc();
+        }
+    }
+}
+
+bool updateNavGoalNearEnemyTarget(EnemyMoveToGround* ai) {
+    auto* control = getEnemyNavSearchControl(ai->getActor());
+    if (!control)
+        return false;
+
+    sead::Vector3f pos(std::numeric_limits<f32>::quiet_NaN(), std::numeric_limits<f32>::quiet_NaN(),
+                       std::numeric_limits<f32>::quiet_NaN());
+
+    if (ai->mState == 2 && hasEnemyTarget(ai->getActor())) {
+        pos = *getEnemyTargetPos(ai->getActor());
+        ai->mState = 0;
+    } else {
+        ai->mState = 2;
+    }
+
+    if (!findNavMeshPointNearPos(&ai->mTargetPos, ai->getActor(), pos, *ai->mSearchRadius_s,
+                                 *ai->mAreaThreshold_s))
+        return false;
+
+    if (uking::act::checkNavMeshLineOfSightToTargetSimpleMaybe(ai->getActor(), &ai->mTargetPos,
+                                                               nullptr, -1))
+        return true;
+
+    ai->mState = ai->mState != 0 ? 3 : 1;
+    if (auto* impl = control->getImpl()) {
+        impl->setGoalPos(ai->mTargetPos);
+        control->setState(0);
+    }
+    return false;
+}
+
+void changeToContactState(EnemyRecognizeTargetBase* ai) {
+    ai->mCryTimer = static_cast<f32>(*ai->mCryInterval_s);
+    const s32 min = *ai->mRandomCryInterval_s;
+    const s32 max = *ai->mRandomCryIntervalMax_s;
+    ai->mCryInterval = static_cast<f32>(sead::GlobalRandom::instance()->getS32Range(min, max));
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*getEnemyTargetPos(ai->getActor()), "TargetPos", -1);
+    ai->changeChild("連絡", &pack);
+
+    if (ksys::act::isPlayerProfile(getEnemyTargetLinkOrEmpty(ai->getActor()))) {
+        if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(ai->getActor()))
+            enemy->mInterestTargetFlags.setBit(1);
+    }
+}
+
+void changeToDiscoverState(EnemyRecognizeTargetBase* ai) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*getEnemyTargetPos(ai->getActor()), "TargetPos", -1);
+    ai->changeChild("発見", &pack);
+
+    if (ksys::act::isPlayerProfile(getEnemyTargetLinkOrEmpty(ai->getActor()))) {
+        if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(ai->getActor()))
+            enemy->mInterestTargetFlags.setBit(1);
+    }
+}
+
+// NON_MATCHING: instruction scheduling and register allocation differ (the Euler angle extraction
+// and the call to makeMtxFromForwardAndUp, whose unused trailing argument is set up by the
+// original, are identical), so the function is a few instructions shorter.
+void requestCreateEquippedActor(EnemyRecognizeTarget* ai, const sead::Vector3f& pos,
+                                const sead::Vector3f& forward) {
+    sead::Matrix34f mtx;
+    ksys::util::makeMtxFromForwardAndUp(&mtx, forward, sead::Vector3f::ey, pos);
+
+    sead::Vector3f rotation;
+    mtx.getRotation(rotation);
+
+    uking::act::ActorInstParams params;
+    params->addPosition(pos);
+    params->addRotation(rotation);
+    params->add(6, "@I");
+    params->add(ai->mEquipItem1_m, "EquipItem1");
+    params->add(ai->mEquipItem2_m, "EquipItem2");
+
+    auto* actor = ai->getActor();
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        actor->getName().cstr(), ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr,
+        &params, nullptr, 1);
+}
+
+// NON_MATCHING: register allocation and basic block ordering differ; the sequence of calls and
+// bounds checks is identical.
+bool getAvailableEnemyWeaponLink(EnemyNoiseTarget* ai, ksys::act::BaseProcLink* out) {
+    auto* enemy = sead::DynamicCast<uking::act::Enemy>(ai->getActor());
+    if (!enemy)
+        return false;
+
+    if (enemy->isWeaponSlotTakenByPlayerMaybe(*ai->mShieldIdx_s))
+        return false;
+    if (enemy->isWeaponSlotLostMaybe(*ai->mShieldIdx_s))
+        return false;
+
+    ksys::act::BaseProcLink* slots = enemy->getWeaponSlots();
+    ksys::act::BaseProcLink* link;
+    if (enemy->getNumWeaponSlots() > static_cast<u32>(*ai->mShieldIdx_s))
+        link = &slots[*ai->mShieldIdx_s];
+    else
+        link = slots;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    if (!link->hasProcInCalcState())
+        return false;
+    if (accessor.isChemicalStateTwoMaybe(-1))
+        return false;
+
+    if (out) {
+        auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(link->getProc(nullptr, nullptr));
+        out->acquire(weapon, false);
+    }
+    return true;
+}
+
+// NON_MATCHING: the stack slots of the locals and the register allocation differ; the source
+// iteration and the sequence of checks are identical.
+bool findNearbyUnheldShield(EnemyNoiseTarget* ai) {
+    auto* awareness = ai->getActor()->getAwareness();
+    if (!awareness)
+        return false;
+
+    auto* enemy = sead::DynamicCast<uking::act::Enemy>(ai->getActor());
+    if (!enemy)
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    IsEnemyPickableWeaponActorFilter filter;
+    auto& pool = awareness->getSourcePool();
+
+    for (auto* source = pool.getNextSource(&filter); source; source = pool.getNextSource(&filter)) {
+        auto* link = &source->getTargetLink();
+        ksys::act::acquireActor(link, &accessor);
+
+        if (accessor.hasProc() && uking::act::Weapon::getWeaponType(accessor) == 4 &&
+            link->hasProcInCalcState() &&
+            uking::act::isActorWithinDistOfLink(ai->getActor(), link, *ai->mSearchShieldDist_s) &&
+            !accessor.isChemicalStateTwoMaybe(-1) &&
+            uking::act::checkNavMeshLineOfSightToTargetSimpleMaybe(
+                ai->getActor(), &source->getLastPos(), nullptr, -1) &&
+            !uking::act::Weapon::hasParentActor(accessor)) {
+            ksys::act::acquireActor(link, &accessor);
+            const sead::Vector3f weapon_pos = accessor.getActorMtx().getTranslation();
+            const sead::Vector3f actor_pos = ai->getActor()->getMtx().getTranslation();
+            if (uking::act::isSegmentAwayFromEnemyThreats(ai->getActor(), &weapon_pos, &actor_pos,
+                                                          *ai->mNoShieldSearchDist_s)) {
+                ai->mShieldLink = source->getTargetLink();
+            }
+        }
+    }
+
+    return ai->mShieldLink.hasProc();
+}
+
+// NON_MATCHING: instruction scheduling and register allocation differ (in particular the state
+// check is done with a comparison against one instead of a test); the logic is identical.
+void changeToHideOrTurnTowardsHidePos(EnemyHide* ai) {
+    auto* nav = ai->getActor()->getNavMeshCharacter();
+    if (nav) {
+        const u8 state = nav->getState() | 1;
+        if (state == 5)
+            nav->setGoalPosFlag();
+    }
+
+    EnemyHideMgr::instance()->releaseHidePosition(ai->getActor());
+
+    ai->mHidePos = sead::Vector3f::zero;
+    if (nav)
+        ai->mHidePos = nav->getSearchGoalPos();
+
+    if (!EnemyHideMgr::instance()->reserveHidePosition(ai->getActor(), ai->mHidePos))
+        return ai->changeToLookAround();
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(ai->mHidePos, "TargetPos", -1);
+
+    sead::Vector3f dir;
+    dir.set(ai->mHidePos.x - ai->getActor()->getMtx().m[0][3], 0.0f,
+            ai->mHidePos.z - ai->getActor()->getMtx().m[2][3]);
+    dir.normalize();
+
+    const f32 dot = dir.dot(ai->getActor()->getMtx().getBase(2));
+    if (dot <= sead::Mathf::cos(*ai->mTurnToHideAngle_s)) {
+        ai->changeChild("回転", &pack);
+    } else {
+        ai->mHideTimer = static_cast<f32>(*ai->mHideTime_s);
+        ai->mHideDuration = ai->mHideTimer;
+        ai->mLookAroundTimer = -1.0f;
+        ai->changeChild("隠れる", &pack);
+    }
 }
 
 }  // namespace uking::ai

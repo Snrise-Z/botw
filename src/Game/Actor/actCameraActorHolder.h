@@ -18,4 +18,7 @@ public:
 /// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.
 void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Acquires the camera actor into @p accessor through the camera actor holder.
+void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
+
 }  // namespace uking::act

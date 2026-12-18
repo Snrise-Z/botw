@@ -74,13 +74,14 @@ public:
 
     /// The description and the render target of one G-Buffer buffer.
     struct Buffer {
-        agl::TextureFormat mFormat;                         // 0x000
-        u32 mReduceFilter = 1;                              // 0x004
-        sead::Color4f mClearColor = sead::Color4f::cBlack;  // 0x008
-        agl::RenderTargetColor mRenderTargetColor;          // 0x018
-        s8 mColorTargetIndex = -1;                          // 0x190
-        s8 mColorTargetIndexSub = -1;                       // 0x191
-        u8 mFlags = 0;                                      // 0x192
+        agl::TextureFormat mFormat;  // 0x000
+        agl::TextureFilterType mReduceFilter =
+            agl::TextureFilterType::cTextureFilterType_Linear;  // 0x004
+        sead::Color4f mClearColor = sead::Color4f::cBlack;      // 0x008
+        agl::RenderTargetColor mRenderTargetColor;              // 0x018
+        s8 mColorTargetIndex = -1;                              // 0x190
+        s8 mColorTargetIndexSub = -1;                           // 0x191
+        u8 mFlags = 0;                                          // 0x192
     };
     KSYS_CHECK_SIZE_NX150(Buffer, 0x198);
 
@@ -108,6 +109,8 @@ public:
 
     /// Sets the texture format of the given G-Buffer buffer.
     void setFormat(BufferType type, agl::TextureFormat format);
+    /// Sets the filter the given G-Buffer buffer is reduced with.
+    void setReduceFilter(BufferType type, agl::TextureFilterType filter);
     /// Sets whether the texture of the given G-Buffer buffer is allocated from MEM2.
     void enableMEM2(BufferType type, bool enable);
     void setMaterialIdMask(MaterialIdMask mask, u8 value);

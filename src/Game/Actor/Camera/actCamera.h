@@ -5,6 +5,10 @@
 #include "Game/Actor/Camera/actCameraControlBlock.h"
 #include "Game/Actor/Camera/actCameraSnapshotState.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
 namespace uking::act {
 
 class CameraAccessor;
@@ -24,6 +28,10 @@ public:
     /// Returns the name of the camera pack the camera is currently using, or the name of the
     /// default pack when no pack has been requested.
     const char* getCameraPackNameMaybe() const;
+
+    /// Sets the turn parameters the sand seal camera follows from @a turn_param.
+    static void setSunazarashiTurnParam(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                        void* turn_param);
 
 private:
     // 0x000

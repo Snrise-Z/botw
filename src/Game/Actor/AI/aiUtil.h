@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -21,8 +22,10 @@ class Message;
 
 namespace ksys::act {
 class Actor;
+class AwarenessSource;
 class BaseProc;
 class BaseProcAccessor;
+class BaseProcHandle;
 class BaseProcLink;
 class DamageCallback;
 namespace ai {
@@ -65,8 +68,15 @@ class ChemicalWeaponRoot;
 class CliffStopEnemyNormal;
 class DomesticNormal;
 class DragonFireRoot;
+class EnemyHide;
+class EnemyMoveToGround;
+class EnemyNoiseTarget;
+class EnemyRecognizeTarget;
+class EnemyRecognizeTargetBase;
 class EnemyRoot;
 class LandingChemicalBall;
+struct ProcHandleLink;
+struct TargetInfo;
 
 /// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
 void syncIsInHyruleCastleAreaToAwarenessMaybe(EnemyRoot* root);
@@ -134,6 +144,11 @@ bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
 
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
+
+/// Returns the enemy target state of @a actor, or 0 if it has none. The meaning of the values
+/// is not known yet; 2 and 3 are the states in which a Lynel shoots arrows normally.
+/// The body (0x71005d9744) has not been decompiled yet; only its signature is known.
+s32 getEnemyTargetStateMaybe(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
@@ -469,6 +484,52 @@ void registerDragonToChallengeMgr(DragonFireRoot* ai);
 
 /// Updates the charge animation and the XLink effects of a chemical weapon.
 void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
+
+/// Writes the target actor's link, transformation and position to @a target.
+void setTargetFromActorLink(TargetInfo* target, ksys::act::BaseProcLink* link);
+
+/// Writes the awareness source's link, transformation and last seen position to @a target.
+void initNoticeTargetFromAwarenessInstance(TargetInfo* target, ksys::act::AwarenessSource* source);
+
+/// Updates the Dragon Challenge "passing" flag from the distance between @a ai's dragon and the
+/// challenge's dungeon.
+void updateDragonChallengePassingFlag(DragonFireRoot* ai);
+
+/// Returns the actor linked to the "DragonFireEffectHolder" placement object of @a ai's dragon,
+/// or nullptr if there is none.
+ksys::act::Actor* getDragonFireEffectHolderActor(DragonFireRoot* ai);
+
+/// Acquires the actors whose creation has finished into their links.
+void acquireReadyProcHandlesToLinks(sead::Buffer<ProcHandleLink>* handles);
+
+/// Updates the nav goal of @a ai to a position near its enemy target.
+bool updateNavGoalNearEnemyTarget(EnemyMoveToGround* ai);
+
+/// Writes the position of a nav mesh point near @a pos to @a out and returns whether one was
+/// found. The body (0x71005e11ac) has not been decompiled yet; only its signature is known.
+bool findNavMeshPointNearPos(sead::Vector3f* out, ksys::act::Actor* actor,
+                             const sead::Vector3f& pos, f32 search_radius, f32 area_threshold);
+
+/// Writes the link of the weapon held in @a ai's weapon slot to @a out and returns whether a
+/// usable weapon was found.
+bool getAvailableEnemyWeaponLink(EnemyNoiseTarget* ai, ksys::act::BaseProcLink* out);
+
+/// Finds an unheld shield near @a ai and stores its link on the AI, returning whether one was
+/// found.
+bool findNearbyUnheldShield(EnemyNoiseTarget* ai);
+
+/// Switches @a ai to hiding or to turning towards its reserved hide position.
+void changeToHideOrTurnTowardsHidePos(EnemyHide* ai);
+
+/// Requests creation of the actor equipped in the given slot of @a ai.
+void requestCreateEquippedActor(EnemyRecognizeTarget* ai, const sead::Vector3f& pos,
+                                const sead::Vector3f& dir);
+
+/// Switches @a ai to the "連絡" (contact) child and marks the enemy target as discovered.
+void changeToContactState(EnemyRecognizeTargetBase* ai);
+
+/// Switches @a ai to the "発見" (discover) child and marks the enemy target as discovered.
+void changeToDiscoverState(EnemyRecognizeTargetBase* ai);
 
 }  // namespace uking::ai
 

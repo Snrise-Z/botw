@@ -23,12 +23,8 @@ public:
     /// bit 5 the shield's. Bit 18 is cleared while the sword boss is in its tornado state.
     /* 0x1558 */ sead::BitFlag32 mFlags;
 
-private:
-    /* 0x155c */ u8 _155c[0x1560 - 0x155c];
-
-public:
-    /// The boss's child device actors.
-    /* 0x1560 */ SiteBossChildActors mChildActors;
+    /// The child device actors spawned by the boss.
+    /* 0x1560 */ uking::SiteBossChildActors mChildActors;
 };
 
 }  // namespace uking::act
