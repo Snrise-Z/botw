@@ -92,6 +92,9 @@ public:
     /// are created at the position stored in the "ForceSetDropPos" AI tree variable.
     /* 0x0c */ sead::BitFlag16 mFlags{};
 
+    /// Returns the name of the actor dropped by the first entry of the first drop table.
+    const sead::SafeString& getFirstDropName() const { return mTables[0][0].name; }
+
 private:
     void initTable(const sead::SafeString& name, u32 index, const ksys::res::Drop* drop,
                    const sead::Vector3f& pos, s32 unused, const sead::SafeString& arrow_name);

@@ -8,8 +8,9 @@ namespace ksys::phys {
 
 World::World() = default;
 
-// NON_MATCHING: register allocation; the original keeps the layer type in a callee-saved
-// register across the critical section construction while we reload it from the argument.
+// NON_MATCHING: register allocation and instruction scheduling; the original keeps the layer type
+// in a callee-saved register across the critical section construction while we reload it from the
+// argument, and it initialises the two trailing word members separately.
 World* World::create(const CreateArg& arg, sead::Heap* heap) {
     auto* world = new (heap) World;
     world->mLayerType = arg.layer_type;

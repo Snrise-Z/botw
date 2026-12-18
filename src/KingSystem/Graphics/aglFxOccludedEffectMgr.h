@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadSafeArray.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
@@ -77,7 +78,7 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Resource, 0x360);
 
-    /// Returns the Ofx instance with the given index, or nullptr if there is none.
+    /// Returns the Ofx instance of type T with the given index, or nullptr if there is none.
     template <typename T>
     T* getOfx(int index);
 
@@ -85,9 +86,18 @@ private:
     /// Builds the vertex and index streams of the quad and octagon volume meshes.
     void createVtxStream_(sead::Heap* heap);
 
-    // The base classes and the members up to 0x2120 (parameters, effect resources and texture
+    // The base classes and the members up to 0x310 (parameters, effect resources and texture
     // placements) have not been decompiled yet.
-    u8 _0[0x2120];  // 0x000
+    u8 _0[0x310];  // 0x000
+
+    /// The buffer that holds the effect instances and the presets of every type.
+    agl::env::EnvObjBuffer* mpEnvObjBuffer;  // 0x310
+    /// The number of registered effect types.
+    s32 mNumOfxTypes;        // 0x318
+    u8 _31c[0x324 - 0x31c];  // 0x31c
+    /// The EnvObj type id of every effect type.
+    sead::SafeArray<s32, 0x80> mOfxType;  // 0x324
+    u8 _524[0x2120 - 0x524];              // 0x524
 
     GPUMemBlock<Vtx> mQuadVertexMemBlock;        // 0x2120
     VertexBuffer mQuadVertexBuffer;              // 0x2158

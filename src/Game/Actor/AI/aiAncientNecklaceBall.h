@@ -49,14 +49,17 @@ protected:
     ksys::Timer mTimer;
     // 0x12c: the main rigid body's max angular velocity when the AI was initialised.
     f32 mInitialMaxAngularVelocity{};
-    // 0x130: constructed and destroyed with the AI; no other code in the binary touches it.
+    // 0x130: a link that is only constructed and destroyed together with the AI; no other code
+    // in the binary reads or writes it, so its purpose is unknown.
     ksys::act::BaseProcLink _130{};
     // 0x140: tells the actor that holds the necklace to drop the ball.
     MessageSenderDropNecklacePart mDropSender;
     // 0x170: receives the message that tells this actor to drop the ball.
     MessageReceiverDropNecklacePart mDropReceiver;
-    // 0x1b8: the constructor zeroes this word and no other code in the binary touches it.
+    // 0x1b8: the constructor zeroes this word and no other code in the binary reads or writes it.
     u32 _1b8{};
+    // 0x1bc: padding; no code in the binary touches these bytes.
+    u8 _1bc[4];
 };
 KSYS_CHECK_SIZE_NX150(AncientNecklaceBall, 0x1c0);
 
