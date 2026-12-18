@@ -101,6 +101,7 @@ target_sources(uking PRIVATE
   actNpcShopData.cpp
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
+  actOffsetActorBind.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h

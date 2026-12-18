@@ -29,4 +29,7 @@ extern sead::Vector3f sResetActorPos;
 void deleteAllActors(s32 reset_type, const sead::SafeString& actor_names, bool use_reset_pos,
                      const sead::Vector3f& reset_pos, bool clear_gear_mgr_targets);
 
+/// Returns whether every actor that has to be deleted for a system reset is gone.
+bool areAllActorsDeletedForReset();
+
 }  // namespace ksys::act
