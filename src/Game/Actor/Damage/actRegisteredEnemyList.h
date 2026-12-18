@@ -5,6 +5,10 @@
 #include "Game/Actor/System/actSpinLock.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class BaseProc;
+}
+
 namespace uking::act {
 
 class RegisteredEnemy;
@@ -22,5 +26,8 @@ KSYS_CHECK_SIZE_NX150(RegisteredEnemyList, 0x20);
 
 /// Counts the registered enemies near the player whose flag 2 bit 25 is set.
 s32 countRegisteredEnemiesWithFlags2Bit25NearPlayer(const RegisteredEnemyList* list, f32 distance);
+
+/// Records @a state as the state of the enemy @a enemy in the registered enemy list.
+void setRegisteredEnemyState(RegisteredEnemyList* list, ksys::act::BaseProc* enemy, s32 state);
 
 }  // namespace uking::act

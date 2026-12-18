@@ -1,8 +1,10 @@
 #pragma once
 
+#include <container/seadTList.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -17,6 +19,7 @@
 #include "Game/Actor/System/actMessageReceiverWolfLinkTargetStart.h"
 #include "Game/Actor/actCombatActor.h"
 #include "Game/Actor/actEnemyAttackInterval.h"
+#include "Game/Actor/actEnemyEyeLidBones.h"
 #include "Game/Actor/actHorseRideInfo.h"
 #include "Game/Actor/actTargetInfo.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -144,6 +147,9 @@ public:
     /// Called after the enemy's calc begins; @a setter overrides the delta timing.
     void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
 
+    /// Invokes the frame end callbacks and refreshes the enemy's effects.
+    void refreshEffects() override;
+
     /// Forwards an event join request to the actors linked to this enemy.
     void forwardEventJoinRequest(void* request) override;
 
@@ -257,27 +263,18 @@ private:
 
     /// Back-pointers to this enemy.
     /* 0x0f58 */ Enemy* mField_f58 = this;
-    /* 0x0f60 */ Enemy* mField_f60 = this;
 
-    /* 0x0f68 */ ksys::act::BoneHandle mField_f68;
-    /* 0x1010 */ ksys::act::BoneHandle mField_1010;
-
-    /* 0x10b8 */ s64 mField_10b8 = -1;
-    /* 0x10c0 */ void* mField_10c0{};
-    /* 0x10c8 */ void* mField_10c8{};
-    /* 0x10d0 */ void* mField_10d0{};
-    /* 0x10d8 */ void* mField_10d8{};
-    /* 0x10e0 */ void* mField_10e0{};
-    /* 0x10e8 */ void* mField_10e8{};
-    /* 0x10f0 */ u32 mField_10f0{};
+    /// The bone handles and the state of the enemy's eye lids.
+    /* 0x0f60 */ EnemyEyeLidBones mEyeLidBones;
 
     /// The enemy's ride information, created for enemies that can be ridden.
     /* 0x10f8 */ FootRotationRideInfo* mRideInfo{};
-    /* 0x1100 */ ksys::act::BaseProcLink mField_1100;
+    /// Link to the horse the enemy rides; the horse actor is created from the
+    /// "RideHorseName" map unit parameter.
+    /* 0x1100 */ ksys::act::BaseProcLink mRideHorseLink;
 
-    /// Head of the list of actors that are linked to this enemy.
-    /* 0x1110 */ void* mField_1110[2]{};
-    /* 0x1120 */ u32 mField_1120{};
+    /// Callbacks that the enemy invokes, with itself as the argument, at the end of every frame.
+    /* 0x1110 */ sead::TList<sead::IDelegate1<Enemy*>*> mFrameEndCallbacks;
 
     /// The enemy's parts actor list.
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
@@ -290,7 +287,8 @@ private:
     /* 0x1168 */ RideableBase* mRideable{};
     /* 0x1170 */ void* mField_1170{};
     /* 0x1178 */ u32 mField_1178{};
-    /* 0x1180 */ ksys::act::BaseProcLink mField_1180;
+    /// Link to the actor bound to the enemy; it is created from the "BindActor" parameters.
+    /* 0x1180 */ ksys::act::BaseProcLink mBindActorLink;
     /* 0x1190 */ void* mField_1190{};
     /* 0x1198 */ void* mField_1198{};
     /* 0x11a0 */ u32 mField_11a0{};

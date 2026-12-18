@@ -822,6 +822,15 @@ bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataA
 
 }  // namespace uking::act
 
+namespace uking::act {
+
+struct RefPosVibrateCheckerData;
+
+/// Updates the position history and the stuck timer of @a checker with @a pos.
+void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
+
+}  // namespace uking::act
+
 namespace ksys::act {
 
 /// Fills @a pos with the actor's world position.

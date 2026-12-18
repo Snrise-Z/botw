@@ -1,0 +1,47 @@
+#include "gsys/gsysOfxLensFlareRig.h"
+
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
+
+namespace agl::fx {
+
+/// Returns the Ofx instance of type T with the given index, or nullptr if there is none.
+// NON_MATCHING: the compiler schedules the bounds clamp of mOfxType after the negative-index
+// branch and hoists the buffer pointer load above it, whereas the original performs the clamp
+// before the branch. The control flow and all values are identical.
+template <typename T>
+T* OccludedEffectMgr::getOfx(int index) {
+    s32 type_index = -1;
+    for (s32 i = 0; i < mNumOfxTypes; ++i) {
+        if (mOfxType[i] == T::sTypeInfo->id) {
+            type_index = i;
+            break;
+        }
+    }
+
+    agl::env::EnvObj* obj = nullptr;
+    if (index >= 0)
+        obj = mpEnvObjBuffer->getObject(mOfxType[type_index], index);
+    return sead::DynamicCast<T>(obj);
+}
+
+// Only the large lens flare is instantiated here; the ordinary one is only used through a pointer
+// by the rig manager and its effect class is not modelled yet.
+template gsys::OfxLargeLensFlareImpl* OccludedEffectMgr::getOfx<gsys::OfxLargeLensFlareImpl>(int);
+
+}  // namespace agl::fx
+
+namespace gsys {
+
+OfxLargeLensFlareImpl::~OfxLargeLensFlareImpl() = default;
+
+s32 OfxLargeLensFlareImpl::getTypeID() const {
+    return sTypeInfo->id;
+}
+
+s32 OfxLargeLensFlareImpl::getMaxElementNum() const {
+    return 20;
+}
+
+}  // namespace gsys

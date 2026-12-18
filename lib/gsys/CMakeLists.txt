@@ -143,6 +143,7 @@ add_library(gsys OBJECT
   include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
+  include/nn/g3d/AnimFrameCache.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
   include/nn/g3d/AnimObjBufferInfo.h
@@ -152,11 +153,13 @@ add_library(gsys OBJECT
   include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ModelObjView.h
+  include/nn/g3d/ResAnimCurve.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResMaterialShaderKey.h
   include/nn/g3d/ResModelData.h
+  include/nn/g3d/ResPerMaterialAnim.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResShaderFile.h
   include/nn/g3d/ResShaderProgram.h
@@ -180,6 +183,7 @@ add_library(gsys OBJECT
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysEffectRadialBlurMgr.cpp
+  src/gsys/gsysG3dResAnimationEx.cpp
   src/gsys/gsysG3dResMaterialEx.cpp
   src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShaderProgramEx.cpp
@@ -251,6 +255,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnitGroup.cpp
   src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
+  src/gsys/gsysOfxLargeLensFlareImpl.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp

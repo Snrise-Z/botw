@@ -3,10 +3,16 @@
 #include <heap/seadHeap.h>
 #include <new>
 
+#include "Game/Actor/Damage/actClothReactionUnit.h"
 #include "Game/Actor/Damage/actCommonDamageStatus.h"
+#include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/Damage/actEnemyDamageStatus.h"
+#include "Game/Actor/Damage/actRegisteredEnemyList.h"
 #include "Game/Actor/actEnemyNavCostModifier.h"
+#include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/System/PlayReportMgr.h"
 
 namespace uking::act {
@@ -81,6 +87,67 @@ void Enemy::deleteAndCreateDropAndEmit(s32 delete_reason) {
 
     incrementDefeatedCount();
     Actor::deleteAndCreateDropAndEmit(delete_reason);
+}
+
+void Enemy::onPreDeleteStart_(PrepareArg& arg) {
+    ksys::act::ActorLinkConstDataAccess bind_actor_accessor;
+    if (ksys::act::acquireActor(&mBindActorLink, &bind_actor_accessor))
+        bind_actor_accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    mBindActorLink.reset();
+
+    ksys::act::ActorLinkConstDataAccess ride_horse_accessor;
+    if (ksys::act::acquireActor(&mRideHorseLink, &ride_horse_accessor))
+        ride_horse_accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    mRideHorseLink.reset();
+}
+
+void Enemy::refreshEffects() {
+    for (auto it = mFrameEndCallbacks.begin(); it != mFrameEndCallbacks.end(); ++it)
+        (*it)->invoke(this);
+
+    Actor::refreshEffects();
+}
+
+bool Enemy::startPreparingForPreDelete_() {
+    if (!CombatActor::startPreparingForPreDelete_())
+        return false;
+
+    uking::act::unbindEnemyEyeLidBones(&mEyeLidBones);
+
+    // The callbacks cannot be invoked anymore once the enemy is deleted.
+    auto* end = &*mFrameEndCallbacks.robustEnd();
+    for (auto* node = &*mFrameEndCallbacks.robustBegin(); node != end;) {
+        auto* next = static_cast<sead::TListNode<sead::IDelegate1<Enemy*>*>*>(node->next());
+        mFrameEndCallbacks.erase(node);
+        node = next;
+    }
+
+    if (mFlags.isOnBit(1)) {
+        if (auto* mgr = DamageInfoMgr::instance())
+            setRegisteredEnemyState(&mgr->getRegisteredEnemyList(), this, 2);
+        mFlags.resetBit(1);
+    }
+
+    if (mClothReactionUnit)
+        mClothReactionUnit->unbindBoneHandles();
+
+    // Delete the actor that this enemy is riding, if there is one.
+    if (auto* ride_info = mRideInfo) {
+        if (auto* actor = sead::DynamicCast<ksys::act::Actor>(
+                ride_info->mRiddenActorLink.getProc(nullptr, ride_info->mOwner)))
+            actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    }
+
+    if (auto* physics = getPhysics()) {
+        if (auto* controller = physics->getCharacterController()) {
+            if (controller->isRigidBodyAddedToWorld()) {
+                if (!controller->removeRigidBodiesFromWorldAndResetLinks())
+                    return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 }  // namespace uking::act
