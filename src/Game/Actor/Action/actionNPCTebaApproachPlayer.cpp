@@ -49,7 +49,9 @@ void NPCTebaApproachPlayer::enter_(ksys::act::ai::InlineParamPack* params) {
 
     mAttentionBinder.mReceived = false;
     mAttentionBinder.mLink.reset();
-    (&mAttentionBinder)->resetPayload();
+    // Bind to a base reference so the call stays virtual, as in the original.
+    uking::act::AttentionBinder& binder = mAttentionBinder;
+    binder.resetPayload();
 
     mSpeedVFR.value = 0.0f;
     mSpeedVFR.prev_value = 0.0f;
@@ -69,7 +71,9 @@ void NPCTebaApproachPlayer::leave_() {
          mActor->getMapObject()->getFlags0().isOn(ksys::map::Object::Flag0::IsRegistered))) {
         mAttentionBinder.mReceived = false;
         mAttentionBinder.mLink.reset();
-        (&mAttentionBinder)->resetPayload();
+        // Bind to a base reference so the call stays virtual, as in the original.
+        uking::act::AttentionBinder& binder = mAttentionBinder;
+        binder.resetPayload();
     }
 }
 
@@ -92,11 +96,11 @@ void NPCTebaApproachPlayer::loadParams_() {
     getStaticParam(&mReduceMaxSpeedChasePlayer_s, "ReduceMaxSpeedChasePlayer");
 }
 
-// NON_MATCHING: codegen-only differences. The compiler lays the two approach-target branches out
-// in a different order and the per-frame rotation of the character controller's requested velocity
-// uses this tree's sead formulation of Vector3f::rotate(Quat) instead of the original's
-// algebraically identical one, so block order and register allocation differ. The same operations
-// in the same order are performed.
+// NON_MATCHING: pure codegen differences. The compiler lays the approach-target branches out in a
+// different order and reads the player/actor matrix rows with different instruction forms (the
+// original keeps some of the copied rows alive across the timer update and reloads them as integer
+// words), so block order and register allocation differ. The same operations in the same order are
+// performed on the same data.
 void NPCTebaApproachPlayer::calc_() {
     auto* cc = mActor->getCharacterController();
     if (!cc) {
@@ -139,7 +143,7 @@ void NPCTebaApproachPlayer::calc_() {
             ksys::util::calcRotationAxisAndAngle(&axis, &angle, player_fwd, approach_dir,
                                                  sead::Vector3f::ey);
 
-            theta = axis.y >= 0.0f ? sead::Mathf::pi() / 2 : -sead::Mathf::pi() / 2;
+            theta = axis.y >= 0.0f ? -sead::Mathf::pi() / 2 : sead::Mathf::pi() / 2;
             dir = player_fwd;
         } else {
             sead::Vector3f actor_fwd{actor_mtx.a[2], 0.0f, actor_mtx.a[10]};
@@ -153,7 +157,7 @@ void NPCTebaApproachPlayer::calc_() {
             ksys::util::calcRotationAxisAndAngle(&axis, &angle, actor_fwd, approach_dir,
                                                  sead::Vector3f::ey);
 
-            theta = axis.y >= 0.0f ? sead::Mathf::pi() / 3 : -sead::Mathf::pi() / 3;
+            theta = axis.y >= 0.0f ? -sead::Mathf::pi() / 3 : sead::Mathf::pi() / 3;
             dir = approach_dir;
         }
 
@@ -197,7 +201,7 @@ void NPCTebaApproachPlayer::calc_() {
     if (dot + 1.0f <= sead::Mathf::epsilon()) {
         rotation.set(1.0f, 0.0f, 0.0f, 0.0f);
     } else {
-        const sead::Vector3f axis = to_target.cross(cc_velocity);
+        const sead::Vector3f axis = cc_velocity.cross(to_target);
         const f32 cos_turn = sead::Mathf::cos(turn_speed);
         f32 w;
         f32 ratio;
@@ -219,8 +223,12 @@ void NPCTebaApproachPlayer::calc_() {
     front.normalize();
     uking::act::setCharacterControllerFrontDir(cc, front);
 
+    // The NPC should now keep its front direction.
+    approach_dir = front;
+    approach_dir.normalize();
+
     // Keep the NPC upright by aligning its rotation with gravity, projected on the plane
-    // perpendicular to the approach direction.
+    // perpendicular to the front direction.
     sead::Vector3f up = -cc->mGravity;
     if (up.normalize() < sead::Mathf::epsilon())
         up = sead::Vector3f::ey;
