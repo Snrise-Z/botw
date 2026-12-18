@@ -30,10 +30,10 @@ bool LightResMgr<T>::free(LightRigObj<Light>* rig) {
     mUsedList.erase(index);
     if (!rig)
         return false;
-    rig->mRigObj.mModelUnitIndex = -1;
-    rig->mRigObj.mDrawFlags2 = 0;
-    rig->mRigObj.mDrawFlags = -1;
-    rig->mRigObj.mFrame = 0;
+    rig->mModelUnitIndex = -1;
+    rig->mDrawFlags2 = 0;
+    rig->mDrawFlags = -1;
+    rig->mFrame = 0;
     mFreeList.pushBack(rig);
     return true;
 }
@@ -45,9 +45,9 @@ void LightResMgr<T>::free(T* rig, Model* model, int index) {
         bool restart = false;
         auto end = mUsedList.end();
         for (auto it = mUsedList.begin(); it != end; ++it) {
-            if (it->mRigObj.mRig == rig && model->isBounded(index, &it->mRigObj)) {
+            if (it->mRig == rig && model->isBounded(index, &*it)) {
                 rig->mInstances.erase(&*it);
-                model->erase(index, &it->mRigObj);
+                model->erase(index, &*it);
                 free(&*it);
                 restart = true;
                 break;
