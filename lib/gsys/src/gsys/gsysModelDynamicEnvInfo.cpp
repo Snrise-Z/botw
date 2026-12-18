@@ -146,8 +146,8 @@ void ModelDynamicEnvInfo::calcWorld(ModelScene* scene, const sead::Vector3f& pos
                     &model_obj_view->mMaterials[i]);
                 const auto* material_ex =
                     static_cast<const G3dResMaterialEx*>(material_data->mResMaterial->mEx);
-                const s16 vector_param_index = material_ex->mVector4ParamIndex;
-                const s16 vector_param_index2 = material_ex->mVector4ParamIndex2;
+                const s16 vector_param_index = material_ex->mAreaEnvData0ParamIndex;
+                const s16 vector_param_index2 = material_ex->mAreaEnvData1ParamIndex;
                 if (vector_param_index != -1)
                     model->setMaterialParamVector4f(i, vector_param_index, local_light_map);
                 if (vector_param_index2 != -1)
