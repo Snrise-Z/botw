@@ -208,6 +208,13 @@ KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
+    /// Index of a dragon's placement object in mDragons.
+    enum class Dragon : s32 {
+        Fire = 0,
+        Ice = 1,
+        Electric = 2,
+    };
+
     PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
                     sead::Heap* debug_heap);
 
@@ -280,9 +287,8 @@ public:
     u8 _2a805c[4];                                       // 0x2a805c
     sead::OffsetList<PlacementActor> mActorModels;       // 0x2a8060
     sead::Mutex mEffectModelMutex;                       // 0x2a8078
-    Object* mDragonFire;                                 // 0x2a80b8
-    Object* mDragonIce;                                  // 0x2a80c0
-    Object* mDragonElectric;                             // 0x2a80c8
+    /// Placement objects of the three dragons, indexed by Dragon.
+    Object* mDragons[3];                                 // 0x2a80b8
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 
