@@ -9,9 +9,9 @@ namespace uking::action {
 /// Inferred from ObjBoardWoodTriangle01::handleMessage_; no sender or receiver for message
 /// 0x080000c8 has been decompiled yet, so the layout is provisional.
 struct ActorOnBoardMessage {
-    /* 0x00 */ u32 mMessageKind;  // 1 for this notification
-    /* 0x04 */ u32 _4;
-    /* 0x08 */ bool mOnBoard;
+    /* 0x00 */ u32 mMessageKind{};  // 1 for the on-board notification
+    /* 0x04 */ u32 mValue{};
+    /* 0x08 */ bool mOnBoard{};
 };
 KSYS_CHECK_SIZE_NX150(ActorOnBoardMessage, 0xc);
 
