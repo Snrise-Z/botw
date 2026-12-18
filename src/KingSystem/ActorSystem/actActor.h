@@ -107,6 +107,7 @@ class ActorContactCollector;
 class AwarenessInstance;
 class AwarenessSourceHolder;
 class ActorWeapons;
+class ActorWeatherState;
 class BaseProcLink;
 class BoneControl;
 class BoneHandleBase;
@@ -267,6 +268,7 @@ public:
     as::ASList* getASListIfValid() const;
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
+    ActorWeatherState* getWeatherState() const { return mWeatherState; }
 
     /// Restores the actor's Talk and LockOn attention clients, enabling them when the schedule
     /// allows the NPC to be talked to and disabling them otherwise.
@@ -905,7 +907,9 @@ protected:
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
     /* 0x698 */ sead::Atomic<u32> mFadeOutSleepFlags;
-    /* 0x6a0 */ void* _6a0 = nullptr;
+    /// State the NPC AIs read while deciding whether to keep the actor sheltered from the rain at
+    /// its current position. Only the flag byte the traveler AI reads is modelled.
+    /* 0x6a0 */ ksys::act::ActorWeatherState* mWeatherState = nullptr;
     /* 0x6a8 */ Chemical* mChemical = nullptr;
     /* 0x6b0 */ phys::Reaction* mReaction = nullptr;
     /* 0x6b8 */ reaction::ContactReactionUnit* mContactReactionUnit = nullptr;

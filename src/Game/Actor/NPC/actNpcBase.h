@@ -30,7 +30,7 @@ public:
     void setQuestTriggerEventStrings(const char* event_name, const char* entry_point,
                                      const char* type);
 
-private:
+public:
     /// Pointer to the route mover owned by the NPC's current traveler AI. The traveler AIs
     /// store it here when they start and clear it on pre-delete, and read it back through
     /// uking::ai::getNpcTravelerRouteMover(). The route mover's class is not decompiled yet.
