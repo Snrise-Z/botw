@@ -806,6 +806,16 @@ void setPriestBossFreeMoving(bool free_moving, ksys::act::Actor* actor);
 /// The body (0x710072c278) has not been decompiled yet; only its signature is known.
 s32 getGrassHeightIfPosInGrass(f32* height, const sead::Vector3f& pos);
 
+/// Returns whether the target body group of the actor referenced by @a accessor is inactive.
+/// The body (0x71006e368c) has not been decompiled yet; only its signature is known.
+bool isTgtBodyGroupInactiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                 bool require_motion_flag_1_to_be_unset);
+
+/// Returns whether the actor referenced by @a accessor has a damage manager and no "Effect"
+/// damage reaction for the Arrow attack material. Returns true when there is no damage manager.
+/// The body (0x71006e3cec) has not been decompiled yet; only its signature is known.
+bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
