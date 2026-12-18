@@ -32,8 +32,12 @@ class Model;
 class ModelNW;
 class ModelSceneContext;
 class LightProbeMgr;
+class MaskedSpotLight;
+class MaskedSpotLightRig;
 class PointLight;
 class PointLightRig;
+class SpotLight;
+class SpotLightRig;
 
 template <typename T>
 class LightRigObj;
@@ -60,6 +64,11 @@ public:
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
     void calcGPU();
     void calcGPUDrawBackGround() const;
+    void calcGPUDrawBackGround(ModelSceneContext* context) const;
+    /// Draws the light map of the scene's background.
+    void drawLightMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    /// Draws the environment cube map of the scene's background.
+    void drawEnvCubeMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
     bool isCubeMapReady() const;
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
@@ -73,6 +82,16 @@ public:
     LightRigObj<PointLight>* alloc(PointLightRig* rig);
     /// Returns a point light rig object to \a rig's free list.
     void free(PointLightRig* rig, Model* model, int index);
+
+    /// Allocates a spot light rig object for \a rig.
+    LightRigObj<SpotLight>* alloc(SpotLightRig* rig);
+    /// Returns a spot light rig object to \a rig's free list.
+    void free(SpotLightRig* rig, Model* model, int index);
+
+    /// Allocates a masked spot light rig object for \a rig.
+    LightRigObj<MaskedSpotLight>* alloc(MaskedSpotLightRig* rig);
+    /// Returns a masked spot light rig object to \a rig's free list.
+    void free(MaskedSpotLightRig* rig, Model* model, int index);
 
     /// Unbinds the locational light manager's light pre-pass callback.
     void resetCalcLightPrePassCallback() {

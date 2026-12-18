@@ -88,10 +88,21 @@ public:
     void update();
 
 private:
-    /// The remaining Enemy members between 0x14c8 and 0x14f8 are not modelled yet.
-    /* 0x14c8 */ u8 _14c8[0x20];
+    /// The remaining Enemy members between 0x14c8 and 0x14e4 are not modelled yet.
+    /* 0x14c8 */ u8 _14c8[0x1c];
 
 public:
+    /// The state of the Ganon battle, used by the `GanonBattleRoot` AI to pick its child.
+    enum class BattleState : s32 {
+        /// The boss is on the floor of the arena.
+        Floor = 0,
+        /// The boss is clinging to the arena wall.
+        Wall = 1,
+        /// The boss is moving between the floor and the wall.
+        Transition = 2,
+    };
+    /* 0x14e4 */ BattleState mBattleState{};
+
     /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
     /// second half, bit 1 enables the beam attack, bit 13 is set by the shock wave attack.
     /* 0x14e8 */ sead::BitFlag32 mStateFlags;

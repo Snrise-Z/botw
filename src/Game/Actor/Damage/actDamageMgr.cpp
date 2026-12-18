@@ -8,11 +8,17 @@
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/Damage/actStruct20.h"
 #include "Game/Actor/System/actSensorAttackInfo.h"
+#include "Game/Actor/actActorUtil.h"
+#include "Game/Actor/actDynamicActor.h"
+#include "Game/Actor/actRagdollHelper.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Resource/Actor/resResourceDamageParam.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
 
@@ -21,6 +27,41 @@ namespace uking::act {
 static s32 getLifeOrDefault(ksys::act::Actor* actor) {
     s32* life = actor->getLife();
     return life ? *life : 1;
+}
+
+/// Returns the first non-negative impulse threshold of @a param, or -1 if all of them are
+/// negative (i.e. the actor should keep the engine's default maximum impulse).
+static f32 getMaxImpulseThreshold(ksys::res::DamageParam* param) {
+    f32 threshold = param->mImpulseThresholdLv0.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv1.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv2.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv3.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv4.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    return -1.0f;
+}
+
+// NON_MATCHING: only codegen differs; the compiler copies the zero vector component-wise and
+// merges the stores of the base and derived fields differently.
+Struct20_2::Struct20_2() {
+    mField_1C = 0;
+    mField_20 = sead::Vector3f::zero;
+    mField_2C = 1.0f;
+    mField_30 = false;
 }
 
 void Struct20_2::reset() {
@@ -42,10 +83,155 @@ void Struct20_2::combineMaybe(ksys::act::Struct20Base* other) {
     if (mField_18 == otherStruct->mField_18 && otherStruct->mField_30) {
         mField_30 = true;
         mField_20 = otherStruct->mField_20;
-        mField_24 = otherStruct->mField_24;
-        mField_28 = otherStruct->mField_28;
         mField_2C = otherStruct->mField_2C;
     }
+}
+
+// NON_MATCHING: only instruction scheduling and the order in which the member initializers are
+// materialised differ; the same fields are initialised to the same values.
+DamageMgr::DamageMgr(ksys::act::Actor* actor)
+    : DamageManagerBase(actor), mFallHighestPosY(actor->getMtx().m[1][3]), mJustGuardSender(*actor),
+      mGuardMessageSender(*actor), mAttackHadNoEffectSender(*actor),
+      mWeaponHitNoDamageSender(*actor) {}
+
+// NON_MATCHING: only codegen differs. The original copies sead::Vector3f::zero into the two
+// Struct20_2 objects with wide loads/stores, while this build copies it component by component;
+// the register allocation around those copies also differs.
+bool DamageMgr::allocStruct20(sead::Heap* heap) {
+    mStruct20_a = new (heap) Struct20_2;
+    if (!mStruct20_a)
+        return false;
+
+    mStruct20_b = new (heap) Struct20_2;
+    return mStruct20_b != nullptr;
+}
+
+void DamageMgr::preDelete1() {
+    if (mStruct20_a) {
+        delete mStruct20_a;
+        mStruct20_a = nullptr;
+    }
+    if (mStruct20_b) {
+        delete mStruct20_b;
+        mStruct20_b = nullptr;
+    }
+}
+
+s32 DamageMgr::getDamageFromTypeIndex(s32 damageTypeMaybe) {
+    if (mDamageFlags & 0x10)
+        return 1;
+
+    return DamageManagerBase::getDamageFromTypeIndex(damageTypeMaybe);
+}
+
+// NON_MATCHING: only codegen differs; the compiler merges the intermediate store of
+// mCounterFlags with the store after masking it with 0xfe5f, and schedules the stores slightly
+// differently.
+void DamageMgr::resetDamage() {
+    DamageManagerBase::resetDamage();
+    resetDamageInfo();
+
+    mCounterFlags &= 0xfe5d;
+    mCurrentDamage = 0;
+    _88 = -1;
+    mDamageFlags = 0;
+    mAppliedDamageFlags = 0;
+    _219 = 0;
+    mChemicalPos = sead::Vector3f(0.0f, 0.0f, 0.0f);
+    mDamageCause = -1;
+    mDefenceAddLevel = 0;
+    mSensorAttackInfoIndex = -1;
+    mGuardPower = 0;
+    mFallHighestPosY = mActor->getMtx().m[1][3];
+
+    mAttackJustGuardedReceiver.mReceived = false;
+    mAttackJustGuardedReceiver.mLink.reset();
+    // The original routes this call through the vtable, so call it through a pointer.
+    (&mAttackJustGuardedReceiver)->resetPayload();
+
+    mAttackGuardedReceiver.mReceived = false;
+    mAttackGuardedReceiver.mLink.reset();
+    (&mAttackGuardedReceiver)->resetPayload();
+
+    mAttackHadNoEffectReceiver.mReceived = false;
+    mAttackHadNoEffectReceiver.mLink.reset();
+    (&mAttackHadNoEffectReceiver)->resetPayload();
+
+    mDisabledDamageTypeFlags = 0;
+    mZeroedDamageTypeFlags = 0;
+    _215 = 0;
+
+    if (actorHasContactCollector(mActor) && !isBgGroundHit(mActor, false))
+        mCounterFlags &= ~0x10;
+    else
+        mCounterFlags |= 0x10;
+    mCounterFlags &= 0xfe5f;
+
+    mAppliedDamageFlags = 0;
+
+    updateMaxImpulseFromDamageParam();
+
+    _88 = -1;
+    mFlags2 = 0;
+    mStasisTimer = 0.0f;
+}
+
+// NON_MATCHING: only register allocation and store scheduling differ.
+void DamageMgr::resetDamageState() {
+    resetDamageInfo();
+
+    mCounterFlags &= 0xfe5d;
+    mSensorAttackInfoIndex = -1;
+    mCurrentDamage = 0;
+    _88 = -1;
+    mDamageFlags = 0;
+    mAppliedDamageFlags = 0;
+    _219 = 0;
+    mChemicalPos = sead::Vector3f(0.0f, 0.0f, 0.0f);
+    mDamageCause = -1;
+}
+
+// NON_MATCHING: only codegen differs; the compiler if-converts the final -1.0 fallback of
+// getMaxImpulseThreshold() into a conditional select instead of a branch.
+void DamageMgr::updateMaxImpulseFromDamageParam() {
+    ksys::res::DamageParam* param = getActorDamageParam();
+    if (!param || param->mIsCommonCalcImpuleDamage.ref())
+        return;
+
+    if (ksys::phys::CharacterController* controller = mActor->getCharacterController()) {
+        controller->setMaxImpulse(getMaxImpulseThreshold(param) * mMaxImpulseScale);
+        return;
+    }
+
+    if (ksys::phys::RigidBody* body = mActor->getMainBody())
+        body->setMaxImpulse(getMaxImpulseThreshold(param) * mMaxImpulseScale);
+}
+
+// NON_MATCHING: only codegen differs; the compiler if-converts the ground/ragdoll flag update
+// into a conditional select instead of branches.
+void DamageMgr::updateFallDamageState() {
+    ksys::act::Actor* const actor = mActor;
+    DynamicActor* const dynamic_actor = sead::DynamicCast<DynamicActor>(actor);
+    if (!dynamic_actor)
+        return;
+
+    mFallHighestPosY = dynamic_actor->getFallHighestPosY();
+
+    if (!actorHasContactCollector(actor))
+        return;
+
+    bool on_ragdoll = false;
+    if (dynamic_actor->mRagdollHelper && isFullRagdollActive(dynamic_actor->mRagdollHelper)) {
+        ksys::phys::InstanceSet* const physics = actor->getPhysics();
+        if (physics)
+            on_ragdoll = physics->hasRagdollContactPoints();
+    }
+
+    const bool on_ground = isBgGroundHit(actor, false);
+    if (on_ragdoll || on_ground)
+        mCounterFlags |= 0x10;
+    else
+        mCounterFlags &= ~0x10;
 }
 
 // NON_MATCHING: only codegen differs (stack frame layout, register allocation and instruction

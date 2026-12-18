@@ -48,6 +48,7 @@ public:
     const char* getLayoutName_() const override;
     void onUpdate() override;
     void onCloseEnd() override;
+    void requestOpen() override;
 
     /// Moves the type animation to the given layout type.
     void setLayoutType(s32 type);
@@ -63,6 +64,19 @@ public:
     void setPouchItemInfoPanel(PouchItem* item);
     /// Describes the next upgrade level of the given armour.
     void setArmorUpgradeInfoPanel(PouchItem* item, bool flag);
+
+    /// Shows the sub text panels selected by @a mode, writing @a value and @a state into the
+    /// panels that carry a number.
+    void updatePanelsForMode(u32 mode, s32 value, s32 state);
+    /// Switches the description below the item panel: 0 describes the item with the given name,
+    /// 1 lists the materials required by its recipe.
+    void setInfoTextMode(u32 mode, const sead::SafeString& name);
+    /// Describes the materials required by the recipe of the item with the given name.
+    void setRecipeMaterials(const sead::SafeString& name, bool count_equipped, s32 icon_index);
+    /// Hides the porch ("have") number.
+    void hidePorchNum();
+    /// Sets the number shown in the porch ("have") layout.
+    void setHaveNum(s32 num);
 
     /// Resolves a "cook effect" message tag to the name or the description of the current item's
     /// cooking effect.

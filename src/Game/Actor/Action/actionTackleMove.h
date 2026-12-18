@@ -18,6 +18,13 @@ public:
 protected:
     void calc_() override;
 
+    /// Writes the current target position to @a out.
+    virtual void getTargetPos(sead::Vector3f* out);
+    /// Called when the target has been reached.
+    virtual void onReachTarget();
+    virtual f32 getTargetSpeed();
+    virtual f32 getSpeedChaseRatio();
+
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
     // static_param at offset 0x28
@@ -32,6 +39,11 @@ protected:
     const float* mFinRadius_s{};
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x58: state used by calc_() that is not decompiled yet.
+    u8 _58[0xc]{};
+    // 0x64: state used by calc_() that is not decompiled yet.
+    u8 _64[0x24];
 };
 
 }  // namespace uking::action

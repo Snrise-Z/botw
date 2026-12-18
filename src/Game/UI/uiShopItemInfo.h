@@ -22,7 +22,6 @@ private:
     s32 mDisplayType = 0;             // 0x64
     s32 mState = -1;                  // 0x68
     bool mIsAvailable = false;        // 0x6c
-    u8 _6d[3];                        // 0x6d
     PouchItem* mPouchItem = nullptr;  // 0x70
 };
 KSYS_CHECK_SIZE_NX150(ShopItemInfo, 0x78);

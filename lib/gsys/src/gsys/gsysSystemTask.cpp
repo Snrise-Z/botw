@@ -1,11 +1,33 @@
 #include <gsys/gsysSystemTask.h>
 
 #include <common/aglDrawContext.h>
+#include <common/aglGPUCache.h>
+#include <common/aglInitialize.h>
+#include <driver/aglGraphicsDriverMgr.h>
 #include <driver/aglNVNMgr.h>
+#include <fctr/aglGPUStressChecker.h>
+#include <filedevice/seadArchiveFileDevice.h>
 #include <gfx/seadViewport.h>
+#include <gsys/gsysApplicationPackage.h>
+#include <gsys/gsysDebugCtrl.h>
+#include <gsys/gsysLogMgr.h>
 #include <gsys/gsysModelMgr.h>
+#include <gsys/gsysModelResource.h>
+#include <gsys/gsysModelSharedResource.h>
+#include <gsys/gsysModelWorkBuffer.h>
+#include <gsys/gsysORUtil.h>
+#include <gsys/gsysParticleMgr.h>
 #include <gsys/gsysProcessMeter.h>
+#include <gsys/gsysResourceEditor.h>
+#include <gsys/gsysShaderHolder.h>
+#include <heap/seadHeapMgr.h>
+#include <mc/seadJobQueue.h>
 #include <prim/seadDelegate.h>
+#include <resource/seadArchiveRes.h>
+#include <utility/aglDebugPrimitiveMgr.h>
+#include <utility/aglDevTools.h>
+#include <utility/aglDynamicTextureAllocator.h>
+#include <utility/aglScreenShotMgr.h>
 
 #include "KingSystem/Graphics/aglRenderer.h"
 
@@ -30,11 +52,16 @@ void SystemTask::setInstance(SystemTask* instance) {
 SystemTask::CreateArg::CreateArg()
     : _08(0), mHeap(nullptr), mDebugHeap(nullptr),
       mDisplaySize{sead::Vector2i(1280, 720), sead::Vector2i(1280, 720)},
-      mFrameBufferSize{sead::Vector2i(1280, 720), sead::Vector2i(854, 480)}, _40(0x800000),
-      _48(0x4000000), _50(0x2000000), _58(0x100000), _60(0x400000), _68(0x200000), _70(0x10000),
-      _78(true), _79(true), _7a(false), _7b(false), _7c(true), _7d(true), _80(0), _88(false),
-      _8c(0xffffffff), _90(0x100000), _94(0x20000), _98(0x10000), _9c(false), _a0(0), _a8(0),
-      _b0(0), _b4(0x30000), _bc(true) {}
+      mFrameBufferSize{sead::Vector2i(1280, 720), sead::Vector2i(854, 480)},
+      mWorkHeapSize(0x800000), mDynamicTextureAllocSize(0x4000000),
+      mDynamicTextureHeapSize(0x2000000), mDynamicUniformBlockHeapSize(0x100000), _60(0x400000),
+      _68(0x200000), mMinBlockSize(0x10000), mCreateModelSystem(true), mCreateParticleSystem(true),
+      mEnableGammaCorrect(false), mCreateScreenShotSystem(false), _7c(true), _7d(true),
+      mParticleWork(0), mEnableParticleLinearDepth(false), _8c(0xffffffff),
+      mGpuParticleHeapSize(0x100000), mEffectModelHeapSize(0x20000),
+      mPtclEmitCallbackHeapSize(0x10000), mFileIOCheckout(false), _a0(0), _a8(0),
+      mModelWorkHeapUnitCount(0), mModelWorkBufferSize(0x30000),
+      mEnableBatchProcessStreamOut(true) {}
 
 SystemTask::CreateArg::~CreateArg() {}
 
@@ -150,6 +177,131 @@ void SystemTask::drawDRC_() {
     }
 
     ProcessMeter::instance()->measureEndSystem();
+}
+
+void SystemTask::postDrawTV() {
+    if ((mStateFlags & cDrawReadyMask) != cDrawReadyMask)
+        return;
+
+    ProcessMeter::instance()->measureBeginSystem("PostDraw(TV)",
+                                                 static_cast<ProcessMeter::Type>(3));
+    if (agl::utl::ScreenShotMgr::instance()) {
+        agl::DrawContext draw_context;
+        agl::utl::ScreenShotMgr::instance()->captureTV(&draw_context);
+    }
+    ProcessMeter::instance()->measureEndSystem();
+}
+
+void SystemTask::postDrawDRC() {
+    if ((mStateFlags & cDrawReadyMask) != cDrawReadyMask)
+        return;
+
+    ProcessMeter::instance()->measureBeginSystem("PostDraw(DRC)",
+                                                 static_cast<ProcessMeter::Type>(3));
+    if (agl::utl::ScreenShotMgr::instance()) {
+        agl::DrawContext draw_context;
+        agl::utl::ScreenShotMgr::instance()->captureDRC(&draw_context);
+    }
+    ProcessMeter::instance()->measureEndSystem();
+}
+
+// NON_MATCHING: the reset of the singleton is scheduled after the compiler-generated member
+// destructors instead of before them, and the empty destructor of the logical frame buffer is
+// not inlined away because sead's definition is not visible. Both are code generation differences.
+SystemTask::~SystemTask() {
+    if (mModelWorkBuffer) {
+        operator delete(mModelWorkBuffer);
+        mModelWorkBuffer = nullptr;
+    }
+
+    if (mIsCreated)
+        sInstance = nullptr;
+}
+
+void SystemTask::setFrameUpdateScale(f32 scale) {
+    mDetailNode.mScale.z = scale;
+}
+
+// NON_MATCHING: the original keeps the index==0 and index==1 arms as two separate blocks,
+// while here the compiler lays them out with an inverted branch. Same instructions otherwise.
+void SystemTask::setFrameBufferSize(s32 index, const sead::Vector2i& size) {
+    sead::Vector2i* frame_buffer_size = &mCreateArg.mFrameBufferSize[0];
+    if (index == 1)
+        frame_buffer_size = &mCreateArg.mFrameBufferSize[1];
+    else if (index != 0)
+        return;
+
+    *frame_buffer_size = size;
+}
+
+void SystemTask::exit() {
+    LogMgr::deleteInstance();
+    ShaderHolder::deleteInstance();
+    ModelMgr::deleteInstance();
+    ModelResourceMgr::deleteInstance();
+    ResourceEditor::deleteInstance();
+    ParticleMgr::deleteInstance();
+    agl::utl::DebugPrimitiveMgr::deleteInstance();
+    agl::lyr::Renderer::deleteInstance();
+    agl::Finalize();
+}
+
+void SystemTask::__auto0(s32 state) {
+    mState = state;
+}
+
+void SystemTask::waitDrawDoneCallback(bool wait_done) {
+    if (wait_done)
+        sInstance->updateGPU_();
+}
+
+void SystemTask::createResource(sead::ArchiveRes* resource, sead::ArchiveRes* system_resource,
+                                sead::ArchiveRes* app_resource, sead::Heap* heap) {
+    agl::LoadResource(resource);
+    if (!system_resource)
+        return;
+
+    auto* device = new (heap, 8) sead::ArchiveFileDevice(system_resource);
+    mArchiveFileDevice = device;
+
+    if (ShaderHolder::instance())
+        ShaderHolder::instance()->initialize(system_resource, heap, mCreateArg.mDebugHeap);
+
+    if (!ApplicationPackage::instance())
+        return;
+
+    ApplicationPackage::instance()->setSystemModelShader(system_resource);
+
+    if (app_resource) {
+        ApplicationPackage::instance()->setApplicationPackage(app_resource, heap,
+                                                              mCreateArg.mDebugHeap);
+        if (!mCreateArg.mCreateParticleSystem)
+            return;
+
+        if (!heap)
+            heap = sead::HeapMgr::instance()->getCurrentHeap();
+        heap->getFreeSize();
+        ParticleMgr::createInstance(heap);
+
+        auto* config = ApplicationPackage::instance()->getParticleConfig();
+        ParticleMgr::instance()->initialize(
+            mCreateArg.mParticleWork, heap, mCreateArg.mDebugHeap, config->getGpuParticleHeapSize(),
+            config->getEffectModelHeapSize(), config->getPtclEmitCallbackHeapSize(),
+            config->isParticleLinearDepthEnabled(), config->isBatchProcessStreamOutEnabled());
+    } else {
+        if (!mCreateArg.mCreateParticleSystem)
+            return;
+
+        if (!heap)
+            heap = sead::HeapMgr::instance()->getCurrentHeap();
+        heap->getFreeSize();
+        ParticleMgr::createInstance(heap);
+
+        ParticleMgr::instance()->initialize(
+            mCreateArg.mParticleWork, heap, mCreateArg.mDebugHeap, mCreateArg.mGpuParticleHeapSize,
+            mCreateArg.mEffectModelHeapSize, mCreateArg.mPtclEmitCallbackHeapSize,
+            mCreateArg.mEnableParticleLinearDepth, mCreateArg.mEnableBatchProcessStreamOut);
+    }
 }
 
 }  // namespace gsys
