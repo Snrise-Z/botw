@@ -1,6 +1,5 @@
 #include "Game/Actor/Action/actionEventSetEnableGrass.h"
 
-#include "KingSystem/Terrain/teraGrass.h"
 #include "KingSystem/Terrain/terrain.h"
 
 namespace uking::action {

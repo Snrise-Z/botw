@@ -6,7 +6,6 @@ target_sources(uking PRIVATE
   teraApertureMapVertex.h
   teraExtraData.cpp
   teraExtraData.h
-  teraGrass.h
   teraHeldResource.h
   teraHeldUnit.h
   teraImageResource.h
