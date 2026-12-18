@@ -2,19 +2,27 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/Actor/Horse/HorseColorInfoMgr.h"
 #include "Game/Actor/Horse/actHorseBase.h"
 #include "Game/Actor/Horse/actHorseMgr.h"
+#include "Game/UI/uiScreenShopBG.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/GameData/gdtSpecialFlags.h"
+#include "KingSystem/System/ControllerEnableRequester.h"
+#include "KingSystem/System/UI/UI.h"
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiButtonGroup.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMessageString.h"
 #include "KingSystem/System/UI/euiPictureEx.h"
+#include "KingSystem/System/UI/euiPictureMaterial.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
 #include "KingSystem/System/UI/euiTraceGaugeControl.h"
+#include "KingSystem/System/UI/euiUIController.h"
 
 namespace uking::ui {
 
@@ -24,6 +32,19 @@ static const sead::SafeString sMessageSet("LayoutMsg/ShopHorse_00");
 static const sead::SafeString sGaitNames[5] = {
     "Slowest", "Slow", "Normal", "Fast", "Fastest",
 };
+
+/// The game-data keys of a horse the player owns.
+static const sead::SafeString sHorseUserName("Horse_UserName");
+static const sead::SafeString sHorseActorName("Horse_ActorName");
+static const sead::SafeString sHorseManeName("Horse_ManeName");
+static const sead::SafeString sHorseFamiliarity("Horse_Familiarity");
+static const sead::SafeString sHorseCollarType("Horse_CollarType");
+/// The game-data keys of a horse the player has lost.
+static const sead::SafeString sDeadHorseUserName("DeadHorse_UserName");
+static const sead::SafeString sDeadHorseActorName("DeadHorse_ActorName");
+static const sead::SafeString sDeadHorseManeName("DeadHorse_ManeName");
+static const sead::SafeString sDeadHorseFamiliarity("DeadHorse_Familiarity");
+static const sead::SafeString sDeadHorseCollarType("DeadHorse_CollarType");
 
 // NON_MATCHING: the fields are cleared in a different order and the default colors are
 // materialised directly instead of being loaded from the constant pool; the values are
@@ -353,5 +374,258 @@ void ScreenShopHorse::updateDeadHorseNameButtons() {
             animator->Stop(0.0f);
     }
 }
+
+// NON_MATCHING: register allocation and instruction ordering differ; identical logic.
+void ScreenShopHorse::onUpdate() {
+    const s32 mode = mMode;
+    if (mode >= Mode_Reception) {
+        mButtonGroup->mFlags = ksys::gdt::getFlag_Horse_IsSelected(false) ?
+                                   (mButtonGroup->mFlags & ~eui::ButtonGroup::Flag_InputEnabled) :
+                                   (mButtonGroup->mFlags | eui::ButtonGroup::Flag_InputEnabled);
+    }
+
+    if (isOpened() && (mButtonGroup->mFlags & eui::ButtonGroup::Flag_InputEnabled)) {
+        if (mTimer < ksys::ui::UI::instance()->getScreenShopCloseTime()) {
+            mTimer += getAnimationStep_();
+        } else if ((mFlags & ksys::ui::ScreenBaseEx::Flag_CanCloseByBoxCursor) &&
+                   getBoxCursorNode_() && mUIController && mUIController->isBoxCursorActive_()) {
+            mPlayCloseSound = true;
+            inactivateBoxCursor_();
+            close(static_cast<eui::Screen::CloseOption>(-1));
+        }
+    }
+
+    if (mSelectedHorseIndex < 0)
+        return;
+    if (mHorseCaptureLayout->mAnimState != 0)
+        return;
+
+    if (mode >= Mode_Reception) {
+        const bool resurrect = mode == Mode_ReceptionResurrect;
+
+        const char* actor_name;
+        ksys::gdt::getStr64ByKey(&actor_name, resurrect ? sDeadHorseActorName : sHorseActorName,
+                                 mSelectedHorseIndex, false);
+        s32 animal_type =
+            ksys::act::getHorseUnitRiddenAnimalType(ksys::act::InfoData::instance(), actor_name);
+        s32 nature = ksys::act::getHorseNature(ksys::act::InfoData::instance(), actor_name);
+        const s32 collar_type = ksys::gdt::getS32ByKey(
+            resurrect ? sDeadHorseCollarType : sHorseCollarType, mSelectedHorseIndex, false);
+        updateShopHorseAppearancePanes(&animal_type, &nature, collar_type);
+
+        const char* mane_name;
+        ksys::gdt::getStr64ByKey(&mane_name, resurrect ? sDeadHorseManeName : sHorseManeName,
+                                 mSelectedHorseIndex, false);
+        setAnimFrameFromNameSuffixNumber(mane_name, mHairAnimator, mane_name);
+    }
+
+    mHorseCaptureLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0), true);
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ; identical logic.
+void ScreenShopHorse::onOpenStart() {
+    mHorseCaptureLayout->startAnimCloseImpl_(false, true);
+    mSelectedHorseIndex = 0;
+    createAndLoadScreenIfNeededImpl(0x12, false);
+
+    if (auto* bg = sead::DynamicCast<ScreenShopBG>(eui::ScreenMgr::instance()->getScreen(0x12)))
+        bg->open(static_cast<eui::Screen::OpenOption>(1));
+
+    if (mMode >= Mode_Reception) {
+        const bool resurrect = mMode == Mode_ReceptionResurrect;
+
+        const char* raw_name;
+        ksys::gdt::getStr64ByKey(&raw_name, resurrect ? sDeadHorseUserName : sHorseUserName,
+                                 mSelectedHorseIndex, false);
+        sead::FixedSafeString<64> user_name;
+        user_name.copy(raw_name);
+        if (!user_name.isEmpty()) {
+            setLayoutPaneTextFromUtf8(mInfoLayout, "T_Name_00", user_name.cstr());
+
+            const char* actor_name;
+            ksys::gdt::getStr64ByKey(&actor_name, resurrect ? sDeadHorseActorName : sHorseActorName,
+                                     mSelectedHorseIndex, false);
+            const f32 familiarity = ksys::gdt::getF32ByKey(
+                resurrect ? sDeadHorseFamiliarity : sHorseFamiliarity, mSelectedHorseIndex, false);
+            setHorseParamGauges(actor_name, familiarity);
+
+            s32 animal_type = ksys::act::getHorseUnitRiddenAnimalType(
+                ksys::act::InfoData::instance(), actor_name);
+            s32 nature = ksys::act::getHorseNature(ksys::act::InfoData::instance(), actor_name);
+            const s32 collar_type = ksys::gdt::getS32ByKey(
+                resurrect ? sDeadHorseCollarType : sHorseCollarType, mSelectedHorseIndex, false);
+            updateShopHorseAppearancePanes(&animal_type, &nature, collar_type);
+
+            const char* mane_name;
+            ksys::gdt::getStr64ByKey(&mane_name, resurrect ? sDeadHorseManeName : sHorseManeName,
+                                     mSelectedHorseIndex, false);
+            setAnimFrameFromNameSuffixNumber(mane_name, mHairAnimator, mane_name);
+        }
+    }
+
+    if (auto* requester = uking::ControllerEnableRequester::instance())
+        requester->setRequestState(0, 1);
+
+    if (auto* layout = findPartsLayout_("Pa_GuideA_00"))
+        layout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0), true);
+    if (auto* layout = findPartsLayout_("Pa_GuideB_00"))
+        layout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0), true);
+
+    mPlayCloseSound = false;
+}
+
+void ScreenShopHorse::onOpenEnd() {
+    mTimer = 0.0f;
+}
+
+void ScreenShopHorse::onCloseStart() {
+    mMode = Mode_None;
+    mBoxCursorNode = nullptr;
+
+    if (auto* bg = sead::DynamicCast<ScreenShopBG>(eui::ScreenMgr::instance()->getScreen(0x12)))
+        bg->close(static_cast<eui::Screen::CloseOption>(-1));
+
+    if (mPlayCloseSound)
+        invokeSoundLink2Event_("mc_Close");
+}
+
+// NON_MATCHING: the request state is materialized as a 64-bit value rather than 32-bit (same
+// value).
+void ScreenShopHorse::onCloseEnd() {
+    if (auto* requester = uking::ControllerEnableRequester::instance())
+        requester->setRequestState(0, 2);
+}
+
+// NON_MATCHING: prologue stack usage and register allocation differ; equivalent comparison forms.
+void ScreenShopHorse::onButtonOnStart(eui::AnimButton* button) {
+    const s32 index = button->mTag - 0x53;
+    if (index < 0)
+        return;
+    if (mSelectedHorseIndex == index)
+        return;
+
+    const bool resurrect = mMode == Mode_ReceptionResurrect;
+
+    const char* raw_name;
+    ksys::gdt::getStr64ByKey(&raw_name, resurrect ? sDeadHorseUserName : sHorseUserName, index,
+                             false);
+    sead::FixedSafeString<64> user_name;
+    user_name.copy(raw_name);
+    if (user_name.isEmpty())
+        return;
+
+    setLayoutPaneTextFromUtf8(mInfoLayout, "T_Name_00", user_name.cstr());
+
+    const char* actor_name;
+    ksys::gdt::getStr64ByKey(&actor_name, resurrect ? sDeadHorseActorName : sHorseActorName, index,
+                             false);
+    const f32 familiarity =
+        ksys::gdt::getF32ByKey(resurrect ? sDeadHorseFamiliarity : sHorseFamiliarity, index, false);
+    setHorseParamGauges(actor_name, familiarity);
+
+    if (mHorseCaptureLayout->mAnimState == 1 || mHorseCaptureLayout->mAnimState == 2)
+        mHorseCaptureLayout->startAnimCloseImpl_(false, false);
+    mSelectedHorseIndex = index;
+}
+
+void ScreenShopHorse::onButtonDownStart(eui::AnimButton* button) {
+    ksys::gdt::setFlag_Horse_SelectedIndex(button->mTag - 0x53, false);
+    ksys::gdt::setFlag_Horse_IsSelected(true, false);
+}
+
+// NON_MATCHING: sead's non-trivial HorseColorInfo constructors emit default-initialization that the
+// original omitted (the values are overwritten immediately afterwards), making this function
+// larger.
+void ScreenShopHorse::updateShopHorseAppearancePanes(s32* animal_type, s32* nature,
+                                                     s32 collar_type) {
+    if (mSpAnimator) {
+        if (*animal_type == 6) {
+            mSpAnimator->Stop(1.0f);
+            return;
+        }
+        mSpAnimator->Stop(0.0f);
+    }
+
+    auto* mgr = uking::HorseColorInfoMgr::instance();
+    if (!mgr)
+        return;
+
+    mgr->applyColorMaterialAnim(*animal_type, *nature, collar_type);
+
+    HorseColorInfo info;
+    initHorseColorInfoDefaults(&info);
+    mgr->getHorseColorInfo(&info);
+
+    setBodyConstColor1(info.mConstColor1);
+    setBodyConstColor0(info.mConstColor0);
+    setBodyConstColor2(info.mConstColor2);
+    setShopHorseManeColorMaybe(this, info.mManeColor.r, info.mManeColor.g, info.mManeColor.b,
+                               info.mManeColor.a);
+    setAnimFrameFromNameSuffixNumber(info.mManeTextureName, mEyeAnimator, info.mManeTextureName);
+    setAnimFrameFromNameSuffixNumber(info.mBodyTextureName, mBodyAnimator, info.mBodyTextureName);
+}
+
+// NON_MATCHING: the color is packed into the material word byte-by-byte instead of copied whole,
+// and a few instructions are reordered.
+void ScreenShopHorse::setBodyConstColor1(const sead::Color4f& color) {
+    const f32 gray = color.r * 0.298912f + color.g * 0.586611f + color.b * 0.114478f;
+    f32 r = sead::Mathf::clamp(gray + (color.r - gray), 0.0f, 1.0f);
+    f32 g = sead::Mathf::clamp(gray + (color.g - gray), 0.0f, 1.0f);
+    f32 b = sead::Mathf::clamp(gray + (color.b - gray), 0.0f, 1.0f);
+    r = sead::Mathf::clamp(r * 5.0f, 0.0f, 1.0f);
+    g = sead::Mathf::clamp(g * 5.0f, 0.0f, 1.0f);
+    b = sead::Mathf::clamp(b * 5.0f, 0.0f, 1.0f);
+
+    sead::Color4u8 color_u8(0, 0, 0, 0xff);
+    color_u8.setf(r, g, b, 0.0f);
+    mConstColor1.setGammaCollection(color_u8, 1.0f);
+
+    if (auto* material = reinterpret_cast<eui::PictureMaterial*>(mBodyMaterial))
+        material->mColor1 = mConstColor1;
+}
+
+// NON_MATCHING: the color is packed into the material word byte-by-byte instead of copied whole,
+// and a few instructions are reordered.
+void ScreenShopHorse::setBodyConstColor0(const sead::Color4f& color) {
+    const f32 gray = color.r * 0.298912f + color.g * 0.586611f + color.b * 0.114478f;
+    f32 r = sead::Mathf::clamp(gray + (color.r - gray), 0.0f, 1.0f);
+    f32 g = sead::Mathf::clamp(gray + (color.g - gray), 0.0f, 1.0f);
+    f32 b = sead::Mathf::clamp(gray + (color.b - gray), 0.0f, 1.0f);
+    r = sead::Mathf::clamp(r * 5.0f, 0.0f, 1.0f);
+    g = sead::Mathf::clamp(g * 5.0f, 0.0f, 1.0f);
+    b = sead::Mathf::clamp(b * 5.0f, 0.0f, 1.0f);
+
+    sead::Color4u8 color_u8(0, 0, 0, 0xff);
+    color_u8.setf(r, g, b, 0.0f);
+    mConstColor0.setGammaCollection(color_u8, 1.0f);
+
+    if (auto* material = reinterpret_cast<eui::PictureMaterial*>(mBodyMaterial))
+        material->mColor2 = mConstColor0;
+}
+
+// NON_MATCHING: the color is packed into the material word byte-by-byte instead of copied whole,
+// and a few instructions are reordered.
+void ScreenShopHorse::setBodyConstColor2(const sead::Color4f& color) {
+    const f32 gray = color.r * 0.298912f + color.g * 0.586611f + color.b * 0.114478f;
+    f32 r = sead::Mathf::clamp(gray + (color.r - gray), 0.0f, 1.0f);
+    f32 g = sead::Mathf::clamp(gray + (color.g - gray), 0.0f, 1.0f);
+    f32 b = sead::Mathf::clamp(gray + (color.b - gray), 0.0f, 1.0f);
+    r = sead::Mathf::clamp(r * 5.0f, 0.0f, 1.0f);
+    g = sead::Mathf::clamp(g * 5.0f, 0.0f, 1.0f);
+    b = sead::Mathf::clamp(b * 5.0f, 0.0f, 1.0f);
+
+    sead::Color4u8 color_u8(0, 0, 0, 0xff);
+    color_u8.setf(r, g, b, 0.0f);
+    mConstColor2.setGammaCollection(color_u8, 1.0f);
+
+    if (auto* material = reinterpret_cast<eui::PictureMaterial*>(mNoseMaterial))
+        material->mColor2 = mConstColor2;
+}
+
+bool ScreenShopHorse::isEnableControl() const {
+    return true;
+}
+
+void ScreenShopHorse::requestOpen() {}
 
 }  // namespace uking::ui
