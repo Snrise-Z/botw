@@ -1,9 +1,22 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
 #include "Game/Actor/Action/actionTurnToActor.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::act {
+class BaseProcLink;
+}  // namespace ksys::act
+
 namespace uking::action {
+
+/// Links the actor named @a actor_name to @a out_link. If @a unique_name is not empty, the
+/// actor whose "UniqueName" parameter matches it is used instead.
+/// @param action unused by the original implementation.
+void findActorByNameAndUniqueName(ksys::act::ai::ActionBase* action,
+                                  ksys::act::BaseProcLink* out_link,
+                                  const sead::SafeString& actor_name,
+                                  const sead::SafeString& unique_name);
 
 class DemoTurnToActor : public TurnToActor {
     SEAD_RTTI_OVERRIDE(DemoTurnToActor, TurnToActor)

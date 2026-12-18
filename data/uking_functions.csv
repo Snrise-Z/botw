@@ -1369,7 +1369,7 @@ Address,Quality,Size,Name
 0x000000710004e2b4,U,001184,uking::action::AppearFollowChallenge::setPlayerSensorActive
 0x000000710004e754,U,003108,uking::action::AppearFollowChallenge::updateCircleXLinkHandlesMtx
 0x000000710004f378,U,001324,uking::action::AppearFollowChallenge::updateConvergenceEffectMtx
-0x000000710004f8a4,U,000408,uking::action::isPlayerInPlayerSensor
+0x000000710004f8a4,M,000408,_ZN5uking6action22isPlayerInPlayerSensorEPN4ksys3act2ai6ActionE
 0x000000710004fa3c,U,000008,
 0x000000710004fa44,O,000100,_ZN5uking6action21AppearFollowChallenge11loadParams_Ev
 0x000000710004faa8,O,000288,_ZNK5uking6action21AppearFollowChallenge27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -2584,7 +2584,7 @@ Address,Quality,Size,Name
 0x0000007100088da8,U,000144,uking::action::AirOctaMoveBase::getAirOctaDataMgr
 0x0000007100088e38,U,000872,uking::action::AirOctaMoveBase::calcPidMoveForce
 0x00000071000891a0,U,000040,uking::action::AirOctaMoveBase::getAngularVelocityLimits
-0x00000071000891c8,U,000352,uking::action::getActorFrontOnGravityPlane
+0x00000071000891c8,M,000352,_ZN5uking6action27getActorFrontOnGravityPlaneEPN4sead7Vector3IfEEPN4ksys3act5ActorE
 0x0000007100089328,U,000144,uking::action::AirOctaMoveBase::getAirOctaDataMgr_0
 0x00000071000893b8,O,000288,_ZNK5uking6action15AirOctaMoveBase27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071000894d8,O,000092,_ZNK5uking6action15AirOctaMoveBase18getRuntimeTypeInfoEv
@@ -2630,7 +2630,7 @@ Address,Quality,Size,Name
 0x000000710008a638,U,000036,
 0x000000710008a65c,O,000048,_ZN5uking6action13AirWallActionC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x000000710008a68c,W,000572,_ZN5uking6action13AirWallAction5calc_Ev
-0x000000710008a8c8,U,000400,uking::action::isBodyOwnedByPlayerOrMount
+0x000000710008a8c8,O,000400,_ZN5uking6action26isBodyOwnedByPlayerOrMountEPN4ksys3act24ActorLinkConstDataAccessEPNS1_4phys9RigidBodyE
 0x000000710008aa58,O,000288,_ZNK5uking6action13AirWallAction27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710008ab78,O,000092,_ZNK5uking6action13AirWallAction18getRuntimeTypeInfoEv
 0x000000710008abd4,O,000020,_ZN4ksys3act2ai10ActionBaseD2Ev
@@ -3356,7 +3356,7 @@ Address,Quality,Size,Name
 0x00000071000a4f68,U,000360,uking::action::ArrowShootMove::isValidHitRigidBody
 0x00000071000a50d0,U,000388,uking::action::ArrowShootMove::isValidHitTarget
 0x00000071000a5254,U,000788,uking::action::requestArrowHitReaction
-0x00000071000a5568,U,000156,uking::action::isActorLinkValidArrowHitTarget
+0x00000071000a5568,m,000156,_ZN5uking6action30isActorLinkValidArrowHitTargetEPN4ksys3act5ActorEPNS2_12BaseProcLinkE
 0x00000071000a5604,U,000244,uking::action::ArrowShootMove::activateArrowAttackSensor
 0x00000071000a56f8,U,000152,uking::action::ArrowShootMove::shouldStartFall
 0x00000071000a5790,O,000288,_ZNK5uking6action14ArrowShootMove27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -4352,8 +4352,8 @@ Address,Quality,Size,Name
 0x00000071000c98c4,W,000996,_ZN5uking6action13BoomerangMove6enter_EPN4ksys3act2ai15InlineParamPackE
 0x00000071000c9ca8,W,004724,_ZN5uking6action13BoomerangMove5calc_Ev
 0x00000071000caf1c,U,000344,uking::action::BoomerangMove::getBlockBoomerangHitNormal
-0x00000071000cb074,U,000396,uking::action::lerpVec3FrameRateIndependent
-0x00000071000cb200,U,000040,uking::action::debugPrintValueAtPosMaybe
+0x00000071000cb074,m,000396,_ZN5uking6action28lerpVec3FrameRateIndependentEPN4sead7Vector3IfEEPKS3_f
+0x00000071000cb200,O,000040,_ZN5uking6action25debugPrintValueAtPosMaybeEPKcPKN4sead7Vector3IfEES2_z
 0x00000071000cb228,U,000276,uking::action::BoomerangMove::rayCastGround
 0x00000071000cb33c,U,000508,uking::action::dampVelocityYByState
 0x00000071000cb538,U,000220,uking::action::BoomerangMove::setGravityFactor
@@ -5249,7 +5249,7 @@ Address,Quality,Size,Name
 0x00000071000ebb2c,W,000060,_ZN5uking6action15DemoTurnToActorD0Ev
 0x00000071000ebb68,O,000004,_ZN5uking6action15DemoTurnToActor5init_EPN4sead4HeapE
 0x00000071000ebb6c,W,000708,_ZN5uking6action15DemoTurnToActor6enter_EPN4ksys3act2ai15InlineParamPackE
-0x00000071000ebe30,U,000364,uking::action::findActorByNameAndUniqueName
+0x00000071000ebe30,M,000364,_ZN5uking6action28findActorByNameAndUniqueNameEPN4ksys3act2ai10ActionBaseEPNS2_12BaseProcLinkERKN4sead14SafeStringBaseIcEESC_
 0x00000071000ebf9c,O,000004,_ZN5uking6action15DemoTurnToActor5calc_Ev
 0x00000071000ebfa0,O,000004,_ZN5uking6action15DemoTurnToActor6leave_Ev
 0x00000071000ebfa4,O,000164,_ZN5uking6action15DemoTurnToActor11loadParams_Ev
