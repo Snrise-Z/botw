@@ -1088,9 +1088,9 @@ target_sources(uking PRIVATE
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.h
-  aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.h
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
+  aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.h
   aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
   aiItemAmiiboRoot.cpp
@@ -1323,7 +1323,6 @@ target_sources(uking PRIVATE
   aiMessageReceiver8000045.h
   aiMessageReceiver8000047.cpp
   aiMessageReceiver8000047.h
-  aiMessageReceiverAlarmLynel.cpp
   aiMessageReceiverAlarmLynel.h
   aiMessageReceiverAttackerNotice.cpp
   aiMessageReceiverAttackerNotice.h
