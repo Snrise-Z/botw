@@ -30,6 +30,14 @@ protected:
     bool* mIsChangeable_d{};
     // dynamic_param at offset 0x48
     sead::SafeString mASName_d{};
+
+    /// Whether enter_ attached the AS list to the "Root" bone and leave_ therefore has to detach
+    /// it again.
+    bool mIsBoneAttached{};  // 0x58
+    /// Set by enter_ while the anim-driven matrix has not been applied to the actor yet, in which
+    /// case calc_ has to warp the actor's physics to the matrix instead of moving it there.
+    bool mNeedsWarp{};  // 0x59
 };
+KSYS_CHECK_SIZE_NX150(AnimMatrixDriven, 0x60);
 
 }  // namespace uking::action

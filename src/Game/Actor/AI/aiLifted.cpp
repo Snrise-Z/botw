@@ -38,7 +38,7 @@ void Lifted::enter_(ksys::act::ai::InlineParamPack* params) {
     if (auto* body = actor->getMainBody())
         body->changeMotionType(ksys::phys::MotionType::Dynamic);
 
-    _44 = false;
+    mIsWaitingToBeCarried = false;
     ksys::act::disableAllAttClients(actor);
 
     if (!isRootAiParamINot5() &&
@@ -107,7 +107,7 @@ void Lifted::calc_() {
             return;
         }
         if (!isCarried(actor)) {
-            _44 = true;
+            mIsWaitingToBeCarried = true;
             return;
         }
         // The original reloads the actor for this access instead of reusing the local pointer.
