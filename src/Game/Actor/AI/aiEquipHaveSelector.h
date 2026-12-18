@@ -12,8 +12,11 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isChangeable() const override;
 
     /// Returns whether the actor has no weapon equipped in the configured slot.
     virtual bool hasNoEquipment() const;
@@ -21,6 +24,9 @@ public:
 protected:
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
+    // 0x40: not touched by any decompiled function yet.
+    u64 _40{};
 };
+KSYS_CHECK_SIZE_NX150(EquipHaveSelector, 0x48);
 
 }  // namespace uking::ai

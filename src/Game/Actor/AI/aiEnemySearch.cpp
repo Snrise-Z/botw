@@ -7,6 +7,18 @@ namespace uking::ai {
 
 EnemySearch::~EnemySearch() = default;
 
+void EnemySearch::onNoWeaponFound() {
+    setFailed();
+}
+
+void EnemySearch::changeToLookAround() {
+    setFinished();
+}
+
+bool EnemySearch::canEquipWeapon(const ksys::act::BaseProcLink& link) {
+    return true;
+}
+
 void EnemySearch::enter_(ksys::act::ai::InlineParamPack* params) {
     NavMove::enter_(params);
 }
