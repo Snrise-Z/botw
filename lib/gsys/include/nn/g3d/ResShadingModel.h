@@ -3,8 +3,13 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
+namespace nn::util {
+class ResDic;
+}
+
 namespace nn::g3d {
 
+class ResShaderOption;
 class ResShaderProgram;
 
 /// A shading model of a shader archive.
@@ -14,7 +19,14 @@ class ResShadingModel {
 public:
     ResShaderProgram* FindStaticOption(const sead::SafeStringBase<char>& name) const;
 
-    /* 0x00 */ u8 _00[0x60];
+    /* 0x00 */ u8 _00[0x10];
+    /// The names of the static shader options of the shading model.
+    /* 0x10 */ nn::util::ResDic* mStaticOptionDic;
+    /// The shader options of the shading model.
+    /* 0x18 */ ResShaderOption* mShaderOptions;
+    /// The names of the dynamic shader options of the shading model.
+    /* 0x20 */ nn::util::ResDic* mDynamicOptionDic;
+    /* 0x28 */ u8 _28[0x38];
     /* 0x60 */ ResShaderProgram* mPrograms;
     /* 0x68 */ u8 _68[0x28];
     /// Application specific data attached to the shading model.

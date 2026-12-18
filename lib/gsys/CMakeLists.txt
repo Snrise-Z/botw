@@ -108,6 +108,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
+  include/gsys/gsysModelUnitGroup.h
   include/gsys/gsysModelWorkBuffer.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
@@ -159,6 +160,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
+  include/nn/g3d/ResShaderOption.h
   include/nn/g3d/ShaderSelector.h
   include/nn/g3d/ShadingModelObj.h
   include/nn/g3d/ResShapeView.h
@@ -244,6 +246,8 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysModelUnitDrawArray.cpp
+  src/gsys/gsysModelUnitGroup.cpp
+  src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
