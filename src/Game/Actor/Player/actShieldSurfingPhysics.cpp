@@ -26,8 +26,9 @@ namespace {
 
 /// Tuning values used by the shield-surfing physics.
 ///
-/// Only the fields read by the decompiled code are named; the rest of the layout is still
-/// unknown.
+/// The defaults mirror the parameter block in the original binary
+/// (.data:0x71024ef680). Only the fields read by the decompiled code are named; the rest of the
+/// layout is still unknown.
 struct ShieldSurfingParams {
     /// Maximum speed in km/h that the shield may be launched at.
     f32 mMaxSpeedKmh = 60.0f;  // 0x00
@@ -36,60 +37,60 @@ struct ShieldSurfingParams {
     u8 _08[0x24 - 0x08];          // 0x08
 
     /// Scale the tangential velocity is reduced to when the stick is pushed fully backwards.
-    f32 mReverseBrakeScale = 0.5f;  // 0x24
+    f32 mReverseBrakeScale = 0.96f;  // 0x24
     /// Speed in km/h at which the tangential velocity scale reaches mHighSpeedScale.
-    f32 mHighSpeed = 40.0f;  // 0x28
+    f32 mHighSpeed = 60.0f;  // 0x28
     /// Tangential velocity scale for speeds at or above mHighSpeed.
-    f32 mHighSpeedScale = 1.0f;  // 0x2c
+    f32 mHighSpeedScale = 0.9f;  // 0x2c
     /// Speed in km/h at which the tangential velocity scale reaches mLowSpeedScale.
-    f32 mLowSpeed = 10.0f;  // 0x30
+    f32 mLowSpeed = 30.0f;  // 0x30
     /// Tangential velocity scale for speeds at or below mLowSpeed.
-    f32 mLowSpeedScale = 1.0f;  // 0x34
+    f32 mLowSpeedScale = 0.85f;  // 0x34
     /// How much the tangential velocity is shortened (scaled by the speed scale) when one of
     /// the contacts belongs to an actor with the shield-surf physics user tag.
-    f32 mTaggedContactSpeedLoss = 0.1f;  // 0x38
+    f32 mTaggedContactSpeedLoss = 0.03f;  // 0x38
     /// Angle in degrees around which the tangential velocity is rolled about the shield's X axis.
-    f32 mRollAngleDegrees = 0.0f;  // 0x3c
+    f32 mRollAngleDegrees = 3.0f;  // 0x3c
     /// Additional tangential velocity length applied at high speeds.
-    f32 mExtraLengthScaleHigh = 0.5f;  // 0x40
+    f32 mExtraLengthScaleHigh = 0.6f;  // 0x40
     /// Additional tangential velocity length applied at low speeds.
-    f32 mExtraLengthScaleLow = 0.0f;  // 0x44
+    f32 mExtraLengthScaleLow = 0.3f;  // 0x44
     /// Drag applied to the tangential velocity while the stick is not pushed forwards.
-    f32 mTangentDrag = 0.1f;  // 0x48
+    f32 mTangentDrag = 0.02f;  // 0x48
     /// Steering angular velocity applied at high speeds.
-    f32 mSteerScaleHigh = 0.5f;  // 0x4c
+    f32 mSteerScaleHigh = 3.0f;  // 0x4c
     /// Steering angular velocity applied at low speeds.
-    f32 mSteerScaleLow = 0.0f;  // 0x50
+    f32 mSteerScaleLow = 1.0f;  // 0x50
     /// Forward speed below which the steering is weakened proportionally to the speed squared.
-    f32 mSteerSpeedThreshold = 0.1f;  // 0x54
+    f32 mSteerSpeedThreshold = 50.0f;  // 0x54
     /// Scale applied to the steering while the pad's R button is held.
-    f32 mSteerHeldScale = 1.0f;  // 0x58
+    f32 mSteerHeldScale = 3.0f;  // 0x58
     /// Scale applied to the angular velocity the rigid bodies already have.
-    f32 mAngularVelocityScale = 0.8f;  // 0x5c
+    f32 mAngularVelocityScale = 0.5f;  // 0x5c
     /// Vertical velocity applied when the jump button is triggered.
-    f32 mJumpVelocity = 1.0f;  // 0x60
+    f32 mJumpVelocity = 11.0f;  // 0x60
     /// Scale applied to the velocity difference while the shield is on a steep slope.
-    f32 mSteepSlopePushScale = 0.2f;  // 0x64
+    f32 mSteepSlopePushScale = 0.5f;  // 0x64
     /// Angle in degrees by which the shield's direction may change before it counts as flipped.
     f32 mMaxDirectionChangeAngle = 90.0f;  // 0x68
     /// Rate at which the air time decreases per unit of left stick input.
-    f32 mAirTimeDecayRate = 1.0f;  // 0x6c
-    u8 _70[0x78 - 0x70];           // 0x70
+    f32 mAirTimeDecayRate = 0.05f;  // 0x6c
+    u8 _70[0x78 - 0x70];            // 0x70
     /// Tilt from the world up at which the shield counts as not upright, in degrees.
-    f32 mNotUprightAngleDegrees = 30.0f;  // 0x78
+    f32 mNotUprightAngleDegrees = 75.0f;  // 0x78
     /// Blend factor of the uprighting rotation while the shield is on the ground.
-    f32 mUprightBlendGrounded = 0.2f;  // 0x7c
+    f32 mUprightBlendGrounded = 0.5f;  // 0x7c
     /// Air time after which the remembered ground normal is reset to the world up.
-    f32 mGroundNormalResetTime = 0.5f;  // 0x80
+    f32 mGroundNormalResetTime = 5.0f;  // 0x80
     /// Blend factor of the uprighting rotation while the shield is airborne.
-    f32 mUprightBlendAirborne = 0.05f;  // 0x84
+    f32 mUprightBlendAirborne = 0.1f;  // 0x84
     /// Vertical speed below which the shield is considered to be resting in the air.
-    f32 mAirRestMaxVerticalSpeed = 0.5f;  // 0x88
+    f32 mAirRestMaxVerticalSpeed = 0.2f;  // 0x88
     /// Height difference from the shield's current position below which it is considered to be
     /// resting in the air.
-    f32 mAirRestMaxHeightDelta = 0.5f;  // 0x8c
+    f32 mAirRestMaxHeightDelta = 0.05f;  // 0x8c
     /// Time the shield has to rest in the air before mFlags gains the air rest flag.
-    f32 mAirRestTime = 0.5f;  // 0x90
+    f32 mAirRestTime = 20.0f;  // 0x90
 
     /// Speed at which the water buoyancy scaling starts to ramp up, in km/h.
     f32 mBuoyancySpeedMin = 10.0f;  // 0x94
@@ -329,11 +330,12 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     character_velocity = character_velocity - dir * dot + dir * clamped;
     mRigidBody->setLinearVelocity(character_velocity);
 
-    sead::Vector3f upright_a;
-    sead::Vector3f upright_b;
-    calcUprightAngularVelocity(&info, &upright_a, &upright_b, as_list);
-    info.mShieldAngularVelocity += upright_a;
-    info.mCharacterAngularVelocity += upright_b;
+    sead::Vector3f shield_angular_velocity;
+    sead::Vector3f character_angular_velocity;
+    calcUprightAngularVelocity(&info, &shield_angular_velocity, &character_angular_velocity,
+                               as_list);
+    info.mShieldAngularVelocity += shield_angular_velocity;
+    info.mCharacterAngularVelocity += character_angular_velocity;
 
     mRigidBody->setAngularVelocity(info.mShieldAngularVelocity);
     mCharacterRigidBody->setAngularVelocity(info.mCharacterAngularVelocity);
@@ -680,9 +682,10 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
     info->mLeftStick = left_stick;
 }
 
-// NON_MATCHING: only codegen differences: the instructions are scheduled differently and the
-// speed blend is recomputed before its second use instead of being kept in a float register, so
-// a few values are kept in integer registers in the original.
+// NON_MATCHING: the control flow, memory accesses and constants match the original; only
+// instruction scheduling and register allocation differ. The original rematerialises the speed
+// blend before its second use instead of keeping it in a float register, so some vector
+// components are held in integer registers.
 void ShieldSurfingPhysics::calcGroundedMaybe(GroundContactInfo* info) {
     if (info->mLeftStick.y < 0.0f) {
         const f32 brake = sead::Mathf::clamp(info->mLeftStick.y + 1.0f, 0.0f, 1.0f);
@@ -788,7 +791,7 @@ void ShieldSurfingPhysics::calcGroundedMaybe(GroundContactInfo* info) {
 
         sead::Vector3f direction_z(info->mBasisZ.x, 0.0f, info->mBasisZ.z);
         direction_z.normalize();
-        sead::Vector3f start_direction(mStartTransform.m[0][2], 0.0f, mStartTransform2.m[0][0]);
+        sead::Vector3f start_direction(mStartTransform.m[0][2], 0.0f, mStartTransform.m[2][2]);
         start_direction.normalize();
 
         const f32 angle = sead::Mathf::atan2(direction_z.cross(start_direction).length(),
@@ -833,13 +836,16 @@ void ShieldSurfingPhysics::calcAirborneMaybe(GroundContactInfo* info) {
     ksys::Timer::update(&mAirTimer, 1.0f);
 }
 
-// NON_MATCHING: only codegen differences: the quaternion and matrix math is vectorised
-// differently, register allocation and scheduling differ, and the flag update is merged into a
-// conditionally selected bit instead of two separate read-modify-write paths.
+// NON_MATCHING: the control flow, memory accesses and constants match the original; only the
+// vectorised form of the quaternion and matrix math, the register allocation and the instruction
+// scheduling differ. The original rematerialises the blend weight in each branch and updates the
+// flags in two separate read-modify-write paths, while this build merges them into a
+// conditionally selected bit.
 void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
-                                                      sead::Vector3f* out_a, sead::Vector3f* out_b,
+                                                      sead::Vector3f* shield_angular_velocity,
+                                                      sead::Vector3f* character_angular_velocity,
                                                       ksys::as::ASList* as_list) {
-    *out_a = sead::Vector3f(0.0f, 0.0f, 0.0f);
+    *shield_angular_velocity = sead::Vector3f(0.0f, 0.0f, 0.0f);
 
     const sead::Vector3f up = sead::Vector3f::ey;
     const sead::Vector3f basis_y = info->mTransform2.getBase(1);
@@ -861,8 +867,10 @@ void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
     sead::Vector3f normal = (mFlags & 0x40) ? sead::Vector3f::ey : mGroundNormal;
     f32 blend;
     if (!(mFlags & 2)) {
-        if (mAirTimer > sParams.mGroundNormalResetTime)
+        if (mAirTimer > sParams.mGroundNormalResetTime) {
             mGroundNormal = sead::Vector3f::ey;
+            normal = mGroundNormal;
+        }
         blend = sParams.mUprightBlendAirborne;
     } else {
         blend = sParams.mUprightBlendGrounded;
@@ -887,8 +895,8 @@ void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
         }
     }
 
-    computeUprightAngularVelocity(mRigidBody, normal, blend, out_a);
-    computeUprightAngularVelocity(mCharacterRigidBody, normal, blend, out_b);
+    computeUprightAngularVelocity(mRigidBody, normal, blend, shield_angular_velocity);
+    computeUprightAngularVelocity(mCharacterRigidBody, normal, blend, character_angular_velocity);
 }
 
 }  // namespace uking::act

@@ -104,8 +104,10 @@ public:
     /// Derives the ground friction scale from the contact state.
     void updateFrictionScale(GroundContactInfo* info);
     /// Computes the angular velocity that keeps the shield upright.
-    void calcUprightAngularVelocity(GroundContactInfo* info, sead::Vector3f* out_a,
-                                    sead::Vector3f* out_b, ksys::as::ASList* as_list);
+    void calcUprightAngularVelocity(GroundContactInfo* info,
+                                    sead::Vector3f* shield_angular_velocity,
+                                    sead::Vector3f* character_angular_velocity,
+                                    ksys::as::ASList* as_list);
     /// Starts or stops the shield-surfing animations.
     void updateAS(ksys::as::ASList* as_list, GroundContactInfo* info);
     /// Applies the computed velocity to the character controller.
