@@ -36,6 +36,7 @@ void PriestBossCloneBulletRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     mTimer.reset(360.0f);
     mMessageReceiver.mReceived = false;
     mMessageReceiver.mLink.reset();
+    // Bind to a base reference so the resetPayload() call stays virtual, as in the original.
     uking::act::MessageReceiverLink& receiver = mMessageReceiver;
     receiver.resetPayload();
     mIsOnGround = false;
@@ -110,6 +111,8 @@ void PriestBossCloneBulletRoot::calc_() {
                 pack.addVec3(pos, "TargetPos", -1);
                 mMessageReceiver.mReceived = false;
                 mMessageReceiver.mLink.reset();
+                // Bind to a base reference so the resetPayload() call stays virtual, as in the
+                // original.
                 uking::act::MessageReceiverLink& receiver = mMessageReceiver;
                 receiver.resetPayload();
                 changeChild("受信", &pack);
@@ -179,6 +182,7 @@ void PriestBossCloneBulletRoot::calc_() {
     if (mMessageReceiver.mReceived) {
         mMessageReceiver.mReceived = false;
         mMessageReceiver.mLink.reset();
+        // Bind to a base reference so the resetPayload() call stays virtual, as in the original.
         uking::act::MessageReceiverLink& receiver = mMessageReceiver;
         receiver.resetPayload();
     }
