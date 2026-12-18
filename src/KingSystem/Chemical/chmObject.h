@@ -3,6 +3,7 @@
 #include <cfloat>
 #include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
+#include "KingSystem/Chemical/chmChemicalState.h"
 #include "KingSystem/Chemical/chmChemicalStateAccum.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -38,6 +39,12 @@ public:
     /// zeroes the element level along with the four bytes that precede it.
     void clearElementLevel();
 
+    /// Sets the strength/level of the object's chemical element. (0x7100d91978)
+    void setElementLevel(f32 level);
+
+    /// Sets or clears the element state flag that marks the object as immune. (0x7100d90cd8)
+    void setImmune(bool immune);
+
     /// Sets the scale of the chemical object.
     void setScale(f32 scale) { mScale = scale; }
 
@@ -50,6 +57,9 @@ public:
 
     /// Returns the state of the object's chemical element; 2 is the state while it is burning.
     u8 getElementState() const { return mElementState.mState; }
+
+    /// The accumulated element state the chemical simulation recorded for this object.
+    ChemicalState* getChemicalState() const { return mChemicalState; }
 
 private:
     void clear();
@@ -69,7 +79,7 @@ private:
     World* mWorld = nullptr;                     // 0x60
     u64 _68 = 0;                                 // 0x68
     ChemicalStateAccum mStateAccum;              // 0x70
-    void* _90 = nullptr;                         // 0x90
+    ChemicalState* mChemicalState = nullptr;     // 0x90
     const char* _98 = "(null)";                  // 0x98
     u8 _a0 = 1;                                  // 0xa0
     u8 _a1 = 0;                                  // 0xa1

@@ -81,6 +81,9 @@ public:
         TraverseFlags = RevivalFlags | RevivalLink,
         ResetOnSpawnFailed = MapPassiveSpawnRequested | ActorSpawnRequested | LinkFlagSet |
                              SpawnDisabled | ActorSpawnPending,
+        /// Spawn and revival flags cleared on the air-octa platforms that a reset restores.
+        RespawnFlags = MapPassiveSpawnRequested | ActorSpawnRequested | ActorSpawned | Revival |
+                       RevivalLink | LinkRevival,
         ResetOnFreed = ResetOnUnlink | TraverseFlags | HasLinkTag | LinkTagResolved |
                        DynamicGroupActor | PendingDelete | PendingRelease | SpawnSkipped |
                        ActorSpawnPending,

@@ -31,6 +31,8 @@ class DebugTexturePage;
 
 namespace gsys {
 
+class RenderBufferContext;
+
 /// The scene's deferred shading G-Buffer: one render target and sampler per G-Buffer buffer, for
 /// both the full and the half resolution.
 class GBuffer {
@@ -175,6 +177,7 @@ public:
 
 private:
     friend class ModelSceneBuffer;
+    friend class RenderBufferContext;
 
     /// Set while the material ID buffer still has to be cleared before it is used.
     bool mNeedsClearMaterialId = false;  // 0x008
