@@ -294,6 +294,8 @@ public:
     /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
     /// transform as updated (0x71011c88c0).
     void setMtxAndFlag(const sead::Matrix34f& mtx);
+    /// Marks the matrix of the actor's physics instance set as dirty (0x71011d6c14).
+    void actorPhysicsSetFlag2();
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
     /// Sets the actor's model matrix (without resetting it through the physics system).
@@ -477,7 +479,8 @@ public:
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
-    virtual void nullsub_7100000968();
+    /// Hook for the debug UI: re-reads the actor's placement parameters.
+    virtual void reloadPlacementParamsForDebug();
     virtual bool isCalcSetupDone();
     /// Starts the actor's model animation after it was woken up.
     virtual void startModelAnimation();
