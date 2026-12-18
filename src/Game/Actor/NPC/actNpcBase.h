@@ -31,15 +31,22 @@ public:
                                      const char* type);
 
 private:
-    /* 0x840 */ u64 _840 = 0;
+    /// Pointer to the route mover owned by the NPC's current traveler AI. The traveler AIs
+    /// store it here when they start and clear it on pre-delete, and read it back through
+    /// uking::ai::getNpcTravelerRouteMover(). The route mover's class is not decompiled yet.
+    /* 0x840 */ void* mTravelerRouteMover = nullptr;
 
 public:
     /// Moves the NPC along its rail (used by the NPC's rail move actions).
     /* 0x848 */ ksys::map::RailMover mRailMover;
 
 private:
-    /* 0x8a8 */ sead::SafeString _8a8;
-    /* 0x8b8 */ u8 _8b8 = 0;
+    /// The AS key name NPCTalk::enter_() selects for the NPC's current talk sequence; it is read
+    /// by NPCTalk::updateTalkASKeyStrings() while mHasASKeyName is set.
+    /* 0x8a8 */ sead::SafeString mASKeyName;
+    /// Whether mASKeyName holds a valid AS key name. NPCTalk::updateTalkASKeyStrings() falls
+    /// back to the "Normal" AS key while this is clear.
+    /* 0x8b8 */ u8 mHasASKeyName = 0;
 
 public:
     /// Read by IsArriveAnchorForRain::doQuery().
@@ -50,8 +57,9 @@ public:
     /* 0x8c0 */ sead::FixedSafeString<64> mQuestTriggerEventName;
     /* 0x918 */ sead::FixedSafeString<128> mQuestTriggerEntryPoint;
     /* 0x9b0 */ sead::FixedSafeString<16> mQuestTriggerType;
-    /// Not yet identified.
-    /* 0x9d8 */ sead::FixedSafeString<128> _9d8;
+    /// Entry point name of the NPC's current traveler route point. The traveler AIs cache the
+    /// name returned by the route mover here (NPCTravelerRest::enter_(), NPCAvoid::calc_(), ...).
+    /* 0x9d8 */ sead::FixedSafeString<128> mRouteEntryPoint;
 
     /// The path of the NPC's current AI action. Read by the CheckActorAction queries and by
     /// IsArriveAnchorForRain::doQuery() and IsNeedEquipWeapon::doQuery().
@@ -71,8 +79,10 @@ public:
     /// its attention child.
     /* 0xc18 */ sead::FixedSafeString<64> mWaitASName;
 
-    /// Not yet identified: set to 2 by NPCTalkToPlayerAction::oneShot_().
-    /* 0xc70 */ u32 _c70 = 0;
+    /// Talk state: NPCTalkToPlayerAction::oneShot_() sets it to 2 to request a talk and
+    /// NPCRoot::calc_() consumes the request by resetting it to 0. The meaning of the other
+    /// values is not known yet.
+    /* 0xc70 */ u32 mTalkState = 0;
 
     /// The NPC's current terror level. Read by CheckTerrorLevel::doQuery() and by the
     /// CheckActorAction queries.
