@@ -40,6 +40,8 @@ target_sources(uking PRIVATE
   actBoneRotationHandle.h
   actBullet.h
   actCameraActorHolder.h
+  actChemicalElementObserver.cpp
+  actChemicalElementObserver.h
   actCollisionBodyIterator.h
   actCombatActor.h
   actCookResult.h
