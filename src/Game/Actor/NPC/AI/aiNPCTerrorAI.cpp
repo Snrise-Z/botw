@@ -13,9 +13,6 @@ NPCTerrorAI::NPCTerrorAI(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 NPCTerrorAI::~NPCTerrorAI() = default;
 
-// NON_MATCHING: the string comparison against "SitOnObject" and the construction of the empty
-// string passed to goLimpFromHeadShotMaybe are scheduled in a different order and use a different
-// register assignment; the values and the calls are identical.
 void NPCTerrorAI::enter_(ksys::act::ai::InlineParamPack* params) {
     const int level = static_cast<int>(*mTerrorLevel_d);
 
@@ -23,7 +20,7 @@ void NPCTerrorAI::enter_(ksys::act::ai::InlineParamPack* params) {
     if (sead::SafeString(mActor->getASList()->getObjectName(59, true)) == "SitOnObject") {
         is_sitting = true;
     } else {
-        mActor->getASList()->goLimpFromHeadShotMaybe(59, sead::SafeString(), 0);
+        mActor->getASList()->goLimpFromHeadShotMaybe(59, sead::SafeString(""), 0);
         is_sitting = false;
     }
 
