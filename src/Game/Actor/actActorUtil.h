@@ -124,6 +124,10 @@ s32 getNumberOfClearedRemains();
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether @a actor has a contact collector.
+/// The body (0x71007a40a8) has not been decompiled yet; only its signature is known.
+bool actorHasContactCollector(ksys::act::Actor* actor);
+
 /// @return whether @a actor is currently in contact with a steep surface.
 /// The body (0x71007a4638) has not been decompiled yet; only its signature is known.
 bool hasSteepContact(ksys::act::Actor* actor, bool ignore);
