@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // aitree_variable at offset 0x58
     bool* mIsKeepInWater_a{};
 };

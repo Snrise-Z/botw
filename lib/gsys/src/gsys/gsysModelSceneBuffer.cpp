@@ -5,15 +5,82 @@
 
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "gsys/gsysGBuffer.h"
+#include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelRenderContext.h"
 #include "gsys/gsysModelRenderQueue.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneContext.h"
+#include "gsys/gsysOutline.h"
 #include "gsys/gsysRenderBufferContext.h"
 
 namespace gsys {
 
 ModelSceneBuffer::CreateArg::CreateArg() : mNumViews(1) {}
+
+ModelSceneBuffer::ModelSceneBuffer()
+    : mRenderBufferContext(nullptr),
+      mFxaaParamBackup{0, 1, 0.15f, 3.0f, 1.0f, 0.04f, true, 8.0f, 8, 1.0f}, mOutline(nullptr),
+      mRenderFlags(0x7e), mFilterAaFlags(0), mGBufferFlags(0x0c) {}
+
+// NON_MATCHING: the same members are destroyed in the same order; the compiler materialises the
+// address of the deferred shading model array once and keeps it live across the loop, which needs
+// one more saved register than the original (which recomputes the address for freeBuffer()).
+ModelSceneBuffer::~ModelSceneBuffer() {
+    if (mOutline != nullptr) {
+        delete mOutline;
+        mOutline = nullptr;
+    }
+
+    for (s32 i = 0; i < mDeferredShadingModels.size(); ++i)
+        delete mDeferredShadingModels[i];
+    mDeferredShadingModels.freeBuffer();
+
+    delete mRenderBufferContext;
+}
+
+// NON_MATCHING: the same instructions and stores are emitted; only the temporaries that hold the
+// draw context and the G-Buffer are swapped, because the register allocator assigns them in the
+// opposite order.
+bool ModelSceneBuffer::bindGBuffer(agl::DrawContext* draw_context,
+                                   ModelSceneContext* scene_context) const {
+    const RenderBufferContext::Context& context =
+        mRenderBufferContext->getContext(scene_context->mViewIndex);
+
+    if ((mGBufferFlags & GBufferFlag_BindDefaultFrameBuffer) != 0) {
+        scene_context->bindDefaultFrameBuffer(draw_context, false);
+        return false;
+    }
+
+    GBuffer* gbuffer = context.mGBuffer;
+    if (!gbuffer->begin(draw_context, context.mBufferData[0].mRenderBuffer)) {
+        scene_context->bindDefaultFrameBuffer(draw_context, false);
+        return false;
+    }
+
+    // The buffers that are not rendered at the full resolution are taken from the half resolution
+    // set instead.
+    scene_context->mPassTextures[8] =
+        &gbuffer->mResolutionData[(gbuffer->mResolutionData[0].mRenderingFlags & 0x01) == 0]
+             .mTextures[0]
+             .mSampler;
+    scene_context->mPassTextures[9] =
+        &gbuffer->mResolutionData[(gbuffer->mResolutionData[0].mRenderingFlags & 0x02) == 0]
+             .mTextures[1]
+             .mSampler;
+    scene_context->mPassTextures[10] =
+        &gbuffer->mResolutionData[(gbuffer->mResolutionData[0].mRenderingFlags & 0x08) == 0]
+             .mTextures[3]
+             .mSampler;
+    scene_context->mPassTextures[11] =
+        &gbuffer->mResolutionData[(gbuffer->mResolutionData[0].mRenderingFlags & 0x04) == 0]
+             .mTextures[2]
+             .mSampler;
+    scene_context->mPassTextures[12] =
+        &gbuffer->mResolutionData[(gbuffer->mResolutionData[0].mRenderingFlags & 0x10) == 0]
+             .mTextures[4]
+             .mSampler;
+    return true;
+}
 
 void ModelSceneBuffer::preCalcView(ModelSceneContext* context) {
     mRenderBufferContext->clear(context->mViewIndex);
