@@ -19,6 +19,9 @@ public:
     BaseProcLink& getLink() { return mLink; }
     const BaseProcLink& getLink() const { return mLink; }
 
+    /// Returns the actor this bind is attached to if it is still valid, or null. (0x7100d3c5e0)
+    Actor* getBoundActorMaybe(Actor* fallback);
+
 protected:
     virtual void update(sead::Matrix34f* mtx) {}
     virtual bool updateAfterWorldMatrix() { return false; }

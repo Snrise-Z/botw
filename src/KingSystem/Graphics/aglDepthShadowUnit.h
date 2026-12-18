@@ -37,12 +37,15 @@ public:
     void (DepthShadowUnit::*mpConvBoundingBox)(sead::BoundBox3f*, const sead::BoundBox3f&) const;
 
     // 0x58: parameter and frustum data that is not needed by the bounding checks yet.
-    u8 _58[0x278 - 0x58];
+    u8 _58[0x70 - 0x58];
+    /// True if the cascade is drawn with a uniform matrix instead of a per-draw one.
+    u32 mUseUniformMtx;  // 0x70
+    u8 _74[0x278 - 0x74];
     /// The view matrix this cascade's shadow is drawn with.
     sead::Matrix34f mViewMatrix;  // 0x278
     /// The projection matrix this cascade's shadow is drawn with.
     sead::Matrix44f mProjectionMatrix;  // 0x2a8
-    u8 _2e8[0x3e0 - 0x2e8];  // 0x2e8
+    u8 _2e8[0x3e0 - 0x2e8];             // 0x2e8
 
     // 0x3e0: light-space bounding boxes, one per cascade.
     sead::SafeArray<sead::BoundBox3f, 3> mLightSpaceBounding;
