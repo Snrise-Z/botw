@@ -23,5 +23,6 @@ protected:
     // static_param at offset 0x38
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(OnetimeStopASPlay, 0x48);
 
 }  // namespace uking::action

@@ -558,7 +558,9 @@ void calcFrame();
 /// Advances the UI manager's menu close transition.
 void advanceMenuCloseState();
 
-void createAndLoadScreenIfNeededImpl(int screen, bool flag);
+/// Creates and loads the screen with the given id if it is not loaded yet. @a arg is unused;
+/// callers pass null.
+void createAndLoadScreenIfNeededImpl(int screen, const void* arg);
 bool isScreenInStageUnloadListImpl(int screen);
 bool isResidentScreenImplMaybe(int screen);
 void setPauseState(bool paused);

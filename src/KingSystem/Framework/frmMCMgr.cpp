@@ -1,5 +1,6 @@
 #include "KingSystem/Framework/frmMCMgr.h"
 
+#include <gsys/gsysSystemTask.h>
 #include <mc/seadWorkerMgr.h>
 
 #include "KingSystem/ActorSystem/actBaseProcJob.h"
@@ -24,7 +25,6 @@
 #include "KingSystem/Framework/frmSplitterJob.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
 #include "KingSystem/Graphics/gfxSystem.h"
-#include "KingSystem/Graphics/gsysSystemTask.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/System/HavokWorkerMgr.h"
 #include "KingSystem/ksys.h"

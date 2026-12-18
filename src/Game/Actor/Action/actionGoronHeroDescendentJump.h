@@ -24,6 +24,9 @@ protected:
     void getTargetPos(sead::Vector3f* pos) const override;
     f32 getJumpHeight(const sead::Vector3f& from, const sead::Vector3f& to) const override;
 
+    /// Returns whether the ground is within @a dist below the actor.
+    bool isGroundWithinDistanceBelow(f32 dist) const;
+
     // dynamic_param at offset 0x68
     bool* mIsIntoCannon_d{};
     // dynamic_param at offset 0x70
