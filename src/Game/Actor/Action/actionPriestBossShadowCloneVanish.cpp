@@ -1,5 +1,11 @@
 #include "Game/Actor/Action/actionPriestBossShadowCloneVanish.h"
 
+#include <math/seadMathCalcCommon.h>
+
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/System/Timer.h"
+
 namespace uking::action {
 
 PriestBossShadowCloneVanish::PriestBossShadowCloneVanish(const InitArg& arg)
@@ -13,6 +19,8 @@ bool PriestBossShadowCloneVanish::init_(sead::Heap* heap) {
 
 void PriestBossShadowCloneVanish::enter_(ksys::act::ai::InlineParamPack* params) {
     PriestBossCloneFastWarp::enter_(params);
+
+    mTimer.value = mTimer.previous_value = *mDelayFrames_s;
 }
 
 void PriestBossShadowCloneVanish::leave_() {
@@ -26,6 +34,16 @@ void PriestBossShadowCloneVanish::loadParams_() {
 
 void PriestBossShadowCloneVanish::calc_() {
     PriestBossCloneFastWarp::calc_();
+
+    if (isFinished() || isFailed())
+        return;
+
+    mTimer.update();
+
+    if (mTimer.value <= sead::Mathf::epsilon()) {
+        uking::act::vanishEnemy(mActor);
+        setFinished();
+    }
 }
 
 }  // namespace uking::action

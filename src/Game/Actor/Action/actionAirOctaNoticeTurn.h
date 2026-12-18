@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void updateVelocity() override;
 };
 
 }  // namespace uking::action

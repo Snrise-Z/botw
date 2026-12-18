@@ -827,9 +827,11 @@ void ModelScene::drawFinalImage(agl::DrawContext* draw_context, s32 view) const 
 
     mBuffer.mRenderBufferContext->release(view, 0xffffffff);
 
-    // The particle draw argument keeps a copy of the view it was last drawn for.
-    context.mParticleDrawArg->mPrevCameraPosition = context.mParticleDrawArg->mCameraPosition;
-    context.mParticleDrawArg->mPrevViewMatrix = context.mParticleDrawArg->mViewMatrix;
+    // The particle draw argument keeps the view matrix and the camera position of the frame that
+    // was just drawn.
+    ParticleDrawArg* arg = context.mParticleDrawArg;
+    arg->mCameraDirection = arg->mCameraPosition;
+    arg->mInvViewMatrix = arg->mViewMatrix;
 
     if (mPassCallback != nullptr)
         mPassCallback->drawModelSceneFinalImage(

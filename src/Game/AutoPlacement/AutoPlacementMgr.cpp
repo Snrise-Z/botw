@@ -492,6 +492,14 @@ bool AutoPlacementMgr::isPosInNonAutoPlacementArea(const sead::Vector3f& pos, s3
                                                 placement_type == 0 ? &mInvoker4 : nullptr);
 }
 
+f32 queryStatisticsRateAtPos(const sead::Vector3f& pos, ksys::StatisticsMgr::Stats*& stats) {
+    f32 rate = 0.0f;
+    if (ksys::StatisticsMgr::instance()->query(&rate, 1, stats, &pos) == 0)
+        return 0.0f;
+
+    return rate;
+}
+
 f32 AutoPlacementMgr::queryWaterDepth(const sead::Vector3f& pos) {
     f32 depth = 0.0f;
     if (!ksys::StatisticsMgr::instance()->query(&depth, 1, mWaterDepthStats, &pos))

@@ -4,6 +4,7 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include "Game/Actor/Horse/actHorseReins.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
@@ -49,9 +50,9 @@ public:
     void attachSaddleActor(ksys::act::Actor* actor);
 
     /// Returns the reins actor that belongs to this horse, or nullptr if it does not exist.
-    ksys::act::Actor* getReinsActorConst() const;
+    HorseReins* getReinsActorConst() const;
     /// Returns the saddle actor that belongs to this horse, or nullptr if it does not exist.
-    ksys::act::Actor* getSaddleActorConst() const;
+    HorseReins* getSaddleActorConst() const;
 
     /// Returns the horse's nature.
     s32 getNature();
