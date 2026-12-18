@@ -88,9 +88,6 @@ public:
     u32 getFlags(s32 direction) const { return mFlags[direction]; }
     u32 getRequestFlags(s32 direction) const { return mRequestFlags[direction]; }
     f32 getAngle() const { return mAngle; }
-    f32 getPrevAngle() const { return mPrevAngle; }
-    f32 getNextAngle() const { return mNextAngle; }
-    f32 getRotationSpeed() const { return mRotationSpeed; }
     f32 getCogWheelState() const { return mCogWheelState; }
 
 private:

@@ -29,10 +29,6 @@ bool DgnObj_DLC_CogWheel_Rotate::init_(sead::Heap* heap) {
     return true;
 }
 
-void DgnObj_DLC_CogWheel_Rotate::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
-}
-
 void DgnObj_DLC_CogWheel_Rotate::leave_() {
     auto* actor = getActor();
     if (!actor)
@@ -65,10 +61,6 @@ void DgnObj_DLC_CogWheel_Rotate::loadParams_() {
     getMapUnitParam(&mGearRatio_m, "GearRatio");
     getMapUnitParam(&mIsClockWiseRotation_m, "IsClockWiseRotation");
     getAITreeVariable(&mRotationOffset_a, "RotationOffset");
-}
-
-void DgnObj_DLC_CogWheel_Rotate::calc_() {
-    ksys::act::ai::Action::calc_();
 }
 
 }  // namespace uking::action

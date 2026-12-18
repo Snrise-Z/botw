@@ -24,6 +24,8 @@ public:
 
 protected:
     void calc_() override;
+    /// Plays the cog wheel's clockwise or counterclockwise animation. The original code calls this
+    /// through the vtable, so it is virtual (it occupies the class's own vtable slot after calc_).
     virtual void playRotateAS();
 
     // static_param at offset 0x20
