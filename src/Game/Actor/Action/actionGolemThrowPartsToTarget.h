@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calcPartLaunchVelocityAndMtx(sead::Vector3f* velocity, sead::Vector3f* ang_vel,
+                                      sead::Matrix34f* mtx, ksys::phys::RigidBody* rb) override;
+
 protected:
     void calc_() override;
 
@@ -26,5 +29,6 @@ protected:
     // dynamic_param at offset 0x128
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(GolemThrowPartsToTarget, 0x130);
 
 }  // namespace uking::action
