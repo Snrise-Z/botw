@@ -23,10 +23,14 @@ public:
     virtual void calcModelSceneCalcRenderView(u32 view_index);
     virtual void drawModelSceneBG(agl::DrawContext* draw_context, u32 view_index, ModelScene* scene,
                                   ModelSceneContext* context);
-    virtual void drawModelSceneOpa(u32 view_index);
-    virtual void drawModelSceneXlu(u32 view_index);
-    virtual void drawModelScenePfx(u32 view_index);
-    virtual void drawModelSceneFinalImage(u32 view_index);
+    virtual void drawModelSceneOpa(agl::DrawContext* draw_context, u32 pass_index,
+                                   ModelScene* scene, ModelSceneContext* context);
+    virtual void drawModelSceneXlu(agl::DrawContext* draw_context, u32 pass_index,
+                                   ModelScene* scene, ModelSceneContext* context);
+    virtual void drawModelScenePfx(agl::DrawContext* draw_context, u32 pass_index,
+                                   ModelScene* scene, ModelSceneContext* context);
+    virtual void drawModelSceneFinalImage(agl::DrawContext* draw_context, u32 pass_index,
+                                          ModelScene* scene, ModelSceneContext* context);
     virtual void calcModelSceneGPU(ModelScene* scene);
     virtual void calcModelSceneViewGPU(ModelSceneContext* context, ModelScene* scene);
     virtual void resetModelSceneHostIO();
