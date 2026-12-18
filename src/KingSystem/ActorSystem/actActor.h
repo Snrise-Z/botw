@@ -325,6 +325,10 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the linear and angular velocity of the actor's main rigid body and character
+    /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
+    /// known.
+    void setLinearAndAngularVelocity(const sead::Vector3f& linear, const sead::Vector3f& angular);
     /// Resets the actor's position and rotation (either argument may be null).
     void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
@@ -475,7 +479,8 @@ public:
     virtual bool isMassInfinite();
     /// Returns the actor's active rigid body, or null if there is none.
     virtual phys::RigidBody* getActiveRigidBody();
-    virtual void getPhysicsMtx();
+    /// Writes the matrix the actor is positioned with into @a out.
+    virtual void getPhysicsMtx(sead::Matrix34f* out);
     virtual void nullsub_710000088c();
     virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
@@ -614,7 +619,8 @@ public:
     virtual void beforeModelMatrixUpdate();
     /// Advances the actor's bone control and reports whether it succeeded.
     virtual bool calcBoneControl();
-    virtual void nullsub_7100000ab0();
+    /// Recomputes the links of the actors held by this actor's weapons.
+    virtual void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors);
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
     /// reason is written to @a out_reason.
