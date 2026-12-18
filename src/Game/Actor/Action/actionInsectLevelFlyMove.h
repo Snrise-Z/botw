@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionLevelFlyMove.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -23,6 +24,9 @@ protected:
     const float* mReduceSpeedRateWithWind_s{};
     // static_param at offset 0x150
     const float* mWindVelocityLimit4Reduce_s{};
+    // 0x158: speed factor that is blended towards the wind-reduced rate; the velocity is scaled
+    // by its current value
+    ksys::VFRValue mSpeedFactor;
 };
 
 }  // namespace uking::action

@@ -116,6 +116,14 @@ bool openItemDownloadDemo(s32 type, bool is_equip, bool is_power_up, bool is_pla
 /// The body (0x7100a9ecbc) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoReadyMaybe();
 
+/// Returns whether the item download demo screen is open.
+/// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
+bool isItemDownloadDemoScreenOpen();
+
+/// Tells the tool that the item download it was waiting for has ended.
+/// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
+void notifyAppToolDownloadEnd();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -464,6 +472,14 @@ void setStaminaGaugeDisplayExFlag(bool display_ex);
 /// Sets the extra energy that will be displayed on the next gauge update.
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
 void setPendingExtraEnergy(f32 energy);
+
+/// Updates the values displayed by the stamina gauge.
+/// The body (0x7100a9b4a4) has not been decompiled yet; only its signature is known.
+void updateStaminaAndMax(f32 current_max, f32 max_stamina, f32 gauge_cap);
+
+/// Initialises the player's pouch for the quest that is starting.
+/// The body (0x7100a9f4c8) has not been decompiled yet; only its signature is known.
+void initPouchForQuest();
 
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.

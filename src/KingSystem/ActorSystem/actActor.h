@@ -27,6 +27,7 @@ namespace uking::act {
 class DropData;
 class FootRotationRideInfo;
 class HeldState;
+class IPlayer;
 class Rideable;
 }  // namespace uking::act
 
@@ -258,6 +259,8 @@ public:
     /// Returns the actor's static compound rigid body group, or nullptr if there is none.
     phys::StaticCompoundRigidBodyGroup* const& getFieldBodyGroup() const { return mFieldBodyGroup; }
     as::ASList* getASList() const { return mASList; }
+    /// Returns the AS list unless it is the dummy list that actors without animations use.
+    as::ASList* getASListIfValid() const;
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 
@@ -561,8 +564,8 @@ public:
     virtual ActorContactCollector* getContactCollector();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
-    /// Returns the actor's ride info, or null if it is not a rideable-related actor.
-    virtual void getRideInfoMaybe();
+    /// Returns the player interface embedded in player actors, or null for every other actor.
+    virtual uking::act::IPlayer* getIPlayer();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual uking::act::Rideable* getRideableUnchecked();

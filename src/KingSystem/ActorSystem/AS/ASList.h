@@ -87,6 +87,11 @@ bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 /// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
+/// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
+/// Unlike collectSequenceEvents(), only events whose flags include bit 0 are collected (the
+/// counterpart of startASCallback1).
+bool collectSequenceEvents1(void* slot, const void* list, s32 id, bool only_active);
+
 /// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
 bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
 
@@ -229,6 +234,10 @@ public:
     /// The body (0x710115d0ac) has not been decompiled yet; only its signature is known.
     void resetBone();
 
+    /// Re-resolves #mBoneIndex from the saved bone name, or sets it to -1 if the name is empty.
+    /// The body (0x710115cd0c) has not been decompiled yet; only its signature is known.
+    void updateBoneIndex();
+
     /// Collects the animation bind targets of every sequence set, applies them to the model's
     /// animation and drops the bind entries that are no longer targeted. @a force is stored in the
     /// bind target context; its meaning is not known yet.
@@ -305,10 +314,19 @@ public:
     private:
         friend class ASList;
 
-        u8 _0[0x20];                        // 0x00
+        u8 _0[0x14];  // 0x00
+        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
+        /// reached its end.
+        f32 mProgress = 0.0f;               // 0x14
+        u8 _18[8];                          // 0x18
         sead::Buffer<Sequence> mSequences;  // 0x20
         void* _30 = nullptr;                // 0x30
         u8 _38[0x18];                       // 0x38
+
+    public:
+        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
+        /// reached its end.
+        f32 getProgress() const { return mProgress; }
     };
     static_assert(sizeof(SequenceSet) == 0x50);
 
