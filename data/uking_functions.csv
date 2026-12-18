@@ -55999,7 +55999,7 @@ Address,Quality,Size,Name
 0x00000071009505d8,O,000052,_ZN5uking2ui9MapMarker16refreshScreenPosEv
 0x000000710095060c,O,000032,_ZN5uking2ui9MapMarker15clearStateFlagsEv
 0x000000710095062c,O,000036,_ZN5uking2ui9MapMarker7getKindEv
-0x0000007100950650,M,000428,_ZN5uking2ui9MapMarker11calcVisibleEv
+0x0000007100950650,U,000428,uking::ui::MapMarker::calcVisible
 0x00000071009507fc,M,000184,_ZN5uking2ui9MapMarker11updateFocusEv
 0x00000071009508b4,M,000772,_ZN5uking2ui9MapMarker16updateFocusOnMapEv
 0x0000007100950bb8,M,000264,_ZN5uking2ui9MapMarker22updateFocusInMapRadiusEv

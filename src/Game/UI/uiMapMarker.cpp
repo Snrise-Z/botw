@@ -1,6 +1,6 @@
 #include "Game/UI/uiMapMarker.h"
 
-#include <cstring>
+#include <prim/seadSafeString.h>
 
 #include "Game/UI/uiAppMapIconPart.h"
 #include "Game/UI/uiMapAppDataMgr.h"
@@ -82,48 +82,6 @@ s32 MapMarker::getKind() {
     if (!(mFlags & 0x800) && mKind != 0x2a)
         return 3;
     return (mFlags >> 9) & 1;
-}
-
-// NON_MATCHING: same logic; the original emits a compare-to-constant chain for the always-visible
-// icon kind test whereas our compiler turns it into a bit-mask test, so the instruction selection
-// differs.
-void MapMarker::calcVisible() {
-    if (sIsMapDemoType0) {
-        switch (mIconKind) {
-        case 2:
-        case 3:
-        case 4:
-        case 10:
-        case 0x13:
-        case 0x10:
-        case 0xf:
-        case 0x11:
-        case 0x16:
-        case 0x15:
-            return;
-        default:
-            setVisible(false);
-            return;
-        }
-    }
-
-    if (!sIsMapDemoActive)
-        return;
-
-    if (mIconKind == 0x11) {
-        setVisible(false);
-        return;
-    }
-
-    if (!(mFlags & 0x10))
-        return;
-
-    bool visible = true;
-    // Rows 25..28 of the table hold the per-zoom-level visibility data.
-    if (sAppMapIconPart)
-        visible = MapAppDataMgr::sIconKindVisibleByArea[sAppMapIconPart->getZoomLevel() + 25]
-                                                       [mIconKind] != 0;
-    setVisible(visible);
 }
 
 // NON_MATCHING: same logic; the original spills the icon kind to the stack and keeps the map
@@ -330,7 +288,8 @@ bool MapMarker::isStaticLocationIcon() const {
 }
 
 // NON_MATCHING: same logic; the position comparison operands are evaluated in a different order and
-// the branches are laid out differently.
+// the ecosystem instance and area name are kept in different registers, so the instruction schedule
+// differs.
 void MapMarker::setPos(const sead::Vector3f& pos) {
     if (mPos.x != pos.x || mPos.y != pos.y || mPos.z != pos.z) {
         mFlags |= 0x4000;
@@ -353,7 +312,7 @@ void MapMarker::setPos(const sead::Vector3f& pos) {
     if (!name)
         return;
 
-    if (mMapAreaName && strcmp(name, mMapAreaName) == 0)
+    if (mMapAreaName && sead::SafeString(name) == sead::SafeString(mMapAreaName))
         return;
 
     mMapAreaName = name;
@@ -379,17 +338,21 @@ void MapMarker::forceSetVisible(bool visible) {
     setVisible(visible);
 }
 
-// NON_MATCHING: same logic; the compiler schedules the list node allocation and item store of
-// ObjList::emplaceBack differently and keeps the manager instance in a different register.
+// NON_MATCHING: same logic; the compiler keeps the manager instance, the list nodes and the erase
+// target in different registers, so the instruction schedule differs.
 void MapMarker::setVisible(bool visible) {
     setVisibleFlag(visible);
 
-    auto* mgr = MapAppDataMgr::instance();
     if ((mFlags & 0x30) == 0x30) {
-        if (auto* node = mgr->findVisibleMarker(this))
+        auto* mgr = MapAppDataMgr::instance();
+        if (auto* node = mgr->findVisibleMarker(this)) {
             mgr->mVisibleMarkers.erase(node);
-        mgr->mVisibleMarkers.emplaceBack(this);
+            mgr->mVisibleMarkers.emplaceBack(this);
+        } else {
+            mgr->mVisibleMarkers.emplaceBack(this);
+        }
     } else if ((mFlags & 0x31) == 0x20) {
+        auto* mgr = MapAppDataMgr::instance();
         if (auto* node = mgr->findVisibleMarker(this))
             mgr->mVisibleMarkers.erase(node);
     }
@@ -417,8 +380,8 @@ void MapMarker::setFlag200AndQueueChange(bool value) {
     mgr->mChangedMarkers.emplaceBack(this);
 }
 
-// NON_MATCHING: same logic; the compiler schedules the list node allocation and item store of
-// ObjList::emplaceBack differently and keeps the manager instance in a different register.
+// NON_MATCHING: same logic; the compiler keeps the manager instance, the list nodes and the erase
+// target in different registers, so the instruction schedule differs.
 void MapMarker::setVisibleFlag(bool visible) {
     if (visible == static_cast<bool>((mFlags >> 4) & 1))
         mFlags &= ~0x20u;
