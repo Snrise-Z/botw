@@ -266,6 +266,8 @@ extern const sead::SafeString cASNameRideableFall;
 extern const sead::SafeString cASNameRideableGearTop;
 /// AS name requested when a rideable starts eating an item the rider is carrying.
 extern const sead::SafeString cASNameRideableEatCarriedItem;
+/// AS name played while a rideable is eating an item off the ground.
+extern const sead::SafeString cASNameRideableEat;
 /// AS name played while a Lynel is being ridden.
 extern const sead::SafeString cASNameRideableRodeo;
 /// AS name played while the rideable is dying.
