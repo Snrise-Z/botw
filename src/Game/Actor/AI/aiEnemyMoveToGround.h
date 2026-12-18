@@ -19,6 +19,8 @@ public:
     void loadParams_() override;
 
 protected:
+    friend bool updateNavGoalNearEnemyTarget(EnemyMoveToGround* ai);
+
     void calc_() override;
 
 private:

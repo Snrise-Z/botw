@@ -68,6 +68,10 @@ public:
     void updatePutMarkerEffects();
 
     void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
+    /// Called by CarryBox once the actor it drives is confirmed to be in its normal (not carried)
+    /// state. The body (0x7100664bc4) is an empty stub in the release build; only its signature is
+    /// known.
+    void onCarryBoxNormalMaybe(ksys::act::Actor* actor);
     void requestReturnHeldItems();
     bool removeCarriedItem(ksys::act::BaseProcLink* link);
     bool removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately);

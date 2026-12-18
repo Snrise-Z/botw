@@ -1081,6 +1081,7 @@ target_sources(uking PRIVATE
   aiIsAliveEnemyOrWolfOrBearActorFilter.h
   aiIsDroppedEatSearchTargetFilter.h
   aiIsEnemyOrAwarenessSearchTargetFilter.h
+  aiIsEnemyPickableWeaponActorFilter.h
   aiIsEnemyRaceSearchTargetFilter.h
   aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
   aiIsEnemySearchTargetFilter.h
@@ -1846,6 +1847,7 @@ target_sources(uking PRIVATE
   aiPriestBossWarpToSafePos.h
   aiPriestIronBallAttack.cpp
   aiPriestIronBallAttack.h
+  aiProcHandleLink.h
   aiPullOutTree.cpp
   aiPullOutTree.h
   aiRailMoveObject.cpp
@@ -2342,6 +2344,7 @@ target_sources(uking PRIVATE
   aiTargetInAreaSelect.h
   aiTargetInFanAreaSelect.cpp
   aiTargetInFanAreaSelect.h
+  aiTargetInfo.h
   aiTargetIsEquipItemSelector.cpp
   aiTargetIsEquipItemSelector.h
   aiTargetKnockBackBasePos.cpp

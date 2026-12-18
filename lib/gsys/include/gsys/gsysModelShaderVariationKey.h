@@ -5,8 +5,9 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::g3d {
+class ResShaderProgram;
 class ShaderSelector;
-}
+}  // namespace nn::g3d
 
 namespace gsys {
 
@@ -18,7 +19,7 @@ public:
 
     void pushBack(const char* name, const char* value);
 
-    void* search(nn::g3d::ShaderSelector* selector) const;
+    const nn::g3d::ResShaderProgram* search(nn::g3d::ShaderSelector* selector) const;
 
 private:
     static constexpr s32 cCapacity = 0x20;

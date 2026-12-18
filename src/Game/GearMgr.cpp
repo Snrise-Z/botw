@@ -109,6 +109,16 @@ void GearMgr::init() {
     }
 }
 
+void GearMgr::finalize() {
+    setGearMgrDelegate(nullptr);
+
+    for (u32 i = 0; i < cEntryCount; ++i)
+        mEntries[i].reset();
+
+    ksys::phys::System::instance()->removeSystemGroupHandler(mSystemGroupHandler);
+    mSystemGroupHandler = nullptr;
+}
+
 void GearMgr::postCalc() {
     postCalc_();
 }

@@ -31,6 +31,10 @@ public:
     /// Resets the actor's ELink events.
     void resetELinkEvents();
 
+    /// Puts the actor's effects to sleep. @a reason selects which sleep flag is set; the meaning
+    /// of the flags is not known yet.
+    void sleep(s32 reason);
+
     u8 _0[0x48];
     /// The user instance used for ELink properties.
     xlink2::UserInstanceELink* mELinkUserInstance;  // 0x48
