@@ -172,6 +172,14 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ActionRequest, 0x48);
 
+    /// Returns the weapon type of the weapon held by the actor referenced by @a accessor.
+    /// The body (0x71002f0258) has not been decompiled yet; only its signature is known.
+    static s32 getWeaponType(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Returns whether the weapon held by the actor referenced by @a accessor has a parent actor.
+    /// The body (0x71002ef980) has not been decompiled yet; only its signature is known.
+    static bool hasParentActor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// @return whether the weapon is a multi-shot bow (fires several arrows at once).
     /// The body (0x71002ea0d4) has not been decompiled yet; only its signature is known.
     bool isBowMultiShot();

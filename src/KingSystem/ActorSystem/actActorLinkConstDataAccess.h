@@ -95,6 +95,10 @@ public:
     /// The body (0x7100d131d0) has not been decompiled yet; only its signature is known.
     s32 getChemicalElementState(s32 index) const;
 
+    /// Returns whether the accessed actor's chemical is currently in element state 2.
+    /// The body (0x7100d13448) has not been decompiled yet; only its signature is known.
+    bool isChemicalStateTwoMaybe(s32 index) const;
+
     /// Returns whether the accessed actor's magnet component is currently grabbing something.
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;

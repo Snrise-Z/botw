@@ -16,6 +16,9 @@ public:
     void loadParams_() override;
 
 protected:
+    friend void changeToContactState(EnemyRecognizeTargetBase* ai);
+    friend void changeToDiscoverState(EnemyRecognizeTargetBase* ai);
+
     // static_param at offset 0x38
     const int* mLostTimer_s{};
     // static_param at offset 0x40
@@ -30,6 +33,15 @@ protected:
     const float* mSpreadDist_s{};
     // static_param at offset 0x68
     const float* mNoCryDist_s{};
+
+    // Members in [0x70, 0x78) are not modelled yet.
+    u8 _70[0x8];  // 0x70
+                  /// Countdown until the enemy next cries for contact.
+    /* 0x78 */ f32 mCryTimer{};
+    /// Randomised interval until the next cry for contact.
+    /* 0x7c */ f32 mCryInterval{};
+    // Members up to the derived class's map unit params are not modelled yet.
+    u8 _80[0x128 - 0x80];  // 0x80
 };
 
 }  // namespace uking::ai
