@@ -66,8 +66,9 @@ public:
         sead::Vector3f mBasisX = sead::Vector3f::ex;  // 0x58
         sead::Vector3f mBasisY = sead::Vector3f::ey;  // 0x64
         sead::Vector3f mBasisZ = sead::Vector3f::ez;  // 0x70
-        /// Accumulated angular velocity correction for the shield body.
-        sead::Vector3f mAngularVelocityAdd = sead::Vector3f::zero;  // 0x7c
+        /// Extra linear velocity added to the shield body. Only the vertical component is used:
+        /// it holds the jump impulse while the jump button is being pressed.
+        sead::Vector3f mVelocityAdd = sead::Vector3f::zero;  // 0x7c
         /// Angular velocity to apply to the shield body.
         sead::Vector3f mShieldAngularVelocity = sead::Vector3f::zero;  // 0x88
         /// Angular velocity to apply to the character's rigid body.
@@ -103,8 +104,10 @@ public:
     /// Derives the ground friction scale from the contact state.
     void updateFrictionScale(GroundContactInfo* info);
     /// Computes the angular velocity that keeps the shield upright.
-    void calcUprightAngularVelocity(GroundContactInfo* info, sead::Vector3f* out_a,
-                                    sead::Vector3f* out_b, ksys::as::ASList* as_list);
+    void calcUprightAngularVelocity(GroundContactInfo* info,
+                                    sead::Vector3f* shield_angular_velocity,
+                                    sead::Vector3f* character_angular_velocity,
+                                    ksys::as::ASList* as_list);
     /// Starts or stops the shield-surfing animations.
     void updateAS(ksys::as::ASList* as_list, GroundContactInfo* info);
     /// Applies the computed velocity to the character controller.
@@ -144,7 +147,8 @@ private:
     /* 0xb8 */ sead::Vector3f mInertiaLocal{1.0f, 1.0f, 0.2f};
     /* 0xc4 */ f32 mAirTimer = 0.0f;
     /* 0xc8 */ f32 _c8 = 0.0f;
-    /* 0xcc */ f32 _cc = 0.0f;
+    /// Time the shield has been resting in the air while airborne.
+    /* 0xcc */ f32 mAirRestTimer = 0.0f;
     /// Constraint connecting the shield to the character.
     /* 0xd0 */ ksys::phys::BAndSCs* mConstraint = nullptr;
     /* 0xd8 */ sead::Vector3f mGroundNormal = sead::Vector3f::ey;
