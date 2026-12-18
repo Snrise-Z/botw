@@ -713,6 +713,22 @@ void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& 
                                bool can_get_pouch, bool set_no_delete_current_actor,
                                WeaponModifierInfo* modifier);
 
+/// Plays the "get item" demo of the item actor @a actor.
+/// @param keep_actor whether the actor is kept after the demo instead of being deleted.
+/// @param is_first_get selects the first-get demo flow, which plays the demo sound and handles
+/// the special items (heart containers, stamina vessels and small keys) separately.
+/// @return whether the demo could be started.
+/// The body (0x710073b870) has not been decompiled yet; only its signature is known.
+bool triggerGetItemDemo(ksys::act::Actor* actor, bool keep_actor, bool is_first_get);
+
+/// Returns whether the player's target body is contacting one of @a actor's sensors.
+/// The body (0x7100738e70) has not been decompiled yet; only its signature is known.
+bool isTgtBodyContactingSensorPlayer(ksys::act::Actor* actor);
+
+/// Returns whether @a actor's body has been hit by the player.
+/// The body (0x7100738df0) has not been decompiled yet; only its signature is known.
+bool hasBodyHitFromPlayer(ksys::act::Actor* actor);
+
 /// Returns whether bit 1 of the byte at offset 0x8 of the chemical object @a obj is set.
 /// The body (0x71006f5934) has not been decompiled yet; only its signature is known.
 bool isChemicalFlag2Set(ksys::chm::Object* obj);

@@ -4,6 +4,7 @@
 #include <aal/SystemAccessor.h>
 #include <controller/seadControllerBase.h>
 #include <math/seadMathCalcCommon.h>
+#include <math/seadQuat.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <xlink2/xlink2Event.h>
 #include <xlink2/xlink2UserInstance.h>
@@ -19,19 +20,77 @@
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/Physics/System/physSystem.h"
+#include "KingSystem/System/Timer.h"
 
 namespace {
 
 /// Tuning values used by the shield-surfing physics.
 ///
-/// Only the fields read by the decompiled code are named; the rest of the layout is still
-/// unknown.
+/// The defaults mirror the parameter block in the original binary
+/// (.data:0x71024ef680). Only the fields read by the decompiled code are named; the rest of the
+/// layout is still unknown.
 struct ShieldSurfingParams {
     /// Maximum speed in km/h that the shield may be launched at.
     f32 mMaxSpeedKmh = 60.0f;  // 0x00
     /// Lower bound for the gravity scale.
     f32 mMinGravityScale = 1.0f;  // 0x04
-    u8 _08[0x94 - 0x08];          // 0x08
+    u8 _08[0x24 - 0x08];          // 0x08
+
+    /// Scale the tangential velocity is reduced to when the stick is pushed fully backwards.
+    f32 mReverseBrakeScale = 0.96f;  // 0x24
+    /// Speed in km/h at which the tangential velocity scale reaches mHighSpeedScale.
+    f32 mHighSpeed = 60.0f;  // 0x28
+    /// Tangential velocity scale for speeds at or above mHighSpeed.
+    f32 mHighSpeedScale = 0.9f;  // 0x2c
+    /// Speed in km/h at which the tangential velocity scale reaches mLowSpeedScale.
+    f32 mLowSpeed = 30.0f;  // 0x30
+    /// Tangential velocity scale for speeds at or below mLowSpeed.
+    f32 mLowSpeedScale = 0.85f;  // 0x34
+    /// How much the tangential velocity is shortened (scaled by the speed scale) when one of
+    /// the contacts belongs to an actor with the shield-surf physics user tag.
+    f32 mTaggedContactSpeedLoss = 0.03f;  // 0x38
+    /// Angle in degrees around which the tangential velocity is rolled about the shield's X axis.
+    f32 mRollAngleDegrees = 3.0f;  // 0x3c
+    /// Additional tangential velocity length applied at high speeds.
+    f32 mExtraLengthScaleHigh = 0.6f;  // 0x40
+    /// Additional tangential velocity length applied at low speeds.
+    f32 mExtraLengthScaleLow = 0.3f;  // 0x44
+    /// Drag applied to the tangential velocity while the stick is not pushed forwards.
+    f32 mTangentDrag = 0.02f;  // 0x48
+    /// Steering angular velocity applied at high speeds.
+    f32 mSteerScaleHigh = 3.0f;  // 0x4c
+    /// Steering angular velocity applied at low speeds.
+    f32 mSteerScaleLow = 1.0f;  // 0x50
+    /// Forward speed below which the steering is weakened proportionally to the speed squared.
+    f32 mSteerSpeedThreshold = 50.0f;  // 0x54
+    /// Scale applied to the steering while the pad's R button is held.
+    f32 mSteerHeldScale = 3.0f;  // 0x58
+    /// Scale applied to the angular velocity the rigid bodies already have.
+    f32 mAngularVelocityScale = 0.5f;  // 0x5c
+    /// Vertical velocity applied when the jump button is triggered.
+    f32 mJumpVelocity = 11.0f;  // 0x60
+    /// Scale applied to the velocity difference while the shield is on a steep slope.
+    f32 mSteepSlopePushScale = 0.5f;  // 0x64
+    /// Angle in degrees by which the shield's direction may change before it counts as flipped.
+    f32 mMaxDirectionChangeAngle = 90.0f;  // 0x68
+    /// Rate at which the air time decreases per unit of left stick input.
+    f32 mAirTimeDecayRate = 0.05f;  // 0x6c
+    u8 _70[0x78 - 0x70];            // 0x70
+    /// Tilt from the world up at which the shield counts as not upright, in degrees.
+    f32 mNotUprightAngleDegrees = 75.0f;  // 0x78
+    /// Blend factor of the uprighting rotation while the shield is on the ground.
+    f32 mUprightBlendGrounded = 0.5f;  // 0x7c
+    /// Air time after which the remembered ground normal is reset to the world up.
+    f32 mGroundNormalResetTime = 5.0f;  // 0x80
+    /// Blend factor of the uprighting rotation while the shield is airborne.
+    f32 mUprightBlendAirborne = 0.1f;  // 0x84
+    /// Vertical speed below which the shield is considered to be resting in the air.
+    f32 mAirRestMaxVerticalSpeed = 0.2f;  // 0x88
+    /// Height difference from the shield's current position below which it is considered to be
+    /// resting in the air.
+    f32 mAirRestMaxHeightDelta = 0.05f;  // 0x8c
+    /// Time the shield has to rest in the air before mFlags gains the air rest flag.
+    f32 mAirRestTime = 20.0f;  // 0x90
 
     /// Speed at which the water buoyancy scaling starts to ramp up, in km/h.
     f32 mBuoyancySpeedMin = 10.0f;  // 0x94
@@ -70,6 +129,29 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
         handle.getEvent(), "HandleSLink::fade(%s)",
         xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
     handle.getEvent()->fade(fade);
+}
+
+/// Computes the angular velocity @a body would need to rotate part of the way towards the
+/// rotation that makes its Y axis point along @a normal.
+KSYS_ALWAYS_INLINE void computeUprightAngularVelocity(ksys::phys::RigidBody* body,
+                                                      const sead::Vector3f& normal, f32 blend,
+                                                      sead::Vector3f* out) {
+    sead::Matrix34f transform;
+    body->getTransform(&transform);
+
+    sead::Quatf rotation;
+    rotation.makeVectorRotation(transform.getBase(1), normal);
+
+    sead::Matrix34f rotation_matrix;
+    rotation_matrix.fromQuat(rotation);
+
+    sead::Matrix34f target;
+    target.setMul(rotation_matrix, transform);
+
+    sead::Matrix34f result;
+    result.slerpTo(transform, target, blend);
+
+    body->computeAngularVelocity(out, result);
 }
 
 }  // namespace
@@ -168,7 +250,7 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mStartTransform = transform;
     mStartTransform2 = transform;
     _c8 = 0.0f;
-    _cc = 0.0f;
+    mAirRestTimer = 0.0f;
     mInertiaLocal = sead::Vector3f(1.0f, 1.0f, 0.2f);
     mAirTimer = 0.0f;
     mGroundNormal = sead::Vector3f::ey;
@@ -248,11 +330,12 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     character_velocity = character_velocity - dir * dot + dir * clamped;
     mRigidBody->setLinearVelocity(character_velocity);
 
-    sead::Vector3f upright_a;
-    sead::Vector3f upright_b;
-    calcUprightAngularVelocity(&info, &upright_a, &upright_b, as_list);
-    info.mShieldAngularVelocity += upright_a;
-    info.mCharacterAngularVelocity += upright_b;
+    sead::Vector3f shield_angular_velocity;
+    sead::Vector3f character_angular_velocity;
+    calcUprightAngularVelocity(&info, &shield_angular_velocity, &character_angular_velocity,
+                               as_list);
+    info.mShieldAngularVelocity += shield_angular_velocity;
+    info.mCharacterAngularVelocity += character_angular_velocity;
 
     mRigidBody->setAngularVelocity(info.mShieldAngularVelocity);
     mCharacterRigidBody->setAngularVelocity(info.mCharacterAngularVelocity);
@@ -320,7 +403,7 @@ void ShieldSurfingPhysics::splitVelocityByGroundNormal(GroundContactInfo* info) 
     const sead::Vector3f velocity = info->mLinearVelocity;
     info->mVelocityProjection = info->mBasisX * velocity.dot(info->mBasisX);
     info->mVelocityTangent = velocity - info->mVelocityProjection;
-    info->mAngularVelocityAdd = sead::Vector3f::zero;
+    info->mVelocityAdd = sead::Vector3f::zero;
     info->mSpeed = velocity.length() * 3600.0f / 1000.0f;
     info->mTangentDot = info->mVelocityTangent.dot(info->mBasisZ);
     info->mShieldAngularVelocity = sead::Vector3f::zero;
@@ -597,6 +680,223 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
     const sead::Vector2f left_stick = controller->getLeftStick();
     info->mLeftStick2 = left_stick;
     info->mLeftStick = left_stick;
+}
+
+// NON_MATCHING: the control flow, memory accesses and constants match the original; only
+// instruction scheduling and register allocation differ. The original rematerialises the speed
+// blend before its second use instead of keeping it in a float register, so some vector
+// components are held in integer registers.
+void ShieldSurfingPhysics::calcGroundedMaybe(GroundContactInfo* info) {
+    if (info->mLeftStick.y < 0.0f) {
+        const f32 brake = sead::Mathf::clamp(info->mLeftStick.y + 1.0f, 0.0f, 1.0f);
+        info->mVelocityTangent *= sead::lerp(sParams.mReverseBrakeScale, 1.0f, brake);
+    }
+
+    f32 speed_scale;
+    if (info->mSpeed >= sParams.mHighSpeed)
+        speed_scale = sParams.mHighSpeedScale;
+    else if (info->mSpeed <= sParams.mLowSpeed)
+        speed_scale = sParams.mLowSpeedScale;
+    else
+        speed_scale =
+            sParams.mLowSpeedScale + (info->mSpeed - sParams.mLowSpeed) *
+                                         (sParams.mHighSpeedScale - sParams.mLowSpeedScale) /
+                                         (sParams.mHighSpeed - sParams.mLowSpeed);
+    info->mSpeedScale = speed_scale;
+
+    // The part of the tangential velocity that points along the shield's Z axis, and its direction.
+    const sead::Vector3f projection = info->mBasisZ * info->mVelocityTangent.dot(info->mBasisZ);
+    sead::Vector3f direction = projection;
+    f32 direction_length = direction.normalize();
+    if (info->mHasTaggedContact)
+        direction_length *= 1.0f - info->mSpeedScale * sParams.mTaggedContactSpeedLoss;
+
+    sead::Quatf roll;
+    roll.setAxisAngle(info->mBasisX, sParams.mRollAngleDegrees);
+    direction.rotate(roll);
+
+    const f32 forward_speed = info->mVelocityProjection.length();
+
+    sead::Vector3f tangent = info->mVelocityTangent - projection;
+
+    const f32 speed_blend = sead::Mathf::clamp(
+        (info->mSpeed - sParams.mLowSpeed) / (sParams.mHighSpeed - sParams.mLowSpeed), 0.0f, 1.0f);
+    const f32 extra_scale =
+        sParams.mExtraLengthScaleHigh -
+        (sParams.mExtraLengthScaleHigh - sParams.mExtraLengthScaleLow) * speed_blend;
+    const f32 extra_length =
+        direction_length + (1.0f - info->mSpeedScale) * forward_speed * extra_scale;
+    tangent += direction * extra_length;
+    tangent -=
+        tangent * (sParams.mTangentDrag * (1.0f - sead::Mathf::clampMin(info->mLeftStick.y, 0.0f)));
+    info->mVelocityTangent = tangent;
+    if (info->mTangentDot < 0.0f)
+        info->mVelocityTangent.set(0.0f, 0.0f, 0.0f);
+
+    // Steering: tilting the stick left or right rolls both rigid bodies around their Y axis.
+    f32 steer_input =
+        sParams.mSteerScaleHigh - (sParams.mSteerScaleHigh - sParams.mSteerScaleLow) * speed_blend;
+    if (forward_speed < sParams.mSteerSpeedThreshold) {
+        const f32 ratio = forward_speed / sParams.mSteerSpeedThreshold;
+        steer_input *= ratio * ratio;
+    }
+    f32 steer = -(steer_input * info->mLeftStick.x);
+    if (info->mPlayerLink->getControllerBaseMaybe()->isHold(0x4000))
+        steer *= sParams.mSteerHeldScale;
+
+    sead::Vector3f angular_velocity;
+    mRigidBody->getAngularVelocity(&angular_velocity);
+    info->mShieldAngularVelocity.x += angular_velocity.x * sParams.mAngularVelocityScale;
+    info->mShieldAngularVelocity.y += steer;
+    info->mShieldAngularVelocity.z += angular_velocity.z * sParams.mAngularVelocityScale;
+
+    mCharacterRigidBody->getAngularVelocity(&angular_velocity);
+    info->mCharacterAngularVelocity.x += angular_velocity.x * sParams.mAngularVelocityScale;
+    info->mCharacterAngularVelocity.y += steer;
+    info->mCharacterAngularVelocity.z += angular_velocity.z * sParams.mAngularVelocityScale;
+
+    if (info->mPlayerLink->isJumpButtonTrig()) {
+        mGravityVelocity.y = sParams.mJumpVelocity;
+        info->mVelocityAdd.y = sParams.mJumpVelocity;
+        info->mOnGround = true;
+    }
+
+    info->mASList->setObjectValue(10, 0, info->mVelocityTangent.length() / 30.0f);
+
+    sead::Vector3f velocity =
+        info->mVelocityProjection * info->mSpeedScale + info->mVelocityTangent;
+    velocity += info->mVelocityAdd;
+    mRigidBody->setLinearVelocity(velocity);
+
+    // On a steep slope, push the shield back towards the velocity it had in the previous frame.
+    if ((mFlags & 0x20) && mGravityVelocity.y <= 0.0f) {
+        sead::Vector3f current_velocity;
+        mRigidBody->getLinearVelocity(&current_velocity);
+        const f32 velocity_diff = (mVelocity - current_velocity).length();
+
+        sead::Vector3f push_direction =
+            info->mBasisZ - mSteepGroundNormal * info->mBasisZ.dot(mSteepGroundNormal);
+        push_direction.normalize();
+
+        current_velocity += push_direction * velocity_diff * sParams.mSteepSlopePushScale;
+        mRigidBody->setLinearVelocity(current_velocity);
+    }
+
+    mRigidBody->getTransform(&info->mTransform2);
+    mAirTime = 0.0f;
+
+    if (!info->mGrounded) {
+        mStartTransform2 = mStartTransform;
+        mInertiaLocal.set(0.0f, 0.0f, 0.2f);
+
+        sead::Vector3f direction_z(info->mBasisZ.x, 0.0f, info->mBasisZ.z);
+        direction_z.normalize();
+        sead::Vector3f start_direction(mStartTransform.m[0][2], 0.0f, mStartTransform.m[2][2]);
+        start_direction.normalize();
+
+        const f32 angle = sead::Mathf::atan2(direction_z.cross(start_direction).length(),
+                                             direction_z.dot(start_direction));
+        if (sead::Mathf::rad2deg(angle) > sParams.mMaxDirectionChangeAngle)
+            mFlags |= 8;
+    }
+}
+
+// NON_MATCHING: only codegen differences: the loads of the velocity and of the transform are
+// scheduled differently and one extra callee-saved register is used for the parameter block.
+void ShieldSurfingPhysics::calcAirborneMaybe(GroundContactInfo* info) {
+    info->mLeftStick2.set(0.0f, 0.0f);
+    info->mASList->setObjectValue(10, 0, 1.0f);
+
+    mRigidBody->getTransform(&info->mTransform2);
+
+    if ((mHorizontalMoveDir.x == 0.0f && mHorizontalMoveDir.y == 0.0f &&
+         mHorizontalMoveDir.z == 0.0f) ||
+        info->mGrounded) {
+        const sead::Vector3f velocity(info->mLinearVelocity.x, 0.0f, info->mLinearVelocity.z);
+        const f32 length = velocity.length();
+        mAirTime = 0.0f;
+        if (length > 0.0f)
+            mHorizontalMoveDir = velocity * (1.0f / length);
+    } else {
+        mAirTime -= info->mLeftStick.x * sParams.mAirTimeDecayRate;
+    }
+
+    if (mAirTimer <= 0.0f) {
+        mAirRestTimer = 0.0f;
+    } else if (sead::Mathf::abs(info->mLinearVelocity.y) <= sParams.mAirRestMaxVerticalSpeed &&
+               sead::Mathf::abs(info->mTransform.m[1][3] - mPosition.y) <=
+                   sParams.mAirRestMaxHeightDelta) {
+        ksys::Timer::update(&mAirRestTimer, 1.0f);
+        if (mAirRestTimer >= sParams.mAirRestTime)
+            mFlags |= 0x80;  // the shield is resting in the air
+    } else {
+        mAirRestTimer = 0.0f;
+    }
+
+    ksys::Timer::update(&mAirTimer, 1.0f);
+}
+
+// NON_MATCHING: the control flow, memory accesses and constants match the original; only the
+// vectorised form of the quaternion and matrix math, the register allocation and the instruction
+// scheduling differ. The original rematerialises the blend weight in each branch and updates the
+// flags in two separate read-modify-write paths, while this build merges them into a
+// conditionally selected bit.
+void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
+                                                      sead::Vector3f* shield_angular_velocity,
+                                                      sead::Vector3f* character_angular_velocity,
+                                                      ksys::as::ASList* as_list) {
+    *shield_angular_velocity = sead::Vector3f(0.0f, 0.0f, 0.0f);
+
+    const sead::Vector3f up = sead::Vector3f::ey;
+    const sead::Vector3f basis_y = info->mTransform2.getBase(1);
+    const f32 tilt = sead::Mathf::atan2(basis_y.cross(up).length(), basis_y.dot(up));
+
+    if (tilt >= sead::Mathf::deg2rad(sParams.mNotUprightAngleDegrees)) {
+        bool flip_finished = false;
+        if (mFlags & 0x10)
+            flip_finished =
+                as_list->getCurrentASName(0, 0) == "SurfingNG" && as_list->isASFinished(0, 0);
+        if (flip_finished)
+            mFlags |= 8;  // the upside-down animation has finished
+        else
+            mFlags |= 0x10;
+    } else {
+        mFlags &= ~0x10;
+    }
+
+    sead::Vector3f normal = (mFlags & 0x40) ? sead::Vector3f::ey : mGroundNormal;
+    f32 blend;
+    if (!(mFlags & 2)) {
+        if (mAirTimer > sParams.mGroundNormalResetTime) {
+            mGroundNormal = sead::Vector3f::ey;
+            normal = mGroundNormal;
+        }
+        blend = sParams.mUprightBlendAirborne;
+    } else {
+        blend = sParams.mUprightBlendGrounded;
+
+        // Pull the ground normal towards the horizontal direction the shield is facing.
+        sead::Vector3f direction = sead::Vector3f(info->mBasisZ.x, 0.0f, info->mBasisZ.z);
+        direction.normalize();
+        sead::Vector3f normal_horizontal = sead::Vector3f(normal.x, 0.0f, normal.z);
+        if (normal_horizontal.normalize() > sead::Mathf::epsilon()) {
+            f32 angle = sead::Mathf::atan2(direction.cross(normal_horizontal).length(),
+                                           direction.dot(normal_horizontal));
+            angle = sead::Mathf::rad2deg(angle);
+            f32 weight;
+            if (angle <= 90.0f)
+                weight = angle / -90.0f + 1.0f;
+            else
+                weight = (angle + -90.0f) / 90.0f;
+            weight = sead::Mathf::clamp(weight, 0.0f, 1.0f);
+            normal.x = sead::lerp(sead::Vector3f::ey.x, normal.x, weight);
+            normal.y = sead::lerp(sead::Vector3f::ey.y, normal.y, weight);
+            normal.z = sead::lerp(sead::Vector3f::ey.z, normal.z, weight);
+        }
+    }
+
+    computeUprightAngularVelocity(mRigidBody, normal, blend, shield_angular_velocity);
+    computeUprightAngularVelocity(mCharacterRigidBody, normal, blend, character_angular_velocity);
 }
 
 }  // namespace uking::act
