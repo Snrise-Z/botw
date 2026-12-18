@@ -227,13 +227,16 @@ bool splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaIte
 
 /// Parses the leading decimal number of @a str into @a out. Digits are accumulated into the
 /// existing value of @a out and the result is then scaled by the number of fractional digits.
-// NON_MATCHING: purely codegen differences. The string length that bounds the loop is recomputed
-// on every iteration instead of being kept in a register, and the resulting loop layout changes
-// instruction scheduling and register allocation. The logic is identical.
+// NON_MATCHING: purely codegen differences. The loop induction variable is kept in a 32-bit
+// register instead of being zero-extended in a 64-bit one, and the length==0 case of the loop
+// guard and the position of the store to *out are scheduled differently. The logic is identical.
 void parseDecimalFloatString(f32* out, const sead::SafeString& str) {
+    const s32 length = str.calcLength();
     s32 num_digits = 0;
     s32 dot_pos = -1;
-    for (s32 i = 0; i < str.calcLength() + 1; ++i) {
+    for (u32 i = 0; i != length + 1; ++i) {
+        // Every at() call re-inlines calcLength(), so the character is looked up again for each
+        // use instead of being cached in a local.
         const char c = str.at(i);
         if (c == '.') {
             if (dot_pos != -1)

@@ -2,7 +2,6 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
-#include <thread/seadAtomic.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -21,8 +20,7 @@ KSYS_CHECK_SIZE_NX150(WeaponLinkTimer, 0x18);
 struct WeaponLinkTimers {
     /* 0x000 */ u8 _0[0x20];
     /* 0x020 */ sead::SafeArray<WeaponLinkTimer, 16> mTimers[2];
-    /// Set while the timer lists are being modified.
-    /* 0x320 */ sead::Atomic<s32> mLock;
+    /* 0x320 */ u8 _320[8];
 };
 KSYS_CHECK_SIZE_NX150(WeaponLinkTimers, 0x328);
 
