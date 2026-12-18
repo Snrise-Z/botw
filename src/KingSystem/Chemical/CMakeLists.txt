@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   chmChemicalStateAccum.h
   chmElement.h
   chmElementBase.h
+  chmElementInstance.h
   chmElementName.h
   chmElementUserTag.cpp
   chmElementUserTag.h
