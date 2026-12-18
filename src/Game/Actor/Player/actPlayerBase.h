@@ -76,6 +76,19 @@ public:
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
+    /// Returns whether the player can use a remote bomb (round or square).
+    bool checkCanUseRemoteBomb();
+    /// Returns whether the player can use a rune such as Cryonis or Stasis.
+    bool checkCanUseRuneCommon();
+    /// Returns whether the player can use the Magnesis rune.
+    bool checkCanUseMagnesis();
+    /// Returns whether the player can use the camera rune.
+    bool checkCanUseCamera();
+    /// Returns whether the player can use the amiibo rune.
+    bool checkCanUseAmiibo();
+    /// Returns whether the player can use the master cycle zero rune.
+    bool checkCanUseMotorcycle();
+
     /// Returns the equipment type name of the given equipment slot. The name is used as the
     /// value of the "equipment type" fields such as mEquipmentTypeName.
     sead::SafeString& getEquipmentTypeName(s32 slot);
@@ -256,7 +269,7 @@ public:
     virtual void isPlayingWeaponEquipAS();                                           // 0x708
     virtual void isPlayingItemEquipOrBombReadyAS();                                  // 0x710
     virtual void isHoldingKatana();                                                  // 0x718
-    virtual void releaseCarriedObject();                                             // 0x720
+    virtual void releaseCarriedObject(bool x);                                       // 0x720
     virtual void stopSlowTime();                                                     // 0x728
     virtual bool isLifeOrStaminaBelowMaybe();                                        // 0x730
     virtual void getWeaponBonusRate();                                               // 0x738
@@ -427,7 +440,12 @@ public:
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
 
-    u8 _cfd[0x1b];  // 0xcfd
+    u8 _cfd[0x14];  // 0xcfd
+
+    /// Set while the player is carrying an actor (attached as the connected calc child).
+    bool mIsCarryingActor;  // 0xd11
+
+    u8 _d12[0x6];  // 0xd12
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
@@ -485,8 +503,10 @@ public:
 
     u8 _17d8[0x17f0 - 0x17d8];  // 0x17d8
 
-    /// Set once a sand seal has been found or spawned for the wake board action.
-    bool mIsWakeBoardReady;  // 0x17f0
+    /// Per-action latch flag. PlayerIceGrabReady sets it when it detached the actor the player
+    /// was carrying and clears it on the following frame; PlayerWakeBoardReady uses it to keep
+    /// track of whether the sand seal actor is ready.
+    bool mIsChildActorReady;  // 0x17f0
     /// Set once the wake board physics has been started.
     bool mIsWakeBoardStarted;  // 0x17f1
 
@@ -517,6 +537,10 @@ bool checkActorAnyElementState(const ksys::act::ActorLinkConstDataAccess& access
 
 /// Returns whether @a actor is touching the ground.
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
+
+/// Returns the remote bomb parameter (the maximum distance in metres) for the remote bomb upgrade
+/// level the player has unlocked. 0x710084cf9c
+f32 getRemoteBombParamForUpgradeLevel(ksys::act::Actor* actor);
 
 }  // namespace uking::act
 
