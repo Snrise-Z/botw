@@ -41,6 +41,7 @@ void ChemicalElectricWaterBall::enter_(ksys::act::ai::InlineParamPack* params) {
         auto* proc = link->mProcLink.getProc(nullptr, nullptr);
         if (auto* actor = sead::DynamicCast<ksys::act::Actor>(proc)) {
             mModelBindInfo.getLink().acquire(actor, false);
+            // Call through the base type to keep resetKey a virtual call, as in the original.
             ksys::act::ActorBind& bind = mModelBindInfo;
             bind.resetKey(&bind.getLink());
 

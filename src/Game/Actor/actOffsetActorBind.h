@@ -10,9 +10,11 @@ namespace uking::act {
 
 /// An ActorBind that binds a model to the actor it is attached to through a transform offset.
 class OffsetActorBind : public ksys::act::ActorBind {
-    SEAD_RTTI_OVERRIDE(OffsetActorBind, ksys::act::ActorBind)
 public:
     OffsetActorBind();
+
+    void update(sead::Matrix34f* mtx) override;
+    bool updateAfterWorldMatrix() override;
 
     /// The transform of the bound actor relative to the actor this bind is attached to.
     /* 0x28 */ sead::Matrix34f mOffsetMtx = sead::Matrix34f::ident;
