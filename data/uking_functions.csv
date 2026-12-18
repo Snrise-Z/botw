@@ -46028,7 +46028,7 @@ Address,Quality,Size,Name
 0x0000007100701b30,O,000180,_ZN4ksys3evt13ResidentEvent9loadEventEv
 0x0000007100701be4,U,000260,uking::act::initEnemyEyeLidBones
 0x0000007100701ce8,U,000100,uking::act::bindEnemyEyeLidBones
-0x0000007100701d4c,U,000112,uking::act::unbindEnemyEyeLidBones
+0x0000007100701d4c,U,000112,_ZN5uking3act22unbindEnemyEyeLidBonesEPNS0_16EnemyEyeLidBonesE
 0x0000007100701dbc,U,000028,
 0x0000007100701dd8,U,000024,
 0x0000007100701df0,U,000028,
@@ -82633,12 +82633,12 @@ Address,Quality,Size,Name
 0x0000007100f5e864,U,000052,
 0x0000007100f5e898,U,000160,
 0x0000007100f5e938,U,000028,
-0x0000007100f5e954,U,000008,
+0x0000007100f5e954,U,000008,_ZNK4ksys4phys19CharacterController23isRigidBodyAddedToWorldEv
 0x0000007100f5e95c,U,000116,_ZN4ksys4phys19CharacterController8setScaleEf
 0x0000007100f5e9d0,U,000608,
 0x0000007100f5ec30,U,000020,_ZN4ksys4phys19CharacterController10addToWorldEv
 0x0000007100f5ec44,U,000128,_ZN4ksys4phys19CharacterController15removeFromWorldEv
-0x0000007100f5ecc4,U,000136,
+0x0000007100f5ecc4,U,000136,_ZN4ksys4phys19CharacterController39removeRigidBodiesFromWorldAndResetLinksEv
 0x0000007100f5ed4c,U,000092,
 0x0000007100f5eda8,U,000012,
 0x0000007100f5edb4,U,000008,
