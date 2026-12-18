@@ -54,7 +54,8 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                         break;
 
                     // Fall back to the first entry if the destination storage is exhausted.
-                    const s32 index = written < radialBlur.mSharedData.mElements.size() ? written : 0;
+                    const s32 index =
+                        written < radialBlur.mSharedData.mElements.size() ? written : 0;
                     copyBlurParameter(radialBlur.mSharedData.mElements[index],
                                       data->mBlurParameter);
 
@@ -69,9 +70,10 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                             *visibility &= ~mask;
                     }
                     written++;
-                    radialBlur.mSharedData.mUsedNum = written < radialBlur.mSharedData.mElements.size() ?
-                                                          written :
-                                                          radialBlur.mSharedData.mElements.size();
+                    radialBlur.mSharedData.mUsedNum =
+                        written < radialBlur.mSharedData.mElements.size() ?
+                            written :
+                            radialBlur.mSharedData.mElements.size();
                 }
             }
         } else {
@@ -89,13 +91,15 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                     if (written >= radialBlur.mSharedData.mElements.size())
                         break;
 
-                    const s32 index = written < radialBlur.mSharedData.mElements.size() ? written : 0;
+                    const s32 index =
+                        written < radialBlur.mSharedData.mElements.size() ? written : 0;
                     copyBlurParameter(radialBlur.mSharedData.mElements[index],
                                       data->mBlurParameter);
                     written++;
-                    radialBlur.mSharedData.mUsedNum = written < radialBlur.mSharedData.mElements.size() ?
-                                                          written :
-                                                          radialBlur.mSharedData.mElements.size();
+                    radialBlur.mSharedData.mUsedNum =
+                        written < radialBlur.mSharedData.mElements.size() ?
+                            written :
+                            radialBlur.mSharedData.mElements.size();
                 }
             }
         }
