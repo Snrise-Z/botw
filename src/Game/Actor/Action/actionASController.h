@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/actAiActionBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -40,6 +41,8 @@ public:
     virtual void loadParams();
     /// Handles a message forwarded by the owning action. Returns whether it was handled.
     virtual bool handleMessage(const ksys::Message& message) { return true; }
+
+    ksys::act::Actor* getActor() const { return mOwner->getActor(); }
 
     void resetFlags() { mFlags = 0; }
 

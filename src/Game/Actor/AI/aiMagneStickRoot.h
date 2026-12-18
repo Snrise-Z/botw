@@ -44,7 +44,7 @@ protected:
     /* 0x78 */ u8 _78{};
     /// Cached copy of *mIsTargetFixedAcceptor_a.
     /* 0x79 */ bool mIsTargetFixedAcceptor{};
-    /* 0x7a */ u8 _7a[2]{};
+    /* 0x7a */ u8 _7a[2];
     /* 0x7c */ u32 _7c{};
     /// Maximum linear velocity of the actor's main body.
     /* 0x80 */ f32 mMaxLinearVelocity{};
