@@ -13,6 +13,11 @@ public:
 
     void loadParams_() override;
 
+    void selectActionByDistance() override;
+
+    /// @return whether the actor is too far away from the target to attack it.
+    virtual bool isFarFromTarget() const;
+
 protected:
     // static_param at offset 0x58
     const float* mFarDist_s{};

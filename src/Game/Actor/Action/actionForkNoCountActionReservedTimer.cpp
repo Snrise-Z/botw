@@ -25,7 +25,9 @@ void ForkNoCountActionReservedTimer::loadParams_() {
 }
 
 void ForkNoCountActionReservedTimer::calc_() {
-    ForkTimer::calc_();
+    if (*mIsNextActionReserved_a)
+        return;
+    ForkTimerBase::calc_();
 }
 
 }  // namespace uking::action

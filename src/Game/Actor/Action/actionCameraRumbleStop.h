@@ -12,6 +12,8 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // aitree_variable at offset 0x20
     int* mCamVibId_a{};
 };
