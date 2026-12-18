@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiNavMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -16,9 +17,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    virtual void onNoWeaponFound() { setFailed(); }
-    virtual void changeToLookAround() { setFinished(); }
-    virtual bool canEquipWeapon() { return true; }
+    /// Called when no weapon could be found; the base implementation fails the AI.
+    virtual void onNoWeaponFound();
+    /// Makes the AI look around; the base implementation finishes the AI.
+    virtual void changeToLookAround();
+    /// Returns whether @a link refers to a weapon the actor is allowed to equip.
+    virtual bool canEquipWeapon(const ksys::act::BaseProcLink& link);
 
 protected:
     // The large region between NavMove and the static params (nav mesh search state) is not
