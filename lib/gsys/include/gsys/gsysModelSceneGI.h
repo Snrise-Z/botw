@@ -28,9 +28,15 @@ class INamedObjMgr;
 
 namespace gsys {
 
+class Model;
 class ModelNW;
 class ModelSceneContext;
 class LightProbeMgr;
+class PointLight;
+class PointLightRig;
+
+template <typename T>
+class LightRigObj;
 
 /// The component that owns the scene's global illumination.
 class ModelSceneGI : public ModelSceneComponent, public agl::utl::IParameterIO {
@@ -62,6 +68,11 @@ public:
     /// Records that \a obj has to be uploaded with the light probe data of \a pos on the next
     /// world update.
     void pushBack(const sead::Vector3f& pos, agl::lght::LocalLightMapObj* obj);
+
+    /// Allocates a point light rig object for \a rig.
+    LightRigObj<PointLight>* alloc(PointLightRig* rig);
+    /// Returns a point light rig object to \a rig's free list.
+    void free(PointLightRig* rig, Model* model, int index);
 
     /// Unbinds the locational light manager's light pre-pass callback.
     void resetCalcLightPrePassCallback() {
