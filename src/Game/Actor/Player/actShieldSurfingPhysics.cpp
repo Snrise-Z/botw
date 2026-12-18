@@ -25,6 +25,7 @@
 #include "KingSystem/Physics/System/physSystem.h"
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/World/worldManager.h"
+#include "KingSystem/XLink/xlinkActorEffects.h"
 
 namespace {
 
@@ -79,7 +80,10 @@ struct ShieldSurfingParams {
     f32 mMaxDirectionChangeAngle = 90.0f;  // 0x68
     /// Rate at which the air time decreases per unit of left stick input.
     f32 mAirTimeDecayRate = 0.05f;  // 0x6c
-    u8 _70[0x78 - 0x70];            // 0x70
+    /// Time after which the shield is considered to have landed.
+    f32 mLandTimerThreshold = 5.0f;  // 0x70
+    /// Friction product below which the shield slides smoothly instead of grinding.
+    f32 mFrictionThreshold = 0.4f;  // 0x74
     /// Tilt from the world up at which the shield counts as not upright, in degrees.
     f32 mNotUprightAngleDegrees = 75.0f;  // 0x78
     /// Blend factor of the uprighting rotation while the shield is on the ground.
@@ -112,6 +116,10 @@ struct ShieldSurfingParams {
 
 ShieldSurfingParams sParams;
 
+/// Names of the animations selected by updateAS, indexed by the AS state.
+const char* sSurfASNames[] = {"SurfingSlide", "SurfingLand", "SurfingAir", "SurfingJump",
+                              "SurfingNG"};
+
 /// Friction values of the surfaces the shield can slide on. The shield's friction scale is
 /// normalised to the lowest one so it slides the same way on every surface (.rodata:0x7101ec1c90).
 constexpr f32 sMaterialFrictions[] = {0.02f, 0.12f, 0.4f};
@@ -139,6 +147,12 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
         handle.getEvent(), "HandleSLink::fade(%s)",
         xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
     handle.getEvent()->fade(fade);
+}
+
+/// Whether the event behind @a handle is still the one the handle refers to.
+bool isSLinkPlaying(xlink2::HandleSLink& handle) {
+    auto* event = handle.getEvent();
+    return event != nullptr && event->getCreateId() == u32(handle.getCreateId());
 }
 
 /// Computes the angular velocity @a body would need to rotate part of the way towards the
@@ -259,7 +273,7 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mAirTime = 0.0f;
     mStartTransform = transform;
     mStartTransform2 = transform;
-    _c8 = 0.0f;
+    mLandTimer = 0.0f;
     mAirRestTimer = 0.0f;
     mInertiaLocal = sead::Vector3f(1.0f, 1.0f, 0.2f);
     mAirTimer = 0.0f;
@@ -954,6 +968,194 @@ void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
 
     computeUprightAngularVelocity(mRigidBody, normal, blend, shield_angular_velocity);
     computeUprightAngularVelocity(mCharacterRigidBody, normal, blend, character_angular_velocity);
+}
+
+// NON_MATCHING: the control flow, helper calls and values match the original; only codegen
+// differences remain: the length clamp is emitted as a different fused min instruction, the
+// scratch state is laid out differently on the stack, and the register allocation and
+// instruction scheduling differ. The original calls the sound frame-delta helper while this
+// build inlines it.
+void ShieldSurfingPhysics::updateAS(ksys::as::ASList* as_list, GroundContactInfo* info) {
+    if (as_list->invokeSequenceCallback(0x16, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true))
+        return;
+
+    as_list->setObjectValue(9, 0, 1.0f);
+    as_list->setObjectValue(
+        6, 0, sead::Mathf::rad2deg(sead::Mathf::atan2(-info->mLeftStick.x, info->mLeftStick.y)));
+    as_list->setObjectValue(1, 0, info->mLeftStick2.x);
+    as_list->setObjectValue(2, 0, info->mLeftStick2.y);
+    as_list->setObjectValueClamped(0, sead::Mathf::min(info->mLeftStick2.length(), 1.0f), true, 0);
+
+    // The shield is considered to have landed either once it has been falling for long enough or
+    // shortly after a landing.
+    bool landed = false;
+    if ((mFlags & 2) && !info->mGrounded) {
+        if (mAirTimer >= sParams.mLandTimerThreshold || mLandTimer < sParams.mLandTimerThreshold)
+            landed = true;
+    }
+
+    s32 state;
+    if (info->mOnGround) {
+        state = 3;
+    } else {
+        const bool need_new_state = mState != 3 || landed || as_list->isASFinished(0, 0);
+        if (!need_new_state)
+            state = 3;
+        else if (info->mGrounded && !(mFlags & 2))
+            state = 2;
+        else if (mState == 3 && as_list->isASFinished(0, 0))
+            state = 2;
+        else if (!(mFlags & 2))
+            state = mState == -2 ? 2 : -1;
+        else if (landed) {
+            mLandTimer = 0.0f;
+            state = 1;
+        } else {
+            const ksys::phys::Material material = mMaterialMask.getMaterial();
+            const f32 friction = ksys::phys::System::instance()
+                                     ->getMaterialTable()
+                                     ->getPairProperties(ksys::phys::Material::Surfing, material)
+                                     .friction *
+                                 mFrictionScale2;
+            const s32 old_state = mState;
+            ksys::Timer::update(&mLandTimer, 1.0f);
+            if (old_state == 1 && !as_list->isASFinished(0, 0))
+                state = -1;
+            else
+                state = friction < sParams.mFrictionThreshold ? 0 : 4;
+        }
+    }
+
+    if (mFlags & 0x10)
+        state = 4;
+
+    if (state != mState && u32(state) < 5) {
+        const char* name = sSurfASNames[state];
+        as_list->startAnimationMaybe(-1.0f, -1.0f, name, 0, 0, true);
+        as_list->startAnimationMaybe(-1.0f, -1.0f, name, 1, 0, true);
+        mState = state;
+    }
+}
+
+// NON_MATCHING: only codegen differences: the direction uses updateVelocity's inlined body and
+// the call to the character controller helper is scheduled differently.
+void ShieldSurfingPhysics::applyVelocityToCharacterController(GroundContactInfo* info) {
+    sead::Vector3f direction(info->mTransform.m[0][2], 0.0f, info->mTransform.m[2][2]);
+    if (direction.normalize() > 0.0f)
+        mCharacterController->updateVelocity(direction);
+
+    const sead::Vector3f position(info->mTransform.m[0][3], info->mTransform.m[1][3],
+                                  info->mTransform.m[2][3]);
+    sead::Vector3f velocity;
+    mCharacterController->computeLinearVelocity(&velocity, position);
+    velocity += mRigidBody->getLinearVelocity();
+    mCharacterController->setVelocity(velocity);
+}
+
+// NON_MATCHING: the control flow, helper calls and values match the original; only codegen
+// differences remain: the sound frame-delta helper is inlined here instead of being called, the
+// temporary handle is placed at a different stack offset, and the register allocation and
+// instruction scheduling differ.
+void ShieldSurfingPhysics::emitSLinkEvents(GroundContactInfo* info) {
+    setShieldSurfAngleXLinkProperties();
+
+    mSLinkTimer += getFrameDelta();
+
+    xlink2::UserInstanceSLink* user = mActorEffects ? mActorEffects->mSLinkUserInstance : nullptr;
+    xlink2::HandleSLink handle;
+
+    if (!(mFlags & 2)) {
+        if (!info->mGrounded)
+            return;
+
+        if (isSLinkPlaying(mJumpSound))
+            return;
+
+        if (mSLinkTimer >= 0.25f && user != nullptr) {
+            user->searchAndEmit("SurfBump", &handle);
+            if (isSLinkPlaying(handle))
+                mSLinkTimer = 0.0f;
+        }
+
+        fadeSLink(mBumpSound, -1);
+        return;
+    }
+
+    if (!info->mGrounded && mSLinkTimer >= 0.25f && user != nullptr) {
+        user->searchAndEmit("SurfLand", &handle);
+        if (isSLinkPlaying(handle))
+            mSLinkTimer = 0.0f;
+    }
+
+    if (info->mPlayerLink->isCutShieldRide()) {
+        fadeSLink(mBumpSound, -1);
+    } else if (user != nullptr && !isSLinkPlaying(mBumpSound)) {
+        user->searchAndEmit("SurfFast", &mBumpSound);
+    }
+
+    if (!info->mOnGround)
+        return;
+
+    fadeSLink(mJumpSound, -1);
+    if (user != nullptr)
+        user->searchAndEmit("SurfJump", &mJumpSound);
+    fadeSLink(mBumpSound, -1);
+}
+
+// NON_MATCHING: only codegen differences: register allocation and instruction scheduling in the
+// transform construction and the steep-ground check.
+void ShieldSurfingPhysics::stop() {
+    if (!(mFlags & 1))
+        return;
+
+    mCharacterController->setContactNone();
+    mCharacterController->setMotionType(ksys::act::MotionType::InAir);
+    mCharacterController->mFlags2.setBit(3);
+
+    sead::Vector3f velocity;
+    mRigidBody->getLinearVelocity(&velocity);
+    mCharacterController->setVelocity(velocity);
+    mConstraint->disable();
+    mRigidBody->removeFromWorld();
+    mCharacterRigidBody->removeFromWorld();
+
+    sead::Matrix34f transform;
+    mCharacterRigidBody->getTransform(&transform);
+
+    sead::Vector3f direction(transform.m[0][2], 0.0f, transform.m[2][2]);
+    if (direction.normalize() < 0.0001f)
+        direction = sead::Vector3f::ez;
+
+    sead::Vector3f basis_x = sead::Vector3f::ey.cross(direction);
+    basis_x.normalize();
+
+    sead::Matrix34f mtx;
+    mtx.setBase(0, basis_x);
+    mtx.setBase(1, sead::Vector3f::ey);
+    mtx.setBase(2, direction);
+    mtx.setTranslation(mCharacterRigidBody->getPosition());
+
+    // On a steep slope, clear the controller's speed so it does not keep sliding when surfing
+    // is stopped.
+    if (mFlags & 2) {
+        const sead::Vector3f normal = mGroundNormal;
+        if (direction.dot(normal) < 0.0f) {
+            const f32 angle = sead::Mathf::atan2(normal.cross(sead::Vector3f::ey).length(),
+                                                 normal.dot(sead::Vector3f::ey));
+            if (sead::Mathf::rad2deg(angle) >= 45.0f)
+                mCharacterController->setSpeed(0.0f);
+        }
+    }
+
+    mCharacterController->setMtxForWarp(mtx);
+    fadeSLink(mBumpSound, -1);
+    mFlags &= ~1u;
+    mCounter = 0;
+}
+
+void ShieldSurfingPhysics::setBodiesLinearVelocity(const sead::Vector3f& velocity) {
+    mRigidBody->setLinearVelocity(velocity);
+    mCharacterRigidBody->setLinearVelocity(velocity);
 }
 
 }  // namespace uking::act

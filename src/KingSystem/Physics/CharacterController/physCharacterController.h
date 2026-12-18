@@ -67,9 +67,19 @@ public:
     /// The body (0x7100f5ef00) has not been decompiled yet; only its signature is known.
     f32 getSpeed() const;
 
+    /// Sets the collision impulse scale of the controller's rigid body and of its linked
+    /// character bodies.
+    /// The body (0x7100f62dd0) has not been decompiled yet; only its signature is known.
+    void setColImpulseScale(f32 scale);
+
     /// Computes the controller's velocity from @a velocity and applies it to the rigid body.
     /// The body (0x7100f5fdf0) has not been decompiled yet; only its signature is known.
     void updateVelocity(const sead::Vector3f& velocity);
+
+    /// Computes the linear velocity the controller's rigid body needs in order to move to
+    /// @a target_position and writes it to @a out.
+    /// The body (0x7100f5fba8) has not been decompiled yet; only its signature is known.
+    void computeLinearVelocity(sead::Vector3f* out, const sead::Vector3f& target_position) const;
 
     /// Adds @a impulse to the controller's accumulated impulse.
     /// The body (0x7100f60398) has not been decompiled yet; only its signature is known.

@@ -41,7 +41,7 @@ void Eat::calc_() {
                 mActor->getLifeRecoverInfo()->reset();
 
             auto* actor = mActor;
-            const s32 max_life = actor->getMaxLife();
+            const s32 max_life = actor->getMaxHp();
             if (auto* life = actor->getLife())
                 *life = max_life;
         }

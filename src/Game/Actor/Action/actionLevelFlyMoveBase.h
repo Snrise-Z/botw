@@ -24,7 +24,10 @@ protected:
     virtual bool isTargetReached();
     virtual bool isWithinHorizontalFinRadius();
     virtual void getTargetPos(sead::Vector3f* out);
-    virtual void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed);
+    /// Chases @a speed towards @a target_speed. @a front_dir and @a target_dir are the direction
+    /// the action faces and the direction towards its target.
+    virtual void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed,
+                                 const sead::Vector3f& front_dir, const sead::Vector3f& target_dir);
     /// Writes the direction the action looks in to @a dir.
     virtual void getLookDir(sead::Vector3f* dir) {}
     /// Writes the direction the action moves in to @a dir.

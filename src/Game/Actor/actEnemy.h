@@ -37,6 +37,7 @@ namespace uking::act {
 class EnemyDamageStatus;
 class EnemyNavCostModifier;
 class RideableBase;
+class ClothReactionUnit;
 
 /// Returns the attack power that @a actor's enemy parameters specify.
 s32 getEnemyAtkPower(ksys::act::Actor* actor);
@@ -161,6 +162,10 @@ public:
     /// Returns the enemy's inverse kinematics controller, if it has one.
     void* getIkController() override;
 
+    /// Acquires @a weapon into the link of the weapon slot @a slot.
+    /// The body (0x7100015438) has not been decompiled yet.
+    void setWeaponProcLink(s32 slot, ksys::act::BaseProc* weapon);
+
     /// Marks the necklace slot @a flag as worn.
     void setNecklaceFlag(s32 flag);
     /// Returns whether the necklace slot @a flag is worn.
@@ -223,8 +228,10 @@ private:
     /* 0x0e88 */ void* mField_e88{};
 
 public:
-    /// Root AI state of the enemy: 4 while it is running and 1 after it has left.
-    /* 0x0e90 */ u32 mField_e90{};
+    /// State of the enemy's life gage (HP bar). HideLifeGage and disableActorPhysicsAndTargeting
+    /// save the previous value, store 1 while the gage must not be shown, and restore it
+    /// afterwards; the Vanish action stores 1 as well.
+    /* 0x0e90 */ u32 mLifeGageState{};
 
 private:
     /* 0x0e98 */ sead::SafeString mField_e98;
@@ -298,8 +305,12 @@ private:
     /* 0x1246 */ u8 _1246[0x02];
     /* 0x1248 */ u8 mField_1248{};
     /* 0x1249 */ u8 _1249[0x07];
-    /* 0x1250 */ void* mField_1250{};
 
+protected:
+    /// The cloth reaction unit that reacts to the enemy's movements.
+    /* 0x1250 */ ClothReactionUnit* mClothReactionUnit{};
+
+private:
     /// Receivers for the messages that the Wolf Link AI sends to the enemy it attacks.
     /* 0x1258 */ MessageReceiverWolfLinkTargetEnd mWolfLinkTargetEndReceiver;
     /* 0x1290 */ MessageReceiverWolfLinkTargetStart mWolfLinkTargetStartReceiver;
