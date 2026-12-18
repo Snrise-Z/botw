@@ -312,8 +312,9 @@ const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 /// Writes the accessed actor's home matrix to `out`.
 void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 
-/// Writes the accessed actor's home position to `out`.
-void getHomePos(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
+/// Writes the accessed actor's home matrix to `out` without applying the transform of its
+/// static compound body group (unlike getHomeMtx).
+void getHomePos(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 
 /// Returns the accessed actor's field body group.
 phys::StaticCompoundRigidBodyGroup* const&

@@ -62,35 +62,9 @@ MagneGearEmbeded::~MagneGearEmbeded() {
     }
 }
 
-bool MagneGearEmbeded::init_(sead::Heap* heap) {
-    auto* actor = mActor;
-    if (!actor)
-        return false;
-
-    auto* body = actor->getMainBody();
-    if (!body)
-        return false;
-
-    ksys::phys::HingeCs::Param hinge_param;
-    hinge_param.mBodyA = body;
-    hinge_param.mBodyGroup = actor->getFieldBodyGroup();
-    mHingeCs = ksys::phys::HingeCs::make(hinge_param, heap);
-
-    ksys::phys::MagnesisGearEmbedCs::Param gear_param;
-    gear_param.mBodyA = body;
-    gear_param.mBodyGroup = actor->getFieldBodyGroup();
-    mGearCs[0] = ksys::phys::MagnesisGearEmbedCs::make(gear_param, heap);
-    mGearCs[1] = ksys::phys::MagnesisGearEmbedCs::make(gear_param, heap);
-    mGearCs[2] = ksys::phys::MagnesisGearEmbedCs::make(gear_param, heap);
-    mGearCs[3] = ksys::phys::MagnesisGearEmbedCs::make(gear_param, heap);
-
-    mSoundHandle = new (heap) xlink2::HandleSLink;
-    return true;
-}
-
-// NON_MATCHING: the compiler did not inline/unroll the attached-body duplicate check the same way
-// and placed the temporary matrices at different stack offsets, so the frame size, the stack
-// offsets and the instruction schedule differ. The calls and control flow are identical.
+// NON_MATCHING: the code is semantically identical but the compiler allocated a larger stack
+// frame and different stack slots for the temporaries and allocated registers differently, so
+// the frame layout and the instruction order differ.
 void MagneGearEmbeded::enter_(ksys::act::ai::InlineParamPack* params) {
     mActor->emitBasicSigOn();
 
@@ -131,9 +105,9 @@ void MagneGearEmbeded::enter_(ksys::act::ai::InlineParamPack* params) {
                     const sead::Matrix34f& mtx = actor->getMtx();
                     const f32 z_dot = home_mtx(0, 2) * mtx(0, 2) + home_mtx(1, 2) * mtx(1, 2) +
                                       home_mtx(2, 2) * mtx(2, 2);
-                    sead::Vector3f home_pos;
-                    ksys::act::acc::getHomePos(nearest, &home_pos);
+                    ksys::act::acc::getHomePos(nearest, &home_mtx);
 
+                    const sead::Vector3f pivot{home_mtx(0, 3), home_mtx(1, 3), home_mtx(2, 3)};
                     sead::Vector3f axis;
                     if (z_dot > 0.0f) {
                         axis = sead::Vector3f::ez;
@@ -141,9 +115,8 @@ void MagneGearEmbeded::enter_(ksys::act::ai::InlineParamPack* params) {
                         axis.set(-sead::Vector3f::ez.x, -sead::Vector3f::ez.y,
                                  -sead::Vector3f::ez.z);
                     }
-
-                    const sead::Vector3f pivot{home_mtx(0, 3), home_mtx(1, 3), home_mtx(2, 3)};
                     const sead::Vector3f dir{home_mtx(0, 2), home_mtx(1, 2), home_mtx(2, 2)};
+
                     mHingeCs->setInBodySpace(sead::Vector3f::zero, pivot, axis, dir);
                     mHingeCs->attachStaticCompoundBody(ksys::act::acc::getFieldBodyGroup(nearest));
                     mHingeCs->enable();
@@ -153,68 +126,66 @@ void MagneGearEmbeded::enter_(ksys::act::ai::InlineParamPack* params) {
 
         if (auto* body = actor->getMainBody()) {
             if (body->isAddedToWorld()) {
-                ksys::phys::SphereBasedClosestPointQuery query(
-                    actor_pos, 3.5f, ksys::phys::ContactLayer::EntityGroundObject,
-                    ksys::phys::GroundHit::HitAll, nullptr, 0x80, sead::SafeString::cEmptyString, 0,
-                    ksys::phys::LowPriority::No);
-                query.getContactPointInfo()->subscribeAllLayers();
-                query.execute(false);
-
-                if (query.isSuccess()) {
+                {
+                    ksys::phys::SphereBasedClosestPointQuery query(
+                        actor_pos, 3.5f, ksys::phys::ContactLayer::EntityGroundObject,
+                        ksys::phys::GroundHit::HitAll, nullptr, 0x80,
+                        sead::SafeString::cEmptyString, 0, ksys::phys::LowPriority::No);
                     auto* info = query.getContactPointInfo();
+                    info->subscribeAllLayers();
+                    info->unsubscribeLayer(ksys::phys::ContactLayer::EntityGround);
+                    info->enableAllLayersInMask2();
+
                     ksys::phys::RigidBody* attached[4]{};
                     s32 num_attached = 0;
-                    auto end = info->end();
-                    for (auto it = info->begin(); it != end; ++it) {
-                        auto* point = it.getPoint();
-                        auto* other = point->body_b;
-                        if (!other || other == body || !other->isAddedToWorld())
-                            continue;
+                    if (query.execute(false)) {
+                        auto end = info->end();
+                        for (auto it = info->begin(); it != end; ++it) {
+                            auto* point = it.getPoint();
+                            auto* other = point->body_b;
+                            if (!other || other == body || !other->isAddedToWorld())
+                                continue;
 
-                        auto* tag = other->getUserTag();
-                        if (!tag ||
-                            !sead::IsDerivedFrom<ksys::act::PhysicsUserTag, ksys::phys::UserTag>(
-                                tag))
-                            continue;
+                            auto* tag = other->getUserTag();
+                            if (!tag || !sead::IsDerivedFrom<ksys::act::PhysicsUserTag,
+                                                             ksys::phys::UserTag>(tag))
+                                continue;
 
-                        ksys::act::ActorLinkConstDataAccess acceptor;
-                        static_cast<ksys::act::PhysicsUserTag*>(tag)->acquireActor(&acceptor);
-                        if (!acceptor.hasTag(ksys::act::tags::CanConnectMagneGear))
-                            continue;
+                            ksys::act::ActorLinkConstDataAccess acceptor;
+                            static_cast<ksys::act::PhysicsUserTag*>(tag)->acquireActor(&acceptor);
+                            if (!acceptor.hasTag(ksys::act::tags::CanConnectMagneGear))
+                                continue;
 
-                        bool already_attached = false;
-                        for (s32 i = 0; i < num_attached; ++i) {
-                            if (attached[i] == other) {
-                                already_attached = true;
-                                break;
+                            bool already_attached = false;
+                            for (s32 i = 0; i < num_attached; ++i)
+                                already_attached |= attached[i] == other;
+                            if (already_attached)
+                                continue;
+
+                            auto* gear = mGearCs[num_attached < 4 ? num_attached : 0];
+                            if (gear && sead::IsDerivedFrom<ksys::phys::Constraint>(gear)) {
+                                gear->attachBody(other);
+
+                                sead::Matrix34f body_mtx;
+                                body->getTransform(&body_mtx);
+                                sead::Matrix34f other_mtx;
+                                other->getTransform(&other_mtx);
+                                sead::Matrix34f body_mtx2;
+                                body->getTransform(&body_mtx2);
+                                const sead::Vector3f body_z{body_mtx2(0, 2), body_mtx2(1, 2),
+                                                            body_mtx2(2, 2)};
+                                const sead::Vector3f com = other->getCenterOfMassInWorld();
+                                sead::Matrix34f other_mtx2;
+                                other->getTransform(&other_mtx2);
+                                const sead::Vector3f other_z{other_mtx2(0, 2), other_mtx2(1, 2),
+                                                             other_mtx2(2, 2)};
+
+                                gear->setInWorldSpace(body_mtx, other_mtx, actor_pos, body_z, com,
+                                                      other_z, 1.5f, 1.5f);
+                                gear->enable();
+                                attached[num_attached] = other;
+                                ++num_attached;
                             }
-                        }
-                        if (already_attached)
-                            continue;
-
-                        auto* gear = mGearCs[num_attached < 4 ? num_attached : 0];
-                        if (gear && sead::IsDerivedFrom<ksys::phys::Constraint>(gear)) {
-                            gear->attachBody(other);
-
-                            sead::Matrix34f body_mtx;
-                            body->getTransform(&body_mtx);
-                            sead::Matrix34f other_mtx;
-                            other->getTransform(&other_mtx);
-                            sead::Matrix34f body_mtx2;
-                            body->getTransform(&body_mtx2);
-                            const sead::Vector3f body_z{body_mtx2(0, 2), body_mtx2(1, 2),
-                                                        body_mtx2(2, 2)};
-                            const sead::Vector3f com = other->getCenterOfMassInWorld();
-                            sead::Matrix34f other_mtx2;
-                            other->getTransform(&other_mtx2);
-                            const sead::Vector3f other_z{other_mtx2(0, 2), other_mtx2(1, 2),
-                                                         other_mtx2(2, 2)};
-
-                            gear->setInWorldSpace(body_mtx, other_mtx, actor_pos, body_z, com,
-                                                  other_z, 1.5f, 1.5f);
-                            gear->enable();
-                            attached[num_attached] = other;
-                            ++num_attached;
                         }
                     }
                 }

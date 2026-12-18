@@ -29,13 +29,14 @@ public:
         /// Impulse at which the constraint breaks, used when _19 is set.
         f32 _1c = 10.0f;  // 0x1c
         bool _20 = true;  // 0x20
-        /// The gear transforms, contact points and rotation axes in world space.
-        sead::Matrix34f mMtxA = sead::Matrix34f::ident;  // 0x24
-        sead::Matrix34f mMtxB = sead::Matrix34f::ident;  // 0x54
-        sead::Vector3f mVecA = sead::Vector3f::zero;     // 0x84
-        sead::Vector3f mVecB = sead::Vector3f::zero;     // 0x90
-        sead::Vector3f mAxisA = sead::Vector3f::ez;      // 0x9c
-        sead::Vector3f mAxisB = sead::Vector3f::ez;      // 0xa8
+        /// The cogwheel transforms and the contact points and rotation axes of its two bodies
+        /// in world space.
+        sead::Matrix34f mMtxA = sead::Matrix34f::ident;   // 0x24
+        sead::Matrix34f mMtxB = sead::Matrix34f::ident;   // 0x54
+        sead::Vector3f mContactA = sead::Vector3f::zero;  // 0x84
+        sead::Vector3f mContactB = sead::Vector3f::zero;  // 0x90
+        sead::Vector3f mAxisA = sead::Vector3f::ez;       // 0x9c
+        sead::Vector3f mAxisB = sead::Vector3f::ez;       // 0xa8
         /// The radii of the two cogwheels.
         f32 mRadiusA = 1.0f;  // 0xb4
         f32 mRadiusB = 1.0f;  // 0xb8
@@ -43,10 +44,11 @@ public:
 
     static MagnesisGearEmbedCs* make(const Param& param, sead::Heap* heap);
 
-    /// Sets the two world-space transforms, contact points and rotation axes of the cogwheel.
+    /// Sets the cogwheel's transforms and the contact points and rotation axes of its two bodies
+    /// in world space.
     void setInWorldSpace(const sead::Matrix34f& mtxA, const sead::Matrix34f& mtxB,
-                         const sead::Vector3f& contactA, const sead::Vector3f& contactB,
-                         const sead::Vector3f& axisA, const sead::Vector3f& axisB, f32 radiusA,
+                         const sead::Vector3f& contactA, const sead::Vector3f& axisA,
+                         const sead::Vector3f& contactB, const sead::Vector3f& axisB, f32 radiusA,
                          f32 radiusB);
 
 private:
