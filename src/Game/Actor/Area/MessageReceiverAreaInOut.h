@@ -12,7 +12,7 @@ class MessageReceiverAreaInOut : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverAreaInOut() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override {}
 
     // 0x34: unreferenced; reserves the base's tail padding so that mIsEnter keeps the original

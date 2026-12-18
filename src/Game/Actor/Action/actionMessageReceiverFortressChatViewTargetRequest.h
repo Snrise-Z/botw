@@ -12,7 +12,7 @@ class MessageReceiverFortressChatViewTargetRequest : public uking::act::MessageR
 public:
     ~MessageReceiverFortressChatViewTargetRequest() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Clears the received flag and the link to the requested actor.
@@ -31,7 +31,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverFortressChatViewTargetRequest, 0x50);
 
-inline int MessageReceiverFortressChatViewTargetRequest::receive(const ksys::Message& message) {
+inline bool MessageReceiverFortressChatViewTargetRequest::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

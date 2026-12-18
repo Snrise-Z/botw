@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000af;
 
 MessageReceiverWolfLinkTargetStart::~MessageReceiverWolfLinkTargetStart() = default;
 
-int MessageReceiverWolfLinkTargetStart::receive(const ksys::Message& message) {
+bool MessageReceiverWolfLinkTargetStart::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

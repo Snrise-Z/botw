@@ -12,7 +12,7 @@ public:
     // NON_MATCHING: the addresses for the two link resets are recomputed instead of one being
     // kept in a register (pure register allocation difference).
     ~MessageReceiverEnemyNotice() = default;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     struct Payload {

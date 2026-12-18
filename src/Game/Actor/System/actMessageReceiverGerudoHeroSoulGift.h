@@ -8,7 +8,7 @@ namespace uking::act {
 class MessageReceiverGerudoHeroSoulGift : public MessageReceiverLink {
 public:
     ~MessageReceiverGerudoHeroSoulGift() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverGerudoHeroSoulGift, 0x38);
 

@@ -17,7 +17,7 @@ class MessageReceiverBlowOffSpin : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBlowOffSpin() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     struct Payload {

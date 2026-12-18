@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x0800003f;
 
 MessageReceiverAttackGuarded::~MessageReceiverAttackGuarded() = default;
 
-int MessageReceiverAttackGuarded::receive(const ksys::Message& message) {
+bool MessageReceiverAttackGuarded::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

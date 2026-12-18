@@ -2,7 +2,7 @@
 
 namespace uking::ai {
 
-int MessageReceiverFortressChatTurn::receive(const ksys::Message& message) {
+bool MessageReceiverFortressChatTurn::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

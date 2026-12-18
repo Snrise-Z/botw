@@ -14,7 +14,7 @@ MessageReceiverNestSwarmMaybe::~MessageReceiverNestSwarmMaybe() = default;
 
 // NON_MATCHING: the destination address for the first link copy is materialised after the spin
 // lock's acquire loop instead of before it (pure instruction scheduling difference).
-int MessageReceiverNestSwarmMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverNestSwarmMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

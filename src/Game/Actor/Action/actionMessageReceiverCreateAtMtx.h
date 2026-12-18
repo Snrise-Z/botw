@@ -17,7 +17,7 @@ class MessageReceiverCreateAtMtx : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverCreateAtMtx() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     /// Clears the received flag and the payload that was copied from the message.
     void reset() {

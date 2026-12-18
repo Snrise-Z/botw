@@ -16,7 +16,7 @@ class MessageReceiverMagneFollowRatio : public act::MessageReceiverLink {
 public:
     MessageReceiverMagneFollowRatio();
     ~MessageReceiverMagneFollowRatio() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     f32 getFollowRatio() const { return mFollowRatio; }
 
