@@ -36,7 +36,7 @@ public:
     f32 mFarDistance;                      // 0x0e4
     f32 mFovy;                             // 0x0e8
     f32 mAspect;                           // 0x0ec
-    u8 _f0[4];                             // 0x0f0
+    u32 _f0;                               // 0x0f0
     /// The tangent of half the vertical field of view, or the frustum height for an orthographic
     /// projection.
     f32 mTanHalfFovy;       // 0x0f4
@@ -47,13 +47,12 @@ public:
     /// holds each plane's offset.
     sead::Vector3f mViewPlaneNormals[4];  // 0x104
     f32 mViewPlaneOffsets[4];             // 0x134
-    u8 _144[0x1a4 - 0x144];               // 0x144
+    sead::Vector4f _144[6];               // 0x144
     sead::Vector4f mPlanes[6];            // 0x1a4
-    u8 _204[0x18];                        // 0x204
+    sead::Vector3f _204[2];               // 0x204
     sead::Vector3f mMin;                  // 0x21c
     sead::Vector3f mMax;                  // 0x228
     bool mIsOrthographic;                 // 0x234
-    u8 _235[0x03];                        // 0x235
 };
 
 KSYS_CHECK_SIZE_NX150(ViewFrustumCulling, 0x238);
