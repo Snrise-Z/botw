@@ -89,6 +89,11 @@ public:
     /// Returns whether the accessed actor has the third chemical state flag set.
     bool isChemicalStateFlag3Set() const;
 
+    /// Returns the element state of the accessed actor's chemical when @a index is negative, or
+    /// of its chemical object with the given @a index otherwise; 0 if there is none.
+    /// The body (0x7100d131d0) has not been decompiled yet; only its signature is known.
+    s32 getChemicalElementState(s32 index) const;
+
     /// Returns whether the accessed actor's magnet component is currently grabbing something.
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
