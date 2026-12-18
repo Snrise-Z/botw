@@ -7,7 +7,7 @@ namespace uking::ai {
 // Repair parts message type.
 static constexpr u32 cMessageType = 0x0800001f;
 
-int MessageReceiverRepairParts::receive(const ksys::Message& message) {
+bool MessageReceiverRepairParts::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

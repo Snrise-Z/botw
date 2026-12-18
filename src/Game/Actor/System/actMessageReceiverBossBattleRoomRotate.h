@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverBossBattleRoomRotate : public MessageReceiverLink {
 public:
     ~MessageReceiverBossBattleRoomRotate() override = default;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     // The first two fields of the payload form an 8-byte value that is always copied as a

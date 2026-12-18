@@ -7,11 +7,9 @@ namespace uking::ai {
 // "Clone bullet throw" message type, sent by MessageSenderPriestBossCloneBulletThrow.
 static constexpr u32 cMessageType = 0x080000d4;
 
-MessageReceiverPriestBossCloneBulletThrow::~MessageReceiverPriestBossCloneBulletThrow() = default;
-
 // NON_MATCHING: the two address computations passed to the second link copy are emitted in the
 // opposite order (pure instruction scheduling difference).
-int MessageReceiverPriestBossCloneBulletThrow::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossCloneBulletThrow::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

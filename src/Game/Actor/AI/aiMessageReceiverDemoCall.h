@@ -15,7 +15,7 @@ class MessageReceiverDemoCall : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverDemoCall() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     static constexpr u32 cMessageType = 0x08000044;
