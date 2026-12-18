@@ -68,8 +68,10 @@ void SwarmLevelFlyMove::loadParams_() {
     getStaticParam(&mMaterialAnimName_s, "MaterialAnimName");
 }
 
-// NON_MATCHING: register allocation. The compiler keeps the action's own pointer and the actor
-// pointer in opposite callee-saved registers; every load, store, call and branch is identical.
+// NON_MATCHING: codegen only. The compiler folds the horizontal-fin-radius/facing test and the
+// is_valid test of the nested if into one combined condition instead of keeping two conditional
+// branches, and keeps the action's own pointer and the actor pointer in opposite callee-saved
+// registers. The condition evaluation order, the calls and the stores are identical.
 void SwarmLevelFlyMove::calc_() {
     LevelFlyMoveBase::calc_();
 
@@ -112,12 +114,6 @@ void SwarmLevelFlyMove::calc_() {
             setFailed();
             return;
         }
-
-        // The original repeats this pair here and after the if statement, even though the first
-        // copy already leaves the function through the return below.
-        mSensorTimer.update();
-        uking::act::rotateSwarmUnitsUpToVelocity(actor, sead::Vector3f::ey);
-        return;
     }
 
     mSensorTimer.update();

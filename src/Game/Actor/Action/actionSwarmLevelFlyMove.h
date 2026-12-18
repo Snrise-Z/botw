@@ -35,14 +35,16 @@ protected:
     // static_param at offset 0x158
     sead::SafeString mMaterialAnimName_s{};
 
-    /// Time since the action was entered; the swarm's sensor is ignored until it reaches
-    /// mIgnoreSensorTime_s.
+    /// Time since the action was entered. It is only consulted while the actor is within the
+    /// horizontal fin radius of its target or faces it: once it reaches mIgnoreSensorTime_s and the
+    /// swarm's move is no longer valid, the action fails.
     /* 0x168 */ ksys::Timer mSensorTimer{};
     /// Whether mMaterialAnimName_s is applied to the swarm units when the action is entered.
     /* 0x174 */ bool mIsSetMaterialAnim{true};
     /// The move vector that the swarm units follow.
     /* 0x178 */ sead::Vector3f mMoveVec{0.0f, 0.0f, 0.0f};
-    /// How long the current move vector is kept; while it is positive, mMoveVec is refreshed.
+    /// How long the current move vector is kept. While it is positive, mMoveVec is set to the move
+    /// vector computed this frame; otherwise mMoveVec is zero.
     /* 0x184 */ f32 mMoveTimer{};
     /// The range the move timer is re-randomised from when the swarm's move is blocked.
     /* 0x188 */ s32 mMoveTimerMin{};
