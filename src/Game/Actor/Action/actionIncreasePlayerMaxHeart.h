@@ -18,10 +18,20 @@ public:
 protected:
     void calc_() override;
 
+    enum class State {
+        ShowGauge = 0,
+        PlayDemo = 1,
+        WaitForDemo = 2,
+        Done = 3,
+    };
+
     // dynamic_param at offset 0x20
     int* mValue_d{};
     // dynamic_param at offset 0x28
     bool* mIsMoveCenter_d{};
+    // 0x30
+    State mState = State::ShowGauge;
 };
+KSYS_CHECK_SIZE_NX150(IncreasePlayerMaxHeart, 0x38);
 
 }  // namespace uking::action
