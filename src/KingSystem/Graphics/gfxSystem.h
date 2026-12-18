@@ -34,7 +34,8 @@ public:
     ~System() override;
 
     void calcModelSceneFrame(float dt) override;
-    void calcModelSceneCalcRenderView(u32 view_index) override;
+    void calcModelSceneCalcRenderView(u32 phase, gsys::ModelScene* scene,
+                                      gsys::ModelSceneContext* context) override;
     void drawModelSceneBG(agl::DrawContext* draw_context, u32 view_index, gsys::ModelScene* scene,
                           gsys::ModelSceneContext* context) override;
     void drawModelSceneOpa(agl::DrawContext* draw_context, u32 pass_index, gsys::ModelScene* scene,

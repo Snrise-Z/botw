@@ -34,6 +34,7 @@ namespace gsys {
 
 class ModelSceneContext;
 class ModelSceneGI;
+class ParticleScene;
 
 /// The component that owns the scene's post effects.
 class ModelScenePfx : public ModelSceneComponent, public agl::utl::IParameterObj {
@@ -66,8 +67,9 @@ public:
 
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 
-    void calc(const ModelSceneGI& gi, f32 fade_value, bool use_alternate_variation);
-    void calcView(const ModelSceneContext& context, bool is_bound_layer);
+    /// Updates the particles of the scene for the given global illumination and fade value.
+    void calc(const ModelSceneGI& gi, f32 fade, bool param);
+    void calcView(const ModelSceneContext& context, bool param);
     void calcViewGPU(const ModelSceneContext& context) override;
 
     void calcGPU();

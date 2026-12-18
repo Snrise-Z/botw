@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-MessageSenderPriestBossIronBallCtrl::~MessageSenderPriestBossIronBallCtrl() = default;
-
 void* MessageSenderPriestBossIronBallCtrl::getUserData() {
     return &mPayload;
 }

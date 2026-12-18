@@ -73,6 +73,10 @@ public:
     /// has not been taken away by an event or a cutscene.
     static bool isPlayerControlActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the player referenced by @a accessor is dying or respawning.
+    /// The body (0x710084efc0) has not been decompiled yet; only its signature is known.
+    static bool isDyingOrRespawning(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 

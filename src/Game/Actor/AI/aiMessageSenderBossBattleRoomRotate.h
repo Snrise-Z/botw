@@ -19,8 +19,8 @@ public:
     void* getUserData() override;
 
     struct Rotation {
-        /* 0x00 */ u32 x = 0;
-        /* 0x04 */ u32 y = 0;
+        /* 0x00 */ f32 x = 0;
+        /* 0x04 */ f32 y = 0;
     };
 
     struct Payload {
