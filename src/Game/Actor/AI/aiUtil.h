@@ -243,6 +243,11 @@ void sendMessageToLinkedActorsByName(ksys::act::Actor* actor, uking::act::Messag
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
                     const sead::Matrix34f* mtx, const sead::Vector3f* pos);
 
+/// Returns the weapon type id of the weapon the actor has equipped in slot @a slot, or -1 if
+/// there is none.
+/// The body (0x71005dbb60) has not been decompiled yet; only its signature is known.
+s32 getEquippedWeaponTypeBySlot(ksys::act::Actor* actor, s32 slot);
+
 /// Deregisters @a callback from @a actor's damage manager if it is still registered.
 /// @return whether the callback was registered and got removed.
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);

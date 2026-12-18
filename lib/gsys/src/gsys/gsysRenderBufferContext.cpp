@@ -42,6 +42,15 @@ RenderBufferContext::BufferData::~BufferData() {
     }
 }
 
+void RenderBufferContext::applyColorTargetTextureData(s32 view_index,
+                                                      const agl::TextureData& texture,
+                                                      bool half_resolution) {
+    getContext(view_index)
+        .mBufferData[half_resolution]
+        .mRenderBuffer.getRenderTargetColor(0)
+        ->applyTextureData(texture);
+}
+
 RenderBufferContext::Context::Context() = default;
 
 // NON_MATCHING: only the register allocation and instruction scheduling of the implicitly
