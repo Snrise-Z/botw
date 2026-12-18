@@ -2,9 +2,11 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiAddOnContentShop.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiArmorInfo.h
+  uiButtonGuide.h
   uiCheckAnimPart.h
   uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
@@ -15,6 +17,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiFullSizeJpegTextureResource.h
+  uiGuideTable.h
   uiHeartDisplayMgr.cpp
   uiHeartDisplayMgr.h
   uiHeartGauge.cpp
@@ -132,6 +135,8 @@ target_sources(uking PRIVATE
   uiPaneTouchCheckerTable.h
   uiPaPauseInfoHaveNumPart.cpp
   uiPaPauseInfoHaveNumPart.h
+  uiPaPauseSavePart.cpp
+  uiPaPauseSavePart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopItemNamePart.cpp

@@ -115,7 +115,7 @@ void AirOctaWoodBridge::calc_() {
         max_speed = sead::Mathf::max(linked_speed, max_speed);
     }
 
-    const bool should_give_way = horizontal_speed >= 1.1f || mImpulse >= 1000.0f ||
+    const bool should_give_way = horizontal_speed >= 1.1f || mUserTag.mImpulse >= 1000.0f ||
                                  sead::Mathf::abs(vertical_speed) >= 2.5f || max_speed >= 0.05f;
     if (!should_give_way) {
         auto* dynamic_actor = sead::DynamicCast<uking::act::DynamicActor>(mActor);
