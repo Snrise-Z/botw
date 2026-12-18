@@ -380,6 +380,14 @@ s32 getWaterHeight(f32* out, const sead::Vector3f& pos);
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 
+/// Marks the attacked NPC as saved (i.e. as having granted its reward).
+/// The body (0x71007136bc) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSavedIfRewarded(ksys::act::Actor* actor);
+
+/// Sets whether the attacked NPC's "saved" flag is set.
+/// The body (0x7100713780) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSetSavedFlag(ksys::act::Actor* actor, bool flag);
+
 /// Removes the given @a flags from all of the noticed actor links in @a links.
 void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 
@@ -740,6 +748,14 @@ s32 getMainFieldDungeonType(const sead::SafeString& map_name);
 /// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
 ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
 
+/// Sets whether the obstacle-targeting sensor of @a actor ignores obstacles.
+/// The body (0x71007a458c) has not been decompiled yet; only its signature is known.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore_obstacle);
+
+/// Stores @a pos as the BGCamera position of the divine beast of type @a dungeon_type.
+/// The body (0x71002ca6ac) has not been decompiled yet; only its signature is known.
+void setBGCameraPosForDivineBeast(s32 dungeon_type, const sead::Vector3f& pos);
+
 /// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
 /// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
 /// moving on the rail.
@@ -835,6 +851,11 @@ bool isTgtBodyGroupInactiveMaybe(const ksys::act::ActorLinkConstDataAccess& acce
 /// damage reaction for the Arrow attack material. Returns true when there is no damage manager.
 /// The body (0x71006e3cec) has not been decompiled yet; only its signature is known.
 bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Updates the facial animation of the NPC @a npc from the animation currently playing on the
+/// horse @a horse. The body (0x7100713ff4) has not been decompiled yet; only its signature is
+/// known.
+void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
 
 }  // namespace uking::act
 

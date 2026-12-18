@@ -12,4 +12,8 @@ void CharacterController::setJumping(bool enabled) {
     mFlags0.setBit(5);
 }
 
+void CharacterController::setJumpHeight(f32 height) {
+    mJumpHeight = height;
+}
+
 }  // namespace ksys::phys

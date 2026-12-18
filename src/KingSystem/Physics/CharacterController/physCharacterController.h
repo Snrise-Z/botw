@@ -34,6 +34,8 @@ public:
     /// Sets the controller's jump flag and marks its state parameters as updated.
     /// The body (0x7100f5ef08) has not been decompiled yet; only its signature is known.
     void setJumping(bool enabled);
+    /// Sets the jump height requested from the controller by the jump actions.
+    void setJumpHeight(f32 height);
     /// Sets the gravity factor applied to the controller's rigid body.
     /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
     void setGravityFactor(f32 gravity_factor);
@@ -205,8 +207,12 @@ public:
     sead::BitFlag16 mFlags1;  // 0x116
     sead::BitFlag32 mFlags2;  // 0x118
 
+public:
+    /// Jump height requested from the controller by the jump actions.
+    /* 0x11c */ f32 mJumpHeight{};
+
 private:
-    u8 _11c[0x150 - 0x11c];  // 0x11c
+    u8 _120[0x150 - 0x120];  // 0x120
 
 public:
     /// Motion type; saved and cleared while the player climbs a waterfall.

@@ -169,6 +169,11 @@ public:
     res::Shop* getShopData() const;
     uking::act::Rideable* getRideable() const;
 
+    /// Returns the gear the accessed rideable is currently in: the requested gear while a gear
+    /// change is pending, otherwise the gear that is playing. Returns 0 when there is no rideable.
+    /// The body (0x7100d1443c) has not been decompiled yet; only its signature is known.
+    s32 getRideGearMaybe() const;
+
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;
     const sead::SafeString& getAttackWeakHitTag() const;
