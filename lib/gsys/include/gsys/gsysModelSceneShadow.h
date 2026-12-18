@@ -26,7 +26,8 @@
 
 namespace sead {
 class Heap;
-}
+class WorkerMgr;
+}  // namespace sead
 
 namespace agl::env {
 class EnvObjMgr;
@@ -166,6 +167,9 @@ public:
     void initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_mgr, const ModelSceneEnv* env,
                     sead::Heap* heap, sead::Heap* heap2);
     void reset();
+
+    /// Updates the depth shadows and the shadow map contents of the scene.
+    void calc(sead::WorkerMgr* worker);
 
     /// True if the scene draws the shadow pre-pass.
     bool isShadowPrePassEnabled() const;

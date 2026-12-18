@@ -268,25 +268,4 @@ void MainScreenAppGaugePart::update() {
     mWasActive = active;
 }
 
-MainScreenAppGaugePart::~MainScreenAppGaugePart() {
-    if (mHandle) {
-        mHandle->requestUnload();
-        const auto texture_info = &mTextureInfo;
-        if (mMaterial0)
-            materialTexMap(mMaterial0)->mTexture = texture_info;
-        if (mMaterial1)
-            materialTexMap(mMaterial1)->mTexture = texture_info;
-    }
-
-    mCurrentItem = -1;
-    mPrevItem = -1;
-    mState = -1;
-    mPrevState = -1;
-
-    if (mHandle) {
-        delete mHandle;
-        mHandle = nullptr;
-    }
-}
-
 }  // namespace uking::ui

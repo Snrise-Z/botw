@@ -116,5 +116,4 @@ target_sources(uking PRIVATE
   gsysLayer3D.h
   gsysLayerTexture.cpp
   gsysLayerTexture.h
-  gsysSystemTask.h
 )
