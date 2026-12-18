@@ -40,6 +40,8 @@ target_sources(uking PRIVATE
   actBoneRotationHandle.h
   actBullet.h
   actCameraActorHolder.h
+  actChemicalElementObserver.cpp
+  actChemicalElementObserver.h
   actCollisionBodyIterator.h
   actCombatActor.h
   actCookResult.h
@@ -63,6 +65,7 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGearASFrameRange.h
   actGelEnemy.h
+  actGerudoQueenUtils.h
   actGiantArmor.cpp
   actGiantArmor.h
   actGiantArmorChemicalState.h

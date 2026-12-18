@@ -257,6 +257,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnitGroup.cpp
   src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
+  src/gsys/gsysOfxLargeLensFlareImpl.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp
