@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "Game/Actor/Damage/actEnemyNoticeLimitEntry.h"
 #include "Game/Actor/System/actSpinLock.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -10,17 +11,6 @@ class BaseProc;
 }
 
 namespace uking::act {
-
-/// An enemy that counts towards the noticing limit. The entries of a list are sorted by
-/// distance, closest first.
-struct EnemyNoticeLimitEntry {
-    /* 0x00 */ ksys::act::BaseProcLink mLink;
-    /// Distance between the enemy and its target.
-    /* 0x10 */ f32 mDistance = 0.0f;
-    /// Whether the enemy was inside the camera frustum the last time the list was updated.
-    /* 0x14 */ bool mInFrustum = false;
-};
-KSYS_CHECK_SIZE_NX150(EnemyNoticeLimitEntry, 0x18);
 
 /// The list of enemies that are currently within their noticing limit. Stored in DamageInfoMgr.
 /// FIXME: incomplete. Only the fields used by the notice limit AI have been modelled.

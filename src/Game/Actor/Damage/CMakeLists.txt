@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
     actClothStiffnessMgr.h
     actCommonDamageStatus.h
     actEnemyDamageStatus.h
+    actEnemyNoticeLimitEntry.h
     actEnemyNoticeLimitList.h
     actLastBossDamageStatus.h
     actDamageInfoMgr.cpp
