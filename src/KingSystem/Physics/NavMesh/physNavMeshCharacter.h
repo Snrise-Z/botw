@@ -95,6 +95,14 @@ public:
     /// Sets the direction used for the character's nav mesh searches.
     void setSearchDirection(const sead::Vector3f& dir);
 
+    /// Sets the goal position the character should move to and requests a move.
+    /// The body (0x7100f75f8c) has not been decompiled yet; only its signature is known.
+    void setGoalPos(const sead::Vector3f& pos);
+
+    /// Sets the character's pending-request flag that records a new goal position.
+    /// The body (0x7100f76790) has not been decompiled yet; only its signature is known.
+    void setGoalPosFlag();
+
     /// Sets the scale applied to the character's nav mesh searches.
     void setSearchRadiusScale(f32 scale) {
         mCS.lock();

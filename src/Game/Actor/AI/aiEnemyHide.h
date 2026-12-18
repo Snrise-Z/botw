@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadVector.h>
+
 #include "Game/EnemyHideMgr.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/System/Timer.h"
@@ -28,28 +29,32 @@ public:
     void loadParams_() override;
     bool isChangeable() const override;
 
-    /// Looks for a free hide position and makes the "見まわす" child look around.
-    void changeToLookAround();
-
 protected:
+    friend void changeToHideOrTurnTowardsHidePos(EnemyHide* ai);
+
     void calc_() override;
 
     /// Collects free hide positions around the actor and stores them in mHidePositions.
     /// @return 2 if any position was found, -1 if the actor has no hide links, 0 otherwise.
     s32 collectFreeHidePositions();
 
+    /// Switches to the child that makes the actor look around for a new hide position.
+    void changeToLookAround();
+
     // 0x38
     EnemyHideMgr::HidePointList mHidePositions;
+    /// The hide position reserved through EnemyHideMgr.
     // 0x248
-    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
+    sead::Vector3f mHidePos{0.0f, 0.0f, 0.0f};
+    /// Countdown until the actor looks around again; reset to RepathTime.
     // 0x254
     ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
-    // 0x260
+    // dynamic_param at offset 0x260
     sead::Vector3f* mTargetPos_d{};
-    // 0x268
-    const float* mTurnStartAng_s{};
-    // 0x270
-    const int* mRepathTime_s{};
+    // static_param at offset 0x268
+    const float* mTurnToHideAngle_s{};
+    // static_param at offset 0x270
+    const int* mHideTime_s{};
     // 0x278
     uking::act::NavSearchControl* mSearchControl{};
 };

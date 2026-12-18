@@ -110,6 +110,9 @@ target_sources(uking PRIVATE
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actSiteBoss.h
+  actSiteBossChildActors.h
+  actSwarm.h
+  actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
   actVacuumShoot.h

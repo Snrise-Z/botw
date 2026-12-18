@@ -62,8 +62,8 @@ void EnemyHide::leave_() {
 void EnemyHide::loadParams_() {
     if (mActor->getParam()) {
         getDynamicParam(&mTargetPos_d, "TargetPos");
-        getStaticParam(&mTurnStartAng_s, "TurnStartAng");
-        getStaticParam(&mRepathTime_s, "RepathTime");
+        getStaticParam(&mTurnToHideAngle_s, "TurnStartAng");
+        getStaticParam(&mHideTime_s, "RepathTime");
     }
 }
 
@@ -99,9 +99,9 @@ void EnemyHide::calc_() {
             return;
         }
         if (isCurrentChild("回転")) {
-            mTimer.reset(*mRepathTime_s);
+            mTimer.reset(*mHideTime_s);
             ksys::act::ai::InlineParamPack pack;
-            pack.addVec3(mTargetPos, "TargetPos", -1);
+            pack.addVec3(mHidePos, "TargetPos", -1);
             changeChild("隠れる", &pack);
             return;
         }
@@ -127,9 +127,9 @@ void EnemyHide::calc_() {
         }
 
         if (mTimer.value <= sead::Mathf::epsilon()) {
-            mTimer.reset(*mRepathTime_s);
+            mTimer.reset(*mHideTime_s);
             if (control && control->getImpl()) {
-                control->getImpl()->setGoalPosition(mTargetPos);
+                control->getImpl()->setGoalPosition(mHidePos);
                 control->setState(0);
             }
             return;
