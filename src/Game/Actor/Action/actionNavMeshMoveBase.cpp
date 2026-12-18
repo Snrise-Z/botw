@@ -27,4 +27,16 @@ void NavMeshMoveBase::calc_() {
     ActionEx::calc_();
 }
 
+sead::Vector3f* NavMeshMoveBase::getTargetPos() {
+    return mTargetPos_d;
+}
+
+f32 NavMeshMoveBase::getSpeed() const {
+    return *mSpeed_s;
+}
+
+f32 NavMeshMoveBase::getRotSpd() const {
+    return *mRotSpd_s;
+}
+
 }  // namespace uking::action

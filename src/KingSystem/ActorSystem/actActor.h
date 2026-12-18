@@ -223,6 +223,8 @@ public:
         _3 = 3,
         /// Fades the actor out before deleting it.
         FadeOut = 4,
+        /// Fades the actor out and revives it afterwards; inferred from the single NoCountDead use.
+        FadeOutAndRevive = 5,
     };
 
     explicit Actor(const CreateArg& arg);

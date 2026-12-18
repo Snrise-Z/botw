@@ -41,6 +41,9 @@ public:
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    /// Writes the linear velocity of the controller's rigid body to @a out.
+    /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
+    void getLinearVelocity(sead::Vector3f* out) const;
     /// Whether the controller's rigid body has been added to the physics world.
     bool isRigidBodyAddedToWorld() const;
     ContactPointInfo* getContactPointInfo() const;
