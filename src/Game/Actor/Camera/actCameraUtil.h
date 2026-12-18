@@ -58,6 +58,13 @@ f32 clampFovyRad(f32 fovy);
 /// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
 bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
 
+/// Returns whether @a idx refers to an existing camera save point.
+/// The body (at 0x710079be9c) has not been decompiled yet; only its signature is known.
+bool isValidCameraSavePointIdxMaybe(s32 idx);
+
+/// Returns whether none of the bits in @a mask are set in @a flags.
+bool testFlags32None_0(u32* flags, u32 mask);
+
 }  // namespace uking::act
 
 namespace cam {
@@ -68,5 +75,9 @@ bool getCameraPositionMaybe(sead::Vector3f* out);
 /// Writes the direction the current camera is looking in to @a out. Returns whether a camera was
 /// found.
 bool getCameraLookVectorMaybe(sead::Vector3f* out);
+
+/// Returns whether @a pos is inside the current camera's view frustum.
+/// The body (0x7100d8c4f8) has not been decompiled yet; only its signature is known.
+bool isInCameraFrustum(const sead::Vector3f& pos);
 
 }  // namespace cam

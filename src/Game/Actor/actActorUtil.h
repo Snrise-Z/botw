@@ -52,6 +52,7 @@ namespace uking::act {
 class Guardian;
 /// Held state of a DynamicActor; not modelled yet (only pointers to it are passed around).
 class HeldState;
+class Rideable;
 struct WeaponModifierInfo;
 
 /// Applies @a setter's time rate to the automatic animation frame rate of @a actor's model.
@@ -65,6 +66,11 @@ ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
 /// @return the actor referenced by @a actor's ride info, or nullptr if there is none.
 /// The body (0x710073d318) has not been decompiled yet; only its signature is known.
 ksys::act::Actor* getRideInfoActor(ksys::act::Actor* actor);
+
+/// @return the rideable component (e.g. a horse) of the actor referenced by @a actor's ride
+/// info, or nullptr if there is none.
+/// The body (0x710073d3c8) has not been decompiled yet; only its signature is known.
+Rideable* getRideInfoActorHorseOptionsMaybe(ksys::act::Actor* actor);
 
 /// Acquires the actor that is currently riding @a actor into @a accessor.
 /// @return whether the actor was acquired.
@@ -123,6 +129,10 @@ s32 getNumberOfClearedRemains();
 
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
+
+/// Makes @a actor vanish, as the clones of the Priest Boss do when they are dispelled.
+/// The body (0x710071eba4) has not been decompiled yet; only its signature is known.
+void vanishEnemy(ksys::act::Actor* actor);
 
 /// @return whether @a actor has a contact collector.
 /// The body (0x71007a40a8) has not been decompiled yet; only its signature is known.

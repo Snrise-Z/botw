@@ -13,6 +13,7 @@ class Heap;
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 namespace ai {
 class RootAi;
 }
@@ -44,6 +45,10 @@ public:
     KSYS_CHECK_SIZE_NX150(PartsActorCreateArg, 0x30);
 
     ~PriestBossMetaAIUnit() override;
+
+    /// Acquires the entry actor with the given index into @a accessor.
+    /// The body (0x71007194d4) has not been decompiled yet; only its signature is known.
+    bool acquireEntryActor(s32 index, ksys::act::ActorLinkConstDataAccess* accessor);
 
     bool createPartsActors(sead::Heap* heap, const PartsActorCreateArg& arg);
 
