@@ -1,6 +1,28 @@
 #include "Game/Actor/Action/actionArrowShootMove.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+
 namespace uking::action {
+
+// NON_MATCHING: the compiler schedules the zero-initialisation of the second accessor before the
+// first acquire call and picks the opposite stack slots; the calls and values are identical.
+bool isActorLinkValidArrowHitTarget(ksys::act::Actor*, ksys::act::BaseProcLink* link) {
+    ksys::act::ActorLinkConstDataAccess actor_accessor;
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    actor_accessor.acquireActor(accessor);
+
+    if (!uking::ai::linkHasAtkWithAttackInfoMaybe(actor_accessor))
+        return false;
+
+    if (uking::act::isTgtBodyGroupInactiveMaybe(actor_accessor, true))
+        return false;
+
+    return !uking::act::hasNoDamageReactionEffectForArrowMaybe(actor_accessor);
+}
 
 ArrowShootMove::ArrowShootMove(const InitArg& arg) : ksys::act::ai::Action(arg) {
     _14a = 0;

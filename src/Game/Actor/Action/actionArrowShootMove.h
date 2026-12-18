@@ -9,10 +9,16 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace ksys::act {
+class Actor;
 class ActorLinkConstDataAccess;
+class BaseProcLink;
 }  // namespace ksys::act
 
 namespace uking::action {
+
+/// Returns whether the actor linked by @a link is a valid target for an arrow hit.
+/// @a actor is unused by the original implementation.
+bool isActorLinkValidArrowHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
 class ArrowShootMove : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(ArrowShootMove, ksys::act::ai::Action)

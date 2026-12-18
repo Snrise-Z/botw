@@ -1,8 +1,14 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
+
+/// Prints the debugging value @a value formatted with @a fmt at @a pos, prefixed with @a label.
+/// In the original binary this only formats the value; the actual output is excluded from the
+/// build, which leaves the function empty.
+void debugPrintValueAtPosMaybe(const char* label, const sead::Vector3f* pos, const char* fmt, ...);
 
 class BoomerangMove : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(BoomerangMove, ksys::act::ai::Action)

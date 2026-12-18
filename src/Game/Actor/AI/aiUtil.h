@@ -22,6 +22,7 @@ class Message;
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 class AwarenessSource;
 class BaseProc;
 class BaseProcAccessor;
@@ -535,6 +536,10 @@ void changeToContactState(EnemyRecognizeTargetBase* ai);
 
 /// Switches @a ai to the "発見" (discover) child and marks the enemy target as discovered.
 void changeToDiscoverState(EnemyRecognizeTargetBase* ai);
+
+/// Returns whether the actor referenced by @a accessor has an attack rigid body with attack info.
+/// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.
+bool linkHasAtkWithAttackInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::ai
 
