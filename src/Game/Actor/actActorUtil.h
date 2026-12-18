@@ -273,6 +273,14 @@ bool isSegmentAwayFromEnemyThreats(ksys::act::Actor* actor, const sead::Vector3f
 bool checkNavMeshLineOfSightToTarget(ksys::act::Actor* actor, const sead::Vector3f* target_pos,
                                      sead::Vector3f* hit_pos, s32 flag, f32 radius);
 
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos on its nav mesh,
+/// using @a radius as the tolerance. The position that was reached is written to @a out_pos when
+/// it is not null.
+/// The body (0x710072f8e4) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToTarget(ksys::act::Actor* actor,
+                                              const sead::Vector3f* target_pos,
+                                              sead::Vector3f* out_pos, f32 radius);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
