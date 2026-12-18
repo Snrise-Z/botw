@@ -22,7 +22,8 @@ ksys::eco::AreaItem* findEcoAreaItemAtPos(ksys::eco::AreaItemSet* out, const sea
 s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s32 item_use);
 
 /// Splits the comma separated name list of a weapon into the given output strings.
-void splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaItem* item, s32 index);
+/// Returns false if the item is missing or @a index is out of range.
+bool splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaItem* item, s32 index);
 
 /// Returns the names of the horse the player is currently riding.
 void getRideHorseName(sead::FixedSafeString<64>* out, const sead::SafeString& unit_name);
