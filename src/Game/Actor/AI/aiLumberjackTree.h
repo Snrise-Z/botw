@@ -1,12 +1,24 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
 
 namespace uking::ai {
 
 class LumberjackTree : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(LumberjackTree, ksys::act::ai::Ai)
 public:
+    /// Cancels the damage unless the hit comes from the side of the tree and is not one of the
+    /// damage types the tree handles itself.
+    class DamageCallback : public ksys::act::DamageCallback {
+    public:
+        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+
+        // 0x28
+        LumberjackTree* mOwner{};
+    };
+    KSYS_CHECK_SIZE_NX150(DamageCallback, 0x30);
+
     explicit LumberjackTree(const InitArg& arg);
     ~LumberjackTree() override;
 
@@ -17,7 +29,10 @@ public:
 
 protected:
     // FIXME: remove this
-    u8 pad_0x38[0x218];
+    u8 _38[0x8];
+    /* 0x40 */ DamageCallback mDamageCallback;
+    // FIXME: remove this
+    u8 _70[0x1e0];
     // static_param at offset 0x250
     const float* mFallInterval_s{};
     // static_param at offset 0x258

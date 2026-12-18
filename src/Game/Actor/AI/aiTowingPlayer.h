@@ -1,7 +1,11 @@
 #pragma once
 
+#include "Game/Actor/AI/aiMessageSenderTowingReleaseMaybe.h"
+#include "Game/Actor/AI/aiMessageSenderWakeBoardCrashMaybe.h"
 #include "Game/Actor/AI/aiTowing.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 
 namespace uking::ai {
 
@@ -15,12 +19,29 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void updateExtra() override;
 
 protected:
+    void calc_() override;
+
+    /// Sends the messages that tell the sand seal camera to follow the player while riding.
+    void sendSandSealCameraMessages();
+
     // static_param at offset 0xc8
     const float* mInterruptDef_s{};
     // static_param at offset 0xd0
     const float* mCheckPlayerStateDef_s{};
+    // 0xd8
+    MessageSenderWakeBoardCrashMaybe mWakeBoardCrashSender;
+    // 0xf0
+    MessageSenderTowingReleaseMaybe mTowingReleaseSender;
+    // 0x108
+    ksys::MessageTransceiverTxOnly mMessageTransceiver;
+    // 0x158
+    ksys::Timer mCheckPlayerStateTimer;
+    // 0x164
+    ksys::Timer mInterruptTimer;
 };
+KSYS_CHECK_SIZE_NX150(TowingPlayer, 0x170);
 
 }  // namespace uking::ai

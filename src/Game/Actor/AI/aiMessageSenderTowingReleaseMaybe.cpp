@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-MessageSenderTowingReleaseMaybe::~MessageSenderTowingReleaseMaybe() = default;
-
 void* MessageSenderTowingReleaseMaybe::getUserData() {
     return nullptr;
 }

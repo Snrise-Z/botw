@@ -23,6 +23,9 @@ protected:
     const float* mFarDist_s{};
     // static_param at offset 0x60
     const float* mBaseDist_s{};
+    // Cleared by the constructor, but no code in the binary ever sets or reads it.
+    /* 0x68 */ u8 _68[8]{};
 };
+KSYS_CHECK_SIZE_NX150(RangeSelectTwoAction, 0x70);
 
 }  // namespace uking::ai
