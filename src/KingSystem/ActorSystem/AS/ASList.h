@@ -81,6 +81,11 @@ bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 /// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
+/// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
+/// Unlike collectSequenceEvents(), only events whose flags include bit 0 are collected (the
+/// counterpart of startASCallback1).
+bool collectSequenceEvents1(void* slot, const void* list, s32 id, bool only_active);
+
 /// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
 bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
 

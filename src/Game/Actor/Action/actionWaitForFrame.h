@@ -22,6 +22,10 @@ protected:
     const int* mValidInput_s{};
     // dynamic_param at offset 0x28
     int* mFrame_d{};
+    // 0x30: remaining number of frames; counted down by one second per frame
+    f32 mFrameTimer{};
+    // 0x34: pad bits that finish the action when triggered on the touch controller
+    u32 mPadTrigMask{};
 };
 
 }  // namespace uking::action

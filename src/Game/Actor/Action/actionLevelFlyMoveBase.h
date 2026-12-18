@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -17,6 +18,15 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual bool isTargetReached();
+    virtual bool isWithinHorizontalFinRadius();
+    virtual void getTargetPos(sead::Vector3f* out);
+    virtual void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed);
+    /// Writes the direction the action looks in to @a dir.
+    virtual void getLookDir(sead::Vector3f* dir) {}
+    /// Writes the direction the action moves in to @a dir.
+    virtual void updateFrontDir(sead::Vector3f* dir) {}
 
     // static_param at offset 0x20
     const float* mXZSpeed_s{};
@@ -52,6 +62,10 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0xa0
     void* mRefPosVibrateChecker_a{};
+    // 0xa8: the rest of the layout has not been modelled yet. The constructor initialises two
+    // VFR values at 0xa8 and 0xb4, three pointers at 0xc0..0xd0, a VFR value at 0xfc, a pointer at
+    // 0x108, a character controller accessor at 0x110 and a fly-height checker at 0x118.
+    u8 _a8[0x90];
 };
 
 }  // namespace uking::action

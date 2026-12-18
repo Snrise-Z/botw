@@ -5,6 +5,7 @@
 
 namespace sead {
 class Controller;
+class ControllerWrapperBase;
 class Heap;
 }  // namespace sead
 
@@ -22,6 +23,8 @@ public:
     void calc();
     void init(sead::Heap* heap);
     sead::Controller* getController(s32 index);
+    /// Returns the controller wrapper that is registered with the touch controller.
+    sead::ControllerWrapperBase& getTouchControllerWrapper();
 
 private:
     // 0x28: the rest of the class layout has not been decompiled yet.

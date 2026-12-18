@@ -112,6 +112,14 @@ bool openItemDownloadDemo(s32 type, bool is_equip, bool is_power_up, bool is_pla
 /// The body (0x7100a9ecbc) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoReadyMaybe();
 
+/// Returns whether the item download demo screen is open.
+/// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
+bool isItemDownloadDemoScreenOpen();
+
+/// Tells the tool that the item download it was waiting for has ended.
+/// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
+void notifyAppToolDownloadEnd();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
