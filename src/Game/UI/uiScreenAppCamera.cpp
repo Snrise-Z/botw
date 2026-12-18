@@ -18,6 +18,7 @@
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiScreenAppMap.h"
 #include "Game/UI/uiScreenAppMapDungeon.h"
+#include "Game/UI/uiSystemWindow_02PAScreen.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/Framework/frmState.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
@@ -29,6 +30,8 @@
 #include "KingSystem/System/UI/euiTextBoxEx.h"
 #include "KingSystem/System/UI/euiUIController.h"
 #include "KingSystem/System/UI/ui2dTextBox.h"
+#include "KingSystem/Utils/Thread/Message.h"
+#include "KingSystem/Utils/Thread/MessageDispatcher.h"
 #include "nn/font/nnFontUtil.h"
 
 namespace uking::ui {
@@ -106,6 +109,95 @@ void ScreenAppCamera::invoked2() {
 void ScreenAppCamera::waitLeave() {}
 
 void ScreenAppCamera::shootingLeave() {}
+
+// NON_MATCHING: codegen only; the compiler shares one load of the photo buffer between the two
+// arguments of encodeTextureToJpeg where the original loads it once per argument, and it schedules
+// the stores that initialise the picture info slightly differently.
+void ScreenAppCamera::checkPictureEnter() {
+    // The pictures are only encoded when the layout was built for the default viewer.
+    if (getViewerType() == 0) {
+        if (mPhotoData != nullptr)
+            memset(mPhotoData, 0, 0x1e000);
+        mPhotoDataSize = encodeTextureToJpeg(mPhotoData, mPhotoData, mCaptureTextureData, 0x10000);
+
+        if (mCapturePictureBookPhoto) {
+            if (mPictureBookPhotoData != nullptr)
+                memset(mPictureBookPhotoData, 0, 0x1e000);
+            mPictureBookPhotoDataSize = encodeTextureToJpeg(
+                mPictureBookPhotoData, mPictureBookPhotoData, mPictureBookTextureData, 0x5000);
+        }
+    }
+
+    if (mUIoffAnim != nullptr)
+        mUIoffAnim->StopAtMax();
+
+    requestCapture_();
+
+    SystemWindow_02PAScreen::PictureInfo info;
+    info.mAlbumTextureData = &mCaptureTextureData;
+    info.mPictureBookTextureData = &mPictureBookTextureData;
+    info.mTargetName = mPhotoName;
+    info.mIsNew = mCapturePictureBookPhoto;
+    mCapturePart->openWithPicture(info);
+
+    mCapturePart->mAlbumSaveDelegate = &mAlbumSaveDelegate;
+    mCapturePart->mPictureBookRegisterDelegate = &mPictureBookRegisterDelegate;
+
+    mControlGuidePart.clearEntries(true);
+
+    mShotOutAnim->PlayAuto(1.0f);
+}
+
+void ScreenAppCamera::checkPictureRun() {
+    if (mCapturePart != nullptr && mCapturePart->getState() != 0)
+        return;
+
+    mMessageTransceiver.changeState(&sStateCameraWait);
+}
+
+void ScreenAppCamera::checkPictureLeave() {
+    if (mUIoffAnim != nullptr)
+        mUIoffAnim->StopAtMin();
+
+    setControlGuideForMode(mSelfyMode, true);
+
+    if (mPhotoData != nullptr)
+        delete[] mPhotoData;
+    if (mPictureBookPhotoData != nullptr)
+        delete[] mPictureBookPhotoData;
+
+    mPhotoData = nullptr;
+    mPictureBookPhotoData = nullptr;
+
+    if (mCaptureMemAddr.isValid()) {
+        mCaptureMemAddr.deleteGPUMemBlock();
+        mCaptureMemAddr.invalidate();
+    }
+}
+
+// NON_MATCHING: codegen only; the temporary message type that each of the two send calls passes is
+// placed at a different stack offset than in the original.
+void ScreenAppCamera::onUpdate() {
+    Manager::instance()->saveScopeGuideValueMaybe(mScanningLineLayout->mAnimatorLoop);
+
+    if (mOpenState == 1 || mOpenState == 2)
+        mControlGuidePart.applyPendingEntries();
+
+    // Bit 5 of the map app state flags hides the sensor target while the map app is busy.
+    if (!isUiMenuModeActive() && (Manager::instance()->mMapAppStateFlags & 0x20) == 0)
+        updateSensorTargetInfo();
+
+    mMessageTransceiver.run();
+
+    if (ksys::MessageDispatcher::instance()->isProcessingOnCurrentThread())
+        mMsgTransceiver.sendMessageOnProcessingThread(mCameraActorTransceiverId, 0x08800001,
+                                                      &mCameraZoom, false);
+    else
+        mMsgTransceiver.sendMessage(mCameraActorTransceiverId, 0x08800001, &mCameraZoom, false);
+
+    if (!isOpening())
+        mOpenStarted = false;
+}
 
 const char* ScreenAppCamera::getLayoutName_() const {
     return "AppCamera_00";

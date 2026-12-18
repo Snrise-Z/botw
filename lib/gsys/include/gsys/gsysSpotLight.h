@@ -55,7 +55,7 @@ public:
     virtual bool isHostIOEnabled() const override;
     virtual s32 getObjType() const override;
     virtual void copyFromImpl_(const EnvObj& other) override;
-    virtual s16 getTypeID() const;
+    virtual s32 getTypeID() const;
 
 protected:
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110

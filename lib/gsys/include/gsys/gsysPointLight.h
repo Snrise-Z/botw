@@ -52,9 +52,9 @@ public:
     virtual bool isHostIOEnabled() const;
     virtual s32 getObjType() const;
     virtual void copyFromImpl_(const EnvObj& other);
-    virtual s16 getTypeID() const;
+    virtual s32 getTypeID() const;
 
-protected:
+public:
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<sead::Vector3f> mPosition;      // 0x160
@@ -79,7 +79,7 @@ public:
     virtual void setToLightPrePass(agl::lght::LightPrePass* pre_pass, s32 index, f32 diffuse_scale,
                                    f32 specular_scale) const;
 
-private:
+public:
     agl::utl::Parameter<f32> mSpecularSize;         // 0x1f8
     agl::utl::Parameter<bool> mIsGlare;             // 0x218
     agl::utl::Parameter<s32> mGlareShape;           // 0x238
@@ -90,17 +90,6 @@ private:
     agl::utl::Parameter<f32> mGlareDepthOfs;        // 0x2e0
 };
 KSYS_CHECK_SIZE_NX150(PointLight, 0x300);
-
-// TODO
-class PointLightRig {
-public:
-    static const agl::env::TypeInfo* sTypeInfo;
-
-    using Light = PointLight;
-
-    u8 _00[0x260];                                         // 0x000
-    sead::OffsetList<LightRigObj<PointLight>> mInstances;  // 0x260
-};
 
 extern template class LightRigObj<PointLight>;
 

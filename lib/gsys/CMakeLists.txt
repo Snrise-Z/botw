@@ -120,6 +120,7 @@ add_library(gsys OBJECT
   include/gsys/gsysPartialSkeletalAnmBase.h
   include/gsys/gsysPartialSkeletalAnmEx.h
   include/gsys/gsysPointLight.h
+  include/gsys/gsysPointLightRig.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
   include/gsys/gsysResMaterialParamArea.h
@@ -186,6 +187,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
+  src/gsys/gsysLightRigObj.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMemAllocator.cpp
@@ -249,6 +251,7 @@ add_library(gsys OBJECT
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPartialSkeletalAnmEx.cpp
   src/gsys/gsysPointLight.cpp
+  src/gsys/gsysPointLightRig.cpp
   src/gsys/gsysProcessMeter.cpp
   src/gsys/gsysRenderBufferContext.cpp
   src/gsys/gsysResourceEditor.cpp

@@ -38,18 +38,27 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void calc_() override;
     void leave_() override;
+    bool handleMessage_(ksys::Message const& message) override;
     void loadParams_() override;
 
 protected:
+    /// Tells the "投擲" (thrown) child to throw this actor along @a direction.
+    /// @param is_shoot_by_player whether the actor was thrown by the player.
+    void changeToHurlChild(const sead::Vector3f& direction, bool is_shoot_by_player);
+
     // static_param at offset 0x38
     const bool* mIsGetItem_s{};
-    // Not touched by any decompiled code yet.
+    /// Cleared when the AI is entered. No code in the binary reads this field, so the value it is
+    /// meant to hold is unknown; it is only kept to preserve the class layout.
     /* 0x40 */ u32 _40{};
-    // Not touched by any decompiled code yet.
-    /* 0x44 */ bool _44{};
+    /// Set while the actor waits to be carried: the "待機" child is running and the actor has a
+    /// connected calc parent, but its carried state still says it is not carried yet. Cleared
+    /// when the AI is entered. No code in the binary reads this field.
+    /* 0x44 */ bool mIsWaitingToBeCarried{};
     /// Receives the "lifted" message sent by the actor that picked this actor up.
     /* 0x48 */ MessageReceiverLifted mReceiver;
-    // Not touched by any decompiled code yet.
+    /// Only zero-initialised by the constructor; no code in the binary reads or writes it, so the
+    /// value it is meant to hold is unknown; it is only kept to preserve the class layout.
     /* 0x90 */ u32 _90{};
 };
 KSYS_CHECK_SIZE_NX150(Lifted, 0x98);
