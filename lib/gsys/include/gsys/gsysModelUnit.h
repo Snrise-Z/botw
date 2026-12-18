@@ -269,6 +269,8 @@ public:
     void setReferenceLod(const ModelUnit& ref);
     int getShapeSubMeshNum(int shape_idx) const;
 
+    u16 getVisibilityMask() const { return mVisibilityMask; }
+
     ModelRenderData* getRenderData() const { return mRenderData; }
     void setRenderData(ModelRenderData* data) { mRenderData = data; }
 

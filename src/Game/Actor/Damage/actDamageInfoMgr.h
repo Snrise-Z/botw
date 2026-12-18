@@ -5,43 +5,16 @@
 #include <heap/seadDisposer.h>
 #include <thread/seadReadWriteLock.h>
 #include "Game/Actor/Damage/actDamageReactionTable.h"
+#include "Game/Actor/Damage/actEnemyNoticeLimitList.h"
 #include "Game/Actor/Damage/actMasterSwordEvilSourceList.h"
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
 #include "Game/Actor/Damage/actWizzrobeWeatherRequest.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/System/Timer.h"
-
-namespace ksys::act {
-class Actor;
-}
 
 namespace uking::act {
 
 /// Returns the rank (strength) of the enemy tracked by `link`.
 s32 getEnemyRank(const ksys::act::BaseProcLink* link);
-
-/// An actor that is in the enemy notice limit list.
-struct EnemyNoticeInfo {
-    /* 0x00 */ ksys::act::BaseProcLink mLink;
-    /// Distance to the actor, used to decide which entries are kept when the list is trimmed.
-    /* 0x10 */ f32 mDistance;
-    /// Grants the entry a 10 unit distance bonus when the list is trimmed.
-    /* 0x14 */ bool mHasDistanceBonus;
-};
-KSYS_CHECK_SIZE_NX150(EnemyNoticeInfo, 0x18);
-
-/// The list of enemies that are being noticed, together with the interval during which enemies
-/// are not allowed to start an attack.
-struct EnemyNoticeLimitList {
-    /// The actors that are in the list, ordered by distance.
-    /* 0x00 */ EnemyNoticeInfo mEntries[8];
-    /// The remaining time before enemies may start an attack again.
-    /* 0xc0 */ ksys::Timer mAttackPermitInterval;
-};
-KSYS_CHECK_SIZE_NX150(EnemyNoticeLimitList, 0xd0);
-
-/// Returns whether the interval during which enemies are not allowed to start an attack is over.
-bool isEnemyAttackPermitIntervalOver(EnemyNoticeLimitList* list, ksys::act::Actor* actor);
 
 // FIXME: incomplete
 class DamageInfoMgr {
@@ -88,9 +61,8 @@ public:
     const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
 
 private:
-    /* 0x0028 */ u8 TEMP_28[0x4f8 - 0x28];
+    /* 0x0028 */ u8 TEMP_8[0x4f8 - 0x28];
     /* 0x04f8 */ EnemyNoticeLimitList mEnemyNoticeLimitList;
-    /* 0x05c8 */ u8 TEMP_5c8[0x08];
     /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0x790 - 0x630];
     /* 0x0790 */ WizzrobeWeatherRequest mWizzrobeWeatherRequest;

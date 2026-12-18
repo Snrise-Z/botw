@@ -4,9 +4,14 @@ target_sources(uking PRIVATE
   MainFieldDungeonStageBinder.cpp
   MainFieldDungeonStageBinder.h
   Stage.h
+  StageArg.h
+  StageBase.h
   StageBinder.cpp
   StageBinder.h
   StageFactory.h
+  StageReceiver.h
+  TitleStage.cpp
+  TitleStage.h
   gameSceneTaskMgr.cpp
   gameSceneTaskMgr.h
   SceneMgr.cpp
