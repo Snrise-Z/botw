@@ -78,7 +78,7 @@ public:
     virtual void preDelete1() = 0;
     virtual s64 getDamagePos() = 0;
     virtual s64 getDamageNormal() = 0;
-    virtual s32 getPosition() = 0;
+    virtual bool getPosition(sead::Vector3f* pos) = 0;
     virtual bool getDamageDir(sead::Vector3f* dir) = 0;
     virtual bool getDamageDirNormalized(sead::Vector3f* dir) = 0;
     virtual bool getDamageDirection(sead::Vector3f* dir) = 0;

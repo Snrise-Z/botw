@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include "Game/Actor/actWeaponChemicalEnergy.h"
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/System/VFR.h"
 
@@ -192,12 +193,21 @@ public:
     /// @param use_throw_body whether the weapon may also use its throw attack body.
     void initAtkBodies(bool use_throw_body);
 
+    /// @return the attack power of the weapon when it is used by @a actor, including the
+    /// attack power bonuses granted by the weapon's modifiers.
+    /// The body (0x71002e88d8) has not been decompiled yet; only its signature is known.
+    s32 getEffectiveAttackPower(ksys::act::Actor* actor);
+
     /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
     u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
     /* 0xcf0 */ s32 mWeaponType = -1;
-    /// Fields in [0xcf4, 0xd68) have not been decompiled yet.
-    u8 _cf4[0x74];
+    /// Fields in [0xcf4, 0xd38) have not been decompiled yet.
+    u8 _cf4[0x44];
+    /// The chemical energy of the weapon, if it has any; created in prepareInit_.
+    /* 0xd38 */ WeaponChemicalEnergy* mChemicalEnergy = nullptr;
+    /// Fields in [0xd40, 0xd68) have not been decompiled yet.
+    u8 _d40[0x28];
 
     /// The attack rigid body that the weapon is currently using.
     /* 0xd68 */ ksys::phys::RigidBody* mAtkBody = nullptr;
