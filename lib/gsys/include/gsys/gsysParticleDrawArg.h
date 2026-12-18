@@ -39,9 +39,15 @@ public:
     /// Binds the particle system's textures and render targets to the draw argument.
     void applySystem(sead::ptcl::PtclSystem* system);
 
+    /// Adds a particle group to the list the argument draws.
+    void addParticleGroup(s32 group);
+    /// Empties the list of particle groups the argument draws.
+    void clearParticleGroup();
+
 private:
     friend class ParticleCS;
     friend class ModelSceneContext;
+    friend class ModelScene;
 
     const agl::TextureSampler* mParticleTexture0;  // 0x008
     const agl::TextureSampler* mParticleTexture1;  // 0x010
@@ -51,13 +57,14 @@ private:
 
     /// The view matrix of the view the particles are drawn for.
     sead::Matrix34f mViewMatrix;  // 0x088
-    u8 _b8[0xe8 - 0xb8];          // 0x0b8
+    /// Copy of mViewMatrix that drawFinalImage refreshes at the end of the frame.
+    sead::Matrix34f mPrevViewMatrix;  // 0x0b8
     /// The projection matrix of the view the particles are drawn for.
     sead::Matrix44f mProjectionMatrix;  // 0x0e8
     /// The camera position in world space, computed from the view matrix.
     sead::Vector3f mCameraPosition;  // 0x128
-
-    u8 _134[0x140 - 0x134];  // 0x134
+    /// Copy of mCameraPosition that drawFinalImage refreshes at the end of the frame.
+    sead::Vector3f mPrevCameraPosition;  // 0x134
 
     /// The aspect ratio of the frustum of the view.
     f32 mFrustumAspect;  // 0x140

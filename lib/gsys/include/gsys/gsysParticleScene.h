@@ -34,9 +34,13 @@ public:
     void fixPlacementData();
 
 private:
+    friend class ModelScene;
+
     /* 0x000 */ agl::utl::DebugTexturePage mDebugTexturePage;
     /* 0x240 */ u32 mViewNum;
-    /* 0x244 */ u8 _244[0x348 - 0x244];
+    /// One bit per view that draws the particle group with the same index.
+    /* 0x244 */ u32 mGroupViewMask[0x40];
+    /* 0x344 */ u8 _344[0x348 - 0x344];
     /* 0x348 */ EffectLightMgr* mEffectLightMgr;
     /* 0x350 */ EffectLensFlareMgr* mEffectLensFlareMgr;
     /* 0x358 */ EffectRadialBlurMgr* mEffectRadialBlurMgr;

@@ -15,6 +15,7 @@ namespace gsys {
 
 class ParticleCS;
 class ParticleDrawArg;
+class ParticleScene;
 
 /// Manages the particles of every effect in the game.
 ///
@@ -71,6 +72,8 @@ public:
     };
 
     void clearGroupInfo();
+    /// Records that @a scene uses the particle group @a group.
+    void addGroupInfo(s32 group, ParticleScene* scene);
 
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;
