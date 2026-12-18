@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionOpenThanksE3.h"
 
+#include "Game/E3Mgr.h"
+#include "Game/UI/uiUtils.h"
+
 namespace uking::action {
 
 OpenThanksE3::OpenThanksE3(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,17 +14,19 @@ bool OpenThanksE3::init_(sead::Heap* heap) {
 }
 
 void OpenThanksE3::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    ui::openThanksScreen();
 }
 
 void OpenThanksE3::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* mgr = E3Mgr::instance())
+        mgr->_auto3();
 }
 
 void OpenThanksE3::loadParams_() {}
 
 void OpenThanksE3::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (ui::isThanksScreenOpened())
+        setFinished();
 }
 
 }  // namespace uking::action

@@ -24,7 +24,7 @@ public:
 
 protected:
     virtual void update(sead::Matrix34f* mtx) {}
-    virtual bool updateAfterWorldMatrix() { return false; }
+    virtual bool updateAfterWorldMatrix(Actor* actor) { return false; }
     virtual bool isBoneBind() { return false; }
     virtual bool isMultiBoneBind() { return false; }
     virtual bool isOffsetBind() { return false; }
