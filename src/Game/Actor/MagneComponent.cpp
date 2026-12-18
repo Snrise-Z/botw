@@ -23,12 +23,7 @@ namespace uking {
 
 namespace {
 
-bool isHandleValid(xlink2::HandleELink& handle) {
-    auto* event = handle.getEvent();
-    return event != nullptr && event->getCreateId() == u32(handle.getCreateId());
-}
-
-bool isHandleValid(xlink2::HandleSLink& handle) {
+bool isHandleValid(xlink2::Handle& handle) {
     auto* event = handle.getEvent();
     return event != nullptr && event->getCreateId() == u32(handle.getCreateId());
 }
@@ -207,9 +202,8 @@ void MagneComponent::startMagneGrab() {
     setUpGrabbedTarget();
 }
 
-// NON_MATCHING: only register and stack slot allocation differ; the line length for the
-// missing-ground case is emitted as the constant it evaluates to instead of being re-derived
-// from the ray displacement.
+// NON_MATCHING: only register and stack slot allocation differ, and the compiler groups the
+// marker's scale stores differently from the original.
 void MagneComponent::updateMagneMarkerEffects(MagneMgr::GrabState* grab_state) {
     sead::Vector3f start;
     mActor->getWorldPos(&start);
@@ -229,8 +223,9 @@ void MagneComponent::updateMagneMarkerEffects(MagneMgr::GrabState* grab_state) {
                 ksys::reaction::ReactionMgr::instance()->getHitProc(), "MagneMarkerLine_2");
         if (isHandleValid(line2)) {
             setMarkerParam(line2, start);
+            // Without ground the line spans the whole downward ray.
             if (isHandleValid(line2))
-                setLineMarkerLength(line2, 20.0f);
+                setLineMarkerLength(line2, start.y - (start.y + displacement.y));
         }
 
         killELink(grab_state->mMagneMarkerGround);

@@ -103,11 +103,6 @@ public:
     /// Sets whether the grabbed rigid body is keyframed.
     void setGrabbedBodyKeyframed(bool keyframed);
 
-    /// Sets the position of the grabbed target.
-    void setGrabbedTargetPos(const sead::Vector3f& pos);
-    /// Sets the pose (position, bounds and rotation) of the grabbed target.
-    void setGrabbedTargetPose(const GrabbedPose& pose);
-
     /// Sets the actor that the Magnesis force is applied to.
     void setMagneForceActor(ksys::act::BaseProc* proc);
     void resetMagneForceActor();

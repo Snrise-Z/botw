@@ -219,14 +219,6 @@ void MagneMgr::setGrabbedBodyKeyframed(bool keyframed) {
     mGrabbedBodyKeyframed = keyframed;
 }
 
-void MagneMgr::setGrabbedTargetPos(const sead::Vector3f& pos) {
-    mGrabbedTargetPos = pos;
-}
-
-void MagneMgr::setGrabbedTargetPose(const GrabbedPose& pose) {
-    mGrabbedPose = pose;
-}
-
 void MagneMgr::setMagneForceActor(ksys::act::BaseProc* proc) {
     mMagneForceActorLink.acquire(proc, false);
 }
