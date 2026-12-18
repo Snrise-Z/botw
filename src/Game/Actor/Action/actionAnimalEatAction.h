@@ -18,6 +18,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Applies the effect of eating the linked target actor.
+    virtual bool applyEatEffect();
+
     // static_param at offset 0x20
     const float* mMinFramesPlayWaitAS_s{};
     // dynamic_param at offset 0x28

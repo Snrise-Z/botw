@@ -19,6 +19,11 @@ public:
 protected:
     void calc_() override;
 
+    void setExplodeAttackParams(uking::act::AtkSensor* sensor) override;
+    virtual s32 getAttackPower();
+    virtual s32 getMinDamage();
+    virtual s32 getPlayerDamage();
+
     // static_param at offset 0x88
     const int* mAttackPower_s{};
     // static_param at offset 0x90
@@ -26,5 +31,6 @@ protected:
     // static_param at offset 0x98
     const int* mPlayerDamage_s{};
 };
+KSYS_CHECK_SIZE_NX150(DynamicAttackPowerExplode, 0xa0);
 
 }  // namespace uking::action

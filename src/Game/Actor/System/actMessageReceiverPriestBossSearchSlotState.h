@@ -8,20 +8,24 @@ namespace uking::act {
 
 class MessageReceiverPriestBossSearchSlotState : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossSearchSlotState() override;
-    int receive(const ksys::Message& message) override;
-
-private:
+    /// The payload of the slot state messages: the sender's command and the actor it refers to.
     struct Slot {
         /* 0x00 */ u32 index;
         /* 0x08 */ ksys::act::BaseProcLink link;
     };
+
+    ~MessageReceiverPriestBossSearchSlotState() override = default;
+    int receive(const ksys::Message& message) override;
+
+    const Slot& getSlot() const { return mSlot; }
+
+private:
     struct Payload {
         /* 0x00 */ Slot slot;
         /* 0x18 */ SpinLock lock;
     };
 
-    /* 0x38 */ Slot mSlot;
+    /* 0x38 */ Slot mSlot{};
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossSearchSlotState, 0x50);
 

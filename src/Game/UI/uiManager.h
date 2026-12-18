@@ -257,9 +257,12 @@ public:
     };
 
     /// Menu state. The map app is open when this is 5.
-    s32 mState;  // 0x64c38
+    u32 mState;  // 0x64c38
 
-    u8 _64c3c[0x24];  // 0x64c3c
+    /// Sub state of the menu state above, e.g. 7 while the map app's camera mode is set up.
+    s32 mSubState;  // 0x64c3c
+
+    u8 _64c40[0x20];  // 0x64c40
 
     /// Monotonically increasing game time used by UI code to schedule delayed actions.
     u32 mGameTime;  // 0x64c60

@@ -294,6 +294,10 @@ public:
     /// Returns the rigid body set with the given name, or nullptr if there is none.
     phys::RigidBodySet* getRigidBodyByName(const char* name);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Sets the actor's model matrix from a position, a rotation matrix and an optional scale,
+    /// then recomputes the home matrix (0x71011c7020).
+    void setMatrix(const sead::Vector3f& pos, const sead::Matrix33f& rot,
+                   const sead::Vector3f* scale);
     /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
     /// transform as updated (0x71011c88c0).
     void setMtxAndFlag(const sead::Matrix34f& mtx);
