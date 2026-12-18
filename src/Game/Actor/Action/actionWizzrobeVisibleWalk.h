@@ -22,7 +22,8 @@ protected:
 
     bool isWithinHorizontalFinRadius() override;
     void getTargetPos(sead::Vector3f* out) override;
-    void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed) override;
+    void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed, const sead::Vector3f& front_dir,
+                         const sead::Vector3f& target_dir) override;
 
     // static_param at offset 0x148
     const float* mAddTargetDist_s{};
