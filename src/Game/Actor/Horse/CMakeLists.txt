@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   actHorseBase.h
   actHorseCallState.h
   actHorseEntry.h
+  actHorseJumpChecker.h
   actHorseMgr.cpp
   actHorseMgr.h
   actWildHorseMgr.h
