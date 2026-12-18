@@ -22952,7 +22952,7 @@ Address,Quality,Size,Name
 0x00000071003683bc,U,000188,_ZN5uking2ai14DragonFireRoot8reenter_EPN4ksys3act2ai10ActionBaseEb
 0x0000007100368478,U,000380,uking::ai::DragonFireRoot::onDamaged
 0x00000071003685f4,U,000128,uking::ai::DragonFireRoot::isDropReady
-0x0000007100368674,U,000320,uking::ai::updateDragonChallengePassingFlag
+0x0000007100368674,O,000320,_ZN5uking2ai32updateDragonChallengePassingFlagEPNS0_14DragonFireRootE
 0x00000071003687b4,U,000488,uking::ai::getDragonFireEffectHolderActor
 0x000000710036899c,U,000400,uking::ai::DragonFireRoot::calcHeadDemoCameraPos
 0x0000007100368b2c,O,000132,_ZNK5uking2ai14DragonFireRoot27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -22975,7 +22975,7 @@ Address,Quality,Size,Name
 0x000000710036ac98,U,000528,uking::ai::DragonIceRoot::onDamaged
 0x000000710036aea8,U,001688,uking::ai::DragonIceRoot::handleGrudgeHitByBodyPart
 0x000000710036b540,U,000860,uking::ai::DragonIceRoot::updateNearPlayerEffects
-0x000000710036b89c,U,000216,uking::ai::acquireReadyProcHandlesToLinks
+0x000000710036b89c,O,000216,_ZN5uking2ai30acquireReadyProcHandlesToLinksEPN4sead6BufferINS0_14ProcHandleLinkEEE
 0x000000710036b974,U,000528,uking::ai::DragonIceRoot::updateDropDisabledMaybe
 0x000000710036bb84,U,000172,uking::ai::DragonIceRoot::isOnScreen
 0x000000710036bc30,O,000132,_ZNK5uking2ai13DragonIceRoot27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -23611,7 +23611,7 @@ Address,Quality,Size,Name
 0x0000007100388610,W,000240,_ZN5uking2ai21EnemyDemoSumonRecgTgt6enter_EPN4ksys3act2ai15InlineParamPackE
 0x0000007100388700,U,000004,_ZN5uking2ai21EnemyDemoSumonRecgTgt5calc_Ev
 0x0000007100388704,O,000004,_ZN5uking2ai21EnemyDemoSumonRecgTgt6leave_Ev
-0x0000007100388708,W,000164,_ZN5uking2ai21EnemyDemoSumonRecgTgt11loadParams_Ev
+0x0000007100388708,O,000164,_ZN5uking2ai21EnemyDemoSumonRecgTgt11loadParams_Ev
 0x00000071003887ac,U,000168,uking::ai::EnemyDemoSumonRecgTgt::shouldSummon
 0x0000007100388854,U,000276,uking::ai::EnemyDemoSumonRecgTgt::summon
 0x0000007100388968,O,000008,_ZNK5uking2ai21EnemyDemoSumonRecgTgt27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -23828,7 +23828,7 @@ Address,Quality,Size,Name
 0x0000007100393d74,W,000336,_ZN5uking2ai9EnemyHide6enter_EPN4ksys3act2ai15InlineParamPackE
 0x0000007100393ec4,U,000352,uking::ai::EnemyHide::collectFreeHidePositions
 0x0000007100394024,U,000888,_ZN5uking2ai9EnemyHide5calc_Ev
-0x000000710039439c,U,000644,uking::ai::changeToHideOrTurnTowardsHidePos
+0x000000710039439c,m,000644,_ZN5uking2ai32changeToHideOrTurnTowardsHidePosEPNS0_9EnemyHideE
 0x0000007100394620,O,000004,_ZN5uking2ai9EnemyHide6leave_Ev
 0x0000007100394624,U,000036,_ZNK5uking2ai9EnemyHide12isChangeableEv
 0x0000007100394648,U,000192,uking::ai::EnemyHide::changeToLookAround
@@ -23963,7 +23963,7 @@ Address,Quality,Size,Name
 0x000000710039a0fc,O,000036,_ZN5uking2ai17EnemyMoveToGroundD0Ev
 0x000000710039a120,O,000008,_ZN5uking2ai17EnemyMoveToGround5init_EPN4sead4HeapE
 0x000000710039a128,m,000400,_ZN5uking2ai17EnemyMoveToGround6enter_EPN4ksys3act2ai15InlineParamPackE
-0x000000710039a2b8,U,000276,uking::ai::updateNavGoalNearEnemyTarget
+0x000000710039a2b8,O,000276,_ZN5uking2ai28updateNavGoalNearEnemyTargetEPNS0_17EnemyMoveToGroundE
 0x000000710039a3cc,m,001444,_ZN5uking2ai17EnemyMoveToGround5calc_Ev
 0x000000710039a970,O,000004,_ZN5uking2ai17EnemyMoveToGround6leave_Ev
 0x000000710039a974,O,000128,_ZN5uking2ai17EnemyMoveToGround11loadParams_Ev
@@ -23974,9 +23974,9 @@ Address,Quality,Size,Name
 0x000000710039abcc,W,001176,_ZN5uking2ai16EnemyNoiseTarget6enter_EPN4ksys3act2ai15InlineParamPackE
 0x000000710039b064,U,000256,uking::ai::EnemyNoiseTarget::changeToUnreachable
 0x000000710039b164,U,000220,uking::ai::EnemyNoiseTarget::isEnemyUnarmed
-0x000000710039b240,U,000448,uking::ai::getAvailableEnemyWeaponLink
+0x000000710039b240,m,000448,_ZN5uking2ai27getAvailableEnemyWeaponLinkEPNS0_16EnemyNoiseTargetEPN4ksys3act12BaseProcLinkE
 0x000000710039b400,U,000332,uking::ai::EnemyNoiseTarget::changeToPickUpShield
-0x000000710039b54c,U,000548,uking::ai::findNearbyUnheldShield
+0x000000710039b54c,M,000548,_ZN5uking2ai22findNearbyUnheldShieldEPNS0_16EnemyNoiseTargetE
 0x000000710039b770,U,000556,uking::ai::EnemyNoiseTarget::changeToClamorOrRetreat
 0x000000710039b99c,U,004840,_ZN5uking2ai16EnemyNoiseTarget5calc_Ev
 0x000000710039cc84,U,000676,uking::ai::EnemyNoiseTarget::updateNavSearchAndCheckUnreachable
@@ -23984,8 +23984,8 @@ Address,Quality,Size,Name
 0x000000710039cf4c,O,000408,_ZN5uking2ai16EnemyNoiseTarget11loadParams_Ev
 0x000000710039d0e4,O,000288,_ZNK5uking2ai16EnemyNoiseTarget27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710039d204,O,000092,_ZNK5uking2ai16EnemyNoiseTarget18getRuntimeTypeInfoEv
-0x000000710039d260,W,000052,_ZN5uking2ai16EnemyNoiseTargetD1Ev
-0x000000710039d294,W,000060,_ZN5uking2ai16EnemyNoiseTargetD0Ev
+0x000000710039d260,O,000052,_ZN5uking2ai16EnemyNoiseTargetD1Ev
+0x000000710039d294,O,000060,_ZN5uking2ai16EnemyNoiseTargetD0Ev
 0x000000710039d2d0,U,000312,
 0x000000710039d408,U,000016,uking::ai::EnemyNormal::getNoticeType
 0x000000710039d418,M,000612,_ZN5uking2ai11EnemyNormalC2ERKN4ksys3act2ai10ActionBase7InitArgE
@@ -24002,7 +24002,7 @@ Address,Quality,Size,Name
 0x000000710039dd0c,U,000628,uking::ai::EnemyNormal::fillAttackReactionTargetInfo
 0x000000710039df80,U,000592,uking::ai::EnemyNormal::findInitialTarget
 0x000000710039e1d0,U,000312,uking::ai::EnemyNormal::fillTargetInfoFromEnemyTarget
-0x000000710039e308,U,000140,uking::ai::setTargetFromActorLink
+0x000000710039e308,O,000140,_ZN5uking2ai22setTargetFromActorLinkEPNS0_10TargetInfoEPN4ksys3act12BaseProcLinkE
 0x000000710039e394,U,000984,uking::ai::EnemyNormal::changeToInitialState
 0x000000710039e76c,U,000244,uking::ai::EnemyNormal::clearOutsideTerritoryFlagMaybe
 0x000000710039e860,U,000052,uking::ai::EnemyNormal::resetTargetAndChangeToWait
@@ -24023,7 +24023,7 @@ Address,Quality,Size,Name
 0x000000710039fe20,U,000392,uking::ai::EnemyNormal::findAwarenessTarget
 0x000000710039ffa8,U,000364,uking::ai::EnemyNormal::tryNoticePlayerAndChangeToPlayerFound
 0x00000071003a0114,U,000400,uking::ai::EnemyNormal::findAwarenessSourceForNoticeKind
-0x00000071003a02a4,U,000060,uking::ai::initNoticeTargetFromAwarenessInstance
+0x00000071003a02a4,O,000060,_ZN5uking2ai37initNoticeTargetFromAwarenessInstanceEPNS0_10TargetInfoEPN4ksys3act15AwarenessSourceE
 0x00000071003a02e0,U,000512,uking::ai::EnemyNormal::changeToPlayerFound
 0x00000071003a04e0,U,000468,uking::ai::EnemyNormal::findAwarenessInstanceForNotice
 0x00000071003a06b4,U,000116,uking::ai::EnemyNormal::findAwarenessEntryInTerritory
@@ -24313,8 +24313,8 @@ Address,Quality,Size,Name
 0x00000071003af240,U,000084,uking::ai::EnemyRecognizeTarget::ctor
 0x00000071003af294,U,000220,uking::ai::EnemyRecognizeTarget::shouldSummon
 0x00000071003af370,U,001240,uking::ai::EnemyRecognizeTarget::summon
-0x00000071003af848,U,000816,uking::ai::requestCreateEquippedActor
-0x00000071003afb78,W,000192,_ZN5uking2ai20EnemyRecognizeTarget11loadParams_Ev
+0x00000071003af848,M,000816,_ZN5uking2ai26requestCreateEquippedActorEPNS0_20EnemyRecognizeTargetERKN4sead7Vector3IfEES7_
+0x00000071003afb78,O,000192,_ZN5uking2ai20EnemyRecognizeTarget11loadParams_Ev
 0x00000071003afc38,O,000008,_ZNK5uking2ai20EnemyRecognizeTarget27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071003afc40,O,000092,_ZNK5uking2ai20EnemyRecognizeTarget18getRuntimeTypeInfoEv
 0x00000071003afc9c,O,000004,_ZN5uking2ai20EnemyRecognizeTargetD1Ev
@@ -24325,8 +24325,8 @@ Address,Quality,Size,Name
 0x00000071003affb4,W,000176,_ZN5uking2ai24EnemyRecognizeTargetBaseD0Ev
 0x00000071003b0064,O,000008,_ZN5uking2ai24EnemyRecognizeTargetBase5init_EPN4sead4HeapE
 0x00000071003b006c,W,001376,_ZN5uking2ai24EnemyRecognizeTargetBase6enter_EPN4ksys3act2ai15InlineParamPackE
-0x00000071003b05cc,U,000412,uking::ai::changeToContactState
-0x00000071003b0768,U,000344,uking::ai::changeToDiscoverState
+0x00000071003b05cc,O,000412,_ZN5uking2ai20changeToContactStateEPNS0_24EnemyRecognizeTargetBaseE
+0x00000071003b0768,O,000344,_ZN5uking2ai21changeToDiscoverStateEPNS0_24EnemyRecognizeTargetBaseE
 0x00000071003b08c0,U,000384,uking::ai::changeToNoticeState
 0x00000071003b0a40,U,001848,_ZN5uking2ai24EnemyRecognizeTargetBase5calc_Ev
 0x00000071003b1178,U,000300,uking::ai::EnemyRecognizeTargetBase::changeToTrapActivateChild
