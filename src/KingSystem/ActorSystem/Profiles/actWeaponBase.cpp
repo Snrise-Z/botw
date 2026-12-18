@@ -47,10 +47,10 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::m182() {
-    if (!m186())
+bool WeaponBase::resetEquipState() {
+    if (!isDamageCalcDelegatedToParent())
         return false;
-    if (isUnequipping())
+    if (isStateUnequipping())
         return false;
 
     mState = 0;
@@ -58,7 +58,7 @@ bool WeaponBase::m182() {
     return true;
 }
 
-bool WeaponBase::m183() {
+bool WeaponBase::isThrown() {
     return false;
 }
 
@@ -66,43 +66,43 @@ bool WeaponBase::isBowChargeActive() {
     return false;
 }
 
-bool WeaponBase::m186() {
+bool WeaponBase::isDamageCalcDelegatedToParent() {
     return mDamageCalcDelegatedToParent;
 }
 
-bool WeaponBase::m187() {
+bool WeaponBase::isDropPending() {
     return mDropPending;
 }
 
-bool WeaponBase::m196() {
+bool WeaponBase::hasParamMaybe(const sead::SafeString& name) {
     return false;
 }
 
-void WeaponBase::m202(bool on) {
+void WeaponBase::setEquipFlagMaybe(bool on) {
     mFlags.changeBit(0, on);
 }
 
-bool WeaponBase::m203() {
+bool WeaponBase::isEquipFlagSetMaybe() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::m205() {
+bool WeaponBase::isMagneGrabbed() {
     return false;
 }
 
-bool WeaponBase::m210() {
+bool WeaponBase::isAlwaysFalseMaybe() {
     return false;
 }
 
-bool WeaponBase::m225() {
+bool WeaponBase::isFlagMaybe() {
     return false;
 }
 
-bool WeaponBase::m226() {
+bool WeaponBase::isParentRespawnFadedOutMaybe() {
     return false;
 }
 
-bool WeaponBase::m239() {
+bool WeaponBase::isFlagForDeleteMaybe() {
     return false;
 }
 
@@ -161,7 +161,7 @@ void WeaponBase::onEnterDelete_() {
 // NON_MATCHING: identical logic and calls; the compiler only differs in code generation --
 // it merges adjacent stores of vector components and folds the vector negation into the
 // multiply differently, and schedules the store/address computations differently.
-bool WeaponBase::m199_drop() {
+bool WeaponBase::applyDrop() {
     mDrawDistanceFlags.setBit(0);
 
     sead::Vector3f pos = mMtx.getTranslation();
@@ -204,7 +204,7 @@ bool WeaponBase::m199_drop() {
             masterSwordReturnToForest();
 
         setVelocity(mDropVelocity);
-        x_0();
+        resetModelFlagsMaybe();
         result = false;
     } else if (mDropFromHand) {
         if (mThrowWithRawVelocity)
@@ -215,7 +215,7 @@ bool WeaponBase::m199_drop() {
         onThrown();
         mDropFromHand = false;
         mThrowWithRawVelocity = false;
-        x_0();
+        resetModelFlagsMaybe();
 
         if (!isParentPlayer()) {
             result = false;
@@ -239,7 +239,7 @@ bool WeaponBase::m199_drop() {
         }
 
         setVelocity(mDropVelocity);
-        x_0();
+        resetModelFlagsMaybe();
         sead::Vector3f vel = mDropVelocity;
         result = drop_(pos, vel, false);
     }

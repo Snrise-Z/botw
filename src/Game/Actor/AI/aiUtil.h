@@ -61,7 +61,15 @@ class BezierRailMove;
 class BokoblinRestraint;
 class BowShoot;
 class BreathAttackEnemyBattle;
+class ChemicalWeaponRoot;
+class CliffStopEnemyNormal;
+class DomesticNormal;
+class DragonFireRoot;
+class EnemyRoot;
 class LandingChemicalBall;
+
+/// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
+void syncIsInHyruleCastleAreaToAwarenessMaybe(EnemyRoot* root);
 
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
 /// carried-state setup and its exact meaning is not known yet.
@@ -268,6 +276,10 @@ void notifyPlayerJustAvoidOnAttackAS(ksys::act::Actor* actor, s32 event_type, f3
 bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                              s32 a4);
 
+/// Returns whether the attack AS event identified by @a as_name is active for @a actor.
+bool checkASAttackEventActive(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                              s32 a4);
+
 /// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
@@ -412,9 +424,18 @@ void setThreeActorFlagBits(ksys::act::ai::ActionBase* ai, bool in_sandstorm, boo
                            bool alert);
 
 /// If a player body hit of @a ai's actor is charging, writes the angle to it to @a out_angle.
-/// Returns whether such a body hit was found. The body (0x710036550c) has not been decompiled yet;
-/// only its signature is known.
-bool getAngleToChargingPlayerBodyHit(ksys::act::ai::ActionBase* ai, f32* out_angle);
+/// Returns whether such a body hit was found.
+bool getAngleToChargingPlayerBodyHit(DomesticNormal* ai, f32* out_angle);
+
+/// Moves @a out_pos to the ground hit by a ray cast @a dist ahead of @a ai's actor (along its
+/// front direction), going from one unit above to eight units below the actor's up axis.
+void getGroundPosAheadOfActor(CliffStopEnemyNormal* ai, sead::Vector3f* out_pos, f32 dist);
+
+/// Registers @a ai's dragon with the Dragon Challenge manager when it is created.
+void registerDragonToChallengeMgr(DragonFireRoot* ai);
+
+/// Updates the charge animation and the XLink effects of a chemical weapon.
+void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
 
 }  // namespace uking::ai
 

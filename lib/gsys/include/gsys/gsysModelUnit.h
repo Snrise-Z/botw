@@ -66,6 +66,9 @@ public:
         u8 _0[0x0a];
         /// Views in which an occluded shape still has to be registered for drawing.
         u16 mOcclusionViewMask;  // 0x0a
+        u8 _0c[0x78 - 0x0c];
+        /// The bound of the unit that is queued for drawing.
+        sead::Vector4f mUnitBound;  // 0x78
     };
 
     enum class Flag {
