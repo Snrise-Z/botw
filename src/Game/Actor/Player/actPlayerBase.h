@@ -76,6 +76,19 @@ public:
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
+    /// Returns whether the player can use a remote bomb (round or square).
+    bool checkCanUseRemoteBomb();
+    /// Returns whether the player can use a rune such as Cryonis or Stasis.
+    bool checkCanUseRuneCommon();
+    /// Returns whether the player can use the Magnesis rune.
+    bool checkCanUseMagnesis();
+    /// Returns whether the player can use the camera rune.
+    bool checkCanUseCamera();
+    /// Returns whether the player can use the amiibo rune.
+    bool checkCanUseAmiibo();
+    /// Returns whether the player can use the master cycle zero rune.
+    bool checkCanUseMotorcycle();
+
     /// Returns the equipment type name of the given equipment slot. The name is used as the
     /// value of the "equipment type" fields such as mEquipmentTypeName.
     sead::SafeString& getEquipmentTypeName(s32 slot);
@@ -352,6 +365,8 @@ public:
     virtual s32 getExtraLife();                                                      // 0xa08
     virtual s32 getExtraEnergy();                                                    // 0xa10
     virtual void clearStatusEffects();                                               // 0xa18
+    virtual void setExtraLife(s32 extra_life);                                       // 0xa20
+    virtual void setExtraEnergy(f32 extra_energy);                                   // 0xa28
 
     /// Returns the player position used as the origin for the Magnesis rune.
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -515,6 +530,10 @@ bool checkActorAnyElementState(const ksys::act::ActorLinkConstDataAccess& access
 
 /// Returns whether @a actor is touching the ground.
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
+
+/// Returns the remote bomb parameter (the maximum distance in metres) for the remote bomb upgrade
+/// level the player has unlocked. 0x710084cf9c
+f32 getRemoteBombParamForUpgradeLevel(ksys::act::Actor* actor);
 
 }  // namespace uking::act
 
