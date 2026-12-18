@@ -19366,7 +19366,7 @@ Address,Quality,Size,Name
 0x00000071002cb920,U,000004,uking::act::Rideable::setExtraChargeNum
 0x00000071002cb924,U,000008,uking::act::Rideable::getExtraChargeNum
 0x00000071002cb92c,U,000004,uking::act::RideableEnemy::m24_null
-0x00000071002cb930,U,000008,uking::act::Rideable::m25
+0x00000071002cb930,U,000008,uking::act::Rideable::nullsubMaybe
 0x00000071002cb938,U,000008,uking::act::Rideable::getAlertProbability
 0x00000071002cb940,U,000008,uking::act::Rideable::getAlertFramesMin
 0x00000071002cb948,U,000008,uking::act::Rideable::getAlertFramesMax
@@ -52342,12 +52342,12 @@ Address,Quality,Size,Name
 0x0000007100853354,U,000004,j_uking::act::FootRotationRideInfo::init
 0x0000007100853358,O,000084,_ZN5uking3act6Player8RideInfo12stopRotationEv
 0x00000071008533ac,U,001920,uking::act::Player::RideInfo::calc
-0x0000007100853b2c,U,001156,uking::act::Player::RideInfo::updateRideState
+0x0000007100853b2c,m,001156,_ZN5uking3act6Player8RideInfo15updateRideStateEv
 0x0000007100853fb0,U,000004,nullsub_2596
-0x0000007100853fb4,U,000116,uking::act::Player::RideInfo::detachRidingConstraint
+0x0000007100853fb4,m,000116,_ZN5uking3act6Player8RideInfo22detachRidingConstraintEv
 0x0000007100854028,U,000036,uking::act::Player::RideInfo::isRidingConstraintBroken
-0x000000710085404c,U,000288,uking::act::Player::RideInfo::checkDerivedRuntimeTypeInfo
-0x000000710085416c,U,000092,uking::act::Player::RideInfo::getRuntimeTypeInfo
+0x000000710085404c,O,000288,_ZNK5uking3act6Player8RideInfo27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x000000710085416c,O,000092,_ZNK5uking3act6Player8RideInfo18getRuntimeTypeInfoEv
 0x00000071008541c8,O,000100,_ZN5uking3act10PlayerInfo18SingletonDisposer_D1Ev
 0x000000710085422c,O,000108,_ZN5uking3act10PlayerInfo18SingletonDisposer_D0Ev
 0x0000007100854298,O,000136,_ZN5uking3act10PlayerInfo14createInstanceEPN4sead4HeapE
@@ -79491,7 +79491,7 @@ Address,Quality,Size,Name
 0x0000007100e7dae0,U,000008,uking::act::RideableHorse::getJumpCheckers
 0x0000007100e7dae8,U,000008,uking::act::RideableHorse::setExtraChargeNum
 0x0000007100e7daf0,U,000008,uking::act::RideableHorse::getExtraChargeNum
-0x0000007100e7daf8,U,000028,uking::act::Rideable::m24
+0x0000007100e7daf8,U,000028,uking::act::Rideable::clearFlagMaybe
 0x0000007100e7db14,U,000008,uking::act::RideableHorse::setFamiliarity
 0x0000007100e7db1c,U,000064,uking::act::RideableHorse::addFamiliarity
 0x0000007100e7db5c,U,000008,uking::act::RideableHorse::getFamiliarity
