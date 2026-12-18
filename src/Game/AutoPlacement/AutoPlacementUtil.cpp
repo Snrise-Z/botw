@@ -24,7 +24,7 @@ bool isDragonInWorld(ksys::map::Object* dragon) {
     if (dragon->getTranslate().y >= 0.0f)
         return true;
 
-    auto* lod = dragon->findPlacementLODLinkObjectInOutgoingLinks();
+    auto* lod = dragon->getPlacementLODLinkObj_0();
     return lod != nullptr && lod->getTranslate().y >= 0.0f;
 }
 
@@ -33,9 +33,9 @@ bool isDragonInWorld(ksys::map::Object* dragon) {
 // The near flag is only kept in the signature: dragons are always placed the same way.
 // NON_MATCHING: purely codegen differences. The placement manager singleton is loaded later than
 // in the original instead of being hoisted to the start of the function, the three components of
-// the new position are written with a paired store, the item use lookup is scheduled differently
-// and the registers that hold the dragon index and the placement objects are allocated differently.
-// The control flow, every call and every flag update are identical.
+// the new position are written with a paired store, and the registers that hold the dragon index
+// and the placement objects are allocated differently, which also changes the order in which the
+// callee-saved registers are restored.
 bool spawnDragon(bool, const sead::SafeString& name, const sead::Matrix34f& mtx,
                  AutoPlacement* placement) {
     s32 dragon_idx;
@@ -64,14 +64,14 @@ bool spawnDragon(bool, const sead::SafeString& name, const sead::Matrix34f& mtx,
     if (dragon == nullptr)
         return true;
 
-    // Tell the dragon which rail to follow from its new position.
+    // Pass the name of the placement entry to the dragon that is about to be spawned.
     act::setDragonRailName(placement->getCurrentName(), dragon_idx);
 
     const sead::Vector3f pos = mtx.getTranslation();
 
     dragon->setTranslate(pos);
     dragon->getFlags0().reset(ksys::map::Object::Flag0::RespawnDragon);
-    if (auto* lod = dragon->findPlacementLODLinkObjectInOutgoingLinks()) {
+    if (auto* lod = dragon->getPlacementLODLinkObj_0()) {
         lod->setTranslate(pos);
         lod->getFlags0().reset(ksys::map::Object::Flag0::RespawnDragon);
     }
@@ -100,10 +100,10 @@ ksys::eco::AreaItem* findEcoAreaItemAtPos(ksys::eco::AreaItemSet* out, const sea
 }
 
 // NON_MATCHING: purely codegen differences. The three "the name matches the requested weapon
-// category" tests are combined into a single boolean expression instead of being emitted as
-// separate branches, the item-use tests are evaluated in a different order, the two candidate
-// arrays are placed at different stack offsets and the register allocation differs throughout. The
-// behaviour is identical.
+// category" tests are folded into a single combined boolean expression instead of separate
+// branches, the blocks are laid out in a different order (the "no category requested" path is
+// emitted first), the two candidate arrays are placed at different stack offsets and the register
+// allocation differs throughout.
 s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s32 item_use) {
     if (item == nullptr || item_use == static_cast<s32>(ui::ItemUse::ArmorHead))
         return -1;
@@ -166,6 +166,8 @@ s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s32 item_use) {
                     break;
                 }
                 if (item_use == static_cast<s32>(ui::ItemUse::WeaponSmallSword)) {
+                    // A small sword name makes the weapon a candidate but keeps the scan going; a
+                    // shield name ends it.
                     if (use == static_cast<s32>(ui::ItemUse::WeaponSmallSword))
                         index = i;
                     if (use != static_cast<s32>(ui::ItemUse::WeaponShield))

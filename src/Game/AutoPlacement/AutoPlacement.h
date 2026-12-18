@@ -199,7 +199,7 @@ public:
 
     /// The placement thing that is currently being stepped.
     PlacementThing* getActiveThing() const { return mActiveThing; }
-    /// Name of the rail the entry currently being placed refers to.
+    /// Name of the group currently being placed.
     const sead::SafeString& getCurrentName() const { return mCurrentName; }
     /// Sets the item-use category used when picking a weighted weapon entry.
     void setItemUseCategory(s8 category) { mItemUse.setDirect(category); }
