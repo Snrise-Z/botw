@@ -1,7 +1,9 @@
 #include "Game/Sound/BattleTensionMgr.h"
 
+#include <math/seadMathCalcCommon.h>
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -20,6 +22,37 @@ namespace {
 constexpr f32 cTensionMultipliers[2] = {1.36f, 1.0f};
 
 }  // namespace
+
+s32 getBattleTensionDistanceType(ksys::act::BaseProcLink* link) {
+    const sead::Vector3f player_pos = act::getPlayerPosition();
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    const sead::Matrix34f& mtx = accessor.getActorMtx();
+
+    const sead::Vector3f& pos = mtx.getTranslation();
+    const f32 dx = pos.x - player_pos.x;
+    const f32 dz = pos.z - player_pos.z;
+    const f32 dist = sead::Mathf::sqrt(dx * dx + dz * dz);
+    const f32 dy = sead::Mathf::abs(pos.y - player_pos.y);
+
+    if (gIsEnduranceDungeon) {
+        if (dist < 13.0f && dy < 8.0f)
+            return 0;
+        if (dist < 56.0f && dy < 20.0f)
+            return 1;
+    } else {
+        if (dist < 13.0f && dy < 8.0f)
+            return 0;
+        if (dist < 41.0f && dy < 20.0f)
+            return 1;
+    }
+
+    if (dy < 9999.0f && dist < 9999.0f)
+        return 2;
+
+    return -1;
+}
 
 BattleTensionMgr::BattleTensionMgr() = default;
 

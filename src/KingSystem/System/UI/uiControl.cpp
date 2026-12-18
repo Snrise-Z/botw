@@ -1,6 +1,13 @@
 #include "KingSystem/System/UI/uiControl.h"
 
+#include "KingSystem/System/UI/euiButtonGroup.h"
+#include "KingSystem/System/UI/uiScreenBase.h"
+
 namespace ksys::ui {
+
+eui::AnimButton* Control::findButtonByTag(s32 tag) {
+    return mScreen->getButtonGroup()->FindButtonByTag(tag);
+}
 
 bool Control::requestOpen(bool param) {
     if (!mAnimatorIn)

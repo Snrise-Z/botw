@@ -8,6 +8,7 @@ target_sources(uking PRIVATE
   actHorseJumpChecker.h
   actHorseMgr.cpp
   actHorseMgr.h
+  actHorseReins.h
   actWildHorseMgr.h
   HorseColorInfoMgr.cpp
   HorseColorInfoMgr.h

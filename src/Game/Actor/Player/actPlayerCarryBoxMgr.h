@@ -142,7 +142,8 @@ public:
 KSYS_CHECK_SIZE_NX150(PlayerCarryBoxMgr, 0xc00);
 
 /// Computes the matrix used to place a freshly created carry box in front of the player.
-void calcPlayerPutCarryBoxMtx(sead::Matrix34f* out, const sead::Matrix34f& mtx,
+/// The original ignores @a mtx and builds the matrix from the actor's Liftable parameters.
+bool calcPlayerPutCarryBoxMtx(const sead::Matrix34f& mtx, sead::Matrix34f* out,
                               ksys::act::Actor* actor);
 
 }  // namespace uking

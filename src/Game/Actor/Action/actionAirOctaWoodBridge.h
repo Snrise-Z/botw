@@ -28,8 +28,6 @@ private:
 
     // 0x20
     AirOctaWoodBridgeUserTag mUserTag;
-    // 0x38: impulse that was applied to the bridge, used to tell when it has to give way.
-    f32 mImpulse = 0.0f;
     // 0x40: links to the objects that are linked to the bridge through constraint links.
     LinkPool<ksys::act::BaseProcLink, 2> mLinks;
     // 0x90: time that has to pass before the bridge is allowed to give way.
