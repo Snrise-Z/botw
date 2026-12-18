@@ -42,7 +42,7 @@ public:
                             const sead::Color4f& specular, const sead::Vector3f& dir, f32 a,
                             f32 b) const {}
 
-private:
+public:
     sead::OffsetList<LightRigObj<T>> mInstances;        // 0x260
     agl::utl::Parameter<s32> mAnmType;                  // 0x278
     agl::utl::Parameter<f32> mIntensity;                // 0x298
