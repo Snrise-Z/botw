@@ -65,7 +65,11 @@ protected:
     bool* mIsTrgChangeUnderWaterState_a{};
     // The remaining EnemyRoot members are not decompiled yet. This region only keeps the layout
     // of derived classes correct.
-    /* 0xe8 */ u8 _e8[0xf0];
+    /* 0xe8 */ u8 _e8[0xe0];
+    /// Set by handleMessage_ when the actor is told to fall into the abyss, and cleared once the
+    /// "奈落" child has run or changeToAbyss() was called.
+    /* 0x1c8 */ bool mShouldChangeToAbyss = false;
+    /* 0x1c9 */ u8 _1c9[0xf];
 };
 KSYS_CHECK_SIZE_NX150(EnemyRoot, 0x1d8);
 

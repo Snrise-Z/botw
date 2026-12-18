@@ -28,6 +28,11 @@ public:
     /// Sets the primitive the indices are drawn with.
     void setDrawPrimitive(NVNdrawPrimitive primitive) { mDrawPrimitive = primitive; }
 
+    IndexStreamFormat getFormat() const { return mFormat; }
+    NVNdrawPrimitive getDrawPrimitive() const { return mDrawPrimitive; }
+    u32 getNumIndices() const { return mNumIndices; }
+    const NVNbuffer* getBufferObj() const { return &mBufferObj; }
+
 private:
     IndexStreamFormat mFormat;        // 0x08
     NVNdrawPrimitive mDrawPrimitive;  // 0x0c
