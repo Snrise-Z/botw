@@ -59,6 +59,9 @@ public:
     void initialize(s32 cascade_num, s32 object_num_max, sead::Heap* heap);
     void calc();
 
+    /// Flags selecting the shadow mask pass; bit 0 enables it and bits 1-2 select the variant.
+    u32 getFlags() const { return mFlags; }
+
 private:
     void calcGPUSphere(s32 index, const Context& context, const sead::Matrix34f& mtx34,
                        const sead::Matrix44f& mtx44) const;

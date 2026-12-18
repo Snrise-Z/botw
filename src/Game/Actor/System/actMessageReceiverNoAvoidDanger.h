@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverNoAvoidDanger : public MessageReceiverLink {
 public:
     ~MessageReceiverNoAvoidDanger() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
 private:

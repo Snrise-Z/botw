@@ -14,7 +14,7 @@ MessageReceiverCatchWeapon::~MessageReceiverCatchWeapon() {
     mLockedProcLink.destruct();
 }
 
-int MessageReceiverCatchWeapon::receive(const ksys::Message& message) {
+bool MessageReceiverCatchWeapon::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

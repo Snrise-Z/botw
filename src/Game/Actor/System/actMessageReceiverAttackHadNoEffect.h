@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverAttackHadNoEffect : public MessageReceiverLink {
 public:
     ~MessageReceiverAttackHadNoEffect() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
 private:

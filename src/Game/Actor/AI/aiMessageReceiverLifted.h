@@ -16,7 +16,7 @@ public:
 
     // NON_MATCHING: the destination address for the link copy is materialised after the spin
     // lock's acquire loop instead of before it (pure instruction scheduling difference).
-    int receive(const ksys::Message& message) override {
+    bool receive(const ksys::Message& message) override {
         if (message.getType().value != cMessageType)
             return false;
 

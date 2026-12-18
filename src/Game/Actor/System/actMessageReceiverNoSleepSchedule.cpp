@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000d0;
 
 MessageReceiverNoSleepSchedule::~MessageReceiverNoSleepSchedule() = default;
 
-int MessageReceiverNoSleepSchedule::receive(const ksys::Message& message) {
+bool MessageReceiverNoSleepSchedule::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

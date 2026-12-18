@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000d2;
 
 MessageReceiverGiveUpPosOnNavMesh::~MessageReceiverGiveUpPosOnNavMesh() = default;
 
-int MessageReceiverGiveUpPosOnNavMesh::receive(const ksys::Message& message) {
+bool MessageReceiverGiveUpPosOnNavMesh::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

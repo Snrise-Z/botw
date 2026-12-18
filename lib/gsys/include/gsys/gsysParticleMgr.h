@@ -17,6 +17,11 @@ class ParticleCS;
 class ParticleDrawArg;
 class ParticleScene;
 
+/// The particle draw info bits that a pass checks for. Only bit 0 is used by the decompiled code.
+enum class ParticleDrawInfo : u32 {
+    Indirect = 1 << 0,
+};
+
 /// Manages the particles of every effect in the game.
 ///
 /// Only the members used by the effect resource manager are modelled so far; the rest of the class
@@ -51,6 +56,8 @@ public:
 
     /// True if the given particle groups have to be drawn for the given pass mask.
     bool isNeedDraw(const s32* groups, s32 count, u32 mask) const;
+    /// True if the draw info of the given particle groups matches \a info.
+    bool isEnableDrawInfo(const s32* groups, s32 count, ParticleDrawInfo info) const;
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;

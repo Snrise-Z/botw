@@ -92,6 +92,11 @@ public:
     /// Bit flags describing the analyzer's state; bit 0 is set while it is running.
     u32 getStatusFlags() const { return mStatusFlags; }
 
+    /// True if the light pre-pass adjustor of the current context is enabled.
+    bool isLppEnabled() const {
+        return (mOptionFlags & 4) != 0 && mContexts[mCurrentIndex].mLPP.mEnabled;
+    }
+
 private:
     enum class State {
         Idle = 0,
