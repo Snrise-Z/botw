@@ -81,6 +81,8 @@ public:
 
     /// Draws the pre-deferred-shading models and copies the shadow pre-shading texture into the
     /// half resolution screen buffer.
+    void beginGBufferPreShading(agl::DrawContext* draw_context, ModelSceneContext* scene_context,
+                                const ModelSceneGI& gi) const;
     void drawGBufferPreShading(agl::DrawContext* draw_context, ModelSceneContext* scene_context,
                                const ModelSceneShadow& shadow) const;
     void endGBufferPreShading(agl::DrawContext* draw_context,
@@ -140,6 +142,7 @@ public:
 
 private:
     friend class VfxDrawProcedural;
+    friend class ModelScene;
 
     /// The anti-alias filter parameters that calc() caches while the GPU stress analyzer tests the
     /// scene with different FXAA settings.

@@ -315,6 +315,24 @@ void drawWeapon(ksys::act::Actor* actor, s32 weapon_idx);
 void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
                                  const uking::act::Weapon::ActionRequest& request);
 
+/// Asks @a actor's equipped weapon in slot @a weapon_idx to perform @a action.
+/// This shorthand is inlined at every call site; the original has no out-of-line instance.
+inline void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx, s32 action) {
+    uking::act::Weapon::ActionRequest request;
+    request.action = action;
+    requestEquippedWeaponAction(actor, weapon_idx, request);
+}
+
+/// Asks @a actor's equipped weapon in slot @a weapon_idx to shoot an arrow in the direction
+/// @a dir, from @a pos if it is not null. The arrow is linked to @a link if it is not null.
+/// @param action_arg the action argument for the weapon's action request
+/// @param value the value for the weapon's action request
+/// The body (0x71005d80fc) has not been decompiled yet; only its signature is known.
+void requestEquippedWeaponShootArrow(ksys::act::Actor* actor, s32 weapon_idx,
+                                     const sead::Vector3f* dir, s32 action_arg,
+                                     const sead::Vector3f* pos, const ksys::act::BaseProcLink* link,
+                                     f32 value);
+
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
