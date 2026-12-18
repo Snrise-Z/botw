@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -257,6 +258,16 @@ bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
 
+/// Checks whether @a actor is within @a dist of the actor referenced by @a link.
+/// The body (0x710073033c) has not been decompiled yet; only its signature is known.
+bool isActorWithinDistOfLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, f32 dist);
+
+/// Checks whether the segment from @a from to @a to is far enough (at least @a dist) away from
+/// the enemy threats of @a actor.
+/// The body (0x710001a2b0) has not been decompiled yet; only its signature is known.
+bool isSegmentAwayFromEnemyThreats(ksys::act::Actor* actor, const sead::Vector3f* from,
+                                   const sead::Vector3f* to, f32 dist);
+
 /// Checks whether there is a clear line of sight from @a actor to @a target_pos within @a radius.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072cb78) has not been decompiled yet; only its signature is known.
@@ -495,7 +506,7 @@ bool isNavMeshFaceTraversableAtPos(f32 dist, s32 flag, ksys::phys::NavMeshCharac
 /// Writes the point on the ellipsoid around @a mtx that faces @a target towards @a out.
 /// The body (0x7100742c7c) has not been decompiled yet; only its signature is known.
 void calcEllipsoidPointTowardsPos(sead::Vector3f* out, const sead::Matrix34f& mtx,
-                                  const sead::Vector3f& a, const sead::Vector3f& b);
+                                  const sead::BoundBox3f& aabb, const sead::Vector3f& b);
 
 /// Returns whether there is nav mesh ground below @a pos within @a radius.
 /// The body (0x7100742334) has not been decompiled yet; only its signature is known.

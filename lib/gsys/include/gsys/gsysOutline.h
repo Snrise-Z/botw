@@ -66,6 +66,8 @@ public:
     virtual ~Outline();
 
     void initialize(s32 count, sead::Heap* heap, eMode mode);
+    /// True if the outline is drawn as a silhouette rather than an outline.
+    bool isSilhouetteEnabled() const { return mMode == eMode_Silhouette; }
     void setSilhouetteDeptBufferSize(s32 width, s32 height, s32 index);
     void beginSilhouetteDepthBuffer(agl::DrawContext* context, s32 index);
     void invalidateSilhouetteDepthBuffer(agl::DrawContext* context, s32 index);

@@ -52,6 +52,9 @@ public:
     void clearStateFlag(u32 bit);
     bool testStateFlag(u32 bit);
 
+    /// Position of the "Dungeon129" actor, found by findDungeon129Location().
+    const sead::Vector3f& getDungeon129Pos() const { return mDungeon129Pos; }
+
     bool isDropWaitActive();
     void startDropWaitTimer(f32 value);
     bool updateDropWaitTimer();
