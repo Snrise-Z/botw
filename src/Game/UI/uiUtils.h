@@ -465,6 +465,14 @@ void setStaminaGaugeDisplayExFlag(bool display_ex);
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
 void setPendingExtraEnergy(f32 energy);
 
+/// Updates the values displayed by the stamina gauge.
+/// The body (0x7100a9b4a4) has not been decompiled yet; only its signature is known.
+void updateStaminaAndMax(f32 current_max, f32 max_stamina, f32 gauge_cap);
+
+/// Initialises the player's pouch for the quest that is starting.
+/// The body (0x7100a9f4c8) has not been decompiled yet; only its signature is known.
+void initPouchForQuest();
+
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.
 s32 getBonusLevel(s32 bonus_id);
