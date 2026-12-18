@@ -210,6 +210,12 @@ void getSheikSensorItemMessageIds(void*, s32 mode, sead::FixedSafeString<256>* o
 /// Builds the icon path ("...bitemico") for the given item.
 void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
 
+/// Builds the icon path ("...bitemico") for the given pouch item.
+void makePouchItemIconPath(const PouchItem* item, sead::BufferedSafeString* path);
+
+/// Assigns the glyph text of @a icon to the button widget with the given name.
+void setButtonIconGlyphText(eui::LayoutEx* layout, const sead::SafeString& name, s32 frame);
+
 /// Assigns a localized message to the widget with the given id.
 void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                        const eui::MessageString& message);
@@ -613,6 +619,19 @@ void setCounterNumberStringWithRoll(eui::LayoutEx* layout, const sead::SafeStrin
 
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);
+
+/// Resolves the name of the cooking effect of the item named @a name.
+/// The effect and its level are read from the fields that follow the string.
+/// @return whether a message was found.
+bool getCookEffectItemNameMessageForTag(const sead::SafeString& name, eui::MessageString* message);
+/// Resolves the description of the cooking effect of the item named @a name.
+/// @return whether a message was found.
+bool getCookEffectDescMessageForTag(const sead::SafeString& name, eui::MessageString* message);
+
+/// Fills in the cooking effect shown for the given food item.
+void fillCookEffectDisplayInfo(const PouchItem* item, CookEffectDisplayInfo* info);
+/// Fills in the effect of the medicine that cures the given item's effect.
+void getCureItemEffectInfo(const sead::SafeString& name, CookEffectDisplayInfo* info);
 bool isDebugBoardInactiveMaybe();
 
 /// Asks the UI manager to stop the event demo; the request is only honoured while the UI
