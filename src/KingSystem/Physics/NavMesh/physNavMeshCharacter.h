@@ -103,6 +103,8 @@ public:
         mCS.unlock();
     }
 
+    /// Sets the distance from the goal at which the character considers the goal reached.
+    void setGoalDistance(f32 distance);
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
 

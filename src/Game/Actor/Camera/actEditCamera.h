@@ -12,6 +12,8 @@ class Camera;
 class EditCamera : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(EditCamera, ksys::act::Actor)
 public:
+    /// Writes the camera this actor overrides to @a out, if @a out is not null.
+    void getCamera(Camera** out) const;
     // 0x840
     Camera* mCamera{};
     // 0x848

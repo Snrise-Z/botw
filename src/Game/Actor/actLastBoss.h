@@ -93,7 +93,7 @@ private:
 
 public:
     /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
-    /// second half, bit 1 enables the beam attack.
+    /// second half, bit 1 enables the beam attack, bit 13 is set by the shock wave attack.
     /* 0x14e8 */ sead::BitFlag32 mStateFlags;
 
 private:
