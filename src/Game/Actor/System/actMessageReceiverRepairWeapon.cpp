@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x08000022;
 
 MessageReceiverRepairWeapon::~MessageReceiverRepairWeapon() = default;
 
-int MessageReceiverRepairWeapon::receive(const ksys::Message& message) {
+bool MessageReceiverRepairWeapon::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

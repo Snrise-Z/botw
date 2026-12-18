@@ -12,7 +12,7 @@ namespace uking::ai {
 /// Receives the message telling the rider that it can no longer reach its destination.
 class MessageReceiverHorseRideMoveToFail : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Clears the received flag and the link to the sender.

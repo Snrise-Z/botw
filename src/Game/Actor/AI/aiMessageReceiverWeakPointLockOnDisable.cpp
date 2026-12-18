@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x0800002d;
 
 MessageReceiverWeakPointLockOnDisable::~MessageReceiverWeakPointLockOnDisable() = default;
 
-int MessageReceiverWeakPointLockOnDisable::receive(const ksys::Message& message) {
+bool MessageReceiverWeakPointLockOnDisable::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

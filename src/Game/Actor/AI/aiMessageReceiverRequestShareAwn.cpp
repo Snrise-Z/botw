@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x080000bf;
 
 MessageReceiverRequestShareAwn::~MessageReceiverRequestShareAwn() = default;
 
-int MessageReceiverRequestShareAwn::receive(const ksys::Message& message) {
+bool MessageReceiverRequestShareAwn::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

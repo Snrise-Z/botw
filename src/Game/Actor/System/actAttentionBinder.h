@@ -22,7 +22,7 @@ public:
 
     ~AttentionBinder() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Copies the message's sender link and marks the binder as attending if the message is one

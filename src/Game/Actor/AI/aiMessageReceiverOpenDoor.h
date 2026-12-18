@@ -15,7 +15,7 @@ public:
     /// The door can only be opened through the "Open" attention action.
     MessageReceiverOpenDoor() : AttentionBinder(ksys::act::AttActionCode::Open) {}
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverOpenDoor, 0x40);
 

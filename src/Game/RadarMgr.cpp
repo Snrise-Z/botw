@@ -12,7 +12,9 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Physics/System/physPhysicsMemSys.h"
 #include "KingSystem/Terrain/teraSystem.h"
 
@@ -20,6 +22,44 @@ namespace uking {
 namespace {
 SEAD_ENUM(DungeonEntrance, DgnObj_DungeonEntrance_A_01, DgnObj_DLC_ChampionsDungeonEntrance_A_01)
 }  // namespace
+
+// NON_MATCHING: the loads and stores that copy the object's position into the temporary argument
+// are ordered differently (the vertical component is copied before the other two); the values and
+// the rest of the logic are identical.
+bool radarMgrShouldSkipObject(ksys::map::Object* object, bool flag) {
+    if (!flag && object->checkTraverseFlags())
+        return true;
+
+    if (object->shouldSkipSpawn_(false))
+        return true;
+
+    if (auto* link_data = object->getLinkData();
+        link_data != nullptr && link_data->shouldSkipRadar())
+        return true;
+
+    if (object->getFlags0().isOn(ksys::map::Object::Flag0::ResetPending))
+        return true;
+
+    if (object->checkCreateOrDeleteLinkObjRevival() &&
+        !object->getFlags().isOn(ksys::map::Object::Flag::ActorCreated))
+        return true;
+
+    if (object->checkRevivalFlag(ksys::map::ActorData::Flag::RevivalForUsed))
+        return true;
+
+    if (object->getProc() == nullptr &&
+        object->getFlags0().isOn(ksys::map::Object::Flag0::ActorSpawned))
+        return true;
+
+    if (flag)
+        return false;
+
+    ksys::act::InfoData::InvalidLifeConditions info;
+    auto* info_data = ksys::act::InfoData::instance();
+    info_data->getInvalidLifeConditions(object->getUnitConfigName(), info);
+    const sead::Vector3f pos = object->getTranslate();
+    return info.containsCurrentTimeOrWeather(pos);
+}
 
 // NON_MATCHING: the inlined RadarMgr constructor schedules and merges the initialisation of
 // adjacent members differently (several neighbouring fields are covered by wider, partially

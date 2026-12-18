@@ -16,7 +16,7 @@ class MessageReceiverCallCancelMaybe : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverCallCancelMaybe() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     /* 0x38 */ ksys::act::BaseProcLink mSenderLink;
 };

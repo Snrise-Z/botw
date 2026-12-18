@@ -12,7 +12,7 @@ namespace uking::ai {
 /// remembers the sender.
 class MessageReceiverDropOre : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverDropOre, 0x38);

@@ -9,7 +9,7 @@ static constexpr u32 cUnregisterMessageType = 0x08000041;
 
 MessageReceiverBroadCastUnregister::~MessageReceiverBroadCastUnregister() = default;
 
-int MessageReceiverBroadCastUnregister::receive(const ksys::Message& message) {
+bool MessageReceiverBroadCastUnregister::receive(const ksys::Message& message) {
     if (message.getType().value != cUnregisterMessageType)
         return false;
 
