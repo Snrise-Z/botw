@@ -2,6 +2,7 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiAddOnContentShop.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiArmorInfo.h
@@ -132,6 +133,8 @@ target_sources(uking PRIVATE
   uiPaneTouchCheckerTable.h
   uiPaPauseInfoHaveNumPart.cpp
   uiPaPauseInfoHaveNumPart.h
+  uiPaPauseSavePart.cpp
+  uiPaPauseSavePart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopItemNamePart.cpp

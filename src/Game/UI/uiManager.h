@@ -72,6 +72,9 @@ public:
     /// Advances the state of the menu close transition.
     void advanceMenuCloseState();
 
+    /// @return whether the controller guide has entries to show.
+    bool hasControllerTipEntriesMaybe();
+
     /// Stops the event demo. The original body is empty (0x7100a76420), so the demo is only
     /// affected by the state changes made before this call.
     void stopEventDemo();
