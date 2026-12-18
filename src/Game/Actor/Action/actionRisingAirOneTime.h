@@ -19,7 +19,6 @@ public:
 
 protected:
     void calc_() override;
-    void activateCurrent() override;
 
     // static_param at offset 0x80
     const float* mLostCounter_s{};

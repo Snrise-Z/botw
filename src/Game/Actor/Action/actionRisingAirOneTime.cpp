@@ -33,8 +33,6 @@ void RisingAirOneTime::loadParams_() {
     getStaticParam(&mLostCounter_s, "LostCounter");
 }
 
-// NON_MATCHING: codegen only; the epsilon comparison is emitted with a different but equivalent
-// floating-point branch condition.
 void RisingAirOneTime::calc_() {
     AscendingCurrent::calc_();
 
@@ -67,11 +65,12 @@ void RisingAirOneTime::calc_() {
     }
 
     if (!is_super_jumping) {
-        if (mTimer.getValue() > sead::Mathf::epsilon()) {
+        // The timer runs down to zero and then ends the action.
+        const bool has_time_left = !(mTimer.getValue() <= sead::Mathf::epsilon());
+        if (has_time_left)
             mTimer.update();
-            if (mTimer.getValue() <= sead::Mathf::epsilon())
-                setFinished();
-        }
+        if (mTimer.getValue() <= sead::Mathf::epsilon())
+            setFinished();
     }
 }
 
