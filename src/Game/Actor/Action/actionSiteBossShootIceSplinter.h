@@ -35,7 +35,7 @@ protected:
     struct SplinterLinkEntry {
         // 0x00: position the splinter is thrown at
         sead::Vector3f mTargetPos;
-        // 0x0c: alignment padding that keeps mTargetActor at 0x18
+        // 0x0c: alignment padding that keeps mTargetActor at 0x18; never read or written
         u8 _0c[0xc];
         // 0x18: link to the actor the splinter is thrown at
         ksys::act::BaseProcLink mTargetActor;
