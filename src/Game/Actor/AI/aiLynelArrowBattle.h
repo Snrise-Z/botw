@@ -15,6 +15,13 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
+    bool isFinished() const override;
+
+    void changeToBattlePrepare() override;
+    void changeToBattleAttack() override;
+    bool isReadyToAttack() override;
+    bool isTargetInAttackAngle() override;
 
 protected:
     // static_param at offset 0x90
@@ -25,6 +32,10 @@ protected:
     sead::SafeString mFrontCheckBoneName_s{};
     // static_param at offset 0xb0
     const sead::Vector3f* mFrontDirFromBone_s{};
+    // 0xb8
+    /// How many more attacks the battle still has to run; loaded from AttackCount.
+    s32 mRemainingAttackCount{};
 };
+KSYS_CHECK_SIZE_NX150(LynelArrowBattle, 0xc0);
 
 }  // namespace uking::ai
