@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-MessageSenderWakeBoardCrashMaybe::~MessageSenderWakeBoardCrashMaybe() = default;
-
 void* MessageSenderWakeBoardCrashMaybe::getUserData() {
     return nullptr;
 }

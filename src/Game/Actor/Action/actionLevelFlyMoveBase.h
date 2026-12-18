@@ -21,6 +21,15 @@ public:
 protected:
     void calc_() override;
 
+    virtual bool isTargetReached();
+    virtual bool isWithinHorizontalFinRadius();
+    virtual void getTargetPos(sead::Vector3f* out);
+    virtual void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed);
+    /// Writes the direction the action looks in to @a dir.
+    virtual void getLookDir(sead::Vector3f* dir) {}
+    /// Writes the direction the action moves in to @a dir.
+    virtual void updateFrontDir(sead::Vector3f* dir) {}
+
     // static_param at offset 0x20
     const float* mXZSpeed_s{};
     // static_param at offset 0x28

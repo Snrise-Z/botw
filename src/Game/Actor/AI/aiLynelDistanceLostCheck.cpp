@@ -23,4 +23,14 @@ void LynelDistanceLostCheck::loadParams_() {
     getAITreeVariable(&mLynelAIFlags_a, "LynelAIFlags");
 }
 
+void LynelDistanceLostCheck::calc_() {
+    DistanceLostCheck::calc_();
+}
+
+bool LynelDistanceLostCheck::isTargetLost() const {
+    if (!isBeyondLostDistance())
+        return false;
+    return (*mLynelAIFlags_a & cFlagKeepTarget) == 0;
+}
+
 }  // namespace uking::ai

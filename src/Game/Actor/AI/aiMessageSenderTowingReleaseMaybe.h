@@ -12,7 +12,7 @@ public:
     explicit MessageSenderTowingReleaseMaybe(ksys::act::Actor& actor)
         : uking::act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderTowingReleaseMaybe() override;
+    ~MessageSenderTowingReleaseMaybe() override = default;
 
     void* getUserData() override;
 
