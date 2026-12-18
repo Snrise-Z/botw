@@ -17,6 +17,17 @@ public:
     void calc_() override;
     void loadParams_() override;
 
+    bool canAttack() override;
+    void changeToBattleAttack() override;
+
+    /// @returns whether the actor is currently outside the camera's view. When the actor is in
+    /// hide mode it always counts as out of view.
+    virtual bool isOutOfCameraView();
+
+    /// Picks a random offset on the side of the screen the actor is outside of and stores it in
+    /// @a offset. Used by the out-of-camera attack child.
+    void calcRandomSideOutScreenAttackOffset(sead::Vector3f* offset);
+
 protected:
     // static_param at offset 0x90
     const int* mOutScreenAttackNum_s{};
@@ -26,12 +37,15 @@ protected:
     const float* mOutScrnAtkOffset_s{};
     // static_param at offset 0xa8
     const float* mOutScrnAtkOffsetY_s{};
+    /// Number of out-of-camera attacks the actor has performed so far.
     // 0xb0
-    s32 _b0{};
+    s32 mOutScreenAttackCount{};
+    /// Whether the actor has been seen inside the camera's view; once set it stays set.
     // 0xb4
-    bool _b4{};
+    bool mIsInCameraView{};
+    /// Offset added to the target position while setting up an out-of-camera attack.
     // 0xb8
-    sead::Vector3f _b8;
+    sead::Vector3f mOutScreenAttackOffset;
 };
 KSYS_CHECK_SIZE_NX150(ShootingEnemyBattle, 0xc8);
 
