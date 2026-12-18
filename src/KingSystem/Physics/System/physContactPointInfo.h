@@ -85,6 +85,18 @@ public:
         mSubscribedLayers[1].makeAllOne();
     }
 
+    /// Unsubscribe from the given layer.
+    void unsubscribeLayer(ContactLayer layer) {
+        mSubscribedLayers[int(getContactLayerType(layer))].resetBit(
+            getContactLayerBaseRelativeValue(layer));
+    }
+
+    /// Add every contact layer to mask 2 (used to request immediate callbacks for every layer).
+    void enableAllLayersInMask2() {
+        mLayerMask2[0].makeAllOne();
+        mLayerMask2[1].makeAllOne();
+    }
+
     void setLayerMasks(const LayerMaskBuilder& builder) {
         for (int i = 0; i < NumContactLayerTypes; ++i) {
             mSubscribedLayers[i] = builder.getMasks()[i].layers;

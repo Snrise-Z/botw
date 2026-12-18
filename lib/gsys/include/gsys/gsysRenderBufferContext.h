@@ -32,6 +32,7 @@ public:
     private:
         friend class ModelSceneContext;
         friend class ModelSceneBuffer;
+        friend class RenderBufferContext;
 
         agl::RenderBuffer mRenderBuffer;        // 0x000
         agl::RenderTargetColor mColor0;         // 0x068
@@ -66,6 +67,7 @@ public:
     private:
         friend class ModelSceneBuffer;
         friend class ModelSceneContext;
+        friend class RenderBufferContext;
         friend class VfxDrawProcedural;
 
         u32 _0 = 0;                 // 0x0000
@@ -110,8 +112,18 @@ public:
     /// Clears the render buffers of the screen buffer that is drawn for the given view index.
     void clear(s32 view_index);
 
+    /// Copies the given texture data into the colour target of the full or the half resolution
+    /// screen buffer, keeping the target's current array slice and mip level.
+    void applyColorTargetTextureData(s32 view_index, const agl::TextureData& texture,
+                                     bool half_resolution);
+
     /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
     /// index selects the first context.
+    Context& getContext(s32 view_index) {
+        return static_cast<u32>(view_index) < static_cast<u32>(mScreenBufferCount) ?
+                   mContexts[view_index] :
+                   *mContexts;
+    }
     const Context& getContext(s32 view_index) const {
         return static_cast<u32>(view_index) < static_cast<u32>(mScreenBufferCount) ?
                    mContexts[view_index] :
