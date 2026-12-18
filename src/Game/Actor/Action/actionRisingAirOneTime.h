@@ -19,6 +19,8 @@ public:
 
 protected:
     void calc_() override;
+    /// Forwards to the wind volume helper; the helper's class is not modelled yet.
+    void activateCurrent() override;
 
     // static_param at offset 0x80
     const float* mLostCounter_s{};
