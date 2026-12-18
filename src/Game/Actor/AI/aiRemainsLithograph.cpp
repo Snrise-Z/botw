@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiRemainsLithograph.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 RemainsLithograph::RemainsLithograph(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -10,8 +12,46 @@ bool RemainsLithograph::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-void RemainsLithograph::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+void RemainsLithograph::enter_(ksys::act::ai::InlineParamPack*) {
+    auto* actor = mActor;
+    if (actor->isWaitRevivalForUsed()) {
+        changeChild("動作完了");
+        return;
+    }
+
+    if (actor->hasPlacementLinkForBasicSig() && !actor->checkBasicSig())
+        changeChild("オフ待機");
+    else
+        changeChild("オン待機");
+}
+
+// NON_MATCHING: identical logic; the compiler keeps the string-class vtable address and its
+// address point in different registers and rebuilds the address point for each temporary string,
+// which adds two extra instructions and breaks up the pair store of the temporary.
+void RemainsLithograph::calc_() {
+    auto* actor = mActor;
+    auto* child = getCurrentChild();
+
+    if (child->isChangeable() || child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("オフ待機") && actor->checkBasicSig()) {
+            changeChild("オン");
+            return;
+        }
+        if (isCurrentChild("オン待機") && actor->hasPlacementLinkForBasicSig() &&
+            !actor->checkBasicSig()) {
+            changeChild("オフ");
+            return;
+        }
+    }
+
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("オン")) {
+            changeChild("オン待機");
+            return;
+        }
+        if (isCurrentChild("オフ"))
+            changeChild("オフ待機");
+    }
 }
 
 void RemainsLithograph::leave_() {

@@ -24,6 +24,8 @@ target_sources(uking PRIVATE
   actActorTimer.cpp
   actActorTimer.h
   actActorUnitList.h
+  actAnimalGearSpeed.h
+  actAnimalGearSpeedRecord.h
   actArmorBase.cpp
   actArmorBase.h
   actASEvents.cpp

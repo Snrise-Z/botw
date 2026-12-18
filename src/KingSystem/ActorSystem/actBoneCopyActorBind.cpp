@@ -4,7 +4,7 @@ namespace ksys::act {
 
 BoneCopyActorBind::BoneCopyActorBind() = default;
 
-bool BoneCopyActorBind::updateAfterWorldMatrix() {
+bool BoneCopyActorBind::updateAfterWorldMatrix(ksys::act::Actor* actor) {
     return false;
 }
 

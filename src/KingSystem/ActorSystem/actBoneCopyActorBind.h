@@ -42,7 +42,7 @@ private:
 
 protected:
     /// Always returns false: the bind is updated on demand, not after the world matrix update.
-    bool updateAfterWorldMatrix() override;
+    bool updateAfterWorldMatrix(ksys::act::Actor* actor) override;
 };
 KSYS_CHECK_SIZE_NX150(BoneCopyActorBind, 0x48);
 

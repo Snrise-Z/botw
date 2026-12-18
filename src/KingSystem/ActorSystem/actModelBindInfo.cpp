@@ -8,7 +8,7 @@ ModelBindInfo::ModelBindInfo() {
     mBindType = 0;
 }
 
-bool ModelBindInfo::updateAfterWorldMatrix() {
+bool ModelBindInfo::updateAfterWorldMatrix(ksys::act::Actor* actor) {
     return false;
 }
 
