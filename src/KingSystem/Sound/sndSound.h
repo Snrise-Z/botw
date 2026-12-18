@@ -25,6 +25,7 @@ class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
 class SceneSoundCtrl;
+class SoundProxyMgr;
 class SoundShieldingAreaMgr;
 class UiSoundMgr;
 
@@ -96,7 +97,7 @@ public:
     // 0x98
     SceneSoundCtrl* mSceneSoundCtrl{};
     // 0xa0
-    u8 _a0[8];
+    SoundProxyMgr* mSoundProxyMgr{};
     // 0xa8
     SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
     // 0xb0
