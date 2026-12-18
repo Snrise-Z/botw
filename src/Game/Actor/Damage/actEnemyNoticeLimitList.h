@@ -33,6 +33,12 @@ bool tryAddToEnemyNoticeLimitList(EnemyNoticeLimitList* list, const EnemyNoticeL
 /// Returns whether the interval during which enemies are not allowed to start an attack is over.
 bool isEnemyAttackPermitIntervalOver(EnemyNoticeLimitList* list, ksys::act::Actor* actor);
 
+/// Starts the interval during which enemies are not allowed to start an attack, unless it is
+/// already running; @a seconds is used as the new interval. Returns whether the interval was
+/// started.
+bool tryStartEnemyAttackPermitInterval(EnemyNoticeLimitList* list, ksys::act::Actor* actor,
+                                       s32 seconds);
+
 /// Returns whether @a actor is in @a list.
 bool isInEnemyNoticeLimitList(EnemyNoticeLimitList* list, ksys::act::BaseProc* actor);
 

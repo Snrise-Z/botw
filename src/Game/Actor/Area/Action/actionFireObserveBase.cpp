@@ -2,9 +2,8 @@
 
 namespace uking::action {
 
-FireObserveBase::FireObserveBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
-
-FireObserveBase::~FireObserveBase() = default;
+FireObserveBase::FireObserveBase(const InitArg& arg)
+    : ksys::act::ai::Action(arg), ChemicalElementObserver(this) {}
 
 void FireObserveBase::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
