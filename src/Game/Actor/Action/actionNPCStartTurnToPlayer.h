@@ -19,7 +19,9 @@ protected:
     // dynamic_param at offset 0x20
     float* mTurnRange_d{};
 
-    float mValue;
+    /// Half of the turn range, sent to the actor with the "start turning" message.
+    float mValue{};  // 0x28
 };
+KSYS_CHECK_SIZE_NX150(NPCStartTurnToPlayer, 0x30);
 
 }  // namespace uking::action
