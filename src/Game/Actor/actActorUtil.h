@@ -777,6 +777,11 @@ void onEatActor(ksys::act::Actor* actor, const sead::SafeString& name);
 /// The body (0x7100e80d18) has not been decompiled yet; only its signature is known.
 void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Returns whether @a actor considers @a target a favourite target to eat; used by the child
+/// selectors that pick the held or favoured actor.
+/// The body (0x710073a010) has not been decompiled yet; only its signature is known.
+bool isFavoriteEatTarget(ksys::act::Actor* actor, ksys::act::BaseProc* target);
+
 /// Toggles the "priest boss free moving" state of @a actor; @a free_moving selects whether the
 /// boss's body is moved by the character controller.
 /// The body (0x710071e0d8) has not been decompiled yet; only its signature is known.
