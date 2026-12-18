@@ -20,7 +20,7 @@ namespace {
 /// Message sent to the actor when it is hit by an observer action; the snowball breaks.
 constexpr u32 cBreakMessageType = 0x03000009;
 /// Name of the child state the snowball switches to when it breaks.
-constexpr const char* cBreakChildName = "壊れ";
+constexpr const char* cBreakChildName = "壊れる";
 /// Tag of the actors whose contacts with the snowball do not count as snow. Only the hash of the
 /// tag is known.
 constexpr u32 cIgnoreSnowContactTag = 0xc1b8f3f0;

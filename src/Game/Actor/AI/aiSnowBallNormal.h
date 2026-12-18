@@ -51,19 +51,15 @@ protected:
 
     /// The actor's position on the previous frame; the snowball grows by the distance it has
     /// rolled since then.
-    // 0x148
-    sead::Vector3f mPrevPos{0.0f, -100.0f, 0.0f};
+    sead::Vector3f mPrevPos{0.0f, -100.0f, 0.0f};  // 0x148
     /// The rigid body's mass divided by the cube of the actor's scale when the lift state was
     /// reset; used to derive the impulse threshold scale while the snowball is shrinking.
-    // 0x154
-    f32 mBaseMass{1.0f};
+    f32 mBaseMass{1.0f};  // 0x154
     /// Half of the bounding radius of the actor dropped by the first entry of the first drop
     /// table, or 0 if there is no such entry.
-    // 0x158
-    f32 mDropItemHalfSize{};
+    f32 mDropItemHalfSize{};  // 0x158
     /// Set once the snowball has grown enough for its drops to no longer be suppressed.
-    // 0x15c
-    bool mDropsEnabled{};
+    bool mDropsEnabled{};  // 0x15c
 };
 KSYS_CHECK_SIZE_NX150(SnowBallNormal, 0x160);
 
