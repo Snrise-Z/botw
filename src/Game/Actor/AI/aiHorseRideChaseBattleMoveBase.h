@@ -20,7 +20,9 @@ protected:
     void calc_() override;
     bool handleMessage_(const ksys::Message& message) override;
 
-    /// Returns the distance zone to the enemy target, from 0 (far) to 3 (close).
+    /// Returns the distance zone to the enemy target: 0 when the target is further along the
+    /// actor's front axis than the speed-up distance, 2 when it is closer than the slow-down
+    /// distance, 1 when it is in between, and 3 when the actor has no enemy target.
     s32 getTargetDistanceZone();
 
     virtual void changeGear(s32 gear);

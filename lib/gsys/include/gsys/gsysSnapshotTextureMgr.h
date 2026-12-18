@@ -74,12 +74,9 @@ private:
     agl::RenderBuffer mExpansionBuffer;            // 0x698
     agl::utl::DebugTexturePage mDebugTexturePage;  // 0x700
     bool mEnabled;                                 // 0x940
-    // The repository's agl::env::EnvObjMgr model only covers the part the previous callers needed,
-    // so it is smaller than the original object. The unmodelled tail is left unnamed for now.
-    agl::env::EnvObjMgr mEnvObjMgr;       // 0x948
-    u8 _bb0[0x228];                       // 0xbb0
-    agl::lght::LightMapMgr mLightMapMgr;  // 0xdd8
-    ExpansionColor mExpansionColor;       // 0x3de0
+    agl::env::EnvObjMgr mEnvObjMgr;                // 0x948
+    agl::lght::LightMapMgr mLightMapMgr;           // 0xdd8
+    ExpansionColor mExpansionColor;                // 0x3de0
 };
 KSYS_CHECK_SIZE_NX150(SnapshotTextureMgr, 0x4138);
 

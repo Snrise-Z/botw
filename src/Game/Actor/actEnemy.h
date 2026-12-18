@@ -137,6 +137,10 @@ public:
     /// Increments the number of enemies of this type that the player has defeated.
     void incrementDefeatedCount();
 
+    /// Increments the number of arrows this enemy has shot, up to the limit set in its info data.
+    /// The body (0x7100016494) has not been decompiled yet; only its signature is known.
+    void incrementShotArrowCount();
+
     /// Increments the number of giants or sandworms that the player has defeated.
     void incrementGiantOrSandwormDefeatCount();
 
