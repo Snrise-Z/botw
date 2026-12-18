@@ -162,12 +162,15 @@ int apQueryPlayerRideHorse(const evfl::QueryArg&) {
     return (player->mStateFlags >> 17) & 1;
 }
 
-// NON_MATCHING: the query key is converted from the "ActorName" literal instead of the
-// shared SafeString table, so the termination-assurance call and the runtime length
-// computation differ; the compared strings are the same.
+// NON_MATCHING: the key SafeString is reproduced as a standalone symbol instead of as a
+// member of the shared query table, so it is addressed without the table base offset; the
+// compared strings and the returned values are identical.
+// The flow parameter that holds the eco area actor name.
+static sead::SafeString sEcoAreaActorNameParam{"ActorName"};
+
 int apQueryEcoAreaActorName(const evfl::QueryArg& arg) {
     ore::StringView actor_name;
-    if (!arg.param_accessor.FindString(&actor_name, "ActorName"))
+    if (!arg.param_accessor.FindString(&actor_name, sEcoAreaActorNameParam.cstr()))
         return -1;
 
     sead::SafeString name;
