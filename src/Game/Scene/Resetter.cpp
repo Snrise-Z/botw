@@ -199,20 +199,17 @@ void Resetter::calc() {
     }
 
     case Phase::DeletingActors: {
-        if (mResetOption == 1) {
-            mPhase = Phase::WarpingPlayer;
-            break;
-        }
+        if (mResetOption != 1) {
+            sead::Vector3f reset_pos = sead::Vector3f::zero;
+            if (mWarpPlayer) {
+                reset_pos = mResetTransform.getTranslation();
+            } else if (auto* player = act::PlayerInfo::instance()->getPlayer()) {
+                reset_pos = player->getMtx().getTranslation();
+            }
 
-        sead::Vector3f reset_pos = sead::Vector3f::zero;
-        if (mWarpPlayer) {
-            reset_pos = mResetTransform.getTranslation();
-        } else if (auto* player = act::PlayerInfo::instance()->getPlayer()) {
-            reset_pos = player->getMtx().getTranslation();
+            ksys::act::deleteAllActors(mResetType == 1, mActorNames, mResetOption == 2, reset_pos,
+                                       mClearGearMgrTargets);
         }
-
-        ksys::act::deleteAllActors(mResetType == 1, mActorNames, mResetOption == 2, reset_pos,
-                                   mClearGearMgrTargets);
         mPhase = Phase::WaitingForActorsDeleted;
         break;
     }
