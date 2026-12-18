@@ -258,6 +258,8 @@ public:
     /// Returns the actor's static compound rigid body group, or nullptr if there is none.
     phys::StaticCompoundRigidBodyGroup* const& getFieldBodyGroup() const { return mFieldBodyGroup; }
     as::ASList* getASList() const { return mASList; }
+    /// Returns the AS list unless it is the dummy list that actors without animations use.
+    as::ASList* getASListIfValid() const;
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 

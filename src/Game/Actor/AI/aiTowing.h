@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,8 +17,48 @@ public:
     void loadParams_() override;
 
 protected:
-    // FIXME: remove this
-    u8 pad_0x38[0x40];
+    void calc_() override;
+
+    /// Returns whether the towing dash may start: the actor has to be on the ground and the
+    /// dash state has to allow a transition.
+    bool canDash() const;
+    /// Returns whether the dash timer has passed the point at which the dash ends.
+    bool hasDashTimerEnded() const;
+    /// Writes the distance to the air wall ahead to @a out_distance and its direction to
+    /// @a out_result (0: none, 1: right, 2: left).
+    void checkAirWallDistance(f32* out_distance, s32* out_result) const;
+
+    virtual void updateDashState();
+    virtual void updateChildAndTargetSpeed();
+    virtual void updateVelocity();
+    virtual void updateAnimationKeys();
+    virtual void updateExtra();
+
+    // 0x38
+    s32 mDashState{};
+    // 0x3c
+    f32 mSpeed{};
+    // 0x40
+    f32 mAddSpeed{};
+    // 0x44
+    f32 mTowingParam{};
+    // 0x48
+    f32 mTurnSpeed{};
+    // 0x4c
+    f32 mTurnRate{};
+    // 0x50
+    ksys::Timer mStopTowingTimer;
+    // 0x5c
+    ksys::Timer mKeepTimer;
+    // 0x68
+    ksys::Timer mDashTimer;
+    // 0x74
+    u8 _74[1]{};
+    // 0x75
+    bool mReleased{};
+    // 0x76
+    u8 _76[2]{};
+
     // static_param at offset 0x78
     const int* mKeepMaxTime_s{};
     // static_param at offset 0x80

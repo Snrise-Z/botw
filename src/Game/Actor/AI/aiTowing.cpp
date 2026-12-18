@@ -1,7 +1,12 @@
 #include "Game/Actor/AI/aiTowing.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::ai {
 
+// NON_MATCHING: clang merges the zero-initialisation of the towing members into a single memset;
+// the values stored are identical.
 Towing::Towing(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 Towing::~Towing() = default;
@@ -29,6 +34,30 @@ void Towing::loadParams_() {
     getStaticParam(&mAttFrontRate_s, "AttFrontRate");
     getStaticParam(&mSandCheckLength_s, "SandCheckLength");
     getStaticParam(&mSandCheckAngle_s, "SandCheckAngle");
+}
+
+// NON_MATCHING: clang folds the OR of the on-ground flag in the low-speed path away, dropping two
+// instructions; the value returned is identical.
+bool Towing::canDash() const {
+    bool off_ground;
+    if (auto* controller = mActor->getCharacterController())
+        off_ground = controller->getState() != 0;
+    else
+        off_ground = true;
+
+    if (mSpeed < *mStandardSpeed_s) {
+        if (off_ground)
+            return false;
+        return mDashState == 3;
+    }
+
+    if (off_ground || mDashState == 0)
+        return !off_ground;
+    return mDashState == 3;
+}
+
+bool Towing::hasDashTimerEnded() const {
+    return mDashTimer.hasEnded(26.0f);
 }
 
 }  // namespace uking::ai

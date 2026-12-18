@@ -5,6 +5,10 @@
 #include "Game/Actor/Camera/actCameraControlBlock.h"
 #include "Game/Actor/Camera/actCameraSnapshotState.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
 namespace uking::act {
 
 class CameraAccessor;
@@ -17,6 +21,10 @@ public:
 
     CameraControlBlock& getControlBlock() { return mControlBlock; }
     const CameraControlBlock& getControlBlock() const { return mControlBlock; }
+
+    /// Sets the turn parameters the sand seal camera follows from @a turn_param.
+    static void setSunazarashiTurnParam(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                        void* turn_param);
 
 private:
     // 0x000
