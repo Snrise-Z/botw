@@ -16,6 +16,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Checks the hits recorded in the actor's attack info list.
+    /// @param hit_special_actor set when a hit on a special actor was found
+    /// @param hit_player set when a hit on the player was found
+    /// @returns whether the attack info list contains any hit on a valid actor
+    virtual bool checkAttackInfoHits(bool* hit_special_actor, bool* hit_player);
+
     // static_param at offset 0x38
     const int* mAtAttr_s{};
     // static_param at offset 0x40
