@@ -138,6 +138,10 @@ void debugPrintMaybe(const u32* flags, const sead::Vector3f& pos, const sead::Co
 /// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
 bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 
+/// Returns whether @a actor is expected to hit the ground during this frame.
+/// The body (0x71005e1064) has not been decompiled yet; only its signature is known.
+bool willHitGroundThisFrame(ksys::act::Actor* actor);
+
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
@@ -190,6 +194,10 @@ const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
 
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
+
+/// Returns whether the actor's enemy target is the player.
+/// The body (0x71005d8fbc) has not been decompiled yet; only its signature is known.
+bool isEnemyTargetPlayer(ksys::act::Actor* actor);
 
 /// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
 ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
