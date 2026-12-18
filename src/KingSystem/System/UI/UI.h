@@ -128,4 +128,8 @@ void closeMessageTipsScreen();
 /// yet; only its signature is known.
 void setFadeColor(const sead::Color4f& color);
 
+/// Returns the index of the screen with the given name, or 99 if no such screen exists.
+/// The body (0x71010ad724) has not been decompiled yet; only its signature is known.
+s32 getScreenIdxByName(const char* name);
+
 }  // namespace ksys::ui
