@@ -20,6 +20,10 @@ protected:
 
     // dynamic_param at offset 0x20
     int* mValidInput_d{};
+    // 0x28: pad bits that finish the action when triggered on the touch controller
+    u32 mPadTrigMask{};
+    // 0x2c: pad bits that finish the action when triggered on the touch controller wrapper
+    u32 mWrapperTrigMask{};
 };
 
 }  // namespace uking::action

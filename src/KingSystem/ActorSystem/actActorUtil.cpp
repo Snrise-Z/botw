@@ -48,6 +48,7 @@ sead::SafeString sStrAtk = "Atk";
 sead::SafeString sStrTgt = "Tgt";
 sead::SafeString sStrBody = "Body";
 sead::SafeString sStrChemical = "Chemical";
+sead::SafeString sStrGeneralSensor = "GeneralSensor";
 sead::SafeString sStrAtvKeyActorSaveDataIndex = "AtvKeyActorSaveDataIndex";
 sead::SafeArray<const char*, 6> sArrowTypes{{
     "NormalArrow",
@@ -686,6 +687,10 @@ const sead::SafeString& getStr_Body() {
 
 const sead::SafeString& getStr_Chemical() {
     return sStrChemical;
+}
+
+const sead::SafeString& getStr_GeneralSensor() {
+    return sStrGeneralSensor;
 }
 
 const sead::SafeString& getStr_AtvKeyActorSaveDataIndex() {
