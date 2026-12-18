@@ -64,6 +64,16 @@ public:
             RenderFlag_ReducedQuarter = 1 << 22,
         };
 
+        /// The per-view state of the normalized linear depth buffer.
+        enum NldFlag : u32 {
+            /// The normalized linear depth of the full resolution buffer is available.
+            NldFlag_FullValid = 1 << 0,
+            /// The normalized linear depth of the reduced buffer is available.
+            NldFlag_ReducedValid = 1 << 11,
+            /// The normalized linear depth of the half resolution buffer is available.
+            NldFlag_HalfValid = 1 << 12,
+        };
+
     private:
         friend class ModelSceneBuffer;
         friend class ModelSceneContext;
@@ -72,7 +82,7 @@ public:
 
         u32 _0 = 0;                 // 0x0000
         u32 mRenderFlags = 0;       // 0x0004: Context::RenderFlag
-        u32 _8 = 0;                 // 0x0008
+        u32 mNldFlags = 0;          // 0x0008: Context::NldFlag
         sead::Viewport mViewport0;  // 0x0010
 
         agl::RenderBuffer mRenderBuffer0;  // 0x0038
@@ -116,6 +126,21 @@ public:
     /// screen buffer, keeping the target's current array slice and mip level.
     void applyColorTargetTextureData(s32 view_index, const agl::TextureData& texture,
                                      bool half_resolution);
+
+    /// Releases the render buffers the given mask selects from the screen buffer.
+    void release(s32 view_index, u32 mask);
+
+    /// Expands the depth buffer of the screen buffer into the half resolution.
+    void expandDepthBuffer(agl::DrawContext* draw_context, s32 view_index);
+    /// Updates the half resolution copy of the indirect buffer.
+    void updateHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+
+    /// Binds the half resolution buffer and allocates it if requested.
+    bool beginHalfBuffer(agl::DrawContext* draw_context, s32 view_index, bool alloc);
+    void endHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+    /// Binds the reduced quarter resolution buffer and allocates it if needed.
+    bool beginQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
+    void endQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
 
     /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
     /// index selects the first context.
