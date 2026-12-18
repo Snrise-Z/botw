@@ -207,9 +207,12 @@ public:
     /* 0x50 */ f32 mSpecularPowerScale = 1.0f;
     /* 0x54 */ u32 _54 = 1;
     /// NOTE: the pass owns four sead::GraphicsContext members here (at 0x58, 0xcc, 0x140 and 0x1b4,
-    /// 0x74 bytes apart, like a whole context that is copied with a 0x74 byte memcpy in
-    /// agl::pfx::DepthOfField::drawCompose_). They are still one gap; the region keeps the offsets
-    /// of every member that follows.
+    /// 0x74 bytes apart). sead::GraphicsContext is four bytes longer in this tree than in the
+    /// original (a whole context is copied with a 0x74 byte memcpy in
+    /// agl::pfx::DepthOfField::drawCompose_ and the four members and the context of Context below
+    /// are 0x74 bytes apart in the original), so the members cannot be modelled here without
+    /// shifting everything that follows them. They stay a gap, which keeps the offsets of every
+    /// other member, until sead::GraphicsContext is fixed.
     /* 0x58 */ u8 _58[0x1d0];
     /// Not modelled yet: the debug texture page, the light buffer texture data and the parameter
     /// curves of the specular power texture.
