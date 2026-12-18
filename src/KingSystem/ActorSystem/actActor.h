@@ -284,6 +284,8 @@ public:
     /// resource's "Delete" lists (0x7100ee1e94).
     bool isInTimeAndWeather() const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
+    /// Returns how deep the actor is in water, or -1 if it is not (fully) submerged.
+    f32 getDepthInWater() const;
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     sead::Vector3f& getScale() { return mScale; }
