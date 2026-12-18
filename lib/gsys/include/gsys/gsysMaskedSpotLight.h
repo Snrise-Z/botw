@@ -55,17 +55,6 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(MaskedSpotLight, 0x448);
 
-/// Owns the list of the MaskedSpotLight instances of a model scene.
-class MaskedSpotLightRig {
-public:
-    static const agl::env::TypeInfo* sTypeInfo;
-
-    using Light = MaskedSpotLight;
-
-    u8 _00[0x260];                                              // 0x000
-    sead::OffsetList<LightRigObj<MaskedSpotLight>> mInstances;  // 0x260
-};
-
 extern template class LightRigObj<MaskedSpotLight>;
 
 }  // namespace gsys
