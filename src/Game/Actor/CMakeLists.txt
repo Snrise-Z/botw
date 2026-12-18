@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
   actDynamicActor.h
   actEnemy.cpp
   actEnemyAttackInterval.h
+  actEnemyEyeLidBones.h
   actEnemyNavCostModifier.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp

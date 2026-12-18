@@ -521,12 +521,12 @@ Address,Quality,Size,Name
 0x0000007100013b50,O,000208,_ZN5uking3act5Enemy18createDamageStatusEPN4sead4HeapE
 0x0000007100013c20,O,000160,_ZN5uking3act5Enemy26deleteAndCreateDropAndEmitEi
 0x0000007100013cc0,U,001608,uking::act::Enemy::calcDamage
-0x0000007100014308,U,000164,uking::act::Enemy::onPreDeleteStart_
+0x0000007100014308,O,000164,_ZN5uking3act5Enemy17onPreDeleteStart_ERN4ksys3act8BaseProc10PrepareArgE
 0x00000071000143ac,U,000732,uking::act::Enemy::preDelete2_
 0x0000007100014688,U,001700,uking::act::Enemy::init_
 0x0000007100014d2c,U,000004,uking::act::ActorInstParams::dtor
-0x0000007100014d30,U,000092,uking::act::Enemy::frameEndCalc
-0x0000007100014d8c,U,000376,uking::act::Enemy::startPreparingForPreDelete_
+0x0000007100014d30,O,000092,_ZN5uking3act5Enemy14refreshEffectsEv
+0x0000007100014d8c,O,000376,_ZN5uking3act5Enemy27startPreparingForPreDelete_Ev
 0x0000007100014f04,U,000336,uking::act::Enemy::getEquipItemParamName
 0x0000007100015054,U,000996,uking::act::Enemy::createInitialWeapons
 0x0000007100015438,U,000072,uking::act::Enemy::setWeaponProcLink
