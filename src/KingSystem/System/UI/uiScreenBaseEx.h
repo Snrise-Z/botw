@@ -26,6 +26,9 @@ public:
     /// Returns the control that the given group index and item index select, or null.
     Control* getControlByGroupIndex(s32 groupIndex, s32 index);
 
+    /// Returns the number of controls that belong to the group with the given index.
+    s32 getNumControlsInGroup(s32 group_index) const;
+
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
 

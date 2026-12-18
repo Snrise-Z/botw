@@ -1,15 +1,20 @@
 #include "Game/Actor/actWolfLink.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadSafeString.h>
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/AI/aiIsAliveEnemyOrWolfOrBearActorFilter.h"
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/Damage/actClothReactionUnit.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/System/actActorAtk.h"
+#include "Game/Actor/System/actAtkSensor.h"
 #include "Game/Actor/System/actWolfLinkMgr.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actRideable.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSensor.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
@@ -18,11 +23,18 @@
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
+#include "KingSystem/ActorSystem/actLodState.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectAttack.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectCureItem.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectWolfLink.h"
+#include "KingSystem/System/StatisticsMgr.h"
 
 namespace uking::act {
 
@@ -47,6 +59,8 @@ WolfLink::WolfLink(const CreateArg& arg)
       mClearTargetMessageSender(*this) {
     mSensorAttackPlayerFilterEntry.mCallback = &mSensorAttackPlayerFilter;
 }
+
+WolfLink::~WolfLink() = default;
 
 // NON_MATCHING: the inlined constructor initialises the same fields to the same values; our
 // compiler additionally zero-initialises the RainStops timers through ksys::Timer's default
@@ -263,7 +277,7 @@ u64 WolfLink::getCurrentTargetRestrictedType() {
 s32 WolfLink::getDefensePower() {
     const f32 base = mWolfLinkParam->mDefenseBase.ref();
     const f32 heart_mod = mWolfLinkParam->mDefenseHeartMod.ref();
-    const s32 hearts = getMaxLife() / 4;
+    const s32 hearts = getMaxHp() / 4;
     return static_cast<s32>(base + heart_mod * hearts);
 }
 
@@ -271,7 +285,7 @@ s32 WolfLink::getBaseAtkPower() {
     const f32 base = mWolfLinkParam->mAttackBase.ref();
     const f32 heart_mod = mWolfLinkParam->mAttackHeartMod.ref();
     const bool powered_up = mFlags.isOnBit(12);
-    const s32 hearts = getMaxLife() / 4;
+    const s32 hearts = getMaxHp() / 4;
 
     s32 power = static_cast<s32>(base + heart_mod * hearts);
     if (powered_up)
@@ -688,6 +702,337 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
 
     mSearchType = search_type;
     return true;
+}
+
+s32 WolfLink::getMaxHp() {
+    return mMaxLife;
+}
+
+// NON_MATCHING: the timer loop is strength-reduced (pointer increment instead of the original's
+// indexed access with a range clamp) and the register allocation differs; the arithmetic and the
+// calls are identical.
+void WolfLink::preCalc() {
+    Enemy::preCalc();
+
+    if (mClothReactionUnit) {
+        if (auto* bg_ground = mClothReactionUnit->mBgGround) {
+            auto* controller = getCharacterController();
+            if (controller && controller->isOnGround()) {
+                if (!bg_ground->mIsActive)
+                    bg_ground->activate();
+            } else {
+                if (bg_ground->mIsActive)
+                    bg_ground->deactivate();
+            }
+        }
+    }
+
+    const f32 time_scale = mLodState ? mLodState->getTimeScale() : 0.0f;
+    for (s32 i = 0; i != 19; ++i) {
+        if (mTimers[i].value > sead::Mathf::epsilon()) {
+            mTimers[i].value = mTimers[i].value + time_scale * mTimers[i].rate;
+            mTimers[i].update();
+        }
+    }
+
+    updateRestrictedTargets();
+    updateInvincibleAndPowerUpTimers();
+
+    if (auto* controller = getCharacterController()) {
+        const f32 speed = controller->getSpeed() / 11.0f;
+        uking::ai::emitNoise(speed + speed, this, true, false);
+    }
+
+    updateSafeRestartPos();
+
+    if (auto* nav_mesh = getNavMeshCharacter()) {
+        if (auto* controller = getCharacterController()) {
+            const f32 speed = controller->getSpeed() / 11.0f * 1.25f;
+            nav_mesh->setGoalDir(sead::Vector3f(0.0f, 0.0f, speed));
+        }
+    }
+
+    updateTargetReachableFlag();
+    updateTackleAttackMaybe();
+}
+
+// NON_MATCHING: the compiler strength-reduces the target loop (reloading the array data and size
+// and re-clamping the index on every iteration) and merges the two adjacent timer stores into one
+// wide store; the control flow and the operations are identical.
+void WolfLink::updateRestrictedTargets() {
+    const s32 num_targets = mRestrictedTargets.size();
+    if (num_targets == 0)
+        return;
+
+    s32 num_removed = 0;
+    for (s32 i = 0; i != num_targets; ++i) {
+        RestrictedTarget& target = mRestrictedTargets[i];
+        if (!target.mFlag)
+            break;
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        bool remove = false;
+        if (!target.mLink.hasProc() || !ksys::act::acquireActor(&target.mLink, &accessor)) {
+            remove = true;
+        } else {
+            switch (target.mType) {
+            case 1:
+            case 3:
+                target.mTimer.update();
+                if (target.mTimer.value <= sead::Mathf::epsilon()) {
+                    if (!accessor.getRideable() && accessor.getProfile() == "Guardian") {
+                        remove = true;
+                    } else {
+                        const sead::Vector3f pos = accessor.getActorMtx().getTranslation();
+                        if (checkNavMeshLineOfSightForCharacterMaybe(nullptr, getNavMeshCharacter(),
+                                                                     pos, 10.0f)) {
+                            remove = true;
+                        } else {
+                            target.mTimer.value = 90.0f;
+                            target.mTimer.previous_value = 90.0f;
+                        }
+                    }
+                }
+                break;
+            case 5:
+            case 7:
+                target.mTimer.update();
+                if (target.mTimer.value <= sead::Mathf::epsilon()) {
+                    sead::Vector3f pos = accessor.getActorMtx().getTranslation();
+                    if (isNavMeshFaceTraversableAtPos(3.0f, 0, getNavMeshCharacter(), &pos)) {
+                        remove = true;
+                    } else {
+                        target.mTimer.value = 90.0f;
+                        target.mTimer.previous_value = 90.0f;
+                    }
+                }
+                break;
+            default:
+                target.mTimer.update();
+                if (target.mTimer.value <= sead::Mathf::epsilon())
+                    remove = true;
+                break;
+            }
+        }
+
+        if (remove) {
+            target.mFlag = 0;
+            target.mTimer.rate = -1.0f;
+            target.mType = 0;
+            target.mActorId = -1;
+            target.mLink.reset();
+            ++num_removed;
+        }
+    }
+
+    if (num_removed >= 1) {
+        mRestrictedTargets.heapSort(compareWolfLinkRestrictedTargetActorId, 0,
+                                    sead::Mathi::min(mNumRestrictedTargets, 15));
+        mNumRestrictedTargets = sead::Mathi::clamp(mNumRestrictedTargets - num_removed, 0, 15);
+    }
+}
+
+// NON_MATCHING: the four-iteration sequence loop is not unrolled, so the four name comparisons
+// are emitted as a loop instead of an unrolled chain and the frame is smaller; the logic is
+// identical.
+void WolfLink::updateInvincibleAndPowerUpTimers() {
+    if (!mASList)
+        return;
+
+    if (mTimers[8].value <= sead::Mathf::epsilon()) {
+        getDamageMgr()->mDisableDamageCalc = 0;
+        mFlags.resetBit(2);
+        resetTimer(8);
+        volatile s32 index = 8;
+        setTimerRate(index, 0.0f);
+    }
+
+    if (mTimers[17].value <= sead::Mathf::epsilon()) {
+        mFlags.resetBit(12);
+        volatile s32 index = 17;
+        setTimerRate(index, 0.0f);
+    }
+
+    mASList->setObjectStateFlag(0x42, 0x12, getInWater(), 1);
+    updateRainStopsASKey(&mRainStopsASKeyState);
+
+    if (ksys::act::attentionStuff(this))
+        mFlags.setBit(4);
+    else
+        mFlags.resetBit(4);
+
+    s32 num_matched = 0;
+    bool invoked = false;
+    for (s32 i = 0; i != 4; ++i) {
+        if (mASList->getCurrentASName(0, i) == "Move_Attack") {
+            if (num_matched != 0)
+                return;
+            ++num_matched;
+        }
+        invoked |= mASList->invokeSequenceFunction(0, i, &ksys::as::Sequence::isPlaying);
+    }
+
+    if (invoked && num_matched < 2) {
+        resetTimer(3);
+        volatile s32 index = 4;
+        ksys::Timer& timer = mTimers[index];
+        timer.value = 0.0f;
+        timer.previous_value = 0.0f;
+    }
+}
+
+// NON_MATCHING: only stack slot selection and register allocation differ, and the position copy is
+// split into individual member copies instead of the original's wide copy; the logic is identical.
+void WolfLink::updateSafeRestartPos() {
+    volatile s32 index = 9;
+    if (mTimers[index].value > sead::Mathf::epsilon())
+        return;
+
+    index = 10;
+    if (mTimers[index].value > sead::Mathf::epsilon())
+        return;
+
+    const sead::Vector3f pos = mMtx.getTranslation();
+
+    auto* stats_mgr = ksys::StatisticsMgr::instance();
+    if (stats_mgr->isGridReady()) {
+        u32 mask;
+        if (stats_mgr->queryImpl(reinterpret_cast<f32*>(&mask), 1, mPlayerSafetyStats, &pos)) {
+            f32 x = 0.0f;
+            if (sead::Mathf::abs(pos.x) > 1.1920929e-06f)
+                x = pos.x / 5.0f;
+
+            f32 z = 0.0f;
+            if (sead::Mathf::abs(pos.z) > 1.1920929e-06f)
+                z = pos.z / 5.0f;
+
+            const u32 cell_x =
+                static_cast<u32>((x - static_cast<f32>(sead::Mathf::floor(x))) * 5.0f);
+            const u32 cell_z =
+                static_cast<u32>((z - static_cast<f32>(sead::Mathf::floor(z))) * 5.0f);
+
+            if ((mask & (1u << (cell_z * 5 + cell_x))) == 0)
+                return;
+        }
+    }
+
+    if (!getParam()->getRes().mGParamList->getWolfLink())
+        return;
+    if (getInWater())
+        return;
+
+    if (!getCharacterController())
+        return;
+    if (!getCharacterController()->isOnGround())
+        return;
+
+    resetTimer(9);
+    mRespawnPos = mHomePos;
+    mHomePos = pos;
+}
+
+void WolfLink::updateTargetReachableFlag() {
+    if (!getTargetInfo().mTargetLink.hasProc()) {
+        mFlags.resetBit(13);
+        return;
+    }
+
+    const sead::Vector3f pos = getTargetSurfacePoint();
+    if (pos.isNan()) {
+        mFlags.resetBit(13);
+        return;
+    }
+
+    if (checkNavMeshLineOfSightForCharacterMaybe(nullptr, getNavMeshCharacter(), pos, 10.0f))
+        mFlags.setBit(13);
+    else
+        mFlags.resetBit(13);
+}
+
+// NON_MATCHING: the flag bit tests are lowered with a mask and compare instead of the original's
+// direct bit tests, and register allocation differs; the control flow is identical.
+void WolfLink::updateTackleAttackMaybe() {
+    if (!mASList)
+        return;
+
+    ksys::as::ASEvent event;
+    const bool playing =
+        mASList->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0, 1);
+
+    if (!mFlags.isOnBit(0)) {
+        if (!mFlags.isOnBit(1) && !playing)
+            startTackleAttackMaybe();
+    } else if (!mFlags.isOnBit(1)) {
+        if (!playing || hasAttackInfo(this)) {
+            if (playing)
+                mFlags.setBit(1);
+
+            if (auto* body_group = getPhysics()->findBodyGroupByName(getStr_Atk())) {
+                if (auto* body = body_group->findBodyByHavokName("AtkBody")) {
+                    setBodyContactLayerSensorNoHit(body, nullptr);
+                    if (auto* controller = getCharacterController()) {
+                        controller->setColImpulseScale(1.0f);
+                        mFlags.resetBit(0);
+                    }
+                }
+            }
+        }
+    }
+
+    if (mASList->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isPlaying) ||
+        mASList->isASFinished(0, 0))
+        mFlags.resetBit(1);
+}
+
+// NON_MATCHING: the getBaseAtkPower call goes through a vtable slot three entries earlier than the
+// original (the base-class virtual ordering is not fully modelled yet), the rigid-body name
+// temporary is built on the stack instead of referencing a shared static, and register allocation
+// differs; the logic is identical.
+void WolfLink::startTackleAttackMaybe() {
+    auto* body_group = getPhysics()->findBodyGroupByName(getStr_Atk());
+    if (!body_group)
+        return;
+
+    auto* attack_body = body_group->findBodyByHavokName("AtkBody");
+    if (!attack_body)
+        return;
+
+    const auto* attack = getParam()->getRes().mGParamList->getAttack();
+    const s32 attack_power = attack->mImpulse.ref();
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    u32 attack_attr = 1;
+    if (ksys::act::acquireActor(&getTargetInfo().mTargetLink, &accessor)) {
+        if (mFlags.isOnBit(9) && accessor.getProfile() == "Enemy") {
+            attack_attr = 0x100;
+        } else if (accessor.hasTag(0xa4c7ba34) && !accessor.hasTag(0x35b5afc9)) {
+            const s32 chance = sead::Mathi::max(
+                mWolfLinkParam->mVSStalfosCritChance.ref() - mVSStalfosCritCounter, 0);
+            const u64 roll = static_cast<u64>(static_cast<u32>(chance)) *
+                             sead::GlobalRandom::instance()->getU32();
+            if ((roll & 0x7fffffff00000000ull) == 0) {
+                mVSStalfosCritCounter = 0;
+                attack_attr = 2;
+            } else {
+                ++mVSStalfosCritCounter;
+            }
+        }
+    }
+
+    auto* sensor = getActorAttackSensor(this);
+    sensor->setAttackParams(0.0f, 0x2000, attack_attr, getBaseAtkPower(), attack_power, 0,
+                            attack->mGuardBreakPower.ref(), -1, false, 1, -1);
+
+    if (!attack_body->isAddedToWorld()) {
+        attack_body->setTransform(getMtx());
+        addAttackRigidBodyToWorld(attack_body, nullptr);
+    }
+
+    if (auto* controller = getCharacterController()) {
+        controller->setColImpulseScale(0.2f);
+        resetAttackRigidBodyContactLayer(attack_body, this, nullptr);
+        mFlags.setBit(0);
+    }
 }
 
 }  // namespace uking::act

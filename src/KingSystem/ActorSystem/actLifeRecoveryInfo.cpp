@@ -15,9 +15,9 @@ namespace ksys::act {
 void getLifeRecoverParams(LifeRecoverParams* params, Actor* actor) {
     params->mEnabled = 1;
 
-    const f32 max_life = f32(actor->getMaxLife());
+    const f32 max_life = f32(actor->getMaxHp());
     params->mExtraHpMax = sead::Mathi::ceil(max_life * 0.3f);
-    params->mMaxLife = actor->getMaxLife();
+    params->mMaxLife = actor->getMaxHp();
     params->mRecoverFactor = 0.1f;
     params->mInitialCounter = 45.0f;
     params->mCounterReset = 90.0f;

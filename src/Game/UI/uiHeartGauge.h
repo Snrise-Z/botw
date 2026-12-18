@@ -14,6 +14,17 @@ class LayoutEx;
 
 namespace uking::ui {
 
+class HeartGauge;
+
+/// @return the number of hearts that the given life value corresponds to.
+f32 lifeToHeartCount(s32 life);
+
+/// @return the number of hearts for the given life value, rounded up.
+s32 calcHeartCountFromQuarterLife(u32 quarter_life);
+
+/// Makes @a gauge play its pinch animation.
+void playHeartGaugePinchAnim(HeartGauge* gauge);
+
 /// The state of a single heart entry of the gauge.
 enum class HeartPaneState : s32 {
     /// The pane is detached and hidden.
@@ -45,6 +56,11 @@ public:
 
     void setTargetValue(f32 value);
     void setDisplayedValue(f32 value);
+
+    /// @return the heart count that the gauge is animating towards.
+    f32 getTargetValue() const { return mTargetValue; }
+    /// Enables or disables the gauge's value animation.
+    void setAnimEnabled(bool enabled) { mAnimEnabled = enabled; }
     void setMaxHearts(s32 value, bool animate);
     void setExtraHearts(s32 value);
 
@@ -61,6 +77,8 @@ public:
     void stopHeartUpSoundIfPlaying();
 
 private:
+    friend class HeartGaugePart;
+
     /// A shared pane that renders one partially filled heart at a time. It is handed out by
     /// acquirePartialPane() to at most one HeartPane.
     struct PartialGaugePane {

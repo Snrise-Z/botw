@@ -16,6 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    // The remaining virtuals are not decompiled yet. It keeps the slot layout of the original
+    // vtable (slot 0x118) so that virtuals declared by derived classes keep their original slots.
+    /// Equips the weapons the boss uses in its normal form. The default implementation does
+    /// nothing; the body (0x7100508304) has not been decompiled yet.
+    virtual void equipBossWeapons();
+
 protected:
 };
 

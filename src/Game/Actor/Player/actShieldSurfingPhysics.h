@@ -20,6 +20,9 @@ class Heap;
 }
 
 namespace ksys {
+namespace act {
+class Actor;
+}  // namespace act
 namespace as {
 class ASList;
 }
@@ -27,6 +30,9 @@ namespace phys {
 class BAndSCs;
 class InstanceSet;
 }  // namespace phys
+namespace xlink {
+class ActorEffects;
+}  // namespace xlink
 }  // namespace ksys
 
 namespace uking::act {
@@ -43,7 +49,6 @@ public:
         ksys::act::PlayerLink* mPlayerLink = nullptr;  // 0x00
         ksys::as::ASList* mASList = nullptr;           // 0x08
         bool mGrounded = false;                        // 0x10
-        u8 _11[3] = {};                                // 0x11
         /// Left stick input, cached for other stages of the physics update.
         sead::Vector2f mLeftStick = sead::Vector2f::zero;   // 0x14
         sead::Vector2f mLeftStick2 = sead::Vector2f::zero;  // 0x1c
@@ -51,7 +56,6 @@ public:
         f32 mSpeed = 0.0f;  // 0x24
         /// Whether the shield is considered to be resting on the ground.
         bool mOnGround = false;  // 0x28
-        u8 _29[3] = {};          // 0x29
         /// Linear velocity of the shield body.
         sead::Vector3f mLinearVelocity = sead::Vector3f::zero;  // 0x2c
         /// Component of mLinearVelocity along mBasisX.
@@ -78,7 +82,6 @@ public:
         sead::Matrix34f mTransform2 = sead::Matrix34f::ident;             // 0xd4
         /// Set when one of the contacts belongs to an actor with the shield-surf tag.
         bool mHasTaggedContact = false;  // 0x104
-        u8 _105[3] = {};                 // 0x105
     };
     KSYS_CHECK_SIZE_NX150(GroundContactInfo, 0x108);
 
@@ -119,6 +122,9 @@ public:
     /// Writes a linear velocity to both rigid bodies.
     void setBodiesLinearVelocity(const sead::Vector3f& velocity);
 
+    /// Updates the XLink SLink properties that describe the shield's angle.
+    void setShieldSurfAngleXLinkProperties();
+
 private:
     ShieldSurfingPhysics(ksys::phys::RigidBody* rigid_body,
                          ksys::phys::RigidBody* character_rigid_body,
@@ -146,7 +152,8 @@ private:
     /* 0x88 */ sead::Matrix34f mStartTransform2 = sead::Matrix34f::ident;
     /* 0xb8 */ sead::Vector3f mInertiaLocal{1.0f, 1.0f, 0.2f};
     /* 0xc4 */ f32 mAirTimer = 0.0f;
-    /* 0xc8 */ f32 _c8 = 0.0f;
+    /// Time the shield has been in the landing animation.
+    /* 0xc8 */ f32 mLandTimer = 0.0f;
     /// Time the shield has been resting in the air while airborne.
     /* 0xcc */ f32 mAirRestTimer = 0.0f;
     /// Constraint connecting the shield to the character.
@@ -156,6 +163,8 @@ private:
     /* 0xf0 */ sead::Vector3f mVelocity = sead::Vector3f::zero;
     /* 0xfc */ sead::Vector3f mPosition = sead::Vector3f::zero;
     /* 0x108 */ f32 mMaxContactHeight = 0.0f;
+    /// Untouched by any code in the binary: the 4-byte gap aligns mLayerMaskBuilder, which
+    /// contains a vtable pointer.
     /* 0x10c */ u32 _10c;
     /* 0x110 */ ksys::phys::LayerMaskBuilder mLayerMaskBuilder;
     /* 0x128 */ u32 mStrongImpact = 0;
@@ -166,11 +175,16 @@ private:
     /* 0x154 */ f32 mFrictionScale2 = 1.0f;
     /// Number of frames the controller has been stuck against something.
     /* 0x158 */ u32 mCounter = 0;
-    /* 0x160 */ void* _160 = nullptr;
-    /* 0x168 */ void* _168 = nullptr;
+    /// The player actor that is shield surfing. Its equipped shield actor and the player's own
+    /// model provide the transforms the surf angle SLink properties are computed from; the
+    /// actor's XLink effects are cached in mActorEffects.
+    /* 0x160 */ ksys::act::Actor* mPlayerActor = nullptr;
+    /// The actor's XLink effects; the SLink user instance is used to emit the surfing sounds.
+    /* 0x168 */ ksys::xlink::ActorEffects* mActorEffects = nullptr;
     /// Sound effect played while bumping into something after a big impact.
     /* 0x170 */ xlink2::HandleSLink mBumpSound;
-    /* 0x180 */ xlink2::HandleSLink _180;
+    /// Sound emitted while the shield is being launched into the air.
+    /* 0x180 */ xlink2::HandleSLink mJumpSound;
     /// Time accumulated since the last SLink event.
     /* 0x190 */ f32 mSLinkTimer = 0.0f;
 };

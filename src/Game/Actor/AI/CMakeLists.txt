@@ -1488,6 +1488,8 @@ target_sources(uking PRIVATE
   aiMessageSenderWakeBoardCrashMaybe.h
   aiMessageSenderWeakPointLockOnDisable.cpp
   aiMessageSenderWeakPointLockOnDisable.h
+  aiMessageSenderWeakPointLockOnEnable.cpp
+  aiMessageSenderWeakPointLockOnEnable.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp

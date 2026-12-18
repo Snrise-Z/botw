@@ -24,4 +24,8 @@ protected:
     const bool* mIsBillboard_m{};
 };
 
+/// Returns whether a body in the actor's "PlayerSensor" general sensor body group is
+/// currently colliding with the player.
+bool isPlayerInPlayerSensor(ksys::act::ai::Action* action);
+
 }  // namespace uking::action

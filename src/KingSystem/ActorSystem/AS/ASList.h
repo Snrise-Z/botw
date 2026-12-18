@@ -138,6 +138,10 @@ public:
     /// empty string if there is no such sequence.
     const sead::SafeString& getCurrentASName(s32 a, s32 b) const;
 
+    /// Returns the string currently stored on the object registered under @a object_id, or an
+    /// empty string if no such object exists. The original implementation ignores @a flags.
+    const char* getObjectName(s32 object_id, bool flags) const;
+
     /// Invokes @a func on the sequence at (@a seq_set_idx, @a seq_idx) with @a value as its
     /// argument.
     void invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),
@@ -262,6 +266,11 @@ public:
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).
     bool setObjectValue(s32 object_id, s32 /*flags*/, f32 value);
+
+    /// Like setObjectValue() but clamps @a value to 1.0 when @a clamp is set. The @a flags
+    /// argument is ignored; it is present in the original signature.
+    /// The body (0x710115efd0) has not been decompiled yet; only its signature is known.
+    bool setObjectValueClamped(s32 object_id, f32 value, bool clamp, s32 flags);
 
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
