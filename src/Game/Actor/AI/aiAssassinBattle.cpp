@@ -45,7 +45,7 @@ void AssassinBattle::loadParams_() {
 // NON_MATCHING: pure codegen difference. The generated code only differs in register allocation
 // and instruction scheduling: the actor pointer is reloaded from the AI object instead of being
 // kept in a register, and the address of the tired timer is recomputed instead of being kept in
-// a register. The control flow and every computed value are identical.
+// a register, which makes the function slightly shorter.
 void AssassinBattle::calc_() {
     // Whether the actor or its target is in an area that auto placement must avoid; if it is,
     // the battle is given up on.
@@ -175,7 +175,7 @@ void AssassinBattle::calc_() {
             return;
         }
         if (!mFirstAttackUsed && *mFirstAttackDist_s >= 0.0f &&
-            target_dist_sq() < *mFirstAttackDist_s * *mFirstAttackDist_s) {
+            target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
             mFirstAttackUsed = true;
             changeChildWithTargetPos("速攻");
         }
@@ -197,7 +197,7 @@ void AssassinBattle::calc_() {
             return;
         }
         if (!mFirstAttackUsed && *mFirstAttackDist_s >= 0.0f &&
-            target_dist_sq() < *mFirstAttackDist_s * *mFirstAttackDist_s) {
+            target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
             mFirstAttackUsed = true;
             changeChildWithTargetPos("速攻");
         }
