@@ -57,6 +57,7 @@ target_sources(uking PRIVATE
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
+  actGearASFrameRange.h
   actGelEnemy.h
   actGiantArmor.cpp
   actGiantArmor.h
@@ -98,6 +99,7 @@ target_sources(uking PRIVATE
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actOctarockFormChangeUnit.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
