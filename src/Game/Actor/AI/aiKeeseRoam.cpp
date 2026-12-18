@@ -51,7 +51,8 @@ void KeeseRoam::loadParams_() {
 
 // NON_MATCHING: the actor position, roam offset and raycast hit position locals are assigned
 // different stack slots and registers, and the arithmetic and float comparisons are scheduled in a
-// different order. This is codegen-only; the values and result are identical.
+// different order. This is codegen-only; the values and result are identical. The random-angle
+// multiplier is the original's 0x40490FDA (3.1415926f), which is one ULP below sead::Mathf::pi().
 bool KeeseRoam::pickRoamTargetPos(sead::Vector3f* pos) {
     const sead::Vector3f actor_pos = getActor()->getMtx().getTranslation();
 
@@ -67,7 +68,7 @@ bool KeeseRoam::pickRoamTargetPos(sead::Vector3f* pos) {
     }
 
     f32 angle = sead::Mathf::atan2(dx, dz);
-    angle += sead::GlobalRandom::instance()->getF32() * sead::Mathf::pi() + sead::Mathf::pi() / 2;
+    angle += sead::GlobalRandom::instance()->getF32() * 3.1415926f + sead::Mathf::pi() / 2;
     angle = sead::Mathf::roundAngle(angle);
 
     sead::Vector3f offset;
