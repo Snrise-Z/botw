@@ -90,9 +90,7 @@ constexpr bool isPouchItemNotWeapon(PouchItemType type) {
     return !isPouchItemWeapon(type);
 }
 
-constexpr bool isPouchItemArmor(PouchItemType type) {
-    return PouchItemType::ArmorHead <= type && type <= PouchItemType::ArmorLower;
-}
+bool isPouchItemArmor(PouchItemType type);
 
 constexpr bool isPouchItemEquipment(PouchItemType type) {
     return isPouchItemWeapon(type) || isPouchItemArmor(type);

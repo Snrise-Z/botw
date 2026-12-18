@@ -448,7 +448,8 @@ public:
     virtual bool canWakeUp_() override;
     /// Called just before the actor is woken up.
     void preWakeUp(BaseProc::SleepWakeReason reason);
-    virtual s32 getMaxLife();
+    /// Returns the actor's maximum HP.
+    virtual s32 getMaxHp();
     /// Returns the actor this actor is attached to, or null if there is none.
     virtual Actor* getAttachedActor();
     /// Forwards the job push to the second-stage job push callback.
