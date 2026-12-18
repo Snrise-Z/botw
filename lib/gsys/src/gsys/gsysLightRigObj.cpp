@@ -41,6 +41,8 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
     case 0:
         diffuse = getRig()->mColor.ref();
         length = getRig()->mRadius.ref();
+        if (individual_specular)
+            specular = getRig()->mSpecularColor.ref();
         break;
     case 1: {
         sead::GlobalRandom* random = sead::GlobalRandom::instance();
@@ -74,6 +76,8 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
             diffuse = getRig()->mColor.ref() * color;
         }
         length = getRig()->mRadius.ref();
+        if (individual_specular)
+            specular = getRig()->mSpecularColor.ref();
         break;
     }
     default:
