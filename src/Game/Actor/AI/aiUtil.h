@@ -178,6 +178,11 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns the position at which @a actor noticed its enemy target, or the zero vector if there
+/// is none.
+/// The body (0x71005d98d8) has not been decompiled yet; only its signature is known.
+const sead::Vector3f* getEnemyNoticePos(ksys::act::Actor* actor);
+
 /// Returns the transformation matrix of the actor's current enemy target.
 const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
 
