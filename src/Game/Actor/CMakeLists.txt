@@ -63,6 +63,7 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGearASFrameRange.h
   actGelEnemy.h
+  actGerudoQueenUtils.h
   actGiantArmor.cpp
   actGiantArmor.h
   actGiantArmorChemicalState.h
