@@ -231,6 +231,24 @@ public:
     /// The body (0x710115d0ac) has not been decompiled yet; only its signature is known.
     void resetBone();
 
+    /// Collects the animation bind targets of every sequence set, applies them to the model's
+    /// animation and drops the bind entries that are no longer targeted. @a force is stored in the
+    /// bind target context; its meaning is not known yet.
+    /// The body (0x710115c7a8) has not been decompiled yet; only its signature is known.
+    void updateAnmBindTargets(bool force);
+
+    /// Applies the animations of the sequence sets to the model. When @a material_anm_only is set
+    /// only the material animations are applied, otherwise the skeletal animations are applied as
+    /// well and the AS list is flagged as having partially animated the model. The first argument
+    /// is unused by the original implementation.
+    /// The body (0x710115c8d8) has not been decompiled yet; only its signature is known.
+    void applyAnimationToModel(s32 unused, bool material_anm_only);
+
+    /// Reads the local matrix of the bone the AS list is attached to into mMatrix and resets that
+    /// bone's local rotation and translation to identity.
+    /// The body (0x710115c934) has not been decompiled yet; only its signature is known.
+    void updateMatrixFromBoneAndResetBone();
+
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).

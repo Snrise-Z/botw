@@ -120,6 +120,11 @@ public:
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void setMtxForWarp(const sead::Matrix34f& mtx);
 
+    /// Computes the linear and angular velocity the controller's rigid body needs in order to
+    /// reach @a mtx and applies it, so that the body moves there instead of being warped.
+    /// The body (0x7100f5f938) has not been decompiled yet; only its signature is known.
+    void setMtxForMove(const sead::Matrix34f& mtx);
+
     /// Sets the translation of the controller's rigid body transform to @a translation.
     /// The body (0x7100f605c8) has not been decompiled yet; only its signature is known.
     void setMtxTranslation(const sead::Vector3f& translation);

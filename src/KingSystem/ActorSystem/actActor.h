@@ -291,6 +291,8 @@ public:
     /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
     /// transform as updated (0x71011c88c0).
     void setMtxAndFlag(const sead::Matrix34f& mtx);
+    /// Marks the matrix of the actor's physics instance set as dirty (0x71011d6c14).
+    void actorPhysicsSetFlag2();
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
     /// Sets the actor's model matrix (without resetting it through the physics system).
