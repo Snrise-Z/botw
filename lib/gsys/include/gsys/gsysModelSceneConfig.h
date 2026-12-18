@@ -115,6 +115,8 @@ public:
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
     /// Returns true if the Hi-Z buffer is expanded for the scene.
     bool isHizExpandEnable() const { return mHizExpandEnable.ref(); }
+    /// Returns true if linear lighting is enabled for the scene.
+    bool isLinearLightingEnable() const { return mLinearLightingEnable.ref(); }
 
     /// Returns the width of the static depth shadow texture.
     s32 getStaticSdwWidth() const { return mStaticSdwWidth.ref(); }

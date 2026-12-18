@@ -53,6 +53,8 @@ public:
     u64 getVisualizeMask() const { return mVisualizeMask; }
 
 private:
+    friend class ModelScene;
+
     u8 _08[0x10 - 0x08];  // 0x08
     u16 mFlags;           // 0x10: Flag
     u8 _12;               // 0x12
@@ -62,7 +64,9 @@ private:
     /// How mVisualizeType is turned into the mask of visualize types: 0 selects a single type,
     /// 1 the types from mVisualizeType upwards, 2 the types up to mVisualizeType and 3 all of them.
     u8 mVisualizeRangeType;  // 0x14
-    u8 _15[0x18 - 0x15];     // 0x15
+    /// The view whose layer the debug GPU pass is calculated for.
+    u8 mDebugViewIndex;   // 0x15
+    u8 _16[0x18 - 0x16];  // 0x16
     /// A value handed to the GPU visualize shader as is.
     u32 mVisualizeValue;  // 0x18
     u32 _1c;              // 0x1c

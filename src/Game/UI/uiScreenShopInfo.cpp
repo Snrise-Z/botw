@@ -1,15 +1,19 @@
 #include "Game/UI/uiScreenShopInfo.h"
 
+#include <container/seadSafeArray.h>
 #include <gfx/nin/seadGraphicsNvn.h>
 
 #include "Game/UI/uiPaShopItemNamePart.h"
 #include "Game/UI/uiPaShopMaterialPart.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
+#include "Game/UI/uiShopInfoSubTextPart.h"
 #include "Game/UI/uiUtils.h"
+#include "Game/gameItemUtils.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/System/UI/euiControlCreator.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
+#include "KingSystem/System/UI/euiLetterAnimControl.h"
 #include "KingSystem/System/UI/euiMessageMgr.h"
 #include "KingSystem/System/UI/euiMessageString.h"
 #include "KingSystem/System/UI/euiTextSearcher.h"
@@ -80,6 +84,8 @@ void ScreenShopInfo::onCloseEnd() {
     if (mPaHaveNumLayout && mPaHaveNumLayout->mAnimState)
         mPaHaveNumLayout->startAnimCloseImpl_(false, true);
 }
+
+void ScreenShopInfo::requestOpen() {}
 
 void ScreenShopInfo::setLayoutType(s32 type) {
     if (mTypeAnimator)
@@ -277,6 +283,137 @@ void ScreenShopInfo::setArmorUpgradeInfoPanel(PouchItem* item, bool flag) {
         mParamAnimator->StopAtMin();
 
     mStarNumWidget.set(ksys::act::getArmorStarNum(iter));
+}
+
+void ScreenShopInfo::updatePanelsForMode(u32 mode, s32 value, s32 state) {
+    switch (mode) {
+    case 0:
+    case 1:
+        if (mSubTextPart1) {
+            mSubTextPart1->setNumTextAndState(value, state);
+
+            eui::MessageString message;
+            if (mode == 0)
+                getMessage("LayoutMsg/ShopInfo_00", "0014", message);
+            else
+                getMessage("LayoutMsg/ShopInfo_00", "0015", message);
+            setWidgetString_0(mSubTextPart1->getLayout(), "T_Text_00", message);
+        }
+
+        if (mSubTextPart2)
+            mSubTextPart2->setStateFrame2();
+        break;
+
+    case 2:
+        if (mSubTextPart2)
+            mSubTextPart2->setNumTextAndState(value, state);
+
+        if (mSubTextPart1)
+            mSubTextPart1->setStateFrame2();
+        break;
+
+    case 3:
+        if (mSubTextPart1)
+            mSubTextPart1->setStateFrame2();
+
+        if (mSubTextPart2)
+            mSubTextPart2->setStateFrame2();
+        break;
+    }
+}
+
+void ScreenShopInfo::setInfoTextMode(u32 mode, const sead::SafeString& name) {
+    if (!mStateAnimator)
+        return;
+
+    mStateAnimator->Stop(static_cast<f32>(mode));
+
+    switch (mode) {
+    case 0:
+        if (mCaptionControl) {
+            eui::MessageString message;
+            getItemDescriptionMessage(name, message);
+            mCaptionControl->changeText(message, 0);
+            mCaptionControl->start();
+        }
+        break;
+    case 1:
+        setRecipeMaterials(name, false, -1);
+        break;
+    }
+}
+
+// NON_MATCHING: codegen only. The instruction sequence is identical apart from which values are
+// kept in registers and which are spilled (the original spills the icon index and keeps the count
+// flag; this build does the opposite), and the loop bound comparison is emitted signed instead of
+// unsigned. The same calls, arguments and control flow are generated.
+void ScreenShopInfo::setRecipeMaterials(const sead::SafeString& name, bool count_equipped,
+                                        s32 icon_index) {
+    sead::SafeArray<ksys::act::InfoData::RecipeInfo::Item, 3> materials;
+    loadRecipeMaterials(materials.getBufferPtr(), name);
+
+    s32 num_materials = 0;
+    for (s32 i = 0; i < 3; ++i) {
+        if (materials[i].name.isEmpty())
+            break;
+
+        ++num_materials;
+    }
+
+    s32 armor_index = -1;
+    if (icon_index >= 0 && PauseMenuDataMgr::instance()) {
+        const s32 num_parts = mMaterialParts.size();
+        for (s32 i = 0; i < num_parts; ++i) {
+            if (isPouchItemArmor(PauseMenuDataMgr::getType(materials[i].name))) {
+                armor_index = i;
+                break;
+            }
+        }
+    }
+
+    eui::MessageString message;
+    sead::FixedSafeString<128> icon_path;
+
+    for (s32 i = 0; i < mMaterialParts.size(); ++i) {
+        if (!mMaterialParts[i])
+            continue;
+
+        if (i >= num_materials) {
+            mMaterialParts[i]->setStateAnimFrame(3);
+            mIconTextureSlots.releaseSlot(mMaterialParts[i]->getIconSlot());
+            continue;
+        }
+
+        const ksys::act::InfoData::RecipeInfo::Item& material = materials[i];
+        const s32 owned = getPorchItemCountByName(material.name, count_equipped);
+        if (owned < material.num)
+            mMaterialParts[i]->setStateAnimFrame(1);
+        else
+            mMaterialParts[i]->setStateAnimFrame(0);
+        getItemNameMessage(material.name, message);
+        mMaterialParts[i]->setNameText(message);
+        mMaterialParts[i]->setOwnedNumText(owned);
+        mMaterialParts[i]->setRequiredNumText(material.num);
+        makeItemIconPath(material.name, &icon_path, armor_index == i ? icon_index : -1);
+        mIconTextureSlots.requestSlotLoad(icon_path, mMaterialParts[i]->getIconSlot());
+    }
+}
+
+void ScreenShopInfo::hidePorchNum() {
+    if (mPorchStateAnimator)
+        mPorchStateAnimator->StopAtMax();
+}
+
+void ScreenShopInfo::setHaveNum(s32 num) {
+    if (!mPaHaveNumLayout)
+        return;
+
+    if (mPaHaveNumLayout->mAnimState != 2)
+        mPaHaveNumLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0), true);
+
+    sead::FixedSafeString<8> text;
+    text.format("%d", num);
+    setWidgetString(mPaHaveNumLayout, "T_Num_00", text);
 }
 
 // NON_MATCHING: codegen only. The compiler orders the arguments of initIconTextureSlotsMaybe

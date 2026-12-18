@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
   actDynamicActor.h
   actEnemy.cpp
   actEnemyAttackInterval.h
+  actEnemyEyeLidBones.h
   actEnemyNavCostModifier.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
@@ -62,6 +63,7 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGearASFrameRange.h
   actGelEnemy.h
+  actGerudoQueenUtils.h
   actGiantArmor.cpp
   actGiantArmor.h
   actGiantArmorChemicalState.h
@@ -108,6 +110,7 @@ target_sources(uking PRIVATE
   actPriestBossAttackSelector.h
   actRagdollHelper.h
   actRainStopsASKeyState.h
+  actRefPosVibrateCheckerData.h
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h
@@ -116,6 +119,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actSiteBossChildActors.h
+  actSpeedTerrorEmitter.h
   actSwarm.h
   actSwarmUnitBase.h
   actTargetInfo.h

@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionNavMeshMoveBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -19,6 +20,8 @@ public:
 protected:
     void calc_() override;
     void playMoveAS() override;
+    void applyMoveVelocity(ksys::phys::CharacterController* cc, const sead::Vector3f& dir,
+                           f32 speed) override;
 
     // static_param at offset 0xa8
     const float* mInWaterDepth_s{};
@@ -26,6 +29,8 @@ protected:
     const float* mFloatDepth_s{};
     // static_param at offset 0xb8
     sead::SafeString mASName_s{};
+    // 0xc8: saves and restores the character controller's motion type.
+    ksys::act::CCAccessor mCCAccessor;
 };
 
 }  // namespace uking::action

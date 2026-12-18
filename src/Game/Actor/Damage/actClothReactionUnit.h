@@ -20,6 +20,10 @@ public:
     static ClothReactionUnit* make(sead::Heap* heap, ksys::act::Actor* actor);
     virtual ~ClothReactionUnit();
 
+    /// Unbinds the bone handles of the cloth reactions.
+    /// The body (0x71006f81f0) has not been decompiled yet.
+    void unbindBoneHandles();
+
 protected:
     /* 0x08 */ u8 _8[0x10];
 

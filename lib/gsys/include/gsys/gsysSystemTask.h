@@ -59,32 +59,32 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
         sead::Heap* mDebugHeap;              // 0x18
         sead::Vector2i mDisplaySize[2];      // 0x20
         sead::Vector2i mFrameBufferSize[2];  // 0x30
-        u64 _40;                             // 0x40
-        u64 _48;                             // 0x48
-        u64 _50;                             // 0x50
-        u64 _58;                             // 0x58
+        u64 mWorkHeapSize;                   // 0x40
+        u64 mDynamicTextureAllocSize;        // 0x48
+        u64 mDynamicTextureHeapSize;         // 0x50
+        u64 mDynamicUniformBlockHeapSize;    // 0x58
         u64 _60;                             // 0x60
         u64 _68;                             // 0x68
-        u64 _70;                             // 0x70
-        bool _78;                            // 0x78
-        bool _79;                            // 0x79
-        bool _7a;                            // 0x7a
-        bool _7b;                            // 0x7b
+        u64 mMinBlockSize;                   // 0x70
+        bool mCreateModelSystem;             // 0x78
+        bool mCreateParticleSystem;          // 0x79
+        bool mEnableGammaCorrect;            // 0x7a
+        bool mCreateScreenShotSystem;        // 0x7b
         bool _7c;                            // 0x7c
         bool _7d;                            // 0x7d
-        u64 _80;                             // 0x80
-        bool _88;                            // 0x88
+        void* mParticleWork;                 // 0x80
+        bool mEnableParticleLinearDepth;     // 0x88
         u32 _8c;                             // 0x8c
-        u32 _90;                             // 0x90
-        u32 _94;                             // 0x94
-        u32 _98;                             // 0x98
-        bool _9c;                            // 0x9c
+        u32 mGpuParticleHeapSize;            // 0x90
+        u32 mEffectModelHeapSize;            // 0x94
+        u32 mPtclEmitCallbackHeapSize;       // 0x98
+        bool mFileIOCheckout;                // 0x9c
         u64 _a0;                             // 0xa0
         u64 _a8;                             // 0xa8
-        u32 _b0;                             // 0xb0
-        u32 _b4;                             // 0xb4
+        u32 mModelWorkHeapUnitCount;         // 0xb0
+        u32 mModelWorkBufferSize;            // 0xb4
         u32 _b8;                             // 0xb8 (not initialized by the constructor)
-        bool _bc;                            // 0xbc
+        bool mEnableBatchProcessStreamOut;   // 0xbc
     };
     static_assert(sizeof(CreateArg) == 0xc0, "CreateArg size mismatch");
 
@@ -94,9 +94,8 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
         virtual ~DetailNode();
 
         sead::Vector3f mScale{1.0f, 1.0f, 1.0f};  // 0x08
-        void* _18 = nullptr;                      // 0x18
     };
-    static_assert(sizeof(DetailNode) == 0x20, "DetailNode size mismatch");
+    KSYS_CHECK_SIZE_NX150(DetailNode, 0x18);
 
 public:
     /// Flags of mFlags.
@@ -173,7 +172,7 @@ public:
     void __auto0(s32 state);
 
     /// Called by the framework once it has waited for the drawing to finish.
-    static bool waitDrawDoneCallback(bool wait_done);
+    static void waitDrawDoneCallback(bool wait_done);
 
     bool searchAglShaderFile(void** file, void** size,
                              const sead::SafeStringBase<char>& name) const;
@@ -234,8 +233,10 @@ private:
     /// The worker manager that the current step is dispatched to.
     sead::WorkerMgr* mWorkerMgr;  // 0x598
     /// Whether the frame that is being processed is the first one of the state.
-    bool mIsFirstFrameOfState;               // 0x5a0
-    DetailNode mDetailNode;                  // 0x5a8
+    bool mIsFirstFrameOfState;  // 0x5a0
+    DetailNode mDetailNode;     // 0x5a8
+    /// The buffer that ModelWorkBuffer::initialize() was handed; owned by the task.
+    void* mModelWorkBuffer = nullptr;        // 0x5c0
     sead::FixedSizeJQ mCalcFrameJobQueue;    // 0x5c8
     sead::Buffer<SystemJob> mCalcFrameJobs;  // 0x668
     /// The number of grid cells the debug grid is drawn with.

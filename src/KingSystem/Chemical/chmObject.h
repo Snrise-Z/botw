@@ -55,6 +55,9 @@ public:
     /// Returns how strongly the object's element is currently active; positive when it is active.
     f32 getElementLevel() const { return mElementLevel; }
 
+    /// Factor the SnowBallNormal AI multiplies its own scale with while this object exists.
+    f32 getScaleMultiplier() const { return mScaleMultiplier; }
+
     /// Returns the state of the object's chemical element; 2 is the state while it is burning.
     u8 getElementState() const { return mElementState.mState; }
 
@@ -119,7 +122,9 @@ private:
     u32 _18c = 0;                                // 0x18c
     f32 mScale = 0.0f;                           // 0x190
     u32 _194[2] = {};                            // 0x194
-    u32 _19c[2] = {};                            // 0x19c
+    /// Factor the SnowBallNormal AI applies to its own scale while this object exists.
+    f32 mScaleMultiplier = 0.0f;                 // 0x19c
+    u32 _1a0 = 0;                                // 0x1a0
     u8 _1a4 = 0xff;                              // 0x1a4
     alignas(8) u8 mElementStateData[0x10] = {};  // 0x1a8 (not modelled yet)
     /// How strongly the object's element (fire, water, electricity, ...) is currently active.
