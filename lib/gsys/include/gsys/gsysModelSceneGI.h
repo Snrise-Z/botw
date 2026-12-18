@@ -8,6 +8,7 @@
 #include "KingSystem/Graphics/aglLightMapMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
+#include "gsys/gsysModelSceneEnv.h"
 
 namespace sead {
 class Heap;
@@ -37,6 +38,7 @@ namespace gsys {
 class Model;
 class ModelNW;
 class ModelSceneContext;
+class ModelSceneEnv;
 class RenderBufferContext;
 class LightProbeMgr;
 class MaskedSpotLight;
@@ -134,6 +136,7 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
     friend class ModelScene;
+    friend class ModelSceneEnv::AreaEnvGetter;
 
     u8 _420[0x438 - 0x420];         // 0x420
     LightProbeMgr* mLightProbeMgr;  // 0x438
