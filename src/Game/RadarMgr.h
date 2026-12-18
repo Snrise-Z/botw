@@ -24,6 +24,9 @@ namespace uking {
 
 struct ActorSpawnInfo;
 
+/// Returns whether the radar search (the Sheikah Sensor) should skip @a object.
+bool radarMgrShouldSkipObject(ksys::map::Object* object, bool flag);
+
 /// Manager for the Sheikah Sensor / radar search.
 class RadarMgr {
     RadarMgr() = default;
