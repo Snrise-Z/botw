@@ -101,6 +101,10 @@ bool return1_0();
 /// The body (0x71007a5230) has not been decompiled yet; only its signature is known.
 void enableRayCastGroundObjectAndTreeLayers(ksys::phys::RayCast& raycast);
 
+/// Enables the ray cast layers used to detect ground objects and characters.
+/// The body (0x71007a52a4) has not been decompiled yet; only its signature is known.
+void enableRayCastGroundObjectAndCharacterLayers(ksys::phys::RayCast& raycast);
+
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 
