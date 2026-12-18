@@ -35,10 +35,10 @@ protected:
     /// The parameters of one of the golem's parts. The parameter names are suffixed with the
     /// index of the part plus one, e.g. "RigidBodyName1" for the first part.
     struct PartParams {
-        /// RigidBodyName%d
-        sead::SafeString mRigidBodyName{};
         /// PartsKey%d
         sead::SafeString mPartsKey{};
+        /// RigidBodyName%d
+        sead::SafeString mRigidBodyName{};
         /// EntitySensorName%d
         sead::SafeString mEntitySensorName{};
         /// ModelMatrialName%d

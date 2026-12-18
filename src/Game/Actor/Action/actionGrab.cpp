@@ -40,7 +40,7 @@ void Grab::calc_() {
             else
                 getActor()->resetConnectedCalcChild(false);
         } else {
-            // The original resets the connected calc child in both failure paths.
+            // Both failure paths drop the connected calc child.
             getActor()->resetConnectedCalcChild(false);
         }
     }
@@ -66,7 +66,7 @@ void Grab::playGrabAS() {
 
 bool Grab::isGrabTiming() {
     return getActor()->getASList()->invokeSequenceCallback(0x45, nullptr, 0, 0,
-                                                           &ksys::as::isEntryState1, 0, true);
+                                                           &ksys::as::isEntryState, 0, true);
 }
 
 }  // namespace uking::action
