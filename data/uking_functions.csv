@@ -64822,7 +64822,7 @@ Address,Quality,Size,Name
 0x0000007100b3ae50,m,000156,_ZN3agl25TextureDataInitializerRAW10initializeEPNS_11TextureDataENS_14GPUMemVoidAddrEmNS_13TextureFormatEiiPN4sead4HeapE
 0x0000007100b3aeec,m,000212,_ZN3agl25TextureDataInitializerRAW13copyTileImageEPNS_11TextureDataENS_19ConstGPUMemVoidAddrEj
 0x0000007100b3afc0,m,000684,_ZN3agl20TextureTileConverter12calcByteSizeENS_11TextureTypeENS_13TextureFormatEiiiiNS0_4ModeE
-0x0000007100b3b26c,U,001420,agl::TextureTileConverter::convert
+0x0000007100b3b26c,m,001420,_ZN3agl20TextureTileConverter7convertERKNS_14GPUMemAddrBaseEjS3_jNS0_4ModeES3_S3_S4_NS_11TextureTypeENS_13TextureFormatEiiii
 0x0000007100b3b7f8,O,000028,_ZN3agl17TextureFormatInfo16getPixelByteSizeENS_13TextureFormatE
 0x0000007100b3b814,O,000028,_ZN3agl17TextureFormatInfo15getComponentNumENS_13TextureFormatE
 0x0000007100b3b830,O,000028,_ZN3agl17TextureFormatInfo19getComponentBitSizeENS_13TextureFormatEi
@@ -79348,7 +79348,7 @@ Address,Quality,Size,Name
 0x0000007100e7459c,U,000104,uking::act::RideableBase::ASController::ctor
 0x0000007100e74604,U,000484,uking::act::formatAnimalMoveString
 0x0000007100e747e8,U,000168,uking::act::RideableBase::ASController::init
-0x0000007100e74890,U,006012,uking::act::RideableBase::ASController::update
+0x0000007100e74890,M,006012,_ZN5uking3act12RideableBase12ASController6updateEffbb
 0x0000007100e7600c,U,000408,uking::act::RideableBase::ASController::resetSlotImmediate
 0x0000007100e761a4,U,000188,uking::act::RideableBase::ASController::reset
 0x0000007100e76260,U,000500,uking::act::RideableBase::ASController::playASOnSlot
@@ -79359,7 +79359,7 @@ Address,Quality,Size,Name
 0x0000007100e76b40,U,000124,uking::act::RideableBase::ASController::requestJump
 0x0000007100e76bbc,U,000028,uking::act::RideableBase::ASController::clearJump
 0x0000007100e76bd8,U,000276,uking::act::RideableBase::ASController::isInJumpFrameRange
-0x0000007100e76cec,U,000128,uking::act::RideableBase::ASController::getPlayingGearSlotMaybe
+0x0000007100e76cec,O,000128,_ZN5uking3act12RideableBase12ASController23getPlayingGearSlotMaybeEv
 0x0000007100e76d6c,U,000088,uking::act::RideableBase::ASController::getGearSlotFrame
 0x0000007100e76dc4,U,000088,uking::act::RideableBase::ASController::getGearSlotEndFrame
 0x0000007100e76e1c,U,000088,uking::act::RideableBase::ASController::getGearSlotFrameRate
