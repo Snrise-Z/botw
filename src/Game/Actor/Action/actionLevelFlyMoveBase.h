@@ -21,8 +21,8 @@ public:
 protected:
     void calc_() override;
 
-    virtual bool isWithinHorizontalFinRadius();
     virtual bool isTargetReached();
+    virtual bool isWithinHorizontalFinRadius();
     virtual void getTargetPos(sead::Vector3f* out);
     /// Chases @a speed towards @a target_speed. @a front_dir and @a target_dir are the direction
     /// the action faces and the direction towards its target.

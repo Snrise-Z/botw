@@ -107,13 +107,14 @@ void SwarmLevelFlyMove::calc_() {
     sead::Vector3f front_dir;
     uking::action::getActorFrontOnGravityPlane(&front_dir, actor);
 
-    if (isTargetReached() || dir.dot(front_dir) >= 0.70710677f) {
+    if (isWithinHorizontalFinRadius() || dir.dot(front_dir) >= 0.70710677f) {
         if (!is_valid && mSensorTimer.value >= static_cast<f32>(*mIgnoreSensorTime_s)) {
             setFailed();
             return;
         }
 
-        // The compiler merges this with the identical code after the if statement.
+        // The original repeats this pair here and after the if statement, even though the first
+        // copy already leaves the function through the return below.
         mSensorTimer.update();
         uking::act::rotateSwarmUnitsUpToVelocity(actor, sead::Vector3f::ey);
         return;
