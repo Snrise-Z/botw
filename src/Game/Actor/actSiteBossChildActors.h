@@ -15,6 +15,9 @@ public:
     /// Evaluates the child device at @a index and creates it if the conditions are met.
     void updateChildDeviceCreation(s32 index);
 
+    /// Puts the child device actor at @a index to sleep.
+    void sleepChildDevice(s32 index);
+
     /// The fields before the child device handles; the rest of the class has not been decompiled.
     u8 _0[0xa0];
     /// Handles of the child device actors.
