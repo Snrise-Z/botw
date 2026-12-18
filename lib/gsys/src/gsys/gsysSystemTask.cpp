@@ -14,7 +14,6 @@
 #include <gsys/gsysModelMgr.h>
 #include <gsys/gsysModelResource.h>
 #include <gsys/gsysModelSharedResource.h>
-#include <gsys/gsysModelViewInfo.h>
 #include <gsys/gsysModelWorkBuffer.h>
 #include <gsys/gsysORUtil.h>
 #include <gsys/gsysParticleMgr.h>
@@ -22,7 +21,6 @@
 #include <gsys/gsysResourceEditor.h>
 #include <gsys/gsysShaderHolder.h>
 #include <heap/seadHeapMgr.h>
-#include <lyr/aglRenderDisplay.h>
 #include <lyr/aglRenderInfo.h>
 #include <mc/seadJobQueue.h>
 #include <prim/seadDelegate.h>
@@ -223,111 +221,6 @@ SystemTask::~SystemTask() {
 
 void SystemTask::setFrameUpdateScale(f32 scale) {
     mDetailNode.mScale.z = scale;
-}
-
-// NON_MATCHING: only register allocation and instruction scheduling differ. The compiler keeps
-// mCalcFlags in a different register across the calls, materialises the LOD flag at a different
-// point of the screenshot branch and orders the scaled frame buffer size stores, the renderer flag
-// update and the render buffer casts differently. Every value, store and branch is identical.
-void SystemTask::invokeCalcFrame_() {
-    if (ResourceEditor::instance()) {
-        ProcessMeter::instance()->measureBeginSystem("ResourceEditor::calc",
-                                                     static_cast<ProcessMeter::Type>(6));
-        ResourceEditor::instance()->calc(mIsFirstFrameOfState);
-        ProcessMeter::instance()->measureEndSystem();
-    }
-
-    if (mStateFlags & StateFlag_RequestLayerUpdate)
-        agl::fctr::GPUStressChecker::instance()->calc();
-
-    f32 scale_x = mDetailNode.mScale.x;
-    f32 scale_y = mDetailNode.mScale.y;
-    u32 lod_flag = (mCalcFlags >> 9) & 1;
-
-    auto* const screenshot_mgr = agl::utl::ScreenShotMgr::instance();
-    if (screenshot_mgr) {
-        screenshot_mgr->calc();
-        screenshot_mgr->mGammaCorrect = (mOptionFlags & 1) != 0;
-
-        if (screenshot_mgr->mTvReserved || screenshot_mgr->mDrcReserved) {
-            const u32 mode = screenshot_mgr->mMode;
-            lod_flag = ((mCalcFlags & 0x200) != 0) || ((mode & ~1u) != 2);
-            if (mode < 2) {
-                const f32 gamma = screenshot_mgr->mGamma;
-                scale_x *= gamma;
-                scale_y *= gamma;
-                if (gamma < 1.0f)
-                    agl::driver::GraphicsDriverMgr::instance()->waitDrawDone();
-            }
-            if (!(mCalcFlags & 0x100)) {
-                ModelViewInfo::forceLodLevel(true, 0);
-                mCalcFlags |= 0x10000;
-            }
-        } else if (mCalcFlags & 0x10000) {
-            mCalcFlags &= ~0x10000u;
-            ModelViewInfo::forceLodLevel(false, 0);
-        }
-    }
-
-    const u32 lod_scale = (mCalcFlags & 0x100) ? 0 : 1;
-    auto* const renderer = agl::lyr::Renderer::instance();
-
-    const f32 fb0_w = static_cast<f32>(mCreateArg.mFrameBufferSize[0].x) * scale_x;
-    const f32 fb0_h = static_cast<f32>(mCreateArg.mFrameBufferSize[0].y) * scale_y;
-    const f32 fb1_w = static_cast<f32>(mCreateArg.mFrameBufferSize[1].x) * scale_x;
-    const f32 fb1_h = static_cast<f32>(mCreateArg.mFrameBufferSize[1].y) * scale_y;
-
-    agl::lyr::RenderDisplay* display0 = renderer->getRenderDisplay(0);
-    display0->mFrameBufferSize.x = fb0_w;
-    display0->mFrameBufferSize.y = fb0_h;
-    display0->mFlags |= 0x200;
-    agl::lyr::RenderDisplay* display1 = renderer->getRenderDisplay(1);
-    display1->mFrameBufferSize.x = fb1_w;
-    display1->mFrameBufferSize.y = fb1_h;
-    display1->mFlags |= 0x200;
-
-    ProcessMeter::instance()->measureBeginSystem("Renderer::calc",
-                                                 static_cast<ProcessMeter::Type>(3));
-    if (mCalcFlags & 0x2)
-        renderer->mFlags |= 0x2;
-    else
-        renderer->mFlags &= ~0x2u;
-    renderer->calc((mStateFlags >> 2) & 1);
-    ProcessMeter::instance()->measureEndSystem();
-
-    if (screenshot_mgr) {
-        agl::RenderBuffer* const tv_render_buffer =
-            sead::DynamicCast<agl::RenderBuffer>(renderer->getRenderDisplay(0)->getRenderBuffer());
-        agl::RenderBuffer* const drc_render_buffer =
-            sead::DynamicCast<agl::RenderBuffer>(renderer->getRenderDisplay(1)->getRenderBuffer());
-        screenshot_mgr->mTvRenderBuffer = tv_render_buffer;
-        screenshot_mgr->mDrcRenderBuffer = drc_render_buffer;
-    }
-
-    const s32 prev_state = mPrevState;
-    ParticleMgr::instance()->preCalc(
-        static_cast<ParticleMgr::PauseType>(static_cast<u32>(prev_state) < 3 ? prev_state : 0),
-        (mStateFlags >> 3) & 1);
-
-    if (ModelMgr::instance()) {
-        u32 flags = 0;
-        if (lod_flag & lod_scale)
-            flags |= 0x8;
-        flags |= (mFlags >> 6) & 0x3;
-        flags |= (mFlags >> 3) & 0x4;
-        flags |= (mFlags >> 4) & 0x1;
-        flags |= (mOptionFlags & 0x1) << 4;
-        flags |= mIsFirstFrameOfState << 5;
-        flags |= (mStateFlags & 0x4) << 4;
-        flags |= (mStateFlags >> 3) & 0x80;
-        ModelMgr::instance()->calcFrame(flags, mDetailNode.mScale.z);
-    }
-
-    if (agl::utl::DebugPrimitiveMgr::instance()) {
-        ProcessMeter::instance()->measureBeginSystem("DebugPrimitiveMgr",
-                                                     static_cast<ProcessMeter::Type>(6));
-        ProcessMeter::instance()->measureEndSystem();
-    }
 }
 
 void SystemTask::calcPerf_(const agl::lyr::RenderInfo& info) const {
