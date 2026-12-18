@@ -63,6 +63,9 @@ public:
     ShadowPrePass();
     void initialize(int cascade_num, sead::Heap* heap);
 
+    /// The resolution mode of the shadow pre-pass; 1 draws it at half resolution.
+    s32 getResolutionMode() const { return mResolutionMode; }
+
     /// The data of @a view_index; views past the end use the first entry.
     const Context& getView(s32 view_index) const {
         return static_cast<u32>(view_index) < static_cast<u32>(mViews.size()) ?
@@ -73,7 +76,9 @@ public:
 private:
     u8 _000[0x1d8];                // 0x000
     sead::Buffer<Context> mViews;  // 0x1d8
-    u8 _1e8[0x7f8 - 0x1e8];        // 0x1e8
+    u8 _1e8[0x498 - 0x1e8];        // 0x1e8
+    s32 mResolutionMode;           // 0x498
+    u8 _49c[0x7f8 - 0x49c];        // 0x49c
 };
 
 KSYS_CHECK_SIZE_NX150(ShadowPrePass, 0x7f8);
