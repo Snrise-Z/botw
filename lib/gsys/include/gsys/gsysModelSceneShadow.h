@@ -42,6 +42,7 @@ namespace gsys {
 class ModelSceneConfig;
 class ModelSceneContext;
 class ModelSceneEnv;
+class RenderBufferContext;
 
 /// Number of cascade parameters shared by every model scene shadow. Defined by the model scene
 /// system.
@@ -86,6 +87,11 @@ public:
 
         s32 getCascadeNum() const { return mCascadeNum; }
         agl::sdw::DepthShadow* getDepthShadows() const { return mDepthShadows; }
+        /// The depth shadow at @a index; an out-of-range index selects the first one.
+        agl::sdw::DepthShadow& getDepthShadow(s32 index) const {
+            return static_cast<u32>(index) < static_cast<u32>(mCascadeNum) ? mDepthShadows[index] :
+                                                                             *mDepthShadows;
+        }
 
     private:
         friend class ModelSceneShadow;
@@ -183,6 +189,22 @@ public:
 
     /// True if the scene draws the shadow pre-pass.
     bool isShadowPrePassEnabled() const;
+
+    /// True if the scene has dynamic depth shadows to draw.
+    bool isDepthShadowEnabled() const;
+    /// Draws the dynamic depth shadow of @a context.
+    void drawDepthShadow(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+    /// Draws the ambient occlusion of @a context.
+    void drawSSAO(agl::DrawContext* draw_context, ModelSceneContext* context,
+                  const RenderBufferContext& buffer_context) const;
+    void releaseSSAO(ModelSceneContext* context) const;
+    /// Draws the shadow pre-pass of @a context.
+    void drawShadowPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
+                           const RenderBufferContext& buffer_context) const;
+    void releaseShadowPrePass(ModelSceneContext* context) const;
+    /// Draws the shadow mask of @a context.
+    void drawShadowMask(agl::DrawContext* draw_context, ModelSceneContext* context,
+                        const RenderBufferContext& buffer_context) const;
 
     /// Checks whether the shape's bound is inside one of the depth shadow cascades, and updates
     /// the cascade bounds accordingly. Returns the index of the cascade the bound is inside.

@@ -57,6 +57,9 @@ public:
 
     void init(sead::Heap* heap);
 
+    /// @return whether the pause control has any flag set.
+    bool hasAnyPauseCtrlFlag();
+
     /// Refreshes the state of the menu and of the camera mode.
     void updateMenuStateAndCameraMode();
 

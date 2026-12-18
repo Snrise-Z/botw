@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-NavMoveTarget::NavMoveTarget(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
-
 NavMoveTarget::~NavMoveTarget() = default;
 
 bool NavMoveTarget::init_(sead::Heap* heap) {

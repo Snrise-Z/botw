@@ -51,6 +51,10 @@ public:
     void getLinearVelocity(sead::Vector3f* out) const;
     /// Whether the controller's rigid body has been added to the physics world.
     bool isRigidBodyAddedToWorld() const;
+    /// Removes all of the controller's rigid bodies from the physics world and resets their
+    /// links. Returns whether every body was removed successfully.
+    /// The body (0x7100f5ecc4) has not been decompiled yet; only its signature is known.
+    bool removeRigidBodiesFromWorldAndResetLinks();
     ContactPointInfo* getContactPointInfo() const;
     /// Writes the position of the rigid body the controller currently uses to @a out. While the
     /// alternate rigid body requested with setRigidBodyState is active, its position is used.

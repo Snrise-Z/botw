@@ -37,6 +37,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
+  include/gsys/gsysMaskedSpotLightRig.h
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
   include/gsys/gsysMaterialAnmSlot.h
@@ -122,6 +123,8 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleScene.h
   include/gsys/gsysPartialSkeletalAnmBase.h
   include/gsys/gsysPartialSkeletalAnmEx.h
+  include/gsys/gsysParticleSystemCoreState.h
+  include/gsys/gsysParticleSystemLayout.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysPointLightRig.h
   include/gsys/gsysProcessMeter.h
@@ -202,6 +205,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightRigObj.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
+  src/gsys/gsysMaskedSpotLightRig.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModel.cpp
@@ -255,12 +259,14 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnitGroup.cpp
   src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
+  src/gsys/gsysOfxLargeLensFlareImpl.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp
   src/gsys/gsysPartialSkeletalAnmBase.cpp
   src/gsys/gsysParticleCS.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysParticleDrawArg.cpp
   src/gsys/gsysParticleMgr.cpp
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPartialSkeletalAnmEx.cpp
