@@ -1,7 +1,13 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
+
 #include "Game/Actor/Action/actionEnemyRigidBodyDieBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace uking::action {
 
@@ -18,6 +24,13 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Matches rigid bodies that the spin-dying enemy collides with when it falls to the ground.
+    class RigidBodyFilter
+        : public sead::IDelegate2R<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bool> {
+    public:
+        bool invoke(ksys::phys::RigidBody* body, ksys::phys::RigidBody* candidate) override;
+    };
 
     // static_param at offset 0x28
     const float* mSpeed_s{};
