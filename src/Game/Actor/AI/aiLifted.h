@@ -38,14 +38,20 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void calc_() override;
     void leave_() override;
+    bool handleMessage_(ksys::Message const& message) override;
     void loadParams_() override;
 
 protected:
+    /// Tells the "投擲" (thrown) child to throw this actor along @a direction.
+    /// @param is_shoot_by_player whether the actor was thrown by the player.
+    void changeToHurlChild(const sead::Vector3f& direction, bool is_shoot_by_player);
+
     // static_param at offset 0x38
     const bool* mIsGetItem_s{};
-    // Not touched by any decompiled code yet.
+    /// Cleared when the AI is entered; nothing in the binary reads this field.
     /* 0x40 */ u32 _40{};
-    // Not touched by any decompiled code yet.
+    /// Set while the actor waits to be carried: it has a connected calc parent but the carried
+    /// state still says it is not carried. Nothing in the binary reads this field.
     /* 0x44 */ bool _44{};
     /// Receives the "lifted" message sent by the actor that picked this actor up.
     /* 0x48 */ MessageReceiverLifted mReceiver;

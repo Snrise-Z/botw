@@ -103,7 +103,9 @@ public:
     virtual UIController* doCreateUIController_(sead::Heap* heap);
     virtual MultiArcResourceAccessor* doCreateResourceAccessor_(sead::Heap* heap);
     virtual TagProcessor* doCreateTagProcessor_(sead::Heap* heap);
-    virtual bool doBuildLayout_(const sead::SafeStringBase<char>& name,
+    /// Builds the screen's layout from the resource of @a name. The implementations of this hook
+    /// finish with a constructor-generated destructor call, so they do not return a value.
+    virtual void doBuildLayout_(const sead::SafeStringBase<char>& name,
                                 nn::ui2d::ResourceAccessor* accessor);
     virtual void doLoadResource_(sead::Heap* heap);
     virtual void doInitialize_(sead::Heap* heap);
@@ -153,6 +155,9 @@ public:
     bool isOpening() const;
     bool isClosing() const;
     bool isAllowedHit_() const;
+
+    /// Which viewer the screen's layout is built for. 0 is the default one.
+    s32 getViewerType() const;
 
     /// Whether the screen's buttons should process touches.
     bool isButtonUpdateEnabled() const { return mIsButtonUpdateEnabled != 0; }

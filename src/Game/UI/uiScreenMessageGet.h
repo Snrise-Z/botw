@@ -39,7 +39,7 @@ public:
     void initializeImpl(sead::Heap* heap) override;
     // The remaining overrides are declared (not implemented yet) so that the vtable slots point at
     // the screen's own functions rather than at the ScreenEx placeholders.
-    bool doBuildLayout_(const sead::SafeStringBase<char>& name,
+    void doBuildLayout_(const sead::SafeStringBase<char>& name,
                         nn::ui2d::ResourceAccessor* accessor) override;
     void onOpenStart() override;
 
