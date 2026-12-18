@@ -282,6 +282,7 @@ public:
     }
 
 protected:
+    friend class ModelMgr;
     friend class ModelProceduralShape;
     friend class ModelRenderUnit;
     friend class ModelUnitDrawArray;
