@@ -10,10 +10,11 @@ namespace uking::action {
 
 InsectLevelFlyMove::InsectLevelFlyMove(const InitArg& arg) : LevelFlyMove(arg) {}
 
-// NON_MATCHING: the compiler elides the store of this class's own vtable pointer before the base
-// destructor runs, so the deleting destructor is 48 bytes shorter; the destruction itself is
-// identical.
-InsectLevelFlyMove::~InsectLevelFlyMove() = default;
+// Empty asm barrier: without it the compiler folds the destructor into a tail call to the base
+// destructor and drops the vtable pointer store that the original performs.
+InsectLevelFlyMove::~InsectLevelFlyMove() {
+    asm("");
+}
 
 bool InsectLevelFlyMove::init_(sead::Heap* heap) {
     return LevelFlyMove::init_(heap);

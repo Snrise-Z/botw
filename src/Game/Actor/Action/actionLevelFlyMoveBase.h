@@ -1,6 +1,9 @@
 #pragma once
 
+#include "Game/Actor/actFlyHeightMinChecker.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -53,8 +56,18 @@ protected:
     // aitree_variable at offset 0xa0
     void* mRefPosVibrateChecker_a{};
 
-    // 0xa8: the remaining members of the original class are not modelled yet
-    u8 _a8[0x138 - 0xa8];
+    // The members below are not used by any decompiled function yet, so only the ones that
+    // LevelFlyMoveBase's constructor initialises are modelled; their names follow their offsets.
+    ksys::VFRValue _a8;                                    // 0xa8
+    ksys::VFRValue _b4;                                    // 0xb4
+    u64 _c0 = 0;                                           // 0xc0
+    u8 _c8[0x10] = {};                                     // 0xc8
+    u8 _d8[0x24];                                          // 0xd8
+    ksys::VFRValue _fc;                                    // 0xfc
+    u64 _108 = 0;                                          // 0x108
+    ksys::act::CCAccessor mCCAccessor;                     // 0x110
+    uking::act::FlyHeightMinChecker mFlyHeightMinChecker;  // 0x118
 };
+KSYS_CHECK_SIZE_NX150(LevelFlyMoveBase, 0x138);
 
 }  // namespace uking::action

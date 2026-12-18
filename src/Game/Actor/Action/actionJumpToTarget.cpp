@@ -4,7 +4,11 @@ namespace uking::action {
 
 JumpToTarget::JumpToTarget(const InitArg& arg) : JumpTo(arg) {}
 
-JumpToTarget::~JumpToTarget() {}
+// Empty asm barrier: without it the compiler folds the destructor into a tail call to the base
+// destructor and drops the vtable pointer store that the original performs.
+JumpToTarget::~JumpToTarget() {
+    asm("");
+}
 
 bool JumpToTarget::init_(sead::Heap* heap) {
     return JumpTo::init_(heap);
