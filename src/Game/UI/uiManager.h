@@ -351,4 +351,7 @@ void allocUiPaneTableMaybe(UiPaneTable* table, sead::Heap* heap);
 /// @return whether the pane's visibility changed.
 bool setWidgetPaneVisible(eui::LayoutEx* layout, bool visible);
 
+/// Resets (closes) the gameplay screens when the player is reset.
+void resetScreensOnPlayerReset();
+
 }  // namespace uking::ui

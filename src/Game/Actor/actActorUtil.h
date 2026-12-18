@@ -274,6 +274,14 @@ bool isSegmentAwayFromEnemyThreats(ksys::act::Actor* actor, const sead::Vector3f
 bool checkNavMeshLineOfSightToTarget(ksys::act::Actor* actor, const sead::Vector3f* target_pos,
                                      sead::Vector3f* hit_pos, s32 flag, f32 radius);
 
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos on its nav mesh,
+/// using @a radius as the tolerance. The position that was reached is written to @a out_pos when
+/// it is not null.
+/// The body (0x710072f8e4) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToTarget(ksys::act::Actor* actor,
+                                              const sead::Vector3f* target_pos,
+                                              sead::Vector3f* out_pos, f32 radius);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
@@ -604,6 +612,23 @@ const char* getCanGetItemTags();
 ksys::phys::SystemGroupHandler*
 getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
 
+/// Points @a actor's physics group handler at the handler of the actor referenced by @a link.
+/// The body (0x7100738cb0) has not been decompiled yet; only its signature is known.
+void setPhysicsGroupHandlerFromProcLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
+/// Restores the physics group handler @a actor had before setPhysicsGroupHandlerFromProcLink was
+/// called.
+/// The body (0x7100738dc8) has not been decompiled yet; only its signature is known.
+void restorePhysicsGroupHandler(ksys::act::Actor* actor);
+
+/// @return the actor name of the Stal head part.
+/// The body (0x71007251d0) has not been decompiled yet; only its signature is known.
+const char* getStalHeadPartsActorName();
+
+/// @return the actor name of the Stal left arm part.
+/// The body (0x71007251dc) has not been decompiled yet; only its signature is known.
+const char* getStalLeftArmPartsActorName();
+
 /// @return the drop table index registered on the parts actor that @a link refers to, or -1 if
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
@@ -756,6 +781,12 @@ void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& na
 /// boss's body is moved by the character controller.
 /// The body (0x710071e0d8) has not been decompiled yet; only its signature is known.
 void setPriestBossFreeMoving(bool free_moving, ksys::act::Actor* actor);
+
+/// Writes the height of the grass at @a pos to @a height and returns whether @a pos is in grass:
+/// 0 if there is no grass at @a pos, 1 if there is, and 2 if the grass also satisfies an extra
+/// state condition.
+/// The body (0x710072c278) has not been decompiled yet; only its signature is known.
+s32 getGrassHeightIfPosInGrass(f32* height, const sead::Vector3f& pos);
 
 }  // namespace uking::act
 

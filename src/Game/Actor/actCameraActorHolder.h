@@ -8,11 +8,18 @@ class ActorLinkConstDataAccess;
 
 namespace uking::act {
 
+class Camera;
+
 /// Holds the camera actors. Only the singleton machinery is modelled so far.
 class CameraActorHolder {
     SEAD_SINGLETON_DISPOSER(CameraActorHolder)
 public:
     virtual ~CameraActorHolder();
+
+    static CameraActorHolder* getInstance();
+
+    /// Returns the current camera actor, or null if there is none.
+    Camera* getCameraActor();
 };
 
 /// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.

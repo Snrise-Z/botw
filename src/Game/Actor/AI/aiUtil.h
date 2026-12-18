@@ -496,6 +496,11 @@ void registerDragonToChallengeMgr(DragonFireRoot* ai);
 /// Updates the charge animation and the XLink effects of a chemical weapon.
 void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
 
+/// Searches for an awareness source near @a actor within @a dist, in a cone of @a angle opening
+/// at @a speed, and returns its link. When @a x is false the source's actor is checked further.
+ksys::act::BaseProcLink* findNearbyAwareTarget(f32 dist, f32 speed, f32 angle,
+                                               ksys::act::Actor* actor, bool x);
+
 /// Writes the target actor's link, transformation and position to @a target.
 void setTargetFromActorLink(TargetInfo* target, ksys::act::BaseProcLink* link);
 

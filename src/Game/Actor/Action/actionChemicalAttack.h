@@ -16,6 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    f32 getRange() override;
+    u32 getAttackType() override;
+    u32 getAttackAttr() override;
+
 protected:
     void calc_() override;
 

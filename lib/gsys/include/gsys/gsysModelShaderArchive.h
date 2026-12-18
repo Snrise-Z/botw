@@ -44,6 +44,7 @@ public:
 
 private:
     friend class G3dResMaterialEx;
+    friend class ModelShaderVariationKey;
 
     /// The extended shader programs of a single shading model of the archive.
     struct ShaderProgramCache {
