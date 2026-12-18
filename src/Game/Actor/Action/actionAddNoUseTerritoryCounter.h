@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/actLodNoCountTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -26,6 +28,9 @@ protected:
     const float* mTerritoryArea_m{};
     // aitree_variable at offset 0x38
     bool* mIsUseTerritory_a{};
+    // 0x40
+    uking::act::LodNoCountTimer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(AddNoUseTerritoryCounter, 0x60);
 
 }  // namespace uking::action

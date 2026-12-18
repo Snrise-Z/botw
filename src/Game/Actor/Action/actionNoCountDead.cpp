@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionNoCountDead.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 NoCountDead::NoCountDead(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,11 @@ bool NoCountDead::init_(sead::Heap* heap) {
 }
 
 void NoCountDead::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (*mIsFadeout_s)
+        mActor->deleteEx(ksys::act::Actor::DeleteType::FadeOutAndRevive,
+                         ksys::act::BaseProc::DeleteReason::Normal, nullptr);
+    else
+        mActor->deleteAndEmit(ksys::act::BaseProc::DeleteReason::ProcUnitFailed);
 }
 
 void NoCountDead::leave_() {

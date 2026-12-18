@@ -5,6 +5,7 @@
 #include <nn/util/util_BinTypes.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "nn/g3d/ResPerMaterialAnim.h"
 
 namespace nn::g3d {
 
@@ -13,7 +14,9 @@ namespace nn::g3d {
 struct ResMaterialAnimData {
     u8 _0[0x10];
     nn::util::BinPtrToString mName;  // 0x10
-    u8 _18[0x20];
+    u8 _18[0x18];                    // 0x18
+    /// The per-material animations of the resource.
+    ResPerMaterialAnim* mPerMaterialAnims;  // 0x30
     /// The texture views of the animation's texture slots.
     const nn::gfx::detail::TextureViewImpl<nn::gfx::ApiVariationNvn8>** mTextureViewArray;  // 0x38
     /// The length-prefixed names of the animation's texture slots.

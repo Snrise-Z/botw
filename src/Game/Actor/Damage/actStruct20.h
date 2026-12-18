@@ -47,14 +47,13 @@ class Struct20_2 : public Struct20 {
     SEAD_RTTI_OVERRIDE(Struct20_2, Struct20)
 
 public:
+    Struct20_2();
     ~Struct20_2() override { ; }
 
     void reset() override;
     void combineMaybe(ksys::act::Struct20Base* other) override;
 
-    f32 mField_20;
-    f32 mField_24;
-    f32 mField_28;
+    sead::Vector3f mField_20;
     f32 mField_2C;
     bool mField_30;
 };
