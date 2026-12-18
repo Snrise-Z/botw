@@ -17,7 +17,7 @@ int EnemyRestLifeRate::doQuery() {
     else
         value = 1.0f;
 
-    return mActor->getMaxLife() * *mCheckRate <= value;
+    return mActor->getMaxHp() * *mCheckRate <= value;
 }
 
 void EnemyRestLifeRate::loadParams(const evfl::QueryArg& arg) {

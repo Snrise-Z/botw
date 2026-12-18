@@ -31,7 +31,7 @@ bool LastBoss::isGuardJust() {
 bool LastBoss::isLifeAtOrBelowMaxRatio(f32 ratio) {
     s32* life = getLife();
     const f32 current = life ? static_cast<f32>(*life) : 1.0f;
-    const s32 max_life = getMaxLife();
+    const s32 max_life = getMaxHp();
     const s32 remains = getNumberOfClearedRemains();
     return current <= static_cast<f32>(max_life + remains * -1000) * ratio;
 }
@@ -39,7 +39,7 @@ bool LastBoss::isLifeAtOrBelowMaxRatio(f32 ratio) {
 // NON_MATCHING: the integer-to-float conversions and the compare have their operands and
 // destination registers allocated in the opposite order; the result is identical.
 bool LastBoss::isGivenLifeAtOrBelowMaxRatio(f32 ratio, s32 life) {
-    const s32 max_life = getMaxLife();
+    const s32 max_life = getMaxHp();
     const s32 remains = getNumberOfClearedRemains();
     return static_cast<f32>(life) <= static_cast<f32>(max_life + remains * -1000) * ratio;
 }

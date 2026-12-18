@@ -40,6 +40,7 @@ class ModelRenderData;
 class ModelRenderUnit;
 class ModelQueueResult;
 class ModelScene;
+class ModelSceneShadow;
 class ModelUnitCallbackArg;
 class ModelViewData;
 class ModelViewLodData;
@@ -253,7 +254,7 @@ public:
     /// Clears @a attribute from the unit's attribute flags.
     void resetAttribute(Attribute attribute) { mAttributeFlags.reset(attribute); }
     /// Selects the frustum culling object the unit is culled against.
-    void setUnkIndex(u8 index) { mUnkIndex = index; }
+    void setFrustumCullingIndex(u8 index) { mFrustumCullingIndex = index; }
     void enableReverseCulling(bool enable);
     void enableUserQueueFlag(int flag_index, bool enable);
     void enableRenderOption(ModelEnum::RenderOption option, bool enable);
@@ -295,10 +296,16 @@ protected:
     template <bool B0, bool B1, bool B2, bool B3>
     bool calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 opt, int lod);
 
+    /// Queues the visible render units of the unit into the render queues of the views that were
+    /// produced by calcCulling_. \a tShapeCulling selects the per-shape frustum culling and
+    /// \a tShadowCascade the shadow cascade test.
+    template <bool tShapeCulling, bool tShadowCascade>
+    void pushBackQueue_(ModelQueueResult* result, ModelScene* scene, int lod);
+
     void updateQueueInfo_();
     void updateQueueInfo_(int material_idx);
     sead::TypedBitFlag<Flag, u8> mFlags;                 // 0x08
-    u8 mUnkIndex;                                        // 0x09
+    u8 mFrustumCullingIndex;                             // 0x09
     u8 mNumLods;                                         // 0x0a
     sead::BitFlag16 mVisibilityMask;                     // 0x0c
     u8 mDepthShadowCascade;                              // 0x0e
@@ -330,5 +337,10 @@ protected:
 #endif
 };
 KSYS_CHECK_SIZE_NX150(ModelUnit, 0xc8);
+
+/// Checks \a render_unit against the depth shadow cascades of \a shadow for the given view and
+/// returns \a flags with the cascade the unit belongs to in its low four bits.
+u32 calcShadowCascade(int view_index, ModelRenderUnit* render_unit, ModelSceneShadow* shadow,
+                      u32 flags, int lod);
 
 }  // namespace gsys

@@ -65,6 +65,11 @@ public:
     /// Sets the number of arrows shown by the arrow part, if the part exists.
     void setArrowCount(s32 count);
 
+    /// Tells the player that their life is critically low.
+    void notifyPlayerLowHeart();
+    /// @return the frame of the main screen's heart gauge pinch animation.
+    f32 getHeartGaugePinchAnimFrame();
+
 private:
     /// The boss gauge's info: the values forwarded to the enemy HP gauge of the 3D screen, the
     /// two name strings, the gauge id and the animation flags.
