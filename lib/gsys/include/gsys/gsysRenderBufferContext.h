@@ -36,6 +36,7 @@ public:
         friend class ModelSceneContext;
         friend class ModelSceneBuffer;
         friend class RenderBufferContext;
+        friend class ModelScene;
 
         agl::RenderBuffer mRenderBuffer;        // 0x000
         agl::RenderTargetColor mColor0;         // 0x068
@@ -69,7 +70,13 @@ public:
             RenderFlag_HalfNLD = 1 << 13,
             /// The blur adjust pass of the normalized linear depth buffer is drawn for this view.
             RenderFlag_NLDBlurAdjust = 1 << 14,
-            /// The reduced quarter buffer pass is drawn for this view.
+            /// The indirect (local reflection) pass of the view is drawn.
+            RenderFlag_Indirect = 1 << 19,
+            /// The water pass of the view is drawn.
+            RenderFlag_Water = 1 << 20,
+            /// The reduced buffer pass of the view is drawn.
+            RenderFlag_ReducedBuffer = 1 << 21,
+            /// The reduced quarter buffer pass of the view is drawn.
             RenderFlag_ReducedQuarter = 1 << 22,
         };
 
@@ -133,6 +140,7 @@ public:
         friend class ModelSceneContext;
         friend class RenderBufferContext;
         friend class VfxDrawProcedural;
+        friend class ModelScene;
 
         u32 mFlags = 0;             // 0x0000: Context::Flag
         u32 mRenderFlags = 0;       // 0x0004: Context::RenderFlag

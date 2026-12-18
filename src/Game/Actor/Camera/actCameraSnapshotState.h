@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 
+#include "Game/Actor/Camera/actCameraPose.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -13,7 +14,15 @@ struct CameraSnapshotState {
     // 0x38
     s32 mState;
     // 0x3c
-    u8 _3c[0xab];
+    /// The camera pose saved in the snapshot.
+    CameraPose mPose;
+    // 0x84
+    u8 _84[0x50];
+    // 0xd4
+    /// Camera state flags; bit 0 suspends the camera calculation.
+    u32 mStateFlags;
+    // 0xd8
+    u8 _d8[0xf];
     // 0xe7
     // Counts the frames elapsed since the last camera event, saturating at 0xff.
     u8 mFramesSinceEvent;
