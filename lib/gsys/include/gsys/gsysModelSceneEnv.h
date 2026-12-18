@@ -9,6 +9,10 @@ namespace sead {
 class Heap;
 }
 
+namespace agl {
+class TextureSampler;
+}
+
 namespace gsys {
 
 class ModelScene;
@@ -72,7 +76,12 @@ public:
     ModelScene* mModelScene;  // 0x250
 
 private:
-    u8 _258[0x1158 - 0x258];  // 0x258
+    friend class ModelScene;
+
+    u8 _258[0x508 - 0x258];  // 0x258
+    /// The texture sampler that the snapshot pass of the background is drawn with.
+    const agl::TextureSampler* mSnapshotTextureSampler;  // 0x508
+    u8 _510[0x1158 - 0x510];                             // 0x510
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneEnv, 0x1158);
 

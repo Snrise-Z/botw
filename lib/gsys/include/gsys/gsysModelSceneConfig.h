@@ -115,6 +115,8 @@ public:
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
     /// Returns true if the Hi-Z buffer is expanded for the scene.
     bool isHizExpandEnable() const { return mHizExpandEnable.ref(); }
+    /// Returns true if linear lighting is enabled for the scene.
+    bool isLinearLightingEnable() const { return mLinearLightingEnable.ref(); }
 
     /// Returns the width of the static depth shadow texture.
     s32 getStaticSdwWidth() const { return mStaticSdwWidth.ref(); }
@@ -164,8 +166,9 @@ private:
     agl::utl::Parameter<float> mXluPolygonScale;
     agl::utl::Parameter<float> mRevPolygonOffset;
     agl::utl::Parameter<float> mRevPolygonScale;
-    agl::utl::Parameter<bool> mLinearLightingEnable;
+    // hiz_expand_enable is laid out before linear_lighting_enable in the original parameter tree.
     agl::utl::Parameter<bool> mHizExpandEnable;
+    agl::utl::Parameter<bool> mLinearLightingEnable;
     agl::utl::Parameter<bool> mNldEnable;
     agl::utl::Parameter<bool> mNld32Bit;
     agl::utl::Parameter<bool> mNldHalf32Bit;

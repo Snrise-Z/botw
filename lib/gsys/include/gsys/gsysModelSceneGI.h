@@ -60,6 +60,11 @@ public:
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
     void calcGPU();
     void calcGPUDrawBackGround() const;
+    void calcGPUDrawBackGround(ModelSceneContext* context) const;
+    /// Draws the light map of the scene's background.
+    void drawLightMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    /// Draws the environment cube map of the scene's background.
+    void drawEnvCubeMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
     bool isCubeMapReady() const;
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
