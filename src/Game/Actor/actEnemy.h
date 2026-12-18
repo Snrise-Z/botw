@@ -161,6 +161,10 @@ public:
     /// Returns the enemy's inverse kinematics controller, if it has one.
     void* getIkController() override;
 
+    /// Acquires @a weapon into the link of the weapon slot @a slot.
+    /// The body (0x7100015438) has not been decompiled yet.
+    void setWeaponProcLink(s32 slot, ksys::act::BaseProc* weapon);
+
     /// Marks the necklace slot @a flag as worn.
     void setNecklaceFlag(s32 flag);
     /// Returns whether the necklace slot @a flag is worn.

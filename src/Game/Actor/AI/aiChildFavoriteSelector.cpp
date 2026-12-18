@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiChildFavoriteSelector.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::ai {
 
 ChildFavoriteSelector::ChildFavoriteSelector(const InitArg& arg) : ChildSelector(arg) {}
@@ -12,6 +14,14 @@ bool ChildFavoriteSelector::init_(sead::Heap* heap) {
 
 void ChildFavoriteSelector::enter_(ksys::act::ai::InlineParamPack* params) {
     ChildSelector::enter_(params);
+}
+
+void ChildFavoriteSelector::calc_() {
+    ChildSelector::calc_();
+}
+
+bool ChildFavoriteSelector::isFavoriteTarget(ksys::act::BaseProc* target) {
+    return uking::act::isFavoriteEatTarget(mActor, target);
 }
 
 void ChildFavoriteSelector::leave_() {

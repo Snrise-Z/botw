@@ -28,6 +28,8 @@ public:
     /// A search slot assignment: which slot an entry actor was sent to.
     struct Entry {
         /* 0x00 */ s16 index;
+        /// The rest is only the storage the free list uses to chain free entries when the index
+        /// is not meaningful, and pads the entry up to a free-list node's size.
         /* 0x02 */ u8 _02[6];
     };
     KSYS_CHECK_SIZE_NX150(Entry, 0x08);
@@ -130,8 +132,9 @@ private:
     /* 0x160 */ sead::Vector3f mSearchPoint;
     /* 0x16c */ f32 mTimerDuration = 0;
     /* 0x170 */ f32 mTimerIncrement = 0;
-    /* 0x174 */ f32 _174 = 0;
     /* 0x178 */ MessageReceiverPriestBossSearchSlotState mReceiver;
+    /// Reserved space between the receiver and mFlags. The constructor zeroes only the first word
+    /// of it and no other code in the binary reads it, so its purpose is unknown.
     /* 0x1c8 */ u8 _1c8[8]{};
     /* 0x1d0 */ sead::BitFlag<u32> mFlags{};
     /* 0x1d4 */ s32 mSearchCount = 0;

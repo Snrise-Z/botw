@@ -1,5 +1,8 @@
 #include "gsys/gsysModelScene.h"
 
+#include <mc/seadCoreInfo.h>
+#include <mc/seadWorkerMgr.h>
+
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelSceneConfig.h"
@@ -87,6 +90,75 @@ void ModelScene::skipDraw() {
 
 void ModelScene::bindEnv_() {
     ModelMgr::instance()->rebindModelScene(this);
+}
+
+void ModelScene::calcModelUnit_(sead::WorkerMgr* worker) {
+    mJobQueue.updateModelUnit(worker);
+}
+
+void ModelScene::sortQueue_(sead::WorkerMgr* worker) {
+    mJobQueue.preSort(worker);
+    mShadow.calc(worker);
+}
+
+void ModelScene::calcWorld_(sead::WorkerMgr* worker) {
+    // One job for each step of invokeCalcWorld_.
+    calc(worker, 3, 7, 0);
+}
+
+void ModelScene::calcRenderView_(sead::WorkerMgr* worker) {
+    // One job for each step of invokeCalcRenderView_, for every view that is drawn.
+    calc(worker, 0, 12, 0);
+}
+
+// NON_MATCHING: only the instruction order of the tail differs. The compiler interleaves the
+// construction of the core mask and the register restores of the epilogue differently and assigns
+// the three mask bits to other registers; the set of instructions and the function size are the
+// same.
+void ModelScene::calc(sead::WorkerMgr* worker, u32 type, u32 num, u32 first_job) {
+    // A first job index of zero means the queue is empty, so the jobs of the previous frame are
+    // dropped.
+    if (first_job == 0)
+        mFrameJQ.clear();
+
+    if (type > 1) {
+        // Jobs that run once per scene: the job argument is the step index.
+        for (u32 i = 0; i < num; ++i) {
+            mFrameJQ.enque(&mJobs[first_job + i]);
+            Job& job = mJobs[first_job + i];
+            job.mType = static_cast<s32>(type);
+            job.mArg1 = static_cast<s32>(i);
+            job.mArg2 = 0;
+        }
+        first_job += num;
+    } else {
+        // Jobs that run once per view: the job arguments are the step index and the view index.
+        for (u32 i = 0; i < num; ++i) {
+            s32 view_index = 0;
+            for (const ModelSceneContext& view : mViews) {
+                if (view.isDrawEnabled()) {
+                    mFrameJQ.enque(&mJobs[first_job]);
+                    Job& job = mJobs[first_job];
+                    job.mType = static_cast<s32>(type);
+                    job.mArg1 = static_cast<s32>(i);
+                    job.mArg2 = view_index;
+                    ++first_job;
+                }
+                ++view_index;
+            }
+        }
+    }
+
+    if (worker != nullptr) {
+        const sead::CoreIdMask cores{sead::CoreId::cMain, sead::CoreId::cSub1, sead::CoreId::cSub2};
+        worker->pushJobQueue("ModelScene::calc", &mFrameJQ, cores, sead::SyncType::cNoSync,
+                             sead::JobQueuePushType::cForward);
+        return;
+    }
+
+    // Without a worker manager the jobs run one after another.
+    for (u32 i = 0; i < first_job; ++i)
+        mJobs[i].invoke();
 }
 
 }  // namespace gsys
