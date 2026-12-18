@@ -85,39 +85,34 @@ void RenderBufferContext::allocRenderBuffer(agl::DrawContext* draw_context, s32 
         static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0), true, false);
     buf.mTexture1 = depth_texture;
     buf.mDepth.applyTextureData(*depth_texture);
-    buf.mDepth.setHiZBuffer((mFlags & Option_EnableHiZ) != 0 ? buf.mHiZAddr :
-                                                               agl::GPUMemAddrBase());
-
-    const agl::detail::Surface& depth_surface =
-        static_cast<const agl::TextureDataAccessor*>(
-            static_cast<const agl::TextureData*>(&buf.mDepth))
-            ->mSurface;
-    const agl::detail::Surface& color_surface =
-        static_cast<const agl::TextureDataAccessor*>(
-            static_cast<const agl::TextureData*>(&ctx.mColor0))
-            ->mSurface;
 
     // The render buffer is only drawn into the depth target when it covers the same area as the
     // colour target of the screen buffer.
-    if (sead::Mathu::max(static_cast<u32>(depth_surface.mWidth), 1u) ==
-            sead::Mathu::max(static_cast<u32>(color_surface.mWidth), 1u) &&
-        sead::Mathi::max(buf.mDepth.getMinHeight_(), static_cast<s32>(depth_surface.mHeight)) ==
+    if (sead::Mathu::max(static_cast<u32>(buf.mDepth.getWidth()), 1u) ==
+            sead::Mathu::max(static_cast<u32>(ctx.mColor0.getWidth()), 1u) &&
+        sead::Mathi::max(buf.mDepth.getMinHeight_(), static_cast<s32>(buf.mDepth.getHeight())) ==
             sead::Mathi::max(ctx.mColor0.getMinHeight_(),
-                             static_cast<s32>(color_surface.mHeight))) {
+                             static_cast<s32>(ctx.mColor0.getHeight()))) {
         ctx.mRenderBuffer0.setRenderTargetDepth(&buf.mDepth);
     }
+    buf.mDepth.setHiZBuffer((mFlags & Option_EnableHiZ) != 0 ? buf.mHiZAddr :
+                                                               agl::GPUMemAddrBase());
 
     agl::TextureData* color_texture = nullptr;
     if ((ctx.mFlags & Context::Flag_ColorTarget) != 0) {
         const agl::TextureFormat format = (ctx.mFlags & Context::Flag_ColorTargetRGBA8) != 0 ?
                                               agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm :
                                               mColorFormat;
-        if ((flags & 0x8) != 0) {
+        if ((flags & AllocFlag_ShareImage) != 0) {
             ctx.mTexture1.initialize_(agl::TextureType::cTextureType_2D, format, width, height, 1,
                                       1, static_cast<agl::TextureAttribute>(2),
                                       static_cast<agl::MultiSampleType>(0), true);
             const agl::detail::Surface& context_texture_surface =
                 static_cast<const agl::TextureDataAccessor*>(&ctx.mTexture1)->mSurface;
+            const agl::detail::Surface& color_surface =
+                static_cast<const agl::TextureDataAccessor*>(
+                    static_cast<const agl::TextureData*>(&ctx.mColor0))
+                    ->mSurface;
             if (context_texture_surface.mStorageSize <= color_surface.mStorageSize) {
                 ctx.mTexture1.shareImagePtr(ctx.mColor0);
                 color_texture = &ctx.mTexture1;
@@ -138,7 +133,7 @@ void RenderBufferContext::allocRenderBuffer(agl::DrawContext* draw_context, s32 
     buf.mRenderBuffer.bind(draw_context);
     buf.mViewport.apply(draw_context, buf.mRenderBuffer);
 
-    if ((flags & 0x1) == 0) {
+    if ((flags & AllocFlag_Clear) == 0) {
         ctx.mFlags = (ctx.mFlags & ~(Context::Flag_Allocated | Context::Flag_Cleared)) |
                      Context::Flag_Allocated;
         return;
@@ -147,8 +142,10 @@ void RenderBufferContext::allocRenderBuffer(agl::DrawContext* draw_context, s32 
 
     // The colour target is only cleared when the colour copy of the previous buffer is not drawn.
     u32 clear_flag = sead::FrameBuffer::cDepth;
-    if (((flags & 0x2) == 0 || color_texture == nullptr) && (flags & 0x4) != 0)
+    if (((flags & AllocFlag_CopyColor) == 0 || color_texture == nullptr) &&
+        (flags & AllocFlag_ClearColor) != 0) {
         clear_flag |= sead::FrameBuffer::cColor;
+    }
 
     if ((mDebugFlags & DebugFlag_SlowClear) != 0) {
         buf.mRenderBuffer.clear(draw_context, 0, clear_flag, clear_color, 1.0f, 0);
@@ -158,7 +155,7 @@ void RenderBufferContext::allocRenderBuffer(agl::DrawContext* draw_context, s32 
                                     true);
     }
 
-    if (color_texture == nullptr || (flags & 0x2) == 0)
+    if (color_texture == nullptr || (flags & AllocFlag_CopyColor) == 0)
         return;
 
     sead::GraphicsContext graphics_context;
@@ -311,7 +308,7 @@ void RenderBufferContext::updateHalfNLD(agl::DrawContext* draw_context, s32 view
     if ((mDebugFlags & DebugFlag_LinearCopyFilter) != 0) {
         sampler.mSamplerObject.mMagFilter = 1;
         sampler.mSamplerObject.mMinFilter = 1;
-        sampler.mSamplerObject.mMipFilter = 1;
+        sampler.mSamplerObject.mMipFilter = 0;
     } else {
         sampler.mSamplerObject.mMagFilter = 0;
         sampler.mSamplerObject.mMinFilter = 0;

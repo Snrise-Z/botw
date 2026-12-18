@@ -74,10 +74,10 @@ public:
         enum Flag : u32 {
             /// The colour target of the screen buffer is copied with the gamma 2.2 filter.
             Flag_Gamma = 1 << 0,
-            /// The colour target of the normalized linear depth pass is valid.
+            /// The colour target of the screen buffer is valid and is allocated again.
             Flag_ColorTarget = 1 << 1,
-            /// The colour target of the normalized linear depth pass is allocated as
-            /// R8_G8_B8_A8_uNorm.
+            /// The colour target of the screen buffer is allocated as R8_G8_B8_A8_uNorm instead of
+            /// the context's colour format.
             Flag_ColorTargetRGBA8 = 1 << 2,
             /// The normalized linear depth buffers were updated in this frame.
             Flag_NLDUpdated = 1 << 3,
@@ -171,6 +171,19 @@ public:
         DebugFlag_LinearCopyFilter = 1 << 5,
         /// Skips the texture barrier that follows the normalized linear depth passes.
         DebugFlag_DisableTextureBarrier = 1 << 6,
+    };
+
+    /// The work allocRenderBuffer() does after it has allocated the buffers.
+    enum AllocFlag : u32 {
+        /// Clears the render buffer; without it the buffers are only allocated.
+        AllocFlag_Clear = 1 << 0,
+        /// Copies the colour target of the previous screen buffer into the colour target.
+        AllocFlag_CopyColor = 1 << 1,
+        /// Clears the colour target as well as the depth target.
+        AllocFlag_ClearColor = 1 << 2,
+        /// Copies the colour target into the context texture, sharing the colour target's image
+        /// memory when the context texture is at least as large.
+        AllocFlag_ShareImage = 1 << 3,
     };
 
     RenderBufferContext();
