@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -18,8 +19,11 @@ public:
     explicit ObjBoardWoodTriangleUserTag(ksys::act::Actor* actor);
     ~ObjBoardWoodTriangleUserTag() override;
 
-    // 0x18
-    u8 _18[0x48];
+    /// Water flow data copied from the board's rigid body when it touches water. AirOctaMgr
+    /// derives the board velocity from it.
+    /* 0x18 */ sead::Vector3f mWaterFlowDirection{sead::Vector3f::zero};
+    /* 0x24 */ u8 _24[0x38];
+    /* 0x5c */ f32 mWaterFlowRate{};
 };
 KSYS_CHECK_SIZE_NX150(ObjBoardWoodTriangleUserTag, 0x60);
 
