@@ -13,6 +13,8 @@ class BokoblinArrowBattle : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(BokoblinArrowBattle, ksys::act::ai::Ai)
 public:
     explicit BokoblinArrowBattle(const InitArg& arg);
+    // Defined inline so that the destructors of derived classes inline the base destruction,
+    // as the original does.
     ~BokoblinArrowBattle() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
