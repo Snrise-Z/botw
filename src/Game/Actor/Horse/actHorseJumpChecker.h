@@ -14,6 +14,10 @@ public:
     /// Returns the name of the AS that plays the jump for the gear @a gear.
     const sead::SafeString& getJumpASName(s32 gear) const;
 
+    /// Writes the frame range in which the jump animation of the gear @a gear starts and ends to
+    /// @a range. Returns whether the range could be determined.
+    bool getJumpFrameRange(f32* range, s32 gear) const;
+
     // 0x00: fields that have not been decompiled yet.
     u8 _0[0x18];
     /// Height of the jump.
