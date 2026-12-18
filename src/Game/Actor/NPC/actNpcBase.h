@@ -6,6 +6,8 @@
 
 namespace uking::act {
 
+class TravelerRouteMover;
+
 /// Base class of the NPC actors. It holds the schedule, talk and quest trigger state that is
 /// shared by all NPCs, and sets up the NPC's physics and animation for the calc phase.
 class NPCBase : public ksys::act::Actor {
@@ -30,11 +32,11 @@ public:
     void setQuestTriggerEventStrings(const char* event_name, const char* entry_point,
                                      const char* type);
 
-private:
+public:
     /// Pointer to the route mover owned by the NPC's current traveler AI. The traveler AIs
     /// store it here when they start and clear it on pre-delete, and read it back through
-    /// uking::ai::getNpcTravelerRouteMover(). The route mover's class is not decompiled yet.
-    /* 0x840 */ void* mTravelerRouteMover = nullptr;
+    /// uking::ai::getNpcTravelerRouteMover().
+    /* 0x840 */ TravelerRouteMover* mTravelerRouteMover = nullptr;
 
 public:
     /// Moves the NPC along its rail (used by the NPC's rail move actions).

@@ -325,6 +325,10 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the linear and angular velocity of the actor's main rigid body and character
+    /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
+    /// known.
+    void setLinearAndAngularVelocity(const sead::Vector3f& linear, const sead::Vector3f& angular);
     /// Resets the actor's position and rotation (either argument may be null).
     void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }

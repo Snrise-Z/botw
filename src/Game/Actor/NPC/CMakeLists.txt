@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   actNpcBase.cpp
   actNpcBase.h
   actPartsActorList.h
+  actTravelerRouteMover.h
 )
 
 add_subdirectory(AI)
