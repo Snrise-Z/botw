@@ -12,6 +12,10 @@
 #include "common/aglTextureData.h"
 #include "gsys/gsysModelSceneContext.h"
 
+namespace agl::env {
+class Fog;
+}
+
 namespace sead::ptcl {
 class PtclSystem;
 }
@@ -22,8 +26,12 @@ class DrawContext;
 
 namespace gsys {
 
+class Layer3D;
 class ModelRenderContext;
+class ModelScene;
 class ModelSceneContext;
+class ModelSceneFx;
+class ModelSceneShadow;
 class ParticleCS;
 
 /// The view that the particles of a draw list are rendered for, together with the settings of the
@@ -33,11 +41,21 @@ class ParticleCS;
 /// modelled so far; the remaining regions are kept as untyped padding.
 class ParticleDrawArg {
 public:
-    ParticleDrawArg(s32);
+    ParticleDrawArg(s32 view_index);
     virtual ~ParticleDrawArg();
 
     /// Binds the particle system's textures and render targets to the draw argument.
     void applySystem(sead::ptcl::PtclSystem* system);
+
+    /// Appends a particle group to the groups the draw argument draws.
+    void addParticleGroup(s32 group);
+    /// Removes every particle group from the draw argument.
+    void clearParticleGroup();
+
+    /// Sets the Z fog the particles are shaded with.
+    void setZFog(const agl::env::Fog* fog);
+    /// Sets the Y fog the particles are shaded with.
+    void setYFog(const agl::env::Fog* fog);
 
 private:
     friend class ParticleCS;
@@ -47,17 +65,22 @@ private:
     const agl::TextureSampler* mParticleTexture1;  // 0x010
     const agl::TextureSampler* mParticleTexture2;  // 0x018
 
-    u8 _20[0x88 - 0x20];  // 0x020
+    /// The light map texture samplers of the view the particles are drawn for, filled in by
+    /// ModelScene::setParticleDrawArg_: entries 1 and 2 are the light maps the Z and Y fog are
+    /// taken from, entries 3 to 10 the light maps of ParticleConfig::getLightMapName, and entries
+    /// 11 and 12 the light map and the environment object of the view. Entry 0 is not written by
+    /// any decompiled code yet.
+    const agl::TextureSampler* mLightMapSamplers[13];  // 0x020
 
     /// The view matrix of the view the particles are drawn for.
-    sead::Matrix34f mViewMatrix;  // 0x088
-    u8 _b8[0xe8 - 0xb8];          // 0x0b8
+    sead::Matrix34f mViewMatrix;     // 0x088
+    sead::Matrix34f mInvViewMatrix;  // 0x0b8
     /// The projection matrix of the view the particles are drawn for.
     sead::Matrix44f mProjectionMatrix;  // 0x0e8
-    /// The camera position in world space, computed from the view matrix.
-    sead::Vector3f mCameraPosition;  // 0x128
 
-    u8 _134[0x140 - 0x134];  // 0x134
+    /// The camera position in world space, computed from the view matrix.
+    sead::Vector3f mCameraPosition;   // 0x128
+    sead::Vector3f mCameraDirection;  // 0x134
 
     /// The aspect ratio of the frustum of the view.
     f32 mFrustumAspect;  // 0x140
@@ -70,7 +93,15 @@ private:
     f32 mFrustumOffsetX;  // 0x14c
     f32 mFrustumOffsetY;  // 0x150
 
-    u8 _154[0x564 - 0x154];  // 0x154
+    /// The index of the view the particles are drawn for.
+    s32 mViewIndex;  // 0x154
+    /// The layer the particles are drawn into, if any.
+    Layer3D* mLayer;  // 0x158
+    /// Scales the depth of the particles.
+    f32 mDepthScale;  // 0x160
+
+    /// A 1024-byte scratch region that no decompiled code reads back yet.
+    sead::Vector4f mPlaneData[0x40];  // 0x164
 
     /// The particle groups that are drawn for this argument.
     s32 mParticleGroupList[0x20];  // 0x564
@@ -82,7 +113,14 @@ private:
     /// The far distance of the view the particles are drawn for.
     f32 mFar;  // 0x5ec
 
-    u8 _5f0[0x620 - 0x5f0];  // 0x5f0
+    const agl::env::Fog* mZFog;  // 0x5f0
+    const agl::env::Fog* mYFog;  // 0x5f8
+    ModelSceneShadow* mShadow;   // 0x600
+    ModelSceneFx* mFx;           // 0x608
+    f32 mZFogOffset;             // 0x610
+    f32 mZFogScale;              // 0x614
+    f32 mYFogOffset;             // 0x618
+    f32 mYFogScale;              // 0x61c
 
     /// The particle pass the draw list is drawn with.
     ParticlePass mPass;  // 0x620
@@ -114,11 +152,13 @@ private:
     /// The shader mode the particles are drawn in.
     u32 mShaderMode;                      // 0x1044
     ModelRenderContext* mRenderContext;   // 0x1048
-    u8 _1050[0x1060 - 0x1050];            // 0x1050
+    ModelScene* mScene;                   // 0x1050
+    void* mRenderContextSub;              // 0x1058
     agl::RenderTargetDepth mDepthBuffer;  // 0x1060
     /// The frustum of the view the particles are drawn for.
     const agl::cull::ViewFrustumCulling* mFrustumCulling;  // 0x11d8
-    u8 _11e0[0x11e8 - 0x11e0];                             // 0x11e0
+    s32 mFrustumIndex;                                     // 0x11e0
+    u8 _11e4[0x11e8 - 0x11e4];                             // 0x11e4
 };
 KSYS_CHECK_SIZE_NX150(ParticleDrawArg, 0x11e8);
 
