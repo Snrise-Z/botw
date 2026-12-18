@@ -35,7 +35,7 @@ void* MessageSenderPullOutTreeRequest::getUserData() {
     return &mPayload;
 }
 
-int MessageReceiverPullOutTreeReady::receive(const ksys::Message& message) {
+bool MessageReceiverPullOutTreeReady::receive(const ksys::Message& message) {
     if (message.getType().value != cReadyMessageType)
         return false;
 

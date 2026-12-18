@@ -14,7 +14,7 @@ namespace uking::action {
 class MessageReceiverBroadCastUnregister : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBroadCastUnregister() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// The actor that was named by the last received message, together with the lock that

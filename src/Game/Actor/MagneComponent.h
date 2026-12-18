@@ -17,6 +17,9 @@ class Actor;
 
 namespace uking {
 
+/// Returns whether the current map is CDungeon/Dungeon126.
+bool isCurrentMapDungeon126();
+
 /// The "magnesis" component of an actor. Tracks whether the actor is currently grabbed by the
 /// Magnesis rune and lets the actor react to that state.
 class MagneComponent {

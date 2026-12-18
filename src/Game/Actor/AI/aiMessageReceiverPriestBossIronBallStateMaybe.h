@@ -22,7 +22,7 @@ public:
 
     ~MessageReceiverPriestBossIronBallStateMaybe() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     /// State of the iron ball slots, copied from the payload.

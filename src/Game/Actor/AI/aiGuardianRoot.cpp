@@ -6,7 +6,7 @@ GuardianRoot::GuardianRoot(const InitArg& arg) : GuardianAI(arg) {}
 
 GuardianRoot::~GuardianRoot() = default;
 
-int GuardianRoot::MessageReceiver::receive(const ksys::Message& message) {
+bool GuardianRoot::MessageReceiver::receive(const ksys::Message& message) {
     return 0;
 }
 

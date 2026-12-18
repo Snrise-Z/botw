@@ -269,9 +269,6 @@ bool CarryBox::updateForPreDelete() {
     return mSlots.areAllSlotsFree();
 }
 
-// NON_MATCHING: the block that returns false is emitted before the rest of the body instead of
-// after it, so the branch that tests the receiver's received flag is inverted. The instructions
-// and their order are otherwise the same.
 bool CarryBox::handleMessage_(const ksys::Message& message) {
     auto* actor = mActor;
     if (isCurrentChild("通常") &&
