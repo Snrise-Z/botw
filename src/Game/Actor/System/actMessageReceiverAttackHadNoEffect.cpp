@@ -10,7 +10,7 @@ MessageReceiverAttackHadNoEffect::~MessageReceiverAttackHadNoEffect() = default;
 
 // NON_MATCHING: the destination address for the link copy is computed after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
-int MessageReceiverAttackHadNoEffect::receive(const ksys::Message& message) {
+bool MessageReceiverAttackHadNoEffect::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

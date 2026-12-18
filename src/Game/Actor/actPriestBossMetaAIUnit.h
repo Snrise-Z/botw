@@ -50,6 +50,14 @@ public:
     /// The body (0x71007194d4) has not been decompiled yet; only its signature is known.
     bool acquireEntryActor(s32 index, ksys::act::ActorLinkConstDataAccess* accessor);
 
+    /// Acquires the unit's main actor into @a accessor.
+    /// The body (0x71007194cc) has not been decompiled yet; only its signature is known.
+    bool acquireActor(ksys::act::ActorLinkConstDataAccess* accessor);
+
+    /// Returns whether @a actor is one of the two entry actors of the unit's current attack.
+    /// The body (0x710071a06c) has not been decompiled yet; only its signature is known.
+    bool isPairedEntryActorInCalc(const ksys::act::Actor* actor) const;
+
     bool createPartsActors(sead::Heap* heap, const PartsActorCreateArg& arg);
 
 private:

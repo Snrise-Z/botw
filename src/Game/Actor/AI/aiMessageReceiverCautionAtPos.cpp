@@ -6,7 +6,7 @@ namespace uking::ai {
 
 MessageReceiverCautionAtPos::~MessageReceiverCautionAtPos() = default;
 
-int MessageReceiverCautionAtPos::receive(const ksys::Message& message) {
+bool MessageReceiverCautionAtPos::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

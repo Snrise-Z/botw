@@ -7,7 +7,7 @@ namespace uking::ai {
 // Message type sent by HorseRideTurn when the rider can no longer turn.
 static constexpr u32 cMessageType = 0x03800026;
 
-int MessageReceiverHorseRideTurnFail::receive(const ksys::Message& message) {
+bool MessageReceiverHorseRideTurnFail::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

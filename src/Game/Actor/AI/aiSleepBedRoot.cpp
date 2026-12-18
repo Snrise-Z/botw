@@ -56,9 +56,6 @@ void SleepBedRoot::leave_() {
     (&mAttentionBinder)->resetPayload();
 }
 
-// NON_MATCHING: pure codegen difference. The original masks bit 0 of AttentionBinder::receive()'s
-// result in the block that all return paths share; this build masks it right after the call.
-// The same bit is tested and the same value is returned either way.
 bool SleepBedRoot::handleMessage_(const ksys::Message& message) {
     if (!mAttentionBinder.mReceived && isCurrentChild("Wait"))
         return mAttentionBinder.receive(message) & 1;

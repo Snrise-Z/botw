@@ -7,7 +7,7 @@ namespace uking::ai {
 // Message type sent by HorseRideMoveTo when the rider can no longer reach its destination.
 static constexpr u32 cMessageType = 0x03800024;
 
-int MessageReceiverHorseRideMoveToFail::receive(const ksys::Message& message) {
+bool MessageReceiverHorseRideMoveToFail::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

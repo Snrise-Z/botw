@@ -7,7 +7,7 @@ namespace uking::ai {
 // Blow off spin message type.
 static constexpr u32 cMessageType = 0x08000021;
 
-int MessageReceiverBlowOffSpin::receive(const ksys::Message& message) {
+bool MessageReceiverBlowOffSpin::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -6,7 +6,7 @@ namespace uking::act {
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000cd;
 
-int MessageReceiverUnsetParentActor::receive(const ksys::Message& message) {
+bool MessageReceiverUnsetParentActor::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

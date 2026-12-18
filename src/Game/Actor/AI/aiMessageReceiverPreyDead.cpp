@@ -7,7 +7,7 @@ namespace uking::ai {
 // "Prey dead" message type, sent by MessageSenderPreyDead.
 static constexpr u32 cMessageType = 0x080000a4;
 
-int MessageReceiverPreyDead::receive(const ksys::Message& message) {
+bool MessageReceiverPreyDead::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

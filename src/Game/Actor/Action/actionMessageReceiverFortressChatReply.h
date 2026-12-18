@@ -12,7 +12,7 @@ class MessageReceiverFortressChatReply : public uking::act::MessageReceiverLink 
 public:
     ~MessageReceiverFortressChatReply() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Clears the received flag and the link to the chat partner.
@@ -31,7 +31,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverFortressChatReply, 0x50);
 
-inline int MessageReceiverFortressChatReply::receive(const ksys::Message& message) {
+inline bool MessageReceiverFortressChatReply::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

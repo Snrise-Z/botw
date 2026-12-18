@@ -4,7 +4,7 @@
 
 namespace uking::ai {
 
-int MessageReceiverBombRegisterMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverBombRegisterMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

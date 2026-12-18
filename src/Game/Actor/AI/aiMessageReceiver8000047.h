@@ -15,7 +15,7 @@ class MessageReceiver8000047 : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiver8000047() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     struct Payload {

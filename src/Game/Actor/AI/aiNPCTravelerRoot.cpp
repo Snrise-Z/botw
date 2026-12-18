@@ -149,8 +149,6 @@ void NPCTravelerRoot::calc_() {
     NPCRoot::calc_();
 }
 
-// NON_MATCHING: the compiler lays out the early "return true" block on the other side of the
-// branch; the logic is identical.
 bool NPCTravelerRoot::handleMessage_(const ksys::Message& message) {
     if (NPCRoot::handleMessage_(message))
         return true;

@@ -14,7 +14,7 @@ MessageReceiverTrapActivateOrder::~MessageReceiverTrapActivateOrder() = default;
 // NON_MATCHING: the destination address for the first link copy is materialised after the spin
 // lock's acquire loop, and the source and destination of the second copy are materialised in the
 // opposite order (pure instruction scheduling differences).
-int MessageReceiverTrapActivateOrder::receive(const ksys::Message& message) {
+bool MessageReceiverTrapActivateOrder::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

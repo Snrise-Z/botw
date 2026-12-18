@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x08000006;
 
 // NON_MATCHING: the destination address for the link copy is computed after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
-int MessageReceiverEnemyNotice::receive(const ksys::Message& message) {
+bool MessageReceiverEnemyNotice::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

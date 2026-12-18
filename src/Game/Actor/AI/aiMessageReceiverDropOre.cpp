@@ -7,7 +7,7 @@ namespace uking::ai {
 // Message type sent by MessageSenderDropOre.
 static constexpr u32 cMessageType = 0x080000aa;
 
-int MessageReceiverDropOre::receive(const ksys::Message& message) {
+bool MessageReceiverDropOre::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 
