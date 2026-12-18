@@ -193,6 +193,11 @@ public:
     /// @param use_throw_body whether the weapon may also use its throw attack body.
     void initAtkBodies(bool use_throw_body);
 
+    /// @return the attack power of the weapon when it is used by @a actor, including the
+    /// attack power bonuses granted by the weapon's modifiers.
+    /// The body (0x71002e88d8) has not been decompiled yet; only its signature is known.
+    s32 getEffectiveAttackPower(ksys::act::Actor* actor);
+
     /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
     u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.

@@ -56,6 +56,9 @@ public:
         MapConstActive = 1 << 9,
         /// The actor name contains "Viewer_ConstPassive".
         ViewerConstPassive = 1 << 10,
+        /// Set by the "Lifted" AI when the actor stops being carried; the AI clears it again
+        /// on the next calc or when it leaves.
+        ReleasedFromCarried = 1 << 11,
         /// Set by ForkAlwaysSetModelEffect to make the actor use its model effect.
         ModelEffect = 1 << 17,
         _200000 = 1 << 21,
@@ -85,6 +88,12 @@ public:
     void disableDrawIfClothSet();
     void setInDemo();
     void resetInDemo();
+    /// Marks the instance as released from being carried.
+    void setReleasedFromCarried() { mFlags.set(Flag::ReleasedFromCarried); }
+    /// Clears the "released from being carried" mark.
+    void resetReleasedFromCarried() { mFlags.reset(Flag::ReleasedFromCarried); }
+    /// Clears the "released from being carried" mark, if it is set.
+    bool clearReleasedFromCarried() { return mFlags.testAndClear(Flag::ReleasedFromCarried); }
     /// Enables the actor's model effect.
     void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
     /// Disables the actor's model effect.

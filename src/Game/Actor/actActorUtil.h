@@ -124,6 +124,14 @@ bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::Ba
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 
+/// @return the attack power of @a actor.
+/// The body (0x710073632c) has not been decompiled yet; only its signature is known.
+s32 getEnemyAtkPower(ksys::act::Actor* actor);
+
+/// @return the damage reduction of the actor accessed by @a accessor, in attack power units.
+/// The body (0x71006def64) has not been decompiled yet; only its signature is known.
+s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return whether the actor referenced by @a link has the "explosives enemy" tag.
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
@@ -318,6 +326,9 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
+
+/// The rate at which the game world runs while slow motion is active (a fraction of normal time).
+extern const f32 cSlowTimeRate;
 
 /// @return whether the site boss accessed by @a accessor has been damaged.
 /// The body (0x71002d3a68) has not been decompiled yet; only its signature is known.
@@ -620,6 +631,10 @@ void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* p
 /// @return whether the actor is at or past the end of its rail.
 /// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
 bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
+
+/// @return whether @a actor is within @a distance of its home position.
+/// The body (0x710072c9fc) has not been decompiled yet; only its signature is known.
+bool canReturnAlongPlacementRail(ksys::act::Actor* actor, f32 distance);
 
 /// @return which divine beast @a map_name is the remains of.
 /// The body (0x71002ca850) has not been decompiled yet; only its signature is known.
