@@ -5,9 +5,9 @@
 
 namespace uking::action {
 
-/// Prints the debugging value @a value formatted with @a fmt at @a pos, prefixed with @a label.
-/// In the original binary this only formats the value; the actual output is excluded from the
-/// build, which leaves the function empty.
+/// Debug helper that would print a value formatted with @a fmt at @a pos, prefixed with @a label.
+/// The debug output was compiled out in the original binary, so the function only spills its
+/// variadic arguments and returns.
 void debugPrintValueAtPosMaybe(const char* label, const sead::Vector3f* pos, const char* fmt, ...);
 
 class BoomerangMove : public ksys::act::ai::Action {

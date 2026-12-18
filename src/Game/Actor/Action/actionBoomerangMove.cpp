@@ -1,25 +1,8 @@
 #include "Game/Actor/Action/actionBoomerangMove.h"
 
-#include <math/seadVector.h>
-
-#include "Game/Actor/Action/actionRemainsWaterChaseBulletMove.h"
-#include "KingSystem/System/VFR.h"
-#include "KingSystem/Utils/MathUtil.h"
-
 namespace uking::action {
 
 void debugPrintValueAtPosMaybe(const char*, const sead::Vector3f*, const char*, ...) {}
-
-// NON_MATCHING: the two inlined core-id temporaries are assigned to the opposite stack slots;
-// the instructions, the control flow and the called functions are otherwise identical.
-void lerpVec3FrameRateIndependent(sead::Vector3f* from, const sead::Vector3f* to, f32 t) {
-    if ((from->x == 0.0f && from->y == 0.0f && from->z == 0.0f) ||
-        (to->x == 0.0f && to->y == 0.0f && to->z == 0.0f)) {
-        ksys::VFR::lerp(from, *to, t);
-    } else {
-        ksys::util::slerpVec3(from, to, ksys::VFR::getLerpFactor(t));
-    }
-}
 
 BoomerangMove::BoomerangMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 

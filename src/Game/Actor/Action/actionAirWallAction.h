@@ -22,6 +22,7 @@ protected:
 };
 
 /// Returns whether @a body belongs to the player or to the mount the player is riding.
+/// @param accessor unused by the original implementation.
 bool isBodyOwnedByPlayerOrMount(ksys::act::ActorLinkConstDataAccess* accessor,
                                 ksys::phys::RigidBody* body);
 

@@ -62,9 +62,9 @@ void calcCirclePos(sead::Vector3f* out, f32 angle, f32 radius);
 
 /// Interpolates the vector @a from towards @a to by @a t, rotating the direction (slerp) while
 /// interpolating the length linearly. Unlike a plain lerp, the length of the result never dips
-/// below the length of the two vectors.
+/// below the length of the shorter vector. Returns whether the vector was interpolated.
 /// The body (0x71011ee6fc) has not been decompiled yet; only its signature is known.
-void slerpVec3(sead::Vector3f* from, const sead::Vector3f* to, f32 t);
+bool slerpVec3(sead::Vector3f* from, const sead::Vector3f* to, f32 t);
 
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
