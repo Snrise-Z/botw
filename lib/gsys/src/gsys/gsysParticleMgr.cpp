@@ -9,6 +9,7 @@
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
+#include "gsys/gsysParticleSystemStateLayout.h"
 
 namespace gsys {
 
