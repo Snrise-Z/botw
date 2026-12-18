@@ -727,6 +727,9 @@ public:
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
 
+    /// Returns the impulse data recorded for this actor, if it has any.
+    ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
+
     void onAiEnter(const char* name, const char* context);
 
     static constexpr size_t getCreatorListNodeOffset() {
