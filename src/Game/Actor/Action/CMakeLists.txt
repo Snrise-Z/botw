@@ -1990,6 +1990,7 @@ target_sources(uking PRIVATE
   actionMessageReceiverFortressChatViewTargetRequest.h
   actionMessageReceiverRopeCut.cpp
   actionMessageReceiverRopeCut.h
+  actionMessageRing.h
   actionMessageSenderAlarmLynel.cpp
   actionMessageSenderAlarmLynel.h
   actionMessageSenderAlwaysResetAtSystemReset.cpp
@@ -2309,6 +2310,7 @@ target_sources(uking PRIVATE
   actionObjBoardWoodTriangle01.h
   actionObservationPointAction.cpp
   actionObservationPointAction.h
+  actionOctaMessage.h
   actionOctarockBalloon.cpp
   actionOctarockBalloon.h
   actionOctarockBulletLExplode.cpp

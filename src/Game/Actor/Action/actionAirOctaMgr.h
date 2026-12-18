@@ -1,10 +1,11 @@
 #pragma once
 
-#include <container/seadRingBuffer.h>
 #include <math/seadVector.h>
 #include "Game/Actor/AI/aiAirOctaDataMgr.h"
 #include "Game/Actor/Action/actionActorOnBoardMessage.h"
+#include "Game/Actor/Action/actionMessageRing.h"
 #include "Game/Actor/Action/actionMessageSenderSetParentActor.h"
+#include "Game/Actor/Action/actionOctaMessage.h"
 #include "Game/Actor/System/actMessageReceiverEnemyNotice.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
@@ -12,40 +13,6 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
-
-/// A fixed-size ring of message payloads. Returns a pointer to the next writable payload so that
-/// the caller can fill it in; when the ring is full the oldest payload is overwritten.
-template <typename T, s32 N>
-class MessageRing : public sead::RingBuffer<T> {
-public:
-    MessageRing() { sead::RingBuffer<T>::setBuffer(N, mData); }
-
-    T* getNext() {
-        if (this->mSize >= this->mCapacity) {
-            this->mHead = this->mHead + 1 < this->mCapacity ? this->mHead + 1 : 0;
-            --this->mSize;
-        }
-        T* item = this->unsafeGet(this->mSize);
-        ++this->mSize;
-        return item;
-    }
-
-private:
-    T mData[N];
-};
-
-/// The user data of the control message (0x080000c8) that AirOctaMgr sends to the octas it
-/// manages. The first word tells the receiver what to do; the pointer at 0x08 refers to the
-/// shared octa data.
-struct OctaMessage {
-    /* 0x00 */ u32 mMessageKind{};
-    /* 0x04 */ u32 _4{};
-    /* 0x08 */ AirOctaDataMgr::AirOctaData* mData{};
-    /* 0x10 */ u32 mParam{};
-    /* 0x14 */ f32 mValue{};
-    /* 0x18 */ u8 _18[0x10];
-};
-KSYS_CHECK_SIZE_NX150(OctaMessage, 0x28);
 
 class AirOctaMgr : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(AirOctaMgr, ksys::act::ai::Action)
