@@ -74,9 +74,9 @@ public:
         /// Drops the gear-top ramp and its jump checker.
         void clearJump();
 
-        /// Whether the frame @a arg of the gear animation lies in the jump frame range of
-        /// @a checker, extended by @a arg on both ends.
-        bool isInJumpFrameRange(f32 arg, HorseJumpChecker* checker);
+        /// Whether the current frame of the gear animation lies in the jump frame range of
+        /// @a checker, extended by @a margin on both ends.
+        bool isInJumpFrameRange(f32 margin, HorseJumpChecker* checker);
 
         /// Returns the frame of the animation of the gear slot.
         f32 getGearSlotFrame();

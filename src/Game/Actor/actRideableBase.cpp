@@ -1,6 +1,5 @@
 #include "Game/Actor/actRideableBase.h"
 
-#include <container/seadSafeArray.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/Horse/actHorseJumpChecker.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
@@ -135,11 +134,9 @@ void RideableBase::ASController::resetSlotImmediate(s32 seq_set, s32 seq_idx) {
     mSlotASNames[seq_idx] = sead::SafeString::cEmptyString;
 }
 
-// NON_MATCHING: instruction scheduling only; the two moves that save the hybrid slot and the
-// sequence bank are emitted in the opposite order. The calls and values are identical.
 void RideableBase::ASController::playASOnSlot(const sead::SafeString& name, s32 slot,
                                               s32 hybrid_slot, s32 seq_bank, s32 seq_bank2) {
-    if (mASList->getCurrentASName(seq_bank, seq_bank2).isEmpty() ||
+    if (mASList->getCurrentASName(hybrid_slot, seq_bank2).isEmpty() ||
         (slot == hybrid_slot && seq_bank == seq_bank2)) {
         setASOnSlot(name, slot, seq_bank);
         return;
@@ -294,7 +291,7 @@ void RideableBase::ASController::clearJump() {
 // NON_MATCHING: code generation only; this build narrows the gear slot with a sign-extending load
 // while the original zero-extends it, and schedules the frame reads and range comparisons
 // differently. The behaviour is identical for the gear slots that occur here.
-bool RideableBase::ASController::isInJumpFrameRange(f32 arg, HorseJumpChecker* checker) {
+bool RideableBase::ASController::isInJumpFrameRange(f32 margin, HorseJumpChecker* checker) {
     if (mGearTopASState != 2)
         return false;
     if (mJumpChecker != checker)
@@ -304,8 +301,8 @@ bool RideableBase::ASController::isInJumpFrameRange(f32 arg, HorseJumpChecker* c
 
     f32 range[2];
     checker->getJumpFrameRange(range, mCurrentGear);
-    range[0] -= arg;
-    range[1] += arg;
+    range[0] -= margin;
+    range[1] += margin;
 
     const s32 slot = 3 - mGearSlot;
     const f32 start_frame = mASList->getSequenceValue(0, slot, &ksys::as::getSlotStartFrame, 0);
@@ -340,26 +337,22 @@ f32 RideableBase::ASController::getGearSlotFrameRate() {
     return mASList->getSequenceValue(0, mGearSlot, &ksys::as::getSlotFrameRate, 0);
 }
 
-// NON_MATCHING: register allocation and scheduling only; the AS name comparisons and the flag
-// updates select different registers and a different branch layout. The control flow and values are
-// identical.
+// NON_MATCHING: code generation only; the AS name comparisons use different registers and the flag
+// update is emitted as a conditional select instead of a branch over the clear, with the pending
+// priority sign-extended in a different register. The control flow, the calls and the resulting
+// state are identical.
 bool RideableBase::ASController::requestAS(const sead::SafeString& name, bool flag) {
     const bool is_gear_top = name == cASNameRideableGearTop;
 
     if (name == cASNameRideableWait) {
-        mASRequestFlags &= ~0x610;
-        mASRequestFlags |= 0x10;
-        if (!mPendingASName.isEmpty()) {
-            mPendingASName = sead::SafeString::cEmptyString;
-            mPendingASSlot = 0;
-        }
+        clearRequestedAS(false);
         return true;
     }
 
     if (is_gear_top && mCurrentGear < 3)
         return false;
 
-    const s32 priority = getRideableASRequestPriority(name);
+    const s8 priority = getRideableASRequestPriority(name);
     if (priority >= mPendingASSlot) {
         mPendingASName = name;
         mPendingASSlot = priority;
