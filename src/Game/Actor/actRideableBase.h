@@ -5,6 +5,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
+#include "Game/Actor/actGearASFrameRange.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -225,11 +226,6 @@ extern const sead::SafeString cASNameRideableWaitLight;
 /// AS names of the gear animations, indexed by animal move type and gear.
 extern sead::FixedSafeString<32> sAnimalGearASNames[6][5];
 
-/// Frame range of one gear animation in which the gear may be switched.
-struct GearASFrameRange {
-    f32 mStart;  // 0x00
-    f32 mEnd;    // 0x04
-};
 /// The frame ranges of the gear animations in which the gear may be switched.
 extern const GearASFrameRange cGearSwitchFrameRanges[2];
 
