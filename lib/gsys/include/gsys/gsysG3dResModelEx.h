@@ -52,6 +52,8 @@ public:
 
     /// The material extensions of the wrapped model.
     G3dResMaterialEx* getMaterials() const { return mMaterials; }
+    /// The model resource the extension wraps.
+    nn::g3d::ResModel* getResModel() const { return mResModel; }
     u32 getDisplayListSize() const { return mDisplayListSize; }
     u32 getMaterialSize() const { return mMaterialSize; }
 

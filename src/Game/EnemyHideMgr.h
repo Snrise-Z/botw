@@ -5,6 +5,7 @@
 #include <new>
 
 #include <container/seadListImpl.h>
+#include <container/seadObjList.h>
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
@@ -94,9 +95,23 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ReservedHidePosition, 0x30);
 
-    /// List of hide points with an externally supplied node buffer.
+    /// List of hide points backed by a fixed node buffer that is embedded in the list itself.
     class HidePointList : public sead::ListImpl {
     public:
+        static constexpr s32 cCapacity = 15;
+
+        HidePointList() { init(); }
+
+        void init() {
+            auto* nodes = reinterpret_cast<HidePoint*>(mNodes);
+            mFreeList = nodes;
+            for (s32 i = 0; i < cCapacity - 1; ++i)
+                nodes[i].setNextFree(nodes + i + 1);
+            nodes[cCapacity - 1].setNextFree(nullptr);
+            mBuffer = nodes;
+            mCapacity = cCapacity;
+        }
+
         HidePoint* alloc() {
             HidePoint* node = mFreeList;
             if (node)
@@ -131,12 +146,24 @@ public:
                 sead::PtrUtil::addOffset(node, -offsetof(HidePoint, mListNode)));
         }
 
+        /// A hide point node has the same layout as sead::ObjList<sead::Vector3f>::Node, so its
+        /// positions can be iterated with the latter's iterator type.
+        sead::ObjList<sead::Vector3f>::iterator positionsBegin() {
+            return sead::ObjList<sead::Vector3f>::iterator(
+                reinterpret_cast<sead::Vector3f*>(getNode(begin())));
+        }
+        sead::ObjList<sead::Vector3f>::iterator positionsEnd() {
+            return sead::ObjList<sead::Vector3f>::iterator(
+                reinterpret_cast<sead::Vector3f*>(getNode(end())));
+        }
+
     protected:
-        HidePoint* mFreeList = nullptr;  // 0x18
-        HidePoint* mBuffer = nullptr;    // 0x20
-        s32 mCapacity = 0;               // 0x28
+        HidePoint* mFreeList = nullptr;            // 0x18
+        HidePoint* mBuffer = nullptr;              // 0x20
+        s32 mCapacity = 0;                         // 0x28
+        u8 mNodes[cCapacity * sizeof(HidePoint)];  // 0x2c
     };
-    KSYS_CHECK_SIZE_NX150(HidePointList, 0x30);
+    KSYS_CHECK_SIZE_NX150(HidePointList, 0x210);
 
     /// Fixed-capacity list of hide points backed by a preallocated node buffer that is embedded
     /// in the list itself.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -513,7 +514,7 @@ bool isNavMeshFaceTraversableAtPos(f32 dist, s32 flag, ksys::phys::NavMeshCharac
 /// Writes the point on the ellipsoid around @a mtx that faces @a target towards @a out.
 /// The body (0x7100742c7c) has not been decompiled yet; only its signature is known.
 void calcEllipsoidPointTowardsPos(sead::Vector3f* out, const sead::Matrix34f& mtx,
-                                  const sead::Vector3f& a, const sead::Vector3f& b);
+                                  const sead::BoundBox3f& aabb, const sead::Vector3f& b);
 
 /// Returns whether there is nav mesh ground below @a pos within @a radius.
 /// The body (0x7100742334) has not been decompiled yet; only its signature is known.
