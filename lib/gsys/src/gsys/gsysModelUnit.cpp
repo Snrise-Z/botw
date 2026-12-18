@@ -5,6 +5,7 @@
 #include <gfx/seadColor.h>
 #include <math/seadVector.h>
 #include <new>
+#include <nn/g3d/g3d_ViewVolume.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
@@ -26,7 +27,7 @@ namespace gsys {
 // NON_MATCHING: the member initialization is scheduled in a different order and the unit bound
 // vector is materialized differently; the logic is identical.
 ModelUnit::ModelUnit() : mName("モデル") {
-    mUnkIndex = 0;
+    mFrustumCullingIndex = 0;
     mNumLods = 1;
     mVisibilityMask = 0xffff;
     mDepthShadowCascade = 0xff;
@@ -826,7 +827,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
 
             ModelQueueResult* entry = &result[queue_index];
             const u32 render_flags = mRenderOptionFlags & data.mRenderOptionMask;
-            agl::cull::ViewFrustumCulling* culling = data.mFrustumCulling[mUnkIndex];
+            agl::cull::ViewFrustumCulling* culling = data.mFrustumCulling[mFrustumCullingIndex];
             entry->mUnit = &data;
             entry->mRenderFlags = render_flags;
             entry->mMinDepth = -culling->mFarDistance;
@@ -835,10 +836,11 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
             entry->mLodLevel = 0;
             entry->mSortFlags = 0xffffffff;
             entry->mHasDrawObj = 0;
-            entry->mCullingFlags = (1 << mUnkIndex) | planar | ((render_flags << 3) & 0x80) |
+            entry->mCullingFlags = (1 << mFrustumCullingIndex) | planar |
+                                   ((render_flags << 3) & 0x80) |
                                    ((render_flags & 0x20) ? 0x78 : 0);
 
-            ModelViewLodData& lod_data = mViewData[data.mShapeIndex];
+            ModelViewLodData& lod_data = mViewData[data.mViewIndex];
             ModelViewInfo* view_info = &lod_data.mViewInfo;
             bool culled = false;
 
@@ -864,7 +866,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                 if (B1) {
                     if (!culling->isInsideExceptFar(reinterpret_cast<const sead::Vector3f&>(*bound),
                                                     bound->w, z)) {
-                        entry->mCullingFlags &= ~(1u << mUnkIndex);
+                        entry->mCullingFlags &= ~(1u << mFrustumCullingIndex);
                     }
                     if (planar) {
                         agl::cull::ViewFrustumCulling* extra = data.mFrustumCulling[1];
@@ -883,7 +885,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                 if (entry->mRenderFlags & 0x20) {
                     if (B2 && !B0) {
                         const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
-                            data.mShapeIndex,
+                            data.mViewIndex,
                             reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound), lod,
                             view_info->mValue, mDepthShadowCascade);
                         entry->mCullingFlags =
@@ -923,9 +925,9 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                 visibility_mask &= ~data.mVisibilityMask;
             } else {
                 entry->mLodLevel = lod_data.mViewInfo.mFlag0;
-                entry->mSortFlags = ((entry->mCullingFlags << 26) | 0xf7ffffff) &
-                                    entry->mSortFlags &
-                                    (((1u << mUnkIndex) & entry->mCullingFlags) ? ~0u : 0x8000000u);
+                entry->mSortFlags =
+                    ((entry->mCullingFlags << 26) | 0xf7ffffff) & entry->mSortFlags &
+                    (((1u << mFrustumCullingIndex) & entry->mCullingFlags) ? ~0u : 0x8000000u);
                 ++queue_index;
             }
             view_info->mLevel = entry->mCullingFlags;
@@ -978,5 +980,136 @@ template u32 ModelUnit::calcCulling_<true, true, false, false>(ModelViewData*, i
 template u32 ModelUnit::calcCulling_<true, true, false, true>(ModelViewData*, int,
                                                               ModelQueueResult*, ModelScene*, u32,
                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, true, true, false>(ModelViewData*, int,
+                                                              ModelQueueResult*, ModelScene*, u32,
+                                                              u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, true, true, true>(ModelViewData*, int, ModelQueueResult*,
+                                                             ModelScene*, u32, u32, int,
+                                                             const BranchArg&);
+
+// NON_MATCHING: register allocation and instruction scheduling differ in every instantiation;
+// every branch, queue index and value written is identical.
+template <bool tShapeCulling, bool tShadowCascade>
+void ModelUnit::pushBackQueue_(ModelQueueResult* result, ModelScene* scene, int lod) {
+    for (ModelQueueResult* entry = result; entry->mUnit != nullptr; ++entry) {
+        ModelViewData* view_data = entry->mUnit;
+        const int view_index = view_data->mViewIndex;
+        const u32 culling_mask = ((1u << mFrustumCullingIndex) | 2u) & entry->mCullingFlags;
+
+        for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
+            ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
+            const u32 pass_priority = render_unit->getPassPriority();
+            const f32 depth = entry->mMinDepth + static_cast<f32>(i) * 0.0001f;
+            const ViewMaterialInfo& view_material =
+                mViewMaterialInfo[getViewNum() * render_unit->getMaterialIndex() + view_index];
+            // Each shape has three sort nodes per view: the node of the main render queue, the
+            // node of the translucent z pre-pass queue and the node of the z pre-pass queues.
+            ModelRenderUnitSortNode* nodes =
+                &mViewData[view_index].mSortNodes[render_unit->getShapeIndex() * 3];
+
+            // The node of the translucent z pre-pass queue of the view.
+            const u32 visible_flags = view_material.mVisibleFlags;
+            if (visible_flags != 0) {
+                u32 render_flags = entry->mRenderFlags & visible_flags;
+                if (render_flags != 0) {
+                    if (tShadowCascade && (render_flags & 0x20) != 0) {
+                        render_flags = calcShadowCascade(view_index, render_unit,
+                                                         &scene->getShadow(), render_flags, lod);
+                    }
+                    if (render_flags != 0) {
+                        ModelRenderUnitSortNode* node = &nodes[1];
+                        node->mUnit = render_unit;
+                        node->mFlags = render_flags;
+                        node->mXluZPrePassIndex = 0xffff;
+                        node->mRenderStateBit = render_unit->getRenderStateBit();
+                        node->mSubMeshIndex = static_cast<u8>((render_unit->getType() << 2) |
+                                                              (entry->mLodLevel << 4));
+                        node->mPriority = pass_priority;
+                        node->mDepth = depth;
+                        view_data
+                            ->mRenderQueues[static_cast<s32>(
+                                ModelSceneContext::QueueType::XluZPrePass)]
+                            .push(node);
+                    }
+                }
+            }
+
+            const u16 shape_mask = view_material.mShapeMask;
+            const bool is_opaque = (shape_mask & 8) != 0;
+            if ((shape_mask & 0x5) != 0) {
+                if (tShapeCulling) {
+                    // The unit bound is inside both frustums if the unit was culled with the
+                    // planar view; otherwise the shape has to be checked against the frustum.
+                    const bool in_frustum = (culling_mask & (1u << mFrustumCullingIndex)) != 0;
+                    f32 lod_distance;
+                    const bool shape_inside = render_unit->calcViewFrustumCulling(
+                        view_index, mFrustumCullingIndex, entry->mLodLevel,
+                        *view_data->mFrustumCulling[mFrustumCullingIndex],
+                        *view_data->mViewVolumes[mFrustumCullingIndex], &lod_distance);
+                    if ((culling_mask & 2u) == 0 && !(in_frustum && shape_inside))
+                        continue;
+                } else if (culling_mask == 0) {
+                    continue;
+                }
+
+                const u32 cull_flags = view_material.mShapeCullingMask & entry->mSortFlags;
+
+                // The main render queue of the shape.
+                if ((shape_mask & 0x1) != 0) {
+                    ModelRenderUnitSortNode* node = &nodes[0];
+                    node->mUnit = render_unit;
+                    node->mFlags = cull_flags;
+                    node->mXluZPrePassIndex = 0xffff;
+                    node->mRenderStateBit = render_unit->getRenderStateBit();
+                    node->mSubMeshIndex =
+                        static_cast<u8>((render_unit->getType() << 2) | (entry->mLodLevel << 4));
+                    node->mPriority = entry->mOcclusionFlags | pass_priority;
+                    node->mDepth = depth;
+                    const auto queue_type = is_opaque ? ModelSceneContext::QueueType::Opa :
+                                                        ModelSceneContext::QueueType::Xlu;
+                    view_data->mRenderQueues[static_cast<s32>(queue_type)].push(node);
+                }
+
+                // The z pre-pass queues of the shape.
+                if ((shape_mask & 0x4) != 0 || entry->mHasDrawObj != 0) {
+                    ModelRenderUnitSortNode* node = &nodes[2];
+                    node->mUnit = render_unit;
+                    // Render option 0x16 selects how the node is sorted in the pre-pass.
+                    if ((mMaterialInfo[render_unit->getMaterialIndex()].mRenderOptionMask &
+                         (1u << 0x16)) != 0) {
+                        node->mFlags = (cull_flags & 0xdfdfffff) | 0x200000;
+                    } else {
+                        node->mFlags = cull_flags | 0x20000000;
+                    }
+                    node->mXluZPrePassIndex = 0xffff;
+                    node->mRenderStateBit = render_unit->getRenderStateBit();
+                    node->mSubMeshIndex =
+                        static_cast<u8>((render_unit->getType() << 2) | (entry->mLodLevel << 4));
+                    node->mPriority = entry->mOcclusionFlags | pass_priority;
+                    node->mDepth = depth;
+                    ModelRenderQueue& queue = is_opaque ? view_data->mXluZPrePass.mOpaQueue :
+                                                          view_data->mXluZPrePass.mXluQueue;
+                    queue.push(node);
+                }
+            } else if ((shape_mask & 0x2) != 0) {
+                // The shape is only queued for the z pre-pass of the main queue.
+                ModelRenderUnitSortNode* node = &nodes[0];
+                node->mUnit = render_unit;
+                node->mFlags = 0x20000000;
+                node->mXluZPrePassIndex = 0xffff;
+                node->mRenderStateBit = render_unit->getRenderStateBit();
+                node->mSubMeshIndex = static_cast<u8>(render_unit->getType() << 2);
+                node->mPriority = pass_priority;
+                node->mDepth = 0.0f;
+                const auto queue_type = is_opaque ? ModelSceneContext::QueueType::OpaZPrePass :
+                                                    ModelSceneContext::QueueType::OpaBlend;
+                view_data->mRenderQueues[static_cast<s32>(queue_type)].push(node);
+            }
+        }
+    }
+}
+
+template void ModelUnit::pushBackQueue_<false, false>(ModelQueueResult*, ModelScene*, int);
+template void ModelUnit::pushBackQueue_<false, true>(ModelQueueResult*, ModelScene*, int);
 
 }  // namespace gsys

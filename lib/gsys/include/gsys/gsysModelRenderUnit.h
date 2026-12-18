@@ -58,6 +58,7 @@ public:
     u16 getMaterialIndex() const { return mMaterialIndex; }
     u16 getShapeIndex() const { return mShapeIndex; }
     const ModelUnit* getModelUnit() const { return mModelUnit; }
+    u8 getRenderStateBit() const { return mRenderStateBit; }
     void setRenderStateBit(u8 bit) { mRenderStateBit = bit; }
 
     u32 getPassPriority() const { return mPassPriority; }

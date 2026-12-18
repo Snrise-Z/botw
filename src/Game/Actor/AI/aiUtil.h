@@ -22,6 +22,7 @@ class Message;
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 class AwarenessSource;
 class BaseProc;
 class BaseProcAccessor;
@@ -574,6 +575,10 @@ void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 an
 /// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
 void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys::act::Actor* actor,
                                       const sead::Vector3f* dir, f32 ratio);
+
+/// Returns whether the actor referenced by @a accessor has an attack rigid body with attack info.
+/// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.
+bool linkHasAtkWithAttackInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::ai
 

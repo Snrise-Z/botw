@@ -35,6 +35,11 @@ public:
     /// of the flags is not known yet.
     void sleep(s32 reason);
 
+    /// Stops the actor's voice sounds, emits the "Disappear_Ancient" SLink effect and updates the
+    /// effects' flags. Used by the Vanish action for actors that have ancient disappear effects.
+    /// The body (0x7101230e18) has not been decompiled yet; only its signature is known.
+    void emitDisappearAncientEffect();
+
     u8 _0[0x48];
     /// The user instance used for ELink properties.
     xlink2::UserInstanceELink* mELinkUserInstance;  // 0x48
