@@ -2,7 +2,9 @@
 
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
+#include <evfl/Action.h>
 #include <evfl/Flowchart.h>
+#include <evfl/Query.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Resource/resHandle.h"
@@ -11,6 +13,11 @@
 namespace uking {
 
 class AutoPlacement;
+
+/// Allocates memory for the event flow library from the heap passed as user data.
+void* autoPlacementBfevflAlloc(size_t size, size_t alignment, void* userdata);
+/// Releases memory allocated by autoPlacementBfevflAlloc.
+void autoPlacementBfevflFree(void* ptr, void* userdata);
 
 struct AutoPlacementFlowRes {
     /// Storage for the actor names listed in the flow. While a name is referenced from mNames the
@@ -46,6 +53,13 @@ struct AutoPlacementFlowRes {
     NamePool mNamePool;                    // 0x110
 };
 KSYS_CHECK_SIZE_NX150(AutoPlacementFlowRes, 0x430);
+
+/// Flow action that stores the "Category" parameter in the item-use field of the placement.
+void apActionEquipCategory(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+/// Flow action without parameters; it only marks itself as finished.
+void apActionUnknown(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+/// Flow query that checks the ground normal of the active raycast against the "Angle" parameter.
+int apQueryGroundNorm(const evfl::QueryArg& arg);
 
 inline AutoPlacementFlowRes::NamePool::NamePool() {
     for (int i = 0; i < 31; ++i)

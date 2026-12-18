@@ -3,9 +3,22 @@
 #include <basis/seadTypes.h>
 #include <prim/seadMemUtil.h>
 #include <prim/seadSafeString.h>
+#include "Game/Amiibo/amiiboEnum.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking {
+
+/// One entry of the amiibo history: an amiibo that was used, and how many times it was used
+/// today.
+class AmiiboHistoryEntry {
+public:
+    sead::FixedSafeString<48> mName;                          // 0x00
+    AmiiboCharacterId mCharacterId{AmiiboCharacterId::None};  // 0x48
+    AmiiboId mAmiiboId{0x1869f};                              // 0x4c
+    /// How many times the amiibo was used today.
+    s32 mUseCount = 0;  // 0x50
+};
+KSYS_CHECK_SIZE_NX150(AmiiboHistoryEntry, 0x58);
 
 /// The amiibo data an actor copies from AmiiboMgr before registering an amiibo use. It describes
 /// the scanned amiibo by its enum indices and name; the per-entry history data in between has not

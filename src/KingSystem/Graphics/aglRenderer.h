@@ -129,6 +129,10 @@ public:
 
     void calc(bool param);
     void calcCommand(bool param1, u32 param2);
+
+    /// Whether the DRC (Wii U gamepad) display is rendered.
+    bool isDrcEnabled() const { return (mFlags & 0x8) != 0; }
+
     void postCalcCommand();
     void calcGPU(bool param) const;
     bool draw(agl::DrawContext* drawContext, s32 index) const;
