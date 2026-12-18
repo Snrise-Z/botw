@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkNoSlowTimer.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 ForkNoSlowTimer::ForkNoSlowTimer(const InitArg& arg) : ForkTimer(arg) {}
@@ -24,6 +26,14 @@ void ForkNoSlowTimer::loadParams_() {
 
 void ForkNoSlowTimer::calc_() {
     ForkTimer::calc_();
+}
+
+f32 ForkNoSlowTimer::getTimerRate() const {
+    if (!uking::act::isSlowTimeMaybe())
+        return 1.0f;
+    if (uking::act::cSlowTimeRate > 0.001f)
+        return 1.0f / uking::act::cSlowTimeRate;
+    return 1.0f;
 }
 
 }  // namespace uking::action
