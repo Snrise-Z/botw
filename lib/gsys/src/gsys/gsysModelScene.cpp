@@ -231,9 +231,8 @@ void ModelScene::invokeCalcDrawBackGroundView_(s32 index, s32 view) {
     }
 }
 
-// NON_MATCHING: only the register allocation, the instruction selection of the option-flag logic
-// (this build folds several of its tests into shifts and a conditional increment) and the schedule
-// of the independent calls differ. The operations and the control flow are identical (1436 vs 1432
+// NON_MATCHING: only the register allocation, the instruction scheduling and the addresses of the
+// out-of-line branches differ; the operations and the control flow are identical (1424 vs 1432
 // bytes).
 void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
     ModelSceneContext& context = mViews[view];
@@ -303,11 +302,11 @@ void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
         const u32 opts = mOptionFlags;
 
         u32 indirect_flag = (opts & 4) << 17;
-        if ((opts & 4) == 0 && !indirect_draw)
+        if ((opts & 4) == 0 && indirect_draw)
             indirect_flag = 0x80000 & ~(opts << 16);
 
         u32 gbuffer_flag = (opts & 0x40) ? 0x201000 : 0;
-        if ((opts & 0x40) == 0 && !reduced_buffer_draw)
+        if ((opts & 0x40) == 0 && reduced_buffer_draw)
             gbuffer_flag = (opts & 0x80) == 0 ? 0x201000 : 0;
 
         u32 reduced_quarter_flag;
@@ -317,13 +316,14 @@ void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
             reduced_quarter_flag = 0x400000 & ~(opts << 13);
 
         u32 water_flag = (opts & 0x10) << 16;
-        if ((opts & 0x10) == 0 && water_draw == 0)
+        if ((opts & 0x10) == 0 && water_draw != 0)
             water_flag = 0x100000 & ~(opts << 15);
 
-        context.mRenderFlags =
-            (opts & 0x8000) != 0 ?
-                0xffffffff :
-                (mPassTextureBit | mJobQueue.mergePassTextureBit(context.mRenderViewIndex));
+        u32 render_flags =
+            mPassTextureBit | mJobQueue.mergePassTextureBit(context.mRenderViewIndex);
+        if ((opts & 0x8000) != 0)
+            render_flags = 0xffffffff;
+        context.mRenderFlags = render_flags;
 
         const u32 extra = calcRenderFlags_(context);
         mBuffer.mRenderBufferContext->getContext(context.mViewIndex).mRenderFlags =
@@ -396,7 +396,7 @@ u32 ModelScene::calcRenderFlags_(const ModelSceneContext& context) const {
         result |= 0x800;
 
     if (mShadow.mShadowMask != nullptr &&
-        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowMask)) {
+        mShadow.mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowMask)) {
         const u32 mask_flags = mShadow.mShadowMask->getFlags();
         if ((mask_flags & 1) != 0) {
             const u32 bits = (mask_flags << 11) & 0x1000;
