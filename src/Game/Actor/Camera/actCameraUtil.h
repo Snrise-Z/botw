@@ -76,4 +76,8 @@ bool getCameraPositionMaybe(sead::Vector3f* out);
 /// found.
 bool getCameraLookVectorMaybe(sead::Vector3f* out);
 
+/// Returns whether @a pos is inside the current camera's view frustum.
+/// The body (0x7100d8c4f8) has not been decompiled yet; only its signature is known.
+bool isInCameraFrustum(const sead::Vector3f& pos);
+
 }  // namespace cam

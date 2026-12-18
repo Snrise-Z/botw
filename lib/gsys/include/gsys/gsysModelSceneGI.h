@@ -13,12 +13,18 @@ namespace sead {
 class Heap;
 }
 
+namespace agl {
+class DrawContext;
+class TextureData;
+}  // namespace agl
+
 namespace agl::env {
 class EnvObjMgr;
 class EnvObjSetMgr;
 }  // namespace agl::env
 
 namespace agl::lght {
+class LightPrePass;
 class LocalLightMapObj;
 }  // namespace agl::lght
 
@@ -31,6 +37,7 @@ namespace gsys {
 class Model;
 class ModelNW;
 class ModelSceneContext;
+class RenderBufferContext;
 class LightProbeMgr;
 class MaskedSpotLight;
 class MaskedSpotLightRig;
@@ -69,6 +76,24 @@ public:
     void drawLightMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
     /// Draws the environment cube map of the scene's background.
     void drawEnvCubeMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    /// Draws the planar reflection of the scene.
+    void drawPlanarReflection(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+    /// Draws the local reflection of the scene.
+    void drawLocalReflection(agl::DrawContext* draw_context, ModelSceneContext* context,
+                             const RenderBufferContext& buffer_context) const;
+    void drawLightPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
+                          const RenderBufferContext& buffer_context) const;
+    bool isLightPrePassEnabled() const;
+    /// Draws the screen space indirect lighting with the light buffer of @a texture.
+    void drawSSII(agl::DrawContext* draw_context, ModelSceneContext* context,
+                  const RenderBufferContext& buffer_context, const agl::TextureData& texture) const;
+    void drawSSSSS(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+    /// Copies the render buffer of @a context for the local reflection pass.
+    void copyForLocalReflection(agl::DrawContext* draw_context, ModelSceneContext* context,
+                                const agl::TextureData& texture) const;
+    /// Copies the render buffer of @a context for the reprojection of the SSII pass.
+    void copyForSSIIReprojection(agl::DrawContext* draw_context, ModelSceneContext* context,
+                                 const RenderBufferContext& buffer_context) const;
     bool isCubeMapReady() const;
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
@@ -100,12 +125,15 @@ public:
 
 private:
     friend class ModelDynamicEnvInfo;
+    friend class ModelScene;
 
-    u8 _420[0x438 - 0x420];                // 0x420
-    LightProbeMgr* mLightProbeMgr;         // 0x438
-    u8 _440[0x458 - 0x440];                // 0x440
-    agl::lght::LightMapMgr* mLightMapMgr;  // 0x458
-    u8 _460[0x660 - 0x460];                // 0x460
+    u8 _420[0x438 - 0x420];         // 0x420
+    LightProbeMgr* mLightProbeMgr;  // 0x438
+    u8 _440[0x450 - 0x440];         // 0x440
+    /// The light pre-pass of the scene; its contexts hold the light buffers per view.
+    agl::lght::LightPrePass* mLightPrePass;  // 0x450
+    agl::lght::LightMapMgr* mLightMapMgr;    // 0x458
+    u8 _460[0x660 - 0x460];                  // 0x460
     /// The light map objects recorded by pushBack().
     u32 mNumLightMapObjs;                         // 0x660
     u8 _664[0x8 - 0x4];                           // 0x664
