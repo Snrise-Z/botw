@@ -28,6 +28,8 @@ class Heap;
 
 namespace uking::ui {
 
+enum class PouchItemType;
+
 /// The "get item" window that describes an item the player just received.
 class ScreenMessageGet : public ScreenEx {
     SEAD_RTTI_OVERRIDE(ScreenMessageGet, ScreenEx)
@@ -42,6 +44,21 @@ public:
     void doBuildLayout_(const sead::SafeStringBase<char>& name,
                         nn::ui2d::ResourceAccessor* accessor) override;
     void onOpenStart() override;
+    void onOpenEnd() override;
+    void onCloseStart() override;
+    void onCloseEnd() override;
+    void onUpdate() override;
+    void doDraw_(const eui::DrawInfoEx::RenderBufferInfo* info) override;
+    bool isEnableControl() const override;
+
+    /// Fills in the gear part and number part that display the stats of the item received by the
+    /// "get item" demo.
+    void setupGetItemMessageStats(MessageGetGearPart* gear_part, NumberPart* number_part,
+                                  const PouchItem* item, const sead::SafeString& name,
+                                  PouchItemType type);
+    /// Refreshes the comparison values shown next to the item's stats after the equipment
+    /// changed.
+    void refreshItemStatCompare();
 
     const char* getLayoutName_() const override;
     ksys::ui::TagProcessor* doCreateTagProcessor_(sead::Heap* heap) override;
@@ -75,7 +92,7 @@ private:
 
     sead::FixedSafeString<64> mItemStatText;  // 0x36f0
     s32 mCookEffectId = -1;                   // 0x3748
-    s32 _374c = 1;                            // 0x374c
+    s32 mCookEffectLevel = 1;                 // 0x374c
 
     sead::Delegate2R<ScreenMessageGet, ksys::act::ActorTag*, eui::MessageString*, bool> mHandleTag{
         this, &ScreenMessageGet::handleCookEffectTag};  // 0x3750
