@@ -29,8 +29,7 @@ struct ModelObjView {
     u8 _00[0x19];  // 0x00
     /// True while the model's shape block buffers are split per view.
     u8 mShapeBufferSplit;     // 0x19
-    u8 _1a[0x30 - 0x1a];      // 0x1a
-    u16 mNumShapes;           // 0x30
+    u8 _1a[0x32 - 0x1a];      // 0x1a
     u16 mNumMaterials;        // 0x32
     u8 _34[0x38 - 0x34];      // 0x34
     SkeletonObj* mSkeleton;   // 0x38
