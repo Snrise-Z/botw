@@ -15,6 +15,44 @@
 
 namespace uking {
 
+// NON_MATCHING: the compiler keeps the two rational bounds in stack memory and updates the
+// selected bound through a pointer instead of keeping both unpacked scalars and packed copies in
+// registers; the search, the exit conditions and the returned fraction are identical.
+FloatFraction approximateFloatAsFraction(f32 value) {
+    if (value < 0.0f) {
+        FloatFraction fraction = approximateFloatAsFraction(-value);
+        fraction.numerator = -fraction.numerator;
+        return fraction;
+    }
+
+    // Bounds for the Stern-Brocot search: lo = 0/1, hi = 1/0.
+    FloatFraction lo{0, 1};
+    FloatFraction hi{1, 0};
+    f32 lo_error;
+    f32 hi_error;
+    for (;;) {
+        const s32 numerator = lo.numerator + hi.numerator;
+        const s32 denominator = lo.denominator + hi.denominator;
+
+        const f32 mediant_value = static_cast<f32>(numerator) / static_cast<f32>(denominator);
+        if (mediant_value < value)
+            lo = FloatFraction{numerator, denominator};
+        else
+            hi = FloatFraction{numerator, denominator};
+
+        lo_error = sead::Mathf::abs(value - static_cast<f32>(lo.numerator) /
+                                                static_cast<f32>(lo.denominator));
+        hi_error = sead::Mathf::abs(value - static_cast<f32>(hi.numerator) /
+                                                static_cast<f32>(hi.denominator));
+
+        if (static_cast<u32>(denominator) > 1000 || static_cast<u32>(numerator) > 1000 ||
+            lo_error < 1e-4f || hi_error < 1e-4f)
+            break;
+    }
+
+    return lo_error < hi_error ? lo : hi;
+}
+
 SEAD_SINGLETON_DISPOSER_IMPL(GearMgr)
 
 namespace {
@@ -138,11 +176,10 @@ bool GearMgr::isActorRegistered(ksys::act::Actor* actor) const {
     return false;
 }
 
-// NON_MATCHING: instruction scheduling differs; the computation is identical.
 void GearMgr::registerRotationSpeed(f32 speed) {
-    const u64 fraction = approximateFloatAsFraction(speed > 0.0f ? 1.0f / speed : 0.0f);
+    const FloatFraction fraction = approximateFloatAsFraction(speed > 0.0f ? 1.0f / speed : 0.0f);
     const u32 lcm = sead::MathCalcCommon<u32>::lcm(static_cast<u32>(mMaxRotationRate),
-                                                   static_cast<u32>(fraction >> 32));
+                                                   static_cast<u32>(fraction.denominator));
     mMaxRotationRate = static_cast<f32>(lcm);
 }
 

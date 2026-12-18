@@ -29,12 +29,18 @@
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Resource/Actor/resResourceModelList.h"
 #include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/System/StageInfo.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/XLink/LineMarkerExtraParam.h"
 #include "KingSystem/XLink/SLinkEventParams.h"
 
 namespace uking {
+
+bool isCurrentMapDungeon126() {
+    return ksys::StageInfo::getCurrentMapType() == "CDungeon" &&
+           ksys::StageInfo::getCurrentMapName() == "Dungeon126";
+}
 
 namespace {
 
