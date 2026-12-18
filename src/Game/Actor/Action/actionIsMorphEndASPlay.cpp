@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionIsMorphEndASPlay.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 IsMorphEndASPlay::IsMorphEndASPlay(const InitArg& arg) : OnetimeStopASPlay(arg) {}
@@ -16,6 +19,9 @@ void IsMorphEndASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void IsMorphEndASPlay::leave_() {
     OnetimeStopASPlay::leave_();
+
+    if (auto* as_list = mActor->getASList())
+        as_list->updateBoneIndex();
 }
 
 void IsMorphEndASPlay::loadParams_() {
@@ -24,6 +30,20 @@ void IsMorphEndASPlay::loadParams_() {
 
 void IsMorphEndASPlay::calc_() {
     OnetimeStopASPlay::calc_();
+}
+
+bool IsMorphEndASPlay::isFinished() const {
+    auto* as_list = mActor->getASList();
+    if (!as_list)
+        return false;
+
+    if (as_list->getSequenceSets()[0].getProgress() >= 1.0f)
+        return true;
+
+    if (mFlags.isOn(Flag::Finished))
+        return true;
+
+    return ActionBase::isFinishedAS(0, 0);
 }
 
 }  // namespace uking::action

@@ -2,15 +2,17 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
-#include <thread/seadAtomic.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <thread/seadAtomic.h>
 
 #include "Game/Actor/System/MessageReceiverMagneFollowRatio.h"
+#include "Game/GrabbedPose.h"
 #include "Game/Screen.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 #include "xlink2/xlink2HandleELink.h"
+#include "xlink2/xlink2HandleSLink.h"
 
 namespace ksys::act {
 class Actor;
@@ -136,25 +138,30 @@ public:
         GrabState();
 
     private:
-        struct Slot {
-            /* 0x00 */ f32 mTimer;
-            /* 0x04 */ f32 mScaleX;
-            /* 0x08 */ f32 mScaleY;
-            /* 0x0c */ f32 mRotation = 0.0f;
-        };
+        friend class MagneComponent;
 
-        struct Entry {
-            /* 0x00 */ u64 mId;
-            /* 0x08 */ f32 mRatio;
+        /// Saved state of one of the grabbed actor's rigid bodies, restored by endMagneGrab.
+        struct Slot {
+            /* 0x00 */ f32 mGravityFactor;
+            /* 0x04 */ f32 mFrictionScale;
+            /* 0x08 */ f32 mRestitutionScale;
+            /* 0x0c */ u32 mFlags = 0;
         };
 
         /* 0x000 */ Slot mSlots[16];
         /* 0x100 */ MessageReceiverMagneFollowRatio mFollowRatio;
-        /* 0x138 */ Entry mEntries[4];
-        /* 0x178 */ sead::Vector3f mVec1;
-        /* 0x184 */ f32 mRotationXY[2];
+        /* 0x138 */ xlink2::HandleELink mMagneMarkerGround;
+        /* 0x148 */ xlink2::HandleELink mMagneMarkerLine1;
+        /* 0x158 */ xlink2::HandleELink mMagneMarkerLine2;
+        /* 0x168 */ xlink2::HandleSLink mMagneCatchSound;
+        /// The grabbed actor's velocity when the grab started; used to modulate the catch sound.
+        /* 0x178 */ sead::Vector3f mVelocityAtGrab;
+        /// Cooldown before the "MagneCatchFast" sound may play again.
+        /* 0x184 */ s32 mCatchFastCooldown;
+        /// Index of the grabbed actor's basis vector that the player is closest to.
+        /* 0x188 */ s32 mPlayerDirIndex;
         /* 0x18c */ sead::Vector3f mVec2;
-        /* 0x198 */ u8 _198[0x24];
+        /* 0x198 */ sead::Matrix33f mRotationMtx;
         /* 0x1bc */ f32 mRotationZ;
         /* 0x1c0 */ f32 mRotationScale;
     };
@@ -166,11 +173,8 @@ private:
     /// Clamps a grab-state slot index; out-of-range indices fall back to slot 0.
     static s32 slotIndex(s32 index) { return static_cast<u32>(index) < 2u ? index : 0; }
 
-    /* 0x020 */ u64 _20 = 0;
-    /* 0x028 */ u64 _28 = 0;
-    /* 0x030 */ u64 _30 = 0;
-    /* 0x038 */ u64 _38 = 0;
-    /* 0x040 */ u64 _40 = 0;
+    /// The pose of the grabbed target.
+    /* 0x020 */ GrabbedPose mGrabbedPose;
     /* 0x048 */ xlink2::HandleELink mConnectEffect;
     /* 0x058 */ Screen mScreen;
     /* 0x0a8 */ ksys::act::BaseProcLink mGrabbedActorLink;
