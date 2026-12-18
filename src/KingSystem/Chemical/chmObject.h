@@ -61,6 +61,12 @@ public:
     /// Returns the state of the object's chemical element; 2 is the state while it is burning.
     u8 getElementState() const { return mElementState.mState; }
 
+    /// Returns the chemical state flags of the object.
+    u16 getStateFlags() const { return mStateFlags; }
+
+    /// State flag set while the element accumulators of the object are still changing.
+    static constexpr u16 StateFlag_ElementChanging = 1 << 14;
+
     /// The accumulated element state the chemical simulation recorded for this object.
     ChemicalState* getChemicalState() const { return mChemicalState; }
 
@@ -91,7 +97,10 @@ private:
     f32 _a8 = -FLT_MAX;                          // 0xa8
     f32 _ac = FLT_MAX;                           // 0xac
     f32 _b0 = FLT_MAX;                           // 0xb0
-    void* _b8 = nullptr;                         // 0xb8
+    u8 _b4[4];                                   // 0xb4
+    u32 _b8 = 0;                                 // 0xb8
+    u16 mStateFlags = 0;                         // 0xbc
+    u8 _be[2] = {};                              // 0xbe
     ElementState mElementState;                  // 0xc0
     f32 _c4 = 1.0f;                              // 0xc4
     void* _c8 = nullptr;                         // 0xc8
