@@ -37,6 +37,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
+  include/gsys/gsysMaskedSpotLightRig.h
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
   include/gsys/gsysMaterialAnmSlot.h
@@ -202,6 +203,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightRigObj.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
+  src/gsys/gsysMaskedSpotLightRig.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModel.cpp

@@ -72,6 +72,7 @@ public:
 protected:
     u8 _110[0x18];  // 0x110
 
+public:
     agl::utl::Parameter<bool> mIsEnableShadow;             // 0x128
     agl::utl::Parameter<bool> mIsEnablePCF;                // 0x148
     agl::utl::Parameter<bool> mIsEnableShadowDepthClamp;   // 0x168
