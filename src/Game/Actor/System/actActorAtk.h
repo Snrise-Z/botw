@@ -126,6 +126,9 @@ void clearSensorAttackInfos(SensorAttackInfoList* infos);
 /// Returns whether @a actor has any recorded attack information.
 bool hasAttackInfo(ksys::act::Actor* actor);
 
+/// Returns the number of attack infos recorded by @a actor's attack sensors.
+s32 getNumAttackInfo(ksys::act::Actor* actor);
+
 /// Returns @a actor's recorded attack information for @a index, or null if there is none.
 AttackInfo* getAttackInfo(ksys::act::Actor* actor, s32 index);
 
