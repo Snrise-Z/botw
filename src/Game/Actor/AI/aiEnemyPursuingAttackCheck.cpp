@@ -77,8 +77,9 @@ void EnemyPursuingAttackCheck::loadParams_() {
 
 // NON_MATCHING: register allocation and block layout only. The compiler keeps the normalised
 // forward direction's horizontal components in floating-point registers instead of general-purpose
-// ones and merges the two early-out paths into a single exit block; the computed direction, the
-// negated dot product and the comparison result are identical.
+// ones, orders the early-out blocks differently, and uses the ordered form of the timer's
+// floating-point comparison; the direction, the negated dot product and the control flow are
+// otherwise identical.
 bool EnemyPursuingAttackCheck::isTargetFacingAwayInFrontCone() {
     auto* actor = mActor;
     if (!actor)
@@ -88,7 +89,7 @@ bool EnemyPursuingAttackCheck::isTargetFacingAwayInFrontCone() {
     if (!enemy_level || !enemy_level->mIsBackSwiftAttack.ref())
         return false;
 
-    if (mTimer.value <= sead::Mathf::epsilon())
+    if (mTimer.value > sead::Mathf::epsilon())
         return false;
 
     if (!uking::act::isEnemyInCombatStateMaybe(actor, false))
