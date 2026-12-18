@@ -21,10 +21,9 @@ public:
 
     void changeToWait() override;
     void getNoticeResponse(NextState& out, s32 notice_type) override;
-    bool findNoticeTarget(TargetInfo* target, NextState& next) override;
     void setNoticeTarget(s32 notice_type, TargetInfo* target) override;
     void getNextStateOnChildEnd(NextState& out) override;
-    bool overrideNextState(NextState& next) override;
+    bool overrideNextState(NextState& out) override;
 
 protected:
     /// Flag bit of the "LynelAIFlags" AI tree variable; while the alarm is active the Lynel

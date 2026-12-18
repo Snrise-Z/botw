@@ -2,14 +2,8 @@
 
 #include <math/seadMathCalcCommon.h>
 
-#include "Game/Actor/AI/aiIsPlayerOrWolfLinkActorFilter.h"
 #include "Game/Actor/AI/aiTargetInfo.h"
 #include "Game/Actor/AI/aiUtil.h"
-#include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
-#include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
-#include "KingSystem/ActorSystem/Awareness/actAwarenessSourcePool.h"
-#include "KingSystem/ActorSystem/Awareness/actAwarenessWorrySensor.h"
-#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
@@ -90,28 +84,6 @@ void LynelNormal::changeToWait() {
     EnemyNormal::changeToWait();
 }
 
-bool LynelNormal::findNoticeTarget(TargetInfo* target, NextState& next) {
-    if (next.state == 0 && (next.noticeFlags & 0x42) == 0) {
-        if (auto* awareness = getActor()->getAwareness()) {
-            IsPlayerOrWolfLinkActorFilter filter(getActor());
-            while (auto* worry = awareness->mWorrySensor) {
-                auto* source = worry->getSourcePool().getNextSource(&filter);
-                if (!source)
-                    break;
-
-                if (isOutsideTerritory(source->getLastPos(), source->getTargetLink(), false))
-                    continue;
-
-                initNoticeTargetFromAwarenessInstance(target, source);
-                target->mFlags |= 1;
-                return true;
-            }
-        }
-    }
-
-    return LandHumEnemyNormal::findNoticeTarget(target, next);
-}
-
 void LynelNormal::setNoticeTarget(s32 notice_type, TargetInfo* target) {
     LandHumEnemyNormal::setNoticeTarget(notice_type, target);
 
@@ -132,8 +104,8 @@ void LynelNormal::getNextStateOnChildEnd(NextState& out) {
         out.state = 3;
 }
 
-bool LynelNormal::overrideNextState(NextState& next) {
-    if (next.state != 3)
+bool LynelNormal::overrideNextState(NextState& out) {
+    if (out.state != 3)
         return false;
 
     const sead::Vector3f* pos = getEnemyNoticePos(getActor());

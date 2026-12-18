@@ -45,10 +45,7 @@ public:
     virtual void enlargeAwarenessRange();
     virtual void updateNoticedSoundSource();
     virtual bool isValidSoundPos(const sead::Vector3f& pos);
-    /// Returns whether @a pos is outside the territory of the actor that @a link refers to.
-    /// When @a x is set, the AI's own position is not checked first.
-    virtual bool isOutsideTerritory(const sead::Vector3f& pos, const ksys::act::BaseProcLink& link,
-                                    bool x);
+    virtual bool isOutsideTerritory();
     virtual bool isInTerritory(const sead::Vector3f& pos, const ksys::act::BaseProcLink& link);
     virtual ksys::act::AwarenessSource*
     findAwarenessEntryInTerritory(ksys::act::AwarenessInstance* awareness, sead::Vector3f* pos);
@@ -67,7 +64,7 @@ public:
     virtual void getNextStateOnChildEnd(NextState& out);
     virtual void getNextStateOnChildChangeable(NextState& out);
     virtual void applyNextStateFlags(NextState& out);
-    virtual bool overrideNextState(NextState& next);
+    virtual bool overrideNextState(NextState& out);
     virtual void resetTarget();
     virtual void allocTargetInfoMaybe();
     virtual bool findNoticeableSound(TargetInfo* target, NextState& next);
