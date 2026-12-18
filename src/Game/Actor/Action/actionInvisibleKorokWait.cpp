@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionInvisibleKorokWait.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 InvisibleKorokWait::InvisibleKorokWait(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,7 @@ bool InvisibleKorokWait::init_(sead::Heap* heap) {
 }
 
 void InvisibleKorokWait::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mStopTimer = 0;
 }
 
 void InvisibleKorokWait::leave_() {
@@ -24,7 +27,16 @@ void InvisibleKorokWait::loadParams_() {
 }
 
 void InvisibleKorokWait::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (auto* cc = mActor->getCharacterController())
+        cc->setVelocity(sead::Vector3f::zero);
+
+    if (mStopTimer >= *mDynStopTime_d) {
+        mFlags.set(Flag::Changeable);
+        setFinished();
+        return;
+    }
+
+    mStopTimer += 1.0f;
 }
 
 }  // namespace uking::action

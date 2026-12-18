@@ -2,7 +2,8 @@
 
 namespace uking::action {
 
-LevelFlyMoveBase::LevelFlyMoveBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+LevelFlyMoveBase::LevelFlyMoveBase(const InitArg& arg)
+    : ksys::act::ai::Action(arg), mFlyHeightMinChecker(this) {}
 
 LevelFlyMoveBase::~LevelFlyMoveBase() = default;
 
