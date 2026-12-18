@@ -12,7 +12,7 @@ public:
     explicit MessageSenderWakeBoardCrashMaybe(ksys::act::Actor& actor)
         : uking::act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderWakeBoardCrashMaybe() override;
+    ~MessageSenderWakeBoardCrashMaybe() override = default;
 
     void* getUserData() override;
 
