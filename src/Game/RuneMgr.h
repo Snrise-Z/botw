@@ -33,6 +33,9 @@ class PlayerBase;
 
 namespace uking {
 
+/// Restores the saved rune selection when the stage is unloaded.
+void stageUnloadLoadSaveRuneInfo();
+
 /// Manages the runes the player can use: the rune selection, the rune state changes, the rune
 /// screen that is registered with the graphics manager and the remote bombs.
 class RuneMgr : public ksys::ActorMessageTransceiver::IHandler, public RuneMgr_UnknownBase2 {
@@ -133,6 +136,9 @@ public:
 
     private:
         friend class RuneMgr;
+        friend ksys::act::Actor* doSpawnRemoteBomb(RemoteBombSlotsMaybe* slots, s32 index,
+                                                   const sead::Matrix34f& mtx, s32 bomb_type,
+                                                   bool sleep_after_init);
 
         static constexpr s32 cNumSlots = 3;
 

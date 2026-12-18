@@ -44,6 +44,10 @@ class TraceGaugeControl;
 
 namespace uking::ui {
 
+/// @return whether the rune with the given UI index has been obtained.
+/// The body (0x7100a9cf44) has not been decompiled yet; only its signature is known.
+bool checkIsGetRune(s32 rune, bool debug = false);
+
 class HeartGauge;
 class HeartGaugeState;
 

@@ -14,6 +14,9 @@ public:
     void spawn(Object* obj);
     void removeObject(Object* obj);
 
+    /// Returns whether the radar search should skip the objects in this generation group.
+    bool shouldSkipRadar() const;
+
     u32 mFlags = 0;             // 0x00
     u32 _04 = 0;                // 0x04
     s32 mNumObjects = 0;        // 0x08

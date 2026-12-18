@@ -23,9 +23,15 @@ class SystemGroupHandler;
 
 namespace uking {
 
+/// A rational approximation with a signed numerator and a positive denominator.
+struct FloatFraction {
+    s32 numerator;
+    s32 denominator;
+};
+
 /// Approximates @p value as a fraction. The low word holds the numerator and the high word holds
 /// the denominator.
-u64 approximateFloatAsFraction(f32 value);
+FloatFraction approximateFloatAsFraction(f32 value);
 
 /// Registers (or unregisters, when @p delegate is null) the cog wheel state handler.
 void setGearMgrDelegate(sead::Delegate<class GearMgr>* delegate);
