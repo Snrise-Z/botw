@@ -49,6 +49,7 @@ public:
     void setParamVisible(bool visible);
 
     void setWeaponStatsFromPouchItem(const PouchItem& item);
+    void setWeaponStatsFromName(const sead::SafeString& name);
     void setArmorStatsFromPouchItem(const PouchItem& item);
     void setArmorStatsFromName(const sead::SafeString& name);
     void setHitPointRecover(int hit_point_recover);
