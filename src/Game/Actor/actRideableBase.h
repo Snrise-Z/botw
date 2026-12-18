@@ -28,6 +28,26 @@ namespace uking::act {
 
 class HorseJumpChecker;
 
+/// The animation-driven speeds of every gear (gear 1 to 4) of one animal move type, as stored in
+/// the "AnimalUnitSpeed" resource.
+struct AnimalGearSpeed {
+    /// One pair of speeds per gear, starting at gear 1. The first value is the speed the gear's
+    /// animation drives; the AI scales its movement ranges with it.
+    sead::Vector2f mGears[4];  // 0x00
+};
+KSYS_CHECK_SIZE_NX150(AnimalGearSpeed, 0x20);
+
+/// One record of the "AnimalUnitSpeed" resource: the speeds of every animal move type of the
+/// actor whose name hash is #mNameHash. RideableBase::mNumGearTypes holds the number of valid
+/// entries in #mGearTypes.
+struct AnimalGearSpeedRecord {
+    u32 mNameHash;                  // 0x00
+    AnimalGearSpeed mGearTypes[6];  // 0x04
+};
+
+/// The animation-driven speeds used when the rideable has no speed record or when the gear is 0.
+extern sead::Vector2f sDefaultGearSpeed;
+
 /// Controls the animation state machine (AS) of a rideable actor such as a horse.
 class RideableBase {
     SEAD_RTTI_BASE(RideableBase)
@@ -202,6 +222,17 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ASController, 0x88);
 
+    /// Returns the animation-driven speed parameters of @a gear for the animal move type
+    /// @a gear_type. Falls back to the default parameters when @a gear is 0 or when the actor has
+    /// no speed record.
+    const sead::Vector2f& getGearSpeed(s32 gear, s32 gear_type) const {
+        if (gear == 0 || !mGearSpeedRecord)
+            return sDefaultGearSpeed;
+        if (gear_type >= mNumGearTypes)
+            gear_type = 0;
+        return mGearSpeedRecord->mGearTypes[gear_type].mGears[gear - 1];
+    }
+
     /// Returns the gear slot to use for the current animation.
     s32 getGearSlotMaybe() {
         if (mASController.mCurrentGear != 0)
@@ -242,14 +273,25 @@ public:
     ASController mASController;
 
     // 0xa0: fields that have not been decompiled yet.
-    u8 _a0[0x148 - 0xa0];  // 0xa0
+    u8 _a0[0x130 - 0xa0];  // 0xa0
+    /// The animal move type (gear type) whose animation-driven speeds are used by the AI.
+    s32 mGearType;  // 0x130
+    // 0x134: fields that have not been decompiled yet.
+    u8 _134[0x148 - 0x134];  // 0x134
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
     // 0x154: fields that have not been decompiled yet.
-    u8 _154[0x168 - 0x154];  // 0x154
+    u8 _154[0x164 - 0x154];  // 0x154
+    /// Scale applied to the animation-driven speeds (the "BasePlayRate" animal unit parameter).
+    f32 mBasePlayRate;  // 0x164
     /// The horse's maximum number of gear-top charges (spurs).
     s32 mGearTopChargeNum;   // 0x168
-    u8 _16c[0x180 - 0x16c];  // 0x16c
+    u8 _16c[0x170 - 0x16c];  // 0x16c
+    /// The "AnimalUnitSpeed" record of this actor, or null if it has none.
+    const AnimalGearSpeedRecord* mGearSpeedRecord;  // 0x170
+    /// The number of animal move types (gear types) in #mGearSpeedRecord.
+    s32 mNumGearTypes;       // 0x178
+    u8 _17c[0x180 - 0x17c];  // 0x17c
 };
 KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
 
