@@ -735,9 +735,7 @@ void changeToHideOrTurnTowardsHidePos(EnemyHide* ai) {
     if (dot <= sead::Mathf::cos(*ai->mTurnToHideAngle_s)) {
         ai->changeChild("回転", &pack);
     } else {
-        ai->mHideTimer = static_cast<f32>(*ai->mHideTime_s);
-        ai->mHideDuration = ai->mHideTimer;
-        ai->mLookAroundTimer = -1.0f;
+        ai->mTimer.reset(static_cast<f32>(*ai->mHideTime_s));
         ai->changeChild("隠れる", &pack);
     }
 }

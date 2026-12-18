@@ -103,6 +103,7 @@ target_sources(uking PRIVATE
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
+  actRainStopsASKeyState.h
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h
@@ -111,6 +112,8 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actSiteBossChildActors.h
+  actSwarm.h
+  actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
   actVacuumShoot.h
