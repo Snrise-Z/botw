@@ -18,15 +18,16 @@ class Pane;
 
 namespace uking::ui {
 
-class ScreenMainScreen;
-
 /// The rune cooldown gauge shown on the main screen (the "app gauge").
 class MainScreenAppGaugePart {
 public:
     MainScreenAppGaugePart() = default;
+    virtual ~MainScreenAppGaugePart();
 
-    // Defined here rather than in the .cpp so that the screens that hold the part inline it.
-    virtual ~MainScreenAppGaugePart() {
+    /// Unloads the part's icon resource, detaches the loaded texture from the materials and resets
+    /// the item state. Used when the part's screen is unloaded and when the part is destroyed.
+    // Defined in the class so that the screens that hold the part inline it.
+    void unloadAndReset() {
         if (mHandle) {
             mHandle->requestUnload();
             const auto texture_info = &mTextureInfo;
@@ -40,19 +41,12 @@ public:
         mPrevItem = -1;
         mState = -1;
         mPrevState = -1;
-
-        if (mHandle) {
-            delete mHandle;
-            mHandle = nullptr;
-        }
     }
 
     void init(eui::LayoutEx* layout, sead::Heap* heap);
     void update();
 
 private:
-    friend class ScreenMainScreen;
-
     eui::LayoutEx* mLayout = nullptr;           // 0x08
     eui::Animator* mGaugeAnimator = nullptr;    // 0x10
     eui::Animator* mIconOffAnimator = nullptr;  // 0x18

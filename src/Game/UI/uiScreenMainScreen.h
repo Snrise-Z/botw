@@ -125,60 +125,50 @@ private:
     bool mPlayerStatusUpSyncPending = false;  // 0x3668
     u8 _669[3];                               // 0x3669
     /// The frame the dungeon animator was last stopped at.
-    s32 mDungeonAnimFrame = 0;  // 0x366c
-    /// Set while the pause menu is open.
-    bool mMenuOpened = false;                   // 0x3670
+    s32 mDungeonAnimFrame = 0;                  // 0x366c
+    bool _670 = false;                          // 0x3670
     u8 _671[7];                                 // 0x3671
     HeartGaugePart mHeartGauge;                 // 0x3678
     nn::ui2d::Pane* mHeartGaugePane = nullptr;  // 0x36b0
-    /// State of the heart gauge's "life up" demo, 0 when it is not running.
-    s32 mHeartGaugeDemoState = 0;  // 0x36b8
-    /// The frame the center heart animator is stopped at, plus one.
-    u32 mCenterHeartFrame = 0;  // 0x36bc
-    s32 mHeartGaugePivotX;      // 0x36c0
-    s32 mHeartGaugePivotY;      // 0x36c4
-    f32 mHeartGaugeDemoValue;   // 0x36c8
-    s32 mHeartGaugeSavedY;      // 0x36cc
-    /// The value the environment gauge showed during the previous update.
-    f32 mEnvironmentGaugeValue = 0;  // 0x36d0
-    /// Number of consecutive updates the environment gauge value changed.
-    u16 mEnvironmentGaugeChanges = 0;                   // 0x36d4
+    /// The constructor clears the pair at 0x36b8; its purpose is not yet known.
+    u32 _36b8 = 0;                                      // 0x36b8
+    u32 _36bc = 0;                                      // 0x36bc
+    u8 _36c0[0x10];                                     // 0x36c0
+    f32 _36d0 = 0;                                      // 0x36d0
+    u16 _36d4 = 0;                                      // 0x36d4
     u8 _36d6[2];                                        // 0x36d6
     MainScreenTempMeterPart* mTempMeterPart = nullptr;  // 0x36d8
     PartBase* mTimePart = nullptr;                      // 0x36e0
-    /// The time shown by the time display during the previous update, -1 if not shown yet.
-    s32 mTimeDisplayHour = -1;                            // 0x36e8
-    s32 mTimeDisplayMinute = -1;                          // 0x36ec
+    /// The constructor initialises this pair to -1; its purpose is not yet known.
+    s32 _36e8 = -1;                                       // 0x36e8
+    s32 _36ec = -1;                                       // 0x36ec
     eui::TraceGaugeControl* mBossGaugeControl = nullptr;  // 0x36f0
     eui::LayoutEx* mBossGaugeLayout = nullptr;            // 0x36f8
-    /// Set while the boss gauge is shown.
-    bool mBossGaugeVisible = false;  // 0x3700
-    u8 _3701[3];                     // 0x3701
+    bool mBossGaugeVisible = false;                       // 0x3700
+    u8 _3701[3];                                          // 0x3701
     /// The id of the gauge that the boss gauge currently shows, or -1 if none.
     s32 mBossGaugeShownId = -1;                           // 0x3704
     eui::Animator* mBossGaugeKoAnimator = nullptr;        // 0x3708
     eui::Animator* mBossGaugeDamageAnimator = nullptr;    // 0x3710
     eui::Animator* mBossGaugeHardModeAnimator = nullptr;  // 0x3718
-    /// Counts down the boss gauge's visibility; -99 when the gauge is not shown.
-    f32 mBossGaugeTimer = -99.0f;                        // 0x3720
-    u8 _3724[4];                                         // 0x3724
-    sead::CriticalSection mBossGaugeLock;                // 0x3728
-    BossGaugeInfo mBossGaugeInfo;                        // 0x3768
-    BossGaugeEntry mBossGaugeEntries[6];                 // 0x3900
-    eui::LayoutEx* mSoundGaugeLayout = nullptr;          // 0x3930
-    eui::Animator* mSoundGaugeAnimator = nullptr;        // 0x3938
-    nn::ui2d::TextureInfo mNoiseGaugeTextureInfo;        // 0x3940
-    nn::ui2d::Material* mNoiseGaugeMaterial0 = nullptr;  // 0x3958
-    nn::ui2d::Material* mNoiseGaugeMaterial1 = nullptr;  // 0x3960
-    eui::LayoutEx* mLocationNameLayout = nullptr;        // 0x3968
-    eui::LayoutEx* mLocationNameSLayout = nullptr;       // 0x3970
-    sead::FixedSafeString<256> mLocationNameText;        // 0x3978
-    DurationTimer mLocationNameTimer{1.0f};              // 0x3a90
-    /// Set when the queued location names must be filtered to the current region.
+    f32 mBossGaugeTimer = -99.0f;                         // 0x3720
+    u8 _3724[4];                                          // 0x3724
+    sead::CriticalSection mBossGaugeLock;                 // 0x3728
+    BossGaugeInfo mBossGaugeInfo;                         // 0x3768
+    BossGaugeEntry mBossGaugeEntries[6];                  // 0x3900
+    eui::LayoutEx* mSoundGaugeLayout = nullptr;           // 0x3930
+    eui::Animator* mSoundGaugeAnimator = nullptr;         // 0x3938
+    nn::ui2d::TextureInfo mNoiseGaugeTextureInfo;         // 0x3940
+    nn::ui2d::Material* mNoiseGaugeMaterial0 = nullptr;   // 0x3958
+    nn::ui2d::Material* mNoiseGaugeMaterial1 = nullptr;   // 0x3960
+    eui::LayoutEx* mLocationNameLayout = nullptr;         // 0x3968
+    eui::LayoutEx* mLocationNameSLayout = nullptr;        // 0x3970
+    sead::FixedSafeString<256> mLocationNameText;         // 0x3978
+    DurationTimer mLocationNameTimer{1.0f};               // 0x3a90
+    /// Set by onInitBeforeStageGen when Manager::mState is 5 and mSubState is 7.
     bool mFilterQueuedLocationNames = false;  // 0x3aa8
-    /// Set while the location and quest name displays are paused by the pause menu.
-    bool mNameDisplaysPaused = false;  // 0x3aa9
-    u8 _3aaa[6];                       // 0x3aaa
+    bool mNameDisplaysPaused = false;         // 0x3aa9
+    u8 _3aaa[6];                              // 0x3aaa
     /// The location name records that wait to be shown, oldest first.
     sead::FixedObjList<LocationInfo*, 5> mLocationNameQueue;  // 0x3ab0
     /// The location name records that are held back this frame.
@@ -199,10 +189,9 @@ private:
     sead::PtrArray<HeroSoulInfo> mHeroSouls;                   // 0x3d78
     HeroSoulInfo* mHeroSoulsBuffer[4];                         // 0x3d88
     MainScreenSinJuPart* mSinJuParts[4];                       // 0x3da8
-    /// Whether the Divine Beast icons were shown during the previous update.
-    bool mHeroSoulIconsVisible = false;   // 0x3dc8
-    bool mHeroSoulIconsVisible2 = false;  // 0x3dc9
-    /// Set when the Divine Beast icons must be re-evaluated.
+    bool mHeroSoulIconsVisible = false;                        // 0x3dc8
+    u8 _3dc9 = 0;                                              // 0x3dc9
+    /// Set by onStageChange while the main screen is on.
     bool mHeroSoulIconsDirty = false;   // 0x3dca
     u8 _3dcb[5];                        // 0x3dcb
     eui::Animator* mSinJuAnimators[4];  // 0x3dd0

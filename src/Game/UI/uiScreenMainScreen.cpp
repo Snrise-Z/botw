@@ -11,7 +11,6 @@
 #include "Game/UI/uiMainScreenWeatherPart.h"
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiPaSensorPart.h"
-#include "Game/UI/uiPickUpWinMaterial.h"
 #include "Game/UI/uiSheikSensorGaugeState.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
@@ -55,6 +54,17 @@ ScreenMainScreen::ScreenMainScreen() : mHeroSouls(4, mHeroSoulsBuffer) {
     mLocationNameQueue.clear();
     mHeldLocationNames.clear();
     mShownLocationNames.clear();
+}
+
+// The app gauge part's destructor is defined in this translation unit so that the screen's own
+// destructor, which the original inlines it into, can see it.
+MainScreenAppGaugePart::~MainScreenAppGaugePart() {
+    unloadAndReset();
+
+    if (mHandle) {
+        delete mHandle;
+        mHandle = nullptr;
+    }
 }
 
 ScreenMainScreen::~ScreenMainScreen() = default;
@@ -310,19 +320,7 @@ void ScreenMainScreen::onOpenStart() {
 }
 
 void ScreenMainScreen::onStageUnload() {
-    if (mAppGauge.mHandle) {
-        mAppGauge.mHandle->requestUnload();
-        const auto texture_info = &mAppGauge.mTextureInfo;
-        if (mAppGauge.mMaterial0)
-            materialTexMap(mAppGauge.mMaterial0)->mTexture = texture_info;
-        if (mAppGauge.mMaterial1)
-            materialTexMap(mAppGauge.mMaterial1)->mTexture = texture_info;
-    }
-
-    mAppGauge.mCurrentItem = -1;
-    mAppGauge.mPrevItem = -1;
-    mAppGauge.mState = -1;
-    mAppGauge.mPrevState = -1;
+    mAppGauge.unloadAndReset();
 }
 
 }  // namespace uking::ui
