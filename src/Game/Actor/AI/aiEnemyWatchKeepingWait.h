@@ -20,9 +20,10 @@ protected:
     void calc_() override;
 
     void changeToStandbyChild();
+    void changeToSpin();
 
-    // Never referenced by decompiled code yet.
-    u8 _38[0x8];  // 0x38
+    // 0x38: counts down while the stand-by child is active; expires into changeToSpin()
+    f32 mSpinTimer{};
     // static_param at offset 0x40
     const int* mIdleCheckMin_s{};
     // static_param at offset 0x48
@@ -33,8 +34,22 @@ protected:
     const float* mRotAngle_m{};
     // map_unit_param at offset 0x60
     const float* mWaitTime_m{};
-    // Never referenced by decompiled code yet.
-    u8 _68[0x18];  // 0x68
+    // 0x68: counts down while the stand-by child is active
+    f32 mIdleTimer{};
+    // 0x6c: duration of the next idle, in frames
+    s32 mIdleFrames{};
+    // 0x70: frames between idle checks, from mIdlePer_s
+    s32 mIdlePeriod{};
+    // 0x74: set when the random idle check passed and the idle should start
+    bool mStartIdle{};
+    // 0x78: counts down while the stand-by child is active; expires into the slacking child
+    f32 mIdleWaitTimer{};
+    // 0x7c: direction of the spin; negated every time the spin step counter wraps around
+    s8 mSpinDir{1};
+    // 0x7d: spin step counter
+    u8 mSpinStep{};
+    // 0x7e: set once the idle has started
+    bool mHasStartedIdle{};
 };
 KSYS_CHECK_SIZE_NX150(EnemyWatchKeepingWait, 0x80);
 
