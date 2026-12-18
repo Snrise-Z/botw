@@ -2,12 +2,12 @@
 
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::act {
 
-/// Base class shared by the NPC actors.
-/// TODO: only the parts needed by the decompiled NPC code are modelled so far. The members
-/// belonging to NPCBase itself are still opaque.
+/// Base class of the NPC actors. It holds the schedule, talk and quest trigger state that is
+/// shared by all NPCs, and sets up the NPC's physics and animation for the calc phase.
 class NPCBase : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(NPCBase, ksys::act::Actor)
 public:
@@ -18,42 +18,65 @@ public:
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
 
-private:
-    // NPCBase's own members are not decompiled yet.
-    /* 0x83c */ u8 _83c[0x7d];
+    void enterCalcSetup() override;
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    void postCalc() override;
+    void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
+    void reloadPlacementParamsForDebug() override;
 
-public:
-    /// Set while the NPC is at the rain anchor it walked to.
-    /* 0x8b9 */ u8 mIsAtRainAnchor;
-
-private:
-    /* 0x8ba */ u8 _8ba[0x1b6];
-
-public:
-    /// Path of the AI action the NPC is currently running, as cached by the game.
-    /* 0xa70 */ sead::SafeString mCurrentActionPath;
+    /// Copies @a event_name, @a entry_point and @a type into the NPC's quest trigger event
+    /// fields, truncating them to the fields' capacities.
+    void setQuestTriggerEventStrings(const char* event_name, const char* entry_point,
+                                     const char* type);
 
 private:
-    /* 0xa80 */ u8 _a80[0x48];
+    /* 0x840 */ u64 _840 = 0;
 
 public:
-    /// The NPC's current schedule anchor, stored as "<schedule>:<anchor>". Set by the
-    /// ChangeScheduleAnchor action so the schedule system knows where the NPC should go.
+    /// Moves the NPC along its rail (used by the NPC's rail move actions).
+    /* 0x848 */ ksys::map::RailMover mRailMover;
+
+private:
+    /* 0x8a8 */ sead::SafeString _8a8;
+    /* 0x8b8 */ u8 _8b8 = 0;
+
+public:
+    /// Read by IsArriveAnchorForRain::doQuery().
+    /* 0x8b9 */ u8 mIsAtRainAnchor = 0;
+
+    /// The event name, entry point name and event type of the NPC's quest trigger event, as
+    /// stored by setQuestTriggerEventStrings().
+    /* 0x8c0 */ sead::FixedSafeString<64> mQuestTriggerEventName;
+    /* 0x918 */ sead::FixedSafeString<128> mQuestTriggerEntryPoint;
+    /* 0x9b0 */ sead::FixedSafeString<16> mQuestTriggerType;
+    /// Not yet identified.
+    /* 0x9d8 */ sead::FixedSafeString<128> _9d8;
+
+    /// The path of the NPC's current AI action. Read by the CheckActorAction queries and by
+    /// IsArriveAnchorForRain::doQuery() and IsNeedEquipWeapon::doQuery().
+    /* 0xa70 */ sead::FixedSafeString<64> mCurrentActionPath;
+
+    /// The NPC's current schedule anchor, "<schedule>:<anchor>". Written by
+    /// ChangeScheduleAnchor::oneShot_().
     /* 0xac8 */ sead::FixedSafeString<32> mScheduleAnchorName;
 
-private:
-    /* 0xb00 */ u8 _b00[0xc18 - 0xb00];
+    /// The message id of the NPC's current talk action. Written by
+    /// NPCTalkToPlayerAction::oneShot_(), which reads NPCTalkToPlayerAction's message id dynamic
+    /// parameter.
+    /* 0xb00 */ sead::FixedSafeString<256> mMessageId;
 
-public:
-    /// AS name the NPC plays while it looks at the player; empty means the default one ("Wait").
+    /// The AS name of the NPC's current talk action. Written by
+    /// NPCTalkToPlayerAction::oneShot_() and read by NPCTalkBalloon::enter_() as the AS name of
+    /// its attention child.
     /* 0xc18 */ sead::FixedSafeString<64> mWaitASName;
 
-private:
-    /* 0xc70 */ u8 _c70[4];
+    /// Not yet identified: set to 2 by NPCTalkToPlayerAction::oneShot_().
+    /* 0xc70 */ u32 _c70 = 0;
 
-public:
-    /// The NPC's current terror level.
-    /* 0xc74 */ s32 mTerrorLevel;
+    /// The NPC's current terror level. Read by CheckTerrorLevel::doQuery() and by the
+    /// CheckActorAction queries.
+    /* 0xc74 */ s32 mTerrorLevel = 0;
 };
 KSYS_CHECK_SIZE_NX150(NPCBase, 0xc78);
 

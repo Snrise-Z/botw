@@ -25,7 +25,7 @@ LightRig<T>::LightRig()
       mDampParam(1.2, "DampParam", "減衰パラメータ", this),
       mOffset(sead::Vector3f::zero, "Offset", "オフセット", this),
       mIsOffsetWorld(false, "IsOffsetWorld", "オフセットを回転しない", this) {
-    mInstances.initOffset(offsetof(LightRigObj<T>, mRigObj) + IModelRigObj::getListNodeOffset());
+    mInstances.initOffset(offsetof(LightRigObj<T>, mListNode));
 }
 
 template <typename T>
@@ -43,8 +43,8 @@ void LightRig<T>::bindBone_(Model* model, const BoneAccessKey& key, const sead::
 
     obj->setEnvObjNameCopy(name);
     obj->setGroupNameCopy(getEnvObjName());
-    obj->mRigObj.mModelUnitIndex = key.bone_index;
-    model->pushBack(key.model_unit_index, &obj->mRigObj);
+    obj->mModelUnitIndex = key.bone_index;
+    model->pushBack(key.model_unit_index, obj);
     mInstances.pushBack(obj);
 }
 

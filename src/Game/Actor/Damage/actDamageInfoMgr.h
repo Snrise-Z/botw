@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <thread/seadReadWriteLock.h>
 #include "Game/Actor/Damage/actDamageReactionTable.h"
+#include "Game/Actor/Damage/actEnemyNoticeLimitList.h"
 #include "Game/Actor/Damage/actMasterSwordEvilSourceList.h"
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
 #include "Game/Actor/Damage/actWizzrobeWeatherRequest.h"
@@ -56,8 +57,12 @@ public:
 
     MasterSwordEvilSourceList& getMasterSwordEvilSourceList() { return mMasterSwordEvilSourceList; }
 
+    EnemyNoticeLimitList& getEnemyNoticeLimitList() { return mEnemyNoticeLimitList; }
+    const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
+
 private:
-    /* 0x0028 */ u8 TEMP_8[0x5d0 - 0x28];
+    /* 0x0028 */ u8 TEMP_8[0x4f8 - 0x28];
+    /* 0x04f8 */ EnemyNoticeLimitList mEnemyNoticeLimitList;
     /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0x790 - 0x630];
     /* 0x0790 */ WizzrobeWeatherRequest mWizzrobeWeatherRequest;

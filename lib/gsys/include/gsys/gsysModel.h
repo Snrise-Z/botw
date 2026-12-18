@@ -157,6 +157,12 @@ public:
         mMatrix = mtx;
     }
 
+    /// Assigns the scale and marks the local matrix dirty, without recomputing the world matrix.
+    void setScale(const sead::Vector3f& scale) {
+        mFlags |= Dirty;
+        mScale = scale;
+    }
+
     void setBoneLocalMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix,
                             const sead::Vector3f& scale);
     void setBoneWorldMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix);
