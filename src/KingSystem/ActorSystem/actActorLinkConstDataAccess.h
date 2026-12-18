@@ -140,6 +140,9 @@ public:
 
     bool deleteLater(BaseProc::DeleteReason reason) const;
     bool deleteEx(BaseProc::DeleteReason reason) const;
+    /// Sets the accessed actor's DieInfo state to @a die_state and deletes it with a fade-out.
+    /// The body (0x7100d0eaa4) has not been decompiled yet; only its signature is known.
+    bool deleteExFadeOut(s32 die_state) const;
     bool sleep(BaseProc::SleepWakeReason reason) const;
     bool wakeUp(BaseProc::SleepWakeReason reason) const;
     bool setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
