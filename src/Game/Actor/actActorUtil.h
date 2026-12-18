@@ -17,6 +17,7 @@ class ActorLinkConstDataAccess;
 class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
+class Chemical;
 }  // namespace ksys::act
 
 namespace ksys::map {
@@ -688,6 +689,15 @@ bool isChemicalFlag2Set(ksys::chm::Object* obj);
 /// Adds the chemical object @a obj to the chemical world. Does nothing if @a obj is null.
 /// The body (0x71006f5a80) has not been decompiled yet; only its signature is known.
 void addChemicalToWorld(ksys::chm::Object* obj);
+
+/// Returns the chemical type that @a actor's GParamList configures, or 0 if it has none.
+/// The body (0x71006f5694) has not been decompiled yet; only its signature is known.
+s32 getGParamChemicalType(ksys::act::Actor* actor);
+
+/// Returns whether the chemical @a chemical currently has an active state for the chemical
+/// @a type.
+/// The body (0x71006f594c) has not been decompiled yet; only its signature is known.
+bool isChemicalStateActiveForType(s32 type, ksys::act::Chemical* chemical);
 
 /// Returns whether the actor referenced by the held state @a state is moving faster than 1 m/s.
 /// The body (0x7100e502b8) has not been decompiled yet; only its signature is known.
