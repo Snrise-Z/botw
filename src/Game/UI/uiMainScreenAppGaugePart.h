@@ -1,13 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "Game/UI/uiPickUpWinMaterial.h"
+#include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace ksys::res {
-class Handle;
-}
 
 namespace sead {
 class Heap;
@@ -20,16 +18,41 @@ class Pane;
 
 namespace uking::ui {
 
+class ScreenMainScreen;
+
 /// The rune cooldown gauge shown on the main screen (the "app gauge").
 class MainScreenAppGaugePart {
 public:
-    MainScreenAppGaugePart();
-    virtual ~MainScreenAppGaugePart();
+    MainScreenAppGaugePart() = default;
+
+    // Defined here rather than in the .cpp so that the screens that hold the part inline it.
+    virtual ~MainScreenAppGaugePart() {
+        if (mHandle) {
+            mHandle->requestUnload();
+            const auto texture_info = &mTextureInfo;
+            if (mMaterial0)
+                materialTexMap(mMaterial0)->mTexture = texture_info;
+            if (mMaterial1)
+                materialTexMap(mMaterial1)->mTexture = texture_info;
+        }
+
+        mCurrentItem = -1;
+        mPrevItem = -1;
+        mState = -1;
+        mPrevState = -1;
+
+        if (mHandle) {
+            delete mHandle;
+            mHandle = nullptr;
+        }
+    }
 
     void init(eui::LayoutEx* layout, sead::Heap* heap);
     void update();
 
 private:
+    friend class ScreenMainScreen;
+
     eui::LayoutEx* mLayout = nullptr;           // 0x08
     eui::Animator* mGaugeAnimator = nullptr;    // 0x10
     eui::Animator* mIconOffAnimator = nullptr;  // 0x18

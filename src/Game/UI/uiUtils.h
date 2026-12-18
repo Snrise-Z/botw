@@ -136,6 +136,7 @@ enum class PouchItemType;
 class ItemSpIconListPart;
 class PouchItem;
 class ScreenEx;
+class SheikSensorGaugeState;
 
 struct WeaponStats {
     int durability{};
@@ -295,6 +296,14 @@ T* findControlWithParentLayoutTyped(ScreenEx* screen, const char* name, const ch
 /// Looks up the align pane with the given name in the given layout.
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
 nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
+
+/// @return whether the Sheik Sensor is available. The original ignores @a state.
+/// The body (0x710096828c) has not been decompiled yet; only its signature is known.
+bool isSheikSensorAvailableGlobal(const SheikSensorGaugeState* state);
+
+/// @return whether the Sheik Sensor's search is enabled. The original ignores @a state.
+/// The body (0x71009682b4) has not been decompiled yet; only its signature is known.
+bool isSheikSensorSearchEnabledGlobal(const SheikSensorGaugeState* state);
 
 /// Updates the cooking-effect icons and text of @a part from @a info.
 /// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.

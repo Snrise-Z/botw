@@ -1,5 +1,6 @@
 #include "Game/UI/uiScreenMainScreen.h"
 
+#include "Game/RuneMgr.h"
 #include "Game/UI/uiItemIconPart.h"
 #include "Game/UI/uiMainScreenArrowPart.h"
 #include "Game/UI/uiMainScreenMsgPart.h"
@@ -8,9 +9,13 @@
 #include "Game/UI/uiMainScreenSinJuPart.h"
 #include "Game/UI/uiMainScreenTempMeterPart.h"
 #include "Game/UI/uiMainScreenWeatherPart.h"
+#include "Game/UI/uiManager.h"
 #include "Game/UI/uiPaSensorPart.h"
+#include "Game/UI/uiPickUpWinMaterial.h"
+#include "Game/UI/uiSheikSensorGaugeState.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiTraceGaugeControl.h"
@@ -28,6 +33,8 @@ static HeroSoulInfo sHeroSoulInfoArray[4] = {
 static HeroSoulInfo* sHeroSoulInfos = sHeroSoulInfoArray;
 static s32 sHeroSoulInfoCount = 4;
 
+static const sead::SafeString sLayoutName("MainScreen_00");
+
 __attribute__((always_inline)) static s32 compareHeroSoulInfos(const HeroSoulInfo* a,
                                                                const HeroSoulInfo* b) {
     if (!a || !b || !ksys::act::InfoData::instance())
@@ -40,9 +47,39 @@ __attribute__((always_inline)) static s32 compareHeroSoulInfos(const HeroSoulInf
            ksys::act::InfoData::instance()->getSortKey(b->mName.cstr());
 }
 
+// NON_MATCHING: sead::FixedObjList puts its inline work buffer 4 bytes later than the original
+// library did, so the list set-up uses different displacements; the compiler also keeps the string
+// temporaries in different registers and merges some adjacent member stores. The members, their
+// values and the construction order are otherwise the same.
+ScreenMainScreen::ScreenMainScreen() : mHeroSouls(4, mHeroSoulsBuffer) {
+    mLocationNameQueue.clear();
+    mHeldLocationNames.clear();
+    mShownLocationNames.clear();
+}
+
+ScreenMainScreen::~ScreenMainScreen() = default;
+
+// NON_MATCHING: in the original the static layout name is part of the translation unit's static
+// data block (at +0x148), while here it is a standalone file-static, so the computed base address
+// of the static differs; the body itself is the same.
+const char* ScreenMainScreen::getLayoutName_() const {
+    return sLayoutName.cstr();
+}
+
 PartBase* ScreenMainScreen::getPartBase(s32 group, s32 index) {
     return nn::ui2d::DynamicCast<PartBase*>(getControlByGroupIndex(group, index));
 }
+
+void ScreenMainScreen::setArrowCount(s32 count) {
+    if (mArrowPart)
+        mArrowPart->setArrowCount(count);
+}
+
+void ScreenMainScreen::onUnload() {
+    mFilterQueuedLocationNames = false;
+}
+
+void ScreenMainScreen::onStageLoaded() {}
 
 // NON_MATCHING: the original reloads the hero soul table through a global pointer while ours folds
 // it to the array's address; the compiler therefore builds a smaller stack frame and assigns
@@ -157,6 +194,135 @@ void ScreenMainScreen::initializeImpl(sead::Heap* heap) {
         if (animator)
             animator->StopAtMin();
     }
+}
+
+void ScreenMainScreen::initQuestNamePart() {
+    mQuestNameLayout = findPartsLayout_("Pa_QuestName_00");
+    if (!mQuestNameLayout)
+        return;
+
+    mQuestNameLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1), true);
+
+    mQuestNameStateAnimator = mQuestNameLayout->tryCreateAnimatorAuto("State", false);
+    if (mQuestNameStateAnimator)
+        mQuestNameStateAnimator->StopAtMin();
+
+    mQuestNameCategoryAnimator = mQuestNameLayout->tryCreateAnimatorAuto("Category", false);
+    if (mQuestNameCategoryAnimator)
+        mQuestNameCategoryAnimator->StopAtMin();
+
+    mQuestNameCheckAnimator = mQuestNameLayout->tryCreateAnimatorAuto("Check", false);
+    if (mQuestNameCheckAnimator)
+        mQuestNameCheckAnimator->StopAtMin();
+
+    mQuestNameOpened = false;
+}
+
+// NON_MATCHING: the compiler assigns the string temporaries to different registers and copies the
+// five leading fields as two wider stores instead of one store per field; the values, the copy
+// order and the calls are identical.
+void ScreenMainScreen::resetBossGaugeInfo() {
+    if (mBossGaugeControl) {
+        mBossGaugeControl->setGaugeValue(100.0f);
+        mBossGaugeControl->setTracingValue(100.0f);
+    }
+
+    mBossGaugeInfo = BossGaugeInfo();
+
+    for (s32 i = 0; i < 6; ++i)
+        mBossGaugeEntries[i] = {-1, 0x7fffffff};
+
+    mBossGaugeShownId = -1;
+    mBossGaugeVisible = false;
+}
+
+void ScreenMainScreen::onInitBeforeStageGen() {
+    Manager* manager = Manager::instance();
+    if (manager->mState == 5 && manager->mSubState == 7)
+        mFilterQueuedLocationNames = true;
+
+    mLocationNameText.clear();
+    resetDurationTimer(&mLocationNameTimer);
+
+    mLocationNameQueue.clear();
+    mHeldLocationNames.clear();
+    mShownLocationNames.clear();
+
+    resetBossGaugeInfo();
+
+    if (mLocationNameLayout)
+        mLocationNameLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1),
+                                                true);
+    if (mLocationNameSLayout)
+        mLocationNameSLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1),
+                                                 true);
+    if (mQuestNameLayout)
+        mQuestNameLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1), true);
+}
+
+void ScreenMainScreen::onStageChange() {
+    if (mDungeonAnimator && !isMainScreenGaugeHidden()) {
+        s32 frame = 0;
+        switch (Manager::instance()->mState) {
+        case 5:
+            if (ksys::gdt::getFlag_IsInHyruleCastleArea() || isCameraMode(1) ||
+                getMainScreenOnOff())
+                frame = 2;
+            break;
+        case 6:
+        case 7:
+            frame = 1;
+            break;
+        default:
+            if (Manager::instance()->mState < 5)
+                frame = 2;
+            break;
+        }
+
+        if (mDungeonAnimator && mDungeonAnimFrame != frame) {
+            mDungeonAnimFrame = frame;
+            mDungeonAnimator->Stop(static_cast<f32>(frame));
+        }
+    }
+
+    if (getMainScreenOnOff())
+        mHeroSoulIconsDirty = true;
+}
+
+void ScreenMainScreen::onOpenStart() {
+    if (mSensorPart) {
+        if (isSheikSensorAvailableGlobal(SheikSensorGaugeState::instance()) &&
+            isSheikSensorSearchEnabledGlobal(SheikSensorGaugeState::instance()))
+            mSensorPart->requestOpen(true);
+        else
+            mSensorPart->requestClose(false);
+    }
+
+    if (mLocationNameLayout)
+        mLocationNameLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1),
+                                                true);
+    if (mLocationNameSLayout)
+        mLocationNameSLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1),
+                                                 true);
+
+    if (isDurationTimerFinished(&mQuestNameTimer) && mQuestNameLayout)
+        mQuestNameLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1), true);
+}
+
+void ScreenMainScreen::onStageUnload() {
+    if (mAppGauge.mHandle) {
+        mAppGauge.mHandle->requestUnload();
+        const auto texture_info = &mAppGauge.mTextureInfo;
+        if (mAppGauge.mMaterial0)
+            materialTexMap(mAppGauge.mMaterial0)->mTexture = texture_info;
+        if (mAppGauge.mMaterial1)
+            materialTexMap(mAppGauge.mMaterial1)->mTexture = texture_info;
+    }
+
+    mAppGauge.mCurrentItem = -1;
+    mAppGauge.mPrevItem = -1;
+    mAppGauge.mState = -1;
+    mAppGauge.mPrevState = -1;
 }
 
 }  // namespace uking::ui
