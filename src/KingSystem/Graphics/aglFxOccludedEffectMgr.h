@@ -4,7 +4,6 @@
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
 #include <math/seadVector.h>
-#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglFxOfxBase.h"
@@ -80,24 +79,8 @@ public:
     KSYS_CHECK_SIZE_NX150(Resource, 0x360);
 
     /// Returns the Ofx instance of type T with the given index, or nullptr if there is none.
-    // NON_MATCHING: the compiler schedules the bounds clamp of mOfxType after the negative-index
-    // branch and hoists the buffer pointer load above it, whereas the original performs the clamp
-    // before the branch. The control flow and all values are identical.
     template <typename T>
-    T* getOfx(int index) {
-        s32 type_index = -1;
-        for (s32 i = 0; i < mNumOfxTypes; ++i) {
-            if (mOfxType[i] == T::sTypeInfo->id) {
-                type_index = i;
-                break;
-            }
-        }
-
-        agl::env::EnvObj* obj = nullptr;
-        if (index >= 0)
-            obj = mpEnvObjBuffer->getObject(mOfxType[type_index], index);
-        return sead::DynamicCast<T>(obj);
-    }
+    T* getOfx(int index);
 
 private:
     /// Builds the vertex and index streams of the quad and octagon volume meshes.
