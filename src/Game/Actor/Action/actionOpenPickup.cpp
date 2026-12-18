@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionOpenPickup.h"
 
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+
 namespace uking::action {
 
 OpenPickup::OpenPickup(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,12 @@ bool OpenPickup::init_(sead::Heap* heap) {
 }
 
 void OpenPickup::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (*mIsAddPorch_d)
+        ksys::act::callGetDemoHandler(nullptr, mPorchItemName_d);
+
+    uking::ui::openPickUpScreenWithName(mPorchItemName_d, -1);
+    setFinished();
+    mFlags.set(Flag::Changeable);
 }
 
 void OpenPickup::leave_() {

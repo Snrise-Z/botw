@@ -19,8 +19,12 @@ public:
 protected:
     void calc_() override;
 
+    const char* getASName() override;
+    void playTalkAS(const sead::SafeString& name) override;
+
     // dynamic_param at offset 0x78
     sead::SafeString mAnimName_d{};
 };
+KSYS_CHECK_SIZE_NX150(OpenMessageDialogWithSkelAnm, 0x88);
 
 }  // namespace uking::action
