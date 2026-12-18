@@ -1,6 +1,11 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -18,6 +23,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Spawns the fire ball parts actor at the "Weapon_L" bone of the boss.
+    void spawnFireBallAtWeaponL();
+
     // static_param at offset 0x20
     const float* mAppearInterval_s{};
     // static_param at offset 0x28
@@ -30,6 +38,12 @@ protected:
     sead::SafeString mWaitASName_s{};
     // dynamic_param at offset 0x50
     sead::SafeString mPartsName_d{};
+    // 0x60: set once the fire ball has been spawned so that it is only spawned once
+    bool mHasSpawned{};
+    // 0x64
+    ksys::Timer mTimer;
 };
+
+KSYS_CHECK_SIZE_NX150(SiteBossLswordFireBall, 0x70);
 
 }  // namespace uking::action
