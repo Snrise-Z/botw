@@ -13,7 +13,15 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    /// Whether the child that is currently playing the back step can be changed.
+    bool isChangeable() const override;
+
+    /// Whether this attack is finished, i.e. whether the child is finished.
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x40
