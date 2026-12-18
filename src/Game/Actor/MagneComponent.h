@@ -7,6 +7,10 @@
 #include "Game/MagneMgr.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys {
+class Message;
+}
+
 namespace ksys::act {
 class Actor;
 }
@@ -55,6 +59,19 @@ public:
     void updateMagneCatchSounds(MagneMgr::GrabState* grab_state);
     /// Makes the actor the Magnesis rune's grabbed target and stores its state.
     void setUpGrabbedTarget();
+
+    /// Applies the Magnesis force to the actor's main rigid body.
+    void applyMagneForceToRigidBody(MagneMgr::GrabState* grab_state);
+    /// Rotates the grabbed rigid body towards the player.
+    void applyMagnesisRotationTowardPlayer(MagneMgr::GrabState* grab_state);
+    /// Kills the Magnesis marker effects held by @a grab_state.
+    void killMagneMarkerEffects(MagneMgr::GrabState* grab_state);
+    /// Stops the Magnesis catch sound held by @a grab_state.
+    /// @param play_release_sound Whether the release sound should be played as well.
+    void stopMagneCatchSound(MagneMgr::GrabState* grab_state, bool play_release_sound);
+    /// Handles an actor message sent to the owning actor.
+    /// @return whether the message was handled.
+    bool handleActorMessage(const ksys::Message* message);
 
     /* 0x08 */ ksys::act::Actor* mActor = nullptr;
     /* 0x10 */ sead::Atomic<u32> mFlags;
