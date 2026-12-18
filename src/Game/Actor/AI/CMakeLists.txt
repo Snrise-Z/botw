@@ -1090,6 +1090,7 @@ target_sources(uking PRIVATE
   aiIsPlayerActorFilter.h
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
+  aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.h
   aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
   aiItemAmiiboRoot.cpp
