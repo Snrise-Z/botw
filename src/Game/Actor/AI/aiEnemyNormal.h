@@ -3,11 +3,14 @@
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace ksys::act {
+class AwarenessFilter;
 class AwarenessInstance;
 class AwarenessSource;
 }  // namespace ksys::act
 
 namespace uking::ai {
+
+struct TargetInfo;
 
 class EnemyNormal : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(EnemyNormal, ksys::act::ai::Ai)
@@ -29,8 +32,8 @@ public:
     bool handleMessage_(const ksys::Message& message) override;
     void calc_() override;
 
-    // The remaining virtuals are not decompiled yet. They are declared after calc_() to keep
-    // getNoticeType() and the notice response virtuals at the same vtable slots as the original.
+    // The virtuals below are declared in the same order as the original vtable. Some of them are
+    // still undecompiled; declaring them anyway keeps the notice virtuals at their original slots.
     virtual void changeToInitialState();
     virtual void resetTargetAndChangeToWait();
     virtual void changeToWaitOrGiveUpByHomeDist();
@@ -51,6 +54,36 @@ public:
     virtual void getNoticeResponseOnChildEnd(NextState& out, s32 notice_type);
     virtual bool isInNoticeState();
     virtual s32 getNoticeType(s32 index);
+    virtual s32 getNumNoticeTypes();
+    virtual bool isWaiting();
+    virtual bool isGivingUpOrLost();
+    virtual bool findNoticeTarget(TargetInfo* target, NextState& next);
+    virtual void setNoticeTarget(s32 notice_type, TargetInfo* target);
+    virtual void onNoticeTargetSet(s32 notice_type, TargetInfo* target);
+    virtual void updateChildTarget();
+    virtual void getNextStateOnChildEnd(NextState& out);
+    virtual void getNextStateOnChildChangeable(NextState& out);
+    virtual void applyNextStateFlags(NextState& out);
+    virtual bool overrideNextState();
+    virtual void resetTarget();
+    virtual void allocTargetInfoMaybe();
+    virtual bool findNoticeableSound(TargetInfo* target, NextState& next);
+    virtual bool findNoticeTargetCandidate(TargetInfo* target, NextState& next);
+    virtual bool findTerrorSource(TargetInfo* target, NextState& next);
+    virtual bool changeToAttackReaction(TargetInfo* target);
+    virtual bool shouldGiveUpMaybe();
+    virtual bool findAttackReactionTarget(TargetInfo* target, NextState& next);
+    virtual bool findInitialTarget(TargetInfo* target, NextState& next);
+    virtual bool shouldIgnoreNoticeMessagesMaybe();
+
+    /// Records the notice position and notifies actors linked to this AI's actor if it is close
+    /// enough to its home position.
+    void recordNoticePosAndNotifyLinkedActorsIfNearHome(const sead::Vector3f* pos);
+
+    /// Finds an awareness source matching @a filter and the notice kind @a notice_kind.
+    ksys::act::AwarenessSource* findAwarenessInstanceForNotice(bool x,
+                                                               ksys::act::AwarenessFilter* filter,
+                                                               s32 notice_kind, bool y);
 
 protected:
     // aitree_variable at offset 0x38
