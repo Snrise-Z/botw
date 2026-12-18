@@ -63,7 +63,7 @@ void UkingModelRenderOptionsMgr::setUpModel(gsys::Model* model, bool flag) {
 void UkingModelRenderOptionsMgr::setUpModel(gsys::ModelUnit* unit, bool flag) {
     switch (flag) {
     case false:
-        unit->setUnkIndex(0x16);
+        unit->setFrustumCullingIndex(0x16);
         unit->enableRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0), false, -1);
         unit->enableRenderOption(static_cast<gsys::ModelEnum::RenderOption>(2), false);
 
@@ -73,7 +73,7 @@ void UkingModelRenderOptionsMgr::setUpModel(gsys::ModelUnit* unit, bool flag) {
         }
         break;
     case true:
-        unit->setUnkIndex(0);
+        unit->setFrustumCullingIndex(0);
 
         for (s32 i = 0; i < unit->getShapeNum(); ++i) {
             gsys::ModelRenderUnit* render_unit = unit->getModelRenderUnit(i);

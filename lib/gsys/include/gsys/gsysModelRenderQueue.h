@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <mc/seadJob.h>
+#include <thread/seadAtomic.h>
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelRenderUnitSortNode.h"
 
@@ -23,6 +24,9 @@ public:
     void clear();
     void sort();
 
+    /// Appends \a node to the queue; the units are queued by the threads that cull them.
+    void push(ModelRenderUnitSortNode* node) { mSortNodes[mUnitNum++] = node; }
+
     void invoke() override;
 
 private:
@@ -36,7 +40,8 @@ private:
     ModelRenderUnitSortNode** mUnits;      // 0x28
     ModelRenderUnitSortNode** mSortNodes;  // 0x30 (aliases mUnits, used as the sort base)
     s32 mUnitMax;                          // 0x38
-    s32 mUnitNum;                          // 0x3c
+    /// The number of nodes in the queue; worker threads append to it.
+    sead::Atomic<s32> mUnitNum;  // 0x3c
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderQueue, 0x40);
 

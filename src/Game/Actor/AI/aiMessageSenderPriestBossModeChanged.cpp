@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-MessageSenderPriestBossModeChanged::~MessageSenderPriestBossModeChanged() = default;
-
 void* MessageSenderPriestBossModeChanged::getUserData() {
     return &mPayload;
 }

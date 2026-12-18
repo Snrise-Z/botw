@@ -54,7 +54,7 @@ void AssassinBossRootBase::enter_(ksys::act::ai::InlineParamPack* params) {
                    ksys::act::acc::getPosition2(accessor));
 
     if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor))
-        enemy->mField_e90 = 4;
+        enemy->mLifeGageState = 4;
 
     resetMessageReceiver(mBossSleep);
     resetMessageReceiver(mBossAwake);
@@ -161,7 +161,7 @@ void AssassinBossRootBase::leave_() {
     EnemyRoot::leave_();
 
     if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor))
-        enemy->mField_e90 = 1;
+        enemy->mLifeGageState = 1;
 
     removeDamageCallbackTiming(mActor, &mDamageCallbackA);
 
