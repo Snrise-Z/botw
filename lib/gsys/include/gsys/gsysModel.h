@@ -26,9 +26,11 @@ class Heap;
 namespace gsys {
 
 class FFLResource;
+class G3dResModelEx;
 class IModelAccesssHandle;
 class IModelRigObj;
 class ModelAnimation;
+class ModelDebugInfo;
 class ModelBone;
 class ModelResource;
 class ModelScene;
@@ -105,6 +107,7 @@ public:
     void setCalcWeight(u32 weight, bool flag);
 
     friend class ModelJobQueue;
+    friend class ModelMgr;
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
@@ -121,6 +124,11 @@ public:
 
     /// Writes the model's bounding box to @a aabb.
     void calcBoundAABB(sead::BoundBox3f* aabb, bool) const;
+
+    f32 getMaxViewDepth(int view_index) const;
+    s32 getMaxRenderingGeneration() const;
+
+    void edit_(const G3dResModelEx* model);
 
     void setMtx(const sead::Matrix34f& mtx) {
         mFlags |= Dirty;
@@ -189,15 +197,21 @@ private:
     bool _a2 = true;
     bool _a3 = false;
     u16 mNumModels = 0;
-    u8 _a6[0xd0 - 0xa6];         // 0xa6
-    ModelAnimation* mAnimation;  // 0xd0
-    u8 _d8[0xf0 - 0xd8];         // 0xd8
-    ModelScene* mScene;          // 0xf0
-    u8 _f8[0x140 - 0xf8];        // 0xf8
+    u8 _a6[0xd0 - 0xa6];           // 0xa6
+    ModelAnimation* mAnimation;    // 0xd0
+    u8 _d8[0xf0 - 0xd8];           // 0xd8
+    ModelScene* mScene;            // 0xf0
+    u8 _f8[0x110 - 0xf8];          // 0xf8
+    sead::ListNode mCalcListNode;  // 0x110
+    sead::ListNode mDrawListNode;  // 0x120
+    u8 _130[0x138 - 0x130];        // 0x130
+    ModelDebugInfo* mDebugInfo;    // 0x138
     mutable sead::CriticalSection mCS;
     sead::OffsetList<IModelAccesssHandle> mHandleList;
     sead::FixedSafeString<256> mName{"名称未設定"};
-    u8 _2b0[0x2b8 - 0x2b0];
+    u32 mRegisterIndex;      // 0x2b0
+    u8 _2b4[0x2b8 - 0x2b4];  // 0x2b4
 };
+KSYS_CHECK_SIZE_NX150(Model, 0x2b8);
 
 }  // namespace gsys

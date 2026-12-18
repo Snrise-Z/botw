@@ -37,7 +37,8 @@
 
 namespace sead {
 class Heap;
-}
+class WorkerMgr;
+}  // namespace sead
 
 namespace gsys {
 
@@ -112,10 +113,23 @@ public:
 
 private:
     friend class ModelDynamicEnvInfo;
+    friend class ModelMgr;
 
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 
     void bindEnv_();
+
+    void clearQueue_(bool param, bool flag);
+    void calcModel_(sead::WorkerMgr* worker);
+    void calcModelUnit_(sead::WorkerMgr* worker);
+    void sortQueue_(sead::WorkerMgr* worker);
+    void calcWorld_(sead::WorkerMgr* worker);
+    void calcRenderView_(sead::WorkerMgr* worker);
+    void calcDrawBackGround_(sead::WorkerMgr* worker);
+    void calcGPU_(sead::WorkerMgr* worker);
+    bool isBoundLayer_();
+    void calcParticleGroupInfo();
+    void calcFrame_(f32 frame_scale);
 
     void invokeCalcWorld_(s32 index);
     void invokeCalcRenderView_(s32 index, s32 view);
