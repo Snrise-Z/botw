@@ -1,5 +1,7 @@
 #include "Game/Actor/System/Action/actionEnvSetLensFlare.h"
 
+#include "KingSystem/Graphics/Graphics.h"
+
 namespace uking::action {
 
 EnvSetLensFlare::EnvSetLensFlare(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -9,7 +11,7 @@ bool EnvSetLensFlare::init_(sead::Heap* heap) {
 }
 
 void EnvSetLensFlare::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    ksys::Graphics::instance()->setLensFlarePreset(*mPresetIndex_d);
 }
 
 void EnvSetLensFlare::leave_() {

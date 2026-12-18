@@ -22,6 +22,11 @@ public:
 
     void setRainRatio(float rain_ratio, float rain_intensity);
 
+    /// Sets the lens flare preset to @a preset_index. A negative index disables the lens flare,
+    /// otherwise the index is loaded into the lens flare effect.
+    /// The body (0x7100f2ddf0) has not been decompiled yet; only its signature is known.
+    void setLensFlarePreset(int preset_index);
+
     /// Returns the screen that was registered last (the head of the screen list), or null.
     uking::Screen* getRegisteredScreen();
     /// Unregisters @a screen if it is the head of the screen list.
