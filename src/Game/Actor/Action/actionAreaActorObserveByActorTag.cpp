@@ -9,7 +9,13 @@ namespace uking::action {
 AreaActorObserveByActorTag::AreaActorObserveByActorTag(const InitArg& arg)
     : AreaActorObserve(arg) {}
 
-AreaActorObserveByActorTag::~AreaActorObserveByActorTag() = default;
+// The tag string is destroyed explicitly: this makes the compiler keep the vtable pointer
+// updates of the complete-object destructor instead of merging it with the base object
+// destructor. The defaulted destructor would destroy the same member, but with the vtable
+// updates optimised away.
+AreaActorObserveByActorTag::~AreaActorObserveByActorTag() {
+    mTag_m.~SafeStringBase<char>();
+}
 
 bool AreaActorObserveByActorTag::init_(sead::Heap* heap) {
     mTagHash = sead::HashCRC32::calcStringHash(mTag_m.cstr() ? mTag_m.cstr() : "");
