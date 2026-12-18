@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiChemicalExplode.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actChemical.h"
+
 namespace uking::ai {
 
 ChemicalExplode::ChemicalExplode(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -10,8 +13,37 @@ bool ChemicalExplode::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+bool ChemicalExplode::isChangeable() const {
+    return false;
+}
+
 void ChemicalExplode::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    auto* chemical = mActor->getChemicalStuff();
+    if (chemical && chemical->mElementState != 4) {
+        chemical->ignite();
+        changeChild("爆破予約", nullptr);
+        return;
+    }
+
+    changeChild("爆破", nullptr);
+}
+
+void ChemicalExplode::calc_() {
+    if (!isCurrentChild("爆破")) {
+        auto* chemical = mActor->getChemicalStuff();
+        if (chemical && chemical->mElementState == 4) {
+            changeChild("爆破", nullptr);
+            return;
+        }
+    }
+
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("爆破予約"))
+            setFailed();
+        else
+            setFinished();
+    }
 }
 
 void ChemicalExplode::leave_() {
