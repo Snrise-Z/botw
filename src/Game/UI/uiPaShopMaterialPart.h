@@ -32,6 +32,7 @@ public:
     nn::ui2d::Material* getIconPaneMaterial() const;
 
     void setIconSlot(s32 slot) { mIconSlot = slot; }
+    s32 getIconSlot() const { return mIconSlot; }
 
 private:
     eui::Animator* mStateAnimator = nullptr;  // 0x130

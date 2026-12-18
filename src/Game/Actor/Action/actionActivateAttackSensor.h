@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -46,6 +47,11 @@ protected:
     sead::SafeString mAtkSensorName_s{};
     // map_unit_param at offset 0x90
     const int* mAttackPower_m{};
+    // 0x98: limits how long the attack sensor stays enabled
+    ksys::Timer mTimer{};
+    // 0xa4: set once the sensor body has been removed again
+    bool mIsSensorRemoved{};
 };
+KSYS_CHECK_SIZE_NX150(ActivateAttackSensor, 0xa8);
 
 }  // namespace uking::action

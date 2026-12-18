@@ -3,6 +3,10 @@
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::phys {
+class CharacterController;
+}  // namespace ksys::phys
+
 namespace uking::action {
 
 class NavMeshMoveBase : public ActionEx {
@@ -21,6 +25,13 @@ protected:
     virtual void updateMoveSpeed();
     virtual void updateRotation();
     virtual void playMoveAS() = 0;
+    virtual sead::Vector3f* getTargetPos();
+    /// Applies @a speed along @a dir to @a cc.
+    virtual void applyMoveVelocity(ksys::phys::CharacterController* cc, const sead::Vector3f& dir,
+                                   f32 speed);
+
+    f32 getSpeed() const;
+    f32 getRotSpd() const;
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};

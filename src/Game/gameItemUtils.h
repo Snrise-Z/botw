@@ -16,6 +16,10 @@ namespace uking {
 void loadRecipeMaterials(ksys::act::InfoData::RecipeInfo::Item* materials,
                          const sead::SafeString& actor_name);
 
+// 7100a91e40
+/// Returns how many of the material with the given name the player owns.
+s32 getPorchItemCountByName(const sead::SafeString& name, bool count_equipped);
+
 // 7100a91d4c
 bool hasMaterialsForRecipe(const sead::SafeString& recipe_name);
 

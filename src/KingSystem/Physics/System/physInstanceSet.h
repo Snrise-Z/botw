@@ -126,6 +126,13 @@ public:
     void assignSystemGroupHandler(SystemGroupHandler* handler);
     /// Removes the system group handlers created for this instance from the physics system.
     void removeSystemGroupHandlers();
+    /// Gives every rigid body set that has no system group handler the specified handler, or the
+    /// default handler when @a handler is null. The body (0x7100fc012c) has not been decompiled
+    /// yet; only its signature is known.
+    void setSystemGroupHandlerForRigidBodySets(SystemGroupHandler* handler = nullptr);
+    /// Re-applies the system group handler of every rigid body set.
+    /// The body (0x7100fc01b0) has not been decompiled yet; only its signature is known.
+    void restoreRigidBodySetSystemGroupHandlers();
     SystemGroupHandler* getAssignedSystemGroupHandler(u32 layer) const {
         return mAssignedSystemGroupHandlers[layer];
     }

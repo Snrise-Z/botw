@@ -19,6 +19,10 @@ public:
 
     sead::Vector3f* getTeleportPos() override;
     void updateTeleportPos() override;
+    /// Computes the random offset added to the teleport position in mTeleportOffset.
+    virtual void calcTeleportOffset();
+    /// Returns whether the teleport position lies inside an auto placement avoidance area.
+    virtual bool canTeleportToPos();
 
 protected:
     void calc_() override;
@@ -38,5 +42,10 @@ protected:
     // 0xb0: actor position saved on enter, used as the reference for the validity checks
     sead::Vector3f mCurrentPos{};
 };
+
+/// Returns whether @a pos is inside one of the areas that auto placement must avoid. @a action is
+/// unused by the original implementation.
+/// The body (0x71001cdf68) has not been decompiled yet; only its signature is known.
+bool isNonAutoPlacementPos(ksys::act::ai::ActionBase* action, const sead::Vector3f* pos);
 
 }  // namespace uking::action

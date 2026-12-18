@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -44,13 +45,19 @@ public:
 
     ksys::act::Actor* getActor() const { return mOwner->getActor(); }
 
-    void resetFlags() { mFlags = 0; }
+    void resetFlags() { mFlags.makeAllZero(); }
 
 protected:
+    enum class Flag : u8 {
+        Finished = 1 << 0,
+        Failed = 1 << 1,
+        Changeable = 1 << 2,
+    };
+
     // 0x08: the action that owns this controller.
     ksys::act::ai::ActionBase* mOwner{};
     // 0x10
-    u8 mFlags{};
+    sead::TypedBitFlag<Flag> mFlags{};
 };
 KSYS_CHECK_SIZE_NX150(ASController, 0x18);
 
