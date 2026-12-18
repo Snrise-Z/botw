@@ -18,6 +18,8 @@ public:
     void resetClerkActor();
     /// Initialises the shop UI's screens.
     void initStubbed();
+    /// Applies the horse gear that the shop item list's cursor is currently on.
+    void applyHorseGearSelection();
 };
 
 }  // namespace uking::ui

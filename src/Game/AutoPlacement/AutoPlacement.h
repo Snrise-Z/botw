@@ -85,6 +85,12 @@ public:
     const char* getCurrentWaterSubMat() const;
     /// Normal of the surface hit by the last raycast.
     const sead::Vector3f& getHitNormal() const { return mHitNormal; }
+    /// Ground position found by the raycast; used as the position of placement queries.
+    const sead::Vector3f& getQueryVec() const { return mQueryVec; }
+    /// Height of the water surface relative to the ground position, or -1 if no water was hit.
+    f32 getWaterQuery() const { return mWaterQuery; }
+    /// Records whether the ground position ended up under water.
+    void setUnderwater(bool underwater) { mUnderwater = underwater; }
 
 private:
     friend class AutoPlacement;

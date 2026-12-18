@@ -35,6 +35,8 @@ public:
               const sead::BitFlag<u32>& flags, bool a) const;
 
 private:
+    friend class ModelUnit;
+
     /// One XluZPrePass group: the deepest depth of its member render units and the group's slot.
     struct Entry {
         f32 mDepth;  // 0x00
