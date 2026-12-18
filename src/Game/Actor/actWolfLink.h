@@ -62,7 +62,7 @@ public:
     /// An actor that Wolf Link must not attack for a while, keyed by actor id.
     struct RestrictedTarget {
         /* 0x00 */ ksys::Timer mTimer;
-        /* 0x0c */ s32 mActorId = -1;
+        /* 0x0c */ u32 mActorId = -1;
         /* 0x10 */ ksys::act::BaseProcLink mLink;
         /* 0x20 */ s32 mType = 0;
         /* 0x24 */ u8 mFlag = 0;
@@ -95,7 +95,9 @@ public:
     [[gnu::noinline]] void resetTimer(s32 index);
 
     /// Sets the rate of the Wolf Link timer with the given index; zero stops the timer.
-    void setTimerRate(s32 index, f32 rate) { mTimers[index].rate = rate; }
+    __attribute__((always_inline)) void setTimerRate(s32 index, f32 rate) {
+        mTimers[index].rate = rate;
+    }
 
     /// Makes Wolf Link invincible; @a start_timer starts the invincibility timer.
     void startInvincible(bool is_start, bool start_timer);
@@ -104,7 +106,7 @@ public:
     void endInvincible();
 
     /// Initialises Wolf Link's life from the value requested by the Wolf Link manager.
-    void initLife();
+    void initLife() override;
 
     /// Records @a link as a target that Wolf Link must not attack for a while.
     void addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type);
@@ -117,7 +119,7 @@ public:
     [[gnu::noinline]] u32 getRestrictedTargetType(ksys::act::BaseProcLink* link);
 
     /// Returns the restriction type of the current target, or 0 if it is not restricted.
-    u32 getCurrentTargetRestrictedType();
+    u64 getCurrentTargetRestrictedType();
 
     /// Returns Wolf Link's defense power, derived from its heart level.
     s32 getDefensePower();
@@ -213,7 +215,8 @@ private:
 KSYS_CHECK_SIZE_NX150(WolfLink, 0x16a0);
 
 /// Orders restricted targets by actor id for the sorted search over them.
-s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
-                                           const WolfLink::RestrictedTarget* b);
+/// Kept out of line so that the heap sort that uses it is itself not folded into its caller.
+[[gnu::noinline]] s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
+                                                             const WolfLink::RestrictedTarget* b);
 
 }  // namespace uking::act

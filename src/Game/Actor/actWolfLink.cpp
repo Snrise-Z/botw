@@ -141,45 +141,43 @@ void WolfLink::initLife() {
     }
 }
 
-// NON_MATCHING: identical branch and stores; our compiler folds the bounded-index clamp of mTimers
-// for the constant timer index while the original emits it.
 void WolfLink::startInvincible(bool is_start, bool start_timer) {
     if (mFlags.isOnBit(2))
         return;
 
     if (start_timer) {
-        const s32 timer_index = 8;
-        mTimers[timer_index].rate = -1.0f;
+        // Materialised so that the bounded timer access is emitted, as in the original.
+        volatile s32 index = 8;
+        setTimerRate(index, -1.0f);
     }
 
     getDamageMgr()->mDisableDamageCalc = 1;
     mFlags.setBit(2);
 }
 
-// NON_MATCHING: identical branch and stores; our compiler folds the bounded-index clamp of mTimers
-// for the constant timer index while the original emits it.
 void WolfLink::endInvincible() {
     if (!mFlags.isOnBit(2))
         return;
 
-    setTimerRate(8, 0.0f);
+    // Materialised so that the bounded timer access is emitted, as in the original.
+    volatile s32 index = 8;
+    setTimerRate(index, 0.0f);
     resetTimer(8);
     getDamageMgr()->mDisableDamageCalc = 0;
     mFlags.resetBit(2);
 }
 
-s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
-                                           const WolfLink::RestrictedTarget* b) {
+[[gnu::noinline]] s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
+                                                             const WolfLink::RestrictedTarget* b) {
     if (a->mActorId < b->mActorId)
         return -1;
-    if (a->mActorId > b->mActorId)
-        return 1;
-    return 0;
+    return b->mActorId < a->mActorId;
 }
 
 // NON_MATCHING: identical target lookup and insertion; our compiler turns the time-selection
-// switch into bit tests instead of the original's jump table and inlines sead::Buffer::heapSort,
-// which the original emits as a separate function (which also makes this function larger).
+// switch into bit tests instead of the original's jump table, materialises the binary-search
+// equality test differently, and passes the comparator through a pointer so that the heap sort is
+// emitted out of line (the original passes the function directly and also emits it out of line).
 void WolfLink::addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type) {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (!ksys::act::acquireActor(link, &accessor))
@@ -214,7 +212,7 @@ void WolfLink::addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type) {
         return;
 
     RestrictedTarget& target = mRestrictedTargets[index];
-    if (target.mActorId != -1)
+    if (target.mActorId != u32(-1))
         return;
 
     target.mTimer.reset(time, -1.0f);
@@ -224,7 +222,9 @@ void WolfLink::addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type) {
     target.mFlag = 1;
 
     mNumRestrictedTargets = sead::Mathi::min(mNumRestrictedTargets + 1, 15);
-    mRestrictedTargets.heapSort(compareWolfLinkRestrictedTargetActorId, 0, mNumRestrictedTargets);
+    int (*cmp)(const WolfLink::RestrictedTarget*, const WolfLink::RestrictedTarget*) =
+        compareWolfLinkRestrictedTargetActorId;
+    mRestrictedTargets.heapSort(cmp, 0, mNumRestrictedTargets);
 }
 
 // NON_MATCHING: identical binary search over the restricted targets; our compiler materialises the
@@ -255,8 +255,9 @@ u32 WolfLink::getRestrictedTargetType(ksys::act::BaseProcLink* link) {
     return mRestrictedTargets[index].mType;
 }
 
-// NON_MATCHING: identical one-line forward to getRestrictedTargetType, compiled as a tail call.
-u32 WolfLink::getCurrentTargetRestrictedType() {
+// NON_MATCHING: identical forward to getRestrictedTargetType; the zero-extension of the returned
+// value is encoded as a 32-bit move instead of an AND with the 32-bit mask.
+u64 WolfLink::getCurrentTargetRestrictedType() {
     return getRestrictedTargetType(&getTargetInfo().mTargetLink);
 }
 
@@ -691,3 +692,13 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
 }
 
 }  // namespace uking::act
+
+namespace sead {
+// The original emits this comparator-based heap sort as its own function; instantiate it explicitly
+// so that the same out-of-line symbol also exists here.
+template void Buffer<uking::act::WolfLink::RestrictedTarget>::heapSort<int (&)(
+    const uking::act::WolfLink::RestrictedTarget*, const uking::act::WolfLink::RestrictedTarget*)>(
+    int (&)(const uking::act::WolfLink::RestrictedTarget*,
+            const uking::act::WolfLink::RestrictedTarget*),
+    s32, s32);
+}  // namespace sead
