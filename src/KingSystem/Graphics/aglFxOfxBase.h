@@ -27,6 +27,8 @@ class OccludedEffectMgr;
 /// listed in the same order as the original so that virtual calls land on the right slots.
 class OfxBase : public agl::env::EnvObj {
 public:
+    SEAD_RTTI_OVERRIDE(OfxBase, agl::env::EnvObj)
+
     struct CreateArg;
 
     /// Base class of the effect presets.
