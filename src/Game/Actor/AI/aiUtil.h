@@ -202,8 +202,16 @@ void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos)
 /// Makes the actor look at the given world-space position, applying the look-at offset.
 void setBoneControlLookAtPosWithOffset(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
+/// Makes the actor's neck (without rotating the body) look at the given world-space position,
+/// applying the look-at offset.
+void setBoneControlNeckOnlyLookAtPosWithOffsetMaybe(ksys::act::Actor* actor,
+                                                    const sead::Vector3f& pos);
+
 /// Stops the actor from looking at a target.
 void clearBoneControlLookAt(ksys::act::Actor* actor);
+
+/// Stops the actor's neck (without rotating the body) from looking at a target.
+void clearBoneControlNeckOnlyLookAtMaybe(ksys::act::Actor* actor);
 
 /// Sends a broadcast message to the actor linked to the given tracked link.
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
@@ -237,6 +245,10 @@ bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg,
 /// event's name and duration to @a event.
 bool checkASHoldEventStart(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4,
                            s32 a5);
+
+/// Returns whether the AS hold event with the given id has ended for @a actor, writing the
+/// event's name and duration to @a event.
+bool checkASHoldEventEnd(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4, s32 a5);
 
 /// Returns the actor of the weapon equipped in slot @a weapon_idx, or nullptr if there is none.
 ksys::act::Actor* getEquippedWeaponByIdx(ksys::act::Actor* actor, s32 weapon_idx);
