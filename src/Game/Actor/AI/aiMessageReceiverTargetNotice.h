@@ -17,7 +17,7 @@ class MessageReceiverTargetNotice : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverTargetNotice() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     struct Payload {

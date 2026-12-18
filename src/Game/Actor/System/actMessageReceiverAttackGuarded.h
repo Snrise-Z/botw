@@ -8,7 +8,7 @@ namespace uking::act {
 class MessageReceiverAttackGuarded : public MessageReceiverLink {
 public:
     ~MessageReceiverAttackGuarded() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverAttackGuarded, 0x38);
 

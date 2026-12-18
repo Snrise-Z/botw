@@ -115,6 +115,18 @@ public:
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
     /// Returns true if the Hi-Z buffer is expanded for the scene.
     bool isHizExpandEnable() const { return mHizExpandEnable.ref(); }
+    /// Returns true if the normalized linear depth buffers are allocated for the scene.
+    bool isNldEnable() const { return mNldEnable.ref(); }
+    /// Returns true if the G-Buffer depth buffer is allocated for the scene.
+    bool isGBufferDepth() const { return mGBufferDepth.ref(); }
+    /// Returns true if the reduced normal buffer keeps its own reduce pass.
+    bool isGBufferNormalDisableReduce() const { return mGBufferNormalDisableReduce.ref(); }
+    /// Returns true if the reduced buffers are drawn with baked edge adjustments.
+    bool isReducedBufferEdgeAdjustBake() const { return mReducedBufferEdgeAdjustBake.ref(); }
+    /// Returns true if the reduced buffers are drawn with baked bloom adjustments.
+    bool isReducedBufferBlurAdjustBake() const { return mReducedBufferBlurAdjustBake.ref(); }
+    /// Returns true if the light pre-pass textures are half resolution.
+    bool isLightPrepassTextureHalf() const { return mLightPrepassTextureHalf.ref(); }
     /// Returns true if linear lighting is enabled for the scene.
     bool isLinearLightingEnable() const { return mLinearLightingEnable.ref(); }
 

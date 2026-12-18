@@ -13,7 +13,7 @@ public:
     /// handleMessage_, so the receiver itself does not consume any.
     class MessageReceiver : public uking::act::MessageReceiverLink {
     public:
-        int receive(const ksys::Message& message) override;
+        bool receive(const ksys::Message& message) override;
     };
     KSYS_CHECK_SIZE_NX150(MessageReceiver, 0x38);
 

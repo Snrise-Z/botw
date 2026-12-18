@@ -13,7 +13,7 @@ static constexpr u32 cMessageType = 0x080000a6;
 
 // Defined in this translation unit so that it is inlined into SeqNextMessage::handleMessage_,
 // like in the original.
-int MessageReceiverSeqNext::receive(const ksys::Message& message) {
+bool MessageReceiverSeqNext::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

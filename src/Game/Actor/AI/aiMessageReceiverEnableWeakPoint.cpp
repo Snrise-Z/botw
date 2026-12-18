@@ -7,7 +7,7 @@ namespace uking::ai {
 // Message type sent by uking::act::MessageSenderEnableWeakPoint.
 static constexpr u32 cMessageType = 0x08000030;
 
-int MessageReceiverEnableWeakPoint::receive(const ksys::Message& message) {
+bool MessageReceiverEnableWeakPoint::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

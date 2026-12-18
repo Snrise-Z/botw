@@ -11,7 +11,7 @@ class MessageReceiverCatchWeapon : public MessageReceiverLink {
 public:
     MessageReceiverCatchWeapon();
     ~MessageReceiverCatchWeapon() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     // Held in raw storage because the constructor initialises the link with

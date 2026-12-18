@@ -20,7 +20,8 @@ public:
     virtual void unbindModelScene(ModelScene* scene);
     virtual void clearModelSceneQueue(bool param);
     virtual void calcModelSceneFrame(f32 dt);
-    virtual void calcModelSceneCalcRenderView(u32 view_index);
+    virtual void calcModelSceneCalcRenderView(u32 phase, ModelScene* scene,
+                                              ModelSceneContext* context);
     virtual void drawModelSceneBG(agl::DrawContext* draw_context, u32 view_index, ModelScene* scene,
                                   ModelSceneContext* context);
     virtual void drawModelSceneOpa(agl::DrawContext* draw_context, u32 pass_index,

@@ -57,8 +57,6 @@ void KeyLockedShutter::calc_() {
     }
 }
 
-// NON_MATCHING: identical control flow, but the true and false return blocks of the final
-// receive() bit test are emitted in the opposite order (the test is inverted).
 bool KeyLockedShutter::handleMessage_(const ksys::Message& message) {
     if (isCurrentChild("クローズ待機") &&
         ksys::gdt::getSmallKeyNum(uking::StageInfo::getCurrentMapName(), false) >= 1) {

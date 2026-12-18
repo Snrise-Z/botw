@@ -15,7 +15,7 @@ class MessageReceiverBroadCast : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBroadCast() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// The actor that was named by the last received message, together with the lock that

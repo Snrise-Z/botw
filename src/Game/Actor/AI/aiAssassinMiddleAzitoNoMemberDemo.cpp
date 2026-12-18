@@ -101,8 +101,6 @@ void AssassinMiddleAzitoNoMemberDemo::loadParams_() {
     getStaticParam(&mDelayTimeMax_s, "DelayTimeMax");
 }
 
-// NON_MATCHING: the result of receive() is zero-extended at the join point of the two returns
-// instead of right after the call. Pure instruction scheduling.
 bool AssassinMiddleAzitoNoMemberDemo::handleMessage_(const ksys::Message& message) {
     if (isCurrentChild("待機") && !mReceiver.mReceived)
         return mReceiver.receive(message) & 1;

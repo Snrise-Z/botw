@@ -16,7 +16,7 @@ class MessageReceiverDetonateSwallowedBomb : public uking::act::MessageReceiverL
 public:
     ~MessageReceiverDetonateSwallowedBomb() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// The actor the message refers to, i.e. the swallowed bomb.

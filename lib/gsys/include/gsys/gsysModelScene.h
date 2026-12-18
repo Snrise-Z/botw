@@ -151,6 +151,12 @@ private:
     void invokeCalcWorld_(s32 index);
     void invokeCalcRenderView_(s32 index, s32 view);
     void invokeCalcDrawBackGroundView_(s32 index, s32 view);
+    /// Builds the render flags of \a context from the configuration and its screen buffer.
+    u32 calcRenderFlags_(const ModelSceneContext& context) const;
+    /// Fills the particle draw argument of the view \a view from the scene's configuration.
+    void setParticleDrawArg_(s32 view);
+    /// Calculates the camera area environment of \a context.
+    void calcCameraAreaEnv_(ModelSceneContext* context);
     void calcView(agl::DrawContext* draw_context, s32 view, const agl::RenderBuffer& render_buffer,
                   bool param);
     void calcViewGPU(s32 view);

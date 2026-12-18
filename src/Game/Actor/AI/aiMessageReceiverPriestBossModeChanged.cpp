@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x080000db;
 
 MessageReceiverPriestBossModeChanged::~MessageReceiverPriestBossModeChanged() = default;
 
-int MessageReceiverPriestBossModeChanged::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossModeChanged::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

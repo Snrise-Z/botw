@@ -37,6 +37,7 @@ namespace gsys {
 class Model;
 class ModelNW;
 class ModelSceneContext;
+class ParticleScene;
 class RenderBufferContext;
 class LightProbeMgr;
 class MaskedSpotLight;
@@ -52,6 +53,11 @@ class LightRigObj;
 /// The component that owns the scene's global illumination.
 class ModelSceneGI : public ModelSceneComponent, public agl::utl::IParameterIO {
 public:
+    /// Bits of mLightPrePassFlags.
+    enum LightPrePassFlag {
+        LightPrePassFlag_TextureHalf = 1,
+    };
+
     struct CalcLightPrePassCallbackArg;
 
     struct CreateArg {
@@ -70,6 +76,15 @@ public:
 
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
     void calcGPU();
+    /// Updates the world-space lighting of the scene after the models moved.
+    void calcWorld();
+    /// Updates the light pre-pass of the scene.
+    void calcLightPrePass(ParticleScene* particle_scene);
+    void calcViewLightPrePass(const ModelSceneContext& context);
+    void calcView(const ModelSceneContext& context);
+    void calcViewLightProbe(const ModelSceneContext& context);
+    void calcViewSSII(const ModelSceneContext& context);
+    void calcViewLocalReflection(ModelSceneContext* context);
     void calcGPUDrawBackGround() const;
     void calcGPUDrawBackGround(ModelSceneContext* context) const;
     /// Draws the light map of the scene's background.
@@ -84,6 +99,10 @@ public:
     void drawLightPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
                           const RenderBufferContext& buffer_context) const;
     bool isLightPrePassEnabled() const;
+    /// True if the scene draws the screen space indirect lighting.
+    bool isSSIIEnabled() const;
+    /// True if the scene draws the local reflection (indirect) pass.
+    bool isLocalReflectionEnabled() const;
     /// Draws the screen space indirect lighting with the light buffer of @a texture.
     void drawSSII(agl::DrawContext* draw_context, ModelSceneContext* context,
                   const RenderBufferContext& buffer_context, const agl::TextureData& texture) const;
@@ -137,7 +156,10 @@ private:
 
     u8 _420[0x438 - 0x420];         // 0x420
     LightProbeMgr* mLightProbeMgr;  // 0x438
-    u8 _440[0x450 - 0x440];         // 0x440
+    u8 _440[0x8];                   // 0x440
+    /// Flags of the light pre-pass; bit 0 is set when its textures are half resolution.
+    u16 mLightPrePassFlags;  // 0x448
+    u8 _44a[0x450 - 0x44a];  // 0x44a
     /// The light pre-pass of the scene; its contexts hold the light buffers per view.
     agl::lght::LightPrePass* mLightPrePass;  // 0x450
     agl::lght::LightMapMgr* mLightMapMgr;    // 0x458

@@ -8,7 +8,7 @@ namespace uking::act {
 class MessageReceiverDamageField : public MessageReceiverLink {
 public:
     ~MessageReceiverDamageField() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     struct Payload {
         /* 0x00 */ u32 value;

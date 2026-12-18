@@ -15,19 +15,21 @@ namespace uking::ai {
 /// Receives the "clone bullet throw" message (0x080000d4) sent by
 /// MessageSenderPriestBossCloneBulletThrow.
 class MessageReceiverPriestBossCloneBulletThrow : public uking::act::MessageReceiverLink {
+    friend class PriestBossCloneBulletRoot;
+
     ~MessageReceiverPriestBossCloneBulletThrow() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     struct Payload {
-        /* 0x00 */ u32 mCommand;
+        /* 0x00 */ u32 mCommand = 0;
         /* 0x08 */ ksys::act::BaseProcLink mCloneLink;
         /* 0x18 */ ksys::act::BaseProcLink mBulletLink;
         /* 0x28 */ sead::Vector3f mPos;
         /// Only the sender's lock is used; this slot is never touched by the receiver.
         /* 0x34 */ uking::act::SpinLock mLock;
-        /* 0x38 */ u32 mReserved;
+        /* 0x38 */ u32 mReserved = 0;
     };
 
     /// Copy of the payload.

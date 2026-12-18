@@ -10,7 +10,7 @@ static constexpr u32 cMessageType = 0x08000018;
 
 MessageReceiverPullOutTreeRequest::~MessageReceiverPullOutTreeRequest() = default;
 
-int MessageReceiverPullOutTreeRequest::receive(const ksys::Message& message) {
+bool MessageReceiverPullOutTreeRequest::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 
