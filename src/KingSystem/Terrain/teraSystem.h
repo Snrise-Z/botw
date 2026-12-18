@@ -46,7 +46,13 @@ void copyApertureMapTileColumnClamped(ApertureMapTileBuffers* buffers,
 
 class Core {
 public:
-    class Grass;
+    /// The terrain grass object owned by the core. Not decompiled yet; only the interface used by
+    /// the event actions is declared here.
+    class Grass {
+    public:
+        /// Enables or disables the grass and resets the state of every grass cell.
+        void setEnabled(bool enabled);
+    };
     class Model;
     class Tree;
 

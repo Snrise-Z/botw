@@ -16,7 +16,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isTargetLost() const override;
+
 protected:
+    void calc_() override;
+
+    /// Flag bit of the "LynelAIFlags" AI tree variable; while it is set the Lynel keeps its
+    /// target even when it is beyond the lost distance.
+    static constexpr s32 cFlagKeepTarget = 0x10;
+
     // aitree_variable at offset 0x68
     int* mLynelAIFlags_a{};
 };
