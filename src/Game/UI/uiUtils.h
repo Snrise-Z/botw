@@ -10,6 +10,10 @@
 #include "Game/UI/uiDungeonMapState.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 class NpcShopData;
@@ -64,6 +68,11 @@ void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
 void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
                           const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
                           f32 x, f32 y);
+
+/// Points the map icon of the remains at @a actor at that actor, so that the icon's state follows
+/// the divine beast the remains belong to.
+/// The body (0x7100a9a644) has not been decompiled yet; only its signature is known.
+void setRemainsMapIconActor(ksys::act::Actor* actor);
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();

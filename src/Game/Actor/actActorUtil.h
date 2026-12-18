@@ -730,6 +730,14 @@ s32 getMainFieldDungeonType(const sead::SafeString& map_name);
 /// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
 ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
 
+/// Sets whether the obstacle-targeting sensor of @a actor ignores obstacles.
+/// The body (0x71007a458c) has not been decompiled yet; only its signature is known.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore_obstacle);
+
+/// Stores @a pos as the BGCamera position of the divine beast of type @a dungeon_type.
+/// The body (0x71002ca6ac) has not been decompiled yet; only its signature is known.
+void setBGCameraPosForDivineBeast(s32 dungeon_type, const sead::Vector3f& pos);
+
 /// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
 /// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
 /// moving on the rail.
