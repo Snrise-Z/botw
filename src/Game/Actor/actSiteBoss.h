@@ -3,6 +3,7 @@
 #include <prim/seadBitFlag.h>
 
 #include "Game/Actor/actEnemy.h"
+#include "Game/Actor/actSiteBossChildActors.h"
 
 namespace uking::act {
 
@@ -21,6 +22,13 @@ public:
     /// State flags used by the site boss AIs. Bits 0 and 4 control the weapon's chemical effect,
     /// bit 5 the shield's. Bit 18 is cleared while the sword boss is in its tornado state.
     /* 0x1558 */ sead::BitFlag32 mFlags;
+
+private:
+    /* 0x155c */ u8 _155c[0x1560 - 0x155c];
+
+public:
+    /// The boss's child device actors.
+    /* 0x1560 */ SiteBossChildActors mChildActors;
 };
 
 }  // namespace uking::act
