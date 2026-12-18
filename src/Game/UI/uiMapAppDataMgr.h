@@ -12,6 +12,7 @@
 
 namespace uking::ui {
 
+class MapMarker;
 class MapMarkerGuardian;
 
 /// Searches for the map icon of type 2 or 2B that is closest to @a pos within @a radius; writes the
@@ -60,8 +61,36 @@ public:
         return nullptr;
     }
 
-    /// Which icon kinds are visible for each map area.
-    static const u8 sIconKindVisibleByArea[29][26];
+    /// Returns the node for @a marker in the visible marker list, or null if not present.
+    MapMarker** findVisibleMarker(MapMarker* marker) {
+        for (auto& m : mVisibleMarkers) {
+            if (m == marker)
+                return &m;
+        }
+        return nullptr;
+    }
+
+    /// Returns the node for @a marker in the focused marker list, or null if not present.
+    MapMarker** findFocusedMarker(MapMarker* marker) {
+        for (auto& m : mFocusedMarkers) {
+            if (m == marker)
+                return &m;
+        }
+        return nullptr;
+    }
+
+    /// Returns the node for @a marker in the list of markers whose flags changed.
+    MapMarker** findChangedMarker(MapMarker* marker) {
+        for (auto& m : mChangedMarkers) {
+            if (m == marker)
+                return &m;
+        }
+        return nullptr;
+    }
+
+    /// Which icon kinds are visible for each map area. Rows 25..28 hold the per-zoom-level table
+    /// the map app icon part indexes with its current zoom level.
+    static const u8 sIconKindVisibleByArea[29][26] __attribute__((visibility("hidden")));
 
     /// The Sheikah Sensor's current search mode.
     s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
@@ -99,7 +128,18 @@ public:
     /// (there are 34 icon types).
     sead::SafeArray<s32, 34> mIconNums;  // 0x1b8
 
-    u8 _240[0x478 - 0x240];
+    u8 _240[0x250 - 0x240];
+
+    /// Map markers that are currently shown on the map.
+    sead::ObjList<MapMarker*> mVisibleMarkers;  // 0x250
+
+    /// Map markers that currently have focus.
+    sead::ObjList<MapMarker*> mFocusedMarkers;  // 0x280
+
+    /// Map markers whose state flags changed and that therefore still have to be processed.
+    sead::ObjList<MapMarker*> mChangedMarkers;  // 0x2b0
+
+    u8 _2e0[0x478 - 0x2e0];
 
     /// The player's icon, used as the reference for area-based visibility.
     MapMarkerPlayer* mPlayerIcon;  // 0x478

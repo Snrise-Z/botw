@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdarg>
+
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
 #include <math/seadVector.h>
@@ -51,6 +53,20 @@ public:
 
         /// Marks the AS controller so that the AS played by playASByName is applied forcefully.
         void requestASForce();
+
+        /// Clears the pending AS when its name is one of the names in the NULL-terminated
+        /// variable argument list @a args; the first name is @a name. Marks an AS request as
+        /// pending when the AS that is currently playing is one of the names.
+        void clearPendingASIfNamedMaybe(const char* name, va_list args);
+
+        /// Cancels the requested AS unless its name is one of the names in the NULL-terminated
+        /// variable argument list @a args; the first name is @a name. Marks an AS request as
+        /// pending when the AS that is currently playing is not one of the names.
+        void cancelRequestedASByNames(const char* name, va_list args);
+
+        /// Whether the pending AS is one of the names in the NULL-terminated variable argument
+        /// list @a args; the first name is @a name.
+        bool isRequestedASAnyOf(const char* name, va_list args);
 
         /// Updates the animation state machine of the rideable.
         /// @param frameScale   scale applied to the frame value of the gear animations
@@ -107,6 +123,10 @@ public:
 
         /// Advances the gear-top ramp by @a value.
         void updateGearAS(f32 value);
+
+        /// Requests the sub slot animations to be synchronised with the gear slots on the next
+        /// update.
+        void requestSubSlotResync();
 
         /// Synchronises the animation of the sub slot with the gear slots.
         void syncSubSlotAS();

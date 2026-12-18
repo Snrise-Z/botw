@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   actASEvents.h
   actBeamBase.cpp
   actBeamBase.h
+  actBeamHelper.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
   actBoneLookAtTracker.h
