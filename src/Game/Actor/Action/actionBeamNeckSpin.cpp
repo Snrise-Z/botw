@@ -1,6 +1,7 @@
 #include "Game/Actor/Action/actionBeamNeckSpin.h"
 
 #include "Game/Actor/actBeamHelper.h"
+#include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::action {
 
@@ -9,9 +10,13 @@ static constexpr u32 cBeamStopMessageType = 0x03000003;
 // Message 0x03000004: asks the beam actor to start firing.
 static constexpr u32 cBeamStartMessageType = 0x03000004;
 
-BeamNeckSpin::BeamNeckSpin(const InitArg& arg) : NeckSpin(arg), mBeamHelper(getActor()) {}
+BeamNeckSpin::BeamNeckSpin(const InitArg& arg) : NeckSpin(arg) {
+    uking::act::initBeamHelper(&mBeamHelper, getActor());
+}
 
-BeamNeckSpin::~BeamNeckSpin() = default;
+BeamNeckSpin::~BeamNeckSpin() {
+    uking::act::finalizeBeamActor(&mBeamHelper);
+}
 
 // NON_MATCHING: instruction scheduling/register allocation only: the muzzle offset and beam
 // direction pointers are loaded slightly earlier, which rotates the registers the last call
