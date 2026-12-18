@@ -62,6 +62,8 @@ target_sources(uking PRIVATE
   RadarMgr.h
   RuneMgr.cpp
   RuneMgr.h
+  RuneMgr_UnknownBase2.h
+  RuneMgrRemoteBombSlots.cpp
   PauseCtrl.cpp
   PauseCtrl.h
   OnUiActorMgr.cpp
