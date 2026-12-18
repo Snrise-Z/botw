@@ -72,6 +72,10 @@ namespace reaction {
 class ContactReactionUnit;
 }  // namespace reaction
 
+namespace world {
+class ActorWorldInfo;
+}  // namespace world
+
 namespace chm {
 class Object;
 }  // namespace chm
@@ -180,6 +184,8 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set while the actor must keep an upright standing posture (KeepStandingPosture).
+        KeepStandingPosture = 0x3a,
         /// Set once the event launched from an EventTagRootAI has actually started.
         IsEventStarted = 0x3c,
         /// Set when an EventTagRootAI's event could not be started.
@@ -537,6 +543,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+
+    world::ActorWorldInfo* getWorldInfo() const { return mWorldInfo; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
@@ -905,7 +913,7 @@ protected:
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
     /* 0x698 */ sead::Atomic<u32> mFadeOutSleepFlags;
-    /* 0x6a0 */ void* _6a0 = nullptr;
+    /* 0x6a0 */ world::ActorWorldInfo* mWorldInfo = nullptr;
     /* 0x6a8 */ Chemical* mChemical = nullptr;
     /* 0x6b0 */ phys::Reaction* mReaction = nullptr;
     /* 0x6b8 */ reaction::ContactReactionUnit* mContactReactionUnit = nullptr;
