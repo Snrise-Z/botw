@@ -22,6 +22,8 @@ protected:
     const float* mSpeedDecreRate_s{};
     // dynamic_param at offset 0x28
     float* mDynStopTime_d{};
+    // 0x30: time in frames spent waiting so far
+    f32 mStopTimer = 0;
 };
 
 }  // namespace uking::action
