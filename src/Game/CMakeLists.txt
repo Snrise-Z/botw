@@ -34,6 +34,7 @@ target_sources(uking PRIVATE
   EnemyHideMgr.h
   GameConfig.cpp
   GameConfig.h
+  GrabbedPose.h
   MagneMgr.cpp
   MagneMgr.h
   NXArgs.cpp
@@ -61,6 +62,8 @@ target_sources(uking PRIVATE
   RadarMgr.h
   RuneMgr.cpp
   RuneMgr.h
+  RuneMgr_UnknownBase2.h
+  RuneMgrRemoteBombSlots.cpp
   PauseCtrl.cpp
   PauseCtrl.h
   OnUiActorMgr.cpp

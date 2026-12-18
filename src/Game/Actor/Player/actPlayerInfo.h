@@ -114,7 +114,12 @@ private:
         Info7();
         ~Info7() override;
     } mInfo7;
+
+public:
+    // Read directly by uking::action::DemoApplyDamageForPlayer::oneShot_.
     PlayerBase* mPlayerActor = nullptr;
+
+private:
     ksys::act::BaseProcLink mPlayerLink;
     ksys::act::BaseProcLink mHorseLink;
     sead::Vector3f mPlayerPos{0, 0, 0};
@@ -139,6 +144,14 @@ bool hasPlayerProc();
 
 /// Acquires the player actor into `accessor`.
 void acquirePlayerActor_0(ksys::act::ActorLinkConstDataAccess* accessor);
+
+/// Starts the stamina gauge-up demo.
+/// The body (0x710073bb28) has not been decompiled yet; only its signature is known.
+void startStaminaGaugeUpDemo(bool is_increase, bool is_move_center);
+
+/// Returns whether the stamina gauge-up demo has finished.
+/// The body (0x710073bb54) has not been decompiled yet; only its signature is known.
+bool isGaugeUpDemoFinishedMaybe();
 
 /// Returns the player actor from the player info singleton, or null if there is none.
 PlayerBase* getPlayerActorFromInfo();

@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionLevelFlyMove.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -19,6 +20,10 @@ public:
 protected:
     void calc_() override;
 
+    bool isWithinHorizontalFinRadius() override;
+    void getTargetPos(sead::Vector3f* out) override;
+    void updateMoveSpeed(f32 target_speed, ksys::VFRValue* speed) override;
+
     // static_param at offset 0x148
     const float* mAddTargetDist_s{};
     // static_param at offset 0x150
@@ -27,6 +32,10 @@ protected:
     const bool* mIsCheckAnmSeqCancel_s{};
     // static_param at offset 0x160
     const bool* mIsNoBrake_s{};
+    // 0x168
+    ksys::Timer mTimer;
+    // 0x174
+    f32 _174 = -1.0f;
 };
 
 }  // namespace uking::action

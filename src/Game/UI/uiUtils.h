@@ -15,6 +15,10 @@ enum class CreateEquipmentSlot : u8;
 class Player;
 }  // namespace uking::act
 
+namespace uking {
+struct HorseColorInfo;
+}
+
 namespace sead {
 class Heap;
 }
@@ -111,6 +115,14 @@ bool openItemDownloadDemo(s32 type, bool is_equip, bool is_power_up, bool is_pla
 /// Returns whether the item download demo screen is ready to be closed.
 /// The body (0x7100a9ecbc) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoReadyMaybe();
+
+/// Returns whether the item download demo screen is open.
+/// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
+bool isItemDownloadDemoScreenOpen();
+
+/// Tells the tool that the item download it was waiting for has ended.
+/// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
+void notifyAppToolDownloadEnd();
 
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
@@ -224,6 +236,16 @@ eui::PictureEx* castToPictureEx(nn::ui2d::Pane* pane);
 /// The body (0x7100a50750) has not been decompiled yet; only its signature is known.
 void setAnimFrameFromNameSuffixNumber(const sead::SafeString& mane_name, eui::Animator* animator,
                                       const sead::SafeString& name);
+
+class ScreenShopHorse;
+
+/// Initialises @a info's colours and texture names to their defaults.
+/// The body (0x7100a5090c) has not been decompiled yet; only its signature is known.
+void initHorseColorInfoDefaults(HorseColorInfo* info);
+
+/// Applies the mane colour to the hair material of @a screen.
+/// The body (0x7100a510f4) has not been decompiled yet; only its signature is known.
+void setShopHorseManeColorMaybe(ScreenShopHorse* screen, f32 r, f32 g, f32 b, f32 a);
 
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
@@ -342,6 +364,22 @@ bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
 /// Starts the heart gauge's "life up" demo.
 void startHeartGaugeLifeUpDemo();
 
+/// Toggles the display of the heart gauge.
+/// The body (0x7100a94b70) has not been decompiled yet; only its signature is known.
+void setHeartGaugeDisplayed(bool display);
+
+/// @return whether the heart gauge's "life up" demo is still playing.
+/// The body (0x7100a94ac8) has not been decompiled yet; only its signature is known.
+bool isHeartGaugeDemoPlaying();
+
+/// Makes the heart gauge's life-up animation move to the screen center.
+/// The body (0x7100a94b90) has not been decompiled yet; only its signature is known.
+void setHeartGaugeMoveCenter();
+
+/// Updates the displayed life and maximum life values.
+/// The body (0x7100a9b468) has not been decompiled yet; only its signature is known.
+void updateLifeAndMaxLife(s32 life, s32 max_life);
+
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
 
@@ -450,6 +488,14 @@ void setStaminaGaugeDisplayExFlag(bool display_ex);
 /// Sets the extra energy that will be displayed on the next gauge update.
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
 void setPendingExtraEnergy(f32 energy);
+
+/// Updates the values displayed by the stamina gauge.
+/// The body (0x7100a9b4a4) has not been decompiled yet; only its signature is known.
+void updateStaminaAndMax(f32 current_max, f32 max_stamina, f32 gauge_cap);
+
+/// Initialises the player's pouch for the quest that is starting.
+/// The body (0x7100a9f4c8) has not been decompiled yet; only its signature is known.
+void initPouchForQuest();
 
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.

@@ -114,6 +114,15 @@ void GBuffer::initialize(sead::Heap* heap) {
     clearRenderingFlags();
 }
 
+void GBuffer::setFormat(BufferType type, agl::TextureFormat format) {
+    mBuffers[static_cast<s32>(type)].mFormat = format;
+}
+
+void GBuffer::enableMEM2(BufferType type, bool enable) {
+    Buffer& buffer = mBuffers[static_cast<s32>(type)];
+    buffer.mFlags = enable ? (buffer.mFlags | 2) : (buffer.mFlags & ~2);
+}
+
 void GBuffer::setMaterialIdMask(MaterialIdMask mask, u8 value) {
     mMaterialIdMask[static_cast<s32>(mask)] = value;
 }
@@ -145,6 +154,13 @@ void GBuffer::invalidateGPUWriteCache(agl::DrawContext* draw_context,
         if (target != nullptr)
             target->invalidateGPUCache(draw_context);
     }
+}
+
+void GBuffer::setRenderTargetColor(Resolution resolution, s32 index, agl::RenderTargetColor* color,
+                                   u32 render_option) {
+    mResolutionData[static_cast<s32>(resolution)].mRenderBuffer.setRenderTargetColor(index, color);
+    mOpaRenderOption |= render_option;
+    mXluRenderOption |= render_option;
 }
 
 void GBuffer::swapRenderTarget() {
@@ -380,5 +396,45 @@ void GBuffer::invalidatePreShading(PreShadingBufferType type) {
 
     mPreShadingValidMask &= ~(1 << index);
 }
+
+// NON_MATCHING: the compiler strength-reduces the texture array access of the pre-shading loop to
+// a single moving pointer where the original multiplies the loop index by the size of a texture,
+// so that loop keeps one register fewer and the register allocation of the whole function
+// differs; the loops, the calls and the values stored are identical.
+void GBuffer::invalidate() {
+    for (s32 i = 0; i != 2; ++i) {
+        for (s32 j = 0; j != 5; ++j)
+            invalidate(static_cast<Resolution>(i), static_cast<BufferType>(j));
+    }
+
+    for (s32 i = 0; i != cNumPreShadingBuffers; ++i)
+        invalidatePreShading(static_cast<PreShadingBufferType>(i));
+}
+
+void GBuffer::invalidate(Resolution resolution, BufferType type) {
+    ResolutionData& data = mResolutionData[static_cast<s32>(resolution)];
+    Texture& texture = data.mTextures[static_cast<s32>(type)];
+    if (texture.mTextureData != nullptr) {
+        agl::utl::DynamicTextureAllocator::instance()->free(texture.mTextureData);
+        texture.mTextureData = nullptr;
+    }
+
+    data.mRenderingFlags &= ~(1u << static_cast<s32>(type));
+}
+
+// The debug texture page entry itself is empty in the release build, so the name of every buffer
+// that is being rendered is only formatted and then dropped.
+void GBuffer::entryToDebugTexturePage(agl::DrawContext*, s32, const agl::utl::DebugTexturePage*) {
+    for (s32 r = 0; r != 2; ++r) {
+        for (s32 i = 0; i != 5; ++i) {
+            if ((mResolutionData[r].mRenderingFlags & (1 << i)) != 0) {
+                sead::FormatFixedSafeString<32>("%s%s", cBufferNames[i], r == 0 ? "" : "(Half)");
+            }
+        }
+    }
+}
+
+void GBuffer::entryToDebugTexturePagePreShading(agl::DrawContext*, s32,
+                                                const agl::utl::DebugTexturePage*) {}
 
 }  // namespace gsys

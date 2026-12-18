@@ -18,6 +18,7 @@ class ActorLinkConstDataAccess;
 class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
+class Chemical;
 }  // namespace ksys::act
 
 namespace ksys::map {
@@ -106,6 +107,10 @@ bool return1_0();
 /// Enables the ground-object and tree physics layers on @a raycast and sets its ground hit type.
 /// The body (0x71007a5230) has not been decompiled yet; only its signature is known.
 void enableRayCastGroundObjectAndTreeLayers(ksys::phys::RayCast& raycast);
+
+/// Enables the ray cast layers used to detect ground objects and characters.
+/// The body (0x71007a52a4) has not been decompiled yet; only its signature is known.
+void enableRayCastGroundObjectAndCharacterLayers(ksys::phys::RayCast& raycast);
 
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
@@ -237,6 +242,14 @@ bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
                                                  const sead::Vector3f& from,
                                                  const sead::Vector3f& to, sead::Vector3f* out_pos,
                                                  s32 flag);
+
+/// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius
+/// plus @a reach (e.g. the reach of a weapon). @a out_pos is written when it is not null.
+/// The body (0x710072f854) has not been decompiled yet; only its signature is known.
+bool navMeshCanReachTargetWithinAgentRadiusPlusMaybe(ksys::act::Actor* actor,
+                                                     const sead::Vector3f& from,
+                                                     const sead::Vector3f& to, f32 reach,
+                                                     sead::Vector3f* out_pos, s32 flag);
 
 /// Checks whether there is a clear line of sight from @a actor to its target position.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -689,6 +702,15 @@ bool isChemicalFlag2Set(ksys::chm::Object* obj);
 /// Adds the chemical object @a obj to the chemical world. Does nothing if @a obj is null.
 /// The body (0x71006f5a80) has not been decompiled yet; only its signature is known.
 void addChemicalToWorld(ksys::chm::Object* obj);
+
+/// Returns the chemical type that @a actor's GParamList configures, or 0 if it has none.
+/// The body (0x71006f5694) has not been decompiled yet; only its signature is known.
+s32 getGParamChemicalType(ksys::act::Actor* actor);
+
+/// Returns whether the chemical @a chemical currently has an active state for the chemical
+/// @a type.
+/// The body (0x71006f594c) has not been decompiled yet; only its signature is known.
+bool isChemicalStateActiveForType(s32 type, ksys::act::Chemical* chemical);
 
 /// Returns whether the actor referenced by the held state @a state is moving faster than 1 m/s.
 /// The body (0x7100e502b8) has not been decompiled yet; only its signature is known.

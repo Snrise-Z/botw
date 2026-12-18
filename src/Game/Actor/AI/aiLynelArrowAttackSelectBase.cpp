@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiLynelArrowAttackSelectBase.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 LynelArrowAttackSelectBase::LynelArrowAttackSelectBase(const InitArg& arg)
@@ -12,7 +15,12 @@ bool LynelArrowAttackSelectBase::init_(sead::Heap* heap) {
 }
 
 void LynelArrowAttackSelectBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if ((*mLynelAIFlags_a & cFlagShootUpward) != 0)
+        changeToShootUpwardChild(params);
+    else if (isNormalShootTargetState())
+        changeChild("通常撃ち", params);
+    else
+        changeToShootUpwardChild(params);
 }
 
 void LynelArrowAttackSelectBase::leave_() {
@@ -21,6 +29,17 @@ void LynelArrowAttackSelectBase::leave_() {
 
 void LynelArrowAttackSelectBase::loadParams_() {
     getAITreeVariable(&mLynelAIFlags_a, "LynelAIFlags");
+}
+
+void LynelArrowAttackSelectBase::calc_() {}
+
+bool LynelArrowAttackSelectBase::isNormalShootTargetState() const {
+    return (getEnemyTargetStateMaybe(mActor) | 1) == 3;
+}
+
+void LynelArrowAttackSelectBase::changeToShootUpwardChild(ksys::act::ai::InlineParamPack* params) {
+    *mLynelAIFlags_a |= cFlagShootUpward;
+    changeChild("上空撃ち", params);
 }
 
 }  // namespace uking::ai

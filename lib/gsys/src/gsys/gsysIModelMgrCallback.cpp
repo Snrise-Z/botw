@@ -3,11 +3,11 @@
 namespace gsys {
 
 void IModelMgrCallback::onInitializeModelResource(ModelResource*) {}
-void IModelMgrCallback::onAddModel(Model*) {}
+void IModelMgrCallback::onAddModel(Model*, sead::Heap*) {}
 void IModelMgrCallback::onAddModelUnit(ModelUnit*) {}
 void IModelMgrCallback::initMaterialShaderParamCallbacks(G3dResModelEx*, s32) {}
 void IModelMgrCallback::onSetUpModelUnitMaterialAndShape(ModelUnit*, int, sead::Heap*) {}
-void IModelMgrCallback::onAddModelScene(ModelScene*) {}
+void IModelMgrCallback::onAddModelScene(ModelScene*, sead::Heap*) {}
 void IModelMgrCallback::onRemoveModel(Model*) {}
 void IModelMgrCallback::callback7() {}
 void IModelMgrCallback::callback8() {}

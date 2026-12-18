@@ -2,290 +2,289 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/Graphics/Graphics.h"
 #include "KingSystem/Utils/Thread/MessageAck.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverBase.h"
 
 namespace uking {
 
+namespace {
+/// Set on a remote bomb slot while the bomb in it is exploding.
+constexpr u8 cSlotStateExploding = 1 << 3;
+}  // namespace
+
 SEAD_SINGLETON_DISPOSER_IMPL(RuneMgr)
 
-RuneMgr::RemoteBombSlotsMaybe::RemoteBombSlotsMaybe()
-    : mTransceiver(this), mBombRegisterSender(&mTransceiver), mDetonateSender(&mTransceiver) {}
-
-// NON_MATCHING: the trivial base MessageSender destructor for mBombRegisterSender is not
-// re-emitted, so one vptr store is missing (codegen difference only).
-RuneMgr::RemoteBombSlotsMaybe::~RemoteBombSlotsMaybe() = default;
-
-// NON_MATCHING: the per-slot lookup blocks are scheduled differently; logic is identical.
-void RuneMgr::RemoteBombSlotsMaybe::handleAck(const ksys::MessageAck& ack) {
-    if (ack.getType().value != 0x800003c)
-        return;
-
-    const ksys::MesTransceiverId& dest = ack.getDestination();
-
-    s32 index = -1;
-    {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&mSlots[0].mBombLink, &acc);
-        const ksys::MesTransceiverId* id = acc.getMessageTransceiverId();
-        if (dest.queue_id == id->queue_id && dest.id == id->id)
-            index = 0;
-    }
-    if (index < 0) {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&mSlots[1].mBombLink, &acc);
-        const ksys::MesTransceiverId* id = acc.getMessageTransceiverId();
-        if (dest.queue_id == id->queue_id && dest.id == id->id)
-            index = 1;
-    }
-    if (index < 0) {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&mSlots[2].mBombLink, &acc);
-        const ksys::MesTransceiverId* id = acc.getMessageTransceiverId();
-        if (dest.queue_id == id->queue_id && dest.id == id->id)
-            index = 2;
-    }
-    if (index < 0)
-        return;
-
-    if (ack.isDestinationValid() && ack.isSuccess())
-        mSlots[index].mState |= 2;
-    else
-        mSlots[index].mState &= static_cast<u8>(~2);
+// NON_MATCHING: the compiler merges and reorders some of the zero stores that initialise the
+// bomb cooldown timers, so the store order differs; the resulting field values are identical.
+RuneMgr::RuneMgr() : mTransceiver(*this) {
+    mBombCooldownTimers[0].mThreshold = 1.0f;
+    mBombCooldownTimers[1].mThreshold = 1.0f;
+    mCurrentItem = -1;
+    mCanUseRuneCheckRequested = false;
+    mScopeRequested = false;
+    mHandledRequested = false;
+    mScopeCancelRequested = false;
+    mPutAwayRequested = false;
+    mRemoteBombStates[0] = 0;
+    mRemoteBombStates[1] = 0;
+    mPrevRemoteBombStates[0] = 0;
+    mPrevRemoteBombStates[1] = 0;
 }
 
-void RuneMgr::RemoteBombSlotsMaybe::resetRemoteBombs() {
-    for (s32 i = 0; i < cNumSlots; ++i) {
-        mSlots[i].mBombLink.reset();
-        mSlots[i].mState = 0;
+// NON_MATCHING: the address of the rune screen is recomputed after the graphics lookup instead of
+// being kept across the call, so one extra instruction is emitted and the two independent stores
+// that follow the flag update are scheduled in the other order; behaviour is identical.
+RuneMgr::~RuneMgr() {
+    if (ksys::Graphics::instance()->getRegisteredScreen() == &mScreen) {
+        ksys::Graphics::instance()->unregisterScreen(&mScreen);
+        mScreen.mRegistered = false;
     }
-    mBombRegisterSender.mUserData = this;
+
+    mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
+    mRuneTargetActor = nullptr;
+    mDelayedSelectActor = nullptr;
 }
 
-// NON_MATCHING: stack frame and block scheduling differ because the accessor scopes are laid out
-// differently; the logic is identical.
-void RuneMgr::RemoteBombSlotsMaybe::updateRemoteBombs() {
-    for (s32 i = 0; i < cNumSlots; ++i) {
-        Slot& slot = mSlots[i];
-        bool already_handled = false;
-
-        if (!(slot.mState & 2) && slot.mBombLink.hasProc()) {
-            ksys::act::ActorLinkConstDataAccess acc;
-            ksys::act::acquireActor(&slot.mBombLink, &acc);
-            if (!acc.isDeleted()) {
-                mBombRegisterSender.sendMessageToProcLink(&slot.mBombLink, true);
-                already_handled = true;
-            }
-        }
-
-        if (!already_handled) {
-            bool reset = true;
-            if (slot.mBombLink.hasProc()) {
-                ksys::act::ActorLinkConstDataAccess acc;
-                ksys::act::acquireActor(&slot.mBombLink, &acc);
-                reset = acc.isDeleted();
-            }
-            if (reset) {
-                slot.mState = 0;
-                slot.mBombLink.reset();
-            }
-        }
-
-        if (slot.mState & 4) {
-            if (slot.mBombLink.hasProc()) {
-                ksys::act::ActorLinkConstDataAccess acc;
-                ksys::act::acquireActor(&slot.mBombLink, &acc);
-                if (!acc.isDeleted()) {
-                    detonateRemoteBomb(i);
-                    continue;
-                }
-            }
-        }
-
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&slot.mBombLink, &acc);
-        if (!acc.isStateSleep())
-            continue;
-
-        if (slot.mAttachLink.hasProc()) {
-            ksys::act::ActorLinkConstDataAccess attach_acc;
-            ksys::act::acquireActor(&slot.mAttachLink, &attach_acc);
-            acc.setMtx(attach_acc.getActorMtx());
-        } else if (slot.mState & 0x10) {
-            removeRemoteBomb(i);
-        }
-    }
+bool RuneMgr::isRuneReady() {
+    return mScreen.mRegistered;
 }
 
-bool RuneMgr::RemoteBombSlotsMaybe::isRemoteBombAlive(s32 index) {
-    Slot& slot = getSlot(index);
-    if (!slot.mBombLink.hasProc())
+void RuneMgr::requestCanUseRuneCheck() {
+    mCanUseRuneCheckLock.lock();
+    mCanUseRuneCheckRequested = true;
+    mCanUseRuneCheckLock.unlock();
+}
+
+void RuneMgr::requestScope() {
+    mScopeRequestLock.lock();
+    mScopeRequested = true;
+    mScopeRequestLock.unlock();
+}
+
+void RuneMgr::requestScopeStartup() {
+    mScopeRequestLock.lock();
+    mScopeRequested = true;
+    mScopeRequestLock.unlock();
+}
+
+void RuneMgr::requestPutAway() {
+    mPutAwayLock.lock();
+    mPutAwayRequested = true;
+    mPutAwayLock.unlock();
+}
+
+void RuneMgr::setHandled() {
+    mHandledLock.lock();
+    mHandledRequested = true;
+    mHandledLock.unlock();
+}
+
+void RuneMgr::requestScopeCancel() {
+    mScopeCancelLock.lock();
+    mScopeCancelRequested = true;
+    mScopeCancelLock.unlock();
+}
+
+s32 RuneMgr::getCurrentItem() {
+    mCurrentItemLock.lock();
+    const s32 item = mCurrentItem;
+    mCurrentItemLock.unlock();
+    return item;
+}
+
+void RuneMgr::setCurrentItem(s32 item) {
+    mCurrentItemLock.lock();
+    mCurrentItem = item;
+    mCurrentItemLock.unlock();
+}
+
+bool RuneMgr::isBombCooldownActive(s32 index) {
+    return !ui::isDurationTimerFinished(&getBombCooldownTimer(index));
+}
+
+f32 RuneMgr::getBombCooldownProgress(s32 index) {
+    return ui::getDurationTimerProgressRate(&getBombCooldownTimer(index));
+}
+
+bool RuneMgr::isSelectedRune(s32 rune) {
+    return mItemType == rune;
+}
+
+// NON_MATCHING: the block that fetches the player when none is passed is laid out out of line
+// instead of in line, so the branch polarity and the jump table differ; the results are identical.
+bool RuneMgr::checkCanUseRune(s32 rune, uking::act::PlayerBase* player) {
+    if (!player) {
+        auto* player_info = uking::act::PlayerInfo::instance();
+        if (player_info)
+            player = player_info->getPlayer();
+    }
+    if (!player)
         return false;
 
-    ksys::act::ActorLinkConstDataAccess acc;
-    ksys::act::acquireActor(&slot.mBombLink, &acc);
-    return !acc.isDeleted();
-}
+    if (rune == 0 || rune == 1)
+        return player->checkCanUseRemoteBomb();
+    if (rune == 3 || rune == 4)
+        return player->checkCanUseRuneCommon();
 
-bool RuneMgr::RemoteBombSlotsMaybe::detonateRemoteBomb(s32 index) {
-    if (!isRemoteBombAlive(index))
+    switch (rune) {
+    case 2:
+        return player->checkCanUseMagnesis();
+    case 5:
+        return player->checkCanUseCamera();
+    case 6:
+        return player->checkCanUseAmiibo();
+    case 7:
+        return player->checkCanUseMotorcycle();
+    default:
         return false;
-
-    Slot& slot = getSlot(index);
-    slot.mState |= 4;
-
-    ksys::act::ActorLinkConstDataAccess acc;
-    ksys::act::acquireActor(&slot.mBombLink, &acc);
-    if (acc.isStateSleep()) {
-        sead::Matrix34f mtx;
-        if (slot.mAttachLink.hasProc()) {
-            MessageSenderDetonateSwallowedBomb& sender = mDetonateSender;
-            mLock.lock();
-            sender.mProcLink = slot.mBombLink;
-            mLock.unlock();
-            sender.sendMessageToProcLink(&slot.mAttachLink, true);
-
-            ksys::act::ActorLinkConstDataAccess attach_acc;
-            ksys::act::acquireActor(&slot.mAttachLink, &attach_acc);
-            mtx = attach_acc.getActorMtx();
-            if (attach_acc.getProfile() == "Sandworm")
-                attach_acc.getRigidBodyMtx(&mtx, "Spine_1");
-        } else if (!ksys::act::acc::getMtx(acc, &mtx)) {
-            mtx = acc.getActorMtx();
-        }
-        acc.setProperties(mtx, nullptr, nullptr, nullptr, false, 7, -1);
     }
-
-    ksys::MessageTransceiverTxOnly& transceiver = mTransceiver;
-    const ksys::MesTransceiverId* id;
-    {
-        ksys::act::ActorLinkConstDataAccess send_acc;
-        ksys::act::acquireActor(&slot.mBombLink, &send_acc);
-        id = send_acc.getMessageTransceiverId();
-    }
-    transceiver.sendMessage(*id, ksys::MessageType(0x800000a), nullptr, true);
-
-    return true;
 }
 
-// NON_MATCHING: register allocation/block layout around the two accessor scopes differs.
-void RuneMgr::RemoteBombSlotsMaybe::removeRemoteBomb(s32 index) {
-    Slot& slot = getSlot(index);
-    if (!slot.mBombLink.hasProc())
-        return;
+bool RuneMgr::checkIsSelectedRuneAndCanUse(s32 rune, uking::act::PlayerBase* player) {
+    if (mItemType != rune)
+        return false;
+    return checkCanUseRune(rune, player);
+}
 
-    {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&slot.mBombLink, &acc);
-        if (acc.isDeleted())
+// NON_MATCHING: the stored item value is selected into a different temporary before it is
+// written to the three fields; behaviour is identical.
+void RuneMgr::initRuneSelectionFromPlayerEquipItemType() {
+    s32 item = ksys::gdt::getFlag_PlayerEquipItemType();
+    if (static_cast<u32>(item) > 7)
+        item = -1;
+    mItemType = item;
+    mPrevItemType = item;
+    mCurrentItem = item;
+}
+
+ksys::act::Actor* RuneMgr::getRuneTargetActor() {
+    updateDelayItemSelect();
+
+    if (mStateFlags & DelayedSelectTimerRunning)
+        return mDelayedSelectActor;
+    if (mStateFlags & DelayedSelectPending)
+        return nullptr;
+    return mRuneTargetActor;
+}
+
+void RuneMgr::resetRemoteBombs() {
+    mRemoteBombSlots.resetRemoteBombs();
+}
+
+void RuneMgr::updateRemoteBombs() {
+    mRemoteBombSlots.updateRemoteBombs();
+}
+
+ksys::act::Actor* RuneMgr::spawnBomb(u8 index, const sead::Matrix34f& mtx, s32 bomb_type,
+                                     bool sleep_after_init) {
+    return doSpawnRemoteBomb(&mRemoteBombSlots, index, mtx, bomb_type, sleep_after_init);
+}
+
+bool RuneMgr::detonateRemoteBomb(u8 index) {
+    return mRemoteBombSlots.detonateRemoteBomb(index);
+}
+
+void RuneMgr::removeRemoteBomb(u8 index) {
+    mRemoteBombSlots.removeRemoteBomb(index);
+}
+
+f32 RuneMgr::getRemoteBombDirectionAngleFromActor(u8 index, ksys::act::Actor* actor) {
+    return mRemoteBombSlots.getRemoteBombDirectionAngle(index, actor->getMtx().getTranslation());
+}
+
+bool RuneMgr::isRemoteBombAlive(u8 index) {
+    return mRemoteBombSlots.isRemoteBombAlive(index);
+}
+
+bool RuneMgr::isRemoteBombExploding(u8 index) {
+    if (!mRemoteBombSlots.isRemoteBombAlive(index))
+        return false;
+    return (mRemoteBombSlots.getSlot(index).mState & cSlotStateExploding) != 0;
+}
+
+void RuneMgr::initTimerDurations() {
+    ui::setDurationTimerSeconds(&mBombCooldownTimers[0], 0.0001f);
+    ui::setDurationTimerSeconds(&mBombCooldownTimers[1], 0.0001f);
+}
+
+// NON_MATCHING: instruction scheduling and register allocation differ (the pending player lookup
+// is outlined and the two halves of the logical and are compared in the other order); behaviour
+// is identical.
+void RuneMgr::updateRemoteBombStates(uking::act::PlayerBase* player) {
+    ui::updateDurationTimer(&mBombCooldownTimers[0]);
+    ui::updateDurationTimer(&mBombCooldownTimers[1]);
+
+    if (!player) {
+        auto* player_info = uking::act::PlayerInfo::instance();
+        if (!player_info)
             return;
+        player = player_info->getPlayer();
+    }
+    if (!player)
+        return;
+
+    for (s32 i = 0; i < cNumBombs; ++i) {
+        s32 state = isRemoteBombAlive(static_cast<u8>(i)) ? 1 : 0;
+        if (isRemoteBombExploding(static_cast<u8>(i)))
+            state = 2;
+        mRemoteBombStates[i] = state;
     }
 
-    ksys::act::ActorLinkConstDataAccess acc;
-    if (ksys::act::acquireActor(&slot.mBombLink, &acc) && !acc.isStateCalc()) {
-        acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
-        slot.mBombLink.reset();
-        slot.mState = 0;
-        slot.mAttachLink.reset();
-    } else {
-        ksys::act::ActorLinkConstDataAccess acc2;
-        ksys::act::acquireActor(&slot.mBombLink, &acc2);
-        const ksys::MesTransceiverId* id = acc2.getMessageTransceiverId();
-        mTransceiver.sendMessage(*id, ksys::MessageType(0x8000004), nullptr, true);
+    for (s32 i = 0; i < cNumBombs; ++i) {
+        if (mRemoteBombStates[i] != mPrevRemoteBombStates[i] && mRemoteBombStates[i] == 2) {
+            ui::initDurationTimerSeconds(&mBombCooldownTimers[i],
+                                         act::getRemoteBombParamForUpgradeLevel(player));
+        }
+        if (mRemoteBombStates[i] == 1) {
+            const sead::Vector3f pos = player->getMtx().getTranslation();
+            if (mRemoteBombSlots.getRemoteBombDistance(i, pos) > 100.0f)
+                mRemoteBombSlots.removeRemoteBomb(i);
+        }
     }
+
+    mPrevRemoteBombStates[0] = mRemoteBombStates[0];
+    mPrevRemoteBombStates[1] = mRemoteBombStates[1];
 }
 
-f32 RuneMgr::RemoteBombSlotsMaybe::getRemoteBombDistance(s32 index, const sead::Vector3f& pos) {
-    Slot& slot = getSlot(index);
-    if (!slot.mBombLink.hasProc())
-        return sead::Mathf::maxNumber();
+// NON_MATCHING: the item type arguments are loaded before the player lookup instead of after it
+// and register allocation differs; behaviour is identical.
+void RuneMgr::cancelRuneActiveState(uking::act::PlayerBase* player) {
+    if (ksys::gdt::getFlag_ItemLockStartUp_Demo())
+        return;
+    if (!(mStateFlags & RuneActive))
+        return;
 
-    {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&slot.mBombLink, &acc);
-        if (acc.isDeleted())
-            return sead::Mathf::maxNumber();
-    }
+    clearRuneActiveState();
 
-    ksys::act::ActorLinkConstDataAccess acc;
-    ksys::act::acquireActor(&slot.mBombLink, &acc);
-    const sead::Vector3f trans = acc.getActorMtx().getTranslation();
-    return (trans - pos).length();
+    if (!player && uking::act::PlayerInfo::instance())
+        player = uking::act::PlayerInfo::instance()->getPlayer();
+
+    applyRuneStateChange(mItemType, mPrevItemType);
+    mStateFlags |= StateChangeApplied;
 }
 
-f32 RuneMgr::RemoteBombSlotsMaybe::getRemoteBombDirectionAngle(s32 index,
-                                                               const sead::Vector3f& pos) {
-    Slot& slot = getSlot(index);
-    if (!slot.mBombLink.hasProc())
-        return 0.0f;
+// NON_MATCHING: the item type arguments are loaded before the player lookup instead of after it
+// and register allocation differs; behaviour is identical.
+void RuneMgr::cancelRuneScopeState(uking::act::PlayerBase* player) {
+    if (ksys::gdt::getFlag_ItemLockStartUp_Demo())
+        return;
+    if (!(mStateFlags & TelescopeActive))
+        return;
 
-    {
-        ksys::act::ActorLinkConstDataAccess acc;
-        ksys::act::acquireActor(&slot.mBombLink, &acc);
-        if (acc.isDeleted())
-            return 0.0f;
-    }
+    clearTelescopeScopeState();
 
-    ksys::act::ActorLinkConstDataAccess acc;
-    ksys::act::acquireActor(&slot.mBombLink, &acc);
-    const sead::Vector3f trans = acc.getActorMtx().getTranslation();
-    return sead::Mathf::rad2deg(sead::Mathf::atan2(trans.x - pos.x, trans.z - pos.z));
-}
+    if (!player && uking::act::PlayerInfo::instance())
+        player = uking::act::PlayerInfo::instance()->getPlayer();
 
-// NON_MATCHING: clang clears the state bits with a single "bit clear" instruction instead of the
-// original's complement-then-and, a pure instruction-selection difference.
-void RuneMgr::RemoteBombSlotsMaybe::setRemoteBombStateBit(ksys::act::BaseProc* proc, s32 bit,
-                                                          bool on) {
-    const s32 mask = 1 << bit;
-    if (on) {
-        if (mSlots[0].mBombLink.hasProcById(proc))
-            mSlots[0].mState |= mask;
-        if (mSlots[1].mBombLink.hasProcById(proc))
-            mSlots[1].mState |= mask;
-        if (mSlots[2].mBombLink.hasProcById(proc))
-            mSlots[2].mState |= mask;
-    } else {
-        if (mSlots[0].mBombLink.hasProcById(proc))
-            mSlots[0].mState &= ~mask;
-        if (mSlots[1].mBombLink.hasProcById(proc))
-            mSlots[1].mState &= ~mask;
-        if (mSlots[2].mBombLink.hasProcById(proc))
-            mSlots[2].mState &= ~mask;
-    }
-}
-
-void RuneMgr::RemoteBombSlotsMaybe::attachRemoteBombToActor(ksys::act::BaseProc* proc,
-                                                            const ksys::act::BaseProcLink& link) {
-    if (mSlots[0].mBombLink.hasProcById(proc)) {
-        mSlots[0].mAttachLink = link;
-        mSlots[0].mState |= 0x10;
-    }
-    if (mSlots[1].mBombLink.hasProcById(proc)) {
-        mSlots[1].mAttachLink = link;
-        mSlots[1].mState |= 0x10;
-    }
-    if (mSlots[2].mBombLink.hasProcById(proc)) {
-        mSlots[2].mAttachLink = link;
-        mSlots[2].mState |= 0x10;
-    }
-}
-
-void RuneMgr::RemoteBombSlotsMaybe::detachRemoteBomb(ksys::act::BaseProc* proc) {
-    if (mSlots[0].mBombLink.hasProcById(proc)) {
-        mSlots[0].mAttachLink.reset();
-        mSlots[0].mState &= static_cast<u8>(~0x10);
-    }
-    if (mSlots[1].mBombLink.hasProcById(proc)) {
-        mSlots[1].mAttachLink.reset();
-        mSlots[1].mState &= static_cast<u8>(~0x10);
-    }
-    if (mSlots[2].mBombLink.hasProcById(proc)) {
-        mSlots[2].mAttachLink.reset();
-        mSlots[2].mState &= static_cast<u8>(~0x10);
-    }
+    applyRuneStateChange(mItemType, mPrevItemType);
+    mStateFlags |= StateChangeApplied;
 }
 
 }  // namespace uking

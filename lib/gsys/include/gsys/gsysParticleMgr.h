@@ -51,6 +51,8 @@ public:
         NoAlphaTestShader = 1 << 20,
     };
 
+    void clearGroupInfo();
+
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;
     u32 getNumBone(const sead::SafeString&) override;
