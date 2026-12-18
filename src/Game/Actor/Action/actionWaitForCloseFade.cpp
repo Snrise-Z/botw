@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionWaitForCloseFade.h"
 
+#include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+
 namespace uking::action {
 
 WaitForCloseFade::WaitForCloseFade(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -23,7 +26,14 @@ void WaitForCloseFade::loadParams_() {
 }
 
 void WaitForCloseFade::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    if (*mOrClosing_d && eui::ScreenMgr::instance()->getScreen(0x4e)->isClosing())
+        setFinished();
+
+    if (eui::ScreenMgr::instance()->getScreen(0x4e)->isClosed())
+        setFinished();
 }
 
 }  // namespace uking::action

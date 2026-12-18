@@ -19,6 +19,11 @@ public:
 protected:
     void calc_() override;
 
+    void getLookDir(sead::Vector3f* dir) override;
+    /// Computes the direction the wizzrobe should move in from its velocity and its target and
+    /// writes it to @a dir.
+    void updateFrontDir(sead::Vector3f* dir) override;
+
     // dynamic_param at offset 0x178
     sead::Vector3f* mAttPos_d{};
 };

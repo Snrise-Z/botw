@@ -101,6 +101,7 @@ target_sources(uking PRIVATE
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
+    UI/euiPictureMaterial.h
     UI/euiRootPane.h
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h

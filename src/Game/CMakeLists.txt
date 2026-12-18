@@ -24,6 +24,7 @@ target_sources(uking PRIVATE
   DungeonPackMgr.h
   E3Mgr.cpp
   E3Mgr.h
+  GrabbedPose.h
   InputReplayRecorderMgrMaybe.cpp
   InputReplayRecorderMgrMaybe.h
   JumpButtonControllerWrapper.cpp

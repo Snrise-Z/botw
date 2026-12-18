@@ -4,6 +4,7 @@ add_subdirectory(Action)
 target_sources(uking PRIVATE
   actCameraUtil.h
   ICamera.h
+  actCamera.cpp
   actCamera.h
   actCameraAccessor.cpp
   actCameraAccessor.h

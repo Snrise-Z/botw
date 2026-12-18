@@ -83,8 +83,10 @@ public:
     bool requestUpdate();
 
     s32 getDirection() const { return mDirection; }
+    s32 getRequestedDirection() const { return mRequestedDirection; }
     u32 getGlobalFlags() const { return mGlobalFlags; }
     u32 getFlags(s32 direction) const { return mFlags[direction]; }
+    u32 getRequestFlags(s32 direction) const { return mRequestFlags[direction]; }
     f32 getAngle() const { return mAngle; }
     f32 getCogWheelState() const { return mCogWheelState; }
 

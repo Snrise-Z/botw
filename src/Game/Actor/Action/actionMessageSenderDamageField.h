@@ -18,6 +18,8 @@ public:
     void* getUserData() override;
 
 private:
+    friend class DamageField;
+
     static constexpr u32 cMessageType = 0x08000084;
 
     struct Payload {
