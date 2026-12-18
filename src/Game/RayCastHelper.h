@@ -56,6 +56,13 @@ bool raycastEntityGroundWithYOffset(const sead::Vector3f& start, const sead::Vec
                                     s32 type, sead::Vector3f* hit_pos, sead::Vector3f* hit_normal,
                                     void* hit_info, f32 y_offset);
 
+/// Casts a ray from @a start to @a end against the ground and water layers, after adding
+/// @a y_offset to the Y coordinate of both positions. Writes the hit position and hit normal, and
+/// optionally some hit information, to the output pointers. Returns whether the ray hit.
+bool raycastEntityGroundAndWaterWithYOffset(const sead::Vector3f& start, const sead::Vector3f& end,
+                                            sead::Vector3f* hit_pos, sead::Vector3f* hit_normal,
+                                            void* hit_info, f32 y_offset);
+
 /// Casts a ray from @a start to @a end against the ground, object and rope layers, after adding
 /// @a y_offset to the Y coordinate of both positions. Writes the hit position and hit normal, and
 /// optionally some hit information, to the output pointers. Returns whether the ray hit.

@@ -16,10 +16,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mTimeLimit_s{};
     // static_param at offset 0x40
     const bool* mIsCountDown_s{};
+    // 0x48: not touched by any decompiled function yet.
+    u32 _48{};
 };
+KSYS_CHECK_SIZE_NX150(EventTimeRoot, 0x50);
 
 }  // namespace uking::ai
