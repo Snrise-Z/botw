@@ -16,6 +16,7 @@
 #include "gsys/gsysPointLight.h"
 #include "gsys/gsysPointLightRig.h"
 #include "gsys/gsysSpotLight.h"
+#include "gsys/gsysSpotLightRig.h"
 
 namespace gsys {
 

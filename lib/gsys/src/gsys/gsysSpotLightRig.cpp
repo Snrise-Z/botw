@@ -1,4 +1,4 @@
-#include "gsys/gsysSpotLight.h"
+#include "gsys/gsysSpotLightRig.h"
 
 #include <utility/aglDevTools.h>
 
