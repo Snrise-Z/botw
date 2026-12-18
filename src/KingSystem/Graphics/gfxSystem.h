@@ -18,6 +18,7 @@ namespace ksys::gfx {
 class FarModelCullMgr;
 class GrudgeRenderer;
 class MapRenderer;
+class SkyOcclusion;
 
 // NON_MATCHING (see uking::action::EventChangeShadowNearAndFar::calc_): the mismatch-comment
 // checker resolves that function to this header because its first instruction is the inlined
@@ -54,6 +55,8 @@ public:
 
     /// Returns the cascade shadow controller, or nullptr if it has not been created yet.
     ShadowCascadeCtrl* getShadowCascadeCtrl() const { return mShadowCascadeCtrl; }
+    /// Returns the sky occlusion renderer, or nullptr if it has not been created yet.
+    SkyOcclusion* getSkyOcclusion() const { return mSkyOcclusion; }
 
     /// Returns the game camera used for the sky/effect calculation.
     sead::LookAtCamera* getCamera() { return &mCamera; }
@@ -84,7 +87,9 @@ private:
     sead::FixedSizeJQ mRenderer2Queue;      // 0x3b0
     u8 _450[0xa98 - 0x450];                 // 0x450
     ShadowCascadeCtrl* mShadowCascadeCtrl;  // 0xa98
-    u8 _aa0[0xe18 - 0xaa0];                 // 0xaa0
+    u8 _aa0[0xab0 - 0xaa0];                 // 0xaa0
+    SkyOcclusion* mSkyOcclusion;            // 0xab0
+    u8 _ab8[0xe18 - 0xab8];                 // 0xab8
     sead::LookAtCamera mCamera;             // 0xe18
     u8 _e18_end[0xfe8 - 0xe18 - sizeof(sead::LookAtCamera)];
 };

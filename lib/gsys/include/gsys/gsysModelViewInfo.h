@@ -33,13 +33,18 @@ public:
 
     /// Updates mFlag0 with the level of detail to use for the given distance.
     void calcLodLevel(int lod_num, const Lod& lod, const agl::cull::ViewFrustumCulling& culling,
-                      const sead::Sphere<sead::Vector3f>& bound, float distance);
+                      const sead::Sphere<sead::Vector3<float>>& bound, float distance);
+    static void forceLodLevel(bool enable, int lod_level);
+    static void enableLodCalcSimple(bool enable);
 
     s32 mLevel;  // 0x00
     u8 _04[0x08 - 0x04];
-    void* mData;  // 0x08 (points at the inline storage below by default)
-    u8 mFlag0;    // 0x10
-    u8 mFlag1;    // 0x11
+    /// The byte the level of detail is taken from; points at mFlag0 unless the view shares the
+    /// level of another model unit (see ModelUnit::setReferenceLod).
+    u8* mData;  // 0x08
+    u8 mFlag0;  // 0x10
+    /// Bit 0: the level of detail must not be recalculated.
+    u8 mFlag1;  // 0x11
     u8 _12[0x14 - 0x12];
     f32 mValue;   // 0x14
     f32 mValue2;  // 0x18

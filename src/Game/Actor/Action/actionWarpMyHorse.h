@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -14,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // dynamic_param at offset 0x20
     float* mPositionX_d{};
     // dynamic_param at offset 0x28
@@ -22,6 +26,9 @@ protected:
     float* mPositionZ_d{};
     // dynamic_param at offset 0x38
     float* mDirection_d{};
+    // 0x40: transform sent along with the warp message
+    sead::Matrix34f mMtx;
 };
+KSYS_CHECK_SIZE_NX150(WarpMyHorse, 0x70);
 
 }  // namespace uking::action

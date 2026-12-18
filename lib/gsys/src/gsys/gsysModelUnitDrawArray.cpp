@@ -79,6 +79,9 @@ void heapSort(const ModelDrawObj** nodes, s32 num, Compare compare) {
 
 }  // namespace
 
+ModelUnitDrawArray::CreateArg::CreateArg()
+    : mNumDrawUnits(1), mCreateDrawObjs(true), mCreateLocalLightMap(true) {}
+
 ModelUnitDrawArray::ModelUnitDrawArray()
     : mUnit(nullptr), mDrawData(nullptr), mNumDrawUnits(0), mSize(0), mDrawObjects(nullptr),
       mNumDrawStreams(0), mDrawStreams(nullptr), mMatrix(sead::Matrix34f::ident) {}
