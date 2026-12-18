@@ -33,21 +33,26 @@ static s32 getLifeOrDefault(ksys::act::Actor* actor) {
 /// negative (i.e. the actor should keep the engine's default maximum impulse).
 static f32 getMaxImpulseThreshold(ksys::res::DamageParam* param) {
     f32 threshold = param->mImpulseThresholdLv0.ref();
-    if (threshold < 0.0f) {
-        threshold = param->mImpulseThresholdLv1.ref();
-        if (threshold < 0.0f) {
-            threshold = param->mImpulseThresholdLv2.ref();
-            if (threshold < 0.0f) {
-                threshold = param->mImpulseThresholdLv3.ref();
-                if (threshold < 0.0f) {
-                    threshold = param->mImpulseThresholdLv4.ref();
-                    if (threshold < 0.0f)
-                        threshold = -1.0f;
-                }
-            }
-        }
-    }
-    return threshold;
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv1.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv2.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv3.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    threshold = param->mImpulseThresholdLv4.ref();
+    if (threshold >= 0.0f)
+        return threshold;
+
+    return -1.0f;
 }
 
 // NON_MATCHING: only codegen differs; the compiler copies the zero vector component-wise and
@@ -89,8 +94,9 @@ DamageMgr::DamageMgr(ksys::act::Actor* actor)
       mGuardMessageSender(*actor), mAttackHadNoEffectSender(*actor),
       mWeaponHitNoDamageSender(*actor) {}
 
-// NON_MATCHING: only the register allocation differs; the store and load widths, their order and
-// the overall structure are identical to the original.
+// NON_MATCHING: only codegen differs. The original copies sead::Vector3f::zero into the two
+// Struct20_2 objects with wide loads/stores, while this build copies it component by component;
+// the register allocation around those copies also differs.
 bool DamageMgr::allocStruct20(sead::Heap* heap) {
     mStruct20_a = new (heap) Struct20_2;
     if (!mStruct20_a)
@@ -129,8 +135,8 @@ void DamageMgr::resetDamage() {
     mCurrentDamage = 0;
     _88 = -1;
     mDamageFlags = 0;
-    mStasisDamageFlag = false;
-    mStasisDamageApplied = false;
+    mAppliedDamageFlags = 0;
+    _219 = 0;
     mChemicalPos = sead::Vector3f(0.0f, 0.0f, 0.0f);
     mDamageCause = -1;
     mDefenceAddLevel = 0;
@@ -153,6 +159,7 @@ void DamageMgr::resetDamage() {
 
     mDisabledDamageTypeFlags = 0;
     mZeroedDamageTypeFlags = 0;
+    _215 = 0;
 
     if (actorHasContactCollector(mActor) && !isBgGroundHit(mActor, false))
         mCounterFlags &= ~0x10;
@@ -160,7 +167,7 @@ void DamageMgr::resetDamage() {
         mCounterFlags |= 0x10;
     mCounterFlags &= 0xfe5f;
 
-    mStasisDamageFlag = false;
+    mAppliedDamageFlags = 0;
 
     updateMaxImpulseFromDamageParam();
 
@@ -178,13 +185,14 @@ void DamageMgr::resetDamageState() {
     mCurrentDamage = 0;
     _88 = -1;
     mDamageFlags = 0;
-    mStasisDamageFlag = false;
-    mStasisDamageApplied = false;
+    mAppliedDamageFlags = 0;
+    _219 = 0;
     mChemicalPos = sead::Vector3f(0.0f, 0.0f, 0.0f);
     mDamageCause = -1;
 }
 
-// NON_MATCHING: only the float comparison predicate and the resulting branch layout differ.
+// NON_MATCHING: only codegen differs; the compiler if-converts the final -1.0 fallback of
+// getMaxImpulseThreshold() into a conditional select instead of a branch.
 void DamageMgr::updateMaxImpulseFromDamageParam() {
     ksys::res::DamageParam* param = getActorDamageParam();
     if (!param || param->mIsCommonCalcImpuleDamage.ref())

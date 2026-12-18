@@ -2,7 +2,6 @@
 
 #include <math/seadVector.h>
 
-#include "Game/Actor/Damage/actDamageCallbackContext.h"
 #include "Game/Actor/Damage/actDamageManagerBase.h"
 #include "Game/Actor/System/actMessageReceiverAttackGuarded.h"
 #include "Game/Actor/System/actMessageReceiverAttackHadNoEffect.h"
@@ -34,13 +33,6 @@ bool accIsBulletDamageScaleEnabled(ksys::act::ActorLinkConstDataAccess* accessor
 f32 accGetBulletDamageScale(ksys::act::ActorLinkConstDataAccess* accessor);
 void calcAttackDamageFromImpactMaybe(s32* damage, s32* impulse, s32* damageType,
                                      ksys::act::Actor* actor, SensorAttackInfo* info);
-
-/// Returns whether @a damageType is one of the "guarded" damage types (11 to 13) that should be
-/// treated as a guard reaction.
-bool isGuardDamageType11To13(s32 damageType);
-
-/// Applies the impulse recorded in the actor's first sensor attack info.
-void applyAttackImpulseFromAttackInfo0(ksys::act::Actor* actor);
 
 /// The concrete damage manager that actors use.
 ///
@@ -182,7 +174,8 @@ private:
     /// Damage types whose damage calculation is skipped entirely (bit N for damage type N).
     /* 0x212 */ u16 mDisabledDamageTypeFlags = 0;
     /// Damage types whose resulting damage is forced to zero (bit N for damage type N).
-    /* 0x214 */ u16 mZeroedDamageTypeFlags = 0;
+    /* 0x214 */ u8 mZeroedDamageTypeFlags = 0;
+    /* 0x215 */ u8 _215 = 0;
 
 public:
     /// Counter-attack state flags. Bit 0 enables the actor's counter sensor, bit 1 marks the
@@ -190,10 +183,12 @@ public:
     /* 0x216 */ u16 mCounterFlags = 9;
 
 private:
-    /// Set while a stasis blow is being processed.
-    /* 0x218 */ bool mStasisDamageFlag = false;
-    /// Set once a stasis blow has been applied this frame.
-    /* 0x219 */ bool mStasisDamageApplied = false;
+    /// Damage events that were applied this frame: bit 0 is set for normal damage, bits 1 and 2
+    /// for guard damage and bit 3 for another reaction. Set by calcDamage and cleared by
+    /// resetDamage/resetDamageState.
+    /* 0x218 */ u8 mAppliedDamageFlags = 0;
+    /// Only ever zeroed together with mAppliedDamageFlags; its meaning is not known yet.
+    /* 0x219 */ u8 _219 = 0;
     /* 0x21a */ u8 _21a[6];
     /// The stasis damage record used to apply a queued stasis blow.
     /* 0x220 */ StasisDamageRecord* mStasisDamageRecord = nullptr;
