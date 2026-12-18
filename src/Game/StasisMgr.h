@@ -43,7 +43,9 @@ private:
     u8 mWasActive;  // 0x43
 
     // The cooldown timer, the target array and the manager's other fields; not decompiled yet.
-    u8 _44[0x32e0 - 0x44];  // 0x44
+    /// Remaining stasis cooldown, reset to 0 when the stasis rune is reset.
+    f32 mCooldownTimer;     // 0x44
+    u8 _48[0x32e0 - 0x48];  // 0x48
 
     /// Link to the actor stasis is currently affecting.
     ksys::act::BaseProcLink mStasisTargetLink;  // 0x32e0

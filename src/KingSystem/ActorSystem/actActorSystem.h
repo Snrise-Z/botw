@@ -58,6 +58,14 @@ public:
     void invokeAutoPlacementMgrInvoker3();
     /// Invokes the registered radar manager callback.
     void invokeRadarMgrInvoker();
+    /// Starts the registered auto placement callback and returns whether it finished.
+    void callAutoPlacementInvoker3();
+    /// Starts the registered radar manager callback.
+    void callRadarMgrInvoker();
+    /// Finishes the registered radar manager callback; returns true if there is none.
+    bool a();
+    /// Finishes the registered auto placement callback; returns true if there is none.
+    bool __auto1();
 
 private:
     u8 temp_0x20[0xa0];              // 0x20
@@ -65,8 +73,10 @@ private:
     u8 _c8[0x8];                     // 0xc8
     sead::Heap* mEmergencyHeap;
     sead::Vector3f mPlayerPos;
-    u8 _e4[0x13b - 0xe4];  // 0xe4
-    u8 mEventFlags = 0;    // 0x13b
+    u8 _e4[0x13a - 0xe4];  // 0xe4
+    /// Whether the mass renderer is updated for placement actors; cleared while a reset runs.
+    bool mMassRendererEnabled = true;  // 0x13a
+    u8 mEventFlags = 0;                // 0x13b
     u8 _13c[0x278 - 0x13c];
     void* mRadarMgrInvoker = nullptr;        // 0x278
     void* mAutoPlacementInvoker3 = nullptr;  // 0x280
