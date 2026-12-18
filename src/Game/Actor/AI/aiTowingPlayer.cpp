@@ -108,16 +108,16 @@ void TowingPlayer::calc_() {
     }
 
     if (mReleased) {
-        mTurnSpeed = 0.0f;
-        mTurnRate = 0.0f;
+        mTurn.x = 0.0f;
+        mTurn.y = 0.0f;
         Towing::calc_();
         return;
     }
 
     auto* controller = ksys::frm::SeadController::getInstance();
     if (act::PlayerBase::isRidingSandSeal(player)) {
-        mTurnSpeed = controller->getLeftStick().x;
-        mTurnRate = controller->getLeftStick().y;
+        mTurn.x = controller->getLeftStick().x;
+        mTurn.y = controller->getLeftStick().y;
     }
 
     f32 distance = *mSandCheckLength_s;
@@ -125,21 +125,21 @@ void TowingPlayer::calc_() {
     checkAirWallDistance(&distance, &air_wall);
 
     if (air_wall == 1) {
-        if ((mTurnSpeed <= 0.1f && mTurnSpeed >= -0.1f) || distance <= 5.0f)
-            mTurnSpeed = 1.5f;
+        if ((mTurn.x <= 0.1f && mTurn.x >= -0.1f) || distance <= 5.0f)
+            mTurn.x = 1.5f;
         if (distance <= 7.5f)
-            mTurnRate = -1.0f;
+            mTurn.y = -1.0f;
     } else if (air_wall == 2) {
-        if ((mTurnSpeed <= 0.1f && mTurnSpeed >= -0.1f) || distance <= 5.0f)
-            mTurnSpeed = -1.5f;
+        if ((mTurn.x <= 0.1f && mTurn.x >= -0.1f) || distance <= 5.0f)
+            mTurn.x = -1.5f;
         if (distance <= 7.5f)
-            mTurnRate = -1.0f;
+            mTurn.y = -1.0f;
     }
 
     if (distance >= *mSandCheckLength_s) {
         if ((controller->getTrigMask() & 1) && canDash()) {
             mDashState = 1;
-        } else if (mTurnRate >= -0.5f) {
+        } else if (mTurn.y >= -0.5f) {
             if (mDashState == 5) {
                 mDashState = 0;
             } else if (mDashState == 4) {
@@ -152,7 +152,7 @@ void TowingPlayer::calc_() {
             mDashState = 4;
         }
     } else {
-        mTurnRate = -1.0f;
+        mTurn.y = -1.0f;
         if (distance > 5.0f)
             mDashState = 4;
         else

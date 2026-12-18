@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/System/Timer.h"
 
@@ -43,9 +44,8 @@ protected:
     // 0x44
     f32 mTowingParam{};
     // 0x48
-    f32 mTurnSpeed{};
-    // 0x4c
-    f32 mTurnRate{};
+    /// Turn command: x is the turn speed and y is the turn rate.
+    sead::Vector2f mTurn = sead::Vector2f::zero;
     // 0x50
     ksys::Timer mStopTowingTimer;
     // 0x5c
