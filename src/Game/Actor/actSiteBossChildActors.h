@@ -1,0 +1,29 @@
+#pragma once
+
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking {
+
+/// Manages the child device actors that a site boss spawns.
+class SiteBossChildActors {
+public:
+    /// The number of child device slots managed by a site boss.
+    static constexpr s32 cNumChildDevices = 0x14;
+
+    /// Evaluates the child device at @a index and creates it if the conditions are met.
+    void updateChildDeviceCreation(s32 index);
+
+    /// Sends the 0x800005C message with @a value to the boss's child device actors.
+    void sendMsg800005C(int value);
+
+    /// The fields before the child device handles; the rest of the class has not been decompiled.
+    u8 _0[0xa0];
+    /// Handles of the child device actors.
+    ksys::act::BaseProcHandle mChildDeviceHandles[cNumChildDevices];
+    /// Links to the child device actors that have been spawned.
+    ksys::act::BaseProcLink mChildDeviceLinks[cNumChildDevices];
+};
+
+}  // namespace uking
