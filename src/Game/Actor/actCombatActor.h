@@ -36,6 +36,10 @@ public:
     /// Resets the link to the weapon actor equipped in the given slot.
     void resetEquippedWeaponLink(s32 slot);
 
+    /// Releases the weapon in the given slot.
+    /// The body (0x7100007b20) has not been decompiled yet; only its signature is known.
+    void releaseWeapon(s32 slot);
+
     /// Drops the weapon equipped in @a index at @a pos.
     /// The meaning of the other arguments is not known yet; they are forwarded to
     /// ActorWeapons::dropWeapon. The body (0x7100007870) has not been decompiled yet.
