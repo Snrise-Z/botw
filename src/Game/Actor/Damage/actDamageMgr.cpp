@@ -118,8 +118,9 @@ s32 DamageMgr::getDamageFromTypeIndex(s32 damageTypeMaybe) {
     return DamageManagerBase::getDamageFromTypeIndex(damageTypeMaybe);
 }
 
-// NON_MATCHING: only codegen differs. The compiler devirtualises the resetPayload() calls of the
-// receivers that do not override it and schedules and merges the stores differently.
+// NON_MATCHING: only codegen differs; the compiler merges the intermediate store of
+// mCounterFlags with the store after masking it with 0xfe5f, and schedules the stores slightly
+// differently.
 void DamageMgr::resetDamage() {
     DamageManagerBase::resetDamage();
     resetDamageInfo();
@@ -139,15 +140,16 @@ void DamageMgr::resetDamage() {
 
     mAttackJustGuardedReceiver.mReceived = false;
     mAttackJustGuardedReceiver.mLink.reset();
-    mAttackJustGuardedReceiver.resetPayload();
+    // The original routes this call through the vtable, so call it through a pointer.
+    (&mAttackJustGuardedReceiver)->resetPayload();
 
     mAttackGuardedReceiver.mReceived = false;
     mAttackGuardedReceiver.mLink.reset();
-    mAttackGuardedReceiver.resetPayload();
+    (&mAttackGuardedReceiver)->resetPayload();
 
     mAttackHadNoEffectReceiver.mReceived = false;
     mAttackHadNoEffectReceiver.mLink.reset();
-    mAttackHadNoEffectReceiver.resetPayload();
+    (&mAttackHadNoEffectReceiver)->resetPayload();
 
     mDisabledDamageTypeFlags = 0;
     mZeroedDamageTypeFlags = 0;

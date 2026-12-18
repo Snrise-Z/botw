@@ -2,6 +2,7 @@
 
 #include <math/seadVector.h>
 
+#include "Game/Actor/Damage/actDamageCallbackContext.h"
 #include "Game/Actor/Damage/actDamageManagerBase.h"
 #include "Game/Actor/System/actMessageReceiverAttackGuarded.h"
 #include "Game/Actor/System/actMessageReceiverAttackHadNoEffect.h"
@@ -21,17 +22,6 @@ class SensorAttackInfo;
 /// The stasis rune's damage bookkeeping for a single actor.
 /// Its layout is not modelled yet; it is only ever used through a pointer.
 class StasisDamageRecord;
-
-/// Passed to the damage callbacks so that they can inspect and modify the damage flags of the
-/// attack being processed.
-class DamageCallbackContext {
-    SEAD_RTTI_BASE(DamageCallbackContext)
-public:
-    virtual ~DamageCallbackContext() = default;
-
-    /* 0x08 */ u32 mDamageFlags = 0;
-};
-KSYS_CHECK_SIZE_NX150(DamageCallbackContext, 0x10);
 
 bool isAttackSpHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, u32 flags);
 f32 getAttackSpHitDamageRatio(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
