@@ -249,7 +249,7 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mStartTransform = transform;
     mStartTransform2 = transform;
     _c8 = 0.0f;
-    _cc = 0.0f;
+    mAirRestTimer = 0.0f;
     mInertiaLocal = sead::Vector3f(1.0f, 1.0f, 0.2f);
     mAirTimer = 0.0f;
     mGroundNormal = sead::Vector3f::ey;
@@ -819,15 +819,15 @@ void ShieldSurfingPhysics::calcAirborneMaybe(GroundContactInfo* info) {
     }
 
     if (mAirTimer <= 0.0f) {
-        _cc = 0.0f;
+        mAirRestTimer = 0.0f;
     } else if (sead::Mathf::abs(info->mLinearVelocity.y) <= sParams.mAirRestMaxVerticalSpeed &&
                sead::Mathf::abs(info->mTransform.m[1][3] - mPosition.y) <=
                    sParams.mAirRestMaxHeightDelta) {
-        ksys::Timer::update(&_cc, 1.0f);
-        if (_cc >= sParams.mAirRestTime)
+        ksys::Timer::update(&mAirRestTimer, 1.0f);
+        if (mAirRestTimer >= sParams.mAirRestTime)
             mFlags |= 0x80;  // the shield is resting in the air
     } else {
-        _cc = 0.0f;
+        mAirRestTimer = 0.0f;
     }
 
     ksys::Timer::update(&mAirTimer, 1.0f);

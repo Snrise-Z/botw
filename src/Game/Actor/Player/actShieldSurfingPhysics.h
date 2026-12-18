@@ -145,7 +145,8 @@ private:
     /* 0xb8 */ sead::Vector3f mInertiaLocal{1.0f, 1.0f, 0.2f};
     /* 0xc4 */ f32 mAirTimer = 0.0f;
     /* 0xc8 */ f32 _c8 = 0.0f;
-    /* 0xcc */ f32 _cc = 0.0f;
+    /// Time the shield has been resting in the air while airborne.
+    /* 0xcc */ f32 mAirRestTimer = 0.0f;
     /// Constraint connecting the shield to the character.
     /* 0xd0 */ ksys::phys::BAndSCs* mConstraint = nullptr;
     /* 0xd8 */ sead::Vector3f mGroundNormal = sead::Vector3f::ey;
