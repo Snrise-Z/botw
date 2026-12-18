@@ -1,5 +1,7 @@
 target_sources(uking PRIVATE
   XLink.h
+  LineMarkerExtraParam.h
+  SLinkEventParams.h
   xlinkActorEffects.cpp
   xlinkActorEffects.h
   xlinkActorXLinkInstanceBuilder.cpp
