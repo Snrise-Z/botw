@@ -148,6 +148,9 @@ void startStaminaGaugeUpDemo(bool is_increase, bool is_move_center);
 /// The body (0x710073bb54) has not been decompiled yet; only its signature is known.
 bool isGaugeUpDemoFinishedMaybe();
 
+/// Returns the player actor from the player info singleton, or null if there is none.
+PlayerBase* getPlayerActorFromInfo();
+
 }  // namespace uking::act
 
 namespace uking {

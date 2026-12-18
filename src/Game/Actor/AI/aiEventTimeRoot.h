@@ -22,8 +22,9 @@ protected:
     const int* mTimeLimit_s{};
     // static_param at offset 0x40
     const bool* mIsCountDown_s{};
-    // 0x48: not touched by any decompiled function yet.
-    u32 _48{};
+    /// Only zero-initialised by the constructor. No code in the binary reads or writes it, so the
+    /// value it is meant to hold is unknown; it is kept to preserve the class layout.
+    /* 0x48 */ u32 _48{};
 };
 KSYS_CHECK_SIZE_NX150(EventTimeRoot, 0x50);
 
