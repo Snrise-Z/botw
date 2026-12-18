@@ -155,6 +155,7 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
+  actWeaponChemicalEnergy.h
   IceMakerMgr_UnknownBase2.h
   TravelerRoute.h
 )

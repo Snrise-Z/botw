@@ -34,6 +34,10 @@ public:
     /// Releases the GPU memory block backing the texture.
     void deleteGPUMemBlock() { mTextureData.deleteGPUMemBlock(); }
 
+    /// The texture this sampler reads. Used to copy the default sampler's texture data into a
+    /// texture that has no dynamic texture allocated.
+    const TextureData& getTextureData() const { return mTextureData; }
+
 private:
     mutable driver::NVNsampler_ mSampler;  // 0x000
     mutable TextureData mTextureData;      // 0x010
