@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <container/seadPtrArray.h>
 #include <cull/aglOcclusionQueryDrawer.h>
 #include <environment/aglEnvObjMgr.h>
@@ -63,6 +64,8 @@ public:
         void invoke() override;
 
     private:
+        friend class ModelScene;
+
         ModelScene* mScene;  // 0x18
         /// The step this job runs; steps that are not used are set to an out-of-range value.
         s32 mType;  // 0x20
@@ -87,7 +90,7 @@ public:
     EffectModelDrawMgr* getEffectModelDrawMgr() const { return mEffectModelDrawMgr; }
 
     /// Number of views this scene is drawn for.
-    u32 getNumViews() const { return mNumViews; }
+    u32 getNumViews() const { return mViews.size(); }
 
     /// True once the scene has finished initializing.
     bool isPrepared() const { return (mStateFlags & 1) != 0; }
@@ -135,10 +138,15 @@ private:
     void invokeCalcRenderView_(s32 index, s32 view);
     void invokeCalcDrawBackGroundView_(s32 index, s32 view);
 
-    u32 mNumViews;              // 0x108
-    u32 _10c;                   // 0x10c
-    ModelSceneContext* mViews;  // 0x110
-    ModelSceneConfig* mConfig;  // 0x118
+    /// Queues the jobs of one calculation step and runs them.
+    /// \a type selects the job kind, \a num is the number of arguments of that kind and
+    /// \a first_job is the index of the first free job entry; 0 starts a new frame and therefore
+    /// clears the job queue.
+    void calc(sead::WorkerMgr* worker, u32 type, u32 num, u32 first_job);
+
+    /// The render context of each view the scene is drawn for.
+    sead::Buffer<ModelSceneContext> mViews;  // 0x108
+    ModelSceneConfig* mConfig;               // 0x118
     /// The components the scene is built from.
     sead::PtrArray<ModelSceneComponent> mComponents;  // 0x120
     ModelSceneEnv mEnv;                               // 0x130
@@ -191,9 +199,7 @@ private:
     ParticleScene* mParticleScene;                           // 0x5db8
     u8 _5dc0[0x8];                                           // 0x5dc0
     sead::FixedSizeJQ mFrameJQ;                              // 0x5dc8
-    u32 mNumJobs;                                            // 0x5e68
-    u8 _5e6c[0x4];                                           // 0x5e6c
-    Job* mJobs;                                              // 0x5e70
+    sead::Buffer<Job> mJobs;                                 // 0x5e68
     GPUStressAnalyzer* mGPUStressAnalyzer;                   // 0x5e78
     sead::CriticalSection mModelListCS;                      // 0x5e80
     sead::CriticalSection mLayerListCS;                      // 0x5ec0

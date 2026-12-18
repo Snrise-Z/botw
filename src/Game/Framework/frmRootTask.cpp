@@ -4,6 +4,7 @@
 #include <framework/seadMethodTreeMgr.h>
 #include <framework/seadTaskMgr.h>
 #include <gfx/seadCamera.h>
+#include <gsys/gsysSystemTask.h>
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <thread/seadCriticalSection.h>
@@ -32,7 +33,6 @@
 #include "KingSystem/Framework/frmMCMgr.h"
 #include "KingSystem/Framework/frmSeadController.h"
 #include "KingSystem/GameData/gdtManager.h"
-#include "KingSystem/Graphics/gsysSystemTask.h"
 #include "KingSystem/System/BasicProfiler.h"
 #include "KingSystem/System/ControllerEnableMgr.h"
 #include "KingSystem/System/ControllerEnableRequester.h"

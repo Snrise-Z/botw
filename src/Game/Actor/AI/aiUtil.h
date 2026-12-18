@@ -81,9 +81,21 @@ struct TargetInfo;
 /// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
 void syncIsInHyruleCastleAreaToAwarenessMaybe(EnemyRoot* root);
 
-/// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
-/// carried-state setup and its exact meaning is not known yet.
-void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, bool x);
+/// Computes a randomized launch velocity from @a from towards @a target and writes it to
+/// @a out_velocity. @a dir is the (normalized) velocity of the launched part, @a pitch_yaw_min
+/// and @a pitch_yaw_max hold the pitch and yaw limits, and @a speed, @a gravity_y and
+/// @a min_speed parametrize the launch.
+void calcRandomizedLaunchVelocityTowardTarget(sead::Vector3f* out_velocity,
+                                              const sead::Vector3f* target,
+                                              const sead::Vector3f* from, const sead::Vector3f* dir,
+                                              const sead::Vector3f* pitch_yaw_min,
+                                              const sead::Vector3f* pitch_yaw_max, f32 speed,
+                                              f32 gravity_y, f32 min_speed);
+
+/// Attaches @a actor to @a carrier as a grabbed/carried actor. @a grab_idx selects the grab
+/// point of the carrier that the actor is attached to (the helper at 0x71011db1e4 switches over
+/// the six grab point offsets).
+void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, s32 grab_idx);
 
 /// Puts the actor referenced by @a actor into the "held" carried state.
 void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
@@ -165,6 +177,11 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns the position at which @a actor noticed its enemy target, or the zero vector if there
+/// is none.
+/// The body (0x71005d98d8) has not been decompiled yet; only its signature is known.
+const sead::Vector3f* getEnemyNoticePos(ksys::act::Actor* actor);
 
 /// Returns the transformation matrix of the actor's current enemy target.
 const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);

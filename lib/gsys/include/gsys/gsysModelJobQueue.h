@@ -40,6 +40,11 @@ public:
                     sead::Heap* heap2);
     void update();
 
+    /// Updates the model units of every queued model.
+    void updateModelUnit(sead::WorkerMgr* worker);
+    /// Sorts the draw lists before the scene's shadow work runs.
+    void preSort(sead::WorkerMgr* worker);
+
     void bind(Model* model);
     void unbind(Model* model);
     void clear();
