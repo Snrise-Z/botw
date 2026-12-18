@@ -168,6 +168,10 @@ public:
 
     bool isGerudoDesertClimate() const;
 
+    /// Returns whether the player is currently indoors.
+    /// The body (0x71010f3a94) has not been decompiled yet; only its signature is known.
+    bool isPlayerIndoors();
+
     bool hasCameraOrPlayerMoved(float distance_threshold) const;
 
     int getDungeonSize() const;

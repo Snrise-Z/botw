@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Whether the actor is allowed to create a drop this frame.
+    virtual bool canCreateDrop();
+
 protected:
     void calc_() override;
 };

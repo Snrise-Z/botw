@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
 
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace agl::sdw {
@@ -44,7 +45,21 @@ public:
     bool mEnableHiZ;  // 0x110
 
 private:
-    u8 _111[0x10f0 - 0x111];
+    u8 _111[0x1d0 - 0x111];
+
+public:
+    /// Whether a half resolution shadow map is created; mHalfSampler is only valid when it is.
+    bool mCreateHalf;  // 0x1d0
+
+private:
+    u8 _1d1[0x580 - 0x1d1];
+
+public:
+    /// The sampler of the half resolution shadow map.
+    agl::TextureSampler mHalfSampler;  // 0x580
+
+private:
+    u8 _6f0[0x10f0 - 0x6f0];
 };
 KSYS_CHECK_SIZE_NX150(ShadowMap, 0x10f0);
 

@@ -144,6 +144,14 @@ void showInfoOverlay(s32 id);
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
 
+/// @return the value of the runtime tip flag with the given index.
+/// The body (0x7100a26bac) has not been decompiled yet; only its signature is known.
+bool getRuntimeTipFlag(s32 index);
+
+/// @return the value of the control guide game-data flag with the given index.
+/// The body (0x71010a7c00) has not been decompiled yet; only its signature is known.
+bool getControlGuideFlag(s32 index);
+
 enum class EquipmentSlot;
 enum class PouchItemType;
 class ItemSpIconListPart;

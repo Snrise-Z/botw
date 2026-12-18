@@ -42,8 +42,13 @@ public:
     virtual void onSlideContentButtonCancelStart() {}
     virtual void onSlideContentButtonCancelEnd() {}
     virtual void onScreenOpenStart() {}
+    virtual void onScreenButtonOnStart(eui::AnimButton* button) {}
+    virtual void onScreenButtonOffStart() {}
     virtual void onScreenCloseStart() {}
     virtual void onScreenCloseEnd() {}
+
+    virtual void init() {}
+    virtual void update() {}
 
 protected:
     /// The screen that owns this part's layout.

@@ -16,12 +16,15 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectLiftable.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/System/UIGlue.h"
@@ -68,6 +71,9 @@ bool isEffectActive(eft::Effect& effect) {
 // Identity matrix that the demo matrices are reset to.
 static const sead::Matrix34f sIdentityMtx(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                                           0.0f, 1.0f, 0.0f);
+
+// Offset from the player's position to where a freshly created carry box is placed.
+[[gnu::visibility("hidden")]] sead::Vector3f sPutPosOffset(0.0f, 1.17f, 0.35f);
 
 SEAD_SINGLETON_DISPOSER_IMPL(PlayerCarryBoxMgr)
 
@@ -175,7 +181,7 @@ ksys::act::Actor* PlayerCarryBoxMgr::createPlayerPutCarryBox() {
         return nullptr;
 
     sead::Matrix34f mtx = sead::Matrix34f::ident;
-    uking::calcPlayerPutCarryBoxMtx(&mtx, mtx, actor);
+    uking::calcPlayerPutCarryBoxMtx(mtx, &mtx, actor);
     actor->setMatrix(mtx, nullptr);
 
     if (auto* body = actor->getMainBody())
@@ -875,6 +881,48 @@ s32 PlayerCarryBoxMgr::calcPutMarkerMtx() {
     mPutMarkerAirEffect.setMtxELink(mtx);
 
     return mode;
+}
+
+// The original ignores @a mtx: the matrix is built from the actor's Liftable parameters and then
+// transformed by the player's matrix.
+// NON_MATCHING: purely codegen differences. The order in which the rotation matrix entries and the
+// translation components are computed and stored, and the register allocation, differ from the
+// original. The arithmetic, control flow and function size are identical.
+bool calcPlayerPutCarryBoxMtx(const sead::Matrix34f& mtx, sead::Matrix34f* out,
+                              ksys::act::Actor* actor) {
+    const auto* param = actor->getParam();
+    if (!param)
+        return false;
+
+    const auto* gparam = param->getRes().mGParamList;
+    if (!gparam)
+        return false;
+
+    const auto* liftable = gparam->getLiftable();
+    if (!liftable)
+        return false;
+
+    const sead::Vector3f& rot = liftable->mLiftRotOffset.ref();
+    const sead::Vector3f rot_rad(sead::Mathf::deg2rad(rot.x), sead::Mathf::deg2rad(rot.y),
+                                 sead::Mathf::deg2rad(rot.z));
+    out->makeRT(rot_rad, sead::Vector3f(0.0f, 0.0f, 0.0f));
+
+    const sead::Vector3f center = liftable->mLiftCenterOffset.ref();
+    const sead::Vector3f pos = liftable->mLiftPosOffset.ref();
+    const sead::Vector3f offset = sPutPosOffset;
+
+    out->m[0][3] = out->m[0][0] * -center.x - out->m[0][1] * center.y - out->m[0][2] * center.z +
+                   center.x + offset.x + pos.x;
+    out->m[1][3] = out->m[1][0] * -center.x - out->m[1][1] * center.y - out->m[1][2] * center.z +
+                   center.y + offset.y + pos.y;
+    out->m[2][3] = out->m[2][0] * -center.x - out->m[2][1] * center.y - out->m[2][2] * center.z +
+                   center.z + offset.z + pos.z;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    uking::act::PlayerInfo::getPlayerMaybe(&accessor);
+    *out = accessor.getActorMtx() * *out;
+
+    return true;
 }
 
 }  // namespace uking

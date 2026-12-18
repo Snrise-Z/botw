@@ -10,8 +10,10 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace eui {
+class AnimButton;
 class Animator;
-}
+class ButtonGroup;
+}  // namespace eui
 
 namespace ksys::ui {
 
@@ -27,6 +29,9 @@ public:
 
     /// Initializes the control's animators and owner screen from its layout.
     void init(eui::LayoutEx* owner);
+
+    /// Looks up the button with the given tag in the owner screen's button group.
+    eui::AnimButton* findButtonByTag(s32 tag);
 
     /// Requests that the control be opened. @return whether the request was accepted.
     virtual bool requestOpen(bool param);
@@ -65,6 +70,12 @@ public:
 
         /// Queues a state change on the control's state machine.
         void changeState(frm::StateBase* state) { mStateMachine.changeState(state); }
+
+        /// Directly installs @a state as the current state of the control's state machine.
+        void setInitialState(frm::StateBase* state) { mStateMachine.setInitialState(state); }
+
+        /// Returns the current state of the control's state machine.
+        frm::StateBase* getState() { return mStateMachine.getState(); }
 
         // Written out rather than using deregisterReceiver() so that the compiler schedules the
         // dispatcher call exactly like the original.

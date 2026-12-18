@@ -39,6 +39,7 @@ class EnvObjMgr;
 
 namespace gsys {
 
+class ModelRenderContext;
 class ModelSceneConfig;
 class ModelSceneContext;
 class ModelSceneEnv;
@@ -205,6 +206,10 @@ public:
     /// Draws the shadow mask of @a context.
     void drawShadowMask(agl::DrawContext* draw_context, ModelSceneContext* context,
                         const RenderBufferContext& buffer_context) const;
+    /// Releases the depth shadow textures of @a context; @a param also releases the reduced shadow
+    /// maps.
+    void releaseDepthShadow(agl::DrawContext* draw_context, const ModelRenderContext& context,
+                            bool param) const;
 
     /// Checks whether the shape's bound is inside one of the depth shadow cascades, and updates
     /// the cascade bounds accordingly. Returns the index of the cascade the bound is inside.

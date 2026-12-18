@@ -10,6 +10,7 @@
 #include <hostio/seadHostIONode.h>
 #include <lght/aglSH.h>
 #include <math/seadBoundBox.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadReadWriteLock.h>
@@ -46,7 +47,24 @@ public:
     class DebugProbeDrawer;
     class DebugProbeInterp;
 
+    struct InitArg {
+        u32 mNumViews;  // 0x00
+    };
+
     LightProbeMgr();
+    ~LightProbeMgr();
+
+    /// Clears the flag that requests the light probe data to be refreshed.
+    void calc();
+    void calcView(u32 view_index, const sead::Matrix44f& proj, const sead::Matrix34f& view);
+    void calcGPU();
+    void calcGPU(u32 view_index);
+    void drawDebug(agl::DrawContext* draw_context, int view_index) const;
+
+    /// Allocates the probe volume manager and, when \a hio_heap is given, the debug probe drawer.
+    void initialize(const InitArg& arg, sead::Heap* heap, sead::Heap* hio_heap);
+    /// Releases the debug probe drawer and finalises the probe volume manager.
+    void cleanup();
 
     /// Refreshes the spherical harmonics and light probe data of \a obj; returns whether valid
     /// probe data was found for the object's position.
@@ -58,20 +76,39 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
 
+    /// Looks up the spherical harmonics for \a pos in the probe volumes and, when \a mode selects
+    /// the trilinear lookup, interpolates between the voxel's probes.
+    bool getInterpolatedSH_(sead::SafeArray<f32, 27>* out, const sead::Vector3f& pos,
+                            u32 mode) const;
+    /// Interpolates between the eight probes of one voxel of \a box.
+    s32 getSHTriLinear_(sead::SafeArray<f32, 27>* out, const BoxProbeVolume* box, int box_index,
+                        const sead::Vector3f& pos) const;
+    /// Returns the coefficients of the probe nearest to \a pos in one voxel of \a box.
+    s32 getSHNearest_(sead::SafeArray<f32, 27>* out, const BoxProbeVolume* box, int box_index,
+                      const sead::Vector3f& pos) const;
+
+    /// Records that the voxel \a voxel_index of the volume \a box_index was used for the probes
+    /// the debug drawer draws.
+    void updateVoxelCache_(int box_index, u32 voxel_index) const;
+
     agl::utl::IParameterObj mRootObj;   // 0x1d8
     agl::utl::Parameter<bool> mEnable;  // 0x208
     agl::utl::Parameter<u32> _228;      // 0x228
     /// Set while the light probe data has to be refreshed.
-    bool mSHDataDirty = false;                      // 0x248
-    u8 _249[0x7];                                   // 0x249
-    ProbeVolumeMgr* mProbeVolumeMgr = nullptr;      // 0x250
-    DebugProbeDrawer* mDebugProbeDrawer = nullptr;  // 0x258
-    u32 _260 = 0;                                   // 0x260
-    u32 _264 = 1;                                   // 0x264
-    bool _268 = false;                              // 0x268
-    agl::utl::Parameter<f32> mIntensity;            // 0x270
-    agl::utl::Parameter<sead::Color4f> mColor;      // 0x290
-    agl::utl::Parameter<f32> mPosDistThre;          // 0x2b8
+    bool mSHDataDirty;                    // 0x248
+    u8 _249[0x7];                         // 0x249
+    ProbeVolumeMgr* mProbeVolumeMgr;      // 0x250
+    DebugProbeDrawer* mDebugProbeDrawer;  // 0x258
+    u32 _260 = 0;                         // 0x260
+    /// Selects the lookup used by getInterpolatedSH_: 1 interpolates the voxel's probes, anything
+    /// else returns the nearest one.
+    u32 mInterpolationMode = 1;  // 0x264
+    /// Makes getInterpolatedSH_ stop looking in further volumes when a lookup hits a disabled
+    /// voxel instead of falling back to the next volume.
+    bool mStopOnDisabled = false;               // 0x268
+    agl::utl::Parameter<f32> mIntensity;        // 0x270
+    agl::utl::Parameter<sead::Color4f> mColor;  // 0x290
+    agl::utl::Parameter<f32> mPosDistThre;      // 0x2b8
     /// The squared distance the light map object's position may differ from the model's before it
     /// is moved to the model's position.
     f32 mPositionUpdateDistanceSq = 4.0f;  // 0x2d8
@@ -85,6 +122,9 @@ public:
 
     /// Recomputes the voxel counts and the (clamped) bounds from the parameters.
     void setup();
+
+    /// Returns the index of the voxel \a pos lies in, or -1 when it is outside the bounds.
+    s32 getVoxelIndex(const sead::Vector3f& pos) const;
 
     agl::utl::Parameter<sead::Vector3f> mAabbMinPos;    // 0x30
     agl::utl::Parameter<sead::Vector3f> mAabbMaxPos;    // 0x58
@@ -255,6 +295,8 @@ public:
     void addParameters(u32 num, bool enabled, sead::Heap* heap);
 
 private:
+    friend class LightProbeMgr;
+
     /// Exposes the protected mutation helpers of sead::ListImpl for the local ordering list.
     struct EntryList : sead::ListImpl {
         using sead::ListImpl::erase;
