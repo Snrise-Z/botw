@@ -16,8 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0xc8
     const float* mTargetVol_s{};
 };
+KSYS_CHECK_SIZE_NX150(ElectricBall, 0xd0);
 
 }  // namespace uking::ai

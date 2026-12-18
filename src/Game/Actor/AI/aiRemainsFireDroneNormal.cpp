@@ -28,4 +28,8 @@ void RemainsFireDroneNormal::loadParams_() {
     getAITreeVariable(&mTargetSpeed_a, "TargetSpeed");
 }
 
+bool RemainsFireDroneNormal::ModelBindInfo::updateAfterWorldMatrix(ksys::act::Actor* actor) {
+    return mOwner->updateSearchlight(actor);
+}
+
 }  // namespace uking::ai

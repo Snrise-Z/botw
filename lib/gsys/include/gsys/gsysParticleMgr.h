@@ -113,6 +113,8 @@ public:
     };
 
     void clearGroupInfo();
+    /// Records that @a scene uses the particle group @a group.
+    void addGroupInfo(s32 group, ParticleScene* scene);
 
     /// How the particle system reacts to the pause state of the current frame.
     enum class PauseType : s32 {

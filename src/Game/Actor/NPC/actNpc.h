@@ -41,6 +41,11 @@ public:
     /// Returns the NPC's shop data (prices and remaining stock of the items sold by the NPC).
     NpcShopData& getShopData() { return mShopData; }
 
+    struct RideTarget;
+    /// Returns the target the NPC's current ride AI asked it to move to, or null when there is
+    /// none.
+    RideTarget* getRideTarget() const { return mRideTarget; }
+
     /// The NPC's ride information.
     class RideInfo : public HorseRideInfo {
         SEAD_RTTI_OVERRIDE(RideInfo, HorseRideInfo)
@@ -50,6 +55,14 @@ public:
         /* 0x38 */ ksys::act::BaseProcLink mField_38;
     };
     KSYS_CHECK_SIZE_NX150(RideInfo, 0x48);
+
+    /// A position and rotation the NPC's AI asked it to move to. The ride AIs store the address of
+    /// their own copy in mRideTarget while they are running.
+    struct RideTarget {
+        /* 0x00 */ sead::Vector3f mPos;
+        /* 0x0c */ sead::Vector3f mRot;
+    };
+    KSYS_CHECK_SIZE_NX150(RideTarget, 0x18);
 
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
@@ -91,8 +104,15 @@ private:
 
     /// The NPC's ride info.
     /* 0xf28 */ RideInfo mRideInfo;
-    /* 0xf70 */ ksys::act::BaseProcLink mField_f70;
-    /* 0xf80 */ u64 mField_f80 = 0;
+
+public:
+    /// Link to the actor the NPC rides (its mount); the NPC asks it to chase the NPC while it is
+    /// on its way back to its rest position.
+    /* 0xf70 */ ksys::act::BaseProcLink mRideActorLink;
+    /// Target the NPC's current ride AI asked it to move to, or null when there is none.
+    /* 0xf80 */ RideTarget* mRideTarget = nullptr;
+
+private:
     /// The NPC's shop data.
     /* 0xf88 */ NpcShopData mShopData;
     /* 0xfa8 */ PartsActorList mPartsActorList;
@@ -115,7 +135,13 @@ private:
     /* 0x1038 */ u32 _1038 = 0;
     /* 0x103c */ u32 _103c;
     /* 0x1040 */ u64 _1040;
-    /* 0x1048 */ u32 _1048 = 4;
+
+public:
+    /// State the traveler AIs read (together with the terror level) while deciding whether the NPC
+    /// may stay in its rest position. A value of 4 is the ordinary state.
+    /* 0x1048 */ u32 mState = 4;
+
+private:
     /* 0x104c */ u32 _104c = 0;
     /* 0x1050 */ u8 _1050 = 1;
     /* 0x1051 */ u8 _1051[3];

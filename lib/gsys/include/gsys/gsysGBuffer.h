@@ -176,6 +176,7 @@ public:
                                            const agl::utl::DebugTexturePage* page);
 
 private:
+    friend class ModelScene;
     friend class ModelSceneBuffer;
     friend class RenderBufferContext;
 
