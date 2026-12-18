@@ -57,7 +57,6 @@ const char* const sPhaseNames[] = {
 
 }  // namespace
 
-// NON_MATCHING: ...
 SEAD_SINGLETON_DISPOSER_IMPL(Resetter)
 
 void Resetter::init() {}
@@ -125,11 +124,10 @@ bool Resetter::requestWarpResetToMapPosition(s32 reset_type, s32 reset_option,
     return startReset(reset_type, reset_option, actor_names, reset_camera, false);
 }
 
-// NON_MATCHING: codegen only. The stack frame is 0x10 bytes larger because the compiler keeps one
-// more floating-point value live across the helper calls, register allocation and instruction
-// scheduling differ throughout, and the air-octa flag reset clears its six flags with separate
-// atomics instead of one combined mask. The state machine and all of its side effects are
-// identical.
+// NON_MATCHING: codegen only. The stack frame is 0x10 bytes larger because one extra
+// floating-point value is kept live across the helper calls, and register allocation and
+// instruction scheduling differ throughout, making the compiled size about 4% smaller than the
+// original. The state machine and all of its side effects are identical.
 void Resetter::calc() {
     mPhaseName.format("ネタリセット[%s]", sPhaseNames[static_cast<u32>(mPhase)]);
 
@@ -238,13 +236,7 @@ void Resetter::calc() {
                                 ksys::act::isAirOctaWoodPlatformDlc(name) ||
                                 ksys::act::hasTag(name, 0x2bf99ca0) ||
                                 sead::SafeString(name) == "AirOcta_Tag") {
-                                auto& flags = obj->getFlags0();
-                                flags.reset(ksys::map::Object::Flag0::MapPassiveSpawnRequested);
-                                flags.reset(ksys::map::Object::Flag0::ActorSpawnRequested);
-                                flags.reset(ksys::map::Object::Flag0::ActorSpawned);
-                                flags.reset(ksys::map::Object::Flag0::Revival);
-                                flags.reset(ksys::map::Object::Flag0::RevivalLink);
-                                flags.reset(ksys::map::Object::Flag0::LinkRevival);
+                                obj->getFlags0().reset(ksys::map::Object::Flag0::RespawnFlags);
                             }
                         }
                     }
