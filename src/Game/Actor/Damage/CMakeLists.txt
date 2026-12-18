@@ -45,5 +45,7 @@ target_sources(uking PRIVATE
     actThroughArrowDamageCallback.h
     actUnderSelectedReactionNoActionDamageCallback.cpp
     actUnderSelectedReactionNoActionDamageCallback.h
+    actWeaponLinkTimers.cpp
+    actWeaponLinkTimers.h
     actWizzrobeWeatherRequest.h
 )

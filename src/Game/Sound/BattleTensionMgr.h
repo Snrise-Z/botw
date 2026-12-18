@@ -14,7 +14,7 @@ class BaseProc;
 namespace uking {
 
 /// Returns the distance category of the actor tracked by `link`, used to weight the battle tension.
-s32 getBattleTensionDistanceType(const ksys::act::BaseProcLink* link);
+s32 getBattleTensionDistanceType(ksys::act::BaseProcLink* link);
 
 /// Returns the sound number that identifies the BGM of the current stage.
 s32 getSoundNumberForStage();
