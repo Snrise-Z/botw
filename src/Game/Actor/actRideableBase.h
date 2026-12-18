@@ -8,6 +8,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
+#include "Game/Actor/actAnimalGearSpeedRecord.h"
 #include "Game/Actor/actGearASFrameRange.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -27,23 +28,6 @@ class CharacterController;
 namespace uking::act {
 
 class HorseJumpChecker;
-
-/// The animation-driven speeds of every gear (gear 1 to 4) of one animal move type, as stored in
-/// the "AnimalUnitSpeed" resource.
-struct AnimalGearSpeed {
-    /// One pair of speeds per gear, starting at gear 1. The first value is the speed the gear's
-    /// animation drives; the AI scales its movement ranges with it.
-    sead::Vector2f mGears[4];  // 0x00
-};
-KSYS_CHECK_SIZE_NX150(AnimalGearSpeed, 0x20);
-
-/// One record of the "AnimalUnitSpeed" resource: the speeds of every animal move type of the
-/// actor whose name hash is #mNameHash. RideableBase::mNumGearTypes holds the number of valid
-/// entries in #mGearTypes.
-struct AnimalGearSpeedRecord {
-    u32 mNameHash;                  // 0x00
-    AnimalGearSpeed mGearTypes[6];  // 0x04
-};
 
 /// The animation-driven speeds used when the rideable has no speed record or when the gear is 0.
 extern sead::Vector2f sDefaultGearSpeed;
