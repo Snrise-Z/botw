@@ -1,9 +1,34 @@
 #include <gsys/gsysGBuffer.h>
 
+#include <gfx/seadGraphicsContext.h>
+#include <math/seadBoundBox.h>
+#include <nvn/nvn_FuncPtrInline.h>
+#include <utility/aglDynamicTextureAllocator.h>
+#include <utility/aglPrimitiveShape.h>
+#include <utility/aglVertexAttributeHolder.h>
+
 #include <common/aglDrawContext.h>
+#include <common/aglShaderProgram.h>
+#include <common/aglTextureEnum.h>
 #include <gfx/seadViewport.h>
 
+#include <gsys/gsysShaderHolder.h>
+
+#include "KingSystem/Graphics/aglIndexStream.h"
+#include "KingSystem/Graphics/aglLightPrePass.h"
+
 namespace gsys {
+
+namespace {
+
+/// The names the G-Buffer buffers and the pre-shading buffers are allocated under.
+const char* const cBufferNames[] = {
+    "GBuffer(Albedo)", "GBuffer(Normal)",     "GBuffer(MaterialID)",  "GBuffer(Emission)",
+    "GBuffer(Shadow)", "PreShading(Diffuse)", "PreShading(Specular)", "PreShading(Shadow)",
+    "PreShading(Fog)", "PreShading(Upscale)", "PreShading(Expand)",
+};
+
+}  // namespace
 
 GBuffer::GBuffer() {
     for (auto& mask : mMaterialIdMask)
@@ -139,6 +164,222 @@ void GBuffer::setClearColor(BufferType type, bool clear, const sead::Color4f& co
     Buffer& buffer = mBuffers[static_cast<s32>(type)];
     buffer.mFlags = clear ? (buffer.mFlags | 1) : (buffer.mFlags & ~1);
     buffer.mClearColor = color;
+}
+
+// NON_MATCHING: the texture array access is strength-reduced to a single byte-offset induction
+// variable, so the loop keeps one register fewer and the arguments of the calls after it stay in
+// registers instead of being spilled; the loop, the releases and the values stored are identical.
+void GBuffer::beginPreShading(agl::DrawContext* draw_context, bool enable_expand) {
+    for (s32 i = 0; i != cNumPreShadingBuffers; ++i) {
+        const PreShadingBufferType type = static_cast<PreShadingBufferType>(i);
+        Texture& texture = mPreShadingTextures[i];
+        if (texture.mTextureData != nullptr) {
+            agl::utl::DynamicTextureAllocator::instance()->free(texture.mTextureData);
+            texture.mTextureData = nullptr;
+        }
+
+        // The light buffer of the diffuse pre-shading buffer is owned by the light pre-pass.
+        if (type == PreShadingBufferType::Diffuse && mLightPrePass != nullptr) {
+            mLightPrePass->release(mLightPrePassIndex);
+            mLightPrePass = nullptr;
+            mLightPrePassIndex = -1;
+        }
+
+        mPreShadingValidMask &= ~(1 << i);
+    }
+
+    invalidateGPUWriteCache(draw_context, sead::SafeStringBase<char>::cEmptyString,
+                            Resolution::Full);
+    clearMaterialID_(draw_context, Resolution::Full);
+    expandMaterialID_(draw_context, Resolution::Half, MaterialIdMask::Green,
+                      agl::TextureCompSel::cTextureCompSel_R);
+
+    mResolutionData[1].mRenderBuffer.setRenderTargetColorNullAll();
+
+    if (!enable_expand)
+        return;
+
+    const sead::BoundBox2f& physical_area = mResolutionData[1].mRenderBuffer.getPhysicalArea();
+    const u32 width = static_cast<u32>(physical_area.getMax().x - physical_area.getMin().x);
+    const u32 height = static_cast<u32>(physical_area.getMax().y - physical_area.getMin().y);
+
+    const s32 expand = static_cast<s32>(PreShadingBufferType::Expand);
+    agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
+        draw_context, sead::SafeString("PreShading(Expand)"), mPreShadingBuffers[expand].mFormat,
+        width, height, 1, nullptr,
+        static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(
+            (mPreShadingBuffers[expand].mFlags >> 1) & 1),
+        true, false);
+    mPreShadingTextures[expand].mTextureData = texture;
+    mPreShadingBuffers[expand].mRenderTargetColor.applyTextureData(
+        *mPreShadingTextures[expand].mTextureData);
+    mPreShadingTextures[expand].mSampler.applyTextureData(
+        *mPreShadingTextures[expand].mTextureData);
+    mResolutionData[1].mRenderBuffer.setRenderTargetColor(
+        mPreShadingBuffers[expand].mColorTargetIndex,
+        &mPreShadingBuffers[expand].mRenderTargetColor);
+    mPreShadingColorMask |= 0xf << (mPreShadingBuffers[expand].mColorTargetIndex * 4);
+    mPreShadingValidMask |= 1 << expand;
+}
+
+void GBuffer::forwardPreShadingStepForXlu(agl::DrawContext* draw_context, int) {
+    expandMaterialID_(draw_context, Resolution::Half, MaterialIdMask::Blue,
+                      agl::TextureCompSel::cTextureCompSel_R);
+}
+
+// NON_MATCHING: the original stores the raw value 4 in the shader mode field, which has no
+// enumerator, and leaves the pending optimize type untouched; changeShaderMode is the only
+// available accessor and also stores the optimize type, so the store becomes a call.
+void GBuffer::endPreShading(agl::DrawContext* draw_context) {
+    invalidateGPUWriteCachePreShading(draw_context, sead::SafeStringBase<char>::cEmptyString);
+
+    if (mMaterialIdExpandTexture != nullptr) {
+        agl::utl::DynamicTextureAllocator::instance()->free(mMaterialIdExpandTexture);
+        mMaterialIdExpandTexture = nullptr;
+        draw_context->changeShaderMode(static_cast<agl::ShaderMode>(4),
+                                       static_cast<agl::ShaderOptimizeType>(0));
+    }
+
+    bindRenderBuffer(draw_context, Resolution::Full);
+}
+
+void GBuffer::invalidateGPUWriteCachePreShading(agl::DrawContext* draw_context,
+                                                const sead::SafeStringBase<char>&) const {
+    for (s32 i = 0; i != 8; ++i) {
+        agl::RenderTargetColor* target = mResolutionData[1].mRenderBuffer.getRenderTargetColor(i);
+        if (target != nullptr)
+            target->invalidateGPUCache(draw_context);
+    }
+}
+
+// NON_MATCHING: the compiler keeps the loop index in a single register instead of a separate copy
+// for the array addresses and schedules the buffer address, name, format and uniform block address
+// computations in a different order; the loops, the calls and the values stored are identical.
+void GBuffer::expand(agl::DrawContext* draw_context) {
+    clearMaterialID_(draw_context, Resolution::Full);
+
+    if (mResolutionData[1].mRenderingFlags == 0)
+        return;
+
+    invalidateGPUWriteCache(draw_context, sead::SafeStringBase<char>::cEmptyString,
+                            Resolution::Full);
+
+    mResolutionData[1].mRenderBuffer.setRenderTargetColorNullAll();
+    mResolutionData[1].mRenderBuffer.setRenderTargetDepth(nullptr);
+
+    agl::ShaderProgram* program = ShaderHolder::instance()->getArchive().getShaderProgram(0);
+
+    sead::GraphicsContext graphics_context;
+    graphics_context.setDepthTestEnable(false);
+    graphics_context.setDepthWriteEnable(false);
+    graphics_context.setBlendEnableMask(0);
+    graphics_context.setColorMask(0);
+
+    const sead::BoundBox2f& physical_area = mResolutionData[1].mRenderBuffer.getPhysicalArea();
+    const u32 width = static_cast<u32>(physical_area.getMax().x - physical_area.getMin().x);
+    const u32 height = static_cast<u32>(physical_area.getMax().y - physical_area.getMin().y);
+
+    s32 variation_index = 0;
+    for (s32 i = 0; i != 5; ++i) {
+        if ((mResolutionData[1].mRenderingFlags & (1 << i)) == 0)
+            continue;
+
+        // The shadow buffer is not part of the variation the expand shader selects the pass with.
+        if (i < 4)
+            variation_index += program->getVariationMacros()[i].mVariationNum;
+
+        agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
+            draw_context, sead::SafeString(cBufferNames[i]),
+            mResolutionData[0].mTextures[i].mSampler.getTextureData().getTextureFormat(), width,
+            height, 1, nullptr, static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0),
+            true, false);
+        mResolutionData[1].mTextures[i].mTextureData = texture;
+        mBuffers[i].mRenderTargetColor.applyTextureData(*texture);
+        mResolutionData[1].mRenderBuffer.setRenderTargetColor(mBuffers[i].mColorTargetIndex,
+                                                              &mBuffers[i].mRenderTargetColor);
+        const u32 color_mask = 0xf << (mBuffers[i].mColorTargetIndex * 4);
+        graphics_context.setColorMask((graphics_context.getColorMask() & ~color_mask) + color_mask);
+        mResolutionData[1].mTextures[i].mSampler.applyTextureData(*texture);
+    }
+
+    agl::ShaderProgram* variation = program->getVariation(variation_index);
+    variation->activate(draw_context, true);
+
+    // The GPU address of the view the block is bound to is passed on by pointer.
+    const u64 uniform_address =
+        nvnBufferGetAddress(mUniformBlock.getBufferObj()) +
+        mUniformBlock.mViewStride * mUniformBlock.mViewIndex * mUniformBlock.mStride;
+    mUniformBlock.setUniform(draw_context, reinterpret_cast<u64>(&uniform_address),
+                             variation->getUniformBlockLocation(0), 0, mUniformBlock.mSize);
+
+    for (s32 i = 0; i != 5; ++i) {
+        if ((mResolutionData[1].mRenderingFlags & (1 << i)) == 0)
+            continue;
+
+        mResolutionData[0].mTextures[i].mSampler.activate(
+            draw_context, variation->getSamplerLocation(i), -1, false);
+    }
+
+    bindRenderBuffer(draw_context, Resolution::Half);
+    graphics_context.apply(draw_context);
+    agl::utl::VertexAttributeHolder::instance()->getQuadTriangleAttribute().activate(draw_context);
+
+    const agl::IndexStream& index_stream =
+        agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
+            agl::utl::PrimitiveShape::DrawType::Solid);
+    if (index_stream.getNumIndices() != 0) {
+        NVNcommandBuffer* command_buffer =
+            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                     static_cast<NVNindexType>(index_stream.getFormat()),
+                                     index_stream.getNumIndices(),
+                                     nvnBufferGetAddress(index_stream.getBufferObj()));
+    }
+
+    invalidateGPUWriteCache(draw_context, sead::SafeStringBase<char>::cEmptyString,
+                            Resolution::Half);
+
+    // The expand pass rendered into the G-Buffer buffer render targets; point them back at the
+    // full resolution textures.
+    for (s32 i = 0; i != 5; ++i) {
+        if ((mResolutionData[1].mRenderingFlags & (1 << i)) == 0)
+            continue;
+
+        mBuffers[i].mRenderTargetColor.applyTextureData(
+            *mResolutionData[0].mTextures[i].mTextureData);
+    }
+}
+
+void GBuffer::beginDeferredShading(agl::DrawContext* draw_context, MaterialIdMask mask,
+                                   agl::TextureCompSel comp_sel) {
+    mResolutionData[0].mRenderBuffer.setRenderTargetColorNullAll();
+    mResolutionData[0].mRenderBuffer.setRenderTargetColor(0, &mDeferredShadingColorTarget);
+    mResolutionData[0].mRenderBuffer.setRenderTargetDepth(nullptr);
+
+    if ((mResolutionData[0].mRenderingFlags & (1 << static_cast<s32>(BufferType::MaterialId))) !=
+        0) {
+        expandMaterialID_(draw_context, Resolution::Full, mask, comp_sel);
+    } else {
+        bindRenderBuffer(draw_context, Resolution::Full);
+    }
+}
+
+void GBuffer::invalidatePreShading(PreShadingBufferType type) {
+    const s32 index = static_cast<s32>(type);
+    if (mPreShadingTextures[index].mTextureData != nullptr) {
+        agl::utl::DynamicTextureAllocator::instance()->free(
+            mPreShadingTextures[index].mTextureData);
+        mPreShadingTextures[index].mTextureData = nullptr;
+    }
+
+    // The light buffer of the diffuse pre-shading buffer is owned by the light pre-pass.
+    if (index == static_cast<s32>(PreShadingBufferType::Diffuse) && mLightPrePass != nullptr) {
+        mLightPrePass->release(mLightPrePassIndex);
+        mLightPrePass = nullptr;
+        mLightPrePassIndex = -1;
+    }
+
+    mPreShadingValidMask &= ~(1 << index);
 }
 
 }  // namespace gsys
