@@ -265,6 +265,14 @@ void resetGameSceneForChangeScene();
 /// Requests the fade of type @a fade_type for the pending scene change.
 void gameSceneSetFadeType(u64 fade_type);
 
+/// Returns whether the loading screen has started (in which case a reset cannot begin yet).
+bool hasLoadingScreenStarted();
+
+/// Marks that the final stage generation step still has to run during pre-calc.
+void gameSceneSetNeedStageGenFinalStepInPreCalc();
+/// Returns whether the final stage generation step still has to run during pre-calc.
+bool gameSceneIsNotNeedStageGenFinalStepInPreCalc();
+
 /// Requests the scene change to @a map_name at @a pos_name, using the given start type.
 void requestChangeScene(const sead::SafeString& map_name, const sead::SafeString& pos_name,
                         s32 start_type, bool is_stage_select);

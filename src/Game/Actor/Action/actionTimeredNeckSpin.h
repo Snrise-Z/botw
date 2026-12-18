@@ -18,7 +18,7 @@ public:
     void loadParams_() override;
 
     /// Returns the current (smoothed) spin speed.
-    f32 getSpinSpeed() const;
+    f32 getSpinSpeed() const override;
 
 protected:
     void calc_() override;

@@ -33,6 +33,9 @@ public:
     static void setSunazarashiTurnParam(const ksys::act::ActorLinkConstDataAccess& accessor,
                                         void* turn_param);
 
+    /// Resets the look-at camera so that it looks at the player again.
+    void resetLookAtToPlayer();
+
 private:
     // 0x000
     u8 _0[0x860];

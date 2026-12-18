@@ -196,6 +196,10 @@ protected:
     virtual void onPause();
     virtual void onResume();
 
+public:
+    /// Returns the object that implements the concrete event flow, if any.
+    EventFlowControl* getFlowControl() const { return mFlowBase; }
+
 private:
     friend class Context;
 

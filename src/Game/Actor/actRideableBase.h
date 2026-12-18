@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdarg>
+
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
 #include <math/seadVector.h>
@@ -14,6 +16,9 @@ class Message;
 }
 namespace ksys::as {
 class ASList;
+}
+namespace ksys::act {
+class Actor;
 }
 namespace ksys::phys {
 class CharacterController;
@@ -48,6 +53,20 @@ public:
 
         /// Marks the AS controller so that the AS played by playASByName is applied forcefully.
         void requestASForce();
+
+        /// Clears the pending AS when its name is one of the names in the NULL-terminated
+        /// variable argument list @a args; the first name is @a name. Marks an AS request as
+        /// pending when the AS that is currently playing is one of the names.
+        void clearPendingASIfNamedMaybe(const char* name, va_list args);
+
+        /// Cancels the requested AS unless its name is one of the names in the NULL-terminated
+        /// variable argument list @a args; the first name is @a name. Marks an AS request as
+        /// pending when the AS that is currently playing is not one of the names.
+        void cancelRequestedASByNames(const char* name, va_list args);
+
+        /// Whether the pending AS is one of the names in the NULL-terminated variable argument
+        /// list @a args; the first name is @a name.
+        bool isRequestedASAnyOf(const char* name, va_list args);
 
         /// Updates the animation state machine of the rideable.
         /// @param frameScale   scale applied to the frame value of the gear animations
@@ -104,6 +123,10 @@ public:
 
         /// Advances the gear-top ramp by @a value.
         void updateGearAS(f32 value);
+
+        /// Requests the sub slot animations to be synchronised with the gear slots on the next
+        /// update.
+        void requestSubSlotResync();
 
         /// Synchronises the animation of the sub slot with the gear slots.
         void syncSubSlotAS();
@@ -240,14 +263,29 @@ void playASByName(RideableBase::ASController* controller, const sead::SafeString
 void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
                               ksys::phys::CharacterController* cc);
 
+/// Requests the AS the horse should play while the rodeo is being made to stop, and updates the
+/// rideable's ride state flags accordingly. @a force_wait_as skips the check that the wait AS is
+/// already playing; @a is_gear_top and @a was_at_gear_top come from Rideable::ProcLink::mFlags.
+void updateHorseStopAS(ksys::act::Actor* actor, bool force_wait_as, bool is_gear_top,
+                       bool was_at_gear_top);
+
+/// Triggers the rumble effects attached to the AS events of @a as_list.
+void triggerRumbleFromASEvents(ksys::as::ASList* as_list);
+
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
 /// AS name requested when a rideable starts a gear-top ramp.
 extern const sead::SafeString cASNameRideableGearTop;
 /// AS name requested when a rideable starts eating an item the rider is carrying.
 extern const sead::SafeString cASNameRideableEatCarriedItem;
+/// AS name played while a rideable is eating an item off the ground.
+extern const sead::SafeString cASNameRideableEat;
 /// AS name played while a Lynel is being ridden.
 extern const sead::SafeString cASNameRideableRodeo;
+/// AS name played when a rideable is startled.
+extern const sead::SafeString cASNameRideableSurprised;
+/// AS name played while a horse performs the courbette needed to throw off its rider.
+extern const sead::SafeString cASNameRideableCourbetteForRodeo;
 /// AS name played while the rideable is dying.
 extern const sead::SafeString cASNameRideableDead;
 /// AS name played while the rideable is drowning.
