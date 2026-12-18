@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000cc;
 
 MessageReceiverSetParentActor::~MessageReceiverSetParentActor() = default;
 
-int MessageReceiverSetParentActor::receive(const ksys::Message& message) {
+bool MessageReceiverSetParentActor::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

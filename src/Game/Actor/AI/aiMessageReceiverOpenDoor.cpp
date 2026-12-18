@@ -12,7 +12,7 @@ static constexpr u32 cMessageType = 0x08000009;
 // through into the early return path; this build branches to the same return block at the end of
 // the function instead (the compiler tested the same bit and returns the same value, the block
 // placement differs).
-int MessageReceiverOpenDoor::receive(const ksys::Message& message) {
+bool MessageReceiverOpenDoor::receive(const ksys::Message& message) {
     if (uking::act::AttentionBinder::receive(message) & 1)
         return true;
 

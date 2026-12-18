@@ -12,7 +12,7 @@ static constexpr u32 cMessageType = 0x08000001;
 // into the early return path; this build branches to the same return block at the end of the
 // function instead (the compiler tested the same bit and returns the same value, the block
 // placement differs).
-int MessageReceiverGrab::receive(const ksys::Message& message) {
+bool MessageReceiverGrab::receive(const ksys::Message& message) {
     if (AttentionBinder::receive(message) & 1)
         return true;
 

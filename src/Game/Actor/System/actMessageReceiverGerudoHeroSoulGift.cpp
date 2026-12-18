@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x0800009b;
 
 MessageReceiverGerudoHeroSoulGift::~MessageReceiverGerudoHeroSoulGift() = default;
 
-int MessageReceiverGerudoHeroSoulGift::receive(const ksys::Message& message) {
+bool MessageReceiverGerudoHeroSoulGift::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000dc;
 
 MessageReceiverPriestBossPhaseEndState::~MessageReceiverPriestBossPhaseEndState() = default;
 
-int MessageReceiverPriestBossPhaseEndState::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossPhaseEndState::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -13,7 +13,7 @@ namespace uking::ai {
 /// Receives the "repair parts" message (0x0800001f) sent to an actor that owns reusable parts.
 class MessageReceiverRepairParts : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     /// Link to the actor that requested the repair, together with the lock that protects it.
     /* 0x38 */ uking::act::LockedProcLink mTargetLink;

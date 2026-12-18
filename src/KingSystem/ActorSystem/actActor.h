@@ -322,6 +322,10 @@ public:
     /// Resets the actor's position and rotation (either argument may be null).
     void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
+    /// Returns the actor's main rigid body, preferring the body of its character controller when
+    /// the actor has one. The body (0x71011d7c18) has not been decompiled yet; only its signature
+    /// is known.
+    phys::RigidBody* getPhysicsMainBody();
     /// Replaces the actor's main body with @a body and returns the previous main body, or null
     /// if @a body is not part of the actor's physics. The body (0x71011db364) has not been
     /// decompiled yet; only its signature is known.

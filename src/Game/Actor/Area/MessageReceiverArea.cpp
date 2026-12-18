@@ -20,7 +20,7 @@ void copyAreaLocationMessageInfoMaybe(AreaLocationInfo& dest, const AreaLocation
 
 // NON_MATCHING: the two operand address computations for the BaseProcLink assignment are
 // scheduled in the opposite order; the copied values are identical.
-int MessageReceiverAreaLocation::receive(const ksys::Message& message) {
+bool MessageReceiverAreaLocation::receive(const ksys::Message& message) {
     if (message.getType().value != action::AreaLocationInfo::cMessageType)
         return false;
 
@@ -50,7 +50,7 @@ namespace uking {
 
 // NON_MATCHING: the destination link address is materialised in a temporary and copied into the
 // argument register instead of being formed directly; the copied values are identical.
-int MessageReceiverAreaInOut::receive(const ksys::Message& message) {
+bool MessageReceiverAreaInOut::receive(const ksys::Message& message) {
     if (message.getType().value != action::MessageSenderPlayerAreaInOut::cMessageType)
         return false;
 

@@ -10,7 +10,7 @@ static constexpr u32 cMessageType = 0x080000de;
 MessageReceiverPriestBossIronBallStateMaybe::~MessageReceiverPriestBossIronBallStateMaybe() =
     default;
 
-int MessageReceiverPriestBossIronBallStateMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossIronBallStateMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 
