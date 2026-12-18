@@ -5,7 +5,9 @@
 #include <environment/aglEnvObjBuffer.h>
 #include <math/seadMatrix.h>
 
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureData.h"
 
 namespace sead {
 class Heap;
@@ -36,9 +38,12 @@ public:
     u8 _00[0x178];
     /// The light map this one is grouped under; null when the light map is a root.
     LightMap* mParent;  // 0x178
-    u8 _180[0x428 - 0x180];
-    u8 mFlags;          // 0x428
-    u8 mLightMapIndex;  // 0x429
+    u8 _180[0x190 - 0x180];
+    /// The light map texture of this light map.
+    TextureSampler mTextureSampler;  // 0x190
+    TextureData mTextureData;        // 0x300
+    u8 mFlags;                       // 0x428
+    u8 mLightMapIndex;               // 0x429
     u8 _42a[0x7d0 - 0x42a];
     /// The sub light maps of this light map.
     LightMap** mSubLightMaps;  // 0x7d0
@@ -78,7 +83,10 @@ public:
     u8 _0[0x1d8];
     /// The light maps the manager owns.
     sead::Buffer<LightMap> mLightMaps;  // 0x1d8
-    u8 _1e8[0x3008 - 0x1e8];
+    u8 _1e8[0x8c8 - 0x1e8];
+    /// The light map texture the light maps of the manager are rendered from.
+    TextureSampler mTextureSampler;  // 0x8c8
+    u8 _a38[0x3008 - 0xa38];
 };
 KSYS_CHECK_SIZE_NX150(LightMapMgr, 0x3008);
 
