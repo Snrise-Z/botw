@@ -23,6 +23,7 @@ public:
         mProcLink.mLink.acquire(actor, false);
         mProcLink.mLock.unlock();
     }
+
     ~MessageSenderDropNecklacePart() override;
 
     void* getUserData() override { return &mProcLink; }

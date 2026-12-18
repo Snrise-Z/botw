@@ -22,6 +22,8 @@ public:
     virtual void resetLiftState();
     /// Puts the actor into the AI child state that matches how it is currently being carried.
     virtual void changeToInitialChild();
+    /// Puts the actor into the "通常" (normal) child state, i.e. not being carried.
+    void changeToNormalChild();
     /// Whether the actor is in the "通常" (normal) child state, i.e. not being carried.
     virtual bool isNormalState() const;
     /// Called when the actor is grabbed.
