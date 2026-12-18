@@ -17,6 +17,10 @@ public:
     /// Stops every vibration pattern that is currently playing.
     void stop();
 
+    /// Sets the strength of the vibration with the given id. Ids outside [0, 3] and negative
+    /// strengths are ignored.
+    void setStrength(s32 id, f32 strength);
+
 private:
     u8 _28[0x898];  // 0x28
 };

@@ -76,7 +76,7 @@ public:
     virtual void preDelete1();
     virtual s64 getDamagePos() { return 0; }
     virtual s64 getDamageNormal() { return 0; }
-    virtual s32 getPosition() { return 0; }
+    virtual bool getPosition(sead::Vector3f* pos) { return false; }
     virtual bool getDamageDir(sead::Vector3f* dir) { return false; }
 
     /// Writes the normalized damage direction to @a dir. Falls back to getDamageDir() when there

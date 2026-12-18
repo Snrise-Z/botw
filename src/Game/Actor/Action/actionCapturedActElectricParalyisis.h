@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionElectricParalysis.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -21,6 +22,9 @@ protected:
 
     // static_param at offset 0x40
     const float* mPauseDelayFrames_s{};
+    /// Counts down while the actor is paused; a negative pause delay pauses indefinitely.
+    ksys::Timer mTimer;  // 0x48
 };
+KSYS_CHECK_SIZE_NX150(CapturedActElectricParalyisis, 0x58);
 
 }  // namespace uking::action

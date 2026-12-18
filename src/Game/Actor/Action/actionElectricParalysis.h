@@ -9,7 +9,7 @@ class ElectricParalysis : public StopBase {
     SEAD_RTTI_OVERRIDE(ElectricParalysis, StopBase)
 public:
     explicit ElectricParalysis(const InitArg& arg);
-    ~ElectricParalysis() override;
+    ~ElectricParalysis() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
