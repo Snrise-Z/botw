@@ -91,6 +91,8 @@ target_sources(uking PRIVATE
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxResMaterial.cpp
+  gfxResMaterial.h
   gfxRingLocationalLight.cpp
   gfxRingLocationalLight.h
   gfxSearchLocationalLight.cpp
@@ -116,5 +118,4 @@ target_sources(uking PRIVATE
   gsysLayer3D.h
   gsysLayerTexture.cpp
   gsysLayerTexture.h
-  gsysSystemTask.h
 )

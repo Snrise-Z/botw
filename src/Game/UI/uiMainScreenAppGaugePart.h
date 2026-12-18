@@ -1,13 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "Game/UI/uiPickUpWinMaterial.h"
+#include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace ksys::res {
-class Handle;
-}
 
 namespace sead {
 class Heap;
@@ -23,8 +21,27 @@ namespace uking::ui {
 /// The rune cooldown gauge shown on the main screen (the "app gauge").
 class MainScreenAppGaugePart {
 public:
-    MainScreenAppGaugePart();
+    MainScreenAppGaugePart() = default;
     virtual ~MainScreenAppGaugePart();
+
+    /// Unloads the part's icon resource, detaches the loaded texture from the materials and resets
+    /// the item state. Used when the part's screen is unloaded and when the part is destroyed.
+    // Defined in the class so that the screens that hold the part inline it.
+    void unloadAndReset() {
+        if (mHandle) {
+            mHandle->requestUnload();
+            const auto texture_info = &mTextureInfo;
+            if (mMaterial0)
+                materialTexMap(mMaterial0)->mTexture = texture_info;
+            if (mMaterial1)
+                materialTexMap(mMaterial1)->mTexture = texture_info;
+        }
+
+        mCurrentItem = -1;
+        mPrevItem = -1;
+        mState = -1;
+        mPrevState = -1;
+    }
 
     void init(eui::LayoutEx* layout, sead::Heap* heap);
     void update();

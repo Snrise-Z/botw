@@ -267,6 +267,11 @@ public:
     /// argument (flags).
     bool setObjectValue(s32 object_id, s32 /*flags*/, f32 value);
 
+    /// Like setObjectValue() but clamps @a value to 1.0 when @a clamp is set. The @a flags
+    /// argument is ignored; it is present in the original signature.
+    /// The body (0x710115efd0) has not been decompiled yet; only its signature is known.
+    bool setObjectValueClamped(s32 object_id, f32 value, bool clamp, s32 flags);
+
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
 
