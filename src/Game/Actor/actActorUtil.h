@@ -327,6 +327,9 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// The rate at which the game world runs while slow motion is active (a fraction of normal time).
+extern const f32 cSlowTimeRate;
+
 /// @return whether the site boss accessed by @a accessor has been damaged.
 /// The body (0x71002d3a68) has not been decompiled yet; only its signature is known.
 bool siteBossHasDamage(const ksys::act::ActorLinkConstDataAccess& accessor);
