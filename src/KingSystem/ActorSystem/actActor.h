@@ -749,6 +749,7 @@ protected:
     friend class ai::RootAi;
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
+    friend class uking::MagneComponent;
 
     struct ActorRef {
         Actor* actor;
@@ -905,7 +906,8 @@ protected:
     /* 0x714 */ float mLodLoadDistanceMultiplier = 1.0;
     /* 0x718 */ float _718 = 0.0;
     /* 0x71c */ sead::BitFlag32 mSignals;
-    /* 0x720 */ sead::BitFlag32 _720;
+    /// Non-zero when the actor uses the lower Magnesis velocity limit.
+    /* 0x720 */ sead::BitFlag32 mMagneForceFlags;
     /* 0x728 */ void* _728 = nullptr;
     /* 0x730 */ u16 _730 = 0;
     /* 0x732 */ sead::BitFlag16 mDrawDistanceFlags;
