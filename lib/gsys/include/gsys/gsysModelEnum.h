@@ -79,6 +79,26 @@ enum class PassType {
     ReducedBuffer,
 };
 
+/// The shader assignment type of a shape: the pass the shader program of the shape is used for.
+enum class ShaderAssignType {
+    /// The main pass of the model.
+    Material,
+    ZOnly,
+    GBuffer,
+    DepthSilhouette,
+    Dilate,
+    Reflection,
+    SSSSS,
+    CubeMap,
+    DepthShadow,
+    XluZPrePass,
+    Visualize,
+    User0,
+    User1,
+    User2,
+    User3,
+};
+
 /// The render state a polygon offset is applied to.
 enum class PolygonOffsetType {
     Opa = 1,
