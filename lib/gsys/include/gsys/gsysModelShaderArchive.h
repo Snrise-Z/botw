@@ -12,8 +12,9 @@ class Heap;
 }
 
 namespace gsys {
+class G3dResMaterialEx;
 class G3dResShaderProgramEx;
-}
+}  // namespace gsys
 
 namespace nn::g3d {
 class ResMaterial;
@@ -42,6 +43,8 @@ public:
     const sead::SafeString& getName() const { return mName; }
 
 private:
+    friend class G3dResMaterialEx;
+
     /// The extended shader programs of a single shading model of the archive.
     struct ShaderProgramCache {
         /* 0x00 */ sead::CriticalSection mCS;
