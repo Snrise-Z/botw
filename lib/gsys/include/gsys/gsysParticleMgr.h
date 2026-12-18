@@ -35,6 +35,10 @@ public:
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;
 
+    /// Runs the stream out calculation of the emitters of the given draw argument.
+    void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
+                                          const ParticleDrawArg* arg, u32 param);
+
     /// The render flags of the particle system.
     enum class Flag : u32 {
         /// The water effect is rendered with a compute shader.

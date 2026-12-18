@@ -31,6 +31,7 @@ public:
 
     private:
         friend class ModelSceneContext;
+        friend class ModelSceneBuffer;
 
         agl::RenderBuffer mRenderBuffer;        // 0x000
         agl::RenderTargetColor mColor0;         // 0x068
@@ -102,6 +103,9 @@ public:
         u64 _3870;                         // 0x3870
     };
     KSYS_CHECK_SIZE_NX150(Context, 0x3878);
+
+    RenderBufferContext();
+    virtual ~RenderBufferContext();
 
     /// Clears the render buffers of the screen buffer that is drawn for the given view index.
     void clear(s32 view_index);

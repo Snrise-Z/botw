@@ -19,8 +19,12 @@ public:
 protected:
     void calc_() override;
 
+    f32 getDistanceThreshold() const override;
+
     // map_unit_param at offset 0x48
     const float* mRange_m{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForkMoveDistanceCheckByMapUnit, 0x50);
 
 }  // namespace uking::action
