@@ -13,6 +13,7 @@ namespace ksys::act {
 
 class ActorLinkConstDataAccess;
 class AttClient;
+class BaseProcLink;
 
 enum class AttType {
     Action = 0,
@@ -98,6 +99,9 @@ public:
 
     /// Acquires the actor the attention system currently points at.
     bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
+
+    /// Writes the attention target actor's proc link to @a link and returns whether there is one.
+    bool getAttentionTargetActor(BaseProcLink* link);
 
     /// Returns whether the attention system is currently pointing at an actor whose action code
     /// is @p action_code.
