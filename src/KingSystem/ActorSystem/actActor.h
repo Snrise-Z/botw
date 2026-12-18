@@ -607,7 +607,8 @@ public:
     virtual void beforeModelMatrixUpdate();
     /// Advances the actor's bone control and reports whether it succeeded.
     virtual bool calcBoneControl();
-    virtual void nullsub_7100000ab0();
+    /// Recomputes the links of the actors held by this actor's weapons.
+    virtual void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors);
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
     /// reason is written to @a out_reason.

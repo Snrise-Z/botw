@@ -38,9 +38,9 @@ class WeaponBase;
 
 namespace uking::act {
 
-/// Returns the weapon name to fall back to for a Bokoblin whose equipment item parameter is
-/// "Default" or missing.
-/// The name only describes the caller; the body (0x710073de80) has not been decompiled yet.
+/// Returns the fallback weapon name for the given equipment item name, which the caller passes in
+/// when creating an initial weapon (the item name is not "Default").
+/// The body (0x710073de80) has not been decompiled yet.
 const char* getFallbackBokoWeaponName(const sead::SafeString& name);
 
 class EnemyDamageStatus;
@@ -116,8 +116,6 @@ public:
 
     /// Returns whether the enemy is currently blocking with its shield.
     bool isGuard() override;
-    /// Returns whether the enemy just blocked an attack (a parry).
-    bool isGuardJust() override;
 
     /// Equips the weapon created by createInitialWeapons in the given slot.
     virtual bool equipCreatedWeaponMaybe(s32 slot, ksys::act::WeaponBase* weapon);
@@ -188,8 +186,8 @@ public:
     /// Equips the enemy with its initial weapons.
     bool createInitialWeapons() override;
 
-    /// Equips @a weapon in the given slot.
-    bool equipWeapon(s32 slot, ksys::act::WeaponBase* weapon, bool a, bool b) override;
+    /// Equips @a weapon in the given slot. Both flags are ignored by the original.
+    bool equipWeapon(s32 slot, ksys::act::WeaponBase* weapon, bool, bool) override;
     /// Writes the name of the arrow the enemy shoots into @a out.
     bool getArrowName(sead::BufferedSafeString* out) const override;
     /// Returns the name of the equipment item parameter of @a slot, or null if there is none.
@@ -257,6 +255,7 @@ private:
         return mWeaponSlots[0];
     }
 
+    /// Slots whose weapon has been equipped.
     /* 0x0e80 */ sead::BitFlag8 mEquippedWeaponMask;
     /// Slots whose weapon actor has been created by createInitialWeapons.
     /* 0x0e81 */ sead::BitFlag8 mCreatedWeaponMask;

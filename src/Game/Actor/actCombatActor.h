@@ -42,7 +42,7 @@ public:
     void dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
 
     /// Recomputes the links of the actors held by this actor's weapons.
-    void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors);
+    void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors) override;
 
     // The virtuals below are declared in vtable order because subclasses override them and the
     // slots have to line up with the original binary.

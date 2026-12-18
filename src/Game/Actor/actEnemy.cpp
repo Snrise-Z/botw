@@ -261,11 +261,15 @@ uking::act::Rideable* Enemy::getRideable() {
     return sead::DynamicCast<Rideable>(mRideable);
 }
 
+// NON_MATCHING: only code generation differs. Because the inlined getProcLink() accessor is
+// called on the cast pointer, the compiler assumes the pointer is non-null inside the accessor
+// and merges the null check into the address computation instead of testing the pointer
+// separately. The result is identical.
 uking::act::Rideable::ProcLink* Enemy::getRiderLink() {
     auto* rideable = sead::DynamicCast<Rideable>(mRideable);
     if (!rideable)
         return nullptr;
-    return &rideable->mProcLink;
+    return &rideable->getProcLink();
 }
 
 uking::act::Rideable* Enemy::getRideableUnchecked() {
@@ -276,6 +280,8 @@ ksys::act::LifeRecoverInfo* Enemy::getLifeRecoverInfo() {
     if (!mLifeRecoverInfo)
         return nullptr;
 
+    // The volatile keeps the bit index in memory so the original's stack store/reload is
+    // reproduced.
     const volatile s32 bit = ksys::act::LifeRecoverInfo::FlagBit_Enabled;
     const u8 mask = sead::BitFlag8::makeMask(bit);
     const sead::BitFlag8 flags(mLifeRecoverInfo->mFlags);
