@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    friend bool getAvailableEnemyWeaponLink(EnemyNoiseTarget* ai, ksys::act::BaseProcLink* out);
+    friend bool findNearbyUnheldShield(EnemyNoiseTarget* ai);
+
     // aitree_variable at offset 0x38
     bool* mIsTrgChangeUnderWaterState_a{};
     // static_param at offset 0x40
@@ -42,6 +46,11 @@ protected:
     const float* mUnReachableToRepathDist_s{};
     // static_param at offset 0x98
     const float* mTooFarPathDist_s{};
+
+    // Members in [0xa0, 0xc8) are not modelled yet.
+    u8 _a0[0x28];  // 0xa0
+                   /// Link to the unheld shield the enemy is moving towards.
+    /* 0xc8 */ ksys::act::BaseProcLink mShieldLink;
 };
 
 }  // namespace uking::ai
