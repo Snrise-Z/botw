@@ -41,6 +41,11 @@ class Heap;
 class WorkerMgr;
 }  // namespace sead
 
+namespace agl {
+class DrawContext;
+class RenderBuffer;
+}  // namespace agl
+
 namespace gsys {
 
 /// A scene that manages the models of the game world.
@@ -137,6 +142,10 @@ private:
     void invokeCalcWorld_(s32 index);
     void invokeCalcRenderView_(s32 index, s32 view);
     void invokeCalcDrawBackGroundView_(s32 index, s32 view);
+    void calcView(agl::DrawContext* draw_context, s32 view, const agl::RenderBuffer& render_buffer,
+                  bool param);
+    void calcViewGPU(s32 view);
+    void drawBackground(agl::DrawContext* draw_context, s32 view) const;
 
     /// Queues the jobs of one calculation step and runs them.
     /// \a type selects the job kind, \a num is the number of arguments of that kind and

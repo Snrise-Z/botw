@@ -67,6 +67,8 @@ public:
     void initialize(const CreateArg& arg, agl::env::EnvObjMgr* env_obj_mgr, sead::Heap* heap,
                     sead::Heap* heap2);
     void calcGPU();
+    /// Draws the decals of the scene's background.
+    void drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext* context) const;
 
     /// True if the scene has a cloud effect to draw.
     bool isCloudEnabled() const;

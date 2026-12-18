@@ -90,6 +90,9 @@ public:
     sead::Camera* getRenderCamera() const;
     sead::Projection* getRenderProjection() const;
 
+    /// The camera substituted when a layer does not have a render camera of its own.
+    static sead::LookAtCamera sDefaultCamera;
+
     /// A debug camera and the parameters that it can be adjusted with.
     class DebugInfo {
     public:
