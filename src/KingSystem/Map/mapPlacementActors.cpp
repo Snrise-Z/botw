@@ -363,9 +363,9 @@ PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_crea
     memset(pool_mem, 0, sizeof(act::PreActorPool));
     mPreActorPool = new (pool_mem) act::PreActorPool(heap, num_objs);
     mAreaMgr = new (heap, 8) PlacementAreaMgr();
-    mDragonFire = nullptr;
-    mDragonIce = nullptr;
-    mDragonElectric = nullptr;
+    mDragons[static_cast<s32>(Dragon::Fire)] = nullptr;
+    mDragons[static_cast<s32>(Dragon::Ice)] = nullptr;
+    mDragons[static_cast<s32>(Dragon::Electric)] = nullptr;
 
     mActorModels.initOffset(0);
     mInnerDataIdx = 0;
@@ -858,11 +858,11 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
 
     if (data.mFlags.isOnBit(ActorData::Flag::Dragon)) {
         if (data.mActorName == "Enemy_Dragon_Fire")
-            mDragonFire = obj;
+            mDragons[static_cast<s32>(Dragon::Fire)] = obj;
         if (data.mActorName == "Enemy_Dragon_Ice")
-            mDragonIce = obj;
+            mDragons[static_cast<s32>(Dragon::Ice)] = obj;
         if (data.mActorName == "Enemy_Dragon_Electric")
-            mDragonElectric = obj;
+            mDragons[static_cast<s32>(Dragon::Electric)] = obj;
     }
 
     obj->getFlags0().set(Object::Flag0::StaticCompoundInstanceEnableRequested);
