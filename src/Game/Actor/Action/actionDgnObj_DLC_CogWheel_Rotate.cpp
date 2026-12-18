@@ -8,10 +8,11 @@
 
 namespace uking::action {
 
-// NON_MATCHING: codegen only; the constant member initialisers are scheduled and merged
-// differently (two adjacent constant floats are stored as a pair of 32-bit registers instead of a
-// single 64-bit store, and the zero-initialised members are paired up differently). The stored
-// values are identical.
+// NON_MATCHING: codegen only; the member initialiser stores are scheduled and paired up
+// differently (the compiler combines the initialisers of neighbouring members into different
+// store pairs than the original did, e.g. the constant 1.0f of a quaternion is paired with the
+// next member instead of the constant 0.0f component before it). Every member is written with the
+// same value as in the original.
 DgnObj_DLC_CogWheel_Rotate::DgnObj_DLC_CogWheel_Rotate(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 

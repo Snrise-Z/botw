@@ -43,7 +43,7 @@ protected:
     /// gear manager reports that the rotation is stopped).
     /* 0x48 */ s32 mCalcCount = 0;
     /// Gear manager rotation angle when the action was entered.
-    /* 0x4c */ f32 mPrevAngle;
+    /* 0x4c */ f32 mPrevAngle = 0.0f;
     /// Default physics frame delta; not read by any function of this class.
     /* 0x50 */ f32 mDefaultFrameDelta = 1.0f / 30.0f;
     /// Sign applied to the gear ratio: +1 for clockwise rotations, -1 otherwise.
@@ -52,7 +52,7 @@ protected:
     /* 0x58 */ f32 mInvGearRatio = 1.0f;
     /* 0x5c */ u32 _5c = 0;
     /// Axis the cog wheel's rotation is applied to.
-    /* 0x60 */ sead::Vector3f mAxis{};
+    /* 0x60 */ sead::Vector3f mAxis{0.0f, 0.0f, 0.0f};
     /// Rotation of the cog wheel's rigid body when the action was entered.
     /* 0x6c */ sead::Quatf mRotation{1.0f, 0.0f, 0.0f, 0.0f};
     /// Inverse of mRotation.
