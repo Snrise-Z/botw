@@ -19,8 +19,9 @@ EffectRadialBlurMgr::~EffectRadialBlurMgr() {}
 // NON_MATCHING: identical logic; the compiler allocates registers and schedules the blur
 // parameter copies differently (the original keeps more counters live and spills fewer values).
 void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlur& radialBlur) {
-    radialBlur.mFlags = 0;
-    radialBlur.mUsedNum = radialBlur.mNum < 0 ? radialBlur.mNum : 0;
+    radialBlur.mSharedData.mFlags = 0;
+    radialBlur.mSharedData.mUsedNum =
+        radialBlur.mSharedData.mElements.size() < 0 ? radialBlur.mSharedData.mElements.size() : 0;
 
     const s32 viewNum = scene->getViewNum();
     s32 written = 0;
@@ -40,24 +41,26 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                     data = &mData[0];
 
                 if (data->mEnabled) {
-                    copyBlurParameter(radialBlur.mInlineElement, data->mBlurParameter);
+                    copyBlurParameter(radialBlur.mSharedData.mInlineElement, data->mBlurParameter);
                     for (s32 view = 0; view < viewNum; view++) {
                         const u32 mask = 1u << view;
                         if (data->mVisibility & mask)
-                            radialBlur.mFlags |= mask;
+                            radialBlur.mSharedData.mFlags |= mask;
                         else
-                            radialBlur.mFlags &= ~mask;
+                            radialBlur.mSharedData.mFlags &= ~mask;
                     }
                 } else {
-                    if (written >= radialBlur.mNum)
+                    if (written >= radialBlur.mSharedData.mElements.size())
                         break;
 
                     // Fall back to the first entry if the destination storage is exhausted.
-                    const s32 index = written < radialBlur.mNum ? written : 0;
-                    copyBlurParameter(radialBlur.mElements[index], data->mBlurParameter);
+                    const s32 index = written < radialBlur.mSharedData.mElements.size() ? written : 0;
+                    copyBlurParameter(radialBlur.mSharedData.mElements[index],
+                                      data->mBlurParameter);
 
-                    const s32 visibleIndex = written < radialBlur.mVisibilityNum ? written : 0;
-                    u32* visibility = &radialBlur.mVisibility[visibleIndex];
+                    const s32 visibleIndex =
+                        written < radialBlur.mSharedData.mVisibility.size() ? written : 0;
+                    u32* visibility = &radialBlur.mSharedData.mVisibility[visibleIndex];
                     for (s32 view = 0; view < viewNum; view++) {
                         const u32 mask = 1u << view;
                         if (data->mVisibility & mask)
@@ -66,7 +69,9 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                             *visibility &= ~mask;
                     }
                     written++;
-                    radialBlur.mUsedNum = written < radialBlur.mNum ? written : radialBlur.mNum;
+                    radialBlur.mSharedData.mUsedNum = written < radialBlur.mSharedData.mElements.size() ?
+                                                          written :
+                                                          radialBlur.mSharedData.mElements.size();
                 }
             }
         } else {
@@ -79,15 +84,18 @@ void EffectRadialBlurMgr::setRadialBlur(ParticleScene* scene, agl::fx::RadialBlu
                     data = &mData[0];
 
                 if (data->mEnabled) {
-                    copyBlurParameter(radialBlur.mInlineElement, data->mBlurParameter);
+                    copyBlurParameter(radialBlur.mSharedData.mInlineElement, data->mBlurParameter);
                 } else {
-                    if (written >= radialBlur.mNum)
+                    if (written >= radialBlur.mSharedData.mElements.size())
                         break;
 
-                    const s32 index = written < radialBlur.mNum ? written : 0;
-                    copyBlurParameter(radialBlur.mElements[index], data->mBlurParameter);
+                    const s32 index = written < radialBlur.mSharedData.mElements.size() ? written : 0;
+                    copyBlurParameter(radialBlur.mSharedData.mElements[index],
+                                      data->mBlurParameter);
                     written++;
-                    radialBlur.mUsedNum = written < radialBlur.mNum ? written : radialBlur.mNum;
+                    radialBlur.mSharedData.mUsedNum = written < radialBlur.mSharedData.mElements.size() ?
+                                                          written :
+                                                          radialBlur.mSharedData.mElements.size();
                 }
             }
         }
