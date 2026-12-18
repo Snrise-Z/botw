@@ -52,8 +52,12 @@ public:
 
 private:
     u8 _00[0x240];
-    // 0x240
-    s32 mCascadeNum = 0;
+
+public:
+    /// The number of cascades the shadow was initialized with.
+    s32 mCascadeNum = 0;  // 0x240
+
+private:
     u8 _244[0x2a0 - 0x244];
 
 public:
@@ -68,11 +72,19 @@ public:
     f32* mCascadeDepthRanges;  // 0x320
 
 private:
-    u8 _328[0x378 - 0x328];
+    u8 _328[0x368 - 0x328];
+
+public:
+    /// The near/far margin of each cascade, one entry per cascade.
+    f32* mCascadeNearFarMargins;  // 0x368
+
+private:
+    u8 _370[0x378 - 0x370];
+
+public:
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
 
-public:
     /// The cascade of @a index; cascades past the end use the first one.
     const DepthShadowUnit& getUnit(s32 index) const {
         return static_cast<u32>(index) < static_cast<u32>(mUnits.size()) ?
@@ -80,7 +92,12 @@ public:
                    mUnits.front();
     }
 
-public:
+    DepthShadowUnit& getUnit(s32 index) {
+        return static_cast<u32>(index) < static_cast<u32>(mUnits.size()) ?
+                   *mUnits.unsafeGet(index) :
+                   mUnits.front();
+    }
+
     // 0x388
     ShadowMap mShadowMap;
 

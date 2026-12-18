@@ -1088,6 +1088,8 @@ target_sources(uking PRIVATE
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.h
+  aiIsFlyingBalloonActorFilter.cpp
+  aiIsFlyingBalloonActorFilter.h
   aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
   aiItemAmiiboRoot.cpp
