@@ -17,6 +17,9 @@ class Message;
 namespace ksys::as {
 class ASList;
 }
+namespace ksys::act {
+class Actor;
+}
 namespace ksys::phys {
 class CharacterController;
 }
@@ -260,6 +263,15 @@ void playASByName(RideableBase::ASController* controller, const sead::SafeString
 void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
                               ksys::phys::CharacterController* cc);
 
+/// Requests the AS the horse should play while the rodeo is being made to stop, and updates the
+/// rideable's ride state flags accordingly. @a force_wait_as skips the check that the wait AS is
+/// already playing; @a is_gear_top and @a was_at_gear_top come from Rideable::ProcLink::mFlags.
+void updateHorseStopAS(ksys::act::Actor* actor, bool force_wait_as, bool is_gear_top,
+                       bool was_at_gear_top);
+
+/// Triggers the rumble effects attached to the AS events of @a as_list.
+void triggerRumbleFromASEvents(ksys::as::ASList* as_list);
+
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
 /// AS name requested when a rideable starts a gear-top ramp.
@@ -270,6 +282,10 @@ extern const sead::SafeString cASNameRideableEatCarriedItem;
 extern const sead::SafeString cASNameRideableEat;
 /// AS name played while a Lynel is being ridden.
 extern const sead::SafeString cASNameRideableRodeo;
+/// AS name played when a rideable is startled.
+extern const sead::SafeString cASNameRideableSurprised;
+/// AS name played while a horse performs the courbette needed to throw off its rider.
+extern const sead::SafeString cASNameRideableCourbetteForRodeo;
 /// AS name played while the rideable is dying.
 extern const sead::SafeString cASNameRideableDead;
 /// AS name played while the rideable is drowning.
