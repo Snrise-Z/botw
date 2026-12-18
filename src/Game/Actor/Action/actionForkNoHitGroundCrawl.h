@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -24,6 +25,10 @@ protected:
     const float* mEndRadius_s{};
     // dynamic_param at offset 0x30
     sead::Vector3f* mTargetPos_d{};
+    // 0x38
+    ksys::VFRValue mSpeed{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForkNoHitGroundCrawl, 0x48);
 
 }  // namespace uking::action

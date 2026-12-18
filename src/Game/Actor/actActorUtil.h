@@ -221,6 +221,14 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether there is a clear line of sight from @a from to @a to on @a actor's nav mesh,
+/// within the given @a length and @a angle limits (negative values select the defaults). The hit
+/// position is written to @a hit_pos when it is not null.
+/// The body (0x710072f99c) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromPosToPos(f32 length, f32 angle, ksys::act::Actor* actor,
+                                         const sead::Vector3f& from, const sead::Vector3f& to,
+                                         sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
 /// @a out_pos is written when it is not null.
 /// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
@@ -331,6 +339,9 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
+
+/// The rate at which the game world runs while slow motion is active (a fraction of normal time).
+extern const f32 cSlowTimeRate;
 
 /// @return whether the site boss accessed by @a accessor has been damaged.
 /// The body (0x71002d3a68) has not been decompiled yet; only its signature is known.
@@ -633,6 +644,10 @@ void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* p
 /// @return whether the actor is at or past the end of its rail.
 /// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
 bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
+
+/// @return whether @a actor is within @a distance of its home position.
+/// The body (0x710072c9fc) has not been decompiled yet; only its signature is known.
+bool canReturnAlongPlacementRail(ksys::act::Actor* actor, f32 distance);
 
 /// @return which divine beast @a map_name is the remains of.
 /// The body (0x71002ca850) has not been decompiled yet; only its signature is known.

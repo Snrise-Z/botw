@@ -70,7 +70,7 @@ public:
     virtual bool isHostIOEnabled() const override;
     virtual s32 getObjType() const override;
     virtual void copyFromImpl_(const ModelRig& other);
-    virtual s16 getTypeID() const;
+    virtual s32 getTypeID() const;
     virtual void bind(Model* model);
     virtual void bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name);
     virtual void bindMaterial_(Model* model, const MaterialAccessKey& key,

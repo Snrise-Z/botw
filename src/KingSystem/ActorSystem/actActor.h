@@ -571,6 +571,8 @@ public:
     virtual f32 getModelOpacity();
     /// Sets the model opacity scale; marks the model as dirty when it changes.
     void setModelOpacity(f32 opacity);
+    /// Sets the model opacity the actor starts fading in from.
+    void setStartModelOpacity(f32 opacity) { mStartModelOpacity = opacity; }
     virtual bool isModelReady();
     /// Returns the rigid body the magne system acts on, or null if there is none.
     virtual void getMagneRigidBodyMaybe();

@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkTimerBase.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 ForkTimerBase::ForkTimerBase(const InitArg& arg) : Fork(arg) {}
@@ -26,4 +28,20 @@ void ForkTimerBase::calc_() {
     Fork::calc_();
 }
 
+s32 ForkTimerBase::getInitialTimer() {
+    return 0;
+}
+
+f32 ForkTimerBase::getTimerRate() const {
+    return 1.0f;
+}
+
 }  // namespace uking::action
+
+namespace uking::act {
+
+// Defined here (rather than in the as-yet un-decompiled actActorUtil.cpp) so that the slow-motion
+// rate stays an external symbol and is loaded through the GOT, as in the original binary.
+const f32 cSlowTimeRate = 0.05f;
+
+}  // namespace uking::act
