@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiDragonIceWaitRunel.h"
 
+#include "Game/Actor/actDragon.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 DragonIceWaitRunel::DragonIceWaitRunel(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,8 +14,17 @@ bool DragonIceWaitRunel::init_(sead::Heap* heap) {
 }
 
 void DragonIceWaitRunel::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (auto* dragon = sead::DynamicCast<uking::act::Dragon>(mActor)) {
+        if (dragon->isGrudgeAlive())
+            changeChild("怨念待機");
+        else
+            changeChild("正常待機");
+    }
+
+    mFlags.set(Flag::Changeable);
 }
+
+void DragonIceWaitRunel::calc_() {}
 
 void DragonIceWaitRunel::leave_() {
     ksys::act::ai::Ai::leave_();

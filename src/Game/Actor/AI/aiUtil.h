@@ -289,6 +289,12 @@ bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallba
 /// Registers @a callback for the damage event @a event_id on @a actor.
 void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
 
+/// Loads the four part parameters of the part at @a index into @a params, which points to four
+/// consecutive strings ("PartsKey%d", "RigidBodyName%d", "EntitySensorName%d" and
+/// "ModelMatrialName%d").
+/// The body (0x71005e1be8) has not been decompiled yet; only its signature is known.
+void loadPartsParamsByIndex(void* params, const ksys::act::ai::ActionBase* action, s32 index);
+
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
                               ksys::act::Actor* actor);
