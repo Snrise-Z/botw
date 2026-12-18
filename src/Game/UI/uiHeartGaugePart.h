@@ -54,9 +54,7 @@ private:
     /// How far the heart alert animation got: 0 = no alert, 1 = waiting for the gauge to reach
     /// its target value, 2 = waiting for @a mTimer to run out.
     u8 mAlertState;        // 0x19
-    u8 _1a[2];             // 0x1a
     DurationTimer mTimer;  // 0x1c
-    u8 _34[0x38 - 0x34];   // 0x34
 
     void updateLifeValue(bool animate);
     void updateMaxHearts(bool animate);

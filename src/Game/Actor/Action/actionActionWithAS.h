@@ -10,6 +10,7 @@ class ActionWithAS : public StopBase {
 public:
     explicit ActionWithAS(const InitArg& arg);
 
+    bool isFinished() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
 
 protected:

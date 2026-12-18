@@ -5,12 +5,14 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Graphics/aglFxOfxBase.h"
 #include "KingSystem/Graphics/aglIndexStream.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglVertexBuffer.h"
 #include "KingSystem/Utils/Types.h"
 #include "common/aglGPUMemBlock.h"
 #include "common/aglTextureData.h"
+#include "environment/aglEnvObjBuffer.h"
 
 namespace sead {
 class Heap;
@@ -21,6 +23,28 @@ namespace agl::fx {
 /// The manager that owns the occluded effects.
 class OccludedEffectMgr {
 public:
+    /// The arguments used to create the occluded effects and their presets.
+    class CreateArg {
+    public:
+        virtual ~CreateArg();
+
+        /// Searches the name of the given preset among the presets of the preset type with the
+        /// given index. Returns the index of the preset, or -1 when there is none.
+        s32 searchPresetTypeIndex(const OfxBase::PresetBase* preset, int preset_type_index) const;
+
+    private:
+        // The base classes and the members in between have not been decompiled yet.
+        u8 _8[0x138 - 8];  // 0x008
+        /// The buffer that holds the presets of every preset type.
+        const agl::env::EnvObjBuffer* mpPresetBuffer;  // 0x138
+        u8 _140[0x34c - 0x140];                        // 0x140
+        /// The EnvObj type id of every preset type.
+        s32 mPresetType[0x80];   // 0x34c
+        u8 _54c[0x74c - 0x54c];  // 0x54c
+        /// The number of presets of every preset type.
+        s32 mPresetNum[0x80];  // 0x74c
+    };
+
     /// One vertex of an occluded effect's volume mesh.
     struct Vtx {
         sead::Vector2f mPosition;  // 0x0
