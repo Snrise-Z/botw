@@ -227,8 +227,10 @@ private:
     /* 0x0e88 */ void* mField_e88{};
 
 public:
-    /// Root AI state of the enemy: 4 while it is running and 1 after it has left.
-    /* 0x0e90 */ u32 mField_e90{};
+    /// State of the enemy's life gage (HP bar). HideLifeGage and disableActorPhysicsAndTargeting
+    /// save the previous value, store 1 while the gage must not be shown, and restore it
+    /// afterwards; the Vanish action stores 1 as well.
+    /* 0x0e90 */ u32 mLifeGageState{};
 
 private:
     /* 0x0e98 */ sead::SafeString mField_e98;
