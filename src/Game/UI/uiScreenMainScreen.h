@@ -95,7 +95,7 @@ private:
         s32 mFrame = 0x7fffffff;  // 0x04
     };
 
-    /// Initialises the quest name display. The body (0x7100a1958c) has not been decompiled yet.
+    /// Initialises the quest name display.
     void initQuestNamePart();
 
     /// Resets the boss gauge and the info it displays to their idle state.
@@ -182,19 +182,19 @@ private:
     bool mQuestNameOpened = false;                             // 0x3cc8
     u8 _3cc9[3];                                               // 0x3cc9
     DurationTimer mQuestNameTimer{1.0f};                       // 0x3ccc
-    u8 _3ce4[4];                                               // 0x3ce4
+    u8 _3ce4[4] = {};                                          // 0x3ce4
     MainScreenAppGaugePart mAppGauge;                          // 0x3ce8
     PaSensorPart* mSensorPart = nullptr;                       // 0x3d68
     MainScreenWeatherPart* mWeatherPart = nullptr;             // 0x3d70
     sead::PtrArray<HeroSoulInfo> mHeroSouls;                   // 0x3d78
     HeroSoulInfo* mHeroSoulsBuffer[4];                         // 0x3d88
-    MainScreenSinJuPart* mSinJuParts[4];                       // 0x3da8
+    MainScreenSinJuPart* mSinJuParts[4]{};                     // 0x3da8
     bool mHeroSoulIconsVisible = false;                        // 0x3dc8
     u8 _3dc9 = 0;                                              // 0x3dc9
     /// Set by onStageChange while the main screen is on.
-    bool mHeroSoulIconsDirty = false;   // 0x3dca
-    u8 _3dcb[5];                        // 0x3dcb
-    eui::Animator* mSinJuAnimators[4];  // 0x3dd0
+    bool mHeroSoulIconsDirty = false;     // 0x3dca
+    u8 _3dcb[5];                          // 0x3dcb
+    eui::Animator* mSinJuAnimators[4]{};  // 0x3dd0
 };
 KSYS_CHECK_SIZE_NX150(ScreenMainScreen, 0x3df0);
 

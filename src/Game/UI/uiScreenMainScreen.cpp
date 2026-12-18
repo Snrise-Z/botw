@@ -47,9 +47,9 @@ __attribute__((always_inline)) static s32 compareHeroSoulInfos(const HeroSoulInf
 }
 
 // NON_MATCHING: sead::FixedObjList puts its inline work buffer 4 bytes later than the original
-// library did, so the list set-up uses different displacements; the compiler also keeps the string
-// temporaries in different registers and merges some adjacent member stores. The members, their
-// values and the construction order are otherwise the same.
+// library did, so the list set-up uses different displacements; the compiler also emits the
+// zero-initialisation of the member block in a different order and keeps the string temporaries in
+// different registers. Every member is set to the same value as in the original.
 ScreenMainScreen::ScreenMainScreen() : mHeroSouls(4, mHeroSoulsBuffer) {
     mLocationNameQueue.clear();
     mHeldLocationNames.clear();
