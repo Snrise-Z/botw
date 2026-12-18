@@ -170,6 +170,9 @@ public:
         /// Set after a dynamic map has finished loading so that actor generation is deferred
         /// until the mass renderer has caught up.
         DynamicMapRenderPending = 0x80000,
+        /// Set while actor generation is running during a reset, until the placement manager is
+        /// ready again (mReadyFrameCount reaches 11).
+        ActorGenerationInProgress = 0x800000,
         /// Set when a dynamic map has finished loading and the mass renderer must be refreshed.
         DynamicMapLoaded = 0x100000,
         /// Requests a mass renderer setup with the current traversal results.

@@ -309,7 +309,8 @@ void MassRenderer::requestDraw(map::PlacementMgr* mgr, bool flag) {
             updateDrawBuffers();
     }
 
-    mFlags = mScene->getFadeValue() > 0.0f ? (mFlags | 4) : (mFlags & ~4u);
+    mFlags = mScene->getFadeValue() > 0.0f ? (mFlags | static_cast<u32>(Flags::Fading)) :
+                                             (mFlags & ~static_cast<u32>(Flags::Fading));
 
     auto* debug = act::ActorDebug::instance();
     if (debug != nullptr && debug->hasFlag(act::ActorDebug::Flag::DisableMassRendererDraw))
