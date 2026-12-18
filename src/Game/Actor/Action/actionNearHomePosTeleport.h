@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void calcTeleportOffset() override;
+    bool canTeleportToPos() override;
 };
 
 }  // namespace uking::action

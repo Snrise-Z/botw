@@ -32,6 +32,7 @@ add_library(gsys OBJECT
   include/gsys/gsysLightResMgr.h
   include/gsys/gsysLightRig.h
   include/gsys/gsysLightRigObj.h
+  include/gsys/gsysLogMgr.h
   include/gsys/gsysMaskedLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
