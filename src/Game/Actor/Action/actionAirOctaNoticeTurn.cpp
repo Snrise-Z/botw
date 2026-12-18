@@ -26,4 +26,6 @@ void AirOctaNoticeTurn::calc_() {
     NoticeTurn::calc_();
 }
 
+void AirOctaNoticeTurn::updateVelocity() {}
+
 }  // namespace uking::action
