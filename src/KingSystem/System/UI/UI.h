@@ -70,6 +70,9 @@ public:
     /// The body (0x71010a5b0c) has not been decompiled yet; only its signature is known.
     bool isBalloonOpenForActor(ksys::act::Actor* actor) const;
 
+    /// The item name that the "get item" demo is currently showing.
+    sead::FixedSafeString<64>& getMessage() { return mMessage; }
+
     /// Returns whether the "get item" demo screen is currently open.
     /// The body (0x71010a5cac) has not been decompiled yet; only its signature is known.
     bool isGetDemoOpen() const;

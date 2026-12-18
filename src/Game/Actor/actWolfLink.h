@@ -2,16 +2,21 @@
 
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
+#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+#include <random/seadGlobalRandom.h>
 #include "Game/Actor/System/actTgtHitFilter.h"
 #include "Game/Actor/System/actTgtHitFilterCallback.h"
 #include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actMessageSender.h"
 #include "Game/Actor/actRainStopsASKeyState.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectWolfLink.h"
 #include "KingSystem/System/StatisticsMgr.h"
 #include "KingSystem/System/Timer.h"
 
@@ -135,6 +140,18 @@ public:
     /// Returns Wolf Link's base attack power, derived from its heart level.
     s32 getBaseAtkPower() override;
 
+    /// Adds a random amount to the chain attack charge, taking the power-up food bonus into
+    /// account, and clamps the result to [0, 100].
+    void chargeChainAttack() {
+        const auto* param = getParam()->getRes().mGParamList->getWolfLink();
+        f32 charge = sead::GlobalRandom::instance()->getF32Range(
+            param->mChainAttackChargeMin.ref(), param->mChainAttackChargeMax.ref());
+        if (mFlags.isOnBit(12))
+            charge += param->mPowerUpFoodChainAttackCharge.ref();
+        charge += mChainAttackCharge;
+        mChainAttackCharge = sead::Mathf::clamp(charge, 0.0f, 100.0f);
+    }
+
     /// Drops the current target.
     void clearTarget();
 
@@ -220,7 +237,8 @@ private:
     /* 0x1674 */ sead::Vector3f mRespawnPos{0.0f, 0.0f, 0.0f};
     /// Cached Wolf Link general parameters.
     /* 0x1680 */ const ksys::res::GParamListObjectWolfLink* mWolfLinkParam{};
-    /* 0x1688 */ u32 _1688{};
+    /// The charge accumulated by chain attacks, in the range [0, 100].
+    /* 0x1688 */ f32 mChainAttackCharge{};
 
 public:
     /// Life requested for Wolf Link before initLife() consumes it; -1 means "not requested".
