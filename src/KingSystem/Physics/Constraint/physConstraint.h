@@ -112,6 +112,9 @@ public:
     /// that instance (0x7100f6a180).
     void addInstanceListener(sead::Heap* heap);
 
+    /// Whether the constraint is enabled (bit 0 of the state flags).
+    bool isEnabled() const { return mFlags & 1; }
+
 private:
     u8 _08[0x28];
     /// Bodies that have not been added to the physics world yet (fallback for getBodyOrPending).
