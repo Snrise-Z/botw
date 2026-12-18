@@ -194,6 +194,7 @@ target_sources(uking PRIVATE
   uiSheikSensorGaugeState.h
   uiShortCutItemIconPart.cpp
   uiShortCutItemIconPart.h
+  uiShopInfoSubTextPart.h
   UiShopMgr.h
   uiShortCutListItem.cpp
   uiShortCutListItem.h
