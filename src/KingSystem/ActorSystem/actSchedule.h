@@ -30,7 +30,12 @@ public:
     /// currently driving a node.
     sead::SafeString mCurrentNodeName;  // 0x88
 
-    u8 _98[0x180];  // 0x98
+    u8 _98[0x8c];  // 0x98
+
+    /// Set while the NPC's terror AI is running; it keeps the NPC from reacting to Talk/LockOn.
+    bool mIsTerrorActive = false;  // 0x124
+
+    u8 _125[0xf3];  // 0x125
 
     /// Timeline names that can be picked for the NPC's schedule; which one is used depends on
     /// whether the action path matched the timeline node and on whether that node is a rain
