@@ -481,6 +481,12 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
 
+/// Rotates @a vec towards @a target, limited by @a rate and @a angular_speed_max and by at most
+/// @a max_angle; returns whether @a vec was changed.
+/// The body (0x71011ee70c) has not been decompiled yet; only its signature is known.
+bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 angular_speed_max,
+              f32 max_angle);
+
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
 /// The body (0x7100e7f6fc) has not been decompiled yet; only its signature is known.
@@ -734,6 +740,14 @@ s32 getMainFieldDungeonType(const sead::SafeString& map_name);
 /// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
 ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
 
+/// Sets whether the obstacle-targeting sensor of @a actor ignores obstacles.
+/// The body (0x71007a458c) has not been decompiled yet; only its signature is known.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore_obstacle);
+
+/// Stores @a pos as the BGCamera position of the divine beast of type @a dungeon_type.
+/// The body (0x71002ca6ac) has not been decompiled yet; only its signature is known.
+void setBGCameraPosForDivineBeast(s32 dungeon_type, const sead::Vector3f& pos);
+
 /// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
 /// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
 /// moving on the rail.
@@ -829,6 +843,11 @@ bool isTgtBodyGroupInactiveMaybe(const ksys::act::ActorLinkConstDataAccess& acce
 /// damage reaction for the Arrow attack material. Returns true when there is no damage manager.
 /// The body (0x71006e3cec) has not been decompiled yet; only its signature is known.
 bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Updates the facial animation of the NPC @a npc from the animation currently playing on the
+/// horse @a horse. The body (0x7100713ff4) has not been decompiled yet; only its signature is
+/// known.
+void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
 
 }  // namespace uking::act
 

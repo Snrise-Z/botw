@@ -60,6 +60,7 @@ public:
 private:
     friend class ParticleCS;
     friend class ModelSceneContext;
+    friend class ModelScene;
 
     const agl::TextureSampler* mParticleTexture0;  // 0x008
     const agl::TextureSampler* mParticleTexture1;  // 0x010

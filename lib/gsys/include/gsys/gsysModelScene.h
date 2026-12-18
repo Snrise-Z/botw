@@ -90,6 +90,14 @@ public:
 
     virtual ~ModelScene();
 
+    /// Draws the procedural render unit with the given material index.
+    void drawProcedural(s32 index, ModelRenderCache* cache) const;
+
+    /// Adds the particle group \a group to the view \a view, or to every view when it is negative.
+    void addParticleGroup(s32 group, s32 view);
+    /// Removes every particle group of the view \a view, or of every view when it is negative.
+    void clearParticleGroup(s32 view);
+
     bool isSnapshotMgrEnabled() const;
     void skipDraw();
 
@@ -150,6 +158,9 @@ private:
     void drawOpa(agl::DrawContext* draw_context, s32 view) const;
     void drawXlu(agl::DrawContext* draw_context, s32 view) const;
     void drawPostEffects(agl::DrawContext* draw_context, s32 view) const;
+    void drawFinalImage(agl::DrawContext* draw_context, s32 view) const;
+    /// True if the Z pre-pass of \a view is drawn with the selectable variant.
+    bool isForceZPrePassEnabled(s32 view) const;
     void drawModelXluZPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
                               const agl::TextureData** texture) const;
     void releaseTexture_(agl::DrawContext* draw_context, s32 view) const;
