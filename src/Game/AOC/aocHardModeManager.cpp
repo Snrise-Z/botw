@@ -91,7 +91,7 @@ bool HardModeManager::shouldCreateLifeRecoverInfo(ksys::act::Actor* actor) {
     if (actor->getProfile() == "EnemySwarm")
         return false;
 
-    return actor->getMaxLife() > 1;
+    return actor->getMaxHp() > 1;
 }
 
 bool HardModeManager::shouldApplyMasterModeDamageMultiplier(
