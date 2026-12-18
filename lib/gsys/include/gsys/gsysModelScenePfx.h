@@ -12,6 +12,7 @@ class Heap;
 
 namespace gsys {
 
+class ModelSceneContext;
 class ParticleScene;
 
 /// The component that owns the scene's particles.
@@ -31,6 +32,7 @@ public:
 
     void calcGPU();
     void calcGPUDrawBackGround() const;
+    void calcGPUDrawBackGround(ModelSceneContext* context) const;
 
 private:
     u8 _280[0x2e8 - 0x280];  // 0x280
