@@ -67,6 +67,10 @@ void finalizeASWorkTable(WorkEntry* entry);
 /// Walks the list of objects pointed to by @a list and deletes them.
 void destroyObjectList(void** list);
 
+/// Links the animation of the sequence at (@a set_a, @a seq_a) in @a a to the frame range of the
+/// sequence at (@a set_b, @a seq_b) in @a b.
+void linkSequences(ASList* a, ASList* b, s32 set_a, s32 set_b, s32 seq_a, s32 seq_b);
+
 /// Constructs the names of the eight slots stored at @a names.
 void initSlotNames(void* names);
 
@@ -74,9 +78,13 @@ void initSlotNames(void* names);
 f32 getSlotFrame(void* slot);
 /// Callback used by ASList::getSequenceValue to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
+/// Callback used by ASList::getSequenceValue to read the end frame of a sequence slot.
+f32 getSlotEndFrame(void* slot);
 
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
+/// Callback used by ASList::invokeSequenceCallback to test the first state flag of an AS entry.
+bool isEntryState1(void* entry, const void* arg, s32 id, bool only_active);
 
 /// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
@@ -230,6 +238,16 @@ public:
 
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
+
+    /// Sets the weight of the animation of the sequence at (@a set_idx, @a seq_idx). When the
+    /// sequence set is bound to the bone pair of this list, the pending partial animation update
+    /// is dropped.
+    void setSequenceWeight(s32 set_idx, s32 seq_idx, f32 weight) const;
+
+    /// Returns whether the frame @a frame of the animation at (@a set_idx, @a seq_idx) lies in the
+    /// range of the sequence that the sequence was linked to. No such sequence also counts as
+    /// being out of range.
+    bool isFrameInRange(s32 set_idx, s32 seq_idx, f32 frame) const;
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);
