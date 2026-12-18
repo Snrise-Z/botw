@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/actWaterExitReactionState.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::as {
@@ -52,7 +54,7 @@ protected:
     sead::SafeString mASName_s{};
 
     // 0x60: the current animation-driven depth rate.
-    f32 mDepthRate = 1.0f;
+    f32 mDepthRate = 0.0f;
     // 0x64: the depth rate used to accelerate the up/down move.
     f32 mDepthAccel = 0.0f;
     // 0x68: the water surface height below the actor.
@@ -61,8 +63,10 @@ protected:
     f32 mTargetDepth = 0.0f;
     // 0x70: offset applied to the target depth.
     f32 mDepthOffset = 0.0f;
-    // 0x74
-    u8 _74[0x14];
+    // 0x74: saves and restores the character controller's motion type.
+    ksys::act::CCAccessor mCCAccessor;
+    // 0x7c: tracks the progress of the water exit reaction.
+    uking::act::WaterExitReactionState mWaterExitReactionState;
 };
 KSYS_CHECK_SIZE_NX150(WaterDepthMoveBase, 0x88);
 
