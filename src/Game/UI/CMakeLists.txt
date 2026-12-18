@@ -58,6 +58,7 @@ target_sources(uking PRIVATE
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
+  uiMapIconEntry.h
   uiMapMarker.cpp
   uiMapMarker.h
   uiMapMarkerData.h
@@ -117,6 +118,7 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
+  uiPaMapPart.h
   uiPaneTable.cpp
   uiPaneTable.h
   uiPaneTouchChecker.cpp

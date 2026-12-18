@@ -16,6 +16,19 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Writes the position the move action is aimed at to @a pos.
+    virtual void getTargetPos(sead::Vector3f* pos) const;
+    /// Recomputes the after image positions and the move destination. Returns whether the
+    /// destination is valid.
+    virtual bool updateMoveDstPos();
+    virtual void changeToMoveStart();
+    virtual void changeToMove();
+    virtual void changeToSlowMove();
+    /// Returns whether the move action may be started.
+    virtual bool shouldStartMove();
+
     // static_param at offset 0x38
     const float* mKeepDistance_s{};
     // static_param at offset 0x40
@@ -32,6 +45,24 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mOldTargetPos_d{};
+
+    // 0x78
+    f32 mCurrentFrame{};
+    // 0x7c
+    f32 _7c{};
+    // 0x80
+    f32 _80{};
+    // 0x84
+    f32 _84{};
+    // 0x88
+    f32 _88{};
+    // 0x8c
+    bool _8c{};
+    /// Positions used by the after image effect. The move action receives the first three as
+    /// "AfterImage0Pos", "AfterImage1Pos" and "MoveDstPos".
+    // 0x90
+    sead::Vector3f mAfterImagePos[4];
 };
+KSYS_CHECK_SIZE_NX150(SiteBossSwordApproachRoot, 0xc0);
 
 }  // namespace uking::ai
