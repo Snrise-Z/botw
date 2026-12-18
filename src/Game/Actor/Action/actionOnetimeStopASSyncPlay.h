@@ -22,5 +22,6 @@ protected:
     // static_param at offset 0x58
     sead::SafeString mSyncASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(OnetimeStopASSyncPlay, 0x68);
 
 }  // namespace uking::action
