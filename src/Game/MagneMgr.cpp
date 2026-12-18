@@ -51,12 +51,12 @@ int MessageReceiverMagneFollowRatio::receive(const ksys::Message& message) {
 // NON_MATCHING: clang coalesces the final slot's stores into one paired store and reuses a
 // combined constant, so the stores for the last slot are merged; all values are identical.
 MagneMgr::GrabState::GrabState()
-    : mEntries{{0, 0.0f}, {0, 0.0f}, {0, 0.0f}, {0, 0.0f}}, mVec1(sead::Vector3f::zero),
-      mRotationXY{0.0f, 0.0f}, mVec2(sead::Vector3f::zero), mRotationScale(1.0f) {
+    : mVelocityAtGrab(sead::Vector3f::zero), mCatchFastCooldown(0), mPlayerDirIndex(0),
+      mVec2(sead::Vector3f::zero), mRotationScale(1.0f) {
     for (s32 i = 0; i < 16; ++i) {
-        mSlots[i].mTimer = 0.0f;
-        mSlots[i].mScaleX = 1.0f;
-        mSlots[i].mScaleY = 1.0f;
+        mSlots[i].mGravityFactor = 0.0f;
+        mSlots[i].mFrictionScale = 1.0f;
+        mSlots[i].mRestitutionScale = 1.0f;
     }
     mRotationZ = 0.0f;
 }
