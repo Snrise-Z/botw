@@ -23,4 +23,16 @@ void LynelArrowAttackSelectOnce::loadParams_() {
     LynelArrowAttackSelectBase::loadParams_();
 }
 
+void LynelArrowAttackSelectOnce::calc_() {
+    LynelArrowAttackSelectBase::calc_();
+}
+
+bool LynelArrowAttackSelectOnce::isFailed() const {
+    return getCurrentChild()->isFailed();
+}
+
+bool LynelArrowAttackSelectOnce::isFinished() const {
+    return getCurrentChild()->isFinished();
+}
+
 }  // namespace uking::ai
