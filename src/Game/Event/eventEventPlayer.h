@@ -27,6 +27,8 @@ void setAutoDimEnabled(EventPlayer* player, bool enabled);
 
 /// Implements the event flow logic of an event that was started by the event system.
 class EventPlayer : public ksys::evt::EventFlowControl {
+    SEAD_RTTI_OVERRIDE(EventPlayer, ksys::evt::EventFlowControl)
+
 public:
     EventPlayer(sead::Heap* heap, ksys::evt::Event* event);
     ~EventPlayer() override;

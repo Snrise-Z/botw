@@ -717,7 +717,7 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
             return false;
         if (link.mIsSkipStartInterval)
             return false;
-        if (_1d12b)
+        if (mIsResetting)
             return false;
     } else {
         if (mSceneChangeEventFlowName != metadata->getEventName())
