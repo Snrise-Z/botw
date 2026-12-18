@@ -32,6 +32,8 @@ protected:
     s32 mTime{};
     // 0x15c: set on enter and cleared by the first calc_, which skips the defenceless check
     bool mIsSkipCalcOnce = true;
+    // 0x15d: set once the "Down" XLink effect has been emitted; used by PriestBossBlownOff
+    bool mIsDownXLinkEmitted;
 };
 
 }  // namespace uking::action

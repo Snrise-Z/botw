@@ -21,6 +21,7 @@
 #include <gsys/gsysResourceEditor.h>
 #include <gsys/gsysShaderHolder.h>
 #include <heap/seadHeapMgr.h>
+#include <lyr/aglRenderInfo.h>
 #include <mc/seadJobQueue.h>
 #include <prim/seadDelegate.h>
 #include <resource/seadArchiveRes.h>
@@ -220,6 +221,24 @@ SystemTask::~SystemTask() {
 
 void SystemTask::setFrameUpdateScale(f32 scale) {
     mDetailNode.mScale.z = scale;
+}
+
+void SystemTask::calcPerf_(const agl::lyr::RenderInfo& info) const {
+    agl::DrawContext* const draw_context = info.getDrawContext();
+
+    switch (info.getRenderStep()) {
+    case 2:
+    case 3:
+        if (mStateFlags & StateFlag_RequestLayerUpdate)
+            agl::fctr::GPUStressChecker::instance()->end(draw_context);
+        break;
+    case 0:
+        if (mStateFlags & StateFlag_RequestLayerUpdate) {
+            agl::GPUCache::invalidateAll(draw_context);
+            agl::fctr::GPUStressChecker::instance()->start(draw_context);
+        }
+        break;
+    }
 }
 
 // NON_MATCHING: the original keeps the index==0 and index==1 arms as two separate blocks,

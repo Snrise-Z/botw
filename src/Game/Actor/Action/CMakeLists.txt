@@ -32,6 +32,7 @@ target_sources(uking PRIVATE
   actionAirOctaReactionKorog.h
   actionAirOctaWoodBridge.cpp
   actionAirOctaWoodBridge.h
+  actionAirOctaWoodBridgeUserTag.cpp
   actionAirOctaWoodBridgeUserTag.h
   actionAirWallAction.cpp
   actionAirWallAction.h
@@ -2398,6 +2399,7 @@ target_sources(uking PRIVATE
   actionOpenThanksE3.h
   actionPauseMenuPlayerWait.cpp
   actionPauseMenuPlayerWait.h
+  actionPlaceIgniteActorASController.cpp
   actionPlaceIgniteActorASController.h
   actionPhysBodyPartLod.cpp
   actionPhysBodyPartLod.h

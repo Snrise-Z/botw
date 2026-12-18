@@ -72,6 +72,10 @@ namespace reaction {
 class ContactReactionUnit;
 }  // namespace reaction
 
+namespace world {
+class ActorWorldInfo;
+}  // namespace world
+
 namespace chm {
 class Object;
 }  // namespace chm
@@ -180,6 +184,8 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set while the actor must keep an upright standing posture (KeepStandingPosture).
+        KeepStandingPosture = 0x3a,
         /// Set once the event launched from an EventTagRootAI has actually started.
         IsEventStarted = 0x3c,
         /// Set when an EventTagRootAI's event could not be started.
@@ -319,6 +325,10 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the linear and angular velocity of the actor's main rigid body and character
+    /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
+    /// known.
+    void setLinearAndAngularVelocity(const sead::Vector3f& linear, const sead::Vector3f& angular);
     /// Resets the actor's position and rotation (either argument may be null).
     void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
@@ -469,7 +479,8 @@ public:
     virtual bool isMassInfinite();
     /// Returns the actor's active rigid body, or null if there is none.
     virtual phys::RigidBody* getActiveRigidBody();
-    virtual void getPhysicsMtx();
+    /// Writes the matrix the actor is positioned with into @a out.
+    virtual void getPhysicsMtx(sead::Matrix34f* out);
     virtual void nullsub_710000088c();
     virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
@@ -537,6 +548,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+
+    world::ActorWorldInfo* getWorldInfo() const { return mWorldInfo; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
@@ -606,7 +619,8 @@ public:
     virtual void beforeModelMatrixUpdate();
     /// Advances the actor's bone control and reports whether it succeeded.
     virtual bool calcBoneControl();
-    virtual void nullsub_7100000ab0();
+    /// Recomputes the links of the actors held by this actor's weapons.
+    virtual void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors);
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
     /// reason is written to @a out_reason.
@@ -905,7 +919,7 @@ protected:
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
     /* 0x698 */ sead::Atomic<u32> mFadeOutSleepFlags;
-    /* 0x6a0 */ void* _6a0 = nullptr;
+    /* 0x6a0 */ world::ActorWorldInfo* mWorldInfo = nullptr;
     /* 0x6a8 */ Chemical* mChemical = nullptr;
     /* 0x6b0 */ phys::Reaction* mReaction = nullptr;
     /* 0x6b8 */ reaction::ContactReactionUnit* mContactReactionUnit = nullptr;

@@ -49,6 +49,11 @@ public:
         /// Destroys the fixed constraint created by init().
         void destroyFixedCs();
 
+        /// Updates the ride state of the reins/mane/saddle actors from the player's AS state.
+        void updateRideState();
+        /// Disables the fixed constraint and removes the mount's riding body from the world.
+        void detachRidingConstraint();
+
         /// Link used while the rider is attached to the mount through the fixed constraint.
         /* 0x1f0 */ ksys::act::BaseProcLink mRideConstraintLink;
         /// Bind information that keeps the rider's model attached to the mount's bone.

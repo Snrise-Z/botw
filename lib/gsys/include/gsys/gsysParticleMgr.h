@@ -15,6 +15,7 @@ namespace gsys {
 
 class ParticleCS;
 class ParticleDrawArg;
+class ParticleScene;
 
 /// Manages the particles of every effect in the game.
 ///
@@ -71,6 +72,15 @@ public:
     };
 
     void clearGroupInfo();
+    /// Records that @a scene uses the particle group @a group.
+    void addGroupInfo(s32 group, ParticleScene* scene);
+
+    /// How the particle system reacts to the pause state of the current frame.
+    enum class PauseType : s32;
+
+    /// Prepares the particle system for the frame. `pause_type` is the previous frame's pause
+    /// state and `param` tells the system to swap its buffers.
+    void preCalc(PauseType pause_type, bool param);
 
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;

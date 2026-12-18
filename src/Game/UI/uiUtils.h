@@ -10,6 +10,10 @@
 #include "Game/UI/uiDungeonMapState.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 class NpcShopData;
@@ -68,6 +72,11 @@ void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
 void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
                           const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
                           f32 x, f32 y);
+
+/// Points the map icon of the remains at @a actor at that actor, so that the icon's state follows
+/// the divine beast the remains belong to.
+/// The body (0x7100a9a644) has not been decompiled yet; only its signature is known.
+void setRemainsMapIconActor(ksys::act::Actor* actor);
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
@@ -128,6 +137,38 @@ bool isItemDownloadDemoReadyMaybe();
 /// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoScreenOpen();
 
+/// Opens the item pickup screen for the item with the given @a name.
+/// The body (0x7100a963c0) has not been decompiled yet; only its signature is known.
+bool openPickUpScreenWithName(const sead::SafeString& name, s32 num);
+
+/// Opens the porch (cooking pot) menu for the given @a category.
+/// The body (0x7100a9e584) has not been decompiled yet; only its signature is known.
+void openPorchWithCategory(s32 category);
+
+/// Opens the porch (cooking pot) menu for the given @a stock_type.
+/// The body (0x7100a9e5f8) has not been decompiled yet; only its signature is known.
+void openPorchWithStockType(s32 stock_type);
+
+/// @return whether the pause menu screen is not closed yet.
+/// The body (0x7100a9e660) has not been decompiled yet; only its signature is known.
+bool isPauseMenuScreenNotClosed();
+
+/// Opens the pouch screen that adds stock for the given @a type.
+/// The body (0x7100a9e6b0) has not been decompiled yet; only its signature is known.
+void openPouchAddStockNum(s32 type);
+
+/// @return whether the pouch add stock num screen can be opened.
+/// The body (0x7100a9e864) has not been decompiled yet; only its signature is known.
+bool canOpenPouchAddStockNum();
+
+/// Opens the "thanks for playing" (E3) screen.
+/// The body (0x7100a9f8b0) has not been decompiled yet; only its signature is known.
+void openThanksScreen();
+
+/// @return whether the "thanks for playing" (E3) screen is opened.
+/// The body (0x7100a9f91c) has not been decompiled yet; only its signature is known.
+bool isThanksScreenOpened();
+
 /// Tells the tool that the item download it was waiting for has ended.
 /// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
 void notifyAppToolDownloadEnd();
@@ -138,6 +179,14 @@ void showInfoOverlay(s32 id);
 
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
+
+/// @return the value of the runtime tip flag with the given index.
+/// The body (0x7100a26bac) has not been decompiled yet; only its signature is known.
+bool getRuntimeTipFlag(s32 index);
+
+/// @return the value of the control guide game-data flag with the given index.
+/// The body (0x71010a7c00) has not been decompiled yet; only its signature is known.
+bool getControlGuideFlag(s32 index);
 
 enum class EquipmentSlot;
 enum class PouchItemType;
