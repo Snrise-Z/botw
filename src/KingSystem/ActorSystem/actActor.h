@@ -209,6 +209,8 @@ public:
         IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
+        /// Set on an actor while it is attached to (for example hanging from) another actor.
+        IsAttachedMaybe = 0x4000,
         /// Set on actors that are managed by the gear (cog wheel) system.
         IsGearMgrTarget = 0x40,
         /// Set on Octarocks while their wig is reacting (e.g. after being cut).
@@ -223,6 +225,8 @@ public:
         _3 = 3,
         /// Fades the actor out before deleting it.
         FadeOut = 4,
+        /// Fades the actor out and revives it afterwards; inferred from the single NoCountDead use.
+        FadeOutAndRevive = 5,
     };
 
     explicit Actor(const CreateArg& arg);
@@ -741,6 +745,9 @@ public:
 
     /// Returns the impulse data recorded for this actor, if it has any.
     ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
+
+    /// Returns the object currently bound to this actor's model, or null if there is none.
+    ActorBind* getModelBindInfo() const { return mModelBindInfo; }
 
     void onAiEnter(const char* name, const char* context);
 

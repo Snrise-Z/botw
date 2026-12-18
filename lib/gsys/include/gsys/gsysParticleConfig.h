@@ -14,6 +14,17 @@ public:
     void initialize(sead::Heap* heap, sead::Heap* hio_heap);
     void applyResouce(const void* data);
 
+    /// The size of the heap used for the GPU particle buffers.
+    u32 getGpuParticleHeapSize() const { return mGpuParticleHeapSize.ref(); }
+    /// The size of the heap used for the effect models.
+    u32 getEffectModelHeapSize() const { return mEffectModelHeapSize.ref(); }
+    /// The size of the heap used for the particle emit callbacks.
+    u32 getPtclEmitCallbackHeapSize() const { return mPtclEmitCallbackHeapSize.ref(); }
+    /// Whether the particles are rendered with a linear depth buffer.
+    bool isParticleLinearDepthEnabled() const { return mEnableParticleLinearDepth.ref(); }
+    /// Whether the particles are processed in batches with stream out.
+    bool isBatchProcessStreamOutEnabled() const { return mEnableBatchProcessStreamOut.ref(); }
+
 private:
     [[maybe_unused]] agl::utl::IParameterObj _1d8;      // unused
     [[maybe_unused]] short _208 = 0;                    // unused

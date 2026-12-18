@@ -27,6 +27,11 @@ public:
     ParticleMgr();
     virtual ~ParticleMgr();
 
+    /// Creates the particles' heaps, the ptcl system and its work buffers.
+    void initialize(void* work, sead::Heap* heap, sead::Heap* heap2, u32 gpu_particle_heap_size,
+                    u32 effect_model_heap_size, u32 ptcl_emit_callback_heap_size,
+                    bool enable_particle_linear_depth, bool enable_batch_process_stream_out);
+
     nn::vfx::System* getNnVfxSystem() const { return mPtclSystem; }
 
     /// True if the given particle groups have to be drawn for the given pass mask.
