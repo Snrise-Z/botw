@@ -184,6 +184,8 @@ target_sources(uking PRIVATE
   uiScreenShopBG.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h
+  uiScreenShopInfo.cpp
+  uiScreenShopInfo.h
   uiScreenSystemWindow00.cpp
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
