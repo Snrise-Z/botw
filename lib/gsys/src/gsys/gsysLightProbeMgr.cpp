@@ -1,7 +1,10 @@
 #include "gsys/gsysLightProbeMgr.h"
 
+#include <cstring>
+
 #include <basis/seadNew.h>
 #include <gsys/gsysShaderHolder.h>
+#include <lght/aglLocalLightMapObj.h>
 #include <math/seadMathCalcCommon.h>
 
 namespace gsys {
@@ -72,6 +75,13 @@ void LightProbeMgr::Grid::setup() {
 static constexpr s32 cVoxelStateUnset = -10;
 static constexpr s32 cVoxelStateDisabled = -11;
 static constexpr u32 cVoxelIndexMask = 0x1fffffff;
+
+// The number of spherical harmonics coefficients of one probe, i.e. the stride of the data buffers.
+static constexpr u32 cSHCoeffNum = 27;
+// One probe of every 16-bit index buffer entry is packed per 32-bit word.
+static constexpr u32 cPackedProbeNum = 2;
+// The debug drawer keeps one cache row of 256 voxels per probe volume.
+static constexpr int cVoxelCacheEntryNum = 256;
 
 LightProbeMgr::BoxProbeVolume::BoxProbeVolume()
     : mIndex(0, "index", &mParamObj), mName("null"), mType(0, "type", &mParamObj) {
@@ -509,6 +519,367 @@ bool LightProbeMgr::ProbeVolumeMgr::initialize(const InitArg& arg, sead::Heap* h
     }
 
     return valid;
+}
+
+namespace {
+
+/// Copies the 27 coefficients of probe \a corner of \a box into \a dst. A volume's index buffer
+/// either holds plain 32-bit probe indices or packed 16-bit ones.
+void copyProbeSH(sead::SafeArray<f32, 27>* dst, const LightProbeMgr::BoxProbeVolume* box,
+                 u32 corner) {
+    const u32* index_buffer = box->mShIndexBuffer.mIndexBuffer.ref();
+
+    u32 probe;
+    if (box->mShIndexBuffer.mType.ref() == 1)
+        probe = reinterpret_cast<const u16*>(index_buffer)[corner];
+    else
+        probe = index_buffer[corner];
+
+    // Unset and disabled corners are stored as -10 and -11 in the index buffer; a packed 16-bit
+    // entry holds them as 0xfff5.
+    const u32 sentinel = box->mShIndexBuffer.mType.ref() == 1 ?
+                             static_cast<u32>(static_cast<u16>(cVoxelStateDisabled)) :
+                             static_cast<u32>(cVoxelStateDisabled);
+    if (probe < sentinel)
+        memcpy(dst->getBufferPtr(), box->mShDataBuffer.mDataBuffer.ref() + probe * cSHCoeffNum,
+               box->mShDataBuffer.mPerProbeFloatNum.ref() * sizeof(f32));
+}
+
+}  // namespace
+
+LightProbeMgr::LightProbeMgr()
+    : IParameterIO("glpbm", 0), mRootObj(), mEnable(false, "enable", "有効", &mRootObj),
+      mIntensity(1.0f, "intensity", "インテンシティ", &mRootObj),
+      mColor(sead::Color4f::cWhite, "color", "カラー", &mRootObj),
+      mPosDistThre(2.0f, "pos_dist_thre", "プローブを更新しない移動距離の閾値", &mRootObj) {
+    addObj(&mRootObj, "lprb");
+}
+
+LightProbeMgr::~LightProbeMgr() = default;
+
+void LightProbeMgr::calc() {
+    mSHDataDirty = false;
+}
+
+void LightProbeMgr::calcView(u32, const sead::Matrix44f&, const sead::Matrix34f&) {}
+
+void LightProbeMgr::calcGPU() {}
+
+void LightProbeMgr::calcGPU(u32) {}
+
+void LightProbeMgr::drawDebug(agl::DrawContext*, int) const {}
+
+void LightProbeMgr::initialize(const InitArg& arg, sead::Heap* heap, sead::Heap* hio_heap) {
+    mProbeVolumeMgr = new (heap) ProbeVolumeMgr();
+    mDebugProbeDrawer = hio_heap ? new (hio_heap) DebugProbeDrawer() : nullptr;
+
+    ProbeVolumeMgr::InitArg pv_arg;
+    mProbeVolumeMgr->initialize(pv_arg, heap, hio_heap, this);
+
+    if (mDebugProbeDrawer)
+        mDebugProbeDrawer->initialize(arg.mNumViews, hio_heap);
+}
+
+void LightProbeMgr::cleanup() {
+    if (mDebugProbeDrawer) {
+        delete mDebugProbeDrawer;
+        mDebugProbeDrawer = nullptr;
+    }
+
+    if (mProbeVolumeMgr)
+        mProbeVolumeMgr->finalize();
+}
+
+bool LightProbeMgr::updateObj(agl::lght::LocalLightMapObj* obj) const {
+    // The coefficients are always filled before they are read, so the SH default constructor's
+    // zero fill is skipped, as it is in the original.
+    alignas(agl::lght::SH) u8 sh_storage[sizeof(agl::lght::SH)];
+    agl::lght::SH& sh = *reinterpret_cast<agl::lght::SH*>(sh_storage);
+
+    if (!mEnable.ref()) {
+        sh.fillZero();
+        obj->setSHFloatArray(0, sh.mCoeffs.getBufferPtr(), cSHCoeffNum);
+        return false;
+    }
+
+    const bool valid = getInterpolatedSH_(&sh.mCoeffs, obj->getPosition(), mInterpolationMode);
+
+    sead::Color4f color = mColor.ref();
+    color *= mIntensity.ref();
+    obj->setSHColor(color);
+
+    if (!valid)
+        sh.fillZero();
+
+    obj->setSHFloatArray(0, sh.mCoeffs.getBufferPtr(), cSHCoeffNum);
+    return valid;
+}
+
+void LightProbeMgr::updateVoxelCache_(int box_index, u32 voxel_index) const {
+    DebugProbeDrawer* const drawer = mDebugProbeDrawer;
+    if (!drawer || drawer->mProbeNum != 4)
+        return;
+
+    // The drawer only keeps a cache row for the first 16 volumes.
+    const int volume_index = box_index < 16 ? box_index : 0;
+    s32* const voxel_indices = drawer->mVoxelIndexCache[volume_index].getBufferPtr();
+    s32* const cache_stamps = drawer->mVoxelCacheStamp[volume_index].getBufferPtr();
+
+    s32 slot = -1;
+    for (s32 i = 0; i < cVoxelCacheEntryNum; ++i) {
+        if (voxel_indices[i] == static_cast<s32>(voxel_index)) {
+            slot = i;
+            break;
+        }
+    }
+
+    if (slot < 0) {
+        for (s32 i = 0; i < cVoxelCacheEntryNum; ++i) {
+            if (voxel_indices[i] < 0) {
+                voxel_indices[i] = static_cast<s32>(voxel_index);
+                slot = i;
+                break;
+            }
+        }
+    }
+
+    if (slot >= 0)
+        cache_stamps[slot] = drawer->mCacheStamp;
+}
+
+// NON_MATCHING: the root/volume bounds tests, the per-volume lookup dispatch and the debug colour
+// selection perform the same operations on the same values, but this build keeps the manager and
+// volume pointers live across the lookup calls (using two more callee-saved registers and a larger
+// frame) and schedules the bound loads and comparisons differently.
+bool LightProbeMgr::getInterpolatedSH_(sead::SafeArray<f32, 27>* out, const sead::Vector3f& pos,
+                                       u32 mode) const {
+    ProbeVolumeMgr* const mgr = mProbeVolumeMgr;
+    const sead::Vector3f& root_min = mgr->mRootGrid.mAabbMinPos.ref();
+    const sead::Vector3f& root_max = mgr->mRootGrid.mAabbMaxPos.ref();
+
+    if (root_min.x >= root_max.x)
+        return false;
+    if (root_min.y >= root_max.y)
+        return false;
+    if (root_min.z >= root_max.z)
+        return false;
+    if (mgr->mUsedBoxNum.ref() == 0)
+        return false;
+    if (mgr->mBoxes.size() < 1)
+        return false;
+
+    if (pos.x < root_min.x || pos.x > root_max.x || pos.z < root_min.z || pos.z > root_max.z ||
+        pos.y < root_min.y || pos.y > root_max.y) {
+        DebugProbeDrawer* const drawer = mDebugProbeDrawer;
+        if (!drawer || drawer->mProbeNum != 3)
+            return false;
+
+        agl::lght::SHUtil::setConstantColor(out, sead::Color4f::cBlue * drawer->mColorScale);
+        return true;
+    }
+
+    mgr->mReadWriteLock.readLock();
+
+    const u32 box_num = mgr->mUsedBoxNum.ref();
+    bool found = false;
+    u32 matched = 0;
+
+    for (u32 i = 0; i < box_num; ++i) {
+        const BoxProbeVolume* box = mgr->mBoxes.size() > i ? &mgr->mBoxes[i] : &mgr->mBoxes[0];
+
+        if (box->mShIndexBuffer.mUsedIndexNum.ref() == 0 ||
+            box->mShDataBuffer.mUsedDataNum.ref() == 0)
+            continue;
+
+        const sead::Vector3f& bmin = box->mGrid.mAabbMinPos.ref();
+        const sead::Vector3f& bmax = box->mGrid.mAabbMaxPos.ref();
+        if (bmin.x >= bmax.x || bmin.y >= bmax.y || bmin.z >= bmax.z)
+            continue;
+        if (pos.x < bmin.x || pos.x > bmax.x || pos.z < bmin.z || pos.z > bmax.z ||
+            pos.y < bmin.y || pos.y > bmax.y)
+            continue;
+
+        s32 state;
+        if (mode == 1)
+            state = getSHTriLinear_(out, box, static_cast<int>(i), pos);
+        else if (mode == 0)
+            state = getSHNearest_(out, box, static_cast<int>(i), pos);
+        else
+            continue;
+
+        if (state >= 0) {
+            found = true;
+            matched = i;
+            break;
+        }
+
+        if (state == -2 && mStopOnDisabled)
+            break;
+    }
+
+    if (found) {
+        DebugProbeDrawer* const drawer = mDebugProbeDrawer;
+        if (drawer && drawer->mProbeNum == 3) {
+            // Colour the interpolated probe by the volume it came from so the debug drawer can
+            // tell the volumes apart.
+            sead::Color4f color(0.0f, 0.0f, 0.0f, 1.0f);
+            if (box_num == 2)
+                color = matched == 0 ? sead::Color4f::cGreen : sead::Color4f::cRed;
+            else if (box_num == 1)
+                color = sead::Color4f::cGreen;
+            else if (matched == box_num - 1)
+                color = sead::Color4f::cRed;
+            else if (matched & 1)
+                color = sead::Color4f::cGreen;
+            else
+                color = sead::Color4f::cYellow;
+
+            agl::lght::SHUtil::setConstantColor(out, color * drawer->mColorScale);
+        }
+    }
+
+    mgr->mReadWriteLock.readUnlock();
+    return found;
+}
+
+// NON_MATCHING: the eight probes are fetched and combined with the same getLerp calls; this build
+// only schedules the fetches and interpolations in a different order, uses unsigned index scales
+// where the original uses signed ones, and allocates the interpolation temporaries to different
+// registers and stack slots. The returned coefficients are identical.
+s32 LightProbeMgr::getSHTriLinear_(sead::SafeArray<f32, 27>* out, const BoxProbeVolume* box,
+                                   int box_index, const sead::Vector3f& pos) const {
+    const s32 voxel = box->mGrid.getVoxelIndex(pos);
+    if (voxel < 0)
+        return -3;
+
+    const s32 state = box->getVoxelState(static_cast<u32>(voxel));
+    if (state != 0)
+        return state;
+
+    updateVoxelCache_(box_index, static_cast<u32>(voxel));
+
+    const Grid& grid = box->mGrid;
+    const sead::Vector3f& min = grid.mAabbMinPos.ref();
+    const sead::Vector3f& step = grid.mVoxelStepPos.ref();
+
+    const u32 voxel_u = static_cast<u32>(voxel);
+    const s32 num_x = static_cast<s32>(grid.mNumVoxels.x);
+    const u32 num_x_uint = static_cast<u32>(grid.mNumVoxels.x);
+    const s32 num_xz = static_cast<s32>(grid.mNumVoxels.x * grid.mNumVoxels.z);
+    const s32 y =
+        sead::Mathf::floor(static_cast<f32>(voxel_u) / (grid.mNumVoxels.x * grid.mNumVoxels.z));
+    const u32 rem = voxel_u - static_cast<u32>(num_xz) * (voxel_u / static_cast<u32>(num_xz));
+    const s32 x = static_cast<s32>(rem) - (static_cast<s32>(rem) / num_x) * num_x;
+    const s32 z = static_cast<s32>(rem / num_x_uint);
+
+    const f32 x_frac = (pos.x - (min.x + step.x * x)) / step.x;
+    const f32 y_frac = (pos.y - (min.y + step.y * y)) / step.y;
+    const f32 z_frac = (pos.z - (min.z + step.z * z)) / step.z;
+
+    const u32 base = voxel_u << 3;
+
+    sead::SafeArray<f32, 27> probe_a;
+    sead::SafeArray<f32, 27> probe_b;
+    // x_interp0 and x_interp1 are reused for the z = 1 result and the y = 0, z = 1 pair.
+    sead::SafeArray<f32, 27> x_interp0;
+    sead::SafeArray<f32, 27> x_interp1;
+    sead::SafeArray<f32, 27> z0;
+    sead::SafeArray<f32, 27> x_interp11;
+
+    copyProbeSH(&probe_a, box, base | 0);
+    copyProbeSH(&probe_b, box, base | 1);
+    agl::lght::SHUtil::getLerp(&x_interp0, probe_a, probe_b, x_frac);
+
+    copyProbeSH(&probe_a, box, base | 4);
+    copyProbeSH(&probe_b, box, base | 5);
+    agl::lght::SHUtil::getLerp(&x_interp1, probe_a, probe_b, x_frac);
+
+    agl::lght::SHUtil::getLerp(&z0, x_interp0, x_interp1, y_frac);
+
+    copyProbeSH(&probe_a, box, base | 2);
+    copyProbeSH(&probe_b, box, base | 3);
+    agl::lght::SHUtil::getLerp(&x_interp1, probe_a, probe_b, x_frac);
+
+    copyProbeSH(&probe_a, box, base | 6);
+    copyProbeSH(&probe_b, box, base | 7);
+    agl::lght::SHUtil::getLerp(&x_interp11, probe_a, probe_b, x_frac);
+
+    agl::lght::SHUtil::getLerp(&x_interp0, x_interp1, x_interp11, y_frac);
+    agl::lght::SHUtil::getLerp(out, z0, x_interp0, z_frac);
+    return 0;
+}
+
+// NON_MATCHING: the nearest probe is looked up and copied with the same operations; this build
+// only orders the voxel decomposition, the corner selection and the debug cache update differently
+// and allocates them to different registers and stack slots. The copied coefficients are identical.
+s32 LightProbeMgr::getSHNearest_(sead::SafeArray<f32, 27>* out, const BoxProbeVolume* box,
+                                 int box_index, const sead::Vector3f& pos) const {
+    const s32 voxel = box->mGrid.getVoxelIndex(pos);
+    if (voxel < 0)
+        return -3;
+
+    const s32 state = box->getVoxelState(static_cast<u32>(voxel));
+    if (state != 0)
+        return state;
+
+    const Grid& grid = box->mGrid;
+    const sead::Vector3f& min = grid.mAabbMinPos.ref();
+    const sead::Vector3f& step = grid.mVoxelStepPos.ref();
+
+    const u32 voxel_u = static_cast<u32>(voxel);
+    const s32 num_x = static_cast<s32>(grid.mNumVoxels.x);
+    const u32 num_x_uint = static_cast<u32>(grid.mNumVoxels.x);
+    const s32 num_xz = static_cast<s32>(grid.mNumVoxels.x * grid.mNumVoxels.z);
+    const s32 y =
+        sead::Mathf::floor(static_cast<f32>(voxel_u) / (grid.mNumVoxels.x * grid.mNumVoxels.z));
+    const u32 rem = voxel_u - static_cast<u32>(num_xz) * (voxel_u / static_cast<u32>(num_xz));
+    const s32 x = static_cast<s32>(rem) - (static_cast<s32>(rem) / num_x) * num_x;
+    const s32 z = static_cast<s32>(rem / num_x_uint);
+
+    const f32 y_frac = (pos.y - (min.y + step.y * y)) / step.y;
+    const f32 x_frac = (pos.x - (min.x + step.x * x)) / step.x;
+    const f32 z_frac = (pos.z - (min.z + step.z * z)) / step.z;
+
+    const u32 corner = (voxel_u << 3) | (x_frac > 0.5f ? 1u : 0u) | (z_frac > 0.5f ? 2u : 0u) |
+                       (y_frac > 0.5f ? 4u : 0u);
+
+    const u32* index_buffer = box->mShIndexBuffer.mIndexBuffer.ref();
+    u32 probe;
+    if (box->mShIndexBuffer.mType.ref() == 1) {
+        const u32 packed = index_buffer[corner / cPackedProbeNum];
+        probe = x_frac > 0.5f ? (packed >> 16) : (packed & 0xffff);
+    } else {
+        probe = index_buffer[corner];
+    }
+
+    const u32 sentinel = box->mShIndexBuffer.mType.ref() == 1 ?
+                             static_cast<u32>(static_cast<u16>(cVoxelStateDisabled)) :
+                             static_cast<u32>(cVoxelStateDisabled);
+    if (probe >= sentinel)
+        return -3;
+
+    updateVoxelCache_(box_index, voxel_u);
+
+    memcpy(out->getBufferPtr(), box->mShDataBuffer.mDataBuffer.ref() + probe * cSHCoeffNum,
+           box->mShDataBuffer.mPerProbeFloatNum.ref() * sizeof(f32));
+    return 0;
+}
+
+s32 LightProbeMgr::Grid::getVoxelIndex(const sead::Vector3f& pos) const {
+    const sead::Vector3f& min = mAabbMinPos.ref();
+    const sead::Vector3f& max = mAabbMaxPos.ref();
+
+    if (min.x <= pos.x && pos.x <= max.x && min.z <= pos.z && pos.z <= max.z && min.y <= pos.y &&
+        pos.y <= max.y) {
+        const sead::Vector3f& step = mVoxelStepPos.ref();
+        const s32 x = sead::Mathf::floor((pos.x - min.x) / step.x);
+        const s32 y = sead::Mathf::floor((pos.y - min.y) / step.y);
+        const s32 z = sead::Mathf::floor((pos.z - min.z) / step.z);
+
+        return static_cast<s32>(mNumVoxels.x * mNumVoxels.z * y + mNumVoxels.x * z + x);
+    }
+
+    return -1;
 }
 
 }  // namespace gsys
