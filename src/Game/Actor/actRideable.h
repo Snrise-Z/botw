@@ -16,7 +16,7 @@ class Actor;
 
 namespace uking::act {
 
-class HorseBase;
+class HorseReins;
 
 /// A rideable actor (e.g. a horse) that can be mounted by another actor.
 class Rideable : public RideableBase {
@@ -121,11 +121,11 @@ public:
     virtual f32 getFamiliarityIncreaseEat();  // 0x130
 
     /// @return the actor that holds the reins, or nullptr if there is none.
-    virtual HorseBase* getReinsActor();  // 0x138
+    virtual HorseReins* getReinsActor();  // 0x138
     /// @return the actor holding the mane, or nullptr if there is none.
-    virtual HorseBase* getManeGrabbedActor();  // 0x140
+    virtual HorseReins* getManeGrabbedActor();  // 0x140
     /// @return the actor of the saddle, or nullptr if there is none.
-    virtual HorseBase* getSaddleActor();  // 0x148
+    virtual HorseReins* getSaddleActor();  // 0x148
 
     ProcLink& getProcLink() { return mProcLink; }
     const ProcLink& getProcLink() const { return mProcLink; }
