@@ -35,10 +35,15 @@ public:
     /// The body (0x71010a70e4) has not been decompiled yet; only its signature is known.
     s32 getSelectedChoiceIdx();
 
-    /// Opens the demo message screen and shows @a message_set's @a label.
-    void openMessage(const sead::SafeString& message_set, const sead::SafeString& label);
+    /// Opens the message screen and shows @a message_set's @a label; @a mode selects the screen
+    /// variant.
+    void openMessage(const sead::SafeString& message_set, const sead::SafeString& label,
+                     const sead::SafeString& message_set2 = sead::SafeString::cEmptyString,
+                     const sead::SafeString& label2 = sead::SafeString::cEmptyString, s32 mode = 0);
     /// Returns whether the demo message screen is currently open.
     bool isMessageOpen() const;
+    /// Returns whether the message screen opened with openMessage() has finished closing.
+    bool isMessageClosed() const;
     /// Closes the demo message screen.
     void closeMessage();
     /// Closes the demo message screen if a message is currently displayed.

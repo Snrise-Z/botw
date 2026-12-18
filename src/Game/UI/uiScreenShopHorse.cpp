@@ -426,7 +426,7 @@ void ScreenShopHorse::onUpdate() {
 void ScreenShopHorse::onOpenStart() {
     mHorseCaptureLayout->startAnimCloseImpl_(false, true);
     mSelectedHorseIndex = 0;
-    createAndLoadScreenIfNeededImpl(0x12, false);
+    createAndLoadScreenIfNeededImpl(0x12, nullptr);
 
     if (auto* bg = sead::DynamicCast<ScreenShopBG>(eui::ScreenMgr::instance()->getScreen(0x12)))
         bg->open(static_cast<eui::Screen::OpenOption>(1));

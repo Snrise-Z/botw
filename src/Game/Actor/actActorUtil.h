@@ -345,6 +345,13 @@ bool cannotSeeEnemyTarget(ksys::act::Actor* actor, f32 range, f32 min_height, f3
 /// The body (0x710072e304) has not been decompiled yet; only its signature is known.
 bool isPosOnNavMesh(const sead::Vector3f& pos, f32 radius);
 
+/// @return whether the nav mesh line of sight from @a from to @a to is clear within
+/// @a tolerance, writing the clearance position to @a out when it is not null. @a height_diff
+/// bounds the vertical difference between the two positions.
+bool checkNavMeshLineOfSightPosToPosWithTolerance(const sead::Vector3f& from,
+                                                  const sead::Vector3f& to, sead::Vector3f* out,
+                                                  f32 tolerance, f32 height_diff);
+
 /// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
 /// parts.
 /// The body (0x7100726f28) has not been decompiled yet; only its signature is known.
@@ -780,6 +787,11 @@ void onEatActor(ksys::act::Actor* actor, const sead::SafeString& name);
 /// actor that was eaten.
 /// The body (0x7100e80d18) has not been decompiled yet; only its signature is known.
 void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Returns whether @a actor considers @a target a favourite target to eat; used by the child
+/// selectors that pick the held or favoured actor.
+/// The body (0x710073a010) has not been decompiled yet; only its signature is known.
+bool isFavoriteEatTarget(ksys::act::Actor* actor, ksys::act::BaseProc* target);
 
 /// Toggles the "priest boss free moving" state of @a actor; @a free_moving selects whether the
 /// boss's body is moved by the character controller.

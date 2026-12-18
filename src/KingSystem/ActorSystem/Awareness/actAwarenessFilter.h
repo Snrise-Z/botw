@@ -18,9 +18,10 @@ public:
 
     friend class AwarenessInstance;
 
-protected:
     /// Index of the last source that was returned; -1 before the first search.
     /* 0x08 */ s32 mIndex = -1;
+
+protected:
     /// Node used to link the filter into the awareness instance's list of active filters.
     /* 0x10 */ sead::ListNode mListNode;
     /* 0x20 */ AwarenessInstance* mOwner = nullptr;

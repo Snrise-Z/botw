@@ -59,6 +59,9 @@ public:
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAutoWithWarning(const char* name, bool make_active);
+    Animator* createUnbindedAnimator(const char* name, bool make_active);
+    Animator* createUnbindedAnimatorWithAnimNumMultiple(const char* name, s32 anim_num,
+                                                        bool make_active);
     AnimatorSet* createAnimatorSet(const char* const* names, u32 count, bool make_active);
     nn::ui2d::AnimResource* GetAnimResourceData(const char* name);
     LayoutEx* findPartsLayout(const char* name);

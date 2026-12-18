@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiChangeWindTagRoot.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/World/worldManager.h"
+
 namespace uking::ai {
 
 ChangeWindTagRoot::ChangeWindTagRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,19 @@ bool ChangeWindTagRoot::init_(sead::Heap* heap) {
 }
 
 void ChangeWindTagRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mActor->refreshState();
+}
+
+void ChangeWindTagRoot::calc_() {
+    if (mActor->checkBasicSig()) {
+        mActor->refreshState();
+        const int direction = *mDirection_m;
+        const f32 wind_speed = *mWindSpeed_m;
+        ksys::world::Manager::instance()->changeWind(direction, true, wind_speed);
+        return;
+    }
+
+    ksys::world::Manager::instance()->resetManualWind();
 }
 
 void ChangeWindTagRoot::leave_() {

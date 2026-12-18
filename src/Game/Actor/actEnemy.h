@@ -161,6 +161,10 @@ public:
     /// Returns the enemy's inverse kinematics controller, if it has one.
     void* getIkController() override;
 
+    /// Acquires @a weapon into the link of the weapon slot @a slot.
+    /// The body (0x7100015438) has not been decompiled yet.
+    void setWeaponProcLink(s32 slot, ksys::act::BaseProc* weapon);
+
     /// Marks the necklace slot @a flag as worn.
     void setNecklaceFlag(s32 flag);
     /// Returns whether the necklace slot @a flag is worn.
@@ -203,9 +207,10 @@ public:
     /// Time during which the enemy is not allowed to start an attack.
     /* 0x0e68 */ ksys::Timer mGlobalNoAtkTimer;
 
-private:
-    /* 0x0e74 */ u32 mField_e74{};
+    /// How long the enemy stays interested in a suspicious object it has noticed.
+    /* 0x0e74 */ f32 mSuspiciousObjectTime{};
 
+private:
     /// The enemy's damage status, which tracks its element states.
     /* 0x0e78 */ DamageStatus* mDamageStatus{};
 
