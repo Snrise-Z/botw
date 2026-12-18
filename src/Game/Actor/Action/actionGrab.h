@@ -19,6 +19,8 @@ protected:
     void calc_() override;
 
     virtual void playGrabAS();
+    virtual bool isGrabTiming();
+    virtual bool canGrabTarget();
 
     // static_param at offset 0x30
     const int* mGrabIdx_s{};

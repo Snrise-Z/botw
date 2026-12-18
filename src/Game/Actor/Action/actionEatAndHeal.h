@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+
+    bool applyEatEffect() override;
 };
 
 }  // namespace uking::action
