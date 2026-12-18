@@ -2,6 +2,7 @@
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actActor.h"
@@ -371,7 +372,12 @@ public:
 
     // Bit 0x01000000 is cleared while the player is climbing a waterfall.
     u32 mPlayerFlags2;  // 0xc48
-    u8 _c4c[0x0c];      // 0xc4c
+    u8 _c4c[0x4];       // 0xc4c
+
+    /// Player action flags. Bit 4 is set while the back-jump action is active, bits 6 and 7
+    /// hold the bow charge state, and bit 10 is checked by the "Lifted" AI to decide that a
+    /// carried actor has to be detached and deleted. The remaining bits are not documented yet.
+    sead::BitFlag64 mPlayerFlags6;  // 0xc50
 
     // Guards mFlags while equipment actors are being (re)created.
     sead::CriticalSection mEquipChangeLock;  // 0xc58

@@ -28,4 +28,8 @@ void ForkMoveDistanceCheckByMapUnit::calc_() {
     ForkMoveDistanceCheckByDistance::calc_();
 }
 
+f32 ForkMoveDistanceCheckByMapUnit::getDistanceThreshold() const {
+    return *mRange_m;
+}
+
 }  // namespace uking::action

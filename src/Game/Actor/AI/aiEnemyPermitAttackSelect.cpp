@@ -6,6 +6,18 @@ EnemyPermitAttackSelect::EnemyPermitAttackSelect(const InitArg& arg) : ksys::act
 
 EnemyPermitAttackSelect::~EnemyPermitAttackSelect() = default;
 
+bool EnemyPermitAttackSelect::isFailed() const {
+    if (mFlags.isOn(Flag::Failed))
+        return true;
+    return getCurrentChild()->isFailed();
+}
+
+bool EnemyPermitAttackSelect::isFinished() const {
+    if (mFlags.isOn(Flag::Finished))
+        return true;
+    return getCurrentChild()->isFinished();
+}
+
 bool EnemyPermitAttackSelect::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
