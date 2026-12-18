@@ -82,6 +82,9 @@ public:
     void playSlot0Layer1AS(const char* name, f32 blend, bool force);
     /// Stops the lower body animation in slot 0, blending out over @a blend.
     void stopSlot0Layer1AS(f32 blend);
+    /// Plays @a name as the upper body animation, blending in over @a blend. When @a force is
+    /// false the animation is only started if it is not already playing.
+    void playUpperBodyAS(const char* name, f32 blend, bool force);
     /// Stops the upper body animation, blending out, when @a x is set.
     void stopUpperBodyAS(bool x);
 
@@ -142,7 +145,14 @@ public:
     /// Distance to the end of the waterfall at which the climb ends.
     f32 mWaterFallEndDistance;  // 0x20f0
 
-    u8 _20f4[0x2160 - 0x20f4];  // 0x20f4
+    u8 _20f4[0x4];  // 0x20f4
+
+    /// Mass of the actor the player is currently carrying; used as the value of AS object 25.
+    f32 mCarriedActorMass;  // 0x20f8
+    /// Volume of the main rigid body of the actor the player is currently carrying.
+    f32 mCarriedActorVolume;  // 0x20fc
+
+    u8 _2100[0x2160 - 0x2100];  // 0x2100
 
     /// Position of the wall the player last hit.
     sead::Vector3f mWallHitPos;  // 0x2160
