@@ -1,0 +1,225 @@
+#include "Game/AutoPlacement/AutoPlacementUtil.h"
+
+#include <container/seadSafeArray.h>
+#include <random/seadGlobalRandom.h>
+
+#include "Game/Actor/actDragon.h"
+#include "Game/AutoPlacement/AutoPlacement.h"
+#include "Game/UI/uiPauseMenuDataMgr.h"
+#include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapPlacementActors.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
+
+namespace uking {
+
+namespace {
+
+/// Returns whether the dragon's placement object (or its placement LOD counterpart) is positioned
+/// above the ground. A dragon that is not in the world is kept below the ground.
+bool isDragonInWorld(ksys::map::Object* dragon) {
+    if (dragon == nullptr)
+        return false;
+
+    if (dragon->getTranslate().y >= 0.0f)
+        return true;
+
+    auto* lod = dragon->findPlacementLODLinkObjectInOutgoingLinks();
+    return lod != nullptr && lod->getTranslate().y >= 0.0f;
+}
+
+}  // namespace
+
+// The near flag is only kept in the signature: dragons are always placed the same way.
+// NON_MATCHING: purely codegen differences. The placement manager singleton is loaded later than
+// in the original instead of being hoisted to the start of the function, the three components of
+// the new position are written with a paired store, the item use lookup is scheduled differently
+// and the registers that hold the dragon index and the placement objects are allocated differently.
+// The control flow, every call and every flag update are identical.
+bool spawnDragon(bool, const sead::SafeString& name, const sead::Matrix34f& mtx,
+                 AutoPlacement* placement) {
+    s32 dragon_idx;
+    if (name == "Enemy_Dragon_Fire")
+        dragon_idx = 0;
+    else if (name == "Enemy_Dragon_Ice")
+        dragon_idx = 1;
+    else if (name == "Enemy_Dragon_Electric")
+        dragon_idx = 2;
+    else
+        return false;
+
+    auto* mgr = ksys::map::PlacementMgr::instance();
+    if (mgr == nullptr)
+        return true;
+
+    auto* actors = mgr->mPlacementActors;
+    if (actors == nullptr || !act::isOutside1kmOfHyruleCastle())
+        return true;
+
+    if (isDragonInWorld(actors->mDragons[0]) || isDragonInWorld(actors->mDragons[1]) ||
+        isDragonInWorld(actors->mDragons[2]))
+        return true;
+
+    auto* dragon = actors->mDragons[dragon_idx];
+    if (dragon == nullptr)
+        return true;
+
+    // Tell the dragon which rail to follow from its new position.
+    act::setDragonRailName(placement->getCurrentName(), dragon_idx);
+
+    const sead::Vector3f pos = mtx.getTranslation();
+
+    dragon->setTranslate(pos);
+    dragon->getFlags0().reset(ksys::map::Object::Flag0::RespawnDragon);
+    if (auto* lod = dragon->findPlacementLODLinkObjectInOutgoingLinks()) {
+        lod->setTranslate(pos);
+        lod->getFlags0().reset(ksys::map::Object::Flag0::RespawnDragon);
+    }
+
+    return true;
+}
+
+ksys::eco::AreaItem* findEcoAreaItemAtPos(ksys::eco::AreaItemSet* out, const sead::Vector3f& pos,
+                                          const sead::SafeString& name) {
+    auto* eco = ksys::eco::Ecosystem::instance();
+    if (eco == nullptr)
+        return nullptr;
+
+    const s32 area = eco->getFieldMapArea(pos.x, pos.z);
+    if (area < 0)
+        return nullptr;
+
+    eco->getAreaItems(area, ksys::eco::AreaItemType::Enemy, out);
+
+    for (s32 i = 0; i < out->count; ++i) {
+        auto& item = out->items[i];
+        if (item.num > 0.0f && name == item.name)
+            return &item;
+    }
+    return nullptr;
+}
+
+// NON_MATCHING: purely codegen differences. The three "the name matches the requested weapon
+// category" tests are combined into a single boolean expression instead of being emitted as
+// separate branches, the item-use tests are evaluated in a different order, the two candidate
+// arrays are placed at different stack offsets and the register allocation differs throughout. The
+// behaviour is identical.
+s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s32 item_use) {
+    if (item == nullptr || item_use == static_cast<s32>(ui::ItemUse::ArmorHead))
+        return -1;
+
+    sead::SafeArray<ksys::eco::AreaWeapon, 32> candidates;
+    sead::SafeArray<s32, 32> candidate_indices;
+    s32 num_candidates = 0;
+    f32 total_prob = 0.0f;
+
+    const s32 num_weapons = item->num_weapons;
+
+    if (item_use < 0) {
+        // No category was requested, so every weapon is a candidate.
+        for (s32 i = 0; i < num_weapons; ++i) {
+            candidates[i] = item->weapons[i];
+            candidate_indices[i] = i;
+            total_prob += item->weapons[i].prob;
+        }
+        num_candidates = num_weapons;
+    } else {
+        if (num_weapons < 1)
+            return -1;
+
+        for (s32 i = 0; i < num_weapons; ++i) {
+            const sead::SafeString names{item->weapons[i].name};
+            sead::FixedSafeString<64> name;
+
+            const auto end = names.tokenEnd(",");
+
+            auto it = names.tokenBegin(",");
+            s32 index = -1;
+            while (it != end) {
+                it.getAndForward(&name);
+                if (name.isEmpty())
+                    break;
+
+                const s32 use = static_cast<s32>(ui::getItemUse(name));
+                if (item_use == static_cast<s32>(ui::ItemUse::WeaponLargeSword) &&
+                    use == static_cast<s32>(ui::ItemUse::WeaponLargeSword)) {
+                    index = i;
+                    break;
+                }
+                if (item_use == static_cast<s32>(ui::ItemUse::WeaponSpear) &&
+                    use == static_cast<s32>(ui::ItemUse::WeaponSpear)) {
+                    index = i;
+                    break;
+                }
+                if (item_use == static_cast<s32>(ui::ItemUse::WeaponBow) &&
+                    use == static_cast<s32>(ui::ItemUse::WeaponBow)) {
+                    index = i;
+                    break;
+                }
+                if (item_use == static_cast<s32>(ui::ItemUse::WeaponShield)) {
+                    if (use == static_cast<s32>(ui::ItemUse::WeaponShield)) {
+                        index = i;
+                        break;
+                    }
+                    if (use == static_cast<s32>(ui::ItemUse::WeaponSmallSword))
+                        continue;
+                    break;
+                }
+                if (item_use == static_cast<s32>(ui::ItemUse::WeaponSmallSword)) {
+                    if (use == static_cast<s32>(ui::ItemUse::WeaponSmallSword))
+                        index = i;
+                    if (use != static_cast<s32>(ui::ItemUse::WeaponShield))
+                        continue;
+                    break;
+                }
+                break;
+            }
+
+            if (index != -1) {
+                candidates[num_candidates] = item->weapons[index];
+                candidate_indices[num_candidates] = index;
+                total_prob += item->weapons[index].prob;
+                ++num_candidates;
+            }
+        }
+    }
+
+    if (num_candidates == 0)
+        return -1;
+
+    f32 value = total_prob * sead::GlobalRandom::instance()->getF32();
+    s32 selected = 0;
+    for (s32 i = 0; i < num_candidates; ++i) {
+        if (candidates[i].prob >= value) {
+            selected = i;
+            break;
+        }
+        value -= candidates[i].prob;
+    }
+    return candidate_indices[selected];
+}
+
+// NON_MATCHING: purely codegen differences. The iterator comparison at the end of the loop is
+// emitted as two short-circuiting branches instead of one combined boolean test, and the loop
+// index and string pointers are kept in different registers, which also changes the order in
+// which the callee-saved registers are restored.
+bool splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaItem* item,
+                              s32 index) {
+    if (item == nullptr || index < 0)
+        return false;
+
+    const sead::SafeString names{item->weapons[index].name};
+    const auto end = names.tokenEnd(",");
+
+    auto it = names.tokenBegin(",");
+    s32 i = 0;
+    do {
+        it.getAndForward(&out[i]);
+        if (out[i].isEmpty())
+            break;
+    } while (++i < 3 && it != end);
+
+    return true;
+}
+
+}  // namespace uking

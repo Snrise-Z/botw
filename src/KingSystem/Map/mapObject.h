@@ -87,6 +87,9 @@ public:
         ResetOnFreed = ResetOnUnlink | TraverseFlags | HasLinkTag | LinkTagResolved |
                        DynamicGroupActor | PendingDelete | PendingRelease | SpawnSkipped |
                        ActorSpawnPending,
+        /// Cleared on a dragon's placement object when auto placement moves the dragon to a new
+        /// position, so that the dragon is spawned again at that position.
+        RespawnDragon = ActorSpawnRequested | ActorSpawned | Revival | RevivalLink,
     };
 
     enum class Flag {
@@ -188,6 +191,9 @@ public:
 
     Object* findPlacementLODLinkObject(const PlacementActors* unused) const;
     Object* findPlacementLODLinkObject_0(const PlacementActors* unused) const;
+    /// Returns the object targeted by this object's PlacementLOD link, looking for the link in the
+    /// link data's outgoing links instead of the links pointing to this object.
+    Object* findPlacementLODLinkObjectInOutgoingLinks() const;
 
     const char* getHashIdStringDebug() const;
     const char* getHashIdStringDebug_0() const;
