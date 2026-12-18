@@ -296,13 +296,12 @@ void ModelSceneBuffer::expandDepthBuffer(agl::DrawContext* draw_context,
     mRenderBufferContext->release(scene_context->mViewIndex, 0x1801);
     mRenderBufferContext->expandDepthBuffer(draw_context, scene_context->mViewIndex);
 
-    const u32 nld_flags = mRenderBufferContext->getContext(scene_context->mViewIndex).mNldFlags;
-    const bool reduced_valid =
-        (nld_flags & RenderBufferContext::Context::NldFlag_ReducedValid) != 0;
-    if ((nld_flags & (RenderBufferContext::Context::NldFlag_FullValid |
-                      RenderBufferContext::Context::NldFlag_ReducedValid)) != 0) {
+    const u32 nld_flags = mRenderBufferContext->getContext(scene_context->mViewIndex).mValidFlags;
+    const bool reduced_valid = (nld_flags & RenderBufferContext::Context::ValidFlag_HalfColor) != 0;
+    if ((nld_flags & (RenderBufferContext::Context::ValidFlag_FullColor |
+                      RenderBufferContext::Context::ValidFlag_HalfColor)) != 0) {
         const s32 index =
-            (nld_flags & RenderBufferContext::Context::NldFlag_FullValid) != 0 ? 0 : 1;
+            (nld_flags & RenderBufferContext::Context::ValidFlag_FullColor) != 0 ? 0 : 1;
         // 0x13 and 0x14 have no enumerators in PassTextureType yet.
         const agl::TextureSampler* sampler =
             &mRenderBufferContext->getContext(scene_context->mViewIndex)
@@ -463,11 +462,11 @@ const agl::TextureData* ModelSceneBuffer::selectBloomDepth(int view_index) const
     if ((mRenderFlags & RenderFlag_BloomCorrectDepth) == 0)
         return result;
 
-    if ((context.mNldFlags & RenderBufferContext::Context::NldFlag_ReducedValid) != 0)
+    if ((context.mValidFlags & RenderBufferContext::Context::ValidFlag_HalfColor) != 0)
         return &context.mBufferData[1].mSampler2.getTextureData();
-    if ((context.mNldFlags & RenderBufferContext::Context::NldFlag_FullValid) != 0)
+    if ((context.mValidFlags & RenderBufferContext::Context::ValidFlag_FullColor) != 0)
         return &context.mBufferData[0].mSampler2.getTextureData();
-    if ((context.mNldFlags & RenderBufferContext::Context::NldFlag_HalfValid) != 0)
+    if ((context.mValidFlags & RenderBufferContext::Context::ValidFlag_HalfDepth) != 0)
         result = &context.mBufferData[1].mSampler1.getTextureData();
     return result;
 }

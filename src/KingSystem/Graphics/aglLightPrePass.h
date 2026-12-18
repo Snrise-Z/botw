@@ -1,6 +1,8 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <common/aglRenderBuffer.h>
+#include <common/aglRenderTarget.h>
 #include <common/aglTextureData.h>
 #include <container/seadBuffer.h>
 #include <detail/aglUniformBlock.h>
@@ -9,10 +11,12 @@
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -38,6 +42,39 @@ public:
     class PointLight;
     class SpotLight;
     class ProjLight;
+    class PointLightMgr;
+    class SpotLightMgr;
+    class ProjLightMgr;
+
+    /// The options of the light pre-pass. They are read from the parameter file, so the bits have
+    /// no setter on the class.
+    enum Flag : u32 {
+        /// Samples the texture that draw() is given first with linear filtering instead of point
+        /// filtering.
+        Flag_LinearFilter0 = 1 << 3,
+        /// Samples the texture that draw() is given second with linear filtering.
+        Flag_LinearFilter1 = 1 << 4,
+        /// Binds the depth target of the view as the depth buffer of the light buffer render
+        /// buffer,
+        /// so the lights are depth-tested against the scene.
+        Flag_DepthTest = 1 << 5,
+        /// Draws the light volumes with the debug shaders.
+        Flag_DrawDebug = 1 << 7,
+        /// Renders the light buffer in a floating point format, uses the graphics contexts that are
+        /// set up for the light shader and keeps a second light buffer per view.
+        Flag_Hdr = 1 << 8,
+        /// Keeps a second light buffer per view, which holds the lights of the second light shader
+        /// variation.
+        Flag_SecondBuffer = 1 << 9,
+        /// Draws the light volumes with the debug test shader.
+        Flag_DrawDebugTest = 1 << 10,
+        /// Draws into a light buffer that the caller created with createLightBuffer_() itself: no
+        /// light buffer is created or cleared, the depth target is neither bound nor invalidated
+        /// and the light shader does not apply its graphics context.
+        Flag_ExternalBuffer = 1 << 20,
+        /// Enables the driver tiled cache while the lights of the view are drawn.
+        Flag_TiledCaching = 1 << 21,
+    };
 
     /// How the shadow of a spot light is filtered.
     enum class ShadowType {
@@ -118,12 +155,46 @@ public:
     /// Updates the GPU data of the built-in light managers and of every user light manager.
     void updateGPU() const;
 
-    /// Releases the light buffer texture that was created for the given view.
-    void release(int view_index) const;
+    /// Updates the uniform block and the GPU data of the light managers of the given view.
+    void updateViewGPU(s32 view_index) const;
 
-    /* 0x08 */ u8 _08[0x10];
+    /// Clears the light buffer of the given view.
+    void clearLightBuffer(agl::DrawContext* draw_context, s32 view_index) const;
+
+    /// Draws the light volumes of the given view with the debug shaders.
+    void drawDebug(agl::DrawContext* draw_context, s32 view_index) const;
+
+    /// Creates the light buffer texture of the given view and applies it to the render targets of
+    /// the view. draw() uses it for its own light buffer; gsys::GBuffer calls it instead when the
+    /// light pre-pass renders into the G-Buffer's pre-shading buffer.
+    agl::TextureData* createLightBuffer_(agl::DrawContext* draw_context, s32 view_index, u32 width,
+                                         u32 height, bool clear, bool use_main_allocator) const;
+
+    /// Releases the light buffer texture that was created for the given view.
+    void release(s32 view_index) const;
+
+    /// The state of the given view; an out-of-range index selects the first view.
+    Context& getContext(s32 view_index) const {
+        return static_cast<u32>(view_index) < static_cast<u32>(mContexts.size()) ?
+                   mContexts[view_index] :
+                   *mContexts.getBufferPtr();
+    }
+
+    /// True if the built-in light manager of the given light type draws its lights.
+    bool isLightTypeEnabled(s32 light_type) const {
+        const u8 enabled = (1 << light_type) & mLightTypeMask;
+        return enabled;
+    }
+
+    /// Bit 0 of the light buffer state enables the change tracking and bit 1 records that a light
+    /// buffer of the pass was created or released since calc() last cleared it.
+    /* 0x08 */ u32 mFlags = 0x220;
+    /* 0x0c */ mutable u32 mLightBufferState = 0;
+    /// One bit per light type (1 << getLightType()) that the built-in light managers draw.
+    /* 0x10 */ u8 mLightTypeMask = 0;
+    /* 0x11 */ u8 _11[0x07];
     /// Per-view state of the light pre-pass, allocated by initialize.
-    /* 0x18 */ sead::Buffer<Context> mContexts;
+    /* 0x18 */ mutable sead::Buffer<Context> mContexts;
     /// Internal light managers; mPointLightMgr stores the point lights, mSpotLightMgr the spot
     /// lights and mProjLightMgr the projected lights.
     /* 0x28 */ LightPrePassLightMgrBase* mPointLightMgr;
@@ -132,11 +203,116 @@ public:
     /// User light managers, allocated by initialize from the create argument.
     /* 0x40 */ sead::Buffer<agl::lght::LightPrePassLightMgrBase<Context, CallbackArg>*>
         mUserLightMgrs;
-    /// Not modelled yet: the four graphics contexts, the debug texture page, the light buffer
-    /// and the specular power texture.
-    /* 0x50 */ u8 _50[0x8e0 - 0x50];
+    /// The shader gets the reciprocal of this value, or zero while it is not positive.
+    /* 0x50 */ f32 mSpecularPowerScale = 1.0f;
+    /* 0x54 */ u32 _54 = 1;
+    /// NOTE: the pass owns four sead::GraphicsContext members here (at 0x58, 0xcc, 0x140 and 0x1b4,
+    /// 0x74 bytes apart). sead::GraphicsContext is four bytes longer in this tree than in the
+    /// original (a whole context is copied with a 0x74 byte memcpy in
+    /// agl::pfx::DepthOfField::drawCompose_ and the four members and the context of Context below
+    /// are 0x74 bytes apart in the original), so the members cannot be modelled here without
+    /// shifting everything that follows them. They stay a gap, which keeps the offsets of every
+    /// other member, until sead::GraphicsContext is fixed.
+    /* 0x58 */ u8 _58[0x1d0];
+    /// Not modelled yet: the debug texture page, the light buffer texture data and the parameter
+    /// curves of the specular power texture.
+    /* 0x228 */ u8 _228[0x5b8 - 0x228];
+    /// The sampler of the specular power texture that the light shaders read.
+    /* 0x5b8 */ TextureSampler mSpecularPowerSampler;
+    /// Not modelled yet: the parameter objects and the delegate that gsys stores for the pass.
+    /* 0x728 */ u8 _728[0x880 - 0x728];
+    /// Called with the draw callback argument before the light managers draw their lights.
+    /* 0x880 */ sead::IDelegate1<const CallbackArg&>* mBeforeDrawCallback = nullptr;
+    /// Called with the draw callback argument after the light managers drew their lights.
+    /* 0x888 */ sead::IDelegate1<const CallbackArg&>* mAfterDrawCallback = nullptr;
+    /* 0x890 */ u8 _890[0x8d0 - 0x890];
+    /* 0x8d0 */ u8 _8d0[0x04];
+    /// The index of the view buffer the light managers write in calcView() and updateViewGPU().
+    /* 0x8d4 */ u8 mBufferIndex = 0;
+    /* 0x8d5 */ u8 _8d5[0x03];
+    /// The tile size the driver tiled cache is set up with while the lights of the view are drawn.
+    /* 0x8d8 */ u32 mTiledCachingWidth = 0x40;
+    /* 0x8dc */ u32 mTiledCachingHeight = 0x40;
+
+private:
+    /// Records that a light buffer of the pass changed while the change tracking is enabled.
+    void markLightBufferChanged_() const {
+        if (mLightBufferState & 1)
+            mLightBufferState |= 2;
+    }
+
+    /// Returns the manager as the concrete light manager type that stores the given light type, or
+    /// null when the pass has a manager of another type in the slot.
+    template <typename T>
+    static T* castLightMgr_(LightPrePassLightMgrBase* mgr) {
+        const sead::RuntimeTypeInfo::Interface* const type_info = T::getRuntimeTypeInfoStatic();
+        return mgr->checkDerivedRuntimeTypeInfo(type_info) ? static_cast<T*>(mgr) : nullptr;
+    }
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass, 0x8e0);
+
+/// The state of the light pre-pass for one view: the view frustum, the uniform block and the
+/// textures the lights of the view are drawn with.
+class LightPrePass::Context {
+public:
+    /// The state of the light buffer of the view.
+    enum State : u32 {
+        /// A light buffer texture has been created for the view.
+        State_BufferCreated = 1 << 0,
+        /// The light buffer has to be released when the light pre-pass of the view is finished.
+        State_ReleasePending = 1 << 1,
+        /// The light pre-pass of the view is drawing with the light buffer.
+        State_InUse = 1 << 2,
+    };
+
+    /* 0x000 */ cull::ViewFrustumCulling mViewFrustum;
+    /// The uniform block of the light shaders of the view.
+    /* 0x238 */ agl::UniformBlock mUniformBlock;
+    /// The sampler of the light buffer texture that createLightBuffer_() allocates.
+    /* 0x2b0 */ TextureSampler mLightBufferSampler;
+    /// The sampler of the texture draw() is given first; the light shaders read it as their first
+    /// sampler.
+    /* 0x420 */ TextureSampler mInputSampler0;
+    /// The sampler of the texture draw() is given second; the light shaders read it as their second
+    /// sampler.
+    /* 0x590 */ TextureSampler mInputSampler1;
+    /// The light buffer texture of the view, owned by the dynamic texture allocator.
+    /* 0x700 */ mutable TextureData* mLightBufferTextureData = nullptr;
+    /// The render buffer the light buffer is rendered and cleared with.
+    /* 0x708 */ RenderBuffer mRenderBuffer;
+    /// The light buffer of the view and, with Flag_SecondBuffer, the buffer of the second light
+    /// shader variation.
+    /* 0x770 */ RenderTargetColor mColorTarget0;
+    /* 0x8e8 */ RenderTargetColor mColorTarget1;
+    /// The depth target the lights are tested against with Flag_DepthTest.
+    /* 0xa60 */ RenderTargetDepth mDepthTarget;
+    /// NOTE: the graphics context of the view, 0x74 bytes in the original. It stays a gap for the
+    /// reason given on LightPrePass::_58.
+    /* 0xbd8 */ u8 _bd8[0x74];
+    /* 0xc4c */ u8 _c4c[0x04];
+    /// The state of the light buffer; see State.
+    /* 0xc50 */ mutable u32 mState = 0;
+    /// The inputs (a depth target was given, depth only) of the graphics context the light shader
+    /// was last applied with.
+    /* 0xc54 */ mutable u8 mHasDepthTarget = 0;
+    /* 0xc55 */ mutable u8 mDepthOnly = 0;
+    /* 0xc56 */ u8 _c56[0x02];
+    /// The view matrix the light data of the view was last updated with.
+    /* 0xc58 */ sead::Matrix34f mLastViewMatrix;
+    /// The view-projection matrix of the view, transposed as the light shaders expect it.
+    /* 0xc88 */ sead::Matrix44f mViewProjMatrix;
+    /// The terms of the view's projection the light shaders reconstruct the view-space position
+    /// with; calcContext_() derives them from the view frustum.
+    /* 0xcc8 */ f32 mProjOffsetX = 0.0f;
+    /* 0xccc */ f32 mProjOffsetY = 0.0f;
+    /* 0xcd0 */ f32 mDepthScale = 0.0f;
+    /* 0xcd4 */ f32 mDepthLength = 0.0f;
+    /* 0xcd8 */ f32 mInvDepthLength = 0.0f;
+    /* 0xcdc */ f32 mFovyAspect = 0.0f;
+    /// The sign the light shaders multiply the tangent of half the field of view with.
+    /* 0xce0 */ f32 mDepthSign = -1.0f;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::Context, 0xce8);
 
 /// The state of one projected light.
 class LightPrePass::ProjLight {
