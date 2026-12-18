@@ -56,7 +56,7 @@ void GBuffer::initialize(sead::Heap* heap) {
             break;
         case BufferType::MaterialId:
             mBuffers[i].mFormat = agl::TextureFormat::cTextureFormat_R8_uNorm;
-            mBuffers[i].mReduceFilter = 0;
+            mBuffers[i].mReduceFilter = agl::TextureFilterType::cTextureFilterType_Nearest;
             mBuffers[i].mClearColor = sead::Color4f::cWhite;
             mBuffers[i].mFlags |= 1;
             mBuffers[i].mColorTargetIndex = 0;
@@ -116,6 +116,10 @@ void GBuffer::initialize(sead::Heap* heap) {
 
 void GBuffer::setFormat(BufferType type, agl::TextureFormat format) {
     mBuffers[static_cast<s32>(type)].mFormat = format;
+}
+
+void GBuffer::setReduceFilter(BufferType type, agl::TextureFilterType filter) {
+    mBuffers[static_cast<s32>(type)].mReduceFilter = filter;
 }
 
 void GBuffer::enableMEM2(BufferType type, bool enable) {
