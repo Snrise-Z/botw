@@ -32,6 +32,9 @@ public:
     /// Updates the icons of the part.
     void update();
 
+    /// @return the map app's current zoom level.
+    s32 getZoomLevel() const { return mZoomLevel; }
+
 private:
     /// The number of icon types that have a widget.
     static constexpr s32 cNumIconTypes = 33;
@@ -49,13 +52,14 @@ private:
     sead::PtrArray<MapIconPartEntry> mIconEntries[cNumIconTypes];
 
     u8 _340[0x344 - 0x340];
-    s32 _344;    // 0x344
-    s32 _348;    // 0x348
-    bool _34c;   // 0x34c
-    u8 _34d[3];  // 0x34d
-    s32 _350;    // 0x350
-    s32 _354;    // 0x354
-    f32 _358;    // 0x358
+    /// The map app's current zoom level, used to look up the per-zoom icon visibility table.
+    s32 mZoomLevel;  // 0x344
+    s32 _348;        // 0x348
+    bool _34c;       // 0x34c
+    u8 _34d[3];      // 0x34d
+    s32 _350;        // 0x350
+    s32 _354;        // 0x354
+    f32 _358;        // 0x358
     u8 _35c[0x378 - 0x35c];
 
     /// The layout of the button that is displayed on the selected icon.
@@ -94,5 +98,8 @@ private:
     ksys::StringBoard mStringBoards[5];  // 0x428
 };
 KSYS_CHECK_SIZE_NX150(AppMapIconPart, 0x450);
+
+/// The map app's icon part that is currently active, or null if the map app is not open.
+extern AppMapIconPart* sAppMapIconPart __attribute__((visibility("hidden")));
 
 }  // namespace uking::ui
