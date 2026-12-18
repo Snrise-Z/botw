@@ -15,6 +15,12 @@ public:
     /// Evaluates the child device at @a index and creates it if the conditions are met.
     void updateChildDeviceCreation(s32 index);
 
+    /// Sends the 0x800005C message with @a value to the boss's child device actors.
+    void sendMsg800005C(int value);
+
+    /// Puts the child device actor at @a index to sleep.
+    void sleepChildDevice(s32 index);
+
     /// The fields before the child device handles; the rest of the class has not been decompiled.
     u8 _0[0xa0];
     /// Handles of the child device actors.
