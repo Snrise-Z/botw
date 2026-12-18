@@ -21,7 +21,7 @@ public:
     // Defaulted in the header so that ~PreyNormal, which owns a receiver, can inline it.
     ~MessageReceiverPreyDead() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     struct Payload {

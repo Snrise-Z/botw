@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000d1;
 
 MessageReceiverNoAvoidDanger::~MessageReceiverNoAvoidDanger() = default;
 
-int MessageReceiverNoAvoidDanger::receive(const ksys::Message& message) {
+bool MessageReceiverNoAvoidDanger::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

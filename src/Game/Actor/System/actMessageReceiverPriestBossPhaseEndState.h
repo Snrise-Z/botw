@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverPriestBossPhaseEndState : public MessageReceiverLink {
 public:
     ~MessageReceiverPriestBossPhaseEndState() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     struct Payload {

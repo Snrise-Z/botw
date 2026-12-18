@@ -15,7 +15,7 @@ class MessageReceiverBossSleep : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBossSleep() override = default;
 
-    int receive(const ksys::Message& message) override {
+    bool receive(const ksys::Message& message) override {
         if (message.getType().value != cMessageType)
             return false;
 

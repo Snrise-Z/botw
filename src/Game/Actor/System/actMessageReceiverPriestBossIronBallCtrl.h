@@ -10,7 +10,7 @@ namespace uking::act {
 class MessageReceiverPriestBossIronBallCtrl : public MessageReceiverLink {
 public:
     ~MessageReceiverPriestBossIronBallCtrl() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     struct Payload {

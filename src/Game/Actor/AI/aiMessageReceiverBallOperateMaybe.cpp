@@ -15,7 +15,7 @@ MessageReceiverBallOperateMaybe::~MessageReceiverBallOperateMaybe() = default;
 // NON_MATCHING: the address of mSenderLink is materialised after instead of before the spin
 // lock's acquire loop, and the two copy destinations are materialised in the opposite order; the
 // calls and their arguments are identical.
-int MessageReceiverBallOperateMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverBallOperateMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

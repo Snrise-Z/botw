@@ -7,7 +7,7 @@ namespace uking::action {
 // Same message type as MessageSenderCreateAtMtx.
 static constexpr u32 cCreateAtMtxMessageType = 0x0800005d;
 
-int MessageReceiverCreateAtMtx::receive(const ksys::Message& message) {
+bool MessageReceiverCreateAtMtx::receive(const ksys::Message& message) {
     if (message.getType().value != cCreateAtMtxMessageType)
         return false;
 

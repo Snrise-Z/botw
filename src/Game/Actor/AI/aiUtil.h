@@ -307,6 +307,11 @@ void loadPartsParamsByIndex(void* params, const ksys::act::ai::ActionBase* actio
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
                               ksys::act::Actor* actor);
 
+/// Equips @a weapon as @a actor's weapon in slot @a weapon_idx.
+/// @return whether the weapon could be equipped.
+/// The body (0x71005d8a30) has not been decompiled yet; only its signature is known.
+bool equipWeaponActor(ksys::act::Actor* actor, ksys::act::Actor* weapon, s32 weapon_idx);
+
 /// Returns whether the AS trigger event with the given id fired for @a actor.
 bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
 

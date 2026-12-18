@@ -7,7 +7,7 @@ namespace uking::act {
 
 class MessageReceiverUnsetParentActor : public MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverUnsetParentActor, 0x38);

@@ -14,7 +14,7 @@ class MessageReceiverGrab : public uking::act::AttentionBinder {
 public:
     MessageReceiverGrab() : AttentionBinder(ksys::act::AttActionCode::Grab) {}
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverGrab, 0x40);
 
