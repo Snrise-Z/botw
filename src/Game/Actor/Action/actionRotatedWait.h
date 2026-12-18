@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -22,6 +24,11 @@ protected:
     const int* mRotAxis_m{};
     // map_unit_param at offset 0x28
     const float* mTiltAngle_m{};
+    /* 0x30 */ u8 _30[8]{};
+    /* 0x38 */ sead::Vector3f mRotateAxis = sead::Vector3f::ey;
+    /* 0x44 */ sead::Vector3f _44 = sead::Vector3f::zero;
+    /* 0x50 */ sead::Vector3f _50 = sead::Vector3f::zero;
 };
+KSYS_CHECK_SIZE_NX150(RotatedWait, 0x60);
 
 }  // namespace uking::action

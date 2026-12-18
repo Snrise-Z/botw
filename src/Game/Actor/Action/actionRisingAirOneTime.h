@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionAscendingCurrent.h"
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,9 +19,13 @@ public:
 
 protected:
     void calc_() override;
+    /// Forwards to the wind volume helper; the helper's class is not modelled yet.
+    void activateCurrent() override;
 
     // static_param at offset 0x80
     const float* mLostCounter_s{};
+    /* 0x88 */ uking::ActorTimer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(RisingAirOneTime, 0xa0);
 
 }  // namespace uking::action
