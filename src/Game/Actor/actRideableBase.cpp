@@ -231,10 +231,14 @@ void RideableBase::ASController::updateGearAS(f32 value) {
     }
 }
 
-// NON_MATCHING: register allocation only; the original spills the requested gear type and gear to
-// the stack and reloads them while this build keeps them live in registers. The calls and values
-// are identical.
+// NON_MATCHING: the original spills the requested gear type and gear to the stack and reloads them;
+// this build spills them too only when they are held in volatile locals (register allocation),
+// which also introduces a frame pointer and a non-tail call to resetSlotImmediate. The control
+// flow, the calls and the resulting state are identical.
 void RideableBase::ASController::requestGearAS(u32 gear_type, s32 gear, f32 transitionDuration) {
+    volatile u32 new_gear_type = gear_type;
+    volatile s32 new_gear = gear;
+
     if ((mCurrentGear != mRequestedGear || mGearType != mRequestedGearType) &&
         mGearTransitionTimer > 0.0f)
         return;
@@ -242,10 +246,10 @@ void RideableBase::ASController::requestGearAS(u32 gear_type, s32 gear, f32 tran
     if (mGearType == gear_type && mRequestedGear == gear)
         return;
 
-    mRequestedGearType = gear_type;
-    mRequestedGear = gear;
+    mRequestedGearType = new_gear_type;
+    mRequestedGear = new_gear;
 
-    if (mGearType == gear_type && mCurrentGear == gear) {
+    if (mGearType == mRequestedGearType && mCurrentGear == mRequestedGear) {
         resetSlotImmediate(0, 3 - mGearSlot);
         return;
     }
