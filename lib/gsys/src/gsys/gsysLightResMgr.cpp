@@ -5,6 +5,7 @@
 #include "gsys/gsysIModelRigObj.h"
 #include "gsys/gsysLightRigObj.h"
 #include "gsys/gsysMaskedSpotLight.h"
+#include "gsys/gsysMaskedSpotLightRig.h"
 #include "gsys/gsysModel.h"
 #include "gsys/gsysPointLight.h"
 #include "gsys/gsysPointLightRig.h"

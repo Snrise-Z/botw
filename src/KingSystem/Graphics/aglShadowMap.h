@@ -15,6 +15,9 @@ class ShadowMap {
 public:
     ShadowMap();
 
+    /// Releases the half resolution shadow map buffers.
+    void freeHalf() const;
+
     /// Sets the shadow map resolution; the sizes are rounded up to a multiple of eight.
     void setSize(const sead::Vector2i& size);
 
