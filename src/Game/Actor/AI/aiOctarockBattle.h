@@ -13,8 +13,13 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool canAttack() override;
+    void changeToBattleAttack() override;
+    bool isOutOfCameraView() override;
 
 protected:
     // static_param at offset 0xc8
@@ -33,6 +38,10 @@ protected:
     sead::SafeString mShootActorKey_s{};
     // static_param at offset 0x108
     sead::SafeString mVacuumPartsKey_s{};
+    /// Number of out-of-camera attacks remembered across enter/leave.
+    // 0x118
+    s32 mSavedOutScreenAttackCount{};
 };
+KSYS_CHECK_SIZE_NX150(OctarockBattle, 0x120);
 
 }  // namespace uking::ai
