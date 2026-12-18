@@ -30,6 +30,10 @@ bool DgnObj_DLC_CogWheel_Rotate::init_(sead::Heap* heap) {
     return true;
 }
 
+void DgnObj_DLC_CogWheel_Rotate::enter_(ksys::act::ai::InlineParamPack* params) {
+    ksys::act::ai::Action::enter_(params);
+}
+
 void DgnObj_DLC_CogWheel_Rotate::leave_() {
     auto* actor = getActor();
     if (!actor)
@@ -54,6 +58,10 @@ void DgnObj_DLC_CogWheel_Rotate::playRotateAS() {
         playAS("Left", false, 0, 0, -1.0f);
     else
         playAS("Right", false, 0, 0, -1.0f);
+}
+
+void DgnObj_DLC_CogWheel_Rotate::calc_() {
+    ksys::act::ai::Action::calc_();
 }
 
 void DgnObj_DLC_CogWheel_Rotate::loadParams_() {
