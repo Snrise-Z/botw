@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkNeckOnlyRotateDynPosBasic.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::action {
 
 ForkNeckOnlyRotateDynPosBasic::ForkNeckOnlyRotateDynPosBasic(const InitArg& arg)
@@ -12,11 +14,11 @@ bool ForkNeckOnlyRotateDynPosBasic::init_(sead::Heap* heap) {
 }
 
 void ForkNeckOnlyRotateDynPosBasic::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkNeckOnlyRotateDynPosBasic::leave_() {
-    ksys::act::ai::Action::leave_();
+    uking::ai::clearBoneControlNeckOnlyLookAtMaybe(getActor());
 }
 
 void ForkNeckOnlyRotateDynPosBasic::loadParams_() {
@@ -24,7 +26,7 @@ void ForkNeckOnlyRotateDynPosBasic::loadParams_() {
 }
 
 void ForkNeckOnlyRotateDynPosBasic::calc_() {
-    ksys::act::ai::Action::calc_();
+    uking::ai::setBoneControlNeckOnlyLookAtPosWithOffsetMaybe(getActor(), *mTargetPos_d);
 }
 
 }  // namespace uking::action

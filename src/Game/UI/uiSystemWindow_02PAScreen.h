@@ -112,6 +112,8 @@ private:
     bool mIsNew = false;  // 0x6f0
     /// Whether the target's picture is missing from the picture book.
     bool mIsNotRegistered = false;  // 0x6f1
+
+public:
     /// Invoked when the player confirms saving the picture to the album.
     sead::IDelegate* mAlbumSaveDelegate = nullptr;  // 0x6f8
     /// Invoked when the player confirms registering the picture in the picture book.

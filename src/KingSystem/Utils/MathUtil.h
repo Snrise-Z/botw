@@ -46,6 +46,12 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
 void calcRotationAxisAndAngle(sead::Vector3f* out_axis, f32* out_angle, const sead::Vector3f& from,
                               const sead::Vector3f& to, const sead::Vector3f& fallback_axis);
 
+/// Writes the point on the XZ circle of `radius` at `angle` (in radians) into `out`: the X
+/// component is sin(angle) * radius and the Z component is cos(angle) * radius. The Y component is
+/// left unchanged. The body (0x71011eee98) has not been decompiled yet; only its signature is
+/// known.
+void calcCirclePos(sead::Vector3f* out, f32 angle, f32 radius);
+
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
 

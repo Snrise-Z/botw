@@ -151,13 +151,13 @@ public:
     virtual void setParentMaybe(s32 index, BaseProc* parent, const char* node_name,
                                 const char* pod_node_name);
     virtual void notifyPlayerWeaponBroken();
-    /// Sets the attachment state back to 0 (equipped) and clears the pending drop flag.
-    /// @return whether the weapon may be equipped: the parent must be responsible for its damage
-    ///         calculation and the weapon must not be unequipping.
-    virtual bool tryEquipMaybe();
-    /// @note The name only describes what the Weapon override does (it tests one flag bit); the
-    /// purpose the bit has is unknown, and the base stub always returns false.
-    virtual bool isFlagBit3Maybe();
+    /// Resets the weapon to the equipped state (state 0) when the damage calculation has been
+    /// delegated to the parent and the weapon is not unequipping.
+    virtual bool resetEquipState();
+    /// @return whether the weapon has been thrown (and not yet released).
+    /// The Weapon override tests the thrown flag, which onThrown sets and onReleased clears; the
+    /// base stub always returns false.
+    virtual bool isThrown();
     virtual bool isBowChargeActive();
     /// @return whether the attachment state is 0 (equipped).
     virtual bool isStateEquippedMaybe();
@@ -192,7 +192,8 @@ public:
     /// a node name could be determined.
     virtual bool getBindMyNodeName(sead::BufferedSafeString* out);
     virtual void applyEquipRequestMaybe();
-    virtual bool m199_drop();
+    /// Applies a queued drop request (see the request* helpers) and detaches the weapon.
+    virtual bool applyDrop();
     virtual void detachFromParent();
     virtual void setNodeNameMaybe();
     /// Sets or clears bit 0 of the weapon's flag word.
@@ -202,7 +203,9 @@ public:
     /// Same as uking::event::isActiveEventDemo000Or001Or002(); the Weapon override tail-jumps to
     /// it.
     virtual bool isActiveEventDemo000Or001Or002();
-    virtual bool shouldUpdateThrowBodyMaybe();
+    /// @return whether the weapon is currently grabbed by Magnesis.
+    /// The Weapon override forwards to its Magnesis component; the base stub returns false.
+    virtual bool isMagneGrabbed();
     virtual void onPickedUp();
     virtual void onThrown();
     virtual void onReleased();
@@ -292,14 +295,15 @@ public:
     /* 0x8d8 */ sead::FixedSafeString<32> _8d8;
     /// The velocity to give the weapon when it is released.
     /* 0x910 */ sead::Vector3f mDropVelocity{0, 0, 0};
-    /* 0x91c */ s32 _91c = -1;
+    /// The equipment slot index of the weapon while it is equipped; -1 if not equipped.
+    /* 0x91c */ s32 mEquipIndex = -1;
     /// Attachment state: 0 while equipped, 1 while unequipping, 2 while held,
     /// 3 once the parent link has been cleared, 4 once the parent link has been acquired,
     /// 0xff while not attached.
     /* 0x920 */ u8 mState = 0xff;
     /// Set while the parent actor is responsible for this weapon's damage calculation.
     /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
-    /// Drop request flags, filled in by the request*Drop helpers and read by m199_drop().
+    /// Drop request flags, filled in by the request*Drop helpers and read by applyDrop().
     /* 0x922 */ bool mDropFromHand = false;
     /// Extra drop request flag; read by isDropFlagMaybe().
     /* 0x923 */ bool mDropFlag = false;

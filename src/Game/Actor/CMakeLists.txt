@@ -112,6 +112,7 @@ target_sources(uking PRIVATE
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h
+  actWeaponChemicalEnergy.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWizzrobeMagicWeatherUnit.h
