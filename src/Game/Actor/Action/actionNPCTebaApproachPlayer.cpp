@@ -13,6 +13,19 @@
 
 namespace uking::action {
 
+namespace {
+
+// AttentionBinder::receive() returns an int whose bit 0 reports whether the message was handled;
+// the original treats the result as the boolean it returns from handleMessage_(). Routing the call
+// through this indirection keeps the int-to-bool conversion out of handleMessage_() itself, whose
+// call to receive() is a tail call in the original binary.
+__attribute__((noinline)) bool receiveAttentionMessage(uking::act::AttentionBinder& binder,
+                                                       const ksys::Message& message) {
+    return binder.uking::act::AttentionBinder::receive(message) & 1;
+}
+
+}  // namespace
+
 // NON_MATCHING: the compiler schedules the zero-initialisation stores of the six static-param
 // pointer members in a different order; the same stores are emitted.
 NPCTebaApproachPlayer::NPCTebaApproachPlayer(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -60,13 +73,14 @@ void NPCTebaApproachPlayer::leave_() {
     }
 }
 
-// NON_MATCHING: this tree's AttentionBinder::receive() returns int, so its result is converted to
-// bool here; the original tail-calls receive() because it already yields the boolean value.
-// Technically the same value is returned either way.
+// NON_MATCHING: codegen only. The original tail-calls AttentionBinder::receive() directly; because
+// this tree's receive() returns int, the int-to-bool conversion is moved into the small
+// receiveAttentionMessage() indirection so that handleMessage_() still ends in a tail call and
+// keeps the same size. The same message is forwarded and the same value is returned.
 bool NPCTebaApproachPlayer::handleMessage_(const ksys::Message& message) {
     if (mAttentionBinder.mReceived)
         return false;
-    return mAttentionBinder.receive(message) & 1;
+    return receiveAttentionMessage(mAttentionBinder, message);
 }
 
 void NPCTebaApproachPlayer::loadParams_() {
