@@ -44,6 +44,7 @@ class WorkerMgr;
 namespace agl {
 class DrawContext;
 class RenderBuffer;
+class TextureData;
 }  // namespace agl
 
 namespace gsys {
@@ -101,7 +102,7 @@ public:
     bool isPrepared() const { return (mStateFlags & 1) != 0; }
     f32 getFadeValue() const { return mFadeValue; }
     /// True while a layer is bound to the scene.
-    bool isBoundLayer() const { return (mStateFlags & 0x20) != 0; }
+    bool isBoundLayer() const { return (mFlags & 0x20) != 0; }
 
     /// Records that an environment set has been applied; clearQueue_ consumes the flag again.
     void setEnvSetApplied() { mFlags |= 2; }
@@ -146,6 +147,12 @@ private:
                   bool param);
     void calcViewGPU(s32 view);
     void drawBackground(agl::DrawContext* draw_context, s32 view) const;
+    void drawOpa(agl::DrawContext* draw_context, s32 view) const;
+    void drawXlu(agl::DrawContext* draw_context, s32 view) const;
+    void drawPostEffects(agl::DrawContext* draw_context, s32 view) const;
+    void drawModelXluZPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
+                              const agl::TextureData** texture) const;
+    void releaseTexture_(agl::DrawContext* draw_context, s32 view) const;
 
     /// Queues the jobs of one calculation step and runs them.
     /// \a type selects the job kind, \a num is the number of arguments of that kind and
@@ -173,18 +180,17 @@ private:
     Model* mModel;                                    // 0x56d0
     ModelNW* mSceneMaterialModel;                     // 0x56d8
     agl::env::EnvObjMgr mEnvObjMgr;                   // 0x56e0
-    /// The part of the environment object manager that agl does not model yet.
-    u8 _envObjMgrTail[0x228];                // 0x5948
-    agl::env::EnvObjSetMgr mEnvObjSetMgr;    // 0x5b70
-    IModelScenePassCallback* mPassCallback;  // 0x5d78
+    agl::env::EnvObjSetMgr mEnvObjSetMgr;             // 0x5b70
+    IModelScenePassCallback* mPassCallback;           // 0x5d78
     /// Flags. clearQueue_ (bit 8) and the environment set code (bit 1) access the word as a
     /// whole, while the draw and state queries read the individual bytes.
     union {
         u32 mFlags;  // 0x5d80
         struct {
-            /// Rendering request flags; bit 0 is tested by clearQueue_.
+            /// Rendering request flags; bit 0 is tested by clearQueue_, bit 5 is set while a layer
+            /// is bound.
             u8 mDrawFlags;  // 0x5d80
-            /// Scene state flags: bit 0 is set once prepared, bit 5 while a layer is bound.
+            /// Scene state flags: bit 0 is set once prepared.
             u8 mStateFlags;  // 0x5d81
             u8 _5d82[0x2];   // 0x5d82
         };

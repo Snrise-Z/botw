@@ -11,6 +11,7 @@
 #include "gsys/gsysLightRigObj.h"
 #include "gsys/gsysMaskedProjLight.h"
 #include "gsys/gsysMaskedSpotLight.h"
+#include "gsys/gsysMaskedSpotLightRig.h"
 #include "gsys/gsysORUtil.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 #include "gsys/gsysPointLight.h"
