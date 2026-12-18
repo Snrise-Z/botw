@@ -25,8 +25,8 @@ public:
 
     /// The position the query is run around.
     sead::Vector3f mPosition = sead::Vector3f::zero;  // 0xc
-    /// The id of the nav mesh data to query, taken from the nav mesh character.
-    u32 mNavMeshInfo = 0;  // 0x18
+    /// The type of the animal the query is run for, taken from the nav mesh character.
+    u32 mCharacterType = 0;  // 0x18
     /// The radius of the query around @ref mPosition.
     f32 mRadius = 0;  // 0x1c
     /// The maximum distance within which a face is accepted.

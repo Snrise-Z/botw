@@ -21,9 +21,10 @@ bool HorseMoveToSafePos::init_(sead::Heap* heap) {
     return AnimalMoveGuidedBase::init_(heap);
 }
 
-// NON_MATCHING: clang schedules the stores that initialise the inlined safe-position query in a
-// different order and resets the query's two state bytes with two separate byte stores instead of
-// one; the constructed object is identical.
+// NON_MATCHING: clang merges the *mSetEndIfCurrentFaceIsSafe_s and the nav-mesh-type guards into
+// a single comparison, and schedules the stores that initialise the inlined safe-position query
+// in a different order (resetting the query's two state bytes with two byte stores instead of
+// one); the logic and the constructed object are identical.
 void HorseMoveToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
     AnimalMoveGuidedBase::enter_(params);
 
@@ -33,13 +34,8 @@ void HorseMoveToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    if (*mSetEndIfCurrentFaceIsSafe_s) {
-        const u16 nav_mesh_type = nav_mesh->mNavMeshInfo & 0xffff;
-        if (nav_mesh_type == 0x17) {
-            setFinished();
-            return;
-        }
-
+    const u16 nav_mesh_type = nav_mesh->mNavMeshInfo & 0xffff;
+    if (*mSetEndIfCurrentFaceIsSafe_s && nav_mesh_type != 0x17) {
         bool is_safe;
         if (nav_mesh->mFaceFilter) {
             is_safe = nav_mesh->mFaceFilter->checkFace(nav_mesh, nav_mesh_type, false, nullptr);
