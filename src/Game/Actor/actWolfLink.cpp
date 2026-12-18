@@ -49,8 +49,9 @@ WolfLink::WolfLink(const CreateArg& arg)
 }
 
 // NON_MATCHING: the inlined constructor initialises the same fields to the same values; our
-// compiler schedules the stores of the trailing members differently and keeps the hit filter
-// callback store at the end instead of near the filter it belongs to.
+// compiler additionally zero-initialises the RainStops timers through ksys::Timer's default
+// constructor and schedules the remaining stores differently (the hit filter callback store ends up
+// at the end instead of near the filter it belongs to).
 WolfLink* WolfLink::construct(const CreateArg& arg, sead::Heap* heap) {
     return new (heap, std::nothrow) WolfLink(arg);
 }
@@ -167,17 +168,16 @@ void WolfLink::endInvincible() {
     mFlags.resetBit(2);
 }
 
-[[gnu::noinline]] s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
-                                                             const WolfLink::RestrictedTarget* b) {
+s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
+                                           const WolfLink::RestrictedTarget* b) {
     if (a->mActorId < b->mActorId)
         return -1;
     return b->mActorId < a->mActorId;
 }
 
 // NON_MATCHING: identical target lookup and insertion; our compiler turns the time-selection
-// switch into bit tests instead of the original's jump table, materialises the binary-search
-// equality test differently, and passes the comparator through a pointer so that the heap sort is
-// emitted out of line (the original passes the function directly and also emits it out of line).
+// switch into bit tests instead of the original's jump table and materialises the binary-search
+// equality test differently.
 void WolfLink::addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type) {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (!ksys::act::acquireActor(link, &accessor))
@@ -221,10 +221,9 @@ void WolfLink::addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type) {
     target.mLink = *link;
     target.mFlag = 1;
 
-    mNumRestrictedTargets = sead::Mathi::min(mNumRestrictedTargets + 1, 15);
-    int (*cmp)(const WolfLink::RestrictedTarget*, const WolfLink::RestrictedTarget*) =
-        compareWolfLinkRestrictedTargetActorId;
-    mRestrictedTargets.heapSort(cmp, 0, mNumRestrictedTargets);
+    mNumRestrictedTargets = sead::Mathi::clamp(mNumRestrictedTargets + 1, 0, 15);
+    mRestrictedTargets.heapSort(compareWolfLinkRestrictedTargetActorId, 0,
+                                sead::Mathi::min(mNumRestrictedTargets, 15));
 }
 
 // NON_MATCHING: identical binary search over the restricted targets; our compiler materialises the
@@ -694,9 +693,11 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
 }  // namespace uking::act
 
 namespace sead {
-// The original emits this comparator-based heap sort as its own function; instantiate it explicitly
-// so that the same out-of-line symbol also exists here.
-template void Buffer<uking::act::WolfLink::RestrictedTarget>::heapSort<int (&)(
+// The comparator-based heap sort is emitted out of line in the original. This instantiation is kept
+// out of line so that the call from addRestrictedTarget uses the same instantiation as the
+// original.
+template __attribute__((noinline)) void
+Buffer<uking::act::WolfLink::RestrictedTarget>::heapSort<int (&)(
     const uking::act::WolfLink::RestrictedTarget*, const uking::act::WolfLink::RestrictedTarget*)>(
     int (&)(const uking::act::WolfLink::RestrictedTarget*,
             const uking::act::WolfLink::RestrictedTarget*),

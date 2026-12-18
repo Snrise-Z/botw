@@ -184,12 +184,12 @@ private:
     /// The "player safety restart" statistic used to track where Wolf Link went.
     /* 0x1650 */ ksys::StatisticsMgr::Stats* mPlayerSafetyStats{};
     /// Wolf Link's position when the "player safety restart" statistic was last sampled.
-    /* 0x1658 */ sead::Vector3f mLastPlayerSafetyPos{};
+    /* 0x1658 */ sead::Vector3f mLastPlayerSafetyPos{0.0f, 0.0f, 0.0f};
     /* 0x1664 */ u8 _1664[4];
     /// Wolf Link's position when it was created.
-    /* 0x1668 */ sead::Vector3f mHomePos{};
+    /* 0x1668 */ sead::Vector3f mHomePos{0.0f, 0.0f, 0.0f};
     /// The position Wolf Link should respawn at.
-    /* 0x1674 */ sead::Vector3f mRespawnPos{};
+    /* 0x1674 */ sead::Vector3f mRespawnPos{0.0f, 0.0f, 0.0f};
     /// Cached Wolf Link general parameters.
     /* 0x1680 */ const ksys::res::GParamListObjectWolfLink* mWolfLinkParam{};
     /* 0x1688 */ u32 _1688{};
@@ -215,8 +215,7 @@ private:
 KSYS_CHECK_SIZE_NX150(WolfLink, 0x16a0);
 
 /// Orders restricted targets by actor id for the sorted search over them.
-/// Kept out of line so that the heap sort that uses it is itself not folded into its caller.
-[[gnu::noinline]] s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
-                                                             const WolfLink::RestrictedTarget* b);
+s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
+                                           const WolfLink::RestrictedTarget* b);
 
 }  // namespace uking::act

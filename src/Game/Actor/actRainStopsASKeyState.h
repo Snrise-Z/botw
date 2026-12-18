@@ -11,20 +11,14 @@ namespace uking::act {
 /// Tracks the "RainStops" animation sequence key that some actors play when the rain stops.
 class RainStopsASKeyState {
 public:
-    struct Timer {
-        /* 0x00 */ f32 value;
-        /* 0x04 */ f32 previous_value;
-        /* 0x08 */ f32 rate;
-    };
-
     explicit RainStopsASKeyState(ksys::act::Actor* actor);
 
     /// The actor the state belongs to.
     /* 0x00 */ ksys::act::Actor* mActor;
     /// Timer that measures how long it has not been raining.
-    /* 0x08 */ Timer mNoRainTimer;
+    /* 0x08 */ ksys::Timer mNoRainTimer;
     /// Timer that measures how long the actor has been waiting to play the key.
-    /* 0x14 */ Timer mWaitTimer;
+    /* 0x14 */ ksys::Timer mWaitTimer;
     /// Whether it is currently raining.
     /* 0x20 */ bool mIsRaining;
     /// Whether the restart key has been requested.
