@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Terrain/teraSystem.h"
 #include "KingSystem/Utils/Types.h"
@@ -73,3 +74,13 @@ private:
 KSYS_CHECK_SIZE_NX150(Terrain, 0xa60);
 
 }  // namespace ksys::tera
+
+namespace ksys {
+
+/// Sets the terrain streamer's camera look-at position.
+void terrainSetCameraLookAtPos(const sead::Vector3f& pos);
+
+/// Returns whether the resources around @a pos (named @a name) have finished loading.
+bool isResourceLoadDone(const sead::Vector3f& pos, const sead::SafeString& name);
+
+}  // namespace ksys
