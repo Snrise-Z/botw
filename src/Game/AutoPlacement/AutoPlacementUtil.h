@@ -10,6 +10,13 @@ namespace uking {
 
 class AutoPlacement;
 
+/// Parses the leading decimal number of @a str into @a out.
+void parseDecimalFloatString(f32* out, const sead::SafeString& str);
+
+/// Splits @a str on colons and writes at most three parts into @a out. Splitting stops once a
+/// colon is found at @a end.
+void splitColonSeparatedNames(sead::FixedSafeString<64>* out, const sead::SafeString& str, s32 end);
+
 /// Spawns a dragon if the actor name refers to one. Returns true if it handled the spawn.
 bool spawnDragon(bool is_near, const sead::SafeString& name, const sead::Matrix34f& mtx,
                  AutoPlacement* placement);

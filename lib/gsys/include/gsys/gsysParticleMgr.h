@@ -72,6 +72,13 @@ public:
 
     void clearGroupInfo();
 
+    /// How the particle system reacts to the pause state of the current frame.
+    enum class PauseType : s32;
+
+    /// Prepares the particle system for the frame. `pause_type` is the previous frame's pause
+    /// state and `param` tells the system to swap its buffers.
+    void preCalc(PauseType pause_type, bool param);
+
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;
     u32 getNumBone(const sead::SafeString&) override;
@@ -82,9 +89,13 @@ public:
 private:
     friend class ParticleCS;
     friend class ModelSceneContext;
+    friend class ParticleDrawArg;
 
     /* 0x0028 */ sead::ptcl::PtclSystem* mPtclSystem;
-    /* 0x0030 */ u8 _30[0xd7d0 - 0x30];
+    /* 0x0030 */ u8 _30[0x58 - 0x30];
+    /// The particle groups the game has added to a draw argument, as a bit set.
+    /* 0x0058 */ u32 mParticleGroupMask[2];
+    /* 0x0060 */ u8 _60[0xd7d0 - 0x60];
     /* 0xd7d0 */ sead::TypedBitFlag<Flag, u32> mFlags;
     /* 0xd7d4 */ u8 _d7d4[0xd840 - 0xd7d4];
 };

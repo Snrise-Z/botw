@@ -130,6 +130,10 @@ s32 getNumberOfClearedRemains();
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// Makes @a actor vanish, as the clones of the Priest Boss do when they are dispelled.
+/// The body (0x710071eba4) has not been decompiled yet; only its signature is known.
+void vanishEnemy(ksys::act::Actor* actor);
+
 /// @return whether @a actor has a contact collector.
 /// The body (0x71007a40a8) has not been decompiled yet; only its signature is known.
 bool actorHasContactCollector(ksys::act::Actor* actor);
@@ -476,6 +480,12 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Rotates @a vec towards @a target, limited by @a rate and @a angular_speed_max and by at most
+/// @a max_angle; returns whether @a vec was changed.
+/// The body (0x71011ee70c) has not been decompiled yet; only its signature is known.
+bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 angular_speed_max,
+              f32 max_angle);
 
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
