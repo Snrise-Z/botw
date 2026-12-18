@@ -67,6 +67,9 @@ public:
     /// Finishes the registered auto placement callback; returns true if there is none.
     bool __auto1();
 
+    /// Enables or disables the mass renderer update for placement actors.
+    void setMassRendererEnabled(bool enabled) { mMassRendererEnabled = enabled; }
+
 private:
     u8 temp_0x20[0xa0];              // 0x20
     ::uking::act::IPlayer* mPlayer;  // 0xc0

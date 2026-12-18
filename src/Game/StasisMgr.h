@@ -25,6 +25,9 @@ public:
     /// @return the remaining stasis cooldown as a ratio in [0, 1].
     f32 getCooldownRatio();
 
+    /// Sets the remaining stasis cooldown.
+    void setCooldownTimer(f32 timer) { mCooldownTimer = timer; }
+
     /// Whether stasis is currently freezing a target.
     bool isActive() const { return mIsActive != 0; }
     /// Whether stasis was freezing a target on the previous frame.

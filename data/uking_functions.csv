@@ -49779,7 +49779,7 @@ Address,Quality,Size,Name
 0x00000071007d2320,m,000644,_ZN5uking8Resetter29requestWarpResetToMapPositionEiiRKN4sead14SafeStringBaseIcEES5_b
 0x00000071007d25a4,m,000524,_ZN5uking8Resetter21requestWarpResetToPosEiiRKN4sead7Vector3IfEES5_S5_RKNS1_14SafeStringBaseIcEEb
 0x00000071007d27b0,O,000004,_ZN5uking8Resetter4initEv
-0x00000071007d27b4,U,002388,uking::Resetter::calc
+0x00000071007d27b4,W,002388,_ZN5uking8Resetter4calcEv
 0x00000071007d3108,U,000140,
 0x00000071007d3194,U,000140,
 0x00000071007d3220,O,000096,_ZN5uking12TerrainScene18SingletonDisposer_D1Ev

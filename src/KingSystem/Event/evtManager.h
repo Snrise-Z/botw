@@ -215,6 +215,9 @@ public:
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
 
+    /// Enables or disables reset mode: no event flow is started while it is set.
+    void setIsResetting(bool resetting) { mIsResetting = resetting; }
+
     f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
