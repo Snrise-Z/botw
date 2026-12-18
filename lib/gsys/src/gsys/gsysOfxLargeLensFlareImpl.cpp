@@ -1,16 +1,6 @@
-#include "gsys/gsysOfxLensFlareRig.h"
+#include "gsys/gsysOfxLargeLensFlareImpl.h"
 
 namespace gsys {
-
-OfxLensFlareImpl::~OfxLensFlareImpl() = default;
-
-s32 OfxLensFlareImpl::getTypeID() const {
-    return sTypeInfo->id;
-}
-
-s32 OfxLensFlareImpl::getMaxElementNum() const {
-    return 5;
-}
 
 OfxLargeLensFlareImpl::~OfxLargeLensFlareImpl() = default;
 

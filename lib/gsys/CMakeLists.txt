@@ -111,6 +111,9 @@ add_library(gsys OBJECT
   include/gsys/gsysModelUnitDrawArray.h
   include/gsys/gsysModelUnitGroup.h
   include/gsys/gsysModelWorkBuffer.h
+  include/gsys/gsysOfxLargeLensFlareImpl.h
+  include/gsys/gsysOfxLargeLensFlareRig.h
+  include/gsys/gsysOfxLensFlareImpl.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
@@ -255,7 +258,8 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnitGroup.cpp
   src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
-  src/gsys/gsysOfxLensFlareRig.cpp
+  src/gsys/gsysOfxLargeLensFlareImpl.cpp
+  src/gsys/gsysOfxLensFlareImpl.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp
