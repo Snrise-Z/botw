@@ -50,7 +50,7 @@ void LifeChangeDemoCaller::calc_() {
     if (life == mLastLife)
         return;
 
-    if (static_cast<f32>(life) < static_cast<f32>(mActor->getMaxLife()) * *mLifeRatio_s) {
+    if (static_cast<f32>(life) < static_cast<f32>(mActor->getMaxHp()) * *mLifeRatio_s) {
         if (mResidentEvent.callEvent(false)) {
             mIsDemoCalled = true;
             mResidentEvent.unloadEvent();

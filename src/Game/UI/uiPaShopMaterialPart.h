@@ -31,6 +31,8 @@ public:
     void setRequiredNumText(s32 num);
     nn::ui2d::Material* getIconPaneMaterial() const;
 
+    void setIconSlot(s32 slot) { mIconSlot = slot; }
+
 private:
     eui::Animator* mStateAnimator = nullptr;  // 0x130
     s32 mIconSlot = -1;                       // 0x138

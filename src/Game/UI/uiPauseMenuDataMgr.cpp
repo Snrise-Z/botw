@@ -37,6 +37,10 @@ namespace uking::ui {
 
 SEAD_SINGLETON_DISPOSER_IMPL(PauseMenuDataMgr)
 
+bool isPouchItemArmor(PouchItemType type) {
+    return PouchItemType::ArmorHead <= type && type <= PouchItemType::ArmorLower;
+}
+
 // NOLINTNEXTLINE(misc-use-internal-linkage)
 sead::Vector2f sEmptyCookEffect{f32(CookEffectId::None), 0};
 

@@ -580,6 +580,12 @@ void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34
 void resetAttackRigidBodyContactLayer(ksys::phys::RigidBody* body, ksys::act::Actor* actor,
                                       ksys::phys::SystemGroupHandler* handler);
 
+/// Switches the attack rigid body @a body to the "SensorNoHit" contact layer so that it stops
+/// hitting anything, attaching @a handler to the body.
+/// The body (0x71007a3258) has not been decompiled yet; only its signature is known.
+void setBodyContactLayerSensorNoHit(ksys::phys::RigidBody* body,
+                                    ksys::phys::SystemGroupHandler* handler);
+
 /// Removes the attack rigid body @a body from the physics world if it is in it.
 /// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
