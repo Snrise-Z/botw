@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/gfx/gfx_ResShader.h>
+#include <nn/gfx/gfx_Types.h>
 
 namespace nn::g3d {
 
@@ -16,6 +17,8 @@ public:
         s32 mLocation[3];
         s32 mReserved;
     };
+
+    void Load(nn::gfx::CommandBuffer* commandBuffer) const;
 
     const nn::gfx::ShaderInfo* GetShaderInfo() const {
         return mResShaderVariation->GetResShaderProgram(nn::gfx::ShaderCodeType_Binary)
