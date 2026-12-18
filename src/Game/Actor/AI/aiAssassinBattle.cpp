@@ -42,10 +42,13 @@ void AssassinBattle::loadParams_() {
     getMapUnitParam(&mTerritoryArea_m, "TerritoryArea");
 }
 
-// NON_MATCHING: pure codegen difference. The generated code only differs in register allocation
-// and instruction scheduling: the actor pointer is reloaded from the AI object instead of being
-// kept in a register, and the address of the tired timer is recomputed instead of being kept in
-// a register, which makes the function slightly shorter.
+// NON_MATCHING: pure codegen difference. The generated code differs in register allocation and
+// instruction scheduling: the actor pointer is reloaded from the AI object instead of being kept
+// in a register, and the address of the tired timer is recomputed instead of being kept in a
+// register, which makes the function slightly shorter. The BattleBaseDist test in the finished
+// 速攻 branch also uses the opposite floating-point condition code: it branches on the ordered
+// "less than" result, while the original branches on "not less than" with the two blocks swapped,
+// so the same block is reached for every value, NaN included.
 void AssassinBattle::calc_() {
     // Whether the actor or its target is in an area that auto placement must avoid; if it is,
     // the battle is given up on.
@@ -66,9 +69,13 @@ void AssassinBattle::calc_() {
     }
 
     // The tired timer runs down outside of the territory, or when the target is not reachable;
-    // otherwise it is re-armed with a new random duration.
-    bool is_outside_territory = false;
-    if (*mTiredDist_s >= 0.0f) {
+    // otherwise it is re-armed with a new random duration. A negative TiredDist disables the
+    // territory check, so the timer then only runs down while the target is off the nav mesh.
+    bool is_outside_territory;
+    if (*mTiredDist_s < 0.0f) {
+        // The territory check is disabled.
+        is_outside_territory = false;
+    } else {
         const sead::Vector3f target_pos = *getEnemyTargetPos(mActor);
         sead::Vector3f home_pos;
         mActor->getHomePos(&home_pos);
@@ -125,7 +132,11 @@ void AssassinBattle::calc_() {
                 changeChildWithTargetPos("内側転移");
                 return;
             }
-            if (*mWarpDist_s > 0.0f && target_dist_sq() > *mWarpDist_s * *mWarpDist_s) {
+            if (*mWarpDist_s <= 0.0f) {
+                changeToStraightApproach();
+                return;
+            }
+            if (target_dist_sq() > *mWarpDist_s * *mWarpDist_s) {
                 changeChildWithTargetPos("転移");
                 return;
             }
@@ -138,7 +149,11 @@ void AssassinBattle::calc_() {
                 changeChildWithTargetPos("内側転移");
                 return;
             }
-            if (*mWarpDist_s > 0.0f && target_dist_sq() > *mWarpDist_s * *mWarpDist_s) {
+            if (*mWarpDist_s <= 0.0f) {
+                changeToStraightApproach();
+                return;
+            }
+            if (target_dist_sq() > *mWarpDist_s * *mWarpDist_s) {
                 changeChildWithTargetPos("転移");
                 return;
             }
@@ -170,12 +185,20 @@ void AssassinBattle::calc_() {
             changeChildWithTargetPos("内側転移");
             return;
         }
-        if (*mWarpDist_s > 0.0f && target_dist_sq() > *mWarpDist_s * *mWarpDist_s) {
+        bool can_warp;
+        if (*mWarpDist_s <= 0.0f)
+            can_warp = false;
+        else
+            can_warp = target_dist_sq() > *mWarpDist_s * *mWarpDist_s;
+        if (can_warp) {
             changeChildWithTargetPos("転移");
             return;
         }
-        if (!mFirstAttackUsed && *mFirstAttackDist_s >= 0.0f &&
-            target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
+        if (mFirstAttackUsed)
+            return;
+        if (*mFirstAttackDist_s < 0.0f)
+            return;
+        if (target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
             mFirstAttackUsed = true;
             changeChildWithTargetPos("速攻");
         }
@@ -196,8 +219,11 @@ void AssassinBattle::calc_() {
             changeChildWithTargetPos("直進不能接近");
             return;
         }
-        if (!mFirstAttackUsed && *mFirstAttackDist_s >= 0.0f &&
-            target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
+        if (mFirstAttackUsed)
+            return;
+        if (*mFirstAttackDist_s < 0.0f)
+            return;
+        if (target_dist_sq() <= *mFirstAttackDist_s * *mFirstAttackDist_s) {
             mFirstAttackUsed = true;
             changeChildWithTargetPos("速攻");
         }
