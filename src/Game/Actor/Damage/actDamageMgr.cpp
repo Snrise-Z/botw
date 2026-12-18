@@ -574,7 +574,7 @@ bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPowe
         if (isOneHitObliteratorBaseProcLink(&info->mDamageSourceLink, 1)) {
             const ksys::res::DamageParam* one_hit_param = getActorDamageParam();
             if (*damage > 0 || (one_hit_param && one_hit_param->mHammerAffect.ref())) {
-                *damage = actor->getMaxLife();
+                *damage = actor->getMaxHp();
                 *damageType = 0x1e;
                 mDamageFlags |= 0x80;
                 *reactionType = getDamageReactionTypeFromAttack(info);

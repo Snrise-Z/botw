@@ -91,7 +91,7 @@ ksys::act::Actor* PlayerInfo::getRiddenHorse() const {
 }
 
 s32 PlayerInfo::getMaxLifeFromPlayerActor() const {
-    return mPlayerActor ? mPlayerActor->getMaxLife() : 0;
+    return mPlayerActor ? mPlayerActor->getMaxHp() : 0;
 }
 
 void PlayerInfo::setMaxLifeForPlayerActor(s32 max_heart) {
@@ -153,7 +153,7 @@ void PlayerInfo::resetLifeToBeforeSwordPull() {
 
     auto* life = mPlayerActor->getLife();
     s32 before = life ? *life : 1;
-    if (before != mPlayerActor->getMaxLife())
+    if (before != mPlayerActor->getMaxHp())
         ui::startHeartGaugeLifeUpDemo();
 
     if (mExtraLifeBeforeSwordPull != 0.0f) {
