@@ -17,8 +17,9 @@ class ControllerEnableRequester {
 public:
     virtual ~ControllerEnableRequester();
 
-    /// Sets the controller enable request for @a index to @a state.
-    void setRequestState(s32 index, bool state);
+    /// Sets the controller enable request for @a index to @a state. The state is one of the
+    /// values stored in mRequestState (0/1/2).
+    void setRequestState(s32 index, s32 state);
 
 private:
     s32 mRequestState[2];          // 0x28

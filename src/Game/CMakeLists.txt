@@ -34,6 +34,7 @@ target_sources(uking PRIVATE
   EnemyHideMgr.h
   GameConfig.cpp
   GameConfig.h
+  GrabbedPose.h
   MagneMgr.cpp
   MagneMgr.h
   NXArgs.cpp

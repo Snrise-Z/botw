@@ -27,6 +27,10 @@ public:
     void setPlacedItemStockNum(bool placed, s32 num);
     s32 getTradeItemNum();
 
+    /// How long a screen that waits on the UI stays in its opening state before it may close,
+    /// in animation steps.
+    f32 getScreenShopCloseTime() const { return mScreenShopCloseTime; }
+
     /// Returns the number of the choice the player selected in the message screen.
     /// The body (0x71010a70e4) has not been decompiled yet; only its signature is known.
     s32 getSelectedChoiceIdx();
@@ -102,7 +106,9 @@ private:
     s32 mTradeItemNum = -1;        // 0x9c
     s32 mPlacedItemStockNum = -1;  // 0xa0
     s32 mState = 0;                // 0xa4
-    f32 _a8 = 10.0f;               // 0xa8
+    /// How long a screen that waits on the UI stays in its opening state before it may close,
+    /// in animation steps.
+    f32 mScreenShopCloseTime = 10.0f;  // 0xa8
 };
 KSYS_CHECK_SIZE_NX150(UI, 0xB0);
 

@@ -14,12 +14,20 @@ void MagneShaftRootBase::enter_(ksys::act::ai::InlineParamPack* params) {
     MagneStickRoot::enter_(params);
 }
 
+void MagneShaftRootBase::calc_() {
+    MagneStickRoot::calc_();
+}
+
 void MagneShaftRootBase::leave_() {
     MagneStickRoot::leave_();
 }
 
 void MagneShaftRootBase::loadParams_() {
     MagneStickRoot::loadParams_();
+}
+
+ksys::phys::RigidBody* MagneShaftRootBase::getMainRigidBody() {
+    return nullptr;
 }
 
 }  // namespace uking::ai
