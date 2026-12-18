@@ -14,10 +14,14 @@ public:
     explicit MessageSenderPriestBossModeChanged(ksys::act::Actor& actor)
         : uking::act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderPriestBossModeChanged() override = default;
+    ~MessageSenderPriestBossModeChanged() override;
 
     void* getUserData() override;
 
+private:
+    static constexpr u32 cMessageType = 0x080000db;
+
+public:
     struct Payload {
         /* 0x00 */ u32 mMode = 0;
         /* 0x08 */ ksys::act::BaseProcLink mLink;
@@ -25,9 +29,6 @@ public:
     };
 
     /* 0x18 */ Payload mPayload;
-
-private:
-    static constexpr u32 cMessageType = 0x080000db;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderPriestBossModeChanged, 0x38);
 

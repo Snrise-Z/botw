@@ -21,6 +21,10 @@
 
 namespace uking::ai {
 
+// The original emits this destructor in the same translation unit as the normal root's
+// destructors, which inline it.
+MessageSenderPriestBossModeChanged::~MessageSenderPriestBossModeChanged() = default;
+
 PriestBossActorNormalRoot::PriestBossActorNormalRoot(const InitArg& arg)
     : PriestBossActorRoot(arg), mModeChangedSender(*mActor) {}
 
@@ -48,6 +52,8 @@ void PriestBossActorNormalRoot::enter_(ksys::act::ai::InlineParamPack* params) {
         const sead::Matrix34f* mtx = &accessor.getActorMtx();
         const sead::Vector3f* pos = ksys::act::acc::getPosition2(accessor);
         uking::act::setTargetInfoMaybe(&enemy->getTargetInfo(), link, mtx, pos);
+        // The target-acquisition state the boss stores after updating its target; the meaning of
+        // the individual state numbers is not known yet.
         enemy->getTargetInfo().mState = 5;
     }
 
@@ -95,12 +101,17 @@ bool PriestBossActorNormalRoot::tryChangeToBananaMode() {
     return true;
 }
 
-// NON_MATCHING: codegen only. The compiler shifts the child parameter pack and the weapon-name
-// string temporaries to different frame offsets, keeps the weapon buffer index in a different
-// register and emits the (commutative) operands of the OR ending the flag updates in the opposite
-// order. All calls, branches and values are identical.
+// NON_MATCHING: codegen only. The compiler loads the type-check slot before the runtime type info
+// guard check and shifts the child parameter pack and the weapon-name string temporaries to
+// different frame offsets; it also keeps the weapon buffer index in a different register and emits
+// the (commutative) operands of the OR ending the flag updates in the opposite order. All calls,
+// branches and values are identical.
 void PriestBossActorNormalRoot::equipBossWeapons() {
-    auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
+    auto* actor = mActor;
+    auto* enemy =
+        actor->checkDerivedRuntimeTypeInfo(uking::act::Enemy::getRuntimeTypeInfoStatic()) ?
+            static_cast<uking::act::Enemy*>(actor) :
+            nullptr;
 
     if (enemy->getWeapons()->getEquippedWeapon(0)) {
         enemy->getWeapons()->getEquippedWeapon(0)->deleteLater(
