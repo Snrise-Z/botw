@@ -21,6 +21,11 @@ public:
     /// The body (0x7100e381dc) has not been decompiled yet; only its signature is known.
     chm::Object* getStuff(const sead::SafeString& name);
 
+    /// Starts the ignition of the chemical object: the element is marked as igniting and its
+    /// timers and counter are reset, so the chemical simulation burns it on its next update.
+    /// The body (0x7100d909a4) has not been decompiled yet; only its signature is known.
+    void ignite();
+
     /// Turns the element on with the given state; the remaining arguments configure the change.
     void setElementState(s32 state, s32 a1, bool a2, bool a3, bool a4);
     /// Turns the element off again.
