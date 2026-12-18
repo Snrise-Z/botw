@@ -27,6 +27,13 @@ public:
     /// Emits the "get item" sound for the given sound name.
     bool emitGetItemSound(const sead::SafeString& name);
 
+    /// Plays the normal heart-up sound, choosing its handle based on @a is_demo.
+    bool emitHeartUpSound(const s32& is_demo);
+    /// Plays the extra-heart-up sound, choosing its handle based on @a is_demo.
+    bool emitExtraHeartUpSound(const s32& is_demo);
+    /// Stops the heart-up sound, choosing its handle based on @a is_demo.
+    bool stopHeartUpSound(const s32& is_demo);
+
 private:
     act::BaseProcHandle mProcHandle;                          // 0x08
     act::BaseProc* mProc = nullptr;                           // 0x18
