@@ -1,8 +1,6 @@
 #include "Game/UI/uiHeartGauge.h"
 
-#include <cstring>
 #include <math/seadMathCalcCommon.h>
-#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Sound/sndSound.h"
@@ -115,7 +113,7 @@ void HeartGauge::init(eui::LayoutEx* layout, bool is_demo) {
         mRecoverLoopAnim->BindPane(heart.mClonedPane, true);
         mDamageAnim->BindPane(heart.mClonedPane, true);
 
-        heart.mState = HeartPaneState::Empty;
+        heart.mState = HeartPaneState::Full;
         heart.mIsExtraHeart = false;
         heart.mShowTrace = false;
         heart.mBornPane = nullptr;
@@ -303,9 +301,9 @@ void HeartGauge::updateHeartPanes() {
             show_trace = false;
             if (displayed_value == displayed_hearts) {
                 if (i < full_hearts) {
-                    state = HeartPaneState::Empty;
-                } else if (frac_hearts == 0.0f || i != full_hearts) {
                     state = HeartPaneState::Full;
+                } else if (frac_hearts == 0.0f || i != full_hearts) {
+                    state = HeartPaneState::Empty;
                 } else {
                     state = HeartPaneState::Partial;
                     index = full_hearts;
@@ -313,9 +311,9 @@ void HeartGauge::updateHeartPanes() {
                     value1 = frac_hearts;
                 }
             } else if (!(i < value_hearts || (frac_value != 0.0f && i == value_hearts))) {
-                state = HeartPaneState::Full;
-            } else if (i < full_hearts) {
                 state = HeartPaneState::Empty;
+            } else if (i < full_hearts) {
+                state = HeartPaneState::Full;
             } else if (!both_zero && i == value_hearts && i == full_hearts) {
                 state = HeartPaneState::Partial;
                 value0 = frac_value;
@@ -325,20 +323,20 @@ void HeartGauge::updateHeartPanes() {
                 index = full_hearts;
                 value0 = 1.0f;
                 value1 = frac_hearts;
-            } else if (frac_value != 0.0f) {
+            } else if (frac_value == 0.0f || i != value_hearts) {
+                state = HeartPaneState::EmptyTrace;
+            } else {
                 state = HeartPaneState::Partial;
                 index = value_hearts;
                 value0 = frac_value;
                 value1 = 0.0f;
-            } else {
-                state = HeartPaneState::EmptyTrace;
             }
         } else {
             show_trace = true;
             if (!(i < full_hearts || (frac_hearts != 0.0f && i == full_hearts))) {
-                state = HeartPaneState::Full;
-            } else if (i < value_hearts) {
                 state = HeartPaneState::Empty;
+            } else if (i < value_hearts) {
+                state = HeartPaneState::Full;
             } else if (!both_zero && i == full_hearts && i == value_hearts) {
                 state = HeartPaneState::Partial;
                 value0 = frac_hearts;
@@ -532,15 +530,15 @@ void HeartGauge::setHeartPaneState(HeartPane* pane, s32 index, HeartPaneState st
     }
 
     switch (state) {
-    case HeartPaneState::Full:
+    case HeartPaneState::Empty:
         pane->mGaugeRatioAnim->Stop(1.0f);
-        pane->mTraceColorAnim->SetEnabled(false);
+        pane->mTraceColorAnim->nn::ui2d::AnimTransform::SetEnabled(false);
         pane->mTraceColorAnim->mRate = 0.0f;
         pane->mStarAnim->Stop(is_extra_heart ? 1.0f : 0.0f);
         break;
-    case HeartPaneState::Empty:
+    case HeartPaneState::Full:
         pane->mGaugeRatioAnim->Stop(0.0f);
-        pane->mTraceColorAnim->SetEnabled(false);
+        pane->mTraceColorAnim->nn::ui2d::AnimTransform::SetEnabled(false);
         pane->mTraceColorAnim->mRate = 0.0f;
         pane->mStarAnim->Stop(is_extra_heart ? 1.0f : 0.0f);
         break;

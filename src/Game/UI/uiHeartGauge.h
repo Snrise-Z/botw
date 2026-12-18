@@ -18,10 +18,10 @@ namespace uking::ui {
 enum class HeartPaneState : s32 {
     /// The pane is detached and hidden.
     Hidden = 0,
-    /// A completely full heart.
-    Full = 1,
     /// An empty heart (life was lost here).
-    Empty = 2,
+    Empty = 1,
+    /// A completely full heart.
+    Full = 2,
     /// An empty heart that still shows the "trace" of the lost life.
     EmptyTrace = 3,
     /// A heart that is only partially filled; rendered with the shared partial gauge.
