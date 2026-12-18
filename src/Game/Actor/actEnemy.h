@@ -43,14 +43,6 @@ namespace uking::act {
 /// The name only describes the caller; the body (0x710073de80) has not been decompiled yet.
 const char* getFallbackBokoWeaponName(const sead::SafeString& name);
 
-/// Returns whether the enemy's weapon has already been dropped.
-/// The body (0x7100731dac) has not been decompiled yet.
-bool isWeaponAlreadyDropped(const Enemy* enemy);
-
-/// Marks that the enemy's weapon has been dropped.
-/// The body (0x7100731cd8) has not been decompiled yet.
-void setDroppedWeaponFlag(Enemy* enemy);
-
 class EnemyDamageStatus;
 class EnemyNavCostModifier;
 class RideableBase;
@@ -68,6 +60,14 @@ public:
     static Enemy* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
 
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
+
+    /// Returns whether the enemy's weapon has already been dropped.
+    /// The body (0x7100731dac) has not been decompiled yet.
+    static bool isWeaponAlreadyDropped(const Enemy* enemy);
+
+    /// Marks that the enemy's weapon has been dropped.
+    /// The body (0x7100731cd8) has not been decompiled yet.
+    static void setDroppedWeaponFlag(Enemy* enemy);
 
     /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
     /// Only requests with a state at least as high as the pending one are applied.
@@ -98,9 +98,6 @@ public:
     /// Returns whether the enemy uses the horse rider parameters.
     bool usesHorseRiderParams() const override;
 
-    /// Adjusts the damage reaction information of the enemy. Enemies do not need to do anything.
-    virtual void modifyDamageReactionInfo();
-
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
 
@@ -109,7 +106,6 @@ public:
     bool isWeaponSlotTakenByPlayerMaybe(s32 slot);
 
     /// Returns whether the weapon in slot @a slot was lost (dropped or destroyed).
-    /// The body (0x71000161a4) has not been decompiled yet; only its signature is known.
     bool isWeaponSlotLostMaybe(s32 slot);
 
     /// Returns the number of weapon slots the enemy has.
@@ -123,13 +119,19 @@ public:
     /// Returns whether the enemy just blocked an attack (a parry).
     bool isGuardJust() override;
 
-    /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
-    /// prey or not.
-    virtual EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
+    /// Equips the weapon created by createInitialWeapons in the given slot.
+    virtual bool equipCreatedWeaponMaybe(s32 slot, ksys::act::WeaponBase* weapon);
 
     /// Creates the damage status of the enemy, which tracks its element states. Enemies with
     /// status damage parameters get a status that handles elemental damage.
     virtual DamageStatus* createDamageStatus(sead::Heap* heap);
+
+    /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
+    /// prey or not.
+    virtual EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
+
+    /// Adjusts the damage reaction information of the enemy. Enemies do not need to do anything.
+    virtual void modifyDamageReactionInfo();
 
     /// Deletes the enemy, creates its drop and emits a "KillEnemy" play report.
     void deleteAndCreateDropAndEmit(s32 delete_reason) override;
@@ -192,9 +194,6 @@ public:
     bool getArrowName(sead::BufferedSafeString* out) const override;
     /// Returns the name of the equipment item parameter of @a slot, or null if there is none.
     const char* getEquipItemParamName(s32 slot) const override;
-    /// Equips the weapon created by createInitialWeapons in the given slot.
-    virtual bool equipCreatedWeaponMaybe(s32 slot, ksys::act::WeaponBase* weapon);
-
     /// Returns the enemy's inverse kinematics controller, if it has one.
     void* getIkController() override;
 
