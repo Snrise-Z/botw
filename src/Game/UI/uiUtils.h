@@ -618,9 +618,18 @@ void openShopSale(uking::act::NpcShopData* shop_data, bool is_select_purchase);
 /// Opens the shop's sale-picture screen for the given shop data.
 /// The body (0x7100a985b8) has not been decompiled yet; only its signature is known.
 void openShopSalePicture(uking::act::NpcShopData* shop_data);
+/// @return whether the shop's make-artifact screen is open.
+/// The body (0x7100a9844c) has not been decompiled yet; only its signature is known.
+bool isShopMakeArtifactOpen();
+/// Opens the shop's make-artifact screen for the given shop data.
+/// The body (0x7100a98428) has not been decompiled yet; only its signature is known.
+void openShopMakeArtifact(uking::act::NpcShopData* shop_data);
 /// Executes a shop trade using the current game data flags.
 /// The body (0x7100a98340) has not been decompiled yet; only its signature is known.
 void npcSellItemImpl();
+/// Manufactures the item shown in the shop's placed-item state.
+/// The body (0x7100a98408) has not been decompiled yet; only its signature is known.
+void npcManufactItem(const sead::SafeString& item_name);
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
