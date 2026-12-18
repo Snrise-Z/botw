@@ -46,6 +46,14 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
 void calcRotationAxisAndAngle(sead::Vector3f* out_axis, f32* out_angle, const sead::Vector3f& from,
                               const sead::Vector3f& to, const sead::Vector3f& fallback_axis);
 
+/// Rotates the unit vector @a dir towards the unit vector @a target by at most @a max_angle
+/// radians and writes the result to @a out. Returns whether @a target was reached, i.e. whether
+/// the rotation was not clamped. Parallel vectors are handled as in calcRotationAxisAndAngle with
+/// the Y axis as the fallback axis.
+/// The body (0x71011eecac) has not been decompiled yet; only its signature is known.
+bool rotateDirTowards(sead::Vector3f* out, const sead::Vector3f& dir, const sead::Vector3f& target,
+                      f32 max_angle);
+
 /// Writes the point on the XZ circle of `radius` at `angle` (in radians) into `out`: the X
 /// component is sin(angle) * radius and the Z component is cos(angle) * radius. The Y component is
 /// left unchanged. The body (0x71011eee98) has not been decompiled yet; only its signature is
