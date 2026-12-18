@@ -45,8 +45,8 @@ public:
     ksys::act::BaseProcHandle** _20{};
     // 0x28
     State mState{};
-    // 0x30
-    sead::SafeString _30{};
+    // 0x30: name of the actor part that the controller attaches to
+    sead::SafeString mActorPartsName{};
 };
 KSYS_CHECK_SIZE_NX150(ConnectIgniteActorASController, 0x40);
 
