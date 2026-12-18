@@ -58,6 +58,13 @@ public:
 
     void clearGroupInfo();
 
+    /// How the particle system reacts to the pause state of the current frame.
+    enum class PauseType : s32;
+
+    /// Prepares the particle system for the frame. `pause_type` is the previous frame's pause
+    /// state and `param` tells the system to swap its buffers.
+    void preCalc(PauseType pause_type, bool param);
+
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;
     u32 getNumBone(const sead::SafeString&) override;
