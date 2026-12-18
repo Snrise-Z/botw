@@ -1,27 +1,29 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <nn/font/font_Util.h>
 #include "Game/UI/uiPartBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace eui {
 class Animator;
-}
+class LayoutEx;
+}  // namespace eui
 
 namespace uking::ui {
 
-/// A line of the shop info screen's secondary text, made up of a number and a state animation.
+/// A row of the shop info panel: its number text and the animation that shows the row's state.
 class ShopInfoSubTextPart : public PartBase {
-public:
     NN_RUNTIME_TYPEINFO(PartBase)
 
+public:
     explicit ShopInfoSubTextPart(eui::LayoutEx* owner);
     ~ShopInfoSubTextPart() override;
 
     void init();
-    /// Writes @a value into the part's number widget and moves its state animation to @a state.
-    void setNumTextAndState(s32 value, u32 state);
-    /// Moves the part's state animation to its second frame.
+
+    /// Sets the row's number text and the frame of its state animation.
+    void setNumTextAndState(s32 number, u32 state);
+    /// Stops the state animation at frame 2.
     void setStateFrame2();
 
 private:

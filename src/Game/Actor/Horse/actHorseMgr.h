@@ -100,6 +100,12 @@ public:
     /// Returns whether a horse is still being created for the current stage generation.
     bool isGenerating();
 
+    /// Returns whether the player's owned horse is still being created.
+    bool isCreatingActiveHorse();
+    /// Marks the player's owned horse as being created if its creation handle is allocated or has
+    /// failed, and returns whether the handle is in use.
+    bool setActiveHorseBeingCreated();
+
     /// Registers @a horse as one of the player's horses and makes it the active horse.
     bool registerAndActivateHorse(HorseBase* horse, const sead::SafeString& user_name, bool flag);
     /// Registers the horse referenced by @a link as an NPC horse (i.e. not the player's horse).

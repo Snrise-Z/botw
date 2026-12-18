@@ -38,6 +38,9 @@ public:
     /// Returns the NPC's parts actor list.
     ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
 
+    /// Returns the NPC's shop data (prices and remaining stock of the items sold by the NPC).
+    NpcShopData& getShopData() { return mShopData; }
+
     /// The NPC's ride information.
     class RideInfo : public HorseRideInfo {
         SEAD_RTTI_OVERRIDE(RideInfo, HorseRideInfo)

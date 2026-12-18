@@ -12,6 +12,7 @@
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
+class NpcShopData;
 class Player;
 }  // namespace uking::act
 
@@ -496,6 +497,24 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+/// @return whether the shop's sale-collected-item screen is open.
+/// The body (0x7100a983b0) has not been decompiled yet; only its signature is known.
+bool isShopSaleCollectedItemOpen();
+/// Opens the shop's sale-collected-item screen for the given shop data.
+/// The body (0x7100a98370) has not been decompiled yet; only its signature is known.
+void openShopSaleCollectedItem(uking::act::NpcShopData* shop_data);
+/// @return whether the shop's sale screen is open.
+/// The body (0x7100a98304) has not been decompiled yet; only its signature is known.
+bool isShopSaleOpen();
+/// Opens the shop's sale screen for the given shop data.
+/// The body (0x7100a982bc) has not been decompiled yet; only its signature is known.
+void openShopSale(uking::act::NpcShopData* shop_data, bool is_select_purchase);
+/// Opens the shop's sale-picture screen for the given shop data.
+/// The body (0x7100a985b8) has not been decompiled yet; only its signature is known.
+void openShopSalePicture(uking::act::NpcShopData* shop_data);
+/// Executes a shop trade using the current game data flags.
+/// The body (0x7100a98340) has not been decompiled yet; only its signature is known.
+void npcSellItemImpl();
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
