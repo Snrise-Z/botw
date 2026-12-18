@@ -52,7 +52,7 @@ void OpenItemDownloadDemo::calc_() {
         return;
     }
 
-    ui::createAndLoadScreenIfNeededImpl(0x1f, false);
+    ui::createAndLoadScreenIfNeededImpl(0x1f, nullptr);
     const s32 download_demo_type = sItemDownloadDemoTypes[*mItemType_d];
     if (ui::openItemDownloadDemo(download_demo_type, *mIsEquip_d, *mIsPowerUp_d, *mIsPlayerClose_d,
                                  false)) {

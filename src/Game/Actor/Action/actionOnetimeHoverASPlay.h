@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+
 protected:
     void calc_() override;
 
@@ -24,5 +26,6 @@ protected:
     // static_param at offset 0x48
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(OnetimeHoverASPlay, 0x58);
 
 }  // namespace uking::action

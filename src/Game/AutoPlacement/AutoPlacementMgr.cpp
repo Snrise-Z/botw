@@ -34,6 +34,8 @@ SEAD_SINGLETON_DISPOSER_IMPL(AutoPlacementMgr)
 // zeroing, and the member initialisers are ordered/scheduled differently.
 AutoPlacementMgr::AutoPlacementMgr() = default;
 
+// NON_MATCHING: the helper receives the manager instead of the nearby placement array, so the
+// array base offset is folded into every element address; the destroyed subobjects are the same.
 void AutoPlacementMgr::destroyNearbyPlacements() {
     for (s32 i = 31; i >= 0; --i)
         mNearbyPlacements[i].placement().~AutoPlacement();
