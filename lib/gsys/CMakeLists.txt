@@ -196,7 +196,6 @@ add_library(gsys OBJECT
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
   src/gsys/gsysLightRigObj.cpp
-  src/gsys/gsysLogMgr.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMemAllocator.cpp
