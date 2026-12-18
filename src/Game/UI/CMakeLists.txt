@@ -17,6 +17,7 @@ target_sources(uking PRIVATE
   uiFullSizeJpegTextureResource.h
   uiHeartGauge.cpp
   uiHeartGauge.h
+  uiHeartGaugePart.cpp
   uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
@@ -177,6 +178,7 @@ target_sources(uking PRIVATE
   uiScreenMiniGame.cpp
   uiScreenMiniGame.h
   uiScreenOPtext.h
+  uiScreenPauseMenuInfo.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
@@ -184,6 +186,8 @@ target_sources(uking PRIVATE
   uiScreenShopBG.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h
+  uiScreenShopInfo.cpp
+  uiScreenShopInfo.h
   uiScreenSystemWindow00.cpp
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp

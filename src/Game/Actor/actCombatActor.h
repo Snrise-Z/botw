@@ -32,6 +32,11 @@ public:
     /// Resets the link to the weapon actor equipped in the given slot.
     void resetEquippedWeaponLink(s32 slot);
 
+    /// Drops the weapon equipped in @a index at @a pos.
+    /// The meaning of the other arguments is not known yet; they are forwarded to
+    /// ActorWeapons::dropWeapon. The body (0x7100007870) has not been decompiled yet.
+    void dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
+
     /// Recomputes the links of the actors held by this actor's weapons.
     virtual void fixupLinkedActorArray();
     /// Returns whether every equipped weapon is prepared.

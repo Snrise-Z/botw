@@ -150,7 +150,7 @@ void PriestBossBananaMode::calc_() {
 
         if (s32* life = mActor->getLife()) {
             const s32 heal = *mHealAmount_s;
-            const s32 max_life = mActor->getMaxLife();
+            const s32 max_life = mActor->getMaxHp();
             *life += heal;
             if (*life > max_life)
                 *life = max_life;

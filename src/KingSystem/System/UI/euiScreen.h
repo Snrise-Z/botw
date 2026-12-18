@@ -217,7 +217,7 @@ protected:
     LayoutEx* mLayout;              // 0x30
     ButtonGroup* mButtonGroup;      // 0x38
     ControlList mControlList;       // 0x40
-    u8 _50[0x10];                   // 0x50
+    ControlList mAnimControlList;   // 0x50
     UIController* mUIController;    // 0x60
     nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
     TagProcessor* mTagProcessor;    // 0x70

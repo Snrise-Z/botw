@@ -39,3 +39,20 @@ class Pane;
 extern template eui::TextBoxEx* DynamicCast<eui::TextBoxEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
 
 }  // namespace nn::ui2d
+
+namespace ksys::ui {
+class TagProcessor;
+}  // namespace ksys::ui
+
+namespace nn::font {
+template <typename T>
+class TagProcessorBase;
+}  // namespace nn::font
+
+namespace nn::ui2d {
+/// Casts a font tag processor to the game's tag processor; the out-of-line instantiation lives in
+/// ui2dDynamicCastMaybe.cpp.
+extern template ksys::ui::TagProcessor*
+DynamicCastMaybe<ksys::ui::TagProcessor*, nn::font::TagProcessorBase<unsigned short>>(
+    nn::font::TagProcessorBase<unsigned short>* obj);
+}  // namespace nn::ui2d

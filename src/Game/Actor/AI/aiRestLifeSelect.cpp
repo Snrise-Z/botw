@@ -17,7 +17,7 @@ s32 RestLifeSelect::getLifeValue() const {
 }
 
 bool RestLifeSelect::isNearDeath(f32 life) const {
-    const f32 max_life = static_cast<f32>(getActor()->getMaxLife());
+    const f32 max_life = static_cast<f32>(getActor()->getMaxHp());
     const f32 life_ratio = *mLifeRatio_s;
     return max_life * life_ratio > life || (life <= 0.0f && life_ratio < 0.0f);
 }

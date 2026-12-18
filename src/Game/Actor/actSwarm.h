@@ -40,6 +40,13 @@ bool updateSwarmMembersMoveDefaultMaybe(ksys::act::Actor* actor, sead::Vector3f*
                                         const sead::Vector3f* cur_move_vec, s32* out_num_collisions,
                                         bool skip_apply, f32 speed);
 
+/// Rotates the models of all of @a actor's swarm units towards the velocity they are moving in,
+/// using @a up as the up direction of the rotation.
+void rotateSwarmUnitsUpToVelocity(ksys::act::Actor* actor, const sead::Vector3f& up);
+
+/// Plays the material animation @a name at @a frame on all of @a actor's swarm units.
+void setAllSwarmUnitsMaterialAnim(ksys::act::Actor* actor, f32 frame, const sead::SafeString& name);
+
 }  // namespace uking::act
 
 /// This helper does nothing in release builds.
