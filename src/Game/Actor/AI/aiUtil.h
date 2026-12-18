@@ -73,6 +73,22 @@ void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
 /// Returns whether the actor referenced by @a actor is currently being carried.
 bool isCarried(ksys::act::BaseProc* actor);
 
+/// Returns whether the actor referenced by @a actor is in the "thrown" carried state.
+bool isCarriedStateThrownMaybe(ksys::act::BaseProc* actor);
+
+/// Returns whether the actor referenced by @a actor is in the "put down" carried state.
+bool isCarriedStatePutMaybe(ksys::act::BaseProc* actor);
+
+/// Returns whether the actor referenced by @a actor is in the "dropped" carried state.
+bool isCarriedStateDroppedMaybe(ksys::act::BaseProc* actor);
+
+/// Returns the velocity the actor referenced by @a actor will be thrown with, or the zero
+/// vector if the actor has no carried state.
+const sead::Vector3f* getCarriedThrowVelocityMaybe(ksys::act::BaseProc* actor);
+
+/// Resets the carried state of the actor referenced by @a actor.
+void resetCarriedStateMaybe(ksys::act::BaseProc* actor);
+
 /// Attaches the actor in @a receiver's link to @a actor as a parent and resets @a actor's
 /// carried state.
 /// The body (0x710070b5a0) has not been decompiled yet; only its signature is known.

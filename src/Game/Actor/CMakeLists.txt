@@ -74,6 +74,7 @@ target_sources(uking PRIVATE
   actGuardianAimBeamState.h
   actGuardianMoveBase.h
   actGuardianMoveDirCalc.h
+  actHeldState.h
   actHeroRelicBattleMessage.h
   actHorseRideInfo.cpp
   actHorseRideInfo.h
