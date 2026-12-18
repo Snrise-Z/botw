@@ -757,6 +757,12 @@ void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& na
 /// The body (0x710071e0d8) has not been decompiled yet; only its signature is known.
 void setPriestBossFreeMoving(bool free_moving, ksys::act::Actor* actor);
 
+/// Writes the height of the grass at @a pos to @a height and returns whether @a pos is in grass:
+/// 0 if there is no grass at @a pos, 1 if there is, and 2 if the grass also satisfies an extra
+/// state condition.
+/// The body (0x710072c278) has not been decompiled yet; only its signature is known.
+s32 getGrassHeightIfPosInGrass(f32* height, const sead::Vector3f& pos);
+
 }  // namespace uking::act
 
 namespace ksys::act {
