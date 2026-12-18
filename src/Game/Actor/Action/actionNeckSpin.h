@@ -17,6 +17,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns the spin speed that is applied to the neck rotation.
+    virtual f32 getSpinSpeed() const;
+    /// Advances the neck rotation by the spin speed.
+    virtual void updateNeckSpin();
+
 protected:
     void calc_() override;
 

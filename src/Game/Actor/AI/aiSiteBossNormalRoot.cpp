@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiSiteBossNormalRoot.h"
 
+#include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 SiteBossNormalRoot::SiteBossNormalRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,31 @@ bool SiteBossNormalRoot::init_(sead::Heap* heap) {
 }
 
 void SiteBossNormalRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (auto* awareness = mActor->getAwareness())
+        awareness->enable();
+
+    changeChild("攻撃", nullptr);
+}
+
+void SiteBossNormalRoot::calc_() {
+    if (getCurrentChild()->isFinished()) {
+        changeChild("攻撃", nullptr);
+        return;
+    }
+
+    if (isCurrentChild("待機")) {
+        auto* awareness = mActor->getAwareness();
+        if (awareness && awareness->mMaxNoticeLevel != 0)
+            changeChild("攻撃", nullptr);
+    }
+}
+
+bool SiteBossNormalRoot::isChangeable() const {
+    if (const s32* life = mActor->getLife(); life && *life < 1)
+        return true;
+
+    const auto* child = getCurrentChild();
+    return child && child->isChangeable();
 }
 
 void SiteBossNormalRoot::leave_() {

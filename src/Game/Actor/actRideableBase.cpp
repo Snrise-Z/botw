@@ -45,6 +45,341 @@ s32 RideableBase::ASController::getPlayingGearSlotMaybe() {
     return mGearSlot;
 }
 
+RideableBase::ASController::ASController()
+    : mASList(nullptr), mGearType(0), mCurrentGear(0), mRequestedGearType(0), mRequestedGear(0),
+      mGearTransitionTimer(0.0f), mGearTransitionDuration(0.0f), mJumpChecker(nullptr),
+      mGearTopTimer(-1.0f), mGearTopTimerRate(1.0f), mGearTopJumpParam(0.0f), mGearTopASState(0),
+      mSubSlotState(0), mGearSlot(1), mGearAtASRequest(3), mCurrentASSlot(0), mPendingASSlot(0),
+      mASRequestFlags(2) {}
+
+// NON_MATCHING: the sub-sequence-set flag is cleared with a mask constant that the original loads
+// into a temporary while this build embeds it in the bitwise operation; the control flow and the
+// resulting flags are the same.
+void RideableBase::ASController::init(ksys::as::ASList* as_list) {
+    mASList = as_list;
+
+    if (as_list->getNumSequences(0) >= 3 && as_list->getNumSequences(1) == 3)
+        mASRequestFlags |= 0x40;
+    else
+        mASRequestFlags &= ~u16(0x40);
+
+    mSlotASNames[0] = sead::SafeString::cEmptyString;
+    mSlotASNames[1] = sead::SafeString::cEmptyString;
+    mSlotASNames[2] = sead::SafeString::cEmptyString;
+}
+
+// NON_MATCHING: register allocation only; the original caches the AS request flags across the
+// inlined setGearSlotWeight call and keeps the AS list and the gear slot in different registers
+// than this build. The calls and values are identical.
+void RideableBase::ASController::reset(bool clearRequestedGear, bool immediate) {
+    resetSlot(0, 1, immediate);
+    resetSlot(0, 2, immediate);
+
+    mGearType = 0;
+    mCurrentGear = 0;
+    if (clearRequestedGear) {
+        mRequestedGearType = 0;
+        mRequestedGear = 0;
+    }
+
+    mGearTopTimer = -1.0f;
+    mGearTopTimerRate = 1.0f;
+    mJumpChecker = nullptr;
+    mGearTopJumpParam = 0.0f;
+    mGearTopASState = 0;
+
+    if (mSubSlotState == 2) {
+        setGearSlotWeight(mGearSlot, 1.0f);
+        mSubSlotState = 0;
+    }
+}
+
+void RideableBase::ASController::resetSlot(s32 seq_set, s32 seq_idx, bool immediate) {
+    if (mASList->invokeSequenceFunction(seq_set, seq_idx, &ksys::as::Sequence::hasAnim))
+        mASList->resetSequence(seq_set, seq_idx, immediate);
+
+    if (seq_set != 0)
+        return;
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    if ((mASRequestFlags & 0x80) == 0) {
+        const sead::SafeString& cur_name = mASList->getCurrentASName(1, seq_idx);
+        if (!cur_name.isEmpty() && cur_name != mSlotASNames[seq_idx])
+            return;
+    }
+
+    if (mASList->invokeSequenceFunction(1, seq_idx, &ksys::as::Sequence::hasAnim))
+        mASList->resetSequence(1, seq_idx, immediate);
+    mSlotASNames[seq_idx] = sead::SafeString::cEmptyString;
+}
+
+void RideableBase::ASController::resetSlotImmediate(s32 seq_set, s32 seq_idx) {
+    if (mASList->invokeSequenceFunction(seq_set, seq_idx, &ksys::as::Sequence::hasAnim))
+        mASList->resetSequence(seq_set, seq_idx, true);
+
+    if (seq_set != 0)
+        return;
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    if ((mASRequestFlags & 0x80) == 0) {
+        const sead::SafeString& cur_name = mASList->getCurrentASName(1, seq_idx);
+        if (!cur_name.isEmpty() && cur_name != mSlotASNames[seq_idx])
+            return;
+    }
+
+    if (mASList->invokeSequenceFunction(1, seq_idx, &ksys::as::Sequence::hasAnim))
+        mASList->resetSequence(1, seq_idx, true);
+    mSlotASNames[seq_idx] = sead::SafeString::cEmptyString;
+}
+
+void RideableBase::ASController::playASOnSlot(const sead::SafeString& name, s32 slot,
+                                              s32 hybrid_slot, s32 seq_bank, s32 seq_bank2) {
+    if (mASList->getCurrentASName(hybrid_slot, seq_bank2).isEmpty() ||
+        (slot == hybrid_slot && seq_bank == seq_bank2)) {
+        setASOnSlot(name, slot, seq_bank);
+        return;
+    }
+
+    mASList->playAS(name, slot, hybrid_slot, seq_bank, seq_bank2);
+
+    if ((slot | hybrid_slot) != 0)
+        return;
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    if ((mASRequestFlags & 0x80) == 0) {
+        const sead::SafeString& cur_name = mASList->getCurrentASName(1, seq_bank);
+        if (!cur_name.isEmpty() && cur_name != mSlotASNames[seq_bank])
+            return;
+    }
+
+    mASList->playAS(name, 1, 1, seq_bank, seq_bank2);
+    mASList->linkSequences(1, 0, seq_bank, seq_bank);
+    mSlotASNames[seq_bank] = name;
+}
+
+void RideableBase::ASController::setASOnSlot(const sead::SafeString& name, s32 seq_set, s32 slot) {
+    mASList->startAnimationMaybe(-1.0f, -1.0f, name, seq_set, slot, true);
+
+    if (seq_set != 0)
+        return;
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    if ((mASRequestFlags & 0x80) == 0) {
+        const sead::SafeString& cur_name = mASList->getCurrentASName(1, slot);
+        if (!cur_name.isEmpty() && cur_name != mSlotASNames[slot])
+            return;
+    }
+
+    mASList->startAnimationMaybe(-1.0f, -1.0f, name, 1, slot, true);
+    mASList->linkSequences(1, 0, slot, slot);
+    mSlotASNames[slot] = name;
+}
+
+// NON_MATCHING: code generation only; the compiler lays the blocks out differently, negates the
+// hasAnim test, and expresses the gear index clamps with different comparisons. The control flow
+// and the computed values are the same.
+void RideableBase::ASController::updateGearAS(f32 value) {
+    if (mCurrentGear != mRequestedGear) {
+        const s8 other_slot = 3 - mGearSlot;
+        mCurrentGear = mRequestedGear;
+        mGearSlot = other_slot;
+
+        const s32 slot = mCurrentGear != 0 ? other_slot : getPlayingGearSlotMaybe();
+        if (value >= 0.0f) {
+            u8 gear_type = mGearType;
+            if (gear_type >= 6)
+                gear_type = 0;
+            u8 gear = mCurrentGear;
+            if (gear >= 5)
+                gear = 0;
+
+            const sead::SafeString& gear_as_name = sAnimalGearASNames[gear_type][gear];
+            if (mASList->getCurrentASName(0, slot) != gear_as_name ||
+                mASList->isASFinished(0, slot))
+                setASOnSlot(gear_as_name, 0, slot);
+            mASList->invokeSequenceFunction(0, slot, &ksys::as::Sequence::setModelEffectAmount,
+                                            value);
+        }
+
+        if (slot != 0) {
+            resetSlotImmediate(0, 0);
+            resetSlotImmediate(0, 3 - slot);
+        } else {
+            resetSlotImmediate(0, 1);
+            resetSlotImmediate(0, 2);
+        }
+    } else if (mCurrentGear == 0) {
+        const s32 slot = getPlayingGearSlotMaybe();
+        if (value >= 0.0f)
+            mASList->invokeSequenceFunction(0, slot, &ksys::as::Sequence::setModelEffectAmount,
+                                            value);
+    } else if (value >= 0.0f) {
+        mASList->invokeSequenceFunction(0, mGearSlot, &ksys::as::Sequence::setModelEffectAmount,
+                                        value);
+    }
+
+    if (mSubSlotState == 2) {
+        setGearSlotWeight(mGearSlot, 1.0f);
+        mSubSlotState = 0;
+    }
+}
+
+// NON_MATCHING: the original spills the requested gear type and gear to the stack and reloads them;
+// this build spills them too only when they are held in volatile locals (register allocation),
+// which also introduces a frame pointer and a non-tail call to resetSlotImmediate. The control
+// flow, the calls and the resulting state are identical.
+void RideableBase::ASController::requestGearAS(u32 gear_type, s32 gear, f32 transitionDuration) {
+    volatile u32 new_gear_type = gear_type;
+    volatile s32 new_gear = gear;
+
+    if ((mCurrentGear != mRequestedGear || mGearType != mRequestedGearType) &&
+        mGearTransitionTimer > 0.0f)
+        return;
+
+    if (mGearType == gear_type && mRequestedGear == gear)
+        return;
+
+    mRequestedGearType = new_gear_type;
+    mRequestedGear = new_gear;
+
+    if (mGearType == mRequestedGearType && mCurrentGear == mRequestedGear) {
+        resetSlotImmediate(0, 3 - mGearSlot);
+        return;
+    }
+
+    mGearTransitionDuration = transitionDuration;
+    mGearTransitionTimer = 0.0f;
+}
+
+bool RideableBase::ASController::requestJump(HorseJumpChecker* checker, f32 gearTopTimerRate,
+                                             f32 gearTopTimer, f32 gearTopJumpParam, bool* out) {
+    const f32 ramp_frames = checker->mGearTopRampFrames;
+    if (ramp_frames > gearTopTimer && mGearTopASState == 0)
+        return false;
+
+    if (mGearTopASState == 2 && mJumpChecker != checker)
+        return false;
+
+    if (mGearTopASState > 2)
+        return false;
+
+    mJumpChecker = checker;
+    mGearTopTimer = gearTopTimer;
+    mGearTopTimerRate = gearTopTimerRate;
+    mGearTopJumpParam = gearTopJumpParam;
+
+    if (mGearTopASState == 2)
+        *out = gearTopTimer / ramp_frames > 0.5f;
+    else
+        *out = true;
+
+    return true;
+}
+
+void RideableBase::ASController::clearJump() {
+    mJumpChecker = nullptr;
+    mGearTopTimer = -1.0f;
+    mGearTopTimerRate = 1.0f;
+    mGearTopJumpParam = 0.0f;
+    mGearTopASState = 0;
+}
+
+// NON_MATCHING: code generation only; this build narrows the gear slot with a sign-extending load
+// while the original zero-extends it, and schedules the frame reads and range comparisons
+// differently. The behaviour is identical for the gear slots that occur here.
+bool RideableBase::ASController::isInJumpFrameRange(f32 margin, HorseJumpChecker* checker) {
+    if (mGearTopASState != 2)
+        return false;
+    if (mJumpChecker != checker)
+        return false;
+    if (!checker)
+        return false;
+
+    f32 range[2];
+    checker->getJumpFrameRange(range, mCurrentGear);
+    range[0] -= margin;
+    range[1] += margin;
+
+    const s32 slot = 3 - mGearSlot;
+    const f32 start_frame = mASList->getSequenceValue(0, slot, &ksys::as::getSlotStartFrame, 0);
+    const f32 frame = mASList->getSequenceValue(0, slot, &ksys::as::getSlotFrame, 0);
+    if (range[0] <= frame && frame <= range[1])
+        return true;
+
+    if (start_frame >= range[0])
+        return false;
+
+    return mASList->isFrameInRange(0, slot, range[1]);
+}
+
+f32 RideableBase::ASController::getGearSlotFrame() {
+    if (!mASList->isASFinished(0, 0))
+        return 0.0f;
+
+    return mASList->getSequenceValue(0, mGearSlot, &ksys::as::getSlotFrame, 0);
+}
+
+f32 RideableBase::ASController::getGearSlotEndFrame() {
+    if (!mASList->isASFinished(0, 0))
+        return 0.0f;
+
+    return mASList->getSequenceValue(0, mGearSlot, &ksys::as::getSlotEndFrame, 0);
+}
+
+f32 RideableBase::ASController::getGearSlotFrameRate() {
+    if (!mASList->isASFinished(0, 0))
+        return 1.0f;
+
+    return mASList->getSequenceValue(0, mGearSlot, &ksys::as::getSlotFrameRate, 0);
+}
+
+// NON_MATCHING: code generation only; the AS name comparisons use different registers and the flag
+// update is emitted as a conditional select instead of a branch over the clear, with the pending
+// priority sign-extended in a different register. The control flow, the calls and the resulting
+// state are identical.
+bool RideableBase::ASController::requestAS(const sead::SafeString& name, bool flag) {
+    const bool is_gear_top = name == cASNameRideableGearTop;
+
+    if (name == cASNameRideableWait) {
+        clearRequestedAS(false);
+        return true;
+    }
+
+    if (is_gear_top && mCurrentGear < 3)
+        return false;
+
+    const s8 priority = getRideableASRequestPriority(name);
+    if (priority >= mPendingASSlot) {
+        mPendingASName = name;
+        mPendingASSlot = priority;
+        if (is_gear_top)
+            mGearAtASRequest = mCurrentGear;
+    }
+
+    if (flag)
+        mASRequestFlags |= 0x200;
+    else
+        mASRequestFlags &= ~0x200;
+
+    return true;
+}
+
+void RideableBase::ASController::clearRequestedAS(bool force) {
+    if ((mASRequestFlags & 0x400) != 0 && !force)
+        return;
+
+    mASRequestFlags &= ~0x610;
+    mASRequestFlags |= 0x10;
+    if (!mPendingASName.isEmpty()) {
+        mPendingASName = sead::SafeString::cEmptyString;
+        mPendingASSlot = 0;
+    }
+}
+
 // NON_MATCHING: the control flow, calls and computed values match the original; the remaining
 // differences are code generation only: the inlined getPlayingGearSlotMaybe, the addressing of
 // cGearSwitchFrameRanges, and register allocation.
@@ -456,6 +791,116 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
     }
 
     syncSubSlotAS();
+}
+
+void RideableBase::ASController::clearPendingASIfNamedMaybe(const char* name, va_list args) {
+    if ((mASRequestFlags & 0x400) != 0)
+        return;
+
+    const sead::SafeString& current = mASList->getCurrentASName(0, 0);
+    while (name != nullptr) {
+        if (current == name)
+            mASRequestFlags |= 0x10;
+        if (mPendingASName == name) {
+            mPendingASName = sead::SafeString::cEmptyString;
+            mPendingASSlot = 0;
+        }
+        name = va_arg(args, const char*);
+    }
+}
+
+// NON_MATCHING: code generation only; this build emits the block that turns "the current AS was
+// found in the name list" into a return once for each of the two loop paths that reach it, while
+// the original shares a single copy. The calls, the flags and the control flow are identical.
+void RideableBase::ASController::cancelRequestedASByNames(const char* name, va_list args) {
+    if ((mASRequestFlags & 0x400) != 0)
+        return;
+
+    const sead::SafeString& current = mASList->getCurrentASName(0, 0);
+    if (name == nullptr) {
+        mASRequestFlags |= 0x10;
+        mPendingASName = sead::SafeString::cEmptyString;
+        mPendingASSlot = 0;
+        return;
+    }
+
+    // Whether the current AS and the pending AS have not been found in the name list yet.
+    bool current_not_listed = true;
+    bool pending_not_listed = true;
+    do {
+        if (current_not_listed && current == name)
+            current_not_listed = false;
+        if (pending_not_listed) {
+            if (mPendingASName == name) {
+                // Once the pending AS has been found too the request is kept as is.
+                if (!current_not_listed)
+                    return;
+                pending_not_listed = false;
+            }
+        } else if (!current_not_listed) {
+            return;
+        }
+        name = va_arg(args, const char*);
+    } while (name != nullptr);
+
+    if (current_not_listed)
+        mASRequestFlags |= 0x10;
+    if (pending_not_listed) {
+        mPendingASName = sead::SafeString::cEmptyString;
+        mPendingASSlot = 0;
+    }
+}
+
+bool RideableBase::ASController::isRequestedASAnyOf(const char* name, va_list args) {
+    while (name != nullptr) {
+        if (mPendingASName == name)
+            return true;
+        name = va_arg(args, const char*);
+    }
+    return false;
+}
+
+void RideableBase::ASController::requestSubSlotResync() {
+    mASRequestFlags |= 0x80;
+}
+
+// NON_MATCHING: code generation only; this build zero-extends the 16-bit AS request flags with a
+// redundant mask before testing the sub-slot resync bit. The flags, the calls and the control flow
+// are identical.
+void RideableBase::ASController::syncSubSlotAS() {
+    if ((mASRequestFlags & 0x40) == 0)
+        return;
+
+    for (s32 i = 0; i < 3; ++i) {
+        if ((mASRequestFlags & 0x40) == 0)
+            continue;
+
+        if ((mASRequestFlags & 0x80) == 0) {
+            const sead::SafeString& cur_sub = mASList->getCurrentASName(1, i);
+            if (!cur_sub.isEmpty() && cur_sub != mSlotASNames[i])
+                continue;
+        }
+
+        const sead::SafeString& cur_sub = mASList->getCurrentASName(1, i);
+        const sead::SafeString& cur_main = mASList->getCurrentASName(0, i);
+        if (cur_main.isEmpty()) {
+            if (mASList->invokeSequenceFunction(1, i, &ksys::as::Sequence::hasAnim))
+                mASList->resetSequence(1, i, true);
+            mSlotASNames[i] = sead::SafeString::cEmptyString;
+            continue;
+        }
+
+        if (cur_sub == cur_main) {
+            if ((mASRequestFlags & 0x80) == 0)
+                continue;
+        } else {
+            mASList->startAnimationMaybe(-1.0f, -1.0f, cur_main, 1, i, true);
+        }
+        mASList->linkSequences(1, 0, i, i);
+        mSlotASNames[i] = cur_main;
+    }
+
+    mASRequestFlags &= ~0x80;
 }
 
 }  // namespace uking::act
