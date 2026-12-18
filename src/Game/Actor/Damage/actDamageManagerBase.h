@@ -36,6 +36,11 @@ bool isFallDamageType(s32 damageType);
 /// Returns whether @a damageType is one of the damage types that apply a hit impact force.
 bool isHitImpactForceDamageTypeMaybe(s32 damageType);
 
+/// Returns whether @a dirType is one of the sideways attack directions ("Left" or "Right"),
+/// which rotate the damage direction by a quarter turn.
+/// The body (0x71007a4064) has not been decompiled yet; only its signature is known.
+bool isSideAttackDirTypeMaybe(s32 dirType);
+
 /// Returns the derived damage manager of @a actor, or nullptr if the actor has none.
 DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
 
