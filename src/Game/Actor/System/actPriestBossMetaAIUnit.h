@@ -113,4 +113,9 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 
+/// The battle area's center lowered by 4 units, i.e. the ground the boss and its weapons are
+/// placed on. The boss's weapons are spawned and dropped at this position. Updated by
+/// PriestBossMetaAIUnit::setBattleArea.
+extern sead::Vector3f sBattleAreaGroundPos;
+
 }  // namespace uking::act
