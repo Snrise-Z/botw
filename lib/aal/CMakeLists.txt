@@ -130,6 +130,7 @@ add_library(aal OBJECT
   include/aal/Settings.h
   include/aal/Shape.h
   include/aal/ShapeCapsule.h
+  include/aal/ShapeCube.h
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
