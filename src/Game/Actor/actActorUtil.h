@@ -124,6 +124,10 @@ s32 getNumberOfClearedRemains();
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// Makes @a actor vanish, as the clones of the Priest Boss do when they are dispelled.
+/// The body (0x710071eba4) has not been decompiled yet; only its signature is known.
+void vanishEnemy(ksys::act::Actor* actor);
+
 /// @return whether @a actor has a contact collector.
 /// The body (0x71007a40a8) has not been decompiled yet; only its signature is known.
 bool actorHasContactCollector(ksys::act::Actor* actor);

@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void getMoveDir(sead::Vector3f* out) override;
 
     // static_param at offset 0xe0
     const int* mRotDir_s{};
@@ -25,6 +26,8 @@ protected:
     const bool* mIsIgnoreSame_s{};
     // static_param at offset 0xf0
     sead::SafeString mASName_s{};
+    // 0x100: the direction the boss moves in; 0 turns it left, 2 turns it right
+    s32 mRotDir = 1;
 };
 
 }  // namespace uking::action
