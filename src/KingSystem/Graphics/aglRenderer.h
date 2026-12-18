@@ -61,7 +61,7 @@ public:
     };
 
     Renderer() {
-        mField468 = 0;
+        _468 = 0;
         mJobIndexSecondQueueMax = 0;
         mJobIndexThirdQueueMax = 0;
     }
@@ -139,7 +139,7 @@ public:
 
 private:
     u32 mMultiSampleType = 0;                      // 0x28
-    u8 _2c[0x4];                                   // 0x2c
+    u8 _2c[0x30 - 0x2c];                           // 0x2c: padding before mRenderDisplays
     sead::Buffer<RenderDisplay*> mRenderDisplays;  // 0x30
     sead::Buffer<Layer*> mLayers;                  // 0x40
     sead::Buffer<LayerJob> mLayerJobs;             // 0x50
@@ -156,26 +156,26 @@ private:
     u8 mDebugCameraToggleFlag = 0;  // 0x1bd
     /// The number of display lists that a layer may store; passed to RenderDisplay::initialize.
     u8 mDisplayListNumPerLayer = 0;  // 0x1be
-    u8 _1bf[1];                      // 0x1bf
+    u8 _1bf[0x1c0 - 0x1bf];          // 0x1bf: padding before mCallbacks
     /// The callbacks that are registered with the renderer; see setCallback().
     DrawMethod* mCallbacks[5];        // 0x1c0
     sead::FixedSizeJQ mJobQueues[4];  // 0x1e8
-    s32 mField468;                    // 0x468
+    s32 _468;                         // 0x468: never read
     /// The highest layer job index that goes into the second job queue; a higher index goes into
     /// the first queue.
     s32 mJobIndexSecondQueueMax;  // 0x46c
     /// The highest layer job index that goes into the third job queue; a higher index goes into
     /// one of the other two queues.
     s32 mJobIndexThirdQueueMax;               // 0x470
-    u8 _474[0x478 - 0x474];                   // 0x474
+    u8 _474[0x478 - 0x474];                   // 0x474: padding before mCriticalSection
     sead::CriticalSection mCriticalSection;   // 0x478
     s32 mDebugCameraState = 0;                // 0x4b8
     s32 mDebugCameraToggleTimer = 0;          // 0x4bc
     sead::Controller* mController = nullptr;  // 0x4c0
-    f32 mField4c8 = 1.0f;                     // 0x4c8
-    u32 mField4cc = 0;                        // 0x4cc
-    u32 mField4d0 = 0;                        // 0x4d0
-    f32 mField4d4 = 0.9f;                     // 0x4d4
+    f32 _4c8 = 1.0f;                          // 0x4c8: never read
+    u32 _4cc = 0;                             // 0x4cc: never read
+    u32 _4d0 = 0;                             // 0x4d0: never read
+    f32 _4d4 = 0.9f;                          // 0x4d4: never read
     u8 mDisplayMode = 0;                      // 0x4d8
     u8 mDebugCameraToggled = 0;               // 0x4d9
     u8 mFrameCount = 0;                       // 0x4da
@@ -187,7 +187,7 @@ private:
     u8 mColorTargetIndex = 0;  // 0x4dd
     /// The depth target index that the frame buffers are allocated with.
     u8 mDepthTargetIndex = 1;  // 0x4de
-    u8 _4df[0x4f0 - 0x4df];    // 0x4df
+    u8 _4df[0x4f0 - 0x4df];    // 0x4df: tail padding
 
     void lockLayerList_();
     void unlockLayerList_();
