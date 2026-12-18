@@ -37,6 +37,8 @@ public:
     /// @returns whether there was a pending child change.
     bool handlePendingChildChange();
     bool hasPendingChildChange() const;
+    /// Returns the index of the child the AI last changed to.
+    u16 getNewChildIdx() const { return mNewChildIdx; }
     s32 getChildIdx(const sead::SafeString& name) const;
     void changeChild(u32 idx, InlineParamPack* params = nullptr);
     void changeChild(const char* name, InlineParamPack* params = nullptr);

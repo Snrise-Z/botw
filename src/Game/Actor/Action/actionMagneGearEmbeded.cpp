@@ -62,6 +62,30 @@ MagneGearEmbeded::~MagneGearEmbeded() {
     }
 }
 
+bool MagneGearEmbeded::init_(sead::Heap* heap) {
+    ksys::act::Actor* actor = mActor;
+    if (!actor)
+        return false;
+
+    auto* body = actor->getMainBody();
+    if (!body)
+        return false;
+
+    ksys::phys::HingeCs::Param hinge_param;
+    hinge_param.mBodyA = body;
+    hinge_param.mBodyGroup = actor->getFieldBodyGroup();
+    mHingeCs = ksys::phys::HingeCs::make(hinge_param, heap);
+
+    ksys::phys::MagnesisGearEmbedCs::Param gear_param;
+    gear_param.mBodyA = body;
+    gear_param.mBodyGroup = actor->getFieldBodyGroup();
+    for (auto*& gear : mGearCs)
+        gear = ksys::phys::MagnesisGearEmbedCs::make(gear_param, heap);
+
+    mSoundHandle = new (heap) xlink2::HandleSLink;
+    return true;
+}
+
 // NON_MATCHING: the code is semantically identical but the compiler allocated a larger stack
 // frame and different stack slots for the temporaries and allocated registers differently, so
 // the frame layout and the instruction order differ.

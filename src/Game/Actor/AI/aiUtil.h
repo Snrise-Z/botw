@@ -145,6 +145,11 @@ bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
 
+/// Returns the enemy target state of @a actor, or 0 if it has none. The meaning of the values
+/// is not known yet; 2 and 3 are the states in which a Lynel shoots arrows normally.
+/// The body (0x71005d9744) has not been decompiled yet; only its signature is known.
+s32 getEnemyTargetStateMaybe(ksys::act::Actor* actor);
+
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 

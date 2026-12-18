@@ -49,6 +49,12 @@ public:
     void endMagneGrab(MagneMgr::GrabState* grab_state, s32 stop_sound);
     /// Recompute the "blocked by contact" and "player standing on actor" flags.
     void updateMagneContactFlags();
+    /// Updates the Magnesis marker effects from @a grab_state.
+    void updateMagneMarkerEffects(MagneMgr::GrabState* grab_state);
+    /// Updates the Magnesis catch sounds from @a grab_state.
+    void updateMagneCatchSounds(MagneMgr::GrabState* grab_state);
+    /// Makes the actor the Magnesis rune's grabbed target and stores its state.
+    void setUpGrabbedTarget();
 
     /* 0x08 */ ksys::act::Actor* mActor = nullptr;
     /* 0x10 */ sead::Atomic<u32> mFlags;

@@ -59,7 +59,7 @@ public:
 
     /// The sampler location the local light map texture of a draw object is sampled through.
     const agl::ShaderLocation& getLocalLightMapSamplerLocation() const {
-        return *reinterpret_cast<const agl::ShaderLocation*>(&mSamplerLocations[0x1e]);
+        return mSamplerLocations[0x1e];
     }
     /// The uniform block location the per-instance data of a draw object is written to.
     const agl::ShaderLocation& getInstanceUniformBlockLocation() const {
@@ -76,7 +76,7 @@ private:
     /* 0x10 */ s32 mUniformBlockHash;
     /* 0x14 */ s32 mSamplerHash;
     /* 0x18 */ u32 mSamplerBitmask;
-    /* 0x1c */ s32 mSamplerLocations[0x20];
+    /* 0x1c */ agl::ShaderLocation mSamplerLocations[0x20];
     /* 0x9c */ agl::ShaderLocation mUniformBlockLocations[0xf];
     /* 0xd8 */ u32 mShaderPtrHash;
 };

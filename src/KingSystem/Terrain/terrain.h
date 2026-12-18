@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Terrain/teraSystem.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -40,6 +41,9 @@ public:
 
     static void doLoadTscbMaybe(Terrain* terrain, sead::Heap* heap, u8* data, u32 size,
                                 const LoadArg* arg, bool flag);
+
+    /// Returns the grass renderer owned by the terrain core.
+    Core::Grass* getGrass() const;
 
     /// Returns the field manager pointer stored in the terrain data.
     FieldManager* getFieldManager() const;
