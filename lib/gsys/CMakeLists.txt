@@ -136,6 +136,7 @@ add_library(gsys OBJECT
   include/gsys/gsysSnapshotTextureList.h
   include/gsys/gsysSnapshotTextureMgr.h
   include/gsys/gsysSpotLight.h
+  include/gsys/gsysSpotLightRig.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysVfxDrawProcedural.h
@@ -267,6 +268,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSnapshotTexture.cpp
   src/gsys/gsysSnapshotTextureMgr.cpp
   src/gsys/gsysSpotLight.cpp
+  src/gsys/gsysSpotLightRig.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysVfxDrawProcedural.cpp
