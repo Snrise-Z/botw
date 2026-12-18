@@ -29,6 +29,7 @@ class Shop;
 
 namespace ksys::phys {
 class SystemGroupHandler;
+class StaticCompoundRigidBodyGroup;
 }  // namespace ksys::phys
 
 namespace ksys::act {
@@ -310,6 +311,13 @@ const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's home matrix to `out`.
 void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
+
+/// Writes the accessed actor's home position to `out`.
+void getHomePos(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
+
+/// Returns the accessed actor's field body group.
+phys::StaticCompoundRigidBodyGroup* const&
+getFieldBodyGroup(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's matrix (through its connected calc parents) to `out`.
 /// Returns whether an actor matrix could be read.

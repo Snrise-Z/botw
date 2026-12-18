@@ -24,6 +24,8 @@ target_sources(uking PRIVATE
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
     Constraint/physFixedCs.h
+    Constraint/physHingeCs.h
+    Constraint/physMagnesisGearEmbedCs.h
     Constraint/physPulleyCsBreakChecker.cpp
     Constraint/physPulleyCsBreakChecker.h
     Constraint/physRangeLimitChecker.h
