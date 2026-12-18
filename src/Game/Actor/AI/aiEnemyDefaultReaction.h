@@ -32,6 +32,13 @@ public:
     virtual void changeToDamageReaction(uking::act::DamageManagerBase* damage_mgr, s32 damage_type,
                                         bool is_silent_kill,
                                         ksys::act::ai::InlineParamPack* params);
+    /// Handles damage that does not cause a flinch reaction. Returns whether the override took
+    /// care of it; the default implementation returns false.
+    /// The body (0x71002fbfc8) has not been decompiled yet; only its signature is known.
+    virtual bool handleDamageWithoutFlinch(s32 damage_type);
+    /// Returns whether the enemy is dead.
+    /// The body (0x7100387fa4) has not been decompiled yet; only its signature is known.
+    virtual bool isDead();
 
 protected:
     // static_param at offset 0x38
