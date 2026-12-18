@@ -164,10 +164,8 @@ private:
     Model* mModel;                                    // 0x56d0
     ModelNW* mSceneMaterialModel;                     // 0x56d8
     agl::env::EnvObjMgr mEnvObjMgr;                   // 0x56e0
-    /// The part of the environment object manager that agl does not model yet.
-    u8 _envObjMgrTail[0x228];                // 0x5948
-    agl::env::EnvObjSetMgr mEnvObjSetMgr;    // 0x5b70
-    IModelScenePassCallback* mPassCallback;  // 0x5d78
+    agl::env::EnvObjSetMgr mEnvObjSetMgr;             // 0x5b70
+    IModelScenePassCallback* mPassCallback;           // 0x5d78
     /// Flags. clearQueue_ (bit 8) and the environment set code (bit 1) access the word as a
     /// whole, while the draw and state queries read the individual bytes.
     union {
