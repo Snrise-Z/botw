@@ -23,6 +23,7 @@ class WorkerMgr;
 namespace gsys {
 
 class G3dResModelEx;
+class IModelShaderCallback;
 class Model;
 class ModelScene;
 class ModelUnit;
@@ -73,6 +74,7 @@ public:
     KSYS_CHECK_SIZE_NX150(ModelNode, 0x18);
 
     IModelMgrCallback* getCallback() const { return mCallback; }
+    IModelShaderCallback* getShaderCallback() const { return mShaderCallback; }
 
     /// Returns the number of model scenes registered with the manager.
     s32 getModelSceneNum() const { return mModelScenes.size(); }
@@ -121,29 +123,29 @@ private:
         return worker;
     }
 
-    u32 mFlags = 0x5f;                             // 0x28
-    u8 _2c[0x30 - 0x2c];                           // 0x2c
-    sead::PtrArray<ModelScene> mModelScenes;       // 0x30
-    sead::PtrArray<ModelScene> mAddedModelScenes;  // 0x40
-    sead::PtrArray<ModelScene> mFrameModelScenes;  // 0x50
-    u64 _60 = 0;                                   // 0x60
-    IModelMgrCallback* mCallback = nullptr;        // 0x68
-    GPUStressAnalyzer mGPUStressAnalyzer;          // 0x70
-    sead::OffsetList<ModelNode> mModelNodes;       // 0xb0
-    u32 mNumViews = 1;                             // 0xc8
-    sead::Atomic<u32> mViewIndex = 0;              // 0xcc
-    sead::CriticalSection mModelListCS;            // 0xd0
-    sead::CriticalSection mSceneListCS;            // 0x110
-    sead::CriticalSection mModelCalcCS;            // 0x150
-    sead::OffsetList<Model> mModelCalcList;        // 0x190
-    sead::OffsetList<Model> mModelDrawList;        // 0x1a8
-    sead::OffsetList<Model> mModelUpdateList;      // 0x1c0
-    sead::ListImpl* mQueueList = nullptr;          // 0x1d8
-    ModelNode mModelNode;                          // 0x1e0
-    f32 mFrameScale = 100.0f;                      // 0x1f8
-    u32 mSortMode = 1;                             // 0x1fc
-    u32 mModelCounter = 0;                         // 0x200
-    u32 mGeneration = 0;                           // 0x204
+    u32 mFlags = 0x5f;                                // 0x28
+    u8 _2c[0x30 - 0x2c];                              // 0x2c
+    sead::PtrArray<ModelScene> mModelScenes;          // 0x30
+    sead::PtrArray<ModelScene> mAddedModelScenes;     // 0x40
+    sead::PtrArray<ModelScene> mFrameModelScenes;     // 0x50
+    IModelShaderCallback* mShaderCallback = nullptr;  // 0x60
+    IModelMgrCallback* mCallback = nullptr;           // 0x68
+    GPUStressAnalyzer mGPUStressAnalyzer;             // 0x70
+    sead::OffsetList<ModelNode> mModelNodes;          // 0xb0
+    u32 mNumViews = 1;                                // 0xc8
+    sead::Atomic<u32> mViewIndex = 0;                 // 0xcc
+    sead::CriticalSection mModelListCS;               // 0xd0
+    sead::CriticalSection mSceneListCS;               // 0x110
+    sead::CriticalSection mModelCalcCS;               // 0x150
+    sead::OffsetList<Model> mModelCalcList;           // 0x190
+    sead::OffsetList<Model> mModelDrawList;           // 0x1a8
+    sead::OffsetList<Model> mModelUpdateList;         // 0x1c0
+    sead::ListImpl* mQueueList = nullptr;             // 0x1d8
+    ModelNode mModelNode;                             // 0x1e0
+    f32 mFrameScale = 100.0f;                         // 0x1f8
+    u32 mSortMode = 1;                                // 0x1fc
+    u32 mModelCounter = 0;                            // 0x200
+    u32 mGeneration = 0;                              // 0x204
 };
 KSYS_CHECK_SIZE_NX150(ModelMgr, 0x208);
 

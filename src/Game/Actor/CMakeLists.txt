@@ -103,6 +103,7 @@ target_sources(uking PRIVATE
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
+  actRainStopsASKeyState.h
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h

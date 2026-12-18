@@ -113,6 +113,8 @@ public:
     bool isZPrePassSelectable() const { return mZPrePassSelectable.ref(); }
     /// Returns true if the GPU stress analyzer is enabled by this configuration.
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
+    /// Returns true if the Hi-Z buffer is expanded for the scene.
+    bool isHizExpandEnable() const { return mHizExpandEnable.ref(); }
 
     /// Returns the width of the static depth shadow texture.
     s32 getStaticSdwWidth() const { return mStaticSdwWidth.ref(); }
