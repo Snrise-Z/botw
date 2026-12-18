@@ -39,9 +39,9 @@ protected:
     int* mLynelNoticeAttackRepeatNum_a{};
     /// Receives the alarm message sent by MessageSenderAlarmLynel.
     /* 0x418 */ MessageReceiverAlarmLynel mAlarmReceiver;
-    /// Only zero-initialised; no decompiled function accesses it.
+    /// Only zero-initialised by the constructor; no decompiled function accesses it.
     /* 0x450 */ u32 _450{};
-    /// Only initialised by the constructor; no decompiled function accesses it.
+    /// Never written by any decompiled function.
     /* 0x454 */ u32 _454;
     /// Highest alarm point received since the last calc_().
     /* 0x458 */ s32 mAlarmPoint{};

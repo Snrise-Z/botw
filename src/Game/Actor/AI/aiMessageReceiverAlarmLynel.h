@@ -13,7 +13,10 @@ namespace uking::ai {
 /// Receives the alarm message (0x080000ac) sent by MessageSenderAlarmLynel.
 class MessageReceiverAlarmLynel : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverAlarmLynel() override = default;
+    /// Alarm message type sent by MessageSenderAlarmLynel.
+    static constexpr u32 cMessageType = 0x080000ac;
+
+    ~MessageReceiverAlarmLynel() override;
 
     int receive(const ksys::Message& message) override;
     void resetPayload() override;

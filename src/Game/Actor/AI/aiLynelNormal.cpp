@@ -15,9 +15,6 @@
 
 namespace uking::ai {
 
-// Alarm message type sent by MessageSenderAlarmLynel.
-static constexpr u32 cAlarmMessageType = 0x080000ac;
-
 LynelNormal::LynelNormal(const InitArg& arg) : LandHumEnemyNormal(arg) {}
 
 LynelNormal::~LynelNormal() = default;
@@ -65,7 +62,7 @@ void LynelNormal::calc_() {
 // NON_MATCHING: the compiler keeps the message reference and the address of the alarm receiver in
 // the other callee-saved registers; the rest of the sequence is identical.
 bool LynelNormal::handleMessage_(const ksys::Message& message) {
-    if (message.getType().value != cAlarmMessageType)
+    if (message.getType().value != MessageReceiverAlarmLynel::cMessageType)
         return EnemyNormal::handleMessage_(message);
 
     auto* payload = static_cast<MessageReceiverAlarmLynel::Payload*>(message.getUserData());
@@ -83,11 +80,8 @@ bool LynelNormal::handleMessage_(const ksys::Message& message) {
     mAlarmReceived = true;
     mAlarmReceiver.mReceived = false;
     mAlarmReceiver.mLink.reset();
-    {
-        // Call through the base class so that the virtual call is kept.
-        uking::act::MessageReceiverLink& receiver = mAlarmReceiver;
-        receiver.resetPayload();
-    }
+    uking::act::MessageReceiverLink& receiver = mAlarmReceiver;
+    receiver.resetPayload();
     return true;
 }
 
@@ -163,5 +157,29 @@ void LynelNormal::getNoticeResponse(NextState& out, s32 notice_type) {
         out.state = 2;
     }
 }
+
+// The alarm receiver is implemented in this file, like in the original: its destructor has to be
+// defined in the same translation unit as the destructor of the AI that owns a receiver for the
+// compiler to inline the (empty) derived destructor into it.
+MessageReceiverAlarmLynel::~MessageReceiverAlarmLynel() = default;
+
+int MessageReceiverAlarmLynel::receive(const ksys::Message& message) {
+    if (message.getType().value != cMessageType)
+        return false;
+
+    auto* payload = static_cast<Payload*>(message.getUserData());
+    if (!payload)
+        return false;
+
+    payload->lock.lock();
+    mValue = payload->value;
+    payload->lock.unlock();
+
+    mReceived = true;
+    mSource = message.getSource();
+    return true;
+}
+
+void MessageReceiverAlarmLynel::resetPayload() {}
 
 }  // namespace uking::ai

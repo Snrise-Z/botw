@@ -1323,7 +1323,6 @@ target_sources(uking PRIVATE
   aiMessageReceiver8000045.h
   aiMessageReceiver8000047.cpp
   aiMessageReceiver8000047.h
-  aiMessageReceiverAlarmLynel.cpp
   aiMessageReceiverAlarmLynel.h
   aiMessageReceiverAttackerNotice.cpp
   aiMessageReceiverAttackerNotice.h
