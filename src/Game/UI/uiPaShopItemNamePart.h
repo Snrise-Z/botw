@@ -28,6 +28,7 @@ struct CookEffectDisplayInfo;
 /// selected item and, depending on the item kind, its attack/guard power, defence or cooking
 /// effect.
 class PaShopItemNamePart : public PartBase {
+public:
     NN_RUNTIME_TYPEINFO(PartBase)
 
 public:

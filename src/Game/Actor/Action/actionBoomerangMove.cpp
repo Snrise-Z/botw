@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+void debugPrintValueAtPosMaybe(const char*, const sead::Vector3f*, const char*, ...) {}
+
 BoomerangMove::BoomerangMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 BoomerangMove::~BoomerangMove() = default;

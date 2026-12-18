@@ -126,6 +126,9 @@ public:
     /// Looks up the button with the given parts path in the screen's button group.
     eui::AnimButton* findButtonByPartsPath(const sead::SafeStringBase<char>& path);
 
+    /// Sets up the screen's control groups from the given creator table.
+    void setCreatorTable(const void* table);
+
     /// Creates a parts layout of the given type from @a parts and adds it to this screen.
     eui::LayoutEx* createPartsLayout(sead::Heap* heap, s32 type, eui::LayoutEx* layout,
                                      const sead::SafeStringBase<char>& name, eui::PartsEx* parts,
