@@ -7,8 +7,6 @@ namespace uking::ai {
 // Alarm message type sent by MessageSenderAlarmLynel.
 static constexpr u32 cMessageType = 0x080000ac;
 
-MessageReceiverAlarmLynel::~MessageReceiverAlarmLynel() = default;
-
 int MessageReceiverAlarmLynel::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
