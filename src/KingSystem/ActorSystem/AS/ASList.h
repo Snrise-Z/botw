@@ -138,6 +138,10 @@ public:
     /// empty string if there is no such sequence.
     const sead::SafeString& getCurrentASName(s32 a, s32 b) const;
 
+    /// Returns the string currently stored on the object registered under @a object_id, or an
+    /// empty string if no such object exists. The original implementation ignores @a flags.
+    const char* getObjectName(s32 object_id, bool flags) const;
+
     /// Invokes @a func on the sequence at (@a seq_set_idx, @a seq_idx) with @a value as its
     /// argument.
     void invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),

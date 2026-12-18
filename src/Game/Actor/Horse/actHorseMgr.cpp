@@ -345,6 +345,17 @@ void HorseMgr::createHorse(sead::Heap* heap, bool flag) {
         entry.actor_name, heap, &mCreateHorseHandle, &params, nullptr, 1);
 }
 
+// NON_MATCHING: the operands of the bit-setting OR are swapped (a commutative operation).
+bool HorseMgr::setActiveHorseBeingCreated() {
+    const bool in_use = mActiveHorseHandle.isAllocatedOrFailed();
+    if (in_use) {
+        // Kept volatile so the bit index stays on the stack, as in the original.
+        volatile s32 bit = 8;
+        mFlags.setBit(bit);
+    }
+    return in_use;
+}
+
 // NON_MATCHING: same HorseEntry cstr() folding and familiarity-check ordering as
 // createActiveHorseFromGameData, plus register and stack-slot allocation differences; the control
 // flow, calls and written values match.
