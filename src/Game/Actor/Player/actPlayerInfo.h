@@ -140,6 +140,14 @@ bool hasPlayerProc();
 /// Acquires the player actor into `accessor`.
 void acquirePlayerActor_0(ksys::act::ActorLinkConstDataAccess* accessor);
 
+/// Starts the stamina gauge-up demo.
+/// The body (0x710073bb28) has not been decompiled yet; only its signature is known.
+void startStaminaGaugeUpDemo(bool is_increase, bool is_move_center);
+
+/// Returns whether the stamina gauge-up demo has finished.
+/// The body (0x710073bb54) has not been decompiled yet; only its signature is known.
+bool isGaugeUpDemoFinishedMaybe();
+
 }  // namespace uking::act
 
 namespace uking {

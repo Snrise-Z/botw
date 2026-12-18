@@ -394,7 +394,7 @@ void ActionBase::playAS(const char* name, bool is_ignore_same, u32 slot, u32 seq
     as->startAnimationMaybe(start_frame, -1.0f, sead::SafeString(name), slot, seq_bank, true);
 }
 
-bool ActionBase::isFinishedAS(u32 slot, u32 seq_bank) {
+bool ActionBase::isFinishedAS(u32 slot, u32 seq_bank) const {
     auto* as = mActor->getASList();
     if (!as)
         return true;

@@ -52,6 +52,9 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0xa0
     void* mRefPosVibrateChecker_a{};
+
+    // 0xa8: the remaining members of the original class are not modelled yet
+    u8 _a8[0x138 - 0xa8];
 };
 
 }  // namespace uking::action

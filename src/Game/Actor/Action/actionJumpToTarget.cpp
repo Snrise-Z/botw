@@ -4,7 +4,7 @@ namespace uking::action {
 
 JumpToTarget::JumpToTarget(const InitArg& arg) : JumpTo(arg) {}
 
-JumpToTarget::~JumpToTarget() = default;
+JumpToTarget::~JumpToTarget() {}
 
 bool JumpToTarget::init_(sead::Heap* heap) {
     return JumpTo::init_(heap);
@@ -27,6 +27,30 @@ void JumpToTarget::loadParams_() {
 
 void JumpToTarget::calc_() {
     JumpTo::calc_();
+}
+
+void JumpToTarget::playStartAS() {
+    playAS(mPreJumpAS_s.cstr(), false, 0, 0, -1.0f);
+}
+
+void JumpToTarget::playJumpingAS() {
+    playAS(mJumpAS_s.cstr(), false, 0, 0, -1.0f);
+}
+
+void JumpToTarget::playEndAS() {
+    playAS(mLandAS_s.cstr(), false, 0, 0, -1.0f);
+}
+
+bool JumpToTarget::hasStartAS() {
+    return !mPreJumpAS_s.isEmpty();
+}
+
+bool JumpToTarget::hasJumpingAS() {
+    return !mJumpAS_s.isEmpty();
+}
+
+bool JumpToTarget::hasEndAS() {
+    return !mLandAS_s.isEmpty();
 }
 
 }  // namespace uking::action
