@@ -89,6 +89,11 @@ public:
     void drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
                                const RenderBufferContext& buffer_context) const;
     void releaseWaterNormalModify(s32 view_index) const;
+    /// Draws the decal trails of the view with the given index.
+    void drawDecalTrail(agl::DrawContext* draw_context, s32 view_index,
+                        const RenderBufferContext& buffer_context) const;
+    /// Releases the volume mask textures of the view with the given index.
+    void releaseVolumeMaskTexture(s32 view_index) const;
     /// Draws the volume mask of the scene.
     void drawVolumeMask(agl::DrawContext* draw_context, ModelSceneContext* context,
                         const RenderBufferContext& buffer_context,

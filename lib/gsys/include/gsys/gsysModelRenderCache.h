@@ -2,12 +2,14 @@
 
 #include <basis/seadTypes.h>
 #include <gfx/seadColor.h>
+#include <gfx/seadGraphicsContext.h>
 #include <prim/seadBitFlag.h>
 
 #include "KingSystem/Utils/Types.h"
 
 namespace agl {
 class DrawContext;
+class TextureSampler;
 }  // namespace agl
 
 namespace agl::cull {
@@ -32,6 +34,7 @@ enum class ShaderAssignType;
 class ModelRenderCache {
     friend class ModelRenderContext;
     friend class ModelRenderUnitNWArray;
+    friend class ModelScene;
     friend class ModelUnitDrawArray;
     friend class VfxDrawProcedural;
 
@@ -88,16 +91,25 @@ private:
     u16 mRenderFlags;                    // 0x36: ModelRenderCache::Flag
     s8 mLodLevel;                        // 0x38
     u8 mPassViewProjIndex;               // 0x39
-    u8 _3a[0x188 - 0x3a];                // 0x3a
-    s32 mPassIndex;                      // 0x188
-    u8 _18c[0x1a0 - 0x18c];              // 0x18c
+    u8 _3a[0x3c - 0x3a];                 // 0x3a
+    /// The colour channel mask of the current render state; setRenderStateBit() copies it into
+    /// mGraphicsContext.
+    u32 mChannelMask;     // 0x3c
+    u8 _40[0x48 - 0x40];  // 0x40
+    /// The pass textures that were pushed when the cache was created.
+    const agl::TextureSampler* mPassTextures[29];  // 0x48
+    u8 _130[0x188 - 0x130];                        // 0x130
+    s32 mPassIndex;                                // 0x188
+    u8 _18c[0x1a0 - 0x18c];                        // 0x18c
     /// The occlusion query the current draw tests, or nullptr.
     const agl::cull::OcclusionQuery* mOcclusionQuery;  // 0x1a0
     /// The shape data of the render unit loadResource() last loaded.
     G3dResShapeEx* mLoadedShape;  // 0x1a8
     /// The shader program the last loaded shape is assigned to.
     G3dResShaderProgramEx* mLoadedShaderProgram;  // 0x1b0
-    u8 _1b8[0x240 - 0x1b8];                       // 0x1b8
+    u8 _1b8[0x1c8 - 0x1b8];                       // 0x1b8
+    /// The render state that is applied while a render unit is drawn.
+    sead::GraphicsContext mGraphicsContext;  // 0x1c8
     /// The write cursor of the model work buffer slot that the cache draws into.
     void* mWorkBufferPtr;                // 0x240
     u32 mWorkBufferFreeSize;             // 0x248
