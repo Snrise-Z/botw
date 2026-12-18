@@ -11,6 +11,20 @@ namespace ksys::chm {
 class ObjectHolder;
 class World;
 
+/// The accumulated state of the element that is currently acting on a chemical object: where the
+/// element effect was applied and how strong it is. The chemical simulation keeps exactly one of
+/// these per object and zeroes it whenever the element is reset.
+struct ChemicalState {
+    u64 _0 = 0;         // 0x00
+    u64 _8 = 0;         // 0x08
+    u8 _10[0x60] = {};  // 0x10
+    /// Where the element effect was applied to the object.
+    sead::Vector3f mPosition = sead::Vector3f::zero;  // 0x70
+    /// How strongly the element acts on the object; positive while it is active.
+    f32 mLevel = 0.0f;  // 0x7c
+};
+KSYS_CHECK_SIZE_NX150(ChemicalState, 0x80);
+
 /// A chemical object: tracks the accumulated chemical state of an actor/rigid body.
 class Object : public sead::hostio::Node {
 public:
@@ -51,6 +65,9 @@ public:
     /// Returns the state of the object's chemical element; 2 is the state while it is burning.
     u8 getElementState() const { return mElementState.mState; }
 
+    /// The accumulated element state the chemical simulation recorded for this object.
+    ChemicalState* getChemicalState() const { return mChemicalState; }
+
 private:
     void clear();
 
@@ -69,7 +86,7 @@ private:
     World* mWorld = nullptr;                     // 0x60
     u64 _68 = 0;                                 // 0x68
     ChemicalStateAccum mStateAccum;              // 0x70
-    void* _90 = nullptr;                         // 0x90
+    ChemicalState* mChemicalState = nullptr;     // 0x90
     const char* _98 = "(null)";                  // 0x98
     u8 _a0 = 1;                                  // 0xa0
     u8 _a1 = 0;                                  // 0xa1
