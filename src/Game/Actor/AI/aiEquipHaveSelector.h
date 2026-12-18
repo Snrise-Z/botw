@@ -24,8 +24,10 @@ public:
 protected:
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
-    // 0x40: not touched by any decompiled function yet.
-    u64 _40{};
+    /// Only zero-initialised by the constructor. No code in the binary reads or writes it (all
+    /// EquipHaveSelector and HaveNoWeaponSelector functions were inspected), so the value it is
+    /// meant to hold is unknown; it is kept to preserve the class layout.
+    /* 0x40 */ void* _40{};
 };
 KSYS_CHECK_SIZE_NX150(EquipHaveSelector, 0x48);
 
