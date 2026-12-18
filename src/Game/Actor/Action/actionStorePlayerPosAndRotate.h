@@ -14,10 +14,14 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
+protected:
     // dynamic_param at offset 0x20
     sead::SafeString mGameDataVec3fPlayerPos_d{};
     // dynamic_param at offset 0x30
     sead::SafeString mGameDataFloatPlayerDirectionY_d{};
 };
+KSYS_CHECK_SIZE_NX150(StorePlayerPosAndRotate, 0x40);
 
 }  // namespace uking::action
