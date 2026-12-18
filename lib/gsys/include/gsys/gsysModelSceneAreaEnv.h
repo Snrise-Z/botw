@@ -113,7 +113,6 @@ public:
 
 private:
     friend class ModelDynamicEnvInfo;
-    friend class ModelScene;
 
     ModelResource* mModelResource;       // 0x250
     const nn::g3d::ResModel* mResModel;  // 0x258

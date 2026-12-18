@@ -185,10 +185,11 @@ void ModelScene::calcView(agl::DrawContext* draw_context, s32 view,
     if ((context.mFlags & 2) == 0)
         return;
 
-    // The Hi-Z buffer is only expanded for the deferred shading format.
+    // A view only expands the Hi-Z buffer for the deferred shading format when linear lighting is
+    // enabled.
     const bool expand_hiz = render_buffer.getRenderTargetColor(0)->getTextureFormat() ==
                                 agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm &&
-                            mConfig->isHizExpandEnable() && (mRenderFlags & 0x10) == 0;
+                            mConfig->isLinearLightingEnable() && (mRenderFlags & 0x10) == 0;
 
     const bool debug_clear_color =
         mDebug != nullptr && (mDebug->mFlags & ModelSceneDebug::Flag_DebugClearColor) != 0;
@@ -234,6 +235,7 @@ void ModelScene::drawBackground(agl::DrawContext* draw_context, s32 view) const 
         if (mSnapshotTextureMgr != nullptr &&
             mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SnapShot)) {
             ModelSceneContext& mutable_context = const_cast<ModelSceneContext&>(context);
+            // 0x15 has no enumerator in PassTextureType yet.
             const auto pass = static_cast<ModelRenderContext::PassTextureType>(0x15);
             mutable_context.pushPassTexture(pass, mEnv.mSnapshotTextureSampler);
             mSnapshotTextureMgr->drawTexture(draw_context, &mutable_context);

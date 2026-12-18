@@ -290,7 +290,7 @@ void ModelSceneBuffer::expandGBuffer(agl::DrawContext* draw_context,
 
 void ModelSceneBuffer::expandDepthBuffer(agl::DrawContext* draw_context,
                                          ModelSceneContext* scene_context) const {
-    if (!mConfig->isLinearLightingEnable())
+    if (!mConfig->isHizExpandEnable())
         return;
 
     mRenderBufferContext->release(scene_context->mViewIndex, 0x1801);

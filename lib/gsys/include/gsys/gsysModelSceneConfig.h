@@ -166,9 +166,8 @@ private:
     agl::utl::Parameter<float> mXluPolygonScale;
     agl::utl::Parameter<float> mRevPolygonOffset;
     agl::utl::Parameter<float> mRevPolygonScale;
-    // hiz_expand_enable is laid out before linear_lighting_enable in the original parameter tree.
-    agl::utl::Parameter<bool> mHizExpandEnable;
     agl::utl::Parameter<bool> mLinearLightingEnable;
+    agl::utl::Parameter<bool> mHizExpandEnable;
     agl::utl::Parameter<bool> mNldEnable;
     agl::utl::Parameter<bool> mNld32Bit;
     agl::utl::Parameter<bool> mNldHalf32Bit;

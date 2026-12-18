@@ -35,9 +35,6 @@ public:
     void initialize(int a, int b, sead::Heap* heap);
     void clear(int a, int b);
 
-    /// Overrides the area environment values a view's shader uses.
-    void setAreaOverride(int view_index, f32 blend, int value0, int value1);
-
     /// Declares and creates the context uniform block that \a block holds.
     static void createContextUBO(agl::UniformBlock* block, sead::Heap* heap);
     /// Declares and creates the environment uniform block that \a block holds.
