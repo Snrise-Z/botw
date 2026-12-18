@@ -79,6 +79,10 @@ public:
     /// The body (0x7100f5f6fc) has not been decompiled yet; only its signature is known.
     void setVelocity(const sead::Vector3f& velocity);
 
+    /// Stores @a velocity in #mVelocity, the velocity the controller requests.
+    /// The body (0x7100f5edbc) has not been decompiled yet; only its signature is known.
+    void setRequestedVelocity(const sead::Vector3f& velocity);
+
     /// Moves the controller to @a position by computing the linear velocity required to reach it.
     /// The body (0x7100f5fbe0) has not been decompiled yet; only its signature is known.
     void setPosition(const sead::Vector3f& position);

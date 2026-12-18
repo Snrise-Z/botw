@@ -474,7 +474,8 @@ public:
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
-    virtual void nullsub_7100000968();
+    /// Hook for the debug UI: re-reads the actor's placement parameters.
+    virtual void reloadPlacementParamsForDebug();
     virtual bool isCalcSetupDone();
     /// Starts the actor's model animation after it was woken up.
     virtual void startModelAnimation();
