@@ -306,10 +306,11 @@ void ModelScene::calc(sead::WorkerMgr* worker, u32 type, u32 num, u32 first_job)
         mJobs[i].invoke();
 }
 
-// NON_MATCHING: only register allocation and instruction selection differ. The original keeps the
-// view context and the draw context in different registers, uses the 32-bit multiply-add form for
-// the view lookups where this build uses the 64-bit one, and materialises the alpha mask at a
-// different point. The operations and the control flow are identical (2656 vs 2664 bytes).
+// NON_MATCHING: only register allocation, instruction selection and scheduling differ. The
+// original keeps the view context and the draw context in different registers, uses the 32-bit
+// multiply-add form for the view lookups where this build uses the 64-bit one, and initialises the
+// alpha-mask argument slot elsewhere. The operations and the control flow are identical (2684 vs
+// 2664 bytes).
 void ModelScene::drawOpa(agl::DrawContext* draw_context, s32 view) const {
     ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
     if (!context.isDrawEnabled())
@@ -413,12 +414,14 @@ void ModelScene::drawOpa(agl::DrawContext* draw_context, s32 view) const {
         gbuffer_used = true;
     }
 
-    if (gbuffer_used) {
-        if (mPassCallback != nullptr)
-            mPassCallback->drawModelSceneOpa(
-                draw_context, 8, const_cast<ModelScene*>(this),
-                const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+    // The pass callback is invoked unconditionally after the G-Buffer/Z pre-pass branch chain,
+    // even when neither pass ran.
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneOpa(
+            draw_context, 8, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
 
+    if (gbuffer_used) {
         if (!pre_shading_used)
             mFx.drawVolumeMask(draw_context, &context, *buffer_context, &mShadow);
 
@@ -448,6 +451,7 @@ void ModelScene::drawOpa(agl::DrawContext* draw_context, s32 view) const {
                              .mLightBufferSampler.getTextureData());
         }
 
+        // 0x200 has no enumerator in ModelSceneContext's render flags yet.
         if ((context.mRenderFlags & 0x200) == 0)
             buffer_context->release(context.mViewIndex, 4);
 
@@ -617,7 +621,11 @@ void ModelScene::drawXlu(agl::DrawContext* draw_context, s32 view) const {
     }
 
     // Slot 0x11 of the pass textures has no enumerator in PassTextureType yet.
-    mGI.copyForLocalReflection(draw_context, &context, context.mPassTextures[17]->getTextureData());
+    mGI.copyForLocalReflection(
+        draw_context, &context,
+        context
+            .mPassTextures[static_cast<s32>(static_cast<ModelRenderContext::PassTextureType>(0x11))]
+            ->getTextureData());
 
     if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluIndirect)) {
         context.drawQueue(draw_context, "Model(OpaIndirect)", ModelSceneContext::QueueType::Opa,
@@ -645,10 +653,10 @@ void ModelScene::drawXlu(agl::DrawContext* draw_context, s32 view) const {
     context.bindDefaultFrameBuffer(draw_context, false);
 }
 
-// NON_MATCHING: only register allocation and instruction scheduling differ. This build saves one
-// callee-saved register fewer, tests the bound-layer flag with a byte load instead of loading the
-// whole flag word, and folds the screen buffer lookup that the original recomputes for the depth
-// of field texture. The operations and the control flow are identical (704 vs 716 bytes).
+// NON_MATCHING: only register allocation and instruction scheduling differ. This build assigns the
+// view context, the draw context and the buffer context to different registers and uses the 64-bit
+// multiply-add form for the view lookups where the original uses the 32-bit one. The operations
+// and the control flow are identical (716 vs 716 bytes).
 void ModelScene::drawPostEffects(agl::DrawContext* draw_context, s32 view) const {
     ModelSceneContext& context = const_cast<ModelSceneContext&>(mViews[view]);
     if (!context.isDrawEnabled())
@@ -715,7 +723,7 @@ void ModelScene::drawPostEffects(agl::DrawContext* draw_context, s32 view) const
             draw_context, 2, const_cast<ModelScene*>(this),
             const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
 
-    buffer_context->release(context.mViewIndex, 0xffffe7fe);
+    buffer_context->release(view, 0xffffe7fe);
 }
 
 }  // namespace gsys
