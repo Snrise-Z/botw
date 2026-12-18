@@ -19,6 +19,8 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    bool isChangeable() const override;
+
     /// Plays the animation sequence for shooting an arrow.
     virtual void playShootAS();
     /// Shoots an arrow in the direction @a dir, from @a pos if one is given.
@@ -55,14 +57,14 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
-    // 0x78
+    // 0x78: the actor's speed
     ksys::VFRValue mSpeedVFR{0.0f};
-    // 0x84
-    ksys::VFRVec3f mGravityVFR;
-    // 0xa8
-    f32 mSpeed = 0;
-    // 0xac
-    u8 mIsMoving = 0;
+    // 0x84: the angular velocity the character controller should be given
+    ksys::VFRVec3f mAngularVelocityVFR;
+    // 0xa8: the angular speed around the turn axis
+    f32 mTurnAngularVelocity{};
+    // 0xac: set once the arrow has been shot
+    bool mHasShot{};
 };
 KSYS_CHECK_SIZE_NX150(ShootArrow, 0xb0);
 

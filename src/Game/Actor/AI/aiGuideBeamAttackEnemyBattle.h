@@ -18,12 +18,26 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    const sead::Vector3f& getTargetPos() override;
+    void changeToAttack() override;
+    void prepareAttack() override;
+    bool isChangeable() const override;
 
     virtual s32 getNoAttackTimeMaybe();
 
 protected:
+    /// Restarts the aiming effect pointed to by @a mAimEffectName_s after killing the previous one.
+    void restartEffectXlink();
+
+    /// Casts a ray from the beam bone, or from the actor's position if no node name is set or no
+    /// such bone exists, towards @a pos raised by the target Y offset. Updates the aiming state
+    /// with the hit position if the ray hits anything, and with @a pos otherwise.
+    void raycastBeamFromBone(const sead::Vector3f& pos);
+
     // static_param at offset 0xb0
     const float* mFluctuationRange_s{};
     // static_param at offset 0xb8

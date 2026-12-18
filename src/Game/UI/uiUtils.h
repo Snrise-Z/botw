@@ -146,6 +146,7 @@ bool getControlGuideFlag(s32 index);
 enum class EquipmentSlot;
 enum class PouchItemType;
 class ItemSpIconListPart;
+class MessageGetGearPart;
 class PouchItem;
 class ScreenEx;
 class SheikSensorGaugeState;
@@ -222,6 +223,62 @@ void getSheikSensorItemMessageIds(void*, s32 mode, sead::FixedSafeString<256>* o
 
 /// Builds the icon path ("...bitemico") for the given item.
 void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
+
+/// Derives the item name shown by the "get item" window from the base name that the "get item"
+/// demo stored. @return whether a name was found.
+/// The body (0x7100aa29c4) has not been decompiled yet; only its signature is known.
+void getItemMessageBaseName(const sead::SafeString& base_name, sead::BufferedSafeString* out);
+
+/// @return the index of the hero soul item named @a name, or -1 if it is not a hero soul.
+/// The body (0x7100aa46f0) has not been decompiled yet; only its signature is known.
+s32 findHeroSoulItemIndex(const sead::SafeString& name);
+
+/// @return the icon index that is shown for the hero soul item with the given @a index, or -1.
+/// The body (0x7100a25474) has not been decompiled yet; only its signature is known.
+s32 getMessageGetCollectIconIndex(s32 index);
+
+/// @return whether @a name is the One-Hit Obliterator, and writes the life value that should be
+/// displayed for it to @a out.
+/// The body (0x7100a9fc20) has not been decompiled yet; only its signature is known.
+bool getOneHitObliteratorDisplayLife(const sead::SafeString& name, s32* out, bool flag);
+
+/// Shows the cooking effect icons and gauge of @a part for @a info.
+/// The body (0x71009b1148) has not been decompiled yet; only its signature is known.
+void setCookEffectInfoWithGauge(MessageGetGearPart* part, const CookEffectDisplayInfo& info);
+
+/// @return whether any equipment change flag has been set.
+/// The body (0x7100a9ba48) has not been decompiled yet; only its signature is known.
+bool hasAnyEquipChangedFlag();
+
+/// Tells the "get item" demo that the pouch is invalid, so its next open is cancelled.
+/// The body (0x7100a9b2d0) has not been decompiled yet; only its signature is known.
+void resetGetDemoInvalidOpenPouch();
+
+/// @return whether the Divine Beast clear-seal counter is being shown by the "get item" demo.
+/// The body (0x7100a9760c) has not been decompiled yet; only its signature is known.
+bool isDungeonClearSealNumInGetDemoMode();
+/// Opens the Divine Beast clear-seal counter screen.
+/// The body (0x7100a9732c) has not been decompiled yet; only its signature is known.
+void openDungeonClearSealNumScreen();
+/// @return whether the Korok seed counter is being shown by the "get item" demo.
+/// The body (0x7100a97198) has not been decompiled yet; only its signature is known.
+bool isKorokNutsNumInGetDemoMode();
+/// Opens the Korok seed counter screen.
+/// The body (0x7100a96eb8) has not been decompiled yet; only its signature is known.
+void openKorokNutsNumScreen();
+/// @return whether the hero-seal counter for @a relic_pattern is being shown by the "get item"
+/// demo.
+/// The body (0x7100a97ddc) has not been decompiled yet; only its signature is known.
+bool isHeroSealNumInGetDemoMode(s32 relic_pattern);
+/// Opens the hero-seal counter screen for @a relic_pattern.
+/// The body (0x7100a97860) has not been decompiled yet; only its signature is known.
+void openHeroSealNumScreen(s32 relic_pattern);
+/// @return whether the Divine Beast clear-seal counter screen is still busy.
+/// The body (0x7100a973e0) has not been decompiled yet; only its signature is known.
+bool isDungeonClearSealNumScreenBusy();
+/// @return whether the Korok seed counter screen is still busy.
+/// The body (0x7100a96f6c) has not been decompiled yet; only its signature is known.
+bool isKorokNutsNumScreenBusy();
 
 /// Builds the icon path ("...bitemico") for the given pouch item.
 void makePouchItemIconPath(const PouchItem* item, sead::BufferedSafeString* path);
