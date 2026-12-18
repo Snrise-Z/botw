@@ -18,8 +18,11 @@ public:
 protected:
     void calc_() override;
 
+    virtual void playEatAS();
+
     // static_param at offset 0x30
     const bool* mIsHeal_s{};
 };
+KSYS_CHECK_SIZE_NX150(Eat, 0x38);
 
 }  // namespace uking::action

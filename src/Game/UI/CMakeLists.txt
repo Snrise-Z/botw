@@ -15,6 +15,8 @@ target_sources(uking PRIVATE
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiFullSizeJpegTextureResource.h
+  uiHeartGauge.cpp
+  uiHeartGauge.h
   uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
@@ -112,13 +114,13 @@ target_sources(uking PRIVATE
   uiPaAppPictureBookInfo.h
   uiPageScrollPart.cpp
   uiPageScrollPart.h
+  uiPaMapPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.cpp
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
-  uiPaMapPart.h
   uiPaneTable.cpp
   uiPaneTable.h
   uiPaneTouchChecker.cpp
