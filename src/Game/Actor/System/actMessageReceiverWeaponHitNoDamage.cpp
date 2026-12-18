@@ -6,7 +6,7 @@ namespace uking::act {
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000b5;
 
-int MessageReceiverWeaponHitNoDamage::receive(const ksys::Message& message) {
+bool MessageReceiverWeaponHitNoDamage::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -58,6 +58,9 @@ public:
     }
 
 private:
+    /// Bit 5 of mCompSelDirty, see isCubeMapMode().
+    static constexpr u8 cCompSelDirtyCubeMap = 0x20;
+
     detail::CompSel mCompSel;               // 0x15c
     mutable sead::Atomic<u32> mDirtyFlags;  // 0x160
     mutable u8 mCompSelDirty;               // 0x164
@@ -73,6 +76,18 @@ public:
     /// Marks the sampler comparison state as changed; the compare mode is picked up when the
     /// sampler is rebuilt.
     void markCompareDirty() { mCompSelDirty |= 4; }
+
+    /// A sampler state flag the cube map filters copy from the sampler they read and switch on the
+    /// samplers they render through. It is bit 5 of the component select dirty flags, which
+    /// initRegs_() does not read, so what the original library does with it is not known.
+    bool isCubeMapMode() const { return (mCompSelDirty & cCompSelDirtyCubeMap) != 0; }
+    void setCubeMapMode(bool enable) {
+        // The flag is set and cleared with two independent checks, like the original does.
+        if (enable)
+            mCompSelDirty |= cCompSelDirtyCubeMap;
+        if (!enable)
+            mCompSelDirty &= ~cCompSelDirtyCubeMap;
+    }
 
     /// Applies any pending sampler state, waiting for a concurrent update to finish first.
     void update() const {

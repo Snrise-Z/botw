@@ -18,7 +18,7 @@ MessageReceiverPullOut::~MessageReceiverPullOut() {
     mTargetLink.destruct();
 }
 
-int MessageReceiverPullOut::receive(const ksys::Message& message) {
+bool MessageReceiverPullOut::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

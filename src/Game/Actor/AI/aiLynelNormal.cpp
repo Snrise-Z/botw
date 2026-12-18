@@ -135,7 +135,7 @@ void LynelNormal::getNoticeResponse(NextState& out, s32 notice_type) {
 // compiler to inline the (empty) derived destructor into it.
 MessageReceiverAlarmLynel::~MessageReceiverAlarmLynel() = default;
 
-int MessageReceiverAlarmLynel::receive(const ksys::Message& message) {
+bool MessageReceiverAlarmLynel::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x08000084;
 
 MessageReceiverDamageField::~MessageReceiverDamageField() = default;
 
-int MessageReceiverDamageField::receive(const ksys::Message& message) {
+bool MessageReceiverDamageField::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000cf;
 
 MessageReceiverOnBoardMaybe::~MessageReceiverOnBoardMaybe() = default;
 
-int MessageReceiverOnBoardMaybe::receive(const ksys::Message& message) {
+bool MessageReceiverOnBoardMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

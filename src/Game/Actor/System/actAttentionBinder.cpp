@@ -12,7 +12,7 @@ void AttentionBinder::resetPayload() {
     mIsAttending = false;
 }
 
-int AttentionBinder::receive(const ksys::Message& message) {
+bool AttentionBinder::receive(const ksys::Message& message) {
     if (message.getType().value != static_cast<u32>(mActionCode))
         return false;
 

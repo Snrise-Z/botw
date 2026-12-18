@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x08000047;
 
 MessageReceiver8000047::~MessageReceiver8000047() = default;
 
-int MessageReceiver8000047::receive(const ksys::Message& message) {
+bool MessageReceiver8000047::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -92,9 +92,6 @@ void WillBallOperated::loadParams_() {
     getStaticParam(&mIsAttackedTimeAffect_s, "IsAttackedTimeAffect");
 }
 
-// NON_MATCHING: the early-out path is emitted at the top of the function with the opposite branch
-// polarity instead of being shared at the end; the instruction count and the function size are the
-// same.
 bool WillBallOperated::handleMessage_(const ksys::Message& message) {
     if (!mMessageReceiver.mReceived && mMessageReceiver.receive(message)) {
         getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);

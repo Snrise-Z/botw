@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000cb;
 
 MessageReceiverNoRoamReturn::~MessageReceiverNoRoamReturn() = default;
 
-int MessageReceiverNoRoamReturn::receive(const ksys::Message& message) {
+bool MessageReceiverNoRoamReturn::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

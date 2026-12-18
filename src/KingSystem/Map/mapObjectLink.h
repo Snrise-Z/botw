@@ -134,6 +134,9 @@ public:
         return checkDeleteLinkObjRevival() || checkCreateLinkObjRevival();
     }
 
+    /// Returns whether the radar search should skip the objects in this object's generation group.
+    bool shouldSkipRadar() const;
+
     Object* mCreateLinksSrcObj = nullptr;
     Object* mDeleteLinksSrcObj = nullptr;
 

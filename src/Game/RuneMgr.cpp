@@ -2,12 +2,19 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/Graphics/Graphics.h"
 #include "KingSystem/Utils/Thread/MessageAck.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverBase.h"
@@ -180,6 +187,75 @@ void RuneMgr::resetRemoteBombs() {
 
 void RuneMgr::updateRemoteBombs() {
     mRemoteBombSlots.updateRemoteBombs();
+}
+
+// NON_MATCHING: chooses the unit config name without branching and loads the actor creator and
+// heap singletons once, whereas the original chooses the name in branches and loads the singletons
+// separately in each outer branch; the selected names and all other operations are identical.
+ksys::act::Actor* doSpawnRemoteBomb(RuneMgr::RemoteBombSlotsMaybe* slots, s32 index,
+                                    const sead::Matrix34f& mtx, s32 bomb_type,
+                                    bool sleep_after_init) {
+    RuneMgr::RemoteBombSlotsMaybe::Slot& slot = slots->getSlot(index);
+
+    if (slot.mBombLink.hasProc()) {
+        ksys::act::ActorLinkConstDataAccess acc;
+        ksys::act::acquireActor(&slot.mBombLink, &acc);
+        if (!acc.isDeleted())
+            return nullptr;
+    }
+
+    const bool lv2 = ksys::gdt::getFlag_IsGet_Obj_RemoteBombLv2();
+
+    const char* name;
+    if (bomb_type == 2 && uking::act::DamageInfoMgr::enableBoomerangRemoteBombs()) {
+        name = lv2 ? "RemoteBombBoomerang2" : "RemoteBombBoomerang";
+    } else if (lv2) {
+        name = bomb_type == 1 ? "RemoteBombCube2" : "RemoteBomb2";
+    } else {
+        name = bomb_type == 1 ? "RemoteBombCube" : "RemoteBomb";
+    }
+
+    ksys::act::Actor* actor = ksys::act::ActorCreator::instance()->createActor(
+        name, ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), nullptr, sleep_after_init,
+        false);
+    if (!actor)
+        return nullptr;
+
+    actor->setMatrix(mtx, nullptr);
+    if (auto* root_ai = actor->getRootAi())
+        root_ai->setI(5);
+
+    slot.mBombLink.acquire(actor, false);
+    slot.mState = 0;
+    slot.mAttachLink.reset();
+
+    return actor;
+}
+
+void stageUnloadLoadSaveRuneInfo() {
+    if (!ksys::gdt::getFlag_AmiiboItemOnOff() && ksys::gdt::getFlag_PlayerEquipItemType() == 7) {
+        // The amiibo rune is not usable, so fall back to the first rune that has been obtained.
+        s32 rune = 0;
+        for (; rune < 7; ++rune) {
+            if (ui::checkIsGetRune(rune))
+                break;
+        }
+        if (rune < 7)
+            ksys::gdt::setFlag_PlayerEquipItemType(rune);
+    }
+
+    if (!ksys::aoc::Manager::instance()->hasAoc3() || !ksys::gdt::getFlag_IsGet_Obj_Motorcycle()) {
+        if (ksys::gdt::getFlag_PlayerEquipItemType() == 6) {
+            // The motorcycle rune is not available, so fall back to another obtained rune.
+            s32 rune = 0;
+            for (; rune < 6; ++rune) {
+                if (ui::checkIsGetRune(rune))
+                    break;
+            }
+            if (rune < 6)
+                ksys::gdt::setFlag_PlayerEquipItemType(rune);
+        }
+    }
 }
 
 ksys::act::Actor* RuneMgr::spawnBomb(u8 index, const sead::Matrix34f& mtx, s32 bomb_type,

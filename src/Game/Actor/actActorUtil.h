@@ -713,6 +713,10 @@ bool isPlayingOneHitObliteratorQuest();
 /// Writes the rotation part of @a actor's transform to @a mtx.
 void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
 
+/// Writes the rotation part of @a actor's transform to @a mtx. Identical to
+/// getActorRotationMatrix, which the original duplicates.
+void getActorRotationMatrix2(sead::Matrix33f* mtx, ksys::act::Actor* actor);
+
 /// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
 /// @a random. @a max_angle and @a min_angle bound the resulting rotation.
 /// @return whether @a mtx was rotated.
@@ -720,9 +724,22 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
                             const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
                             f32 min_angle);
 
+/// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
+/// @a random. @a max_angle and @a min_angle bound the resulting rotation. Unlike
+/// rotateMatrixTowardsDir, the axis calculation is always given the non-parallel case.
+/// @return whether @a mtx was rotated.
+bool rotateMatrixTowardsDir2(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                             const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
+                             f32 min_angle);
+
 /// Applies the rotation matrix @a mtx to @a cc.
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
                                           ksys::phys::CharacterController* cc);
+
+/// Applies the rotation matrix @a mtx to @a cc. Identical to setCharacterControllerRotationMatrix,
+/// which the original duplicates.
+void setCharacterControllerRotationMatrix2(sead::Matrix33f* mtx,
+                                           ksys::phys::CharacterController* cc);
 
 /// Applies the rotation matrix @a mtx to @a body.
 void setRigidBodyRotationFromMtx33(sead::Matrix33f* mtx, ksys::phys::RigidBody* body);
@@ -870,6 +887,11 @@ struct RefPosVibrateCheckerData;
 
 /// Updates the position history and the stuck timer of @a checker with @a pos.
 void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
+
+/// Moves @a out toward @a target, limiting the step so that the movement is independent of the
+/// frame rate. The body (0x710002fac8) has not been decompiled yet; only its signature is known.
+bool approachVec3FrameRateAdjusted(sead::Vector3f* out, const sead::Vector3f& target, f32 rate,
+                                   f32 max_step, f32 min_step);
 
 }  // namespace uking::act
 

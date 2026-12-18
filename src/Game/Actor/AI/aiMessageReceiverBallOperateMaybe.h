@@ -19,7 +19,7 @@ class MessageReceiverBallOperateMaybe : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBallOperateMaybe() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink mLink;
