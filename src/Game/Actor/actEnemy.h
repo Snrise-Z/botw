@@ -32,10 +32,24 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+class LifeRecoverInfo;
 class WeaponBase;
-}
+}  // namespace ksys::act
 
 namespace uking::act {
+
+/// Returns the weapon name to fall back to for a Bokoblin whose equipment item parameter is
+/// "Default" or missing.
+/// The name only describes the caller; the body (0x710073de80) has not been decompiled yet.
+const char* getFallbackBokoWeaponName(const sead::SafeString& name);
+
+/// Returns whether the enemy's weapon has already been dropped.
+/// The body (0x7100731dac) has not been decompiled yet.
+bool isWeaponAlreadyDropped(const Enemy* enemy);
+
+/// Marks that the enemy's weapon has been dropped.
+/// The body (0x7100731cd8) has not been decompiled yet.
+void setDroppedWeaponFlag(Enemy* enemy);
 
 class EnemyDamageStatus;
 class EnemyNavCostModifier;
@@ -82,7 +96,7 @@ public:
     bool isForceSmallRagdoll() override;
 
     /// Returns whether the enemy uses the horse rider parameters.
-    bool usesHorseRiderParams() const;
+    bool usesHorseRiderParams() const override;
 
     /// Adjusts the damage reaction information of the enemy. Enemies do not need to do anything.
     virtual void modifyDamageReactionInfo();
@@ -105,9 +119,9 @@ public:
     ksys::act::BaseProcLink* getWeaponSlots() { return mWeaponSlots; }
 
     /// Returns whether the enemy is currently blocking with its shield.
-    virtual bool isGuard();
+    bool isGuard() override;
     /// Returns whether the enemy just blocked an attack (a parry).
-    virtual bool isGuardJust();
+    bool isGuardJust() override;
 
     /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
     /// prey or not.
@@ -140,6 +154,18 @@ public:
     /// Called when the enemy enters the calc state.
     void onEnterCalcInit() override;
     void preCalc() override;
+    /// Updates the enemy's velocity, angular velocity and transform from its physics.
+    void updateMtxFromPhysics() override;
+    /// Writes the matrix the enemy is positioned with into @a out.
+    void getPhysicsMtx(sead::Matrix34f* out) override;
+    /// Returns the enemy's life recovery information, if it is enabled.
+    ksys::act::LifeRecoverInfo* getLifeRecoverInfo() override;
+    /// Returns the actor the enemy can be ridden on, if it is rideable.
+    uking::act::Rideable* getRideable() override;
+    /// Returns the actor the enemy can be ridden on, without checking its type.
+    uking::act::Rideable* getRideableUnchecked() override;
+    /// Returns the link of the actor riding the enemy, if the enemy can be ridden.
+    uking::act::Rideable::ProcLink* getRiderLink() override;
     /// Advances the enemy's bone control and reports whether it succeeded.
     bool calcBoneControl() override;
     /// Called before the enemy's calc begins; @a setter overrides the delta timing.
@@ -154,22 +180,21 @@ public:
     void forwardEventJoinRequest(void* request) override;
 
     /// Equips the enemy with its initial weapons.
-    virtual bool createInitialWeapons();
+    bool createInitialWeapons() override;
 
-    /// Equips @a weapon.
-    virtual void equipWeapon(ksys::act::WeaponBase* weapon);
-    /// Returns the name of the arrow the enemy shoots.
-    virtual const sead::SafeString& getArrowName() const;
-    /// Returns the name of the equipment item parameter of the enemy.
-    virtual const sead::SafeString& getEquipItemParamName() const;
-    /// Equips the weapon created by createInitialWeapons.
-    virtual void equipCreatedWeaponMaybe(ksys::act::WeaponBase* weapon);
+    /// Equips @a weapon in the given slot.
+    bool equipWeapon(s32 slot, ksys::act::WeaponBase* weapon, bool a, bool b) override;
+    /// Writes the name of the arrow the enemy shoots into @a out.
+    bool getArrowName(sead::BufferedSafeString* out) const override;
+    /// Returns the name of the equipment item parameter of @a slot, or null if there is none.
+    const char* getEquipItemParamName(s32 slot) const override;
+    /// Equips the weapon created by createInitialWeapons in the given slot.
+    virtual bool equipCreatedWeaponMaybe(s32 slot, ksys::act::WeaponBase* weapon);
 
     /// Returns the enemy's inverse kinematics controller, if it has one.
     void* getIkController() override;
 
     /// Acquires @a weapon into the link of the weapon slot @a slot.
-    /// The body (0x7100015438) has not been decompiled yet.
     void setWeaponProcLink(s32 slot, ksys::act::BaseProc* weapon);
 
     /// Marks the necklace slot @a flag as worn.
@@ -221,8 +246,17 @@ private:
     /// The enemy's damage status, which tracks its element states.
     /* 0x0e78 */ DamageStatus* mDamageStatus{};
 
-    /// Flags for the enemy's movement and physics behaviour.
-    /* 0x0e80 */ u8 mField_e80{};
+    /// Returns the link to the weapon in slot @a slot, or the link to slot 0 if the enemy has no
+    /// such slot.
+    ksys::act::BaseProcLink& getWeaponSlotLink(s32 slot) {
+        if (static_cast<u32>(slot) < mNumWeaponSlots)
+            return mWeaponSlots[slot];
+        return mWeaponSlots[0];
+    }
+
+    /* 0x0e80 */ sead::BitFlag8 mEquippedWeaponMask;
+    /// Slots whose weapon actor has been created by createInitialWeapons.
+    /* 0x0e81 */ sead::BitFlag8 mCreatedWeaponMask;
     /// Flags for the enemy's animation and ragdoll behaviour.
     /* 0x0e82 */ sead::BitFlag16 mFlags;
 
@@ -330,7 +364,7 @@ private:
     /* 0x13b8 */ u8 mField_13b8{};
     /* 0x13b9 */ u8 mField_13b9{};
     /* 0x13ba */ u8 _13ba[0x06];
-    /* 0x13c0 */ void* mField_13c0{};
+    /* 0x13c0 */ ksys::act::LifeRecoverInfo* mLifeRecoverInfo{};
 
     /// Receivers for the messages that control the enemy's AI state.
     /* 0x13c8 */ MessageReceiverNoRoamReturn mNoRoamReturnReceiver;

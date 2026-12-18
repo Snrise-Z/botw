@@ -469,7 +469,8 @@ public:
     virtual bool isMassInfinite();
     /// Returns the actor's active rigid body, or null if there is none.
     virtual phys::RigidBody* getActiveRigidBody();
-    virtual void getPhysicsMtx();
+    /// Writes the matrix the actor is positioned with into @a out.
+    virtual void getPhysicsMtx(sead::Matrix34f* out);
     virtual void nullsub_710000088c();
     virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
