@@ -37,9 +37,9 @@ void Player::RideInfo::stopRotation() {
     mFlags.makeAllZero();
 }
 
-// NON_MATCHING: codegen-only differences -- the compiler constant-folds the flag bit masks,
-// addresses the empty temporary string directly instead of through the shared constant, and
-// lays out the stack frame and temporaries slightly differently. The logic is identical.
+// NON_MATCHING: codegen-only differences -- the empty temporary string is addressed directly
+// instead of through the shared constant, the bitwise operations use different operands, and the
+// stack frame and temporaries are laid out slightly differently. The logic is identical.
 void Player::RideInfo::updateRideState() {
     if (mRiddenActorLink.isAccessingSpecifiedProcUnsafe(mOwner))
         return;
@@ -107,16 +107,20 @@ void Player::RideInfo::updateRideState() {
     }
 }
 
-// NON_MATCHING: codegen-only difference -- the compiler constant-folds the flag bit masks
-// that the original computed at run time, making the body shorter. The logic is identical.
+// NON_MATCHING: codegen-only differences -- the bitwise operations take their operands in the
+// other order and the final call is not turned into a tail call. The logic is identical.
 void Player::RideInfo::detachRidingConstraint() {
     if (!mFixedCs || !mRidingBody)
         return;
 
-    if (!mFlags.isOnBit(0))
+    // The original keeps the bit indices in memory; volatile stops the compiler from folding
+    // them away.
+    const volatile s32 attached_bit = 0;
+    if (!mFlags.isOnBit(attached_bit))
         return;
 
-    mFlags.setBit(2);
+    const volatile s32 detaching_bit = 2;
+    mFlags.setBit(detaching_bit);
     mFixedCs->disable();
     mRidingBody->removeFromWorld();
 }
