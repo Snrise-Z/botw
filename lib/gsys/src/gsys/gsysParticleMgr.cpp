@@ -9,34 +9,35 @@
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
-#include "gsys/gsysParticleSystemStateLayout.h"
 
 namespace gsys {
-
-namespace {
-
-/// The index of the per-core arrays of the particle manager for the id of a core.
-constexpr s32 sCoreIndexTable[ParticleMgr::cNumCores] = {0, 1, 2};
 
 /// Overrides the calculation scale of every particle group when it is not negative.
 f32 sCalcScaleOverride = -1.0f;
 
-/// The emitter set flag bits of the particle system that ParticleMgr::preCalc() tests on their
-/// own: the flags the SDK sets while it is still sorting the particles of the group.
-constexpr u32 cEmitterSetSortedMask = ~0xc18u;
-/// The emitter set flag bits of the second byte of the flags.
-constexpr u8 cEmitterSetFlaggedMask = 0xc;
+namespace {
+
+/// The index of the per-core arrays of the particle manager for the id of a core.
+constexpr u32 sCoreIndexTable[ParticleMgr::cNumCores] = {0, 1, 2};
+
+/// The emitter set flag bits the particle manager tests in the first word of the group state of a
+/// core. Only this test is known; what the SDK puts in these bits is unknown.
+constexpr u32 cEmitterSetFlagMask = ~0xc18u;
+/// The emitter set flag bits the particle manager tests in the second byte of the first word of
+/// the group state of a core. Only this test is known; what the SDK puts in these bits is
+/// unknown.
+constexpr u8 cEmitterSetHighFlagMask = 0xc;
 
 }  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(ParticleMgr)
 
-// NON_MATCHING: only register allocation, instruction selection and the loop induction form
-// differ: the core index is spilled to a different stack slot and loaded with a sign-extending
-// load, the group loop counts down to its trip count instead of comparing the group index, the
-// group index is compared and passed without masking it to a byte, and the group info address is
-// computed once per group instead of per access. The operations and the control flow are
-// identical (716 vs 696 bytes).
+// NON_MATCHING: codegen only (748 vs 696 bytes). The core index is spilled to a different stack
+// slot, the group loop counts down to its trip count instead of comparing the group index, and
+// the scale override is tested with a different float branch instruction. The group index is
+// compared and passed without truncating it to a byte, and the offsets of the group info and of
+// the model scene freeze flag are formed in registers instead of being folded into the memory
+// operands. The operations, the order of the calls and the control flow are the same.
 void ParticleMgr::preCalc(PauseType pause_type, bool param) {
     mPauseType = pause_type;
 
@@ -61,7 +62,7 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
         break;
     }
 
-    const s32 core_index = sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
+    const u32 core_index = sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
 
     for (s32 group = mFirstCalcGroup; group < cNumGroups; ++group) {
         const s32 word = group >> 5;
@@ -75,14 +76,13 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
             (mParticleGroupMask[word] & bit) != 0 &&
             (mPauseType != PauseType::PartiallyPaused || (mPausedGroupMask[word] & bit) != 0);
 
+        const ParticleSystemLayout* state =
+            reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
+
         // Group 0x3f holds the emitters of the model scene. It is only calculated when the
         // particle system has its emitter set, and it is frozen while the model scene is.
-        const bool is_model_group = group == 0x3f;
-        const ParticleSystemStateLayout* state =
-            reinterpret_cast<const ParticleSystemStateLayout*>(mPtclSystem);
-
         if (!is_advancing) {
-            if (!is_model_group) {
+            if (group != 0x3f) {
                 mPtclSystem->Calculate(group, 0.0f, static_cast<nn::vfx::BufferSwapMode>(0));
             } else if (state->mModelEmitterSet != nullptr) {
                 if (state->mFreezeModelEmitterSet) {
@@ -96,7 +96,7 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
             if (scale < 0.0f)
                 scale = mGroupScales[group];
 
-            if (!is_model_group) {
+            if (group != 0x3f) {
                 mPtclSystem->Calculate(group, scale,
                                        static_cast<nn::vfx::BufferSwapMode>(mSwapBuffer));
             } else if (state->mModelEmitterSet != nullptr) {
@@ -110,15 +110,16 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
 
         // Record what the particle system found for the group in the state of every core.
         GroupInfo& info = mGroupInfo[group];
-        for (u16& draw_info : info.mCoreDrawInfo)
-            draw_info = 0;
+        for (ParticleDrawInfo& draw_info : info.mCoreDrawInfo)
+            draw_info = static_cast<ParticleDrawInfo>(0);
 
         const ParticleSystemLayout* layout =
             reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
         for (s32 i = 0; i < layout->mCoreStates.size(); ++i) {
             const ParticleSystemCoreState* core = layout->mCoreStates.unsafeGet(i);
-            if (core->mGroupStates[group].mBytes.mEmitterSetFlagsHigh & cEmitterSetFlaggedMask) {
-                info.mCoreDrawInfo[core_index] |= DrawInfo_Flags;
+            if (core->mGroupStates[group].mBytes.mEmitterSetFlagsHigh & cEmitterSetHighFlagMask) {
+                info.mCoreDrawInfo[core_index] = static_cast<ParticleDrawInfo>(
+                    info.mCoreDrawInfo[core_index] | ParticleDrawInfo_Flags);
                 break;
             }
         }
@@ -126,24 +127,24 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
         layout = reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
         for (s32 i = 0; i < layout->mCoreStates.size(); ++i) {
             const ParticleSystemCoreState* core = layout->mCoreStates.unsafeGet(i);
-            if (core->mGroupStates[group].mEmitterSetFlags & cEmitterSetSortedMask) {
-                info.mCoreDrawInfo[core_index] |= DrawInfo_Particles;
+            if (core->mGroupStates[group].mEmitterSetFlags & cEmitterSetFlagMask) {
+                info.mCoreDrawInfo[core_index] = static_cast<ParticleDrawInfo>(
+                    info.mCoreDrawInfo[core_index] | ParticleDrawInfo_Particles);
                 break;
             }
         }
     }
 }
 
-// NON_MATCHING: only the stack slot of the core id temporary, the width of the core index table
-// load (sign-extending instead of zero-extending) and the order of the two stores that reset the
-// emitter job differ. Everything else is identical (452 vs 448 bytes).
+// NON_MATCHING: the only difference is the stack slot the two core id temporaries are spilled to;
+// the size is the same as the original (448 bytes).
 void ParticleMgr::calcStep4(sead::WorkerMgr* worker) {
     // The frame's emitter calculation is skipped when the game calculates the emitters itself or
     // when the frame is skipped altogether.
     if (mFlags.isAnyOn({Flag::SkipFrame, Flag::ManualCalc}))
         return;
 
-    s32 core_index = sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
+    u32 core_index = sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
 
     // The whole emitter calculation is measured as time kind 1.
     if (!mCoreTimeSuspended[core_index]) {
@@ -155,8 +156,8 @@ void ParticleMgr::calcStep4(sead::WorkerMgr* worker) {
         mEmitterJobQueue.clear();
         mEmitterJobQueue.setGranularity(1);
 
-        mEmitterJob.mTimingKind = 0;
         mEmitterJob.mUserData = 0;
+        mEmitterJob.mTimingKind = 0;
 
         mEmitterJobQueue.enque(&mEmitterJob);
 

@@ -34,6 +34,15 @@ class ParticleCS;
 class ParticleDrawArg;
 class ParticleScene;
 
+/// The draw information ParticleMgr::preCalc() leaves in the group info of a core; the masks
+/// ParticleMgr::isEnableDrawInfo() tests it with.
+enum ParticleDrawInfo : u16 {
+    /// Some core's particle system state holds particles of the group.
+    ParticleDrawInfo_Particles = 1 << 0,
+    /// Some core's particle system state holds emitter set flags of the group.
+    ParticleDrawInfo_Flags = 1 << 1,
+};
+
 /// Manages the particles of every effect in the game.
 ///
 /// The manager owns the particle system, splits the calculation of the particle groups between
@@ -97,9 +106,9 @@ public:
         SkipDraw = 1 << 9,
         /// The metaball effect is rendered with a compute shader.
         MetaballCS = 1 << 10,
-        /// Compute shader flags that no decompiled code sets; preCalc() clears them together with
-        /// the water and metaball compute shader flags every frame.
-        UnusedComputeShaders = (1 << 11) | (1 << 12),
+        /// Flag bits whose meaning is unknown: no decompiled code reads or sets them, preCalc()
+        /// only clears them together with the water and metaball compute shader flags.
+        UnknownClearedFlags = (1 << 11) | (1 << 12),
         /// The particle draw argument takes its textures from the per-pass screen buffer data.
         PerPassTextures = 1 << 16,
         /// The emitters are calculated by ksys::CalcParticleAndBaseProcMgr from the game's
@@ -108,8 +117,8 @@ public:
         /// The alpha-tested particle shader is replaced by the normal one.
         NoAlphaTestShader = 1 << 20,
 
-        /// The compute shader flags; they are rebuilt every frame by preCalc().
-        ComputeShaders = WaterCS | MetaballCS | UnusedComputeShaders,
+        /// The flags that preCalc() clears every frame.
+        ComputeShaders = WaterCS | MetaballCS | UnknownClearedFlags,
     };
 
     void clearGroupInfo();
@@ -165,22 +174,14 @@ private:
     friend class ModelSceneContext;
     friend class ParticleDrawArg;
 
-    /// The information preCalc() leaves in the group info of the core it runs on.
-    enum DrawInfo : u16 {
-        /// Some core's particle system state has particles of the group.
-        DrawInfo_Particles = 1 << 0,
-        /// Some core's particle system state has the emitter set flags of the group set.
-        DrawInfo_Flags = 1 << 1,
-    };
-
     /// The scenes and the calculation state of one particle group.
     struct GroupInfo {
         /// The scenes that use the group.
         /* 0x00 */ ParticleScene* mScenes[8];
         /// The number of scenes that use the group.
         /* 0x40 */ s32 mSceneCount;
-        /// The draw information of the group per core; see DrawInfo.
-        /* 0x44 */ u16 mCoreDrawInfo[cNumCores];
+        /// The draw information of the group per core.
+        /* 0x44 */ ParticleDrawInfo mCoreDrawInfo[cNumCores];
     };
     KSYS_CHECK_SIZE_NX150(GroupInfo, 0x50);
 
@@ -188,11 +189,11 @@ private:
     /* 0x0030 */ u8 _30[0x58 - 0x30];
     /// The particle groups the game has added to a draw argument, as a bit set.
     /* 0x0058 */ u32 mParticleGroupMask[2];
-    /// The particle groups that are not calculated with their own scale while the game is
-    /// partially paused, as a bit set.
-    /* 0x0060 */ u32 mPausedGroupMask[2] = {};
+    /// The particle groups that keep their own calculation scale while the game is partially
+    /// paused, as a bit set; the groups whose bit is clear are frozen with a zero scale.
+    /* 0x0060 */ u32 mPausedGroupMask[2];
     /// The particle groups that preCalc() calculates on the main thread, as a bit set.
-    /* 0x0068 */ u32 mMainThreadGroupMask[2] = {};
+    /* 0x0068 */ u32 mMainThreadGroupMask[2];
     /// The draw arguments of the views of the current frame.
     /* 0x0070 */ ParticleDrawArg* mDrawArgs[3];
     /// The index of the first particle group preCalc() calculates; 0x40 if the game is paused.
