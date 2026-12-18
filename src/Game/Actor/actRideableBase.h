@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
@@ -28,6 +29,12 @@ class RideableBase {
 public:
     class ASController {
     public:
+        ASController();
+
+        /// Attaches the controller to the AS list @a as_list and resets the remembered gear
+        /// animations.
+        void init(ksys::as::ASList* as_list);
+
         /// Returns the gear slot whose animation is currently playing, or 0 if none is.
         s32 getPlayingGearSlotMaybe();
 
@@ -53,6 +60,32 @@ public:
         /// Resets the gear animations and the gear-top ramp. @a clearRequestedGear also drops the
         /// gear that has been requested.
         void reset(bool clearRequestedGear, bool immediate);
+
+        /// Requests the gear @a gear of move type @a gear_type, blending it in over
+        /// @a transitionDuration frames.
+        void requestGearAS(u32 gear_type, s32 gear, f32 transitionDuration);
+
+        /// Starts the gear-top ramp of @a checker with the given ramp rate, ramp timer and jump
+        /// strength. @a out receives whether the jump is treated as a strong one. Returns whether
+        /// the request was accepted.
+        bool requestJump(HorseJumpChecker* checker, f32 gearTopTimerRate, f32 gearTopTimer,
+                         f32 gearTopJumpParam, bool* out);
+
+        /// Drops the gear-top ramp and its jump checker.
+        void clearJump();
+
+        /// Whether the frame @a arg of the gear animation lies in the jump frame range of
+        /// @a checker, extended by @a arg on both ends.
+        bool isInJumpFrameRange(f32 arg, HorseJumpChecker* checker);
+
+        /// Returns the frame of the animation of the gear slot.
+        f32 getGearSlotFrame();
+
+        /// Returns the end frame of the animation of the gear slot.
+        f32 getGearSlotEndFrame();
+
+        /// Returns the frame rate of the animation of the gear slot.
+        f32 getGearSlotFrameRate();
 
         /// Resets the animation on the sequence at (@a seq_set, @a seq_idx). @a immediate
         /// requests the sequence to be reset without waiting for the animation to end.
@@ -122,8 +155,9 @@ public:
         /// The gear slot (1 or 2) that the gear animations are played on.
         // 0x2e
         s8 mGearSlot;
+        /// The gear that was current when the gear-top AS was requested; 3 while none was.
         // 0x2f
-        u8 _2f;
+        u8 mGearAtASRequest;
         /// The AS that is currently requested.
         // 0x30
         sead::SafeString mCurrentASName;
@@ -141,7 +175,7 @@ public:
         u16 mASRequestFlags;
         /// The AS name that is playing on each of the three gear slots.
         // 0x58
-        sead::SafeString mSlotASNames[3];
+        sead::SafeArray<sead::SafeString, 3> mSlotASNames;
     };
     KSYS_CHECK_SIZE_NX150(ASController, 0x88);
 
@@ -208,6 +242,8 @@ void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
 
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
+/// AS name requested when a rideable starts a gear-top ramp.
+extern const sead::SafeString cASNameRideableGearTop;
 /// AS name requested when a rideable starts eating an item the rider is carrying.
 extern const sead::SafeString cASNameRideableEatCarriedItem;
 /// AS name played while a Lynel is being ridden.
@@ -228,5 +264,8 @@ extern sead::FixedSafeString<32> sAnimalGearASNames[6][5];
 
 /// The frame ranges of the gear animations in which the gear may be switched.
 extern const GearASFrameRange cGearSwitchFrameRanges[2];
+
+/// Returns the priority with which the AS request @a name is applied, the higher the stronger.
+s32 getRideableASRequestPriority(const sead::SafeString& name);
 
 }  // namespace uking::act
