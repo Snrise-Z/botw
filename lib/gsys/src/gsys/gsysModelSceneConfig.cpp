@@ -14,6 +14,7 @@
 #include "gsys/gsysORUtil.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 #include "gsys/gsysPointLight.h"
+#include "gsys/gsysPointLightRig.h"
 #include "gsys/gsysSpotLight.h"
 
 namespace gsys {
