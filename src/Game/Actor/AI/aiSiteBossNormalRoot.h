@@ -15,7 +15,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

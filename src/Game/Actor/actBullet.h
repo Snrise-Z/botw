@@ -30,6 +30,9 @@ public:
     /// Link to the actor this bullet is associated with; used by
     /// uking::act::getBulletLinkedToActor.
     /* 0xbd0 */ ksys::act::BaseProcLink mLinkedActorLink;
+    /* 0xbe0 */ u8 _be0[0x114];
+    /// Bit 0x20 is set while the player hit by this bullet is in a damage or death action.
+    /* 0xcf4 */ u16 mFlags = 0;
 };
 
 }  // namespace uking::act
