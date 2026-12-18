@@ -38,6 +38,7 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshCharacterParam.cpp
     NavMesh/physNavMeshCharacterParam.h
     NavMesh/physNavMeshEdge.h
+    NavMesh/physNavMeshGoalQuery.h
     NavMesh/physNavMeshLoadMgr.cpp
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequest.h
@@ -52,6 +53,7 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshSystem.h
     NavMesh/physNavMeshSystemThread.cpp
     NavMesh/physNavMeshSystemThread.h
+    NavMesh/physSafePosNavMeshQuery.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
     Ragdoll/physRagdollController.cpp

@@ -24,6 +24,26 @@ namespace ksys::phys {
 
 class HavokAI;
 struct NavMeshCharacterParam;
+class NavMeshQueryRequest;
+class NavMeshCharacter;
+
+/// Optional object that filters the nav mesh faces a character may use. The class has not been
+/// decompiled yet; only the interface the character calls is modelled.
+class NavMeshFaceFilter {
+public:
+    virtual ~NavMeshFaceFilter() = default;
+    /// Called before the filter is used to run a query.
+    virtual void onQueryStart();
+    /// Called after the query has finished.
+    virtual void onQueryEnd();
+    /// Returns whether the face described by @a type is usable for @a character.
+    virtual bool checkFace(NavMeshCharacter* character, u16 type, bool penetration, void* out);
+};
+
+/// Looks up the value used to decide whether a nav mesh face for the character type
+/// @a character_type on the nav mesh of type @a nav_mesh_type is acceptable.
+/// The body (0x7100f74fd8) has not been decompiled yet; only its signature is known.
+f32 getNavMeshFaceValueMaybe(u8 character_type, u16 nav_mesh_type);
 
 SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, NPCSwimmer,
           NPCGerudoPassable, Fish, Animal, SmallAnimal, DomesticAnimal, PoorSwimmer, GoodSwimmer,
@@ -60,6 +80,11 @@ public:
 
     /// Requests that the character start moving towards its goal.
     void requestMove();
+
+    /// Submits the nav mesh query request stored on the character, if any.
+    void submitQuery();
+    /// Releases the nav mesh query request stored on the character, if any.
+    void releaseQuery();
 
     /// Stores the positions in [@a begin, @a end) as the character's movement targets.
     void setTargetPositions(sead::Vector3f** begin, sead::Vector3f** end);
@@ -182,14 +207,23 @@ public:
     HavokAI* mHavokAI;  // 0x18
 
 private:
-    u8 _20[0x194 - 0x20];             // 0x20
+    u8 _20[0x58 - 0x20];  // 0x20
+
+public:
+    /// Optional object that filters the nav mesh faces the character may use; may be null.
+    NavMeshFaceFilter* mFaceFilter = nullptr;  // 0x58
+
+    u8 _60[0x194 - 0x60];             // 0x60
     sead::Vector3f mSearchGoalPos;    // 0x194
     sead::Vector3f mSearchResultPos;  // 0x1a0
     /// The position the character should move to, as resolved by the last nav mesh search.
     sead::Vector3f mSearchTargetPos;  // 0x1ac
-    u8 _1b8[0x1db - 0x1b8];           // 0x1b8
-    bool mSearchResultValid;          // 0x1db
-    u8 _1dc[0x1e0 - 0x1dc];           // 0x1dc
+    u8 _1b8[0x1d8 - 0x1b8];           // 0x1b8
+    /// The type of the animal the character belongs to.
+    u8 mCharacterType;        // 0x1d8
+    u8 _1d9[0x1db - 0x1d9];   // 0x1d9
+    bool mSearchResultValid;  // 0x1db
+    u8 _1dc[0x1e0 - 0x1dc];   // 0x1dc
 
 public:
     /// Must be held while the character's state or position is read or written.
@@ -199,7 +233,7 @@ public:
     /// to the Havok character. Bits 10 and 11 correspond to the speed fields below.
     sead::Atomic<u32> mFlags;  // 0x220
 
-private:
+public:
     u8 _224[0x23c - 0x224];           // 0x224
     sead::Vector3f mSearchDirection;  // 0x23c
     /// Direction the character should move along, updated by the steering logic.
@@ -231,7 +265,11 @@ public:
 private:
     u8 _2c4[0x2cc - 0x2c4];  // 0x2c4
     f32 mSearchResultValue;  // 0x2cc
-    u8 _2d0[0x2e8 - 0x2d0];  // 0x2d0
+    u8 _2d0[0x2e0 - 0x2d0];  // 0x2d0
+
+public:
+    /// The nav mesh query request that is currently queued for the character, if any.
+    NavMeshQueryRequest* mQueryRequest = nullptr;  // 0x2e0
 };
 KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 
