@@ -45,6 +45,7 @@ class BoneAccessKeyEx;
 
 namespace ksys::phys {
 class RigidBody;
+class CharacterController;
 }  // namespace ksys::phys
 
 namespace uking::act {
@@ -553,6 +554,27 @@ void changeToContactState(EnemyRecognizeTargetBase* ai);
 
 /// Switches @a ai to the "発見" (discover) child and marks the enemy target as discovered.
 void changeToDiscoverState(EnemyRecognizeTargetBase* ai);
+
+/// Writes the world position of the bone @a actor's look-at control is bound to into @a out.
+/// The body (0x71005db4b8) has not been decompiled yet; only its signature is known.
+void getActorBonePos(sead::Vector3f* out, ksys::act::Actor* actor);
+
+/// Returns the total left/right offset angle of @a actor's bone control.
+/// The body (0x71005db4dc) has not been decompiled yet; only its signature is known.
+f32 getBoneControlTotalOffsetAngleLRMaybe(ksys::act::Actor* actor);
+
+/// Clears the look-at angles of @a actor's bone control.
+/// The body (0x71005db498) has not been decompiled yet; only its signature is known.
+void clearBoneControlLookAnglesMaybe(ksys::act::Actor* actor);
+
+/// Sets the left/right and up/down look-at angles of @a actor's bone control.
+/// The body (0x71005db44c) has not been decompiled yet; only its signature is known.
+void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 angle_ud);
+
+/// Turns @a cc towards @a dir, blending with @a actor's current velocity by @a ratio.
+/// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
+void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys::act::Actor* actor,
+                                      const sead::Vector3f* dir, f32 ratio);
 
 /// Returns whether the actor referenced by @a accessor has an attack rigid body with attack info.
 /// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.
