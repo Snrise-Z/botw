@@ -23,6 +23,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    // The remaining virtuals are not decompiled yet. It keeps the slot layout of the original
+    // vtable (slot 0x110) so that virtuals declared by derived classes keep their original slots.
+    virtual bool shouldEnterExceptionWait();
+
     uking::act::PriestBossMetaAIUnit* getPriestBossMetaAIUnit();
 
     void setPriestBossMetaAIUnit(uking::AITreeVariableBase* unit) {
