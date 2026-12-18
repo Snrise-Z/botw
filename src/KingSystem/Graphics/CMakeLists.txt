@@ -91,6 +91,8 @@ target_sources(uking PRIVATE
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxResMaterial.cpp
+  gfxResMaterial.h
   gfxRingLocationalLight.cpp
   gfxRingLocationalLight.h
   gfxSearchLocationalLight.cpp
