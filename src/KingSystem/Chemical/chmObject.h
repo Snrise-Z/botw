@@ -38,6 +38,12 @@ public:
     /// zeroes the element level along with the four bytes that precede it.
     void clearElementLevel();
 
+    /// Sets the strength/level of the object's chemical element. (0x7100d91978)
+    void setElementLevel(f32 level);
+
+    /// Sets or clears the element state flag that marks the object as immune. (0x7100d90cd8)
+    void setImmune(bool immune);
+
     /// Sets the scale of the chemical object.
     void setScale(f32 scale) { mScale = scale; }
 

@@ -303,6 +303,13 @@ ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor
                                         const sead::SafeString& name,
                                         const sead::SafeString& unique_name, s32* out_index);
 
+/// Returns whether the nav mesh of @a actor can reach the actor referenced by @a accessor.
+/// @a moving_dist is the maximum horizontal distance allowed when the target is moving and
+/// @a resting_dist the one allowed when it is at rest; negative values skip the distance check.
+/// The body (0x7100d123a0) has not been decompiled yet; only its signature is known.
+bool canReachTargetOnNavMesh(const ActorLinkConstDataAccess& accessor, f32 moving_dist,
+                             f32 resting_dist, Actor* actor);
+
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 
