@@ -1,12 +1,17 @@
 #include "gsys/gsysModelScene.h"
 
+#include <common/aglRenderBuffer.h>
+#include <common/aglRenderTarget.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
 
+#include "KingSystem/Graphics/aglLayer.h"
+#include "KingSystem/Graphics/gsysLayer3D.h"
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneDebug.h"
+#include "gsys/gsysShaderContext.h"
 #include "gsys/gsysSnapshotTextureMgr.h"
 
 namespace gsys {
@@ -109,6 +114,139 @@ void ModelScene::calcWorld_(sead::WorkerMgr* worker) {
 void ModelScene::calcRenderView_(sead::WorkerMgr* worker) {
     // One job for each step of invokeCalcRenderView_, for every view that is drawn.
     calc(worker, 0, 12, 0);
+}
+
+void ModelScene::calcDrawBackGround_(sead::WorkerMgr* worker) {
+    calc(worker, 4, 3, 0);
+    calc(worker, 1, 4, 3);
+}
+
+void ModelScene::calcGPU_(sead::WorkerMgr* worker) {
+    calc(worker, 5, 7, 0);
+    if (mPassCallback != nullptr)
+        mPassCallback->calcModelSceneGPU(this);
+}
+
+void ModelScene::invokeCalcDrawBackGroundView_(s32 index, s32 view) {
+    ModelSceneContext& context = mViews[view];
+
+    switch (index) {
+    case 0:
+        mGI.calcGPUDrawBackGround(&context);
+        break;
+    case 1:
+        mShadow.calcGPUDrawBackGround(&context);
+        break;
+    case 2:
+        mPfx.calcGPUDrawBackGround(&context);
+        break;
+    case 3: {
+        if (mDebug == nullptr)
+            break;
+
+        ModelSceneContext& debug_context = mViews[mDebug->mDebugViewIndex];
+        agl::lyr::Layer* layer = debug_context.mLayer;
+        sead::Camera* camera = nullptr;
+        if (layer != nullptr) {
+            // Some layers are drawn with their render camera even when a debug camera is set up.
+            if ((mShadow.mFlags & 8) != 0)
+                camera = layer->mRenderCamera != nullptr ? layer->mRenderCamera :
+                                                           &agl::lyr::Layer::sDefaultCamera;
+            else
+                camera = layer->getRenderCamera();
+        }
+        mDebug->calcGPU(&context, camera);
+        break;
+    }
+    }
+}
+
+void ModelScene::calcViewGPU(s32 view) {
+    ModelSceneContext& context = mViews[view];
+    if (!context.isDrawEnabled())
+        return;
+
+    for (ModelSceneComponent& component : mComponents)
+        component.calcViewGPU(context);
+
+    context.calcGPU((mFlags & 4) != 0);
+
+    if (mPassCallback != nullptr)
+        mPassCallback->calcModelSceneViewGPU(&context, this);
+}
+
+// NON_MATCHING: only the block layout and register allocation differ. The compiler duplicates the
+// null check of the debug visualisation data into the branch that leaves the Hi-Z expansion
+// disabled instead of joining both branches first. The operations and the control flow are
+// identical (340 vs 336 bytes).
+void ModelScene::calcView(agl::DrawContext* draw_context, s32 view,
+                          const agl::RenderBuffer& render_buffer, bool param) {
+    ModelSceneContext& context = mViews[view];
+    if ((context.mFlags & 2) == 0)
+        return;
+
+    // A view only expands the Hi-Z buffer for the deferred shading format when linear lighting is
+    // enabled.
+    const bool expand_hiz = render_buffer.getRenderTargetColor(0)->getTextureFormat() ==
+                                agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm &&
+                            mConfig->isLinearLightingEnable() && (mRenderFlags & 0x10) == 0;
+
+    const bool debug_clear_color =
+        mDebug != nullptr && (mDebug->mFlags & ModelSceneDebug::Flag_DebugClearColor) != 0;
+
+    GPUStressAnalyzer* analyzer = nullptr;
+    if (mGPUStressAnalyzer != nullptr && (mGPUStressAnalyzer->getStatusFlags() & 1) != 0 &&
+        mConfig->isGpuStressAnalyzerEnabled()) {
+        if (!mGI.isCubeMapReady()) {
+            if (mDebug == nullptr || mDebug->getVisualizeMask() == 0)
+                analyzer = mGPUStressAnalyzer;
+        }
+    }
+
+    mBuffer.calcView(draw_context, &context, render_buffer, expand_hiz, debug_clear_color,
+                     param & 1, analyzer);
+}
+
+// NON_MATCHING: only the instruction selection, scheduling and register allocation differ. The
+// original scales the view index of the callback argument in two steps while this build folds them
+// into one and assigns the temporaries to other registers. The operations and the control flow are
+// identical.
+void ModelScene::drawBackground(agl::DrawContext* draw_context, s32 view) const {
+    const ModelSceneContext& context = mViews[view];
+    if (!context.isDrawEnabled())
+        return;
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneBG(
+            draw_context, 0, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
+
+    mGI.drawLightMap(draw_context, context);
+
+    if (!mBuffer.isPreDeferredShadingValid(context))
+        mShadow.drawStaticDepthShadow(draw_context, const_cast<ModelSceneContext*>(&context));
+
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        mFx.drawDecalBG(draw_context, const_cast<ModelSceneContext*>(&context));
+
+    if ((context.mFlags & 4) != 0) {
+        mGI.drawEnvCubeMap(draw_context, context);
+
+        if (mSnapshotTextureMgr != nullptr &&
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SnapShot)) {
+            ModelSceneContext& mutable_context = const_cast<ModelSceneContext&>(context);
+            // 0x15 has no enumerator in PassTextureType yet.
+            const auto pass = static_cast<ModelRenderContext::PassTextureType>(0x15);
+            mutable_context.pushPassTexture(pass, mEnv.mSnapshotTextureSampler);
+            mSnapshotTextureMgr->drawTexture(draw_context, &mutable_context);
+            mutable_context.popPassTexture(pass);
+        }
+    }
+
+    if (mPassCallback != nullptr)
+        mPassCallback->drawModelSceneBG(
+            draw_context, 1, const_cast<ModelScene*>(this),
+            const_cast<ModelSceneContext*>(&mViews[context.mViewIndex]));
 }
 
 // NON_MATCHING: only the instruction order of the tail differs. The compiler interleaves the

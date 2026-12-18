@@ -209,6 +209,8 @@ public:
         IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
+        /// Set on an actor while it is attached to (for example hanging from) another actor.
+        IsAttachedMaybe = 0x4000,
         /// Set on actors that are managed by the gear (cog wheel) system.
         IsGearMgrTarget = 0x40,
         /// Set on Octarocks while their wig is reacting (e.g. after being cut).
@@ -290,6 +292,8 @@ public:
     /// resource's "Delete" lists (0x7100ee1e94).
     bool isInTimeAndWeather() const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
+    /// Returns how deep the actor is in water, or -1 if it is not (fully) submerged.
+    f32 getDepthInWater() const;
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     sead::Vector3f& getScale() { return mScale; }
@@ -743,6 +747,9 @@ public:
 
     /// Returns the impulse data recorded for this actor, if it has any.
     ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
+
+    /// Returns the object currently bound to this actor's model, or null if there is none.
+    ActorBind* getModelBindInfo() const { return mModelBindInfo; }
 
     void onAiEnter(const char* name, const char* context);
 

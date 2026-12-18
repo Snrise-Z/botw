@@ -153,6 +153,7 @@ protected:
     static constexpr s32 cNumPolygonOffsetTypes = 8;
 
     friend class ModelSceneBuffer;
+    friend class ModelScene;
     friend class ModelSceneDebug;
     friend class ModelUnitDrawArray;
     friend class ParticleCS;
