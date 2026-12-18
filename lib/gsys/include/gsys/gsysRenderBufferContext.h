@@ -91,9 +91,11 @@ public:
             Flag_Perspective = 1 << 6,
         };
 
-        /// Bits of mValidFlags: the buffers of the two reduced normalized linear depth
-        /// resolutions that hold valid data.
+        /// Bits of mValidFlags: the buffers of the normalized linear depth passes that hold valid
+        /// data.
         enum ValidFlag : u32 {
+            /// The colour target of the full resolution buffer.
+            ValidFlag_FullColor = 1 << 0,
             /// The colour target of the half resolution buffer.
             ValidFlag_HalfColor = 1 << 11,
             /// The depth target of the half resolution buffer.
@@ -224,6 +226,16 @@ public:
     /// screen buffer, keeping the target's current array slice and mip level.
     void applyColorTargetTextureData(s32 view_index, const agl::TextureData& texture,
                                      bool half_resolution);
+
+    /// Updates the half resolution copy of the indirect buffer.
+    void updateHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+
+    /// Binds the half resolution buffer and allocates it if requested.
+    bool beginHalfBuffer(agl::DrawContext* draw_context, s32 view_index, bool alloc);
+    void endHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+    /// Binds the reduced quarter resolution buffer and allocates it if needed.
+    bool beginQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
+    void endQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
 
     /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
     /// index selects the first context.
