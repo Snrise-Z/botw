@@ -31,6 +31,9 @@ namespace uking {
 
 class AutoPlacement;
 
+/// Queries the given statistics at @a pos and returns the value, or 0 if the query failed.
+f32 queryStatisticsRateAtPos(const sead::Vector3f& pos, ksys::StatisticsMgr::Stats*& stats);
+
 class AutoPlacementMgr {
     SEAD_SINGLETON_DISPOSER(AutoPlacementMgr)
 public:
@@ -118,6 +121,11 @@ public:
 
     /// The player position the manager last placed actors around.
     const sead::Vector3f& getPrevCell() const { return mPrevCell; }
+
+    /// Forest density statistics used by the "TreeRate" placement query.
+    ksys::StatisticsMgr::Stats*& getForestDensityStats() { return mForestDensityStats; }
+    /// Route distance statistics used by the "RouteDistance" placement query.
+    ksys::StatisticsMgr::Stats*& getRouteDistanceStats() { return mRouteDistanceStats; }
 
 private:
     /// An auto placement that is only used while a nearby actor is being loaded.
