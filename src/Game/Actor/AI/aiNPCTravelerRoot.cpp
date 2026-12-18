@@ -77,7 +77,7 @@ void NPCTravelerRoot::enter_(ksys::act::ai::InlineParamPack* params) {
         // Refresh the cached entry point of the route point the NPC is currently on.
         auto* schedule = mActor->getSchedule();
         if (schedule && !schedule->mMoveNodeName.isEmpty() && mNpc) {
-            auto* mover = static_cast<uking::act::TravelerRouteMover*>(mNpc->mTravelerRouteMover);
+            auto* mover = mNpc->mTravelerRouteMover;
             if (mover && mover->hasRail()) {
                 mNpc->mRouteEntryPoint.copy(sead::SafeString(mover->getEntryPointName(mActor)));
             }
@@ -150,16 +150,25 @@ void NPCTravelerRoot::calc_() {
 }
 
 // NON_MATCHING: the compiler lays out the early "return true" block on the other side of the
-// branch and does not emit the original's check that the message pointer is non-null (the source
-// passes it as a reference); the logic is identical.
+// branch; the logic is identical.
 bool NPCTravelerRoot::handleMessage_(const ksys::Message& message) {
     if (NPCRoot::handleMessage_(message))
         return true;
 
-    if (message.getType().value != cSetRideTimerMessage)
+    const ksys::Message* msg = &message;
+#ifdef MATCHING_HACK_NX_CLANG
+    // The original null-checks the message even though it is passed by reference; clang assumes
+    // references are never null and would elide the check. Reading the pointer through an empty
+    // asm block defeats that assumption.
+    asm("" : "+r"(msg));
+#endif
+    if (!msg)
         return false;
 
-    const auto* data = static_cast<const f32*>(message.getUserData());
+    if (msg->getType().value != cSetRideTimerMessage)
+        return false;
+
+    const auto* data = static_cast<const f32*>(msg->getUserData());
     if (!data)
         return false;
 
