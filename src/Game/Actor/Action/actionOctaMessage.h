@@ -11,11 +11,11 @@ namespace uking::action {
 /// shared octa data.
 struct OctaMessage {
     /* 0x00 */ u32 mMessageKind{};
-    /* 0x04 */ u32 _4{};
+    /* 0x04 */ u32 _4;
     /* 0x08 */ AirOctaDataMgr::AirOctaData* mData{};
     /* 0x10 */ u32 mParam{};
     /* 0x14 */ f32 mValue{};
-    /* 0x18 */ u8 _18[0x10];
+    /* 0x18 */ u8 _18[0x10]{};
 };
 KSYS_CHECK_SIZE_NX150(OctaMessage, 0x28);
 

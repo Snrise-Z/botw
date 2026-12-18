@@ -64,7 +64,7 @@ private:
     // 0x50: position the board had when the action started.
     sead::Vector3f mStartPosition{sead::Vector3f::zero};
     // 0x5c: never referenced by decompiled code.
-    /* 0x5c */ u32 _5c{};
+    /* 0x5c */ u32 _5c;
     // 0x60: number of links in mOctaActorLinks.
     s32 mOctaActorCount{};
     // 0x68

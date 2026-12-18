@@ -11,16 +11,18 @@
 namespace uking::action {
 
 // NON_MATCHING: the member initialisation is scheduled in a different order and the compiler
-// uses a different mix of stores to zero the message ring elements; codegen only.
+// zeroes the message ring elements with a different mix of stores; codegen only.
 AirOctaMgr::AirOctaMgr(const InitArg& arg)
     : ksys::act::ai::Action(arg), mSetParentActor(*getActor()) {}
 
 // NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the address of the
 // sender link instead of keeping it in a register (pure register allocation difference).
 AirOctaMgr::~AirOctaMgr() {
-    delete[] mOctaActorLinks;
-    mOctaActorLinks = nullptr;
-    mOctaActorCount = 0;
+    if (mOctaActorLinks) {
+        delete[] mOctaActorLinks;
+        mOctaActorLinks = nullptr;
+        mOctaActorCount = 0;
+    }
 }
 
 bool AirOctaMgr::init_(sead::Heap* heap) {
@@ -178,21 +180,20 @@ bool AirOctaMgr::updateBoardState() {
 
     updateBoardContacts();
 
-    if (auto* body = board->getMainBody()) {
-        if (auto* tag =
-                sead::DynamicCast<uking::act::ObjBoardWoodTriangleUserTag>(body->getUserTag())) {
-            if (board->getInWater()) {
-                const f32 inv_total = 1.0f / mData.mTotalOctaCount;
-                const f32 rate = body->getWaterFlowEffectiveRate();
-                const f32 mass = body->getMass();
-                f32 factor = rate * mass * 4.0f;
-                factor *= tag->mWaterFlowRate;
-                factor *= inv_total;
-                mData.mBoardVelocity = tag->mWaterFlowDirection;
-                mData.mBoardVelocity *= factor;
-            } else {
-                mData.mBoardVelocity = sead::Vector3f::zero;
-            }
+    auto* body = board->getMainBody();
+    if (auto* tag =
+            sead::DynamicCast<uking::act::ObjBoardWoodTriangleUserTag>(body->getUserTag())) {
+        if (board->getInWater()) {
+            const f32 inv_total = 1.0f / mData.mTotalOctaCount;
+            const f32 rate = body->getWaterFlowEffectiveRate();
+            const f32 mass = body->getMass();
+            f32 factor = rate * mass * 4.0f;
+            factor *= tag->mWaterFlowRate;
+            factor *= inv_total;
+            mData.mBoardVelocity = tag->mWaterFlowDirection;
+            mData.mBoardVelocity *= factor;
+        } else {
+            mData.mBoardVelocity = sead::Vector3f::zero;
         }
     }
 
