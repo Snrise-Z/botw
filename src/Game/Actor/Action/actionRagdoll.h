@@ -15,10 +15,24 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    /// Elapsed time of the ragdoll reaction, in frames.
-    virtual s32 getTime();
+    /// Updates the character controller from the ragdoll's bone transforms.
+    virtual void updateCharacterControllerFromRagdoll();
+    /// Drops every weapon the actor is holding.
+    virtual bool dropAllWeapons();
+    /// Returns whether the ragdoll is lying on ground it can get up from.
+    virtual bool isOnGetUpGround();
+    /// Returns whether the ragdoll is ready to get up.
+    virtual bool isReadyToGetUp();
     /// Whether the ragdoll reaction must be force-finished.
     virtual bool shouldForceFinish();
+    /// Returns the configured force finish time, in frames.
+    virtual s32 getForceFinishTime();
+    /// Starts the ragdoll reaction.
+    virtual void startRagdoll();
+    /// Clears the character controller's contact state when the action is left.
+    virtual void resetCharacterControllerOnLeave();
+    /// Elapsed time of the ragdoll reaction, in frames.
+    virtual s32 getTime();
 
 protected:
     void calc_() override;

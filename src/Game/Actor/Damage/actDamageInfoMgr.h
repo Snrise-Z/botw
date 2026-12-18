@@ -8,6 +8,7 @@
 #include "Game/Actor/Damage/actEnemyNoticeLimitList.h"
 #include "Game/Actor/Damage/actMasterSwordEvilSourceList.h"
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
+#include "Game/Actor/Damage/actWeaponLinkTimers.h"
 #include "Game/Actor/Damage/actWizzrobeWeatherRequest.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
@@ -66,7 +67,7 @@ private:
     /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0x790 - 0x630];
     /* 0x0790 */ WizzrobeWeatherRequest mWizzrobeWeatherRequest;
-    /* 0x0868 */ u8 TEMP_868[0xb90 - 0x868];
+    /* 0x0868 */ WeaponLinkTimers mWeaponLinkTimers;
     /* 0x0b90 */ MasterSwordEvilSourceList mMasterSwordEvilSourceList;
     /* 0x0cd8 */ u8 TEMP_cd8[0xce0 - 0xcd8];
     /* 0x0ce0 */ RegisteredEnemyList mRegisteredEnemyList;

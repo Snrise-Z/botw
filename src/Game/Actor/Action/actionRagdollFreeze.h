@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionFreeze.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBoneHandle.h"
 
 namespace uking::action {
 
@@ -18,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    /// Returns the bone handle of the actor's CRB offset unit, or null if it is not available.
+    ksys::act::BoneHandle* getCRBOffsetBoneHandleOrNull();
 
     // static_param at offset 0x78
     const sead::Vector3f* mDownFrontCtrlOffset_s{};
