@@ -11,7 +11,8 @@ public:
     UIModelSceneDrawCb();
     virtual ~UIModelSceneDrawCb();
 
-    void drawModelSceneOpa(u32 view_index) override;
+    void drawModelSceneOpa(agl::DrawContext* draw_context, u32 pass_index, gsys::ModelScene* scene,
+                           gsys::ModelSceneContext* context) override;
 };
 KSYS_CHECK_SIZE_NX150(UIModelSceneDrawCb, 0x8);
 
