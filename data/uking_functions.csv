@@ -79369,11 +79369,11 @@ Address,Quality,Size,Name
 0x0000007100e786f0,U,000156,uking::act::playASByName
 0x0000007100e7878c,U,000020,
 0x0000007100e787a0,O,000016,_ZN5uking3act12RideableBase12ASController14requestASForceEv
-0x0000007100e787b0,U,000596,uking::act::RideableBase::ASController::clearPendingASIfNamedMaybe
-0x0000007100e78a04,U,000684,uking::act::RideableBase::ASController::cancelRequestedASByNames
-0x0000007100e78cb0,U,000336,uking::act::RideableBase::ASController::isRequestedASAnyOf
-0x0000007100e78e00,U,000016,uking::act::RideableBase::ASController::requestSubSlotResync
-0x0000007100e78e10,U,000748,uking::act::RideableBase::ASController::syncSubSlotAS
+0x0000007100e787b0,O,000596,_ZN5uking3act12RideableBase12ASController26clearPendingASIfNamedMaybeEPKcSt9__va_list
+0x0000007100e78a04,m,000684,_ZN5uking3act12RideableBase12ASController24cancelRequestedASByNamesEPKcSt9__va_list
+0x0000007100e78cb0,O,000336,_ZN5uking3act12RideableBase12ASController18isRequestedASAnyOfEPKcSt9__va_list
+0x0000007100e78e00,O,000016,_ZN5uking3act12RideableBase12ASController20requestSubSlotResyncEv
+0x0000007100e78e10,m,000748,_ZN5uking3act12RideableBase12ASController13syncSubSlotASEv
 0x0000007100e790fc,U,000428,uking::act::getAnimalMoveType
 0x0000007100e792a8,U,000372,sinit_actAnimalMoveMaybe
 0x0000007100e7941c,U,000052,uking::act::HorseJumpChecker::ctor
