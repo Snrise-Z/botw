@@ -20,6 +20,12 @@ protected:
 
     // dynamic_param at offset 0x20
     int* mType_d{};
+
+    // 0x28: set once the pause menu screen has been confirmed open.
+    bool mIsPauseMenuOpened = false;
+    // 0x29: set once the pouch add stock num screen has been requested to open.
+    bool mIsOpenRequested = false;
 };
+KSYS_CHECK_SIZE_NX150(OpenPouchAddStockNum, 0x30);
 
 }  // namespace uking::action
