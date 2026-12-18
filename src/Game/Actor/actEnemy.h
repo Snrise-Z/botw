@@ -207,9 +207,10 @@ public:
     /// Time during which the enemy is not allowed to start an attack.
     /* 0x0e68 */ ksys::Timer mGlobalNoAtkTimer;
 
-private:
-    /* 0x0e74 */ u32 mField_e74{};
+    /// How long the enemy stays interested in a suspicious object it has noticed.
+    /* 0x0e74 */ f32 mSuspiciousObjectTime{};
 
+private:
     /// The enemy's damage status, which tracks its element states.
     /* 0x0e78 */ DamageStatus* mDamageStatus{};
 
