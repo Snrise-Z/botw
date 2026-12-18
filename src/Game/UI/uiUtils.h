@@ -124,6 +124,38 @@ bool isItemDownloadDemoReadyMaybe();
 /// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoScreenOpen();
 
+/// Opens the item pickup screen for the item with the given @a name.
+/// The body (0x7100a963c0) has not been decompiled yet; only its signature is known.
+bool openPickUpScreenWithName(const sead::SafeString& name, s32 num);
+
+/// Opens the porch (cooking pot) menu for the given @a category.
+/// The body (0x7100a9e584) has not been decompiled yet; only its signature is known.
+void openPorchWithCategory(s32 category);
+
+/// Opens the porch (cooking pot) menu for the given @a stock_type.
+/// The body (0x7100a9e5f8) has not been decompiled yet; only its signature is known.
+void openPorchWithStockType(s32 stock_type);
+
+/// @return whether the pause menu screen is not closed yet.
+/// The body (0x7100a9e660) has not been decompiled yet; only its signature is known.
+bool isPauseMenuScreenNotClosed();
+
+/// Opens the pouch screen that adds stock for the given @a type.
+/// The body (0x7100a9e6b0) has not been decompiled yet; only its signature is known.
+void openPouchAddStockNum(s32 type);
+
+/// @return whether the pouch add stock num screen can be opened.
+/// The body (0x7100a9e864) has not been decompiled yet; only its signature is known.
+bool canOpenPouchAddStockNum();
+
+/// Opens the "thanks for playing" (E3) screen.
+/// The body (0x7100a9f8b0) has not been decompiled yet; only its signature is known.
+void openThanksScreen();
+
+/// @return whether the "thanks for playing" (E3) screen is opened.
+/// The body (0x7100a9f91c) has not been decompiled yet; only its signature is known.
+bool isThanksScreenOpened();
+
 /// Tells the tool that the item download it was waiting for has ended.
 /// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
 void notifyAppToolDownloadEnd();
