@@ -187,9 +187,13 @@ public:
 
     /// Updates the depth shadows and the shadow map contents of the scene.
     void calc(sead::WorkerMgr* worker);
+    void calcView(ModelSceneContext* context);
+    void calcViewMaskedLightShadow(ModelSceneContext* context);
 
     /// True if the scene draws the shadow pre-pass.
     bool isShadowPrePassEnabled() const;
+    /// True if the scene draws ambient occlusion.
+    bool isSSAOEnabled() const;
 
     /// True if the scene has dynamic depth shadows to draw.
     bool isDepthShadowEnabled() const;
