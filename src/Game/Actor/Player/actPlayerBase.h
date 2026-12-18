@@ -352,6 +352,8 @@ public:
     virtual s32 getExtraLife();                                                      // 0xa08
     virtual s32 getExtraEnergy();                                                    // 0xa10
     virtual void clearStatusEffects();                                               // 0xa18
+    virtual void setExtraLife(s32 extra_life);                                       // 0xa20
+    virtual void setExtraEnergy(f32 extra_energy);                                   // 0xa28
 
     /// Returns the player position used as the origin for the Magnesis rune.
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
