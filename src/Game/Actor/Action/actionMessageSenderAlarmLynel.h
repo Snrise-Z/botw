@@ -19,7 +19,7 @@ private:
     static constexpr u32 cMessageType = 0x080000ac;
 
     struct Payload {
-        /* 0x00 */ u32 value;
+        /* 0x00 */ s32 value;
         /* 0x04 */ uking::act::SpinLock lock;
     };
 
