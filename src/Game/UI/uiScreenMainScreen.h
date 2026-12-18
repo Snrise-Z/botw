@@ -48,6 +48,11 @@ public:
 
     void initializeImpl(sead::Heap* heap) override;
 
+    /// Tells the player that their life is critically low.
+    void notifyPlayerLowHeart();
+    /// @return the frame of the main screen's heart gauge pinch animation.
+    f32 getHeartGaugePinchAnimFrame();
+
 private:
     /// Initialises the quest name display. The body (0x7100a1958c) has not been decompiled yet.
     void initQuestNamePart();

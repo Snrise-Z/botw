@@ -61,6 +61,8 @@ public:
     void stopHeartUpSoundIfPlaying();
 
 private:
+    friend class HeartGaugePart;
+
     /// A shared pane that renders one partially filled heart at a time. It is handed out by
     /// acquirePartialPane() to at most one HeartPane.
     struct PartialGaugePane {

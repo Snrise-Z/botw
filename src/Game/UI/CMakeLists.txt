@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
   uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
+  uiHeartGaugePart.cpp
   uiHeartGaugePart.h
   uiHeroSoulInfo.h
   uiInitTarget.h
@@ -177,6 +178,7 @@ target_sources(uking PRIVATE
   uiScreenMiniGame.cpp
   uiScreenMiniGame.h
   uiScreenOPtext.h
+  uiScreenPauseMenuInfo.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp

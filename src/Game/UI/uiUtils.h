@@ -43,6 +43,9 @@ class TraceGaugeControl;
 
 namespace uking::ui {
 
+class HeartGauge;
+class HeartGaugeState;
+
 /// @return whether the main HUD screen is turned on.
 /// The body (0x7100aa8fc4) has not been decompiled yet; only its signature is known.
 bool getMainScreenOnOff();
@@ -379,6 +382,18 @@ void setHeartGaugeMoveCenter();
 /// Updates the displayed life and maximum life values.
 /// The body (0x7100a9b468) has not been decompiled yet; only its signature is known.
 void updateLifeAndMaxLife(s32 life, s32 max_life);
+
+/// @return the given life value (in quarter hearts) as a heart count.
+f32 lifeToHeartCount(s32 life);
+
+/// @return the number of hearts that the given life value (in quarter hearts) fills, rounding up.
+s32 calcHeartCountFromQuarterLife(u32 life);
+
+/// Plays the heart gauge's pinch animation from the beginning.
+void playHeartGaugePinchAnim(HeartGauge* gauge);
+
+/// Clears the preview flags of @a state unless the gauge is highlighted.
+void clearHeartGaugePreviewFlagsMaybe(HeartGaugeState* state);
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
