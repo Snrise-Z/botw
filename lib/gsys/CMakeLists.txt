@@ -249,6 +249,7 @@ add_library(gsys OBJECT
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPartialSkeletalAnmEx.cpp
   src/gsys/gsysPointLight.cpp
+  src/gsys/gsysPointLightRig.cpp
   src/gsys/gsysProcessMeter.cpp
   src/gsys/gsysRenderBufferContext.cpp
   src/gsys/gsysResourceEditor.cpp

@@ -54,7 +54,7 @@ public:
     virtual void copyFromImpl_(const EnvObj& other);
     virtual s16 getTypeID() const;
 
-protected:
+public:
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<sead::Vector3f> mPosition;      // 0x160
@@ -67,7 +67,7 @@ KSYS_CHECK_SIZE_NX150(PointLight, 0x1f8);
 
 }  // namespace agl::env
 
-#include "gsys/gsysLightRigObj.h"
+#include "gsys/gsysLightRig.h"
 
 namespace gsys {
 
@@ -79,7 +79,7 @@ public:
     virtual void setToLightPrePass(agl::lght::LightPrePass* pre_pass, s32 index, f32 diffuse_scale,
                                    f32 specular_scale) const;
 
-private:
+public:
     agl::utl::Parameter<f32> mSpecularSize;         // 0x1f8
     agl::utl::Parameter<bool> mIsGlare;             // 0x218
     agl::utl::Parameter<s32> mGlareShape;           // 0x238
@@ -91,16 +91,40 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PointLight, 0x300);
 
-// TODO
-class PointLightRig {
+/// Owns the list of point light rig objects bound to a model and applies the rig parameters to
+/// them every frame.
+class PointLightRig : public LightRig<PointLight> {
 public:
+    SEAD_RTTI_OVERRIDE(PointLightRig, ModelRigRttiBase)
+
+    PointLightRig();
+    ~PointLightRig() override;
+
+    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                   const sead::Matrix44f& mtx2, int index) const override;
+
+    s32 getTypeID() const override;
+
     static const agl::env::TypeInfo* sTypeInfo;
 
-    using Light = PointLight;
+protected:
+    LightRigObj<PointLight>* alloc_(Model* model) override;
+    void release_(Model* model, int index) override;
+    void updateObj_(PointLight* obj, const sead::Matrix34f& mtx, const sead::Color4f& diffuse,
+                    const sead::Color4f& specular, const sead::Vector3f& position, f32 radius,
+                    f32 specular_scale) const override;
 
-    u8 _00[0x260];                                         // 0x000
-    sead::OffsetList<LightRigObj<PointLight>> mInstances;  // 0x260
+private:
+    agl::utl::Parameter<f32> mSpecularSize;         // 0x4a8
+    agl::utl::Parameter<bool> mIsGlare;             // 0x4c8
+    agl::utl::Parameter<s32> mGlareShape;           // 0x4e8
+    agl::utl::Parameter<f32> mGlareSize;            // 0x508
+    agl::utl::Parameter<f32> mGlareDirPower;        // 0x528
+    agl::utl::Parameter<sead::Vector3f> mGlareDir;  // 0x548
+    agl::utl::Parameter<f32> mGlareIntensity;       // 0x570
+    agl::utl::Parameter<f32> mGlareDepthOfs;        // 0x590
 };
+KSYS_CHECK_SIZE_NX150(PointLightRig, 0x5b0);
 
 extern template class LightRigObj<PointLight>;
 
