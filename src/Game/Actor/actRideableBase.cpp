@@ -45,9 +45,9 @@ s32 RideableBase::ASController::getPlayingGearSlotMaybe() {
     return mGearSlot;
 }
 
-// NON_MATCHING: identical logic, calls and computed values; the difference is purely in how the
-// compiler assigned the parameters and temporaries and in how it laid out and merged the early
-// exit blocks.
+// NON_MATCHING: the control flow, calls and computed values match the original; the remaining
+// differences are code generation only: the inlined getPlayingGearSlotMaybe, the addressing of
+// cGearSwitchFrameRanges, and register allocation.
 void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGearTop,
                                         bool resetGearSlot) {
     // The AS that is playing on each of the three gear slots.
@@ -176,7 +176,7 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
     mCurrentASSlot = 0;
 
     // While the gear-top ramp is running the jump AS is blended into the gear animation.
-    if (mGearTopASState < 3 && mGearTopTimer >= 0.0f && mJumpChecker) {
+    if (mGearTopASState >= 2 && mGearTopASState <= 4 && mGearTopTimer >= 0.0f && mJumpChecker) {
         updateGearAS(mGearTopTimerRate * gearRate);
         resetSlotImmediate(0, 0);
 
@@ -218,10 +218,11 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
     mGearTopTimer = -1.0f;
     mGearTopTimerRate = 1.0f;
 
-    if (mGearTopASState <= 2) {
+    if (mGearTopASState >= 2 && mGearTopASState <= 4) {
         if (!useGearTop || !mJumpChecker) {
-            // The gear-top jump cannot be started.
-            mGearTopASState = 0;
+            // The gear-top jump cannot be started: a running ramp that has already played the jump
+            // AS waits for the animation to finish, otherwise the ramp is dropped.
+            mGearTopASState = mGearTopASState > 2 ? 5 : 0;
             mJumpChecker = nullptr;
         } else {
             // Start the gear-top ramp: the jump AS is played on the other gear slot.
@@ -248,7 +249,7 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
 
             if (mGearTopASState == 4 ||
                 mASList->invokeSequenceCallback(0x37, nullptr, 0, mGearSlot,
-                                                &ksys::as::isEntryState1, 0, true)) {
+                                                &ksys::as::isEntryState, 0, true)) {
                 mASList->invokeSequenceFunction(0, mGearSlot,
                                                 &ksys::as::Sequence::setModelEffectAmount, 0.0f);
                 mGearTopASState = 4;
@@ -258,12 +259,12 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
 
             // The jump AS is still active: drive the model effect from the jump arc.
             const HorseJumpChecker* checker = mJumpChecker;
-            const f32 frame_rate =
+            const f32 end_frame =
                 mASList->getSequenceValue(0, mGearSlot, ksys::as::getSlotEndFrame, 0);
             const f32 jump_duration =
                 checker->mJumpSpeed / (checker->mJumpArcScale * checker->mJumpArcRate);
             mASList->invokeSequenceFunction(0, mGearSlot, &ksys::as::Sequence::setModelEffectAmount,
-                                            ((checker->mJumpAnimDuration / 30.0f) / frame_rate) /
+                                            ((checker->mJumpAnimDuration / 30.0f) / end_frame) /
                                                 jump_duration);
             syncSubSlotAS();
             return;
@@ -311,11 +312,11 @@ void RideableBase::ASController::update(f32 frameScale, f32 gearRate, bool useGe
         if (mRequestedGear == 0) {
             // While the gear is being released the gear is only switched while the animation is
             // inside one of the frame ranges in which a gear change is allowed.
-            const f32 frame =
+            const f32 frame_rate =
                 mASList->getSequenceValue(0, mGearSlot, ksys::as::getSlotFrameRate, 0);
             const GearASFrameRange& range = cGearSwitchFrameRanges[0];
-            if (isInFrameRange(frame, range.mStart, range.mEnd) ||
-                isInFrameRange(frame, cGearSwitchFrameRanges[1].mStart,
+            if (isInFrameRange(frame_rate, range.mStart, range.mEnd) ||
+                isInFrameRange(frame_rate, cGearSwitchFrameRanges[1].mStart,
                                cGearSwitchFrameRanges[1].mEnd)) {
                 mCurrentGear = mRequestedGear;
             }

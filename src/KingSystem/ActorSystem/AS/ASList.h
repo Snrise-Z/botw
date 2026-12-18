@@ -83,8 +83,6 @@ f32 getSlotEndFrame(void* slot);
 
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
-/// Callback used by ASList::invokeSequenceCallback to test the first state flag of an AS entry.
-bool isEntryState1(void* entry, const void* arg, s32 id, bool only_active);
 
 /// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
