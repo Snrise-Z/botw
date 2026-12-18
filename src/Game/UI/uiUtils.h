@@ -15,6 +15,10 @@ enum class CreateEquipmentSlot : u8;
 class Player;
 }  // namespace uking::act
 
+namespace uking {
+struct HorseColorInfo;
+}
+
 namespace sead {
 class Heap;
 }
@@ -224,6 +228,16 @@ eui::PictureEx* castToPictureEx(nn::ui2d::Pane* pane);
 /// The body (0x7100a50750) has not been decompiled yet; only its signature is known.
 void setAnimFrameFromNameSuffixNumber(const sead::SafeString& mane_name, eui::Animator* animator,
                                       const sead::SafeString& name);
+
+class ScreenShopHorse;
+
+/// Initialises @a info's colours and texture names to their defaults.
+/// The body (0x7100a5090c) has not been decompiled yet; only its signature is known.
+void initHorseColorInfoDefaults(HorseColorInfo* info);
+
+/// Applies the mane colour to the hair material of @a screen.
+/// The body (0x7100a510f4) has not been decompiled yet; only its signature is known.
+void setShopHorseManeColorMaybe(ScreenShopHorse* screen, f32 r, f32 g, f32 b, f32 a);
 
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.

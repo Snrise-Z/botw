@@ -43,6 +43,9 @@ public:
     /// Requests that the constraint be activated in the physics world (0x7100f69ff0).
     void enable();
 
+    /// Whether the constraint is enabled (bit 0 of the state flags).
+    bool isEnabled() const { return mFlags & 1; }
+
 private:
     u8 _08[0x28];
     /// Bodies that have not been added to the physics world yet (fallback for getBodyOrPending).

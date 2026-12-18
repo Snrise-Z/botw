@@ -5,6 +5,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
+#include "Game/Actor/actGearASFrameRange.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -18,6 +19,8 @@ class CharacterController;
 }
 
 namespace uking::act {
+
+class HorseJumpChecker;
 
 /// Controls the animation state machine (AS) of a rideable actor such as a horse.
 class RideableBase {
@@ -39,28 +42,108 @@ public:
         /// Marks the AS controller so that the AS played by playASByName is applied forcefully.
         void requestASForce();
 
+        /// Updates the animation state machine of the rideable.
+        /// @param frameScale   scale applied to the frame value of the gear animations
+        /// @param gearRate     scale applied to the gear-top ramp
+        /// @param useGearTop   whether the gear-top slot may be started
+        /// @param resetGearSlot whether the gear slot animation must be reset even when the gear
+        ///                      did not change
+        void update(f32 frameScale, f32 gearRate, bool useGearTop, bool resetGearSlot);
+
+        /// Resets the gear animations and the gear-top ramp. @a clearRequestedGear also drops the
+        /// gear that has been requested.
+        void reset(bool clearRequestedGear, bool immediate);
+
+        /// Resets the animation on the sequence at (@a seq_set, @a seq_idx). @a immediate
+        /// requests the sequence to be reset without waiting for the animation to end.
+        void resetSlot(s32 seq_set, s32 seq_idx, bool immediate);
+
+        /// Resets the animation on the sequence at (@a seq_set, @a seq_idx) immediately.
+        void resetSlotImmediate(s32 seq_set, s32 seq_idx);
+
+        /// Plays the animation @a name, synchronising the sequence at (@a slot, @a hybrid_slot)
+        /// with the sequence at (@a seq_bank, @a seq_bank2).
+        void playASOnSlot(const sead::SafeString& name, s32 slot, s32 hybrid_slot, s32 seq_bank,
+                          s32 seq_bank2);
+
+        /// Plays the animation @a name on the sequence at (@a seq_set, @a slot).
+        void setASOnSlot(const sead::SafeString& name, s32 seq_set, s32 slot);
+
+        /// Advances the gear-top ramp by @a value.
+        void updateGearAS(f32 value);
+
+        /// Synchronises the animation of the sub slot with the gear slots.
+        void syncSubSlotAS();
+
+        /// Sets the weight of the animation of @a seq_idx on the main sequence set; the sub slot
+        /// set follows when this controller uses one.
+        void setGearSlotWeight(s32 seq_idx, f32 weight);
+
         // 0x00
         ksys::as::ASList* mASList;
+        /// The animal move type that is currently applied.
         // 0x08
-        u8 _8;
+        u8 mGearType;
         /// The gear the horse is currently in.
         // 0x09
         u8 mCurrentGear;
+        /// The animal move type that has been requested but not applied yet.
         // 0x0a
-        u8 _a;
+        u8 mRequestedGearType;
         /// The gear that has been requested but not applied yet.
         // 0x0b
         u8 mRequestedGear;
+        /// Timer of the blend between two gears, in frames.
         // 0x0c
-        u8 _c[0x2e - 0x0c];
+        f32 mGearTransitionTimer;
+        /// Duration of the blend between two gears, in frames.
+        // 0x10
+        f32 mGearTransitionDuration;
+        // 0x14: not touched by the decompiled code yet.
+        u32 _14;
+        /// Checks the jump arc of the horse.
+        // 0x18
+        HorseJumpChecker* mJumpChecker;
+        /// Timer of the gear-top ramp, in frames; negative while no ramp is running.
+        // 0x20
+        f32 mGearTopTimer;
+        /// Rate at which the gear-top ramp's timer advances.
+        // 0x24
+        f32 mGearTopTimerRate;
+        /// Strength of the jump that starts a gear-top ramp, between 0 and 1.
+        // 0x28
+        f32 mGearTopJumpParam;
+        /// State of the gear-top ramp.
+        // 0x2c
+        u8 mGearTopASState;
+        /// State of the sub slot animation.
+        // 0x2d
+        u8 mSubSlotState;
+        /// The gear slot (1 or 2) that the gear animations are played on.
         // 0x2e
         s8 mGearSlot;
         // 0x2f
-        u8 _2f[0x52 - 0x2f];
+        u8 _2f;
+        /// The AS that is currently requested.
+        // 0x30
+        sead::SafeString mCurrentASName;
+        /// The AS that has been requested and is waiting to be played.
+        // 0x40
+        sead::SafeString mPendingASName;
+        /// The slot that mCurrentASName was played on.
+        // 0x50
+        s8 mCurrentASSlot;
+        /// The slot that the pending AS should be played on.
+        // 0x51
+        s8 mPendingASSlot;
         /// Flags for the AS requests that are pending on this controller.
         // 0x52
         u16 mASRequestFlags;
+        /// The AS name that is playing on each of the three gear slots.
+        // 0x58
+        sead::SafeString mSlotASNames[3];
     };
+    KSYS_CHECK_SIZE_NX150(ASController, 0x88);
 
     /// Returns the gear slot to use for the current animation.
     s32 getGearSlotMaybe() {
@@ -101,8 +184,8 @@ public:
     // 0x18
     ASController mASController;
 
-    // 0x70: fields that have not been decompiled yet.
-    u8 _70[0x148 - 0x70];  // 0x70
+    // 0xa0: fields that have not been decompiled yet.
+    u8 _a0[0x148 - 0xa0];  // 0xa0
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
     // 0x154: fields that have not been decompiled yet.
@@ -129,5 +212,21 @@ extern const sead::SafeString cASNameRideableFall;
 extern const sead::SafeString cASNameRideableEatCarriedItem;
 /// AS name played while a Lynel is being ridden.
 extern const sead::SafeString cASNameRideableRodeo;
+/// AS name played while the rideable is dying.
+extern const sead::SafeString cASNameRideableDead;
+/// AS name played while the rideable is drowning.
+extern const sead::SafeString cASNameRideableDrown;
+/// AS name played when the rideable has sprained a leg in gear 1.
+extern const sead::SafeString cASNameRideableSprainGear1;
+/// AS name played while the rideable is waiting.
+extern const sead::SafeString cASNameRideableWait;
+/// AS name played while the rideable is waiting for a light.
+extern const sead::SafeString cASNameRideableWaitLight;
+
+/// AS names of the gear animations, indexed by animal move type and gear.
+extern sead::FixedSafeString<32> sAnimalGearASNames[6][5];
+
+/// The frame ranges of the gear animations in which the gear may be switched.
+extern const GearASFrameRange cGearSwitchFrameRanges[2];
 
 }  // namespace uking::act

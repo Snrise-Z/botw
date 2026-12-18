@@ -140,6 +140,9 @@ bool hasPlayerProc();
 /// Acquires the player actor into `accessor`.
 void acquirePlayerActor_0(ksys::act::ActorLinkConstDataAccess* accessor);
 
+/// Returns the player actor from the player info singleton, or null if there is none.
+PlayerBase* getPlayerActorFromInfo();
+
 }  // namespace uking::act
 
 namespace uking {

@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns the body that the shaft is attached to; the base class has none.
+    virtual ksys::phys::RigidBody* getMainRigidBody();
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai
