@@ -36,6 +36,14 @@ public:
     /// Sets the frame of the sequence's animation.
     void setFrame(f32 frame);
 
+    /// Resets the frame of the sequence's animation to @a frame.
+    /// The body (0x7101163298) has not been decompiled yet; only its signature is known.
+    void resetFrame(f32 frame);
+
+    /// Sets the playback rate of the sequence's animation.
+    /// The body (0x7101163100) has not been decompiled yet; only its signature is known.
+    void setRate(f32 rate);
+
     /// Returns the name of the AS assigned to this sequence, or an empty string if no animation
     /// object is bound.
     const sead::SafeString& getASName() const;
