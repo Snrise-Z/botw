@@ -30,7 +30,13 @@ public:
     /// currently driving a node.
     sead::SafeString mCurrentNodeName;  // 0x88
 
-    u8 _98[0x8c];  // 0x98..0x123
+    u8 _98[0x20];  // 0x98..0xb7
+
+    /// Name of the timeline node the NPC is currently moving along. The traveler AIs only update
+    /// the NPC's route entry point while this is non-empty; bad weather clears it.
+    sead::SafeString mMoveNodeName;  // 0xb8
+
+    u8 _c8[0x5c];  // 0xc8..0x123
 
     /// Set while the NPC's terror AI is running. It is not the byte the actor's Talk/LockOn
     /// attention update gates on; that check reads 0x125.

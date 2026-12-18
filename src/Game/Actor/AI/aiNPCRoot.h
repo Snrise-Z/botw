@@ -19,6 +19,13 @@ public:
     void onPreDelete() override;
     bool hasPreDeleteCb() override;
 
+    /// Switches the NPC back to its default "Timeline" state.
+    /// The body (0x71004dcbb0) has not been decompiled yet; only its signature is known.
+    virtual void changeToDefaultState();
+    /// Clears the state that was set when the NPC was last attacked.
+    /// The body (0x71004d9608) has not been decompiled yet; only its signature is known.
+    void resetAttackedState();
+
 protected:
     // static_param at offset 0x38
     const int* mReleaseInterest2Time_s{};

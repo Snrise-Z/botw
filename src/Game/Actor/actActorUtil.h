@@ -380,6 +380,14 @@ s32 getWaterHeight(f32* out, const sead::Vector3f& pos);
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 
+/// Marks the attacked NPC as saved (i.e. as having granted its reward).
+/// The body (0x71007136bc) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSavedIfRewarded(ksys::act::Actor* actor);
+
+/// Sets whether the attacked NPC's "saved" flag is set.
+/// The body (0x7100713780) has not been decompiled yet; only its signature is known.
+void setAttackedNpcSetSavedFlag(ksys::act::Actor* actor, bool flag);
+
 /// Removes the given @a flags from all of the noticed actor links in @a links.
 void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 
