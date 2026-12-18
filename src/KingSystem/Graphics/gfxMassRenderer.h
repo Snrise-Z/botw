@@ -41,6 +41,14 @@ public:
         bool mEnabled;             // 0x24
     };
 
+    enum class Flags : u32 {
+        /// Set while the mass renderer's fade value is greater than 0 (it is fading out).
+        Fading = 0x4,
+    };
+
+    /// Clears the fade flag, e.g. when the mass renderer is restored after a reset.
+    void clearFading() { mFlags &= ~static_cast<u32>(Flags::Fading); }
+
     /// Initialises the renderer: allocates the group pool, creates and binds the three models and
     /// sets up the work heap if the config provides one.
     void init(const Config& config);

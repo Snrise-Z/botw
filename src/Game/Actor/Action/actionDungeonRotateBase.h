@@ -20,6 +20,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Angular velocity of the current rotation, in radians per frame.
+    f32 getCurrentRotateSpeed() const { return mCurrentRotateSpeed; }
+
 protected:
     void calc_() override;
 
@@ -59,38 +62,15 @@ protected:
     f32 _7c{};
     // 0x80
     f32 mCurrentRotRad{};
-    // 0x84
-    f32 mCurrentRotSpeed{};
+    /// Angular velocity of the current rotation, in radians per frame.
+    f32 mCurrentRotateSpeed = 0.0f;  // 0x84
     // 0x88
-    f32 mTargetRotSpeed{};
-    // 0x8c
-    f32 mRotAccel{};
+    u8 _88[0x8]{};
     // 0x90
     ksys::phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup{};
     // 0x98
-    s32 mFieldBodyGroupIdx{};
-    // 0x9c
-    u8 _9c[4]{};
-    // 0xa0
-    void* _a0{};
-    // 0xa8
-    void* _a8{};
-    // 0xb0
-    s32 _b0{};
-    // 0xb4
-    s16 _b4{};
-    // 0xb6
-    u8 _b6[2]{};
-    // 0xb8
-    f32 _b8{};
-    // 0xbc
-    f32 _bc{};
-    // 0xc0
-    f32 _c0{};
-    // 0xc4
-    u8 _c4{};
-    // 0xc5
-    u8 _c5[3]{};
+    u8 _98[0x30]{};
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateBase, 0xc8);
 
 }  // namespace uking::action

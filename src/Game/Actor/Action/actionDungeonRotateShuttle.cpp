@@ -33,7 +33,7 @@ void DungeonRotateShuttle::loadParams_() {
 void DungeonRotateShuttle::calc_() {
     DungeonRotateBase::calc_();
 
-    const f32 rate = mCurrentRotSpeed * ksys::VFR::instance()->getDeltaFrame();
+    const f32 rate = mCurrentRotateSpeed * ksys::VFR::instance()->getDeltaFrame();
     bool done;
     if (mCurrentRotRad < mTargetRotRad) {
         const f32 next = mCurrentRotRad + rate;

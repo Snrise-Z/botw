@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <gfx/seadViewport.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
@@ -148,14 +149,19 @@ public:
         BufferData mBufferData[3];         // 0x04b8
         agl::RenderBuffer mRenderBuffer1;  // 0x29d8
         agl::RenderTargetColor mColor1;    // 0x2a40
-        u64 _2bb8;                         // 0x2bb8
-        agl::TextureSampler mSampler1;     // 0x2bc0
-        sead::Viewport mViewport1;         // 0x2d30
-        agl::RenderBuffer mRenderBuffer2;  // 0x2d58
-        agl::RenderTargetColor mColor2;    // 0x2dc0
-        u64 _2f38;                         // 0x2f38
-        agl::TextureSampler mSampler2;     // 0x2f40
-        sead::Viewport mViewport2;         // 0x30b0
+        /// The colour texture of the half resolution reduced buffer that beginHalfBuffer()
+        /// allocates and endHalfBuffer() releases.
+        agl::TextureData* mHalfColorTexture;  // 0x2bb8
+        agl::TextureSampler mSampler1;        // 0x2bc0
+        sead::Viewport mViewport1;            // 0x2d30
+        agl::RenderBuffer mRenderBuffer2;     // 0x2d58
+        agl::RenderTargetColor mColor2;       // 0x2dc0
+        /// The colour texture of the quarter resolution reduced buffer that beginQuarterBuffer()
+        /// allocates and endQuarterBuffer() releases; it is the second mip level of
+        /// mHalfColorTexture when the reduced buffer keeps a mip level for it.
+        agl::TextureData* mQuarterColorTexture;  // 0x2f38
+        agl::TextureSampler mSampler2;           // 0x2f40
+        sead::Viewport mViewport2;               // 0x30b0
         /// The colour target texture of the anti-aliased buffer that
         /// replaceRenderBufferToAABuffer() allocates; releaseAABuffer() hands it over to the colour
         /// target of the full resolution buffer.
@@ -181,11 +187,22 @@ public:
     enum Option : u32 {
         /// Allocates the hierarchical Z buffer of the full resolution depth target.
         Option_EnableHiZ = 1 << 0,
+        /// The reduced buffer passes are skipped: beginHalfBuffer() reports that the reduced
+        /// buffer is not available, while the quarter resolution buffer pass draws into the
+        /// target that is already bound and endHalfBuffer()/endQuarterBuffer() do nothing.
+        Option_DisableReducedBuffer = 1 << 4,
         /// Allocates the hierarchical Z buffer of the half and quarter resolution depth targets.
         Option_EnableHiZReduced = 1 << 8,
+        /// Draws the reduced buffer pass with the edge adjust variations of the shader.
+        Option_ReducedBufferEdgeAdjust = 1 << 11,
+        /// Allocates the colour texture of the half resolution reduced buffer with a second mip
+        /// level, which the quarter resolution buffer pass then reuses as its colour target.
+        Option_ReducedBufferMip = 1 << 12,
         /// Renders the half and quarter resolution depth buffers with the depth reduce variation
         /// of the normalized linear depth shader.
         Option_DepthReduce = 1 << 18,
+        /// Draws the reduced buffer pass without blending it onto the full resolution buffer.
+        Option_DisableReducedBufferBlend = 1 << 28,
     };
 
     /// Switches that change how the render buffers are cleared and drawn.
@@ -204,8 +221,12 @@ public:
         DebugFlag_LinearCopyFilter = 1 << 5,
         /// Skips the texture barrier that follows the normalized linear depth passes.
         DebugFlag_DisableTextureBarrier = 1 << 6,
+        /// Skips the draw of the reduced buffer pass onto the full resolution buffer.
+        DebugFlag_DisableReducedBufferDraw = 1 << 9,
         /// Skips the draw of the half resolution colour buffer pass.
         DebugFlag_DisableHalfBuffer = 1 << 10,
+        /// Skips the clear of the half resolution reduced buffer colour target.
+        DebugFlag_DisableReducedBufferClear = 1 << 11,
     };
 
     /// The work allocRenderBuffer() does after it has allocated the buffers.
@@ -312,12 +333,17 @@ private:
     agl::TextureFormat mDepthFormat;  // 0x024
     /// The format of the colour target of the half resolution buffer.
     agl::TextureFormat mHalfColorFormat;  // 0x028
-    u8 _2c[0x3c - 0x2c];                  // 0x02c
+    /// The format of the colour texture of the half resolution reduced buffer.
+    agl::TextureFormat mReducedBufferFormat;  // 0x02c
+    u8 _30[0x3c - 0x30];                      // 0x030
     /// The texture format of the full resolution normalized linear depth buffer.
     agl::TextureFormat mNLDFormat;  // 0x03c
     /// The texture format of the reduced normalized linear depth pass.
     agl::TextureFormat mNLDHalfFormat;  // 0x040
-    u8 _44[0xc0 - 0x44];                // 0x044
+    u8 _44[0xa8 - 0x44];                // 0x044
+    /// The colour the reduced buffer passes clear their colour targets with.
+    sead::Color4f mReducedBufferClearColor;  // 0x0a8
+    u8 _b8[0xc0 - 0xb8];                     // 0x0b8
 };
 KSYS_CHECK_SIZE_NX150(RenderBufferContext, 0xc0);
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <environment/aglEnvObj.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>
 #include <math/seadMatrix.h>
@@ -67,23 +68,40 @@ public:
     /// The dynamic depth shadows of the scene and the cameras and projections they need.
     class DepthShadowInfo : public agl::utl::IParameterObj {
     public:
+        /// The cascade count the depth shadows are created with when cascading is enabled.
+        static constexpr s32 cMaxCascadeNum = 4;
+
         void
         initialize(int cascade_num, const ModelSceneConfig* config, ModelSceneShadow* shadow,
                    void (ModelSceneShadow::*callback)(const agl::sdw::DepthShadow::CallbackArg&)
                        const,
                    sead::Heap* heap);
+        ~DepthShadowInfo();
 
         s32 getCascadeNum() const { return mCascadeNum; }
         agl::sdw::DepthShadow* getDepthShadows() const { return mDepthShadows; }
 
     private:
+        friend class ModelSceneShadow;
+
         s32 mCascadeNum;                       // 0x30
         agl::sdw::DepthShadow* mDepthShadows;  // 0x38
-        s32 mCameraNum;                        // 0x40
-        sead::DirectCamera* mCameras;          // 0x48
-        s32 mProjectionNum;                    // 0x50
+        /// The number of cameras of one shadow cascade.
+        s32 mCameraNum;  // 0x40
+        /// The number of cascades the cameras are spread over.
+        s32 mCameraCascadeNum;         // 0x44
+        sead::DirectCamera* mCameras;  // 0x48
+        /// The number of projections of one shadow cascade.
+        s32 mProjectionNum;  // 0x50
+        /// The number of cascades the projections are spread over.
+        s32 mProjectionCascadeNum;             // 0x54
         sead::DirectProjection* mProjections;  // 0x58
-        u8 _60[0x108 - 0x60];                  // 0x60
+        /// The name of the light the shadow belongs to.
+        agl::utl::Parameter<sead::FixedSafeString<32>> mLightName;  // 0x60
+        /// The type of the light the shadow belongs to.
+        agl::utl::Parameter<sead::FixedSafeString<32>> mLightType;  // 0xb0
+        /// The light the shadow belongs to, resolved from mLightName and mLightType.
+        agl::env::EnvObj* mLight;  // 0x100
     };
     KSYS_CHECK_SIZE_NX150(DepthShadowInfo, 0x108);
 
