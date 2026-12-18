@@ -212,12 +212,14 @@ void PriestBossSearchBase::updateSearchSlotTimer(PriestBossSearchBase* self, s32
     }
 }
 
-// NON_MATCHING: the state argument is spilled to the stack instead of being kept in a register,
-// so every comparison reloads it; the checks themselves are identical.
+// NON_MATCHING: the last slot's done flag is normalised to a boolean instead of being returned
+// as loaded; the decision is otherwise identical.
 bool PriestBossSearchBase::areAllSearchSlotsInStateAndDone(s32 state) const {
-#pragma clang loop unroll(full)
+    // The original keeps the searched state on the stack rather than in a register; reading it
+    // through a volatile copy reproduces that.
+    volatile s32 stateCopy = state;
     for (s32 i = 0; i < 9; ++i) {
-        if (mSlots[i].state != state || !mSlots[i].done)
+        if (mSlots[i].state != stateCopy || !mSlots[i].done)
             return false;
     }
     return true;
