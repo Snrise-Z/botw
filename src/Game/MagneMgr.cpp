@@ -34,7 +34,7 @@ MessageReceiverMagneFollowRatio::MessageReceiverMagneFollowRatio() {
 
 MessageReceiverMagneFollowRatio::~MessageReceiverMagneFollowRatio() = default;
 
-int MessageReceiverMagneFollowRatio::receive(const ksys::Message& message) {
+bool MessageReceiverMagneFollowRatio::receive(const ksys::Message& message) {
     if (message.getType().value != behavior::MessageSenderMagneFollowRatio::cMessageType)
         return false;
 

@@ -11,7 +11,7 @@ MessageReceiverTeachPlayerInArea::~MessageReceiverTeachPlayerInArea() = default;
 
 // NON_MATCHING: the destination address for the link copy is materialised after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
-int MessageReceiverTeachPlayerInArea::receive(const ksys::Message& message) {
+bool MessageReceiverTeachPlayerInArea::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

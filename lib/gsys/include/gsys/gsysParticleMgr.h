@@ -35,12 +35,16 @@ class ParticleDrawArg;
 class ParticleScene;
 
 /// The draw information ParticleMgr::preCalc() leaves in the group info of a core; the masks
-/// ParticleMgr::isEnableDrawInfo() tests it with.
+/// ParticleMgr::isEnableDrawInfo() tests it with. A pass checks the particles bit to draw the
+/// group in its indirect pass.
 enum ParticleDrawInfo : u16 {
     /// Some core's particle system state holds particles of the group.
     ParticleDrawInfo_Particles = 1 << 0,
     /// Some core's particle system state holds emitter set flags of the group.
     ParticleDrawInfo_Flags = 1 << 1,
+
+    /// The particle bit as the pass that draws the group indirectly names it.
+    ParticleDrawInfo_Indirect = ParticleDrawInfo_Particles,
 };
 
 /// Manages the particles of every effect in the game.
@@ -85,6 +89,8 @@ public:
 
     /// True if the given particle groups have to be drawn for the given pass mask.
     bool isNeedDraw(const s32* groups, s32 count, u32 mask) const;
+    /// True if the draw info of the given particle groups matches \a info.
+    bool isEnableDrawInfo(const s32* groups, s32 count, ParticleDrawInfo info) const;
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;

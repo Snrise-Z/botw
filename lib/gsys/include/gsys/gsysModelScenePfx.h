@@ -22,6 +22,7 @@ class Bloom;
 namespace gsys {
 
 class ModelSceneContext;
+class ModelSceneGI;
 class ParticleScene;
 
 /// The component that owns the scene's particles.
@@ -38,6 +39,10 @@ public:
 
     ModelScenePfx();
     ~ModelScenePfx();
+
+    /// Updates the particles of the scene for the given global illumination and fade value.
+    void calc(const ModelSceneGI& gi, f32 fade, bool param);
+    void calcView(const ModelSceneContext& context, bool param);
 
     void calcGPU();
     void calcGPUDrawBackGround() const;

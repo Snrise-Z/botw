@@ -16,7 +16,7 @@ class MessageReceiverAwarenessNoticeMaybe : public uking::act::MessageReceiverLi
 public:
     ~MessageReceiverAwarenessNoticeMaybe() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     struct Payload {

@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionEnemyRigidBodySpinDie.h"
 
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 EnemyRigidBodySpinDie::EnemyRigidBodySpinDie(const InitArg& arg) : EnemyRigidBodyDieBase(arg) {}
@@ -29,6 +31,20 @@ void EnemyRigidBodySpinDie::loadParams_() {
 
 void EnemyRigidBodySpinDie::calc_() {
     EnemyRigidBodyDieBase::calc_();
+}
+
+bool EnemyRigidBodySpinDie::RigidBodyFilter::invoke(ksys::phys::RigidBody* body,
+                                                    ksys::phys::RigidBody* candidate) {
+    switch (candidate->getContactLayer().value()) {
+    case ksys::phys::ContactLayer::EntityObject:
+    case ksys::phys::ContactLayer::EntityGroundObject:
+    case ksys::phys::ContactLayer::EntityGround:
+    case ksys::phys::ContactLayer::EntityGroundSmooth:
+    case ksys::phys::ContactLayer::EntityGroundRough:
+        return true;
+    default:
+        return false;
+    }
 }
 
 }  // namespace uking::action

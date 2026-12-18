@@ -86,8 +86,6 @@ void AttackGrave::leave_() {
 
 void AttackGrave::loadParams_() {}
 
-// NON_MATCHING: the compiler places the `return false` block before the flag-reset block instead
-// of after it; the instructions and the function size are otherwise identical.
 bool AttackGrave::handleMessage_(const ksys::Message& message) {
     if (mDetonateBombReceiver.receive(message) & 1)
         return true;

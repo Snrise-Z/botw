@@ -21,7 +21,7 @@ public:
 
     /// Copies the message's payload into this object.
     /// @return true if the message was handled.
-    virtual int receive(const ksys::Message& message) = 0;
+    virtual bool receive(const ksys::Message& message) = 0;
 
     /// Clears the payload that receive() copied into this receiver. The default implementation
     /// does nothing; receivers that store a payload override it.

@@ -12,7 +12,7 @@ namespace uking::ai {
 /// Receives the message telling the rider that the horse ride chase battle failed.
 class MessageReceiverHorseRideChaseFail : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Clears the received flag and the link to the sender.

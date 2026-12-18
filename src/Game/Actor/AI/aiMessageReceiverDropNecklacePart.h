@@ -16,7 +16,7 @@ class MessageReceiverDropNecklacePart : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverDropNecklacePart() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// The actor the message refers to.

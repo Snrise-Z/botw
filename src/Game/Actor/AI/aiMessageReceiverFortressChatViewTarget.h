@@ -13,7 +13,7 @@ class MessageReceiverFortressChatViewTarget : public uking::act::MessageReceiver
 public:
     ~MessageReceiverFortressChatViewTarget() override = default;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Clears the received flag and the receiver's link.
