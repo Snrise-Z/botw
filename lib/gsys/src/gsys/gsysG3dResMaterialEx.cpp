@@ -225,8 +225,8 @@ void G3dResMaterialEx::searchResShaderProgram(ShaderSearchResult* result,
 
 // NON_MATCHING: the mask test and the conditional select use their operands in the opposite order,
 // so the same pointer is returned with the opposite condition.
-nn::g3d::ShadingModelObj*
-G3dResMaterialEx::getShadingModelObj(ModelEnum::ShaderAssignType type) const {
+auto G3dResMaterialEx::getShadingModelObj(ModelEnum::ShaderAssignType type) const
+    -> nn::g3d::ShadingModelObj* {
     if ((mShader.getAssignTypeMask() & (1u << static_cast<s32>(type))) == 0)
         return nullptr;
 
