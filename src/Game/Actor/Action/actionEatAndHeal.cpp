@@ -46,9 +46,11 @@ void EatAndHeal::calc_() {
     AnimalEatAction::calc_();
 }
 
-// NON_MATCHING: the compiler folds the constant timer index and drops the range check that
-// SafeArray::operator[] would emit, and it places the ActorLinkConstDataAccess a few stack slots
-// further up; the same calls, field accesses and control flow are performed otherwise.
+// NON_MATCHING: codegen only; the two bodies are semantically identical. The timer index is the
+// constant 17, which is always inside the 19-entry SafeArray, so the compiler folds the redundant
+// bounds check that SafeArray emits and keeps the index in a register instead of spilling it. It
+// also assigns the ActorLinkConstDataAccess a different stack slot. Every call, field access and
+// branch is the same.
 bool EatAndHeal::applyEatEffect() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (!ksys::act::acquireActor(mTargetActor_d, &accessor))
@@ -76,8 +78,9 @@ bool EatAndHeal::applyEatEffect() {
             // Stop eating and start the power-up-food cooldown timer.
             wolf->mFlags.reset(0x1c00);
             wolf->mFlags.set(0x1800);
-            wolf->resetTimer(0x11);
-            wolf->setTimerRate(0x11, -1.0f);
+            const s32 timer_index = 0x11;
+            wolf->resetTimer(timer_index);
+            wolf->setTimerRate(timer_index, -1.0f);
         }
         return true;
     }
