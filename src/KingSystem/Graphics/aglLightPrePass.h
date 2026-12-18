@@ -118,9 +118,6 @@ public:
     /// Updates the GPU data of the built-in light managers and of every user light manager.
     void updateGPU() const;
 
-    /// Creates the light buffer texture of the given view and returns it.
-    agl::TextureData* createLightBuffer_(agl::DrawContext* draw_context, int view_index, u32 width,
-                                         u32 height, bool arg1, bool arg2) const;
     /// Releases the light buffer texture that was created for the given view.
     void release(int view_index) const;
 

@@ -227,9 +227,8 @@ void GBuffer::forwardPreShadingStepForXlu(agl::DrawContext* draw_context, int) {
                       agl::TextureCompSel::cTextureCompSel_R);
 }
 
-// NON_MATCHING: the original stores the raw value 4 in the shader mode field, which has no
-// enumerator, and leaves the pending optimize type untouched; changeShaderMode is the only
-// available accessor and also stores the optimize type, so the store becomes a call.
+// NON_MATCHING: mShaderMode is private and the stored value 4 has no enumerator; the only
+// accessor is changeShaderMode, which stores the mode byte, so the store compiles to a call.
 void GBuffer::endPreShading(agl::DrawContext* draw_context) {
     invalidateGPUWriteCachePreShading(draw_context, sead::SafeStringBase<char>::cEmptyString);
 
