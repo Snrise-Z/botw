@@ -21,6 +21,9 @@ protected:
     void playStartAS() override;
     void playJumpingAS() override;
     void playEndAS() override;
+    bool hasStartAS() override;
+    bool hasJumpingAS() override;
+    bool hasEndAS() override;
 
     // static_param at offset 0xa0
     sead::SafeString mPreJumpAS_s{};

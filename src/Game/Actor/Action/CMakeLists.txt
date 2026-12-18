@@ -1821,6 +1821,8 @@ target_sources(uking PRIVATE
   actionInWaterSelForkASPlay.h
   actionIsMorphEndASPlay.cpp
   actionIsMorphEndASPlay.h
+  actionIsPlayerProfileActorFilter.cpp
+  actionIsPlayerProfileActorFilter.h
   actionItemAmiiboCreateFromDropTable.cpp
   actionItemAmiiboCreateFromDropTable.h
   actionItemAmiiboSelectDropTable.cpp

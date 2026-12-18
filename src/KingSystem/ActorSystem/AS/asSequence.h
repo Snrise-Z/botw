@@ -19,6 +19,13 @@ public:
     /// Whether the animation on this sequence is currently being played.
     bool isPlaying() const;
 
+    /// Whether an animation object is bound to this sequence.
+    bool hasAnim() const;
+
+    /// Whether the frame @a frame of the animation of this sequence lies in the range of the
+    /// sequence that this one was linked to with linkSequences().
+    bool isFrameInRange(f32 frame) const;
+
     /// Whether the animation on this sequence has finished playing.
     /// The body (0x7101162fe8) has not been decompiled yet; only its signature is known.
     bool isFinished() const;

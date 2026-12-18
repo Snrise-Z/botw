@@ -33,6 +33,8 @@ public:
     enum Flags : u16 {
         /// Gates the screen's update: the update is skipped while this flag is clear.
         Flag_UpdateEnabled = 1 << 0,
+        /// Whether the screen may close itself once the box cursor is active.
+        Flag_CanCloseByBoxCursor = 1 << 6,
     };
 
     /// Bits of mAnimFlags; the animation handlers set them as the transitions play.
