@@ -1,6 +1,12 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
+#include "Game/Actor/actSiteBoss.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +22,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    void changeToFireProjectileChild(const sead::Vector3f& pos);
+
     // static_param at offset 0x38
     const int* mIgnitionNum_s{};
     // static_param at offset 0x40
@@ -24,6 +34,13 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x58
     ksys::act::BaseProcLink* mTargetActor_d{};
+    // 0x60
+    bool mIsWaitingForChildDevices{};
+    // 0x64
+    sead::Matrix33f mRotationMtx;
+    // 0x88
+    ksys::Timer mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossThrowIceRoot, 0x98);
 
 }  // namespace uking::ai

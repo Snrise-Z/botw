@@ -35,6 +35,9 @@ public:
     /// Updates the shape's position unless the shape's position is locked.
     void setPosition(const sead::Vector3f& position);
 
+    /// Updates the shape's rotation from the rotation part of the given matrix.
+    void setRotate(const sead::Matrix34f& matrix);
+
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
 

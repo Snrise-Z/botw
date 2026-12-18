@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "Game/Actor/AI/aiEnemyRecognizeTargetBase.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
@@ -14,6 +16,9 @@ public:
     void loadParams_() override;
 
 protected:
+    friend void requestCreateEquippedActor(EnemyRecognizeTarget* ai, const sead::Vector3f& pos,
+                                           const sead::Vector3f& dir);
+
     // map_unit_param at offset 0x128
     sead::SafeString mEquipItem1_m{};
     // map_unit_param at offset 0x138

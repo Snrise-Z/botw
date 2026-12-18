@@ -45,7 +45,7 @@ void PlayerWakeBoardReady::enter_(ksys::act::ai::InlineParamPack* params) {
         static_cast<uking::act::Player*>(mActor)->mRagdoll->mWakeBoardPhysics->mRider = mActor;
     }
 
-    static_cast<uking::act::Player*>(mActor)->mIsWakeBoardReady = acquireOrSpawnSandSeal();
+    static_cast<uking::act::Player*>(mActor)->mIsChildActorReady = acquireOrSpawnSandSeal();
     static_cast<uking::act::Player*>(mActor)->mIsWakeBoardStarted = false;
     auto* player = static_cast<uking::act::Player*>(mActor);
     player->mWaterFallClimbSpeed.value = 0.0f;
@@ -148,8 +148,8 @@ bool PlayerWakeBoardReady::acquireOrSpawnSandSeal() {
 }
 
 void PlayerWakeBoardReady::calc_() {
-    if (!static_cast<uking::act::Player*>(mActor)->mIsWakeBoardReady) {
-        static_cast<uking::act::Player*>(mActor)->mIsWakeBoardReady = acquireOrSpawnSandSeal();
+    if (!static_cast<uking::act::Player*>(mActor)->mIsChildActorReady) {
+        static_cast<uking::act::Player*>(mActor)->mIsChildActorReady = acquireOrSpawnSandSeal();
         return;
     }
 
