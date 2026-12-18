@@ -27,6 +27,7 @@ namespace uking::act {
 class DropData;
 class FootRotationRideInfo;
 class HeldState;
+class IPlayer;
 class Rideable;
 }  // namespace uking::act
 
@@ -561,8 +562,8 @@ public:
     virtual ActorContactCollector* getContactCollector();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
-    /// Returns the actor's ride info, or null if it is not a rideable-related actor.
-    virtual void getRideInfoMaybe();
+    /// Returns the player interface embedded in player actors, or null for every other actor.
+    virtual uking::act::IPlayer* getIPlayer();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual uking::act::Rideable* getRideableUnchecked();
@@ -726,6 +727,9 @@ public:
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
+
+    /// Returns the impulse data recorded for this actor, if it has any.
+    ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
 
     void onAiEnter(const char* name, const char* context);
 

@@ -16,10 +16,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mTimeLimit_s{};
     // static_param at offset 0x40
     const bool* mIsCountDown_s{};
+    /// Only zero-initialised by the constructor. No code in the binary reads or writes it, so the
+    /// value it is meant to hold is unknown; it is kept to preserve the class layout.
+    /* 0x48 */ u32 _48{};
 };
+KSYS_CHECK_SIZE_NX150(EventTimeRoot, 0x50);
 
 }  // namespace uking::ai

@@ -67,6 +67,10 @@ void finalizeASWorkTable(WorkEntry* entry);
 /// Walks the list of objects pointed to by @a list and deletes them.
 void destroyObjectList(void** list);
 
+/// Links the animation of the sequence at (@a set_a, @a seq_a) in @a a to the frame range of the
+/// sequence at (@a set_b, @a seq_b) in @a b.
+void linkSequences(ASList* a, ASList* b, s32 set_a, s32 set_b, s32 seq_a, s32 seq_b);
+
 /// Constructs the names of the eight slots stored at @a names.
 void initSlotNames(void* names);
 
@@ -74,6 +78,8 @@ void initSlotNames(void* names);
 f32 getSlotFrame(void* slot);
 /// Callback used by ASList::getSequenceValue to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
+/// Callback used by ASList::getSequenceValue to read the end frame of a sequence slot.
+f32 getSlotEndFrame(void* slot);
 
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
@@ -228,6 +234,10 @@ public:
     /// The body (0x710115d0ac) has not been decompiled yet; only its signature is known.
     void resetBone();
 
+    /// Re-resolves #mBoneIndex from the saved bone name, or sets it to -1 if the name is empty.
+    /// The body (0x710115cd0c) has not been decompiled yet; only its signature is known.
+    void updateBoneIndex();
+
     /// Collects the animation bind targets of every sequence set, applies them to the model's
     /// animation and drops the bind entries that are no longer targeted. @a force is stored in the
     /// bind target context; its meaning is not known yet.
@@ -253,6 +263,16 @@ public:
 
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
+
+    /// Sets the weight of the animation of the sequence at (@a set_idx, @a seq_idx). When the
+    /// sequence set is bound to the bone pair of this list, the pending partial animation update
+    /// is dropped.
+    void setSequenceWeight(s32 set_idx, s32 seq_idx, f32 weight) const;
+
+    /// Returns whether the frame @a frame of the animation at (@a set_idx, @a seq_idx) lies in the
+    /// range of the sequence that the sequence was linked to. No such sequence also counts as
+    /// being out of range.
+    bool isFrameInRange(s32 set_idx, s32 seq_idx, f32 frame) const;
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);
@@ -294,10 +314,19 @@ public:
     private:
         friend class ASList;
 
-        u8 _0[0x20];                        // 0x00
+        u8 _0[0x14];  // 0x00
+        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
+        /// reached its end.
+        f32 mProgress = 0.0f;               // 0x14
+        u8 _18[8];                          // 0x18
         sead::Buffer<Sequence> mSequences;  // 0x20
         void* _30 = nullptr;                // 0x30
         u8 _38[0x18];                       // 0x38
+
+    public:
+        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
+        /// reached its end.
+        f32 getProgress() const { return mProgress; }
     };
     static_assert(sizeof(SequenceSet) == 0x50);
 

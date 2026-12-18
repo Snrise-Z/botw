@@ -118,6 +118,9 @@ public:
     /// Updates the GPU data of the built-in light managers and of every user light manager.
     void updateGPU() const;
 
+    /// Releases the light buffer texture that was created for the given view.
+    void release(int view_index) const;
+
     /* 0x08 */ u8 _08[0x10];
     /// Per-view state of the light pre-pass, allocated by initialize.
     /* 0x18 */ sead::Buffer<Context> mContexts;

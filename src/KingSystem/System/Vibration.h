@@ -26,6 +26,10 @@ public:
 
     /// A request to play a vibration pattern, optionally at a world position and along an axis.
     struct Request {
+        /// Constructs a request that plays pattern 0 once, with a power of 1 and a range of 100,
+        /// without an owner or an axis and at the origin.
+        Request();
+
         /// @param pattern   pattern to play, 0 to 7
         /// @param position  world position the vibration originates from
         /// @param flags     see cFlagCheckCount and cFlagSkipRangeCheck
