@@ -63,6 +63,9 @@ public:
     s32 query(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
     void loadX(Stats* stats, s32 index);
 
+    /// Returns whether the grid statistics for the manager's current position have been loaded.
+    bool isGridReady() const { return (mFlags & 0x6) == 0x6; }
+
     // Not decompiled yet.
     s32 queryImpl(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
 

@@ -63,7 +63,7 @@ bool EatAndHeal::applyEatEffect() {
     auto* actor = mActor;
     const s32 recover = cure_item->mHitPointRecover.ref();
     if (auto* life = actor->getLife()) {
-        const s32 max_life = actor->getMaxLife();
+        const s32 max_life = actor->getMaxHp();
         s32 new_life = *life + recover;
         *life = new_life;
         if (new_life > max_life)

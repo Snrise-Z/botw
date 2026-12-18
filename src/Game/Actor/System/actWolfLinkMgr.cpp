@@ -74,7 +74,7 @@ s32 WolfLinkMgr::getWolfLinkMaxLife() {
     if (!mProcLink.hasProc() || !mProc)
         return -1;
 
-    return mProc->getMaxLife();
+    return mProc->getMaxHp();
 }
 
 sead::Vector3f WolfLinkMgr::getWolfLinkPos() {
