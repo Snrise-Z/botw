@@ -23,6 +23,10 @@ class TextureData;
 namespace lght {
 class LightPrePass;
 }
+
+namespace utl {
+class DebugTexturePage;
+}
 }  // namespace agl
 
 namespace gsys {
@@ -102,6 +106,10 @@ public:
     void initialize(sead::Heap* heap);
     void clearRenderingFlags();
 
+    /// Sets the texture format of the given G-Buffer buffer.
+    void setFormat(BufferType type, agl::TextureFormat format);
+    /// Sets whether the texture of the given G-Buffer buffer is allocated from MEM2.
+    void enableMEM2(BufferType type, bool enable);
     void setMaterialIdMask(MaterialIdMask mask, u8 value);
     bool isRendering() const;
 
@@ -110,6 +118,10 @@ public:
     bool begin(agl::DrawContext* draw_context, const agl::RenderBuffer& render_buffer);
     /// Binds the render buffer of the given resolution and applies its viewport.
     void bindRenderBuffer(agl::DrawContext* draw_context, Resolution resolution) const;
+    /// Sets the colour target of the render buffer of the given resolution and adds its channels to
+    /// the render option of the opaque and of the translucent pass.
+    void setRenderTargetColor(Resolution resolution, s32 index, agl::RenderTargetColor* color,
+                              u32 render_option);
     /// Exchanges the render target slots the albedo and the emission buffer are drawn to.
     void swapRenderTarget();
     /// Sets whether the given buffer is cleared when the G-Buffer is begun, and with which colour.
@@ -146,6 +158,17 @@ public:
     void endDeferredShading();
     /// Releases the texture of the given pre-shading buffer.
     void invalidatePreShading(PreShadingBufferType type);
+    /// Releases the texture of every G-Buffer buffer and every pre-shading buffer.
+    void invalidate();
+    /// Releases the texture of the given G-Buffer buffer and clears its rendering flag.
+    void invalidate(Resolution resolution, BufferType type);
+    /// Registers the textures of the G-Buffer buffers that are being rendered with the debug
+    /// texture page.
+    void entryToDebugTexturePage(agl::DrawContext* draw_context, s32 index,
+                                 const agl::utl::DebugTexturePage* page);
+    /// Registers the textures of the pre-shading buffers with the debug texture page.
+    void entryToDebugTexturePagePreShading(agl::DrawContext* draw_context, s32 index,
+                                           const agl::utl::DebugTexturePage* page);
 
 private:
     friend class ModelSceneBuffer;
