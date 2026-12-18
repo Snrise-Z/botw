@@ -30,8 +30,9 @@ class Heap;
 }
 
 namespace eui {
+class Animator;
 class LayoutEx;
-}
+}  // namespace eui
 
 namespace ksys::res {
 class EntryFactoryBase;
@@ -61,6 +62,9 @@ public:
 
     /// Opens the camera rune's menu (the picture-mode controls).
     void requestCameraMenuOpen();
+
+    /// Stores the current frame of @a animator in the field the scope guide reads.
+    void saveScopeGuideValueMaybe(eui::Animator* animator);
 
     /// Runs one frame of the UI manager's update.
     void calcFrame();
