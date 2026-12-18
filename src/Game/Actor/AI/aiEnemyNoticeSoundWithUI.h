@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiEnemyNoticeSound.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -13,12 +14,16 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
     // dynamic_param at offset 0x48
     ksys::act::BaseProcLink* mTargetActor_d{};
+    // 0x50
+    ksys::act::BaseProcLink mTargetActorLink{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyNoticeSoundWithUI, 0x60);
 
 }  // namespace uking::ai
