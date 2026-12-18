@@ -3,6 +3,8 @@
 #include <common/aglDrawContext.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
+#include <effect/aglFxDecalDrawer.h>
+#include <effect/aglFxRadialBlur.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
 #include <prim/seadMemUtil.h>
@@ -124,6 +126,61 @@ void ModelScene::calcWorld_(sead::WorkerMgr* worker) {
     calc(worker, 3, 7, 0);
 }
 
+// NON_MATCHING: only the register allocation and the order in which the light-pre-pass override
+// checks are evaluated differ; this build hoists the half-resolution test out of the branch that
+// reads the debug visualisation mask. The operations and the control flow are identical (556 vs
+// 588 bytes).
+void ModelScene::invokeCalcWorld_(s32 index) {
+    switch (index) {
+    case 0:
+        mEnvObjMgr.update();
+        mFx.calcOccludedEffect(mParticleScene);
+        break;
+    case 1:
+        mFx.calcDecal();
+        break;
+    case 2:
+        mFx.calc(mParticleScene);
+        break;
+    case 3:
+        mGI.calcLightPrePass(mParticleScene);
+        break;
+    case 4: {
+        if (mGI.isLightPrePassEnabled()) {
+            // The GPU stress analyzer may override the texture resolution of the light pre-pass
+            // while the cube map it is derived from is not ready yet.
+            bool texture_half = mConfig->isLightPrepassTextureHalf();
+            if (mGPUStressAnalyzer != nullptr && (mGPUStressAnalyzer->getStatusFlags() & 1) != 0 &&
+                mConfig->isGpuStressAnalyzerEnabled() && !mGI.isCubeMapReady()) {
+                if (mDebug == nullptr || mDebug->getVisualizeMask() == 0) {
+                    if (!texture_half)
+                        texture_half = mGPUStressAnalyzer->isLppEnabled();
+                }
+            }
+
+            if (texture_half)
+                mGI.mLightPrePassFlags |= ModelSceneGI::LightPrePassFlag_TextureHalf;
+            else
+                mGI.mLightPrePassFlags &= ~u16(ModelSceneGI::LightPrePassFlag_TextureHalf);
+        }
+
+        mGI.calcWorld();
+        break;
+    }
+    case 5: {
+        const bool linear = (mConfig->isLinearLightingEnable() && (mRenderFlags & 0x10) == 0) ||
+                            (mStateFlags & 0x10) != 0;
+        mPfx.calc(mGI, mFadeValue, linear);
+        break;
+    }
+    case 6:
+        if (mOcclusionQueryDrawer != nullptr &&
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery))
+            mOcclusionQueryDrawer->calc();
+        break;
+    }
+}
+
 void ModelScene::calcRenderView_(sead::WorkerMgr* worker) {
     // One job for each step of invokeCalcRenderView_, for every view that is drawn.
     calc(worker, 0, 12, 0);
@@ -172,6 +229,207 @@ void ModelScene::invokeCalcDrawBackGroundView_(s32 index, s32 view) {
         break;
     }
     }
+}
+
+// NON_MATCHING: only the register allocation, the instruction selection of the option-flag logic
+// (this build folds several of its tests into shifts and a conditional increment) and the schedule
+// of the independent calls differ. The operations and the control flow are identical (1436 vs 1432
+// bytes).
+void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
+    ModelSceneContext& context = mViews[view];
+
+    switch (index) {
+    case 0:
+        mEnvObjMgr.updateView(context.mViews[0].mViewMatrix,
+                              context.mViews[0].mCulling.mProjectionMatrix, context.mViewIndex);
+        mFx.calcViewOccludedEffect(context);
+        break;
+    case 1:
+        mShadow.calcView(&context);
+        break;
+    case 2:
+        mShadow.calcViewMaskedLightShadow(&context);
+        mGI.calcViewLightPrePass(context);
+        break;
+    case 3: {
+        ParticleMgr* const particle_mgr = ParticleMgr::instance();
+        ParticleDrawArg* const particle_arg = context.mParticleDrawArg;
+        const s32* const groups = particle_arg->mParticleGroupList;
+        const s32 count = particle_arg->mParticleGroupCount;
+
+        bool reduced_buffer_draw;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ReducedBuffer)) {
+            reduced_buffer_draw = particle_mgr->isNeedDraw(groups, count, 0x100) ||
+                                  particle_mgr->isNeedDraw(groups, count, 0x800000) ||
+                                  context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu,
+                                                           sead::BitFlag<u32>(4)) ||
+                                  mFx.isCloudEnabled();
+        } else {
+            reduced_buffer_draw = false;
+        }
+
+        bool indirect_draw;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluIndirect)) {
+            indirect_draw =
+                mGI.isLocalReflectionEnabled() ||
+                (mFx.mRadialBlur != nullptr &&
+                 (mFx.mRadialBlur->mSharedData.mUsedNum > 0 ||
+                  (mFx.mRadialBlur->mSharedData.mFlags & (1u << view)) != 0)) ||
+                particle_mgr->isEnableDrawInfo(groups, count, ParticleDrawInfo::Indirect) ||
+                context.isQueueMaskValid(ModelSceneContext::QueueType::Opa,
+                                         sead::BitFlag<u32>(8)) ||
+                context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu, sead::BitFlag<u32>(1));
+        } else {
+            indirect_draw = false;
+        }
+
+        const bool water_no_draw =
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ReducedBuffer) ?
+                !particle_mgr->isNeedDraw(groups, count, 0x800000) :
+                true;
+
+        s32 water_draw;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluWater)) {
+            water_draw = particle_mgr->isNeedDraw(groups, count, 8) ||
+                         particle_mgr->isNeedDraw(groups, count, 0x10) ||
+                         context.isQueueMaskValid(ModelSceneContext::QueueType::Opa,
+                                                  sead::BitFlag<u32>(0x100)) ||
+                         context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu,
+                                                  sead::BitFlag<u32>(0x400));
+        } else {
+            water_draw = 0;
+        }
+
+        const u32 opts = mOptionFlags;
+
+        u32 indirect_flag = (opts & 4) << 17;
+        if ((opts & 4) == 0 && !indirect_draw)
+            indirect_flag = 0x80000 & ~(opts << 16);
+
+        u32 gbuffer_flag = (opts & 0x40) ? 0x201000 : 0;
+        if ((opts & 0x40) == 0 && !reduced_buffer_draw)
+            gbuffer_flag = (opts & 0x80) == 0 ? 0x201000 : 0;
+
+        u32 reduced_quarter_flag;
+        if (water_no_draw || (opts & 0x100) != 0)
+            reduced_quarter_flag = (opts & 0x100) << 14;
+        else
+            reduced_quarter_flag = 0x400000 & ~(opts << 13);
+
+        u32 water_flag = (opts & 0x10) << 16;
+        if ((opts & 0x10) == 0 && water_draw == 0)
+            water_flag = 0x100000 & ~(opts << 15);
+
+        context.mRenderFlags =
+            (opts & 0x8000) != 0 ?
+                0xffffffff :
+                (mPassTextureBit | mJobQueue.mergePassTextureBit(context.mRenderViewIndex));
+
+        const u32 extra = calcRenderFlags_(context);
+        mBuffer.mRenderBufferContext->getContext(context.mViewIndex).mRenderFlags =
+            gbuffer_flag | indirect_flag | reduced_quarter_flag | water_flag | extra;
+
+        if (mPassCallback != nullptr)
+            mPassCallback->calcModelSceneCalcRenderView(1, this, &context);
+        break;
+    }
+    case 4:
+        setParticleDrawArg_(context.mViewIndex);
+        break;
+    case 5:
+        if (mOcclusionQueryDrawer != nullptr &&
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery))
+            mOcclusionQueryDrawer->calcView(context.mViewIndex, context.mViews[0].mViewMatrix,
+                                            context.mViews[0].mCulling.mProjectionMatrix);
+        break;
+    case 6:
+        mFx.calcView(context);
+        break;
+    case 7:
+        mGI.calcView(context);
+        break;
+    case 8:
+        mGI.calcViewLightProbe(context);
+        mGI.calcViewSSII(context);
+        break;
+    case 9:
+        calcCameraAreaEnv_(&context);
+        break;
+    case 10:
+        mGI.calcViewLocalReflection(&context);
+        break;
+    case 11:
+        mPfx.calcView(context, isBoundLayer());
+        break;
+    }
+}
+
+// NON_MATCHING: only the register allocation and the inverted conditions of several conditional
+// selects differ; the operations are identical (504 vs 512 bytes).
+u32 ModelScene::calcRenderFlags_(const ModelSceneContext& context) const {
+    // The flags are assembled from the buffer options of the configuration and the render flags
+    // of the context's screen buffer.
+    u32 flags = mConfig->isNldEnable();
+    flags |= (context.mRenderFlags >> 7) & 2;
+    flags |= (context.mRenderFlags >> 6) & 0x10;
+    flags |= (context.mRenderFlags >> 7) & 4;
+    flags |= (context.mRenderFlags >> 7) & 0x20;
+    if (mConfig->isGBufferDepth())
+        flags |= 8;
+
+    u32 result = flags | ((context.mRenderFlags >> 19) & 1);
+
+    if (mGI.isLightPrePassEnabled()) {
+        if ((mGI.mLightPrePassFlags & ModelSceneGI::LightPrePassFlag_TextureHalf) == 0) {
+            result = flags | 5;
+        } else {
+            u32 gbuffer = 4;
+            if ((mFeatureFlags & 2) != 0 && !mConfig->isGBufferNormalDisableReduce())
+                gbuffer = 0x20000;
+            result = (result | gbuffer) | 0x1800;
+        }
+    }
+
+    if (mGI.isSSIIEnabled())
+        result |= 1;
+    if (mGI.isLocalReflectionEnabled())
+        result |= 0x800;
+
+    if (mShadow.mShadowMask != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowMask)) {
+        const u32 mask_flags = mShadow.mShadowMask->getFlags();
+        if ((mask_flags & 1) != 0) {
+            const u32 bits = (mask_flags << 11) & 0x1000;
+            if ((mask_flags & 6) != 2)
+                result = result | bits | 1;
+            else
+                result = result | bits | 0x800;
+        }
+    }
+
+    if (mShadow.isShadowPrePassEnabled() && mShadow.mShadowPrePass->getResolutionMode() == 1)
+        result |= 0x1000;
+
+    if (mFx.isDecalEnabled()) {
+        if (mFx.mDecalDrawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half)
+            result |= 0x1800;
+        else
+            result |= 1;
+    }
+
+    if (mShadow.isSSAOEnabled())
+        result |= 0x1800;
+    if (mConfig->isReducedBufferEdgeAdjustBake())
+        result |= mConfig->isReducedBufferBlurAdjustBake() ? 0x6800 : 0x2800;
+
+    if ((mOptionFlags & 1) != 0)
+        result |= 0x3f;
+    if ((mOptionFlags & 2) != 0)
+        result &= ~0x3e;
+    if ((mOptionFlags & 0x20000) != 0)
+        result |= 0x2800;
+
+    return result;
 }
 
 void ModelScene::calcViewGPU(s32 view) {
