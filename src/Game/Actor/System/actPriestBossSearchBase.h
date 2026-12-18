@@ -79,14 +79,14 @@ public:
     PriestBossSearchBase();
     virtual ~PriestBossSearchBase();
 
+    /// Returns the kind of search performed by this object. The base search has no kind.
+    virtual s32 getSearchKind() const;
+
     /// Starts a search: assigns every slot, rebuilds the pool and records the search point.
     virtual void start(s32 arg, f32 timerDuration, f32 timerIncrement);
 
     /// Wires up the shared boss state and points the search at its default search point.
     void setMetaAIUnit(PriestBossMetaAIUnit* unit);
-
-    /// Returns the kind of search performed by this object. The base search has no kind.
-    virtual s32 getSearchKind() const;
 
     /// Returns the state of the search slot that the given entry actor index is assigned to.
     virtual s32 getSearchSlotState(s32 index) const;

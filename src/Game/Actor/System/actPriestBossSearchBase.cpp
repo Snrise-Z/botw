@@ -48,7 +48,7 @@ void PriestBossSearchBase::rebuildSlotPool() {
 
 PriestBossSearchBase::~PriestBossSearchBase() = default;
 
-// NON_MATCHING: the actor accessor, the search point and the flag update are scheduled in a
+// NON_MATCHING: the actor link access and the search point computation are scheduled in a
 // different order and use different registers; the computed values are identical.
 void PriestBossSearchBase::start(s32 arg, f32 timerDuration, f32 timerIncrement) {
     mStartArg = arg;
@@ -64,7 +64,7 @@ void PriestBossSearchBase::start(s32 arg, f32 timerDuration, f32 timerIncrement)
     }
 
     reset();
-    mFlags.setBit(Flag(Flag::Active));
+    mFlags.setDirect(1 << Flag(Flag::Active));
 
     ksys::act::ActorLinkConstDataAccess accessor;
     if (mUnit->acquireActor(&accessor))
