@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -37,5 +38,12 @@ void removeNoticedActorLinkFlags(NoticedActorLinks* links, ksys::act::BaseProcLi
 /// entries whose flag at 0x12 is set are ignored.
 bool hasProcLinkWithFlags(NoticedActorLinks* links, ksys::act::BaseProcLink* link, u16 flags,
                           bool skipFlagged);
+
+/// Returns the link of the noticed actor nearest to @a pos that has any of @a flags set.
+ksys::act::BaseProcLink* findNearestLinkedActorByFlags(NoticedActorLinks* links, u16 flags,
+                                                       const sead::Vector3f& pos);
+
+/// @return whether no entry has any of @a flags set.
+bool noNoticedActorLinkHasFlags(NoticedActorLinks* links, u16 flags);
 
 }  // namespace uking::act

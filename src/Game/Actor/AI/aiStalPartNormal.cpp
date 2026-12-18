@@ -23,8 +23,8 @@ static constexpr float cFloatEpsilon = 1.1920929e-07f;
 // NON_MATCHING: the four static parameter pointers are zeroed in the opposite order (pure
 // instruction scheduling difference).
 StalPartNormal::StalPartNormal(const InitArg& arg)
-    : ksys::act::ai::Ai(arg), mWaitTimer_s(nullptr), mTgtOffset_s(nullptr),
-      mTerritoryArea_s(nullptr), mCatchArea_s(nullptr), mRepairPartsSender(*getActor()) {}
+    : ksys::act::ai::Ai(arg), mTerritoryArea_s(nullptr), mCatchArea_s(nullptr),
+      mWaitTimer_s(nullptr), mTgtOffset_s(nullptr), mRepairPartsSender(*getActor()) {}
 
 StalPartNormal::~StalPartNormal() = default;
 

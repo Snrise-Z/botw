@@ -22,6 +22,9 @@ public:
     // Resets the recovery counter and clears the "recovering" flag.
     void onApplyDamage_0();
 
+    // Clears the extra HP and resets the recovery counter; used when the actor is fully healed.
+    void reset();
+
     void printLifeRecoverInfo(u32 life, const char** output);
 
     /* 0x00 */ ksys::Timer mCounterTimer;

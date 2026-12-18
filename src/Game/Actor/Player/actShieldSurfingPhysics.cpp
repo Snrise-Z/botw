@@ -13,14 +13,18 @@
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
+#include "KingSystem/Graphics/gfxSkyOcclusion.h"
+#include "KingSystem/Graphics/gfxSystem.h"
 #include "KingSystem/Physics/Constraint/physBAndSCs.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
+#include "KingSystem/Physics/System/physMaterialTable.h"
 #include "KingSystem/Physics/System/physQueryContactPointInfo.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/Physics/System/physSystem.h"
 #include "KingSystem/System/Timer.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace {
 
@@ -107,6 +111,12 @@ struct ShieldSurfingParams {
 };
 
 ShieldSurfingParams sParams;
+
+/// Friction values of the surfaces the shield can slide on. The shield's friction scale is
+/// normalised to the lowest one so it slides the same way on every surface (.rodata:0x7101ec1c90).
+constexpr f32 sMaterialFrictions[] = {0.02f, 0.12f, 0.4f};
+/// Tolerance used to detect which of the sMaterialFrictions values a pair friction is equal to.
+constexpr f32 cFrictionEpsilon = 0.001f;
 
 f32 getFrameDelta() {
     auto* settings = aal::SystemAccessor::getSettings();
@@ -834,6 +844,53 @@ void ShieldSurfingPhysics::calcAirborneMaybe(GroundContactInfo* info) {
     }
 
     ksys::Timer::update(&mAirTimer, 1.0f);
+}
+
+// NON_MATCHING: identical semantics; only instruction scheduling and register allocation differ
+// in the material lookup (the shield's mask address and material value are computed before the
+// flag test instead of after it, and the two table indices end up in the other registers). The
+// friction and the resulting scale are the same.
+void ShieldSurfingPhysics::updateFrictionScale(GroundContactInfo* info) {
+    mFrictionScale2 = 1.0f;
+
+    if (mFlags & 2) {
+        // When it is raining, the shield can hit a surface that is above the shield's position
+        // (e.g. a puddle), which changes the friction that has to be compensated for.
+        if (ksys::world::Manager::instance()->getWeatherMgr()->isRaining()) {
+            const sead::Vector3f position(info->mTransform2.m[0][3], info->mTransform2.m[1][3],
+                                          info->mTransform2.m[2][3]);
+
+            f32 height = -1.0f;
+            ksys::gfx::System::instance()->getSkyOcclusion()->getHeight(
+                &height, sead::Vector2f(position.x, position.z));
+
+            if (height < position.y + 0.5f) {
+                const ksys::phys::MaterialMask* mask = mFlags & 2 ? &mMaterialMask : nullptr;
+                const ksys::phys::Material material = mask->getMaterial();
+                const auto* material_table = ksys::phys::System::instance()->getMaterialTable();
+                const f32 friction =
+                    material_table->getPairProperties(ksys::phys::Material::Surfing, material)
+                        .friction;
+
+                // Normalise the friction so the shield slides the same way on every surface: the
+                // lowest value needs no compensation, the other two are scaled down to it.
+                s32 index = 0;
+                if (sead::Mathf::abs(friction - sMaterialFrictions[0]) < cFrictionEpsilon) {
+                    // Already the lowest friction.
+                } else if (sead::Mathf::abs(friction - sMaterialFrictions[1]) < cFrictionEpsilon) {
+                    index = 1;
+                } else if (sead::Mathf::abs(friction - sMaterialFrictions[2]) < cFrictionEpsilon) {
+                    index = 2;
+                }
+
+                if (index != 0)
+                    mFrictionScale2 = sMaterialFrictions[sead::Mathi::clampMin(index - 1, 0)] /
+                                      sMaterialFrictions[index];
+            }
+        }
+    }
+
+    mRigidBody->setFrictionScale(mFrictionScale * mFrictionScale2);
 }
 
 // NON_MATCHING: the control flow, memory accesses and constants match the original; only the

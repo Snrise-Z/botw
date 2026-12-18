@@ -35,6 +35,7 @@ class ModelBone;
 class ModelResource;
 class ModelScene;
 class ModelUnit;
+class ModelUnitGroup;
 struct BoneAccessKey;
 
 class ModelInfo {
@@ -43,7 +44,7 @@ public:
     void* _8;
     void* _10;
     u32 _18;
-    s16 mAccessIndex;
+    u16 mAccessIndex;
     /// Bit 0x20 is toggled by Explode actions to hide/show the unit while an effect plays.
     u8 mFlags;
     void* _20;
@@ -108,6 +109,7 @@ public:
 
     friend class ModelJobQueue;
     friend class ModelMgr;
+    friend class ModelUnitGroup;
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
@@ -181,6 +183,12 @@ public:
     // For internal use.
     void add_(IModelAccesssHandle* handle) const;
     void remove_(IModelAccesssHandle* handle) const;
+    /// Updates the access handles that are bound to the model units of the model.
+    void updateModelAccesssHandle_();
+    /// Rebuilds the render tree of the model after a model unit was added or removed.
+    void updateTree_();
+    /// Returns the index of the model unit with the given name, or 0 if there is none.
+    s32 searchModelUnitIndex_(const sead::SafeString& name) const;
     sead::CriticalSection& getCS() const { return mCS; }
 
 private:
