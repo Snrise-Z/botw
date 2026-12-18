@@ -38,12 +38,14 @@ RuneMgr::RuneMgr() : mTransceiver(*this) {
     mPrevRemoteBombStates[1] = 0;
 }
 
-// NON_MATCHING: the graphics manager singleton pointer is held in a different callee-saved
-// register and the independent stores are scheduled in a different order; behaviour is identical.
+// NON_MATCHING: the address of the rune screen is recomputed after the graphics lookup instead of
+// being kept across the call, so one extra instruction is emitted and the two independent stores
+// that follow the flag update are scheduled in the other order; behaviour is identical.
 RuneMgr::~RuneMgr() {
-    if (ksys::Graphics::instance()->getRegisteredScreen() == &mScreen)
+    if (ksys::Graphics::instance()->getRegisteredScreen() == &mScreen) {
         ksys::Graphics::instance()->unregisterScreen(&mScreen);
-    mScreen.mRegistered = false;
+        mScreen.mRegistered = false;
+    }
 
     mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
     mRuneTargetActor = nullptr;

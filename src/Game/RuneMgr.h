@@ -76,8 +76,6 @@ public:
 
     /// Returns the actor currently targeted by the active rune, or null if there is none.
     ksys::act::Actor* getRuneTargetActor();
-    /// Returns the sensor target slot holding the actor the sensor currently tracks, or null.
-    ksys::act::Actor** getSensorTarget();
     /// Updates the delayed rune target selection.
     void updateDelayItemSelect();
 
