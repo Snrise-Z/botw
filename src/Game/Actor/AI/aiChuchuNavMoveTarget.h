@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiNavMoveTarget.h"
+#include "Game/Actor/actRefPosVibrateChecker.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -17,8 +18,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x380
     const int* mWallHitTime_s{};
+    // 0x388
+    uking::act::RefPosVibrateCheckerData mRefPosVibrateChecker;
 };
+
+KSYS_CHECK_SIZE_NX150(ChuchuNavMoveTarget, 0x430);
 
 }  // namespace uking::ai
