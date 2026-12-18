@@ -35,6 +35,10 @@ public:
     SkyOcclusion();
     ~SkyOcclusion();
 
+    /// Samples the terrain height around @a pos and writes it to @a height.
+    /// The body (0x7100f29eb4) has not been decompiled yet; only its signature is known.
+    void getHeight(f32* height, const sead::Vector2f& pos);
+
 private:
     u32 _08;                           // 0x08
     void* _10;                         // 0x10
