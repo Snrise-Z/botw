@@ -393,7 +393,7 @@ void MapMarkerGuardian::updateFocusOnMap() {
         if (anim && mScale >= 0.0f && anim->mFrame != mScale && anim->mFrame == 0.0f)
             mFlags |= 0x4;
     } else if (anim) {
-        if (anim->mEnabled & 1) {
+        if (anim->mFlags & 1) {
             if (anim->mFrame == 0.0f) {
                 setFocused(false);
                 mFlags = (mFlags & ~0x42u) | 0x40u;
@@ -477,7 +477,7 @@ s32 MapMarkerGuardian::updateOnMap() {
         if (anim && mScale >= 0.0f && anim->mFrame != mScale && anim->mFrame == 0.0f)
             mFlags |= 0x4;
     } else if (anim) {
-        if (anim->mEnabled & 1) {
+        if (anim->mFlags & 1) {
             if (anim->mFrame == 0.0f) {
                 setFocused(false);
                 mFlags = (mFlags & ~0x42u) | 0x40u;
