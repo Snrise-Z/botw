@@ -72,6 +72,10 @@ namespace reaction {
 class ContactReactionUnit;
 }  // namespace reaction
 
+namespace world {
+class ActorWorldInfo;
+}  // namespace world
+
 namespace chm {
 class Object;
 }  // namespace chm
@@ -107,7 +111,6 @@ class ActorContactCollector;
 class AwarenessInstance;
 class AwarenessSourceHolder;
 class ActorWeapons;
-class ActorWeatherState;
 class BaseProcLink;
 class BoneControl;
 class BoneHandleBase;
@@ -181,6 +184,8 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set while the actor must keep an upright standing posture (KeepStandingPosture).
+        KeepStandingPosture = 0x3a,
         /// Set once the event launched from an EventTagRootAI has actually started.
         IsEventStarted = 0x3c,
         /// Set when an EventTagRootAI's event could not be started.
@@ -268,7 +273,6 @@ public:
     as::ASList* getASListIfValid() const;
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
-    ActorWeatherState* getWeatherState() const { return mWeatherState; }
 
     /// Restores the actor's Talk and LockOn attention clients, enabling them when the schedule
     /// allows the NPC to be talked to and disabling them otherwise.
@@ -539,6 +543,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+
+    world::ActorWorldInfo* getWorldInfo() const { return mWorldInfo; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
@@ -907,9 +913,7 @@ protected:
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
     /* 0x698 */ sead::Atomic<u32> mFadeOutSleepFlags;
-    /// State the NPC AIs read while deciding whether to keep the actor sheltered from the rain at
-    /// its current position. Only the flag byte the traveler AI reads is modelled.
-    /* 0x6a0 */ ksys::act::ActorWeatherState* mWeatherState = nullptr;
+    /* 0x6a0 */ world::ActorWorldInfo* mWorldInfo = nullptr;
     /* 0x6a8 */ Chemical* mChemical = nullptr;
     /* 0x6b0 */ phys::Reaction* mReaction = nullptr;
     /* 0x6b8 */ reaction::ContactReactionUnit* mContactReactionUnit = nullptr;

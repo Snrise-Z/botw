@@ -8,12 +8,12 @@
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
-#include "KingSystem/ActorSystem/actActorWeatherState.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actAiParam.h"
 #include "KingSystem/ActorSystem/actSchedule.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Utils/Thread/Message.h"
+#include "KingSystem/World/worldActorWorldInfo.h"
 
 namespace uking::ai {
 
@@ -98,10 +98,10 @@ void NPCTravelerRoot::calc_() {
             const bool raining = uking::act::callIsRainingOrSnowingOrThunderStorm(false);
             if ((mTimer.value <= sead::Mathf::epsilon() && !raining) ||
                 (!schedule->mCurrentNodeName.isEmpty() &&
-                 (mActor->getWeatherState()->mFlags & 8) == 0 && raining)) {
+                 (mActor->getWorldInfo()->getStateFlags().getDirect() & 8) == 0 && raining)) {
                 schedule->mMoveNodeName = sead::SafeString::cEmptyString;
                 if (mNpc)
-                    mNpc->mRideGoalState = 0;
+                    mNpc->mRideTarget = nullptr;
             }
         }
     }

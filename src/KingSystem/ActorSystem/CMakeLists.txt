@@ -8,7 +8,6 @@ target_sources(uking PRIVATE
     actActorUniqueNameSearch.cpp
     actActorWeapons.cpp
     actActorWeapons.h
-    actActorWeatherState.h
     actBoneControl.cpp
     actBoneControl.h
     actBoneControlEyeball.cpp
