@@ -2,12 +2,22 @@
 
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+#include "Game/Actor/System/actTgtHitFilter.h"
 #include "Game/Actor/System/actTgtHitFilterCallback.h"
 #include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actMessageSender.h"
+#include "Game/Actor/actRainStopsASKeyState.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/StatisticsMgr.h"
 #include "KingSystem/System/Timer.h"
+
+namespace ksys::res {
+class GParamListObjectWolfLink;
+}
 
 namespace uking::act {
 
@@ -49,6 +59,29 @@ public:
                     TgtSensor* target_sensor) override;
     };
 
+    /// An actor that Wolf Link must not attack for a while, keyed by actor id.
+    struct RestrictedTarget {
+        /* 0x00 */ ksys::Timer mTimer;
+        /* 0x0c */ s32 mActorId = -1;
+        /* 0x10 */ ksys::act::BaseProcLink mLink;
+        /* 0x20 */ s32 mType = 0;
+        /* 0x24 */ u8 mFlag = 0;
+    };
+    KSYS_CHECK_SIZE_NX150(RestrictedTarget, 0x28);
+
+    explicit WolfLink(const ksys::act::BaseProc::CreateArg& arg);
+    ~WolfLink() override;
+
+    static WolfLink* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
+
+    InitResult init_() override;
+    bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+    void onPreDeleteStart_(PrepareArg& arg) override;
+    void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
+    bool shouldUnload(u32* out_reason) override;
+    bool startPreparingForPreDelete_() override;
+    bool handleActorMessage(const ksys::Message* message) override;
+
     /// Looks for a target for Wolf Link to attack among the actors it is aware of.
     /// @param search_range maximum distance from Wolf Link and from the player.
     /// @param sensor_type the awareness sensor to search (0x539 means "battle search").
@@ -57,35 +90,56 @@ public:
     /// @param priority how acceptable candidates are compared (0 = first match).
     bool searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 search_type, s32 priority);
 
-    /// Resets the Wolf Link timer with the given index.
-    void resetTimer(s32 index);
+    /// Resets the Wolf Link timer with the given index; kept out of line so that its callers
+    /// emit a call, as in the original.
+    [[gnu::noinline]] void resetTimer(s32 index);
 
     /// Sets the rate of the Wolf Link timer with the given index; zero stops the timer.
     void setTimerRate(s32 index, f32 rate) { mTimers[index].rate = rate; }
+
+    /// Makes Wolf Link invincible; @a start_timer starts the invincibility timer.
+    void startInvincible(bool is_start, bool start_timer);
+
+    /// Stops Wolf Link from being invincible.
+    void endInvincible();
+
+    /// Initialises Wolf Link's life from the value requested by the Wolf Link manager.
+    void initLife();
 
     /// Records @a link as a target that Wolf Link must not attack for a while.
     void addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type);
 
     /// Returns whether the current target may not be attacked for a while.
-    bool isCurrentTargetRestricted() const;
+    bool isCurrentTargetRestricted();
+
+    /// Returns the restriction type of the actor linked by @a link, or 0 if it is not restricted.
+    /// Kept out of line so that callers emit a call, as in the original.
+    [[gnu::noinline]] u32 getRestrictedTargetType(ksys::act::BaseProcLink* link);
 
     /// Returns the restriction type of the current target, or 0 if it is not restricted.
-    u32 getCurrentTargetRestrictedType() const;
+    u32 getCurrentTargetRestrictedType();
+
+    /// Returns Wolf Link's defense power, derived from its heart level.
+    s32 getDefensePower();
+
+    /// Returns Wolf Link's base attack power, derived from its heart level.
+    s32 getBaseAtkPower() override;
 
     /// Drops the current target.
     void clearTarget();
 
-private:
-    /// An actor that Wolf Link must not attack, keyed by actor id.
-    struct RestrictedTarget {
-        /* 0x00 */ u8 _0[0xc];
-        /* 0x0c */ u32 mActorId;
-        /* 0x10 */ u8 _10[0x10];
-        /* 0x20 */ u32 mType;
-        /* 0x24 */ u8 _24[4];
-    };
-    KSYS_CHECK_SIZE_NX150(RestrictedTarget, 0x28);
+    /// Returns the point on the current target's ellipsoid that faces Wolf Link.
+    sead::Vector3f getTargetSurfacePoint();
 
+    /// Makes Wolf Link's bone control look at @a pos when it is close enough to it; a
+    /// non-positive @a neck_and_eye_ratio or @a spine_rot_rate is left unchanged.
+    void setBoneControlLookAtPosIfNear(const sead::Vector3f* pos, f32 neck_and_eye_ratio,
+                                       f32 spine_rot_rate);
+
+    /// Stops Wolf Link's bone control from looking at a target.
+    void clearBoneControlLookAt();
+
+private:
     /// Returns the index of the restricted target with the given actor id, or -1 if there is none.
     s32 findRestrictedTargetIndex(u32 actor_id) const {
         const s32 size = mRestrictedTargets.size();
@@ -97,12 +151,12 @@ private:
         while (lo < hi) {
             const s32 mid = (lo + hi) / 2;
             const u32 id = mRestrictedTargets(mid).mActorId;
-            if (id == actor_id)
-                return mid;
             if (id < actor_id)
                 lo = mid + 1;
-            else
+            else if (id > actor_id)
                 hi = mid;
+            else
+                return mid;
         }
 
         if (mRestrictedTargets(lo).mActorId == actor_id)
@@ -110,36 +164,56 @@ private:
         return -1;
     }
 
-    /// The remaining Enemy members between 0x14c8 and 0x14f8 are not modelled yet.
-    /* 0x14c8 */ u8 _14c8[0x30];
+    /// Tracks the "RainStops" animation key.
+    /* 0x14c8 */ RainStopsASKeyState mRainStopsASKeyState;
     /// Timers used for Wolf Link's cooldowns; index 5 is the retarget cooldown.
-    /* 0x14f8 */ sead::SafeArray<ksys::Timer, 19> mTimers;
-    /* 0x15e0 */ u8 _15e0[0x1608 - 0x15e0];
-    /// Actors that must not be attacked, sorted by actor id.
-    /* 0x1608 */ sead::Buffer<RestrictedTarget> mRestrictedTargets;
+    /* 0x14f8 */ sead::SafeArray<ksys::Timer, 19> mTimers{};
+    /// Hit filter callback that ignores SensorAttackPlayer hits.
+    /* 0x15e0 */ SensorAttackPlayerFilter mSensorAttackPlayerFilter;
+    /// Entry that attaches mSensorAttackPlayerFilter to Wolf Link's attack component.
+    /* 0x15e8 */ TgtHitFilter mSensorAttackPlayerFilterEntry;
+    /// Actors that must not be attacked.
+    /* 0x1608 */ sead::Buffer<RestrictedTarget> mRestrictedTargets{};
     /// The search type used for the current target.
-    /* 0x1618 */ s32 mSearchType;
-    /* 0x161c */ u8 _161c[0x1620 - 0x161c];
+    /* 0x1618 */ s32 mSearchType = 0;
+    /* 0x161c */ u8 _161c[4];
     /* 0x1620 */ SetTargetMessageSender mSetTargetMessageSender;
     /* 0x1638 */ ClearTargetMessageSender mClearTargetMessageSender;
-    /* 0x1650 */ u8 _1650[0x168c - 0x1650];
+    /// The "player safety restart" statistic used to track where Wolf Link went.
+    /* 0x1650 */ ksys::StatisticsMgr::Stats* mPlayerSafetyStats{};
+    /// Wolf Link's position when the "player safety restart" statistic was last sampled.
+    /* 0x1658 */ sead::Vector3f mLastPlayerSafetyPos{};
+    /* 0x1664 */ u8 _1664[4];
+    /// Wolf Link's position when it was created.
+    /* 0x1668 */ sead::Vector3f mHomePos{};
+    /// The position Wolf Link should respawn at.
+    /* 0x1674 */ sead::Vector3f mRespawnPos{};
+    /// Cached Wolf Link general parameters.
+    /* 0x1680 */ const ksys::res::GParamListObjectWolfLink* mWolfLinkParam{};
+    /* 0x1688 */ u32 _1688{};
 
 public:
-    /// Wolf Link's current and maximum life, tracked separately from the base enemy life.
-    /* 0x168c */ s32 mLife = 0;
-    /* 0x1690 */ s32 mMaxLife = 0;
+    /// Life requested for Wolf Link before initLife() consumes it; -1 means "not requested".
+    /* 0x168c */ s32 mLife = -1;
+    /// Wolf Link's maximum life.
+    /* 0x1690 */ s32 mMaxLife = 12;
 
 private:
-    /* 0x1694 */ u8 _1694[0x1698 - 0x1694];
+    /// Number of restricted target slots that have been used.
+    /* 0x1694 */ s32 mNumRestrictedTargets = 0;
 
 public:
-    /// State flags of the Wolf Link actor; bit 2 is set while Wolf Link is invincible, bit 13
-    /// while the current target is reachable.
+    /// State flags of the Wolf Link actor; bit 2 is set while Wolf Link is invincible, bit 3 while
+    /// the bone control is looking at a target and bit 13 while the current target is reachable.
     /* 0x1698 */ sead::BitFlag16 mFlags;
 
 private:
-    /* 0x169a */ u8 _169a[0x16a0 - 0x169a];
+    /* 0x169a */ u8 _169a{};
 };
 KSYS_CHECK_SIZE_NX150(WolfLink, 0x16a0);
+
+/// Orders restricted targets by actor id for the sorted search over them.
+s32 compareWolfLinkRestrictedTargetActorId(const WolfLink::RestrictedTarget* a,
+                                           const WolfLink::RestrictedTarget* b);
 
 }  // namespace uking::act
