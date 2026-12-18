@@ -836,6 +836,11 @@ bool isTgtBodyGroupInactiveMaybe(const ksys::act::ActorLinkConstDataAccess& acce
 /// The body (0x71006e3cec) has not been decompiled yet; only its signature is known.
 bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Updates the facial animation of the NPC @a npc from the animation currently playing on the
+/// horse @a horse. The body (0x7100713ff4) has not been decompiled yet; only its signature is
+/// known.
+void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
+
 }  // namespace uking::act
 
 namespace uking::act {
