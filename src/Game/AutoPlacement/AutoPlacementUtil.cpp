@@ -1,6 +1,7 @@
 #include "Game/AutoPlacement/AutoPlacementUtil.h"
 
 #include <container/seadSafeArray.h>
+#include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
 
 #include "Game/Actor/actDragon.h"
@@ -222,6 +223,97 @@ bool splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaIte
     } while (++i < 3 && it != end);
 
     return true;
+}
+
+/// Parses the leading decimal number of @a str into @a out. Digits are accumulated into the
+/// existing value of @a out and the result is then scaled by the number of fractional digits.
+// NON_MATCHING: purely codegen differences. The loop induction variable is kept in a 32-bit
+// register instead of being zero-extended in a 64-bit one, and the length==0 case of the loop
+// guard and the position of the store to *out are scheduled differently. The logic is identical.
+void parseDecimalFloatString(f32* out, const sead::SafeString& str) {
+    const s32 length = str.calcLength();
+    s32 num_digits = 0;
+    s32 dot_pos = -1;
+    for (u32 i = 0; i != length + 1; ++i) {
+        // Every at() call re-inlines calcLength(), so the character is looked up again for each
+        // use instead of being cached in a local.
+        const char c = str.at(i);
+        if (c == '.') {
+            if (dot_pos != -1)
+                break;
+            dot_pos = num_digits;
+            continue;
+        }
+
+        if (str.at(i) < '0')
+            break;
+        if (str.at(i) > '9')
+            break;
+
+        *out = *out * 10.0f + static_cast<f32>(str.at(i) - '0');
+        ++num_digits;
+    }
+
+    if (dot_pos < 0)
+        return;
+
+    const s32 num_fraction_digits = num_digits - dot_pos;
+    if (num_fraction_digits < 1)
+        return;
+
+    *out *= 1.0f / sead::Mathf::pow(10.0f, static_cast<f32>(num_fraction_digits));
+}
+
+// NON_MATCHING: purely codegen differences. Assigning the empty string to the output strings is
+// emitted as virtual calls to the assignment operator instead of inlined buffer clears, and the
+// register allocation and instruction scheduling of the token loop differ. The logic is identical.
+void getRideHorseName(sead::FixedSafeString<64>* out, const sead::SafeString& unit_name) {
+    if (unit_name.isEmpty())
+        return;
+
+    sead::FixedSafeString<64> name;
+    // A second buffer that the original code constructs but never uses.
+    sead::FixedSafeString<64> unused_buffer;
+
+    f32 rate = sead::GlobalRandom::instance()->getF32();
+
+    out[0] = sead::SafeString("");
+    out[1] = sead::SafeString("");
+    out[2] = sead::SafeString("");
+
+    const sead::SafeString delimiter(",");
+    const auto end = unit_name.tokenEnd(delimiter);
+    auto it = unit_name.tokenBegin(delimiter);
+    while (it != end) {
+        it.getAndForward(&name);
+        if (name.isEmpty())
+            break;
+
+        const s32 colon_pos = name.rfindIndex(sead::SafeString(":"));
+        f32 value = 0.0f;
+        if (colon_pos < 0)
+            value = 1.0f;
+        else
+            parseDecimalFloatString(&value, name.getPart(colon_pos + 1));
+
+        if (rate < value) {
+            splitColonSeparatedNames(out, name, colon_pos);
+            return;
+        }
+
+        rate -= value;
+    }
+
+    s32 pos = 0;
+    for (s32 i = unit_name.calcLength() - 2; i >= 0; --i) {
+        if (unit_name.at(i) == ',') {
+            pos = i + 1;
+            break;
+        }
+    }
+
+    name = unit_name.getPart(pos);
+    splitColonSeparatedNames(out, name, name.rfindIndex(sead::SafeString(":")));
 }
 
 }  // namespace uking

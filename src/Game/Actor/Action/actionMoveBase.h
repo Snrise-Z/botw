@@ -18,6 +18,10 @@ public:
 protected:
     void calc_() override;
 
+    /// Writes the direction the actor moves in to @a out.
+    virtual void getMoveDir(sead::Vector3f* out);
+    /// Called when the actor has reached its target position.
+    virtual void onReachTarget();
     /// Returns the distance at which the actor starts checking for obstacles.
     virtual f32 getObstacleCheckDist();
 
