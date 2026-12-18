@@ -3,7 +3,11 @@
 #include <math/seadVector.h>
 
 #include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "Game/Actor/System/actMessageReceiverAttackGuarded.h"
+#include "Game/Actor/System/actMessageReceiverAttackHadNoEffect.h"
+#include "Game/Actor/System/actMessageReceiverAttackJustGuarded.h"
 #include "Game/Actor/System/actMessageSenderAttackHadNoEffect.h"
+#include "Game/Actor/System/actMessageSenderWeaponHitNoDamage.h"
 #include "Game/Actor/actMessageSender.h"
 
 namespace ksys::res {
@@ -13,6 +17,10 @@ class DamageParam;
 namespace uking::act {
 
 class SensorAttackInfo;
+
+/// The stasis rune's damage bookkeeping for a single actor.
+/// Its layout is not modelled yet; it is only ever used through a pointer.
+class StasisDamageRecord;
 
 bool isAttackSpHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, u32 flags);
 f32 getAttackSpHitDamageRatio(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
@@ -44,16 +52,50 @@ public:
         static constexpr u32 cMessageType = 0x0800003f;
     };
 
-    explicit DamageMgr(ksys::act::Actor* actor)
-        : DamageManagerBase(actor), mGuardMessageSender(*actor), mAttackHadNoEffectSender(*actor) {}
+    /// Sends a message to the attacker to let it know an attack in the middle of a guard window
+    /// was guarded.
+    class JustGuardMessageSender : public MessageSender {
+    public:
+        explicit JustGuardMessageSender(ksys::act::Actor& actor)
+            : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
+
+        void* getUserData() override { return nullptr; }
+
+    private:
+        static constexpr u32 cMessageType = 0x0800003e;
+    };
+
+    explicit DamageMgr(ksys::act::Actor* actor);
+
+    void resetDamage() override;
+    void calcDamage() override;
+    bool allocStruct20(sead::Heap* heap) override;
+    void preDelete1() override;
 
     /// Whether the actor currently has a counter-attack window open.
     bool isCounterState() const { return mCounterFlags & 2; }
 
+    /// Resets only the damage bookkeeping, without touching the message receivers.
+    void resetDamageState();
+    /// Updates the actor's maximum impulse from the impulse thresholds of its damage parameter.
+    void updateMaxImpulseFromDamageParam();
+    /// Updates whether the actor is considered to be standing on the ground or a ragdoll.
+    void updateFallDamageState();
+
+    /// Calculates "special" (elemental) damage such as lightning or drowning.
+    bool calcSpecialDamage(s32* damage, s32* impulse, s32* shieldBreakPower, s32* reactionType,
+                           s32* damageType, s32* attackReactionType);
+
+    /// Applies damage of the given @a damageType to the actor and runs the damage callbacks.
+    bool applyDamageOfType(s32 damageType, s32 callbackEventId, s32 counterFlag, s32 damage,
+                           s32 impulse, s32 minDmg, s32 reactionType, s32 attackDamageType,
+                           s32 damageCauseFlags);
+
     /// Writes the actor's current position to @a pos and returns whether it was written.
     bool getPosition(sead::Vector3f* pos) override;
 
-    virtual void calcDrowningDamage();
+    virtual void calcDrowningDamage(s32* damage, s32* impulse, s32* shieldBreakPower,
+                                    s32* reactionType, s32* damageType, s32* attackReactionType);
 
     /// Returns whether attacks coming from @a link should be ignored.
     virtual bool shouldIgnoreAttackFrom(ksys::act::BaseProcLink* link);
@@ -80,6 +122,8 @@ public:
 
     ksys::res::DamageParam* getActorDamageParam();
 
+    s32 getDamageFromTypeIndex(s32 damageTypeMaybe) override;
+
     /// Returns how many stasis damage records are stored for this actor.
     s32 getStasisDamageRecordCount() const;
     /// Returns whether a stasis blow is queued for this actor.
@@ -93,10 +137,14 @@ private:
     /// Maximum incoming damage that still counts as being guarded.
     /* 0x70 */ s32 mGuardPower = 0;
     /* 0x74 */ f32 mReduceAncientEnemyDamage = 1.0f;
-    /* 0x78 */ f32 _78 = 0;
-    /* 0x7c */ f32 _7c = 1.0f;
-    /* 0x80 */ f32 _80 = 1.0f;
-    /* 0x84 */ s32 _84 = 0;
+    /// How wet the actor currently is, in [0, 1]. Lightning damage is scaled by how dry it is.
+    /* 0x78 */ f32 mWetnessLevel = 0.0f;
+    /// Damage of the attack that is currently being applied; accumulated from impulse sources.
+    /* 0x7c */ s32 mCurrentDamage = 0;
+    /// Scales the maximum impulse derived from the damage parameter.
+    /* 0x80 */ f32 mMaxImpulseScale = 1.0f;
+    /// Highest Y position the actor has reached since it last touched the ground.
+    /* 0x84 */ f32 mFallHighestPosY = 0.0f;
     /* 0x88 */ s32 _88 = -1;
 
 public:
@@ -104,20 +152,47 @@ public:
     /* 0x8c */ u32 mDamageFlags = 0;
 
 private:
-    /* 0x90 */ u8 _90[0x98];
+    /* 0x90 */ u32 _90 = 0;
+    /* 0x94 */ u32 _94 = 0;
+    /* 0x98 */ u32 _98 = 0;
+    /* 0x9c */ sead::Vector3f _9c = sead::Vector3f::zero;
+    /* 0xa8 */ sead::Vector3f _a8 = sead::Vector3f::zero;
+    /* 0xb4 */ sead::Vector3f _b4 = sead::Vector3f::zero;
+    /// Position of the actor's chemical object when lightning damage was applied.
+    /* 0xc0 */ sead::Vector3f mChemicalPos = sead::Vector3f::zero;
+    /* 0xcc */ sead::Vector3f _cc = sead::Vector3f::zero;
+    /* 0xd8 */ JustGuardMessageSender mJustGuardSender;
+    /* 0xf0 */ MessageReceiverAttackJustGuarded mAttackJustGuardedReceiver;
     /* 0x128 */ GuardMessageSender mGuardMessageSender;
-    /* 0x140 */ u8 _140[0x38];
+    /* 0x140 */ MessageReceiverAttackGuarded mAttackGuardedReceiver;
     /* 0x178 */ MessageSenderAttackHadNoEffect mAttackHadNoEffectSender;
-    /* 0x1a8 */ u8 _1a8[0x68];
+    /* 0x1a8 */ MessageReceiverAttackHadNoEffect mAttackHadNoEffectReceiver;
+    /* 0x1f0 */ s32 _1f0 = 0;
+    /* 0x1f8 */ MessageSenderWeaponHitNoDamage mWeaponHitNoDamageSender;
     /// Mask of attack direction types that the actor ignores.
     /* 0x210 */ u16 mDirTypeMask = 0;
-    /* 0x212 */ u16 _212 = 0;
-    /* 0x214 */ u16 _214 = 0;
+    /// Damage types whose damage calculation is skipped entirely (bit N for damage type N).
+    /* 0x212 */ u16 mDisabledDamageTypeFlags = 0;
+    /// Damage types whose resulting damage is forced to zero (bit N for damage type N).
+    /* 0x214 */ u8 mZeroedDamageTypeFlags = 0;
+    /* 0x215 */ u8 _215 = 0;
 
 public:
-    /// Counter-attack state flags. Bit 1 marks the counter window as open and bit 3 enables weak
-    /// point damage; bit 0 is toggled together with the actor's sensor.
-    /* 0x216 */ u16 mCounterFlags{};
+    /// Counter-attack state flags. Bit 0 enables the actor's counter sensor, bit 1 marks the
+    /// counter window as open and bit 3 enables weak point damage.
+    /* 0x216 */ u16 mCounterFlags = 9;
+
+private:
+    /// Damage events that were applied this frame: bit 0 is set for normal damage, bits 1 and 2
+    /// for guard damage and bit 3 for another reaction. Set by calcDamage and cleared by
+    /// resetDamage/resetDamageState.
+    /* 0x218 */ u8 mAppliedDamageFlags = 0;
+    /// Only ever zeroed together with mAppliedDamageFlags; its meaning is not known yet.
+    /* 0x219 */ u8 _219 = 0;
+    /* 0x21a */ u8 _21a[6];
+    /// The stasis damage record used to apply a queued stasis blow.
+    /* 0x220 */ StasisDamageRecord* mStasisDamageRecord = nullptr;
+    /* 0x228 */ f32 mStasisTimer = 0.0f;
 };
 
 }  // namespace uking::act

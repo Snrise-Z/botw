@@ -343,6 +343,10 @@ getFieldBodyGroup(const ActorLinkConstDataAccess& accessor);
 /// Returns whether an actor matrix could be read.
 bool getMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 
+/// Writes the translation of the accessed actor's matrix (through its connected calc parents) to
+/// `out`. The body (0x7100d114a4) has not been decompiled yet; only its signature is known.
+void getMtxPos(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
+
 /// Acquires the actor that holds the weapon accessed by `accessor` into `out`.
 /// Returns whether an actor could be acquired.
 bool acquireParentActor(ActorLinkConstDataAccess& accessor, ActorLinkConstDataAccess* out);
