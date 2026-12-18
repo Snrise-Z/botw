@@ -76,7 +76,7 @@ void AssassinBossIronMagicChargeShot::calc_() {
 
     // Request the stronger attack level once the boss' life has dropped below the threshold.
     const s32 level = static_cast<f32>(life) <=
-                      static_cast<f32>(mActor->getMaxLife()) * *mLevel2AttackLifeRatio_s;
+                      static_cast<f32>(mActor->getMaxHp()) * *mLevel2AttackLifeRatio_s;
 
     // The charge "omen" animation: notify every iron ball before the shot is fired.
     auto* as_list = mActor->getASList();
