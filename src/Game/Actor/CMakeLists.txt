@@ -110,6 +110,7 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
   actOffsetActorBind.h
+  actPartsVacuumHelper.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
