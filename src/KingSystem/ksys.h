@@ -60,10 +60,12 @@ void deleteInstanceForNFPAwarenessAndKingEditor();
 // 0x0000007100f3d304
 s32 getSceneStatus();
 
-void initBaseProcMgr(sead::Heap* heap);
+/// Empty hook run once the framework's game scene has been initialized. The original body only
+/// returns, so the name is inferred from its only call site, uking::frm::System::init.
+// 0x0000007100f3d204
+void initGameScene();
 
-// 0x0000007100f3d304
-s32 getSceneStatus();
+void initBaseProcMgr(sead::Heap* heap);
 
 // 0x0000007100f3a8d8
 void preInitializeApp(const InitParams& params);

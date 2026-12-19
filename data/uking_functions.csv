@@ -82213,7 +82213,7 @@ Address,Quality,Size,Name
 0x0000007100f3cffc,O,000388,_ZN4ksys15initBaseProcMgrEPN4sead4HeapE
 0x0000007100f3d180,U,000052,ksys::deleteInstanceForNFPAwarenessAndKingEditor
 0x0000007100f3d1b4,U,000080,ksys::waitForResourceCreation1
-0x0000007100f3d204,U,000004,nullsub_4162
+0x0000007100f3d204,O,000004,_ZN4ksys13initGameSceneEv
 0x0000007100f3d208,U,000252,ksys::gameScenePreCalc_
 0x0000007100f3d304,U,000016,ksys::getSceneStatus
 0x0000007100f3d314,U,000364,initSomeTerrainStuff
