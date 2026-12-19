@@ -5,6 +5,8 @@
 
 #include <cstddef>
 
+#include "gsys/gsysCustomShaderTextureSlotTable.h"
+
 namespace gsys {
 
 /// The render state of one core of the particle system that the particle draw argument reads.
@@ -51,7 +53,13 @@ struct ParticleSystemCoreState {
     /// The state of every particle group of the core.
     GroupState mGroupStates[0x40];  // 0x600
 
-    u8 _700[0x828 - 0x700];
+    u8 _700[0x800 - 0x700];  // 0x700
+
+    /// The custom shader texture slots of the shader the core currently draws an emitter with, or
+    /// null while no emitter is drawn.
+    CustomShaderTextureSlotTable* mCustomShaderTextureSlots;  // 0x800
+
+    u8 _808[0x828 - 0x808];  // 0x808
 
     /// Whether the emitter constant buffer of the core has already been bound; the draw parameter
     /// of the core only passes the address of the buffer on when it has not.
@@ -66,6 +74,8 @@ static_assert(offsetof(ParticleSystemCoreState, mShaderType) == 0x108,
               "ParticleSystemCoreState shader type offset mismatch");
 static_assert(offsetof(ParticleSystemCoreState, mEmitterConstantBufferAddress) == 0x5e0,
               "ParticleSystemCoreState emitter constant buffer offset mismatch");
+static_assert(offsetof(ParticleSystemCoreState, mCustomShaderTextureSlots) == 0x800,
+              "ParticleSystemCoreState custom shader texture slots offset mismatch");
 static_assert(offsetof(ParticleSystemCoreState, mEmitterConstantBufferBound) == 0x828,
               "ParticleSystemCoreState emitter constant buffer flag offset mismatch");
 static_assert(sizeof(ParticleSystemCoreState) == 0x830, "ParticleSystemCoreState size mismatch");

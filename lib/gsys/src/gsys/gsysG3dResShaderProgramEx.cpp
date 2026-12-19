@@ -179,4 +179,17 @@ bool G3dResShaderProgramEx::isSameUniformBlockLocation(const G3dResShaderProgram
     return true;
 }
 
+// NON_MATCHING: the compiler folds the extraction of the stored shader mode into the comparison
+// and swaps the two operands of the comparison; the compared values and the calls are identical.
+void G3dResShaderProgramEx::load(agl::DrawContext* draw_context,
+                                 const nn::g3d::ResShaderProgram* res,
+                                 agl::ShaderOptimizeType optimize_type, bool flag) const {
+    const agl::ShaderMode mode = static_cast<agl::ShaderMode>(mShaderSize >> 14);
+    if (draw_context->getShaderMode() != mode ||
+        draw_context->getShaderOptimizeType() != optimize_type)
+        draw_context->changeShaderMode(mode, optimize_type);
+
+    res->Load(draw_context->getCommandBuffer());
+}
+
 }  // namespace gsys

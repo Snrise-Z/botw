@@ -9,10 +9,14 @@
 
 namespace agl {
 class DrawContext;
-}
+class TextureSampler;
+}  // namespace agl
 
 namespace nn::vfx {
 class System;
+
+// LIBRARY GAP: the VFX headers forward declare every custom shader enum except the texture type.
+enum CustomShaderTextureType : int;
 
 namespace detail {
 class Shader;
@@ -41,6 +45,19 @@ public:
     static void BindCustomShaderUbo(agl::DrawContext* draw_context, nn::vfx::detail::Shader* shader,
                                     CustomShaderUbo* ubo,
                                     nn::vfx::CustomShaderConstantBufferIndex index, u32 size);
+
+    /// Binds \a sampler to the custom shader texture slots of the given texture type of the shader
+    /// the core currently draws with. Does nothing while no sampler is given or no custom shader
+    /// is bound on the core.
+    static void BindCustomShaderTexture(agl::DrawContext* draw_context, nn::vfx::System* system,
+                                        nn::vfx::CustomShaderTextureType type,
+                                        const agl::TextureSampler* sampler);
+
+    /// Stores \a host_address and \a size as the common custom shader constant buffer with the
+    /// given index.
+    static void SetCommonCustomShaderConstantBuffer(nn::vfx::System* system,
+                                                    nn::vfx::CustomShaderConstantBufferIndex index,
+                                                    void* host_address, unsigned long size);
 };
 
 }  // namespace gsys
