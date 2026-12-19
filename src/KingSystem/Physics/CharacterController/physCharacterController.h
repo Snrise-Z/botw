@@ -36,6 +36,10 @@ public:
     void setJumping(bool enabled);
     /// Sets the jump height requested from the controller by the jump actions.
     void setJumpHeight(f32 height);
+    /// Writes the vertical velocity needed for a jump of height @a jump_height under the
+    /// controller's gravity to @a out as {0, speed, 0}.
+    /// The body (0x7100f62640) has not been decompiled yet; only its signature is known.
+    void calcJumpVelocity(sead::Vector3f* out, f32 jump_height);
     /// Sets the gravity factor applied to the controller's rigid body.
     /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
     void setGravityFactor(f32 gravity_factor);

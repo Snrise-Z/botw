@@ -115,6 +115,10 @@ public:
     /// Applies the ordinary per-frame player movement/state updates.
     void actionCommon();
 
+    /// Clears the movement-related player state flags that the player actions set on enter.
+    /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
+    void clearMoveStateFlagsMaybe();
+
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 
@@ -250,7 +254,11 @@ public:
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
     // 0x2690: the un-modelled ride information and the rest of the player-specific status.
-    u8 _2690[0x2c38 - 0x2690];  // 0x2690
+    u8 _2690[0x2c28 - 0x2690];  // 0x2690
+
+    /// Link to the paraglider actor the player holds while gliding. The actions put it to sleep
+    /// while the player is on the ground and wake it up again when the paraglider is needed.
+    ksys::act::BaseProcLink mParagliderLink;  // 0x2c28
 
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
