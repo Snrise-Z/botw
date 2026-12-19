@@ -14,8 +14,18 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isChangeable() const override;
+
 protected:
     void calc_() override;
+
+    /// How far the dive towards the target position has progressed.
+    enum class Phase : s32 {
+        /// Waiting for the player to turn towards the target position.
+        Turn = 0,
+        /// Dashing towards the target position.
+        Dash = 1,
+    };
 
     // static_param at offset 0x20
     const float* mAnmDrivenDist_s{};
@@ -23,6 +33,7 @@ protected:
     const float* mFinishDist_s{};
     // dynamic_param at offset 0x30
     sead::Vector3f* mTargetPos_d{};
+    Phase mPhase = Phase::Turn;  // 0x38
 };
 
 }  // namespace uking::action

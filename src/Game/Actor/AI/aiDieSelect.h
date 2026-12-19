@@ -28,6 +28,10 @@ public:
     /// Lets subclasses adjust the actor before it is deleted (e.g. to drop an item).
     virtual void prepareDrop();
 
+    /// Returns whether the damage was a water hit (reaction 0x16 and damage type 0x1d), which
+    /// makes the actor play the "濡死" (drown death) child.
+    bool isDrownDamage(s32 reaction_type, s32 damage_type) const;
+
 protected:
     void calc_() override;
 };
