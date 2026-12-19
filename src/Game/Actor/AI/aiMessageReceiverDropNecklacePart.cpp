@@ -8,7 +8,7 @@ namespace uking::ai {
 // Message type sent by uking::ai::MessageSenderDropNecklacePart.
 static constexpr u32 cMessageType = 0x080000ab;
 
-int MessageReceiverDropNecklacePart::receive(const ksys::Message& message) {
+bool MessageReceiverDropNecklacePart::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -55,6 +55,10 @@ public:
     void calc(bool param);
     void calcViewData(const ModelScene& scene, const ModelSceneContext& context);
 
+    /// Returns the bits of the passed textures of the given view render index that the scene's
+    /// configuration enables.
+    u32 mergePassTextureBit(s32 render_view_index) const;
+
     /// Runs the queue step described by `type` / `phase` for the given range of items.
     void invoke_(s32 type, s32 phase, s32 begin_index, s32 end_index);
 

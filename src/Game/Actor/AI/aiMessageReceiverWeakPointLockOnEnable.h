@@ -14,7 +14,7 @@ class MessageReceiverWeakPointLockOnEnable : public uking::act::MessageReceiverL
 public:
     ~MessageReceiverWeakPointLockOnEnable() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverWeakPointLockOnEnable, 0x38);

@@ -9,7 +9,7 @@ static constexpr u32 cMessageType = 0x080000a8;
 
 MessageReceiverWolfLinkWarp::~MessageReceiverWolfLinkWarp() = default;
 
-int MessageReceiverWolfLinkWarp::receive(const ksys::Message& message) {
+bool MessageReceiverWolfLinkWarp::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

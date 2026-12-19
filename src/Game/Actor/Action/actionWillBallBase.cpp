@@ -2,6 +2,9 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the address of the VFRValue member is materialised in a second callee-saved
+// register before the call instead of being formed in the argument register directly; all the
+// member initialisations are identical.
 WillBallBase::WillBallBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 WillBallBase::~WillBallBase() = default;

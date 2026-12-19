@@ -15,7 +15,7 @@ public:
     };
 
     ~MessageReceiverPriestBossSearchSlotState() override = default;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     const Slot& getSlot() const { return mSlot; }
 

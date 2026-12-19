@@ -157,9 +157,6 @@ void PriestBossGiantDownSeq::calc_() {
     }
 }
 
-// NON_MATCHING: pure codegen difference. The two return blocks are laid out in the opposite order,
-// so the test on the receiver's result branches to the true block instead of falling through into
-// it; the instructions, the instruction count and the behaviour are identical.
 bool PriestBossGiantDownSeq::handleMessage_(const ksys::Message& message) {
     if (!mRoomRotateReceiver.mReceived && (mRoomRotateReceiver.receive(message) & 1))
         return true;

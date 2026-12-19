@@ -6,7 +6,7 @@ namespace uking::act {
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000d3;
 
-int MessageReceiverPriestBossSearchSlotState::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossSearchSlotState::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

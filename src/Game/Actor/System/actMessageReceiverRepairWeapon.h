@@ -8,7 +8,7 @@ namespace uking::act {
 class MessageReceiverRepairWeapon : public MessageReceiverLink {
 public:
     ~MessageReceiverRepairWeapon() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverRepairWeapon, 0x38);

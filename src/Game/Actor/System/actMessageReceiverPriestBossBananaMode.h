@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverPriestBossBananaMode : public MessageReceiverLink {
 public:
     ~MessageReceiverPriestBossBananaMode() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
 private:
     struct Payload {

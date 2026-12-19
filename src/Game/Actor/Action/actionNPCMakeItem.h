@@ -22,6 +22,12 @@ protected:
     int* mShopType_d{};
     // dynamic_param at offset 0x28
     bool* mIncludePorch_d{};
+
+    /// Whether the make-item list of the shop table was loaded successfully.
+    bool mHasMakeItemList{};  // 0x30
+    /// Set once the make-item screen has been opened.
+    bool mShopScreenOpen{};  // 0x31
 };
+KSYS_CHECK_SIZE_NX150(NPCMakeItem, 0x38);
 
 }  // namespace uking::action

@@ -11,7 +11,7 @@ namespace uking::ai {
 /// Receives the message that a linked actor's weak point is exposed, and remembers the sender.
 class MessageReceiverEnableWeakPoint : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverEnableWeakPoint, 0x38);

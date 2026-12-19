@@ -15,7 +15,7 @@ class MessageReceiverRequestShareAwn : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverRequestShareAwn() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
     /// Link to the actor that requested the sharing, together with the lock that protects it.

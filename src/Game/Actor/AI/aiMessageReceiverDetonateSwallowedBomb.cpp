@@ -10,7 +10,7 @@ static constexpr u32 cMessageType = 0x08000042;
 
 MessageReceiverDetonateSwallowedBomb::~MessageReceiverDetonateSwallowedBomb() = default;
 
-int MessageReceiverDetonateSwallowedBomb::receive(const ksys::Message& message) {
+bool MessageReceiverDetonateSwallowedBomb::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

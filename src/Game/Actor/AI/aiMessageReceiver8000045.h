@@ -11,7 +11,7 @@ namespace uking::ai {
 /// Receives the message that an actor sends to a receive-check AI, and remembers the sender.
 class MessageReceiver8000045 : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiver8000045, 0x38);

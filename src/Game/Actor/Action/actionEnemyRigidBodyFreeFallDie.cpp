@@ -5,7 +5,11 @@ namespace uking::action {
 EnemyRigidBodyFreeFallDie::EnemyRigidBodyFreeFallDie(const InitArg& arg)
     : EnemyRigidBodyDieBase(arg) {}
 
-EnemyRigidBodyFreeFallDie::~EnemyRigidBodyFreeFallDie() = default;
+// Empty asm barrier: it stops the compiler from proving the destructor trivial and folding it
+// away, keeping the vtable pointer store that the original destructor performs.
+EnemyRigidBodyFreeFallDie::~EnemyRigidBodyFreeFallDie() {
+    asm("");
+}
 
 bool EnemyRigidBodyFreeFallDie::init_(sead::Heap* heap) {
     return EnemyRigidBodyDieBase::init_(heap);

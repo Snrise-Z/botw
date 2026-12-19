@@ -11,6 +11,11 @@ namespace uking::ai {
 
 AttackGrave::AttackGrave(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// An inline copy of the receiver's destructor so that its destruction is inlined into this
+// action's destructor, as it is in the original. The out-of-line copy lives in the receiver's own
+// translation unit.
+inline MessageReceiverDetonateBomb::~MessageReceiverDetonateBomb() = default;
+
 AttackGrave::~AttackGrave() = default;
 
 bool AttackGrave::init_(sead::Heap* heap) {
@@ -86,8 +91,6 @@ void AttackGrave::leave_() {
 
 void AttackGrave::loadParams_() {}
 
-// NON_MATCHING: the compiler places the `return false` block before the flag-reset block instead
-// of after it; the instructions and the function size are otherwise identical.
 bool AttackGrave::handleMessage_(const ksys::Message& message) {
     if (mDetonateBombReceiver.receive(message) & 1)
         return true;
