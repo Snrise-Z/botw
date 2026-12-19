@@ -1,7 +1,12 @@
 #pragma once
 
+#include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include "KingSystem/Graphics/gfxEnvCubeMapCapture.h"
+
+namespace gsys {
+class ModelScene;
+}
 
 namespace uking {
 class Screen;
@@ -33,12 +38,18 @@ public:
     /// Unregisters @a screen if it is the head of the screen list.
     void unregisterScreen(uking::Screen* screen);
 
+    /// Returns the first model scene.
+    gsys::ModelScene* getModelScene() const {
+        return static_cast<gsys::ModelScene*>(mModelScenes.unsafeAt(0));
+    }
     /// Returns the environment cube map capture, if it has been created.
     gfx::EnvCubeMapCapture* getEnvCubeMapCapture() const { return mEnvCubeMapCapture; }
 
 private:
-    u8 _20[0xa98];                               // 0x020
-    gfx::EnvCubeMapCapture* mEnvCubeMapCapture;  // 0xab8
+    u8 _20[0x130];                                  // 0x020
+    sead::PtrArray<gsys::ModelScene> mModelScenes;  // 0x150
+    u8 _160[0x958];                                 // 0x160
+    gfx::EnvCubeMapCapture* mEnvCubeMapCapture;     // 0xab8
 };
 
 }  // namespace ksys

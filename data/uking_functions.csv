@@ -89838,7 +89838,7 @@ Address,Quality,Size,Name
 0x00000071010d62c0,U,019952,ksys::world::EnvMgr::doCalc
 0x00000071010db0b0,U,000032,
 0x00000071010db0d0,O,000004,_ZN4ksys5world6EnvMgr5calc_Ev
-0x00000071010db0d4,U,000220,ksys::world::EnvMgr::calcEntryJob
+0x00000071010db0d4,O,000220,_ZN4ksys5world6EnvMgr12calcEntryJobEv
 0x00000071010db1b0,O,000696,_ZN4ksys5world6EnvMgr18updateTimeDivisionEv
 0x00000071010db468,O,000164,_ZNK4ksys5world6EnvMgr16isBloodMoonNightEv
 0x00000071010db50c,O,000032,_ZNK4ksys5world6EnvMgr22isInBloodMoonTimeRangeEv
