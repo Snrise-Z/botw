@@ -903,6 +903,11 @@ bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataA
 /// known.
 void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
 
+/// Sets the "IsPlayerPut" AI tree variable of @a actor, which marks the actor as having been put
+/// down by the player.
+/// The body (0x7100731000) has not been decompiled yet; only its signature is known.
+bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
+
 }  // namespace uking::act
 
 namespace uking::act {
