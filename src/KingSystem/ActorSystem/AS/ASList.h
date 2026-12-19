@@ -87,25 +87,35 @@ f32 getSlotEndFrame(void* slot);
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
-bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
+/// Callbacks used by ASList::collectASEvents to collect the animation events of a sequence into a
+/// list. Each variant only collects the events with the given @a id whose flag mask has the flag
+/// bit the variant is named after set (FirstSlot = bit 0, SecondSlot = bit 1, ThirdSlot = bit 2,
+/// FourthSlot = bit 3); what those flag bits stand for is not known yet. Every matching event is
+/// appended to @a list as an ASEvent, and the function returns whether any event was collected.
+/// When @a only_active is set, sequences whose animation weight is zero are skipped.
+/// Matches the events whose flag mask has bit 0 set.
+bool collectASEventsForFirstSlot(void* entry, const void* list, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 1 set.
+bool collectASEventsForSecondSlot(void* entry, const void* list, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 2 set.
+bool collectASEventsForThirdSlot(void* entry, const void* list, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 3 set.
+bool collectASEventsForFourthSlot(void* entry, const void* list, s32 id, bool only_active);
 
-/// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
-/// Unlike collectSequenceEvents(), only events whose flags include bit 0 are collected (the
-/// counterpart of startASCallback1).
-bool collectSequenceEvents1(void* slot, const void* list, s32 id, bool only_active);
-
-/// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
-bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
-
-/// Callback used by ASList::invokeSequenceCallback to start the animation on the second slot.
-bool startASCallback2(void* entry, const void* arg, s32 id, bool only_active);
-
-/// Callback used by ASList::invokeSequenceCallback to start the animation on the fourth slot.
-bool startASCallback4(void* entry, const void* arg, s32 id, bool only_active);
-
-/// Callback used by ASList::invokeSequenceCallback to start the animation on the eighth slot.
-bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
+/// Callbacks used by ASList::invokeSequenceCallback to look up the animation event with the given
+/// @a id on a sequence. Each variant only matches the events whose flag mask has the flag bit the
+/// variant is named after set (FirstSlot = bit 0, SecondSlot = bit 1, ThirdSlot = bit 2,
+/// FourthSlot = bit 3); what those flag bits stand for is not known yet. If a matching event
+/// exists, its name and value are copied into @a arg and the function returns true. When
+/// @a only_active is set, sequences whose animation weight is zero are skipped.
+/// Matches the events whose flag mask has bit 0 set.
+bool getASEventForFirstSlot(void* entry, const void* arg, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 1 set.
+bool getASEventForSecondSlot(void* entry, const void* arg, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 2 set.
+bool getASEventForThirdSlot(void* entry, const void* arg, s32 id, bool only_active);
+/// Matches the events whose flag mask has bit 3 set.
+bool getASEventForFourthSlot(void* entry, const void* arg, s32 id, bool only_active);
 
 class ASList : public gsys::IModelAnimationCallback {
 public:

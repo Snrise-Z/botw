@@ -55,7 +55,7 @@ void SiteBossLswordFireBall::calc_() {
     mTimer.update();
 
     if (mActor->getASList()->invokeSequenceCallback(0x37, nullptr, 0, 0,
-                                                    &ksys::as::startASCallback1, 0, true)) {
+                                                    &ksys::as::getASEventForFirstSlot, 0, true)) {
         mHasSpawned = true;
         spawnFireBallAtWeaponL();
     }

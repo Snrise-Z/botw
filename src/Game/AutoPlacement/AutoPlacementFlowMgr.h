@@ -135,7 +135,8 @@ public:
     void loadEventFlows();
     bool resAreReady();
 
-    void nullsub_2157();
+    /// Empty finalisation step, run after resAreReady() confirmed that the event flows loaded.
+    void finalizeBootup();
 
     AutoPlacementFlowRes* getResource1(s32 idx);
     AutoPlacementFlowRes* getResource2(s32 idx);

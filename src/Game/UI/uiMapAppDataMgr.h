@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadObjList.h>
+#include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
@@ -13,7 +14,25 @@
 namespace uking::ui {
 
 class MapMarker;
+class MapMarkerChallenge;
+class MapMarkerDeathPlace;
+class MapMarkerDungeon;
 class MapMarkerGuardian;
+class MapMarkerHeroDungeon;
+class MapMarkerHorse;
+class MapMarkerKorok;
+class MapMarkerMapName;
+class MapMarkerMapPin;
+class MapMarkerMapStamp;
+class MapMarkerMotorcycle;
+class MapMarkerPlayer;
+class MapMarkerPointGuide;
+class MapMarkerRemains;
+class MapMarkerTower;
+class MapMarkerWarpDLC;
+class MapMarkerWithLocation;
+class MapMarkerWolfLink;
+class MapMarkerYunBo;
 
 /// Searches for the map icon of type 2 or 2B that is closest to @a pos within @a radius; writes the
 /// icon position to @a out_pos and whether one was found to @a out_found. Returns whether an icon
@@ -27,6 +46,10 @@ class MapAppDataMgr {
     SEAD_SINGLETON_DISPOSER(MapAppDataMgr)
 public:
     virtual ~MapAppDataMgr();
+
+    /// Creates a map marker for every map marker definition, plus the markers of the icons that
+    /// the UI manager manages (Koroks, stamps, pins, ...), and sorts them into the icon lists.
+    void createMapMarkers(sead::Heap* heap);
 
     /// Returns the node for @a marker in the focused actor icon list, or null if not present.
     MapMarkerGuardian** findActorIconFocusNodeMaybe(MapMarkerGuardian* marker) {
@@ -131,7 +154,8 @@ public:
     /// (there are 34 icon types).
     sead::SafeArray<s32, 34> mIconNums;  // 0x1b8
 
-    u8 _240[0x250 - 0x240];
+    /// Every map marker that is not a stamp or a pin.
+    sead::PtrArray<MapMarker> mMarkers;  // 0x240
 
     /// Map markers that are currently shown on the map.
     sead::ObjList<MapMarker*> mVisibleMarkers;  // 0x250
@@ -142,12 +166,66 @@ public:
     /// Map markers whose state flags changed and that therefore still have to be processed.
     sead::ObjList<MapMarker*> mChangedMarkers;  // 0x2b0
 
-    u8 _2e0[0x478 - 0x2e0];
+    /// The map markers whose icon kind is shown on the map (icon type at most 0x11).
+    sead::PtrArray<MapMarkerWithLocation> mLocationMarkers;  // 0x2e0
+
+    /// The dungeon markers.
+    sead::PtrArray<MapMarkerDungeon> mDungeonMarkers;  // 0x2f0
+
+    /// The markers for the dungeons that belong to the Divine Beasts.
+    sead::PtrArray<MapMarkerHeroDungeon> mHeroDungeonMarkers;  // 0x300
+
+    /// The Sheikah tower markers.
+    sead::PtrArray<MapMarkerTower> mTowerMarkers;  // 0x310
+
+    /// The Divine Beast markers that are shown before the beast is cleared.
+    MapMarkerRemains* mRemainsFire;      // 0x320
+    MapMarkerRemains* mRemainsWater;     // 0x328
+    MapMarkerRemains* mRemainsElectric;  // 0x330
+    MapMarkerRemains* mRemainsWind;      // 0x338
+
+    /// The Divine Beast markers that are shown after the beast is cleared.
+    MapMarkerRemains* mRemainsFireCleared;      // 0x340
+    MapMarkerRemains* mRemainsWaterCleared;     // 0x348
+    MapMarkerRemains* mRemainsElectricCleared;  // 0x350
+    MapMarkerRemains* mRemainsWindCleared;      // 0x358
+
+    /// The Korok markers.
+    sead::PtrArray<MapMarkerKorok> mKorokMarkers;  // 0x360
+
+    /// The marker that shows the player's horse.
+    MapMarkerHorse* mHorseMarker;  // 0x370
+
+    /// The marker that shows Yunobo.
+    MapMarkerYunBo* mYunBoMarker;  // 0x378
+
+    /// The marker that shows Wolf Link.
+    MapMarkerWolfLink* mWolfLinkMarker;  // 0x380
+
+    /// The marker that shows the Master Cycle Zero.
+    MapMarkerMotorcycle* mMotorcycleMarker;  // 0x388
+
+    /// The challenge markers.
+    sead::PtrArray<MapMarkerChallenge> mChallengeMarkers;  // 0x390
+
+    u8 _3a0[0x448 - 0x3a0];  // 0x3a0
+
+    /// The markers of the point guides set by game data.
+    sead::PtrArray<MapMarkerPointGuide> mPointGuideMarkers;  // 0x448
+
+    /// The markers that show the names of the map's locations.
+    sead::PtrArray<MapMarkerMapName> mMapNameMarkers;  // 0x458
+
+    /// The markers that show where the player died.
+    sead::PtrArray<MapMarkerDeathPlace> mDeathPlaceMarkers;  // 0x468
 
     /// The player's icon, used as the reference for area-based visibility.
     MapMarkerPlayer* mPlayerIcon;  // 0x478
 
-    u8 _480[0x4b8 - 0x480];
+    /// The marker of the DLC warp destination.
+    MapMarkerWarpDLC* mDlcWarpMarker;  // 0x480
+
+    u8 _488[0x4b8 - 0x488];
 
     /// Set once a DLC warp destination has been placed on the map; also gates the check
     /// animation of the "get item" window's hero-soul icon.
@@ -166,7 +244,10 @@ public:
 
     /// The yaw of the destination the player will warp to.
     f32 mWarpDestAngle;  // 0x590
-    u8 _594[0x5a8 - 0x594];
+    u8 _594[0x598 - 0x594];
+
+    /// The Guardian markers.
+    sead::PtrArray<MapMarkerGuardian> mGuardianMarkers;  // 0x598
 
     /// Actor icons that are currently visible on the map.
     sead::ObjList<MapMarkerGuardian*> mVisibleActorIcons;  // 0x5a8
@@ -174,7 +255,28 @@ public:
     /// Actor icons that currently have focus.
     sead::ObjList<MapMarkerGuardian*> mFocusedActorIcons;  // 0x5d8
 
-    u8 _608[0x6d4 - 0x608];
+    u8 _608[0x610 - 0x608];
+
+    /// The stamp markers.
+    sead::PtrArray<MapMarkerMapStamp> mMapStampMarkers;  // 0x610
+
+    u8 _620[0x650 - 0x620];  // 0x620
+
+    /// The first stamp marker, or null if the player has no stamps.
+    MapMarkerMapStamp* mFirstStampMarker;  // 0x650
+
+    /// The map pin markers.
+    sead::PtrArray<MapMarkerMapPin> mMapPinMarkers;  // 0x658
+
+    u8 _668[0x698 - 0x668];  // 0x668
+
+    /// The first map pin marker, or null if the player has no map pins.
+    MapMarkerMapPin* mFirstMapPinMarker;  // 0x698
+
+    u8 _6a0[0x6d0 - 0x6a0];
+
+    /// The number of map icons whose number and position are stored in the game data.
+    s32 mNumMapIcons;  // 0x6d0
 
     /// The bounds of the currently displayed map area.
     sead::BoundBox2f mMapBounds;  // 0x6d4

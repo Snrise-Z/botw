@@ -82,8 +82,8 @@ void HorseEatCarriedItem::calc_() {
         as_list->setObjectValue(
             1, 0, sead::Mathf::clamp(angle / mCarriedItemPosRTYWidth_s->y, -1.0f, 1.0f));
 
-        if (as_list->invokeSequenceCallback(0x38, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
-                                            true)) {
+        if (as_list->invokeSequenceCallback(0x38, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot,
+                                            0, true)) {
             mFlags.set(Flag::ASStarted);
 
             if (auto* mgr = PlayerCarryBoxMgr::instance()) {

@@ -33,7 +33,3 @@ protected:
 KSYS_CHECK_SIZE_NX150(AdvanceTime, 0x48);
 
 }  // namespace uking::action
-
-/// This helper does nothing in release builds.
-/// TODO: the original name is unknown; it is only called by AdvanceTime::enter_.
-extern "C" void nullsub_4329();

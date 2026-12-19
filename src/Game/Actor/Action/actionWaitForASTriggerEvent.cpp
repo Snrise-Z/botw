@@ -70,7 +70,7 @@ void WaitForASTriggerEvent::calc_() {
 
     ksys::as::ASEventList events;
     const s32 event_id = *mEventType_d == 0 ? cEventIds[*mEventType_d] : cEventIds[0];
-    if (as_list->collectASEvents(&events, event_id, 0, 0, &ksys::as::collectSequenceEvents1, 0,
+    if (as_list->collectASEvents(&events, event_id, 0, 0, &ksys::as::collectASEventsForFirstSlot, 0,
                                  true))
         setFinished();
 }
