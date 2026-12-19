@@ -33,13 +33,6 @@ void copyBoneLocalPose(const gsys::Model* src_model, gsys::Model* dst_model,
 
 }  // namespace
 
-// NON_MATCHING: the size check short-circuit is laid out differently; only the branch encodings
-// and the register assignment differ.
-void dragonBodyPushPathMtx(sead::RingBuffer<sead::Matrix34f>& path, sead::Matrix34f mtx) {
-    if (path.size() < 1 || path.back() != mtx)
-        path.forcePushBack(mtx);
-}
-
 // NON_MATCHING: the two "1.0f" members of DragonBodySegment are stored with one wider store
 // instead of two, and the segment flag store is scheduled after instead of before the bone key
 // constructor call; the constructed segments are identical.

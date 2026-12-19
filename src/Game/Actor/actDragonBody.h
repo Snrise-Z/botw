@@ -19,8 +19,7 @@ class Heap;
 
 namespace uking::act {
 
-// NON_MATCHING: the size check short-circuit is laid out differently, which only changes
-// branch encodings and register assignment; the logic is the same.
+/// Pushes @a mtx onto the path unless it is identical to the matrix that was pushed last.
 void dragonBodyPushPathMtx(sead::RingBuffer<sead::Matrix34f>& path, sead::Matrix34f mtx);
 
 /// The body of a dragon: a chain of segments that are placed along a path. The three segments
