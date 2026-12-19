@@ -174,8 +174,9 @@ void PriestBossGiantStageRotate::calc_() {
         mRoomRotateReceiver.resetPayload();
     }
 
-    if (*mSendOnThrowASEvent_s && getActor()->getASList()->invokeSequenceCallback(
-                                      0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0, true))
+    if (*mSendOnThrowASEvent_s &&
+        getActor()->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0,
+                                                        &ksys::as::getASEventForFirstSlot, 0, true))
         sendStartMessageMaybe();
 
     ActionBase* child = getCurrentChild();

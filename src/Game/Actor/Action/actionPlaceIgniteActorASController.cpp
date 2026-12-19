@@ -30,8 +30,8 @@ bool PlaceIgniteActorASController::init(sead::Heap* heap) {
 
 void PlaceIgniteActorASController::calc() {
     auto* actor = mOwner->getActor();
-    if (actor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1,
-                                                   0, true)) {
+    if (actor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0,
+                                                   &ksys::as::getASEventForFirstSlot, 0, true)) {
         placeAndAttachCreatedActor(this, *mIgniteHandle_d);
     }
 }

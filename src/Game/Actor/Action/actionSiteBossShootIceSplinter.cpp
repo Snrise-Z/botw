@@ -54,8 +54,8 @@ void SiteBossShootIceSplinter::loadParams_() {
 void SiteBossShootIceSplinter::calc_() {
     if (mThrowStarted) {
         mThrowASStarting = false;
-        if (mActor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0,
-                                                        &ksys::as::startASCallback1, 0, true)) {
+        if (mActor->getASList()->invokeSequenceCallback(
+                0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true)) {
             sendMessageToSplinterSlot(*mThrowIdxOffset_s + mSentCount);
             ++mSentCount;
         }

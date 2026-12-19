@@ -79,8 +79,8 @@ void AnimalAttack::updateAttackBodyByASEvent() {
 
     ksys::as::ASEvent event;
     if (!mIsAttackBodyEnabled) {
-        if (as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0,
-                                                         true)) {
+        if (as_list->invokeSequenceCallbackOnAnySequence(
+                3, &event, &ksys::as::getASEventForFourthSlot, 0, true)) {
             // The name of the event describes how large the attack is; each kind of attack has
             // its own attack attribute, and every other attack event uses the default one.
             u32 attack_attr;
@@ -110,8 +110,8 @@ void AnimalAttack::updateAttackBodyByASEvent() {
             return;
     }
 
-    if (!as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0,
-                                                      true)) {
+    if (!as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::getASEventForFourthSlot,
+                                                      0, true)) {
         if (mRigidBody)
             mRigidBody->disableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
         uking::act::setAtkBodyNoHitByName(actor, mAtkRigidName, nullptr);
