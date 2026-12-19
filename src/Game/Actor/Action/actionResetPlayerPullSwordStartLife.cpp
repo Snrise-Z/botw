@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionResetPlayerPullSwordStartLife.h"
 
+#include "Game/Actor/Player/actPlayerInfo.h"
+
 namespace uking::action {
 
 ResetPlayerPullSwordStartLife::ResetPlayerPullSwordStartLife(const InitArg& arg)
@@ -9,6 +11,12 @@ ResetPlayerPullSwordStartLife::~ResetPlayerPullSwordStartLife() = default;
 
 bool ResetPlayerPullSwordStartLife::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool ResetPlayerPullSwordStartLife::oneShot_() {
+    if (auto* info = act::PlayerInfo::instance())
+        info->resetLifeToBeforeSwordPull();
+    return true;
 }
 
 void ResetPlayerPullSwordStartLife::loadParams_() {}

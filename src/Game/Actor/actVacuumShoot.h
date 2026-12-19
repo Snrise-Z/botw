@@ -36,6 +36,10 @@ void calcVacuumShootWithPrediction(VacuumShoot* state, sead::Matrix34f* mtx,
 /// Fires the actor held by the vacuum shoot state at its predicted target.
 void shootVacuumedActorAtPredictedTarget(VacuumShoot* state);
 
+/// Fires the parts actor held by @a state at the predicted target position @a target_pos.
+/// The body (0x710073f14c) has not been decompiled yet; only its signature is known.
+void calcAndShootVacuumPartsActor(VacuumShoot* state, const sead::Vector3f* target_pos);
+
 /// Sets the scale-up time of the bullet held by @a accessor.
 void setBulletScaleTime(ksys::act::ActorLinkConstDataAccess* accessor, ksys::act::Actor* actor,
                         f32 time);
