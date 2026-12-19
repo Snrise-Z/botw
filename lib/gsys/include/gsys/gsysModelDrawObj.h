@@ -77,5 +77,7 @@ public:
     ModelDynamicEnvInfo* mDynamicEnvInfo;               // 0x128
 };
 KSYS_CHECK_SIZE_NX150(ModelDrawObj, 0x130);
+static_assert(offsetof(ModelDrawObj, mOcclusionQuery) == 0x28,
+              "ModelDrawObj occlusion query offset mismatch");
 
 }  // namespace gsys

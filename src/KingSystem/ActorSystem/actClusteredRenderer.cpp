@@ -48,23 +48,22 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
         return 3;
     }
 
-    if (data[0] != 'P' || data[1] != 'r' || data[2] != 'O' || data[3] != 'D' || data[4] != 1 ||
-        data[5] != 0) {
-        data = nullptr;
-    } else if (*reinterpret_cast<s32*>(data + 8) != 1) {
-        *reinterpret_cast<u32*>(data + 8) =
-            sead::Endian::swapU32(*reinterpret_cast<u32*>(data + 8));
-        const u32 size = sead::Endian::swapU32(*reinterpret_cast<u32*>(data + 0xc));
-        *reinterpret_cast<u32*>(data + 0xc) = size;
-        u32* p = reinterpret_cast<u32*>(data + 0x10);
-        u32* end = reinterpret_cast<u32*>(reinterpret_cast<u8*>(p) + size);
+    auto* header = reinterpret_cast<ClusterFileHeader*>(data);
+    if (header->mMagic[0] != 'P' || header->mMagic[1] != 'r' || header->mMagic[2] != 'O' ||
+        header->mMagic[3] != 'D' || header->mVersion != 1 || header->mFlag != 0) {
+        header = nullptr;
+    } else if (header->mEndian != 1) {
+        header->mEndian = sead::Endian::swapU32(header->mEndian);
+        header->mDataSize = sead::Endian::swapU32(header->mDataSize);
+        u32* p = &header->mData;
+        u32* end = reinterpret_cast<u32*>(reinterpret_cast<u8*>(p) + header->mDataSize);
         for (; p < end; ++p)
             *p = sead::Endian::swapU32(*p);
     }
 
     const f32 offsetX = cluster->offsetX;
     const f32 offsetY = cluster->offsetY;
-    const s32 numClusters = *reinterpret_cast<s32*>(data + 0x14);
+    const s32 numClusters = header->mNumClusters;
     cluster->mAppliedMaskVersion = 0;
     cluster->mMaskVersion = 0;
     cluster->mask = nullptr;
@@ -114,7 +113,7 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
         memset(hist, 0, sizeof(hist));
 
         // First pass: load the models used by each cluster and count the cells it occupies.
-        const u8* entry = data + 0x20;
+        const auto* entry = reinterpret_cast<const ClusterFileEntry*>(header + 1);
         for (s32 i = 0; i < numClusters; ++i) {
             sead::FixedSafeString<256> name;
             mCS.lock();
@@ -122,14 +121,13 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
                 mCS.unlock();
                 return 1;
             }
-            const s32 count = *reinterpret_cast<const s32*>(entry + 4);
+            const s32 count = entry->mCount;
             const char* src = nullptr;
-            const u32 stringTable = *reinterpret_cast<const u32*>(data + 0x18);
-            if (stringTable != 0)
-                src = reinterpret_cast<const char*>(data + stringTable);
-            src += *reinterpret_cast<const s32*>(entry + 8);
+            if (header->mNameTableOffset != 0)
+                src = reinterpret_cast<const char*>(header) + header->mNameTableOffset;
+            src += entry->mNameOffset;
             name.copy(src);
-            const s32 entrySize = *reinterpret_cast<const s32*>(entry + 0);
+            const s32 entrySize = entry->mSize;
             mCS.unlock();
 
             act::InfoData::ModelInfo modelInfo;
@@ -145,45 +143,46 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
                 cluster->bfres[i] = modelInfo.bfres;
             }
 
-            const f32* rec = reinterpret_cast<const f32*>(entry + 0x10);
+            const ClusterFileInstance* rec = entry->mInstances;
             for (s32 j = 0; j < count; ++j) {
                 if (cluster->id != id)
                     return 1;
-                const s32 x =
-                    sead::Mathi::clamp(sead::Mathf::floor((rec[0] - offsetX) / 25.0f), 0, 19);
-                const s32 z =
-                    sead::Mathi::clamp(sead::Mathf::floor((rec[2] - offsetY) / 25.0f), 0, 19);
+                const s32 x = sead::Mathi::clamp(
+                    sead::Mathf::floor((rec->mPosition.x - offsetX) / 25.0f), 0, 19);
+                const s32 z = sead::Mathi::clamp(
+                    sead::Mathf::floor((rec->mPosition.z - offsetY) / 25.0f), 0, 19);
                 hist[z * 20 + x]++;
-                rec += 8;
+                ++rec;
             }
 
-            entry += entrySize + 0x10;
+            entry = reinterpret_cast<const ClusterFileEntry*>(reinterpret_cast<const u8*>(entry) +
+                                                              entrySize + sizeof(ClusterFileEntry));
         }
 
         // Second pass: create the cells and put the instances into them.
-        const u8* entry2 = data + 0x20;
+        const auto* entry2 = reinterpret_cast<const ClusterFileEntry*>(header + 1);
         for (s32 clusterIndex = 0; clusterIndex < numClusters; ++clusterIndex) {
             mCS.lock();
             if (cluster->id != id) {
                 mCS.unlock();
                 return 1;
             }
-            const s32 count = *reinterpret_cast<const s32*>(entry2 + 4);
-            const s32 entrySize = *reinterpret_cast<const s32*>(entry2 + 0);
+            const s32 count = entry2->mCount;
+            const s32 entrySize = entry2->mSize;
             mCS.unlock();
 
-            const f32* rec = reinterpret_cast<const f32*>(entry2 + 0x10);
+            const ClusterFileInstance* rec = entry2->mInstances;
             for (s32 j = 0; j < count; ++j) {
                 if (cluster->id != id)
                     return 1;
 
-                const f32 posx = rec[0];
-                const f32 posy = rec[1];
-                const f32 posz = rec[2];
-                const f32 rotx = rec[3];
-                const f32 roty = rec[4];
-                const f32 rotz = rec[5];
-                const f32 scale = rec[6];
+                const f32 posx = rec->mPosition.x;
+                const f32 posy = rec->mPosition.y;
+                const f32 posz = rec->mPosition.z;
+                const f32 rotx = rec->mRotation.x;
+                const f32 roty = rec->mRotation.y;
+                const f32 rotz = rec->mRotation.z;
+                const f32 scale = rec->mScale;
 
                 const s32 x =
                     sead::Mathi::clamp(sead::Mathf::floor((posx - offsetX) / 25.0f), 0, 19);
@@ -256,10 +255,11 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
                 instance->position.set(posx, posy, posz);
                 instance->scale = scale;
 
-                rec += 8;
+                rec += 1;
             }
 
-            entry2 += entrySize + 0x10;
+            entry2 = reinterpret_cast<const ClusterFileEntry*>(
+                reinterpret_cast<const u8*>(entry2) + entrySize + sizeof(ClusterFileEntry));
         }
     }
 
@@ -344,7 +344,7 @@ void ClusteredRenderer::init(const InitArg& arg) {
     mFlags |= 0x40080001;
 
     // Only the centre of the unit bound is reset here; the radius is set once the scene is known.
-    *reinterpret_cast<sead::Vector3f*>(mUnitBoundPtr) = sead::Vector3f::zero;
+    mUnitBoundPtr->mCenter = sead::Vector3f::zero;
     mClusterData = nullptr;
     mTileX = 0xffff;
     mTileY = 0xffff;
@@ -395,9 +395,8 @@ void ClusteredRenderer::init(const InitArg& arg) {
             mAttributeFlags.reset(Attribute::ViewFrustrumCulling);
             mAttributeFlags.reset(Attribute::LodCalculation);
 
-            *mUnitBoundPtr =
-                sead::Vector4f(sead::Vector3f::zero.x, sead::Vector3f::zero.y,
-                               sead::Vector3f::zero.z, 125.0f * sead::numbers::sqrt2_v<f32>);
+            *mUnitBoundPtr = sead::Sphere<sead::Vector3f>(sead::Vector3f::zero,
+                                                          125.0f * sead::numbers::sqrt2_v<f32>);
 
             auto* render_unit = getModelRenderUnit(0);
             render_unit->setPassPriority((render_unit->getPassPriority() & 0xfc3fffff) | 0x3800000);

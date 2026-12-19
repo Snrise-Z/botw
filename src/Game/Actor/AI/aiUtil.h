@@ -565,6 +565,10 @@ void getGroundPosAheadOfActor(CliffStopEnemyNormal* ai, sead::Vector3f* out_pos,
 /// Registers @a ai's dragon with the Dragon Challenge manager when it is created.
 void registerDragonToChallengeMgr(DragonFireRoot* ai);
 
+/// Updates the Dragon Challenge xlink effects and state flags for @a ai's dragon.
+/// The body (0x7100367fe4) has not been decompiled yet; only its signature is known.
+void updateDragonChallengeEffects(DragonFireRoot* ai);
+
 /// Updates the charge animation and the XLink effects of a chemical weapon.
 void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
 

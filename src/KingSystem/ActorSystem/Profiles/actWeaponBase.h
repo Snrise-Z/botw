@@ -46,6 +46,13 @@ public:
     ~WeaponBase() override;
 
     void onEnterCalcInit() override;
+    void preCalc() override;
+    void postCalc() override;
+
+    /// @return the equipment scale that the NpcEquipment parameter of @a npc assigns to
+    ///         @a slot_index (0..3 for Scale1..Scale4), or 1.0 if it cannot be determined.
+    /// The body (0x7100ef3a50) has not been decompiled yet; only its signature is known.
+    f32 getNpcEquipmentScale(Actor* npc, s32 slot_index);
 
     bool areExtraActorsReady() const;
     bool hasCanPullGiantObjectTag();
@@ -324,9 +331,11 @@ public:
     /* 0x9d8 */ u64 _9d8 = 0;
     /* 0x9e0 */ u64 _9e0 = 0;
     /* 0x9e8 */ u64 _9e8 = 0;
-    /* 0x9f0 */ s32 _9f0 = -1;
+    /* 0x9f0 */ s32 mWeaponSlotIndex = -1;
     /* 0x9f4 */ sead::BitFlag8 mFlags;
-    /* 0x9f8 */ s32 _9f8 = -1;
+    /// The NpcEquipment slot (0..3) the weapon belongs to; indexes the NpcEquipment scale and
+    /// offset parameters. -1 if unknown.
+    /* 0x9f8 */ s32 mNpcEquipSlotIndex = -1;
     /* 0xa00 */ ModelBindInfo mModelBindInfo;
     /* 0xaa0 */ BaseProcHandle mExtraActorHandle;
     /* 0xab0 */ u8 _ab0 = 0;

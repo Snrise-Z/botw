@@ -21,6 +21,9 @@ public:
     /// Puts the child device actor at @a index to sleep.
     void sleepChildDevice(s32 index);
 
+    /// Requests the deletion of the child device actor at @a index.
+    void deleteLaterChildDevice(s32 index);
+
     /// Puts every live child device actor to sleep.
     /// The body (0x710066d094) has not been decompiled yet; only its signature is known.
     void sleepChildLinks();

@@ -14,30 +14,30 @@ ShapeSetupper::~ShapeSetupper() = default;
 // NON_MATCHING: instruction scheduling only; the conversion function pointer and the field being
 // converted are loaded in the opposite order, the instruction sequence and size are identical.
 bool ShapeSetupper::setup(const void* data, sead::Heap* heap) {
-    const u8* bytes = static_cast<const u8*>(data);
+    const auto* header = static_cast<const ShapeSetupperHeader*>(data);
 
-    if (bytes[0] != 'S' || bytes[1] != 'H' || bytes[2] != 'S' || bytes[3] != 'T')
+    if (header->mMagic[0] != 'S' || header->mMagic[1] != 'H' || header->mMagic[2] != 'S' ||
+        header->mMagic[3] != 'T')
         return false;
 
-    const sead::Endian::Types endian =
-        sead::Endian::markToEndian(*reinterpret_cast<const u16*>(bytes + 4));
+    const sead::Endian::Types endian = sead::Endian::markToEndian(header->mEndian);
     if (endian != sead::Endian::cBig)
         return false;
 
-    const u16 version = sead::Endian::toHostU16(endian, *reinterpret_cast<const u16*>(bytes + 6));
+    const u16 version = sead::Endian::toHostU16(endian, header->mVersion);
 
     if (version == 1) {
-        setupOld_(bytes, endian, heap);
+        setupOld_(data, endian, heap);
         return true;
     }
 
     if (version == 2) {
-        const s32 count = static_cast<s32>(
-            sead::Endian::toHostU32(endian, *reinterpret_cast<const u32*>(bytes + 8)));
-        const Entry* entries = reinterpret_cast<const Entry*>(bytes + 0x10);
+        const s32 count = static_cast<s32>(sead::Endian::toHostU32(endian, header->mCount));
+        const Entry* entries = reinterpret_cast<const Entry*>(header + 1);
         for (s32 i = 0; i < count; i++) {
             const u32 offset = sead::Endian::toHostU32(endian, entries[i].mOffset);
-            const Record* record = reinterpret_cast<const Record*>(bytes + offset);
+            const Record* record =
+                reinterpret_cast<const Record*>(reinterpret_cast<const u8*>(header) + offset);
 
             ShapeParam param;
             param.mType = sead::Endian::toHostU32(endian, record->mType);
@@ -71,14 +71,14 @@ bool ShapeSetupper::setup(const void* data, sead::Heap* heap) {
 // NON_MATCHING: instruction scheduling only; the conversion function pointer and the field being
 // converted are loaded in the opposite order, the instruction sequence and size are identical.
 bool ShapeSetupper::setupOld_(const void* data, sead::Endian::Types endian, sead::Heap* heap) {
-    const u8* bytes = static_cast<const u8*>(data);
+    const auto* header = static_cast<const ShapeSetupperHeader*>(data);
 
-    const s32 count =
-        static_cast<s32>(sead::Endian::toHostU32(endian, *reinterpret_cast<const u32*>(bytes + 8)));
-    const Entry* entries = reinterpret_cast<const Entry*>(bytes + 0x10);
+    const s32 count = static_cast<s32>(sead::Endian::toHostU32(endian, header->mCount));
+    const Entry* entries = reinterpret_cast<const Entry*>(header + 1);
     for (s32 i = 0; i < count; i++) {
         const u32 offset = sead::Endian::toHostU32(endian, entries[i].mOffset);
-        const RecordOld* record = reinterpret_cast<const RecordOld*>(bytes + offset);
+        const RecordOld* record =
+            reinterpret_cast<const RecordOld*>(reinterpret_cast<const u8*>(header) + offset);
 
         ShapeParam param;
         param.mType = sead::Endian::toHostU32(endian, record->mType);
