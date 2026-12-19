@@ -139,6 +139,10 @@ public:
     /// Re-applies the system group handler of every rigid body set.
     /// The body (0x7100fc01b0) has not been decompiled yet; only its signature is known.
     void restoreRigidBodySetSystemGroupHandlers();
+    /// Sets whether the instance's rigid body sets, rigid bodies, ragdoll and character controller
+    /// use the system time factor.
+    /// The body (0x7100fb9db0) has not been decompiled yet; only its signature is known.
+    void setUseSystemTimeFactor(bool use);
     SystemGroupHandler* getAssignedSystemGroupHandler(u32 layer) const {
         return mAssignedSystemGroupHandlers[layer];
     }
