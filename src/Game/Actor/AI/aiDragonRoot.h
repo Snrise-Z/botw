@@ -3,6 +3,10 @@
 #include "Game/Actor/AI/aiControlRailRoot.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class DamageManagerBase;
+}
+
 namespace uking::ai {
 
 class DragonRoot : public ControlRailRoot {
@@ -19,7 +23,12 @@ public:
 protected:
     void calc_() override;
     virtual void updateNearPlayerEffects();
+    virtual void updateDropDisabled();
     virtual void createElementBall(const sead::Vector3f& pos);
+    /// Called when the dragon's damage manager has registered a hit.
+    virtual void onDamaged(uking::act::DamageManagerBase* damage_mgr);
+    virtual bool isOnScreen();
+    virtual bool isDropReadyMaybe();
 
     // static_param at offset 0xc0
     const int* mChemicalBulletRate_s{};

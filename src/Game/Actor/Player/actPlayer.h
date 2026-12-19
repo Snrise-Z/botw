@@ -25,6 +25,9 @@ extern const u32 cYawIdxMask;
 /// Returns the current camera yaw index.
 s32 getCameraYawIdx();
 
+/// @return whether the player is reloading, charging or shooting a bow.
+bool playerIsReloadingOrChargingOrShootingBow(ksys::act::Actor* player);
+
 class Weapon;
 
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
@@ -128,6 +131,11 @@ public:
     /// Dispatches the unequip logic for the new equipment type.
     void dispatchUnequipByNewEquipType();
 
+    /// Starts unequipping the equipment the player is holding; used by actions that put the
+    /// player in a pose that conflicts with the held equipment.
+    /// The body (0x710088b2ec) has not been decompiled yet; only its signature is known.
+    void startUnequipFromNoneOrShield();
+
     /// Clears the movement-related player state flags that the player actions set on enter.
     /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
     void clearMoveStateFlagsMaybe();
@@ -137,6 +145,17 @@ public:
 
     /// @return the angle index of the direction the player is currently facing.
     s32 getFacingYawIdx() const;
+
+    /// Applies the pending weapon throw state to the weapon the player is holding.
+    void updateWeaponThrow();
+    /// Equips a bow if the player has one available; @a x is forwarded to the bow setup.
+    void tryEquipBow(bool x);
+    /// Updates the bow aiming, charging and shooting logic; @a x is forwarded to the setup.
+    void updateBowAimChargeShoot(bool x);
+    /// Rotates the player's yaw towards the direction the action wants to face.
+    void rotateYawTowardsDir();
+    /// Cancels a pending shield equip request when the player lands.
+    void cancelShieldEquipOnLand();
 
     /// @return whether the player is surfing on the ground (i.e. the "in air" flag is clear).
     bool isSurfingOnGround() const;
@@ -230,14 +249,26 @@ public:
     /// The command the "do command" screen shows for the player, or -1 if no command is shown.
     s32 mDoCommand;  // 0x1cb0
 
-    u8 _1cb4[0x1cd4 - 0x1cb4];  // 0x1cb4
+    u8 _1cb4[0x1cbe - 0x1cb4];  // 0x1cb4
+
+    /// State of the super jump charge: 0 while it is charging, 1 once it has completed.
+    /// PlayerSuperJump resets it and PlayerNormal plays the super jump animation while it is set.
+    u8 mSuperJumpChargeState;  // 0x1cbe
+
+    u8 _1cbf[0x1cd4 - 0x1cbf];  // 0x1cbf
 
     /// Index of the character form used while the player is standing.
     s32 mStandingFormIndex;  // 0x1cd4
     /// Index of the character form used while the player is crouching.
     s32 mCrouchingFormIndex;  // 0x1cd8
 
-    u8 _1cdc[0x1ffc - 0x1cdc];  // 0x1cdc
+    u8 _1cdc[0x1d70 - 0x1cdc];  // 0x1cdc
+
+    /// Timer for the just-avoid window the dodge and parry actions grant. The actions set it to
+    /// 9999.0f while the action is active and back to 0.0f when they leave.
+    ksys::Timer mJustAvoidTimer;  // 0x1d70
+
+    u8 _1d7c[0x1ffc - 0x1d7c];  // 0x1d7c
 
     /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
     s32 mExtraLife;  // 0x1ffc
@@ -270,7 +301,12 @@ public:
     /// starts on slot 1.
     f32 mSwitchASBlend;  // 0x2104
 
-    u8 _2108[0x2160 - 0x2108];  // 0x2108
+    u8 _2108[0x211c - 0x2108];  // 0x2108
+
+    /// Y offset that postCalc adds to the player's matrix translation. preCalc moves it back to
+    /// zero every frame and the landing actions clear it on enter.
+    f32 mMtxOffsetY;            // 0x211c
+    u8 _2120[0x2160 - 0x2120];  // 0x2120
 
     /// Position of the wall the player last hit.
     sead::Vector3f mWallHitPos;  // 0x2160
@@ -289,7 +325,15 @@ public:
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
 
-    u8 _2c48[0x2ec0 - 0x2c48];  // 0x2c48
+    u8 _2c48[0x2c78 - 0x2c48];  // 0x2c48
+
+    /// Link to the Rito hero's soul actor, i.e. the actor that performs Revali's Gale.
+    /// PlayerSuperJumpCharge moves it to the player once the charge has completed; the actions
+    /// that dismiss the champion abilities send it the "change to exit" message the hero soul
+    /// AIs react to.
+    ksys::act::BaseProcLink mRitoHeroSoulLink;  // 0x2c78
+
+    u8 _2c88[0x2ec0 - 0x2c88];  // 0x2c88
 };
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 

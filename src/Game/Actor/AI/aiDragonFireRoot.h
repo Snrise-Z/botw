@@ -17,6 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void updateNearPlayerEffects() override;
+    void createElementBall(const sead::Vector3f& pos) override;
+    bool isDropReadyMaybe() override;
+
+    /// Writes the position the demo camera should be placed at, and the position it should look
+    /// at, for the shot of the dragon's head. Both are left untouched if the dragon has no Head
+    /// bone.
+    void calcHeadDemoCameraPos(sead::Vector3f& camera_pos, sead::Vector3f& view_pos);
 };
 
 }  // namespace uking::ai
