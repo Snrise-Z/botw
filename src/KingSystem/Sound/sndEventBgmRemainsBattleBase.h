@@ -11,6 +11,8 @@ public:
 
     /// Set while the weather tag requests the RemainsElectric battle music.
     bool mIsElecBattle;  // 0x1e8
+    /// Set by EnvMgr::updateBloodMoon while the player is close to the electric remains.
+    bool mIsElecBattleClose;  // 0x1e9
 };
 
 }  // namespace ksys::snd
