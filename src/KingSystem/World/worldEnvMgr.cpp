@@ -638,9 +638,7 @@ void EnvMgr::updateBloodMoon() {
         else
             VFR::lerp(&mBloodMoonProgress, 1.0f, 0.1f, 0.01f, 0.01f);
 
-        if (mgr->getTempTimer() != 0 || (mgr->getStageType() == StageType::OpenWorld &&
-                                         mgr->getFieldType() == FieldType::MainField &&
-                                         mgr->getScalingMode() == ScalingMode::Disabled)) {
+        if (mgr->getTempTimer() != 0 || mgr->isAocField()) {
             mBloodMoonProgress = 1.0f;
         }
     }

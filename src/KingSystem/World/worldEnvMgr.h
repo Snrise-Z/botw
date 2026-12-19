@@ -179,8 +179,6 @@ public:
 
     void reset();
     void resetForStageUnload();
-    void calcEntryJob();
-    void initForStageGen();
 
     bool isBloodMoonNight() const;
     bool isInBloodMoonTimeRange() const;
@@ -250,8 +248,6 @@ private:
     static constexpr int NumEnvAttributes = 59;
     static constexpr int NumWeatherInfluences = 4;
     static constexpr int NumRemains = 7;
-
-    void doCalc(bool force);
 
     void initEnvAttribute(int idx);
     void initEnvPalette(int idx);

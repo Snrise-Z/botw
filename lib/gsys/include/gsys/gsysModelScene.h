@@ -131,9 +131,6 @@ public:
     ModelSceneShadow& getShadow() { return mShadow; }
     const ModelSceneShadow& getShadow() const { return mShadow; }
 
-    ModelScenePfx& getPfx() { return mPfx; }
-    const ModelScenePfx& getPfx() const { return mPfx; }
-
 private:
     friend class Layer3D;
     friend class ModelDynamicEnvInfo;
