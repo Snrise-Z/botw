@@ -7,6 +7,7 @@
 
 namespace sead {
 class Heap;
+class PerspectiveProjection;
 }  // namespace sead
 
 namespace ksys::vlt {
@@ -48,5 +49,11 @@ void updateMatrix(ksys::ProjLookAtCamera* camera);
 ksys::ProjLookAtCamera*
 createDefaultCamera(ksys::vlt::NodeMap<ksys::vlt::CameraMgrTask>* camera_map,
                     const sead::SafeString& name, sead::Heap* heap);
+
+/// Fills @a projection with the near/far/fovy/offset of @a camera and with the aspect ratio of
+/// the projection of the camera that is currently selected.
+/// (0x7100d8aed0, not decompiled yet; only its signature is known.)
+void setupProjectionFromCamera(ksys::ProjLookAtCamera* camera,
+                               sead::PerspectiveProjection* projection);
 
 }  // namespace cam
