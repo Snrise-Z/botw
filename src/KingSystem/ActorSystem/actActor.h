@@ -634,6 +634,11 @@ public:
     void onEnterDelete_() override;
     void onEnterSleep_() override;
 
+    /// Advances the actor's pre-delete preparation: detaches it from its physical AI, stops its
+    /// effects and bone control and releases its links. Returns whether the actor is ready to be
+    /// deleted.
+    bool prepareForPreDelete();
+
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
     sead::Atomic<int>& getFadeOutDeleteType() { return mFadeOutDeleteType; }

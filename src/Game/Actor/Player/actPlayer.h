@@ -93,6 +93,13 @@ public:
     /// Stops the upper body animation, blending out, when @a x is set.
     void stopUpperBodyAS(bool x);
 
+    /// @return whether the "GrabPouchUpper" animation is currently playing in the upper body slot.
+    bool isGrabPouchUpperASActiveImpl();
+
+    /// Rotates the player's orientation basis so that its up axis points towards @a dir, limited
+    /// by @a rate (scaled by the frame delta).
+    void rotateUpToDirection(const sead::Vector3f& dir, f32 rate);
+
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 

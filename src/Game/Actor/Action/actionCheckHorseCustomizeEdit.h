@@ -10,6 +10,8 @@ public:
     explicit CheckHorseCustomizeEdit(const InitArg& arg);
     ~CheckHorseCustomizeEdit() override;
 
+    bool oneShot_() override;
+
 protected:
 };
 
