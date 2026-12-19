@@ -117,8 +117,8 @@ void Catch::calc_() {
         auto* as_list = mActor->getASList();
         if (!as_list) {
             setFailed();
-        } else if (as_list->invokeSequenceCallback(0x45, nullptr, 0, 0, &ksys::as::startASCallback1,
-                                                   0, true)) {
+        } else if (as_list->invokeSequenceCallback(0x45, nullptr, 0, 0,
+                                                   &ksys::as::getASEventForFirstSlot, 0, true)) {
             // The animation reached the frame where the actor actually grabs the weapon.
             if (target->isSleep()) {
                 mIsEquipped = false;

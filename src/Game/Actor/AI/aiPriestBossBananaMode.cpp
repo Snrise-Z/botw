@@ -121,8 +121,8 @@ void PriestBossBananaMode::calc_() {
     }
 
     if (getPriestBossMetaAIUnit()->mFlags.isOnBit(MetaFlag(MetaFlag::HasBaitItem))) {
-        if (mActor->getASList()->invokeSequenceCallback(0x45, nullptr, 0, 0,
-                                                        &ksys::as::startASCallback1, 0, true)) {
+        if (mActor->getASList()->invokeSequenceCallback(
+                0x45, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true)) {
             mMessageSender.mPayload.mLock.lock();
             mMessageSender.mPayload.mCommand = 1;
             mMessageSender.mPayload.mFlag = true;
@@ -138,8 +138,8 @@ void PriestBossBananaMode::calc_() {
     } else if (!mMessageFlags.isOnBit(MessageFlag(MessageFlag::HasSentHealCommand)) &&
                !mMessageFlags.isOnBit(MessageFlag(MessageFlag::HasSentStartCommand))) {
         changeChild("解除", nullptr);
-    } else if (mActor->getASList()->invokeSequenceCallback(0x43, nullptr, 0, 0,
-                                                           &ksys::as::startASCallback1, 0, true)) {
+    } else if (mActor->getASList()->invokeSequenceCallback(
+                   0x43, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true)) {
         mMessageSender.mPayload.mLock.lock();
         mMessageSender.mPayload.mCommand = 2;
         mMessageSender.mPayload.mFlag = false;

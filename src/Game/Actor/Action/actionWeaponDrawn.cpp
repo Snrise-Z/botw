@@ -29,7 +29,7 @@ void WeaponDrawn::loadParams_() {
 void WeaponDrawn::calc_() {
     OnetimeStopASPlay::calc_();
     if (mActor->getASList()->invokeSequenceCallback(0x53, nullptr, 0, 0,
-                                                    &ksys::as::startASCallback1, 0, true))
+                                                    &ksys::as::getASEventForFirstSlot, 0, true))
         uking::ai::drawWeapon(mActor, *mWeaponIdx_s);
 }
 

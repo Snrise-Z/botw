@@ -52,4 +52,6 @@ s64 getEnvTypeForXlink() {
     return 0;
 }
 
+void onTimeOfDayChanged() {}
+
 }  // namespace ksys::snd

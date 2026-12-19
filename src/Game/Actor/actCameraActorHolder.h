@@ -22,16 +22,30 @@ public:
     Camera* getCameraActor();
 
     /// Acquires the current camera actor into @a accessor; does nothing if @a accessor is null.
-    void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
-
-    /// Acquires the current camera actor into @a accessor like acquireCameraActor_0().
+    /// The original binary contains two identical out-of-line copies of this member function;
+    /// this copy is the one the free acquireCameraActor() helper below calls, and the one
+    /// uking::action::AreaRoot::calc_() and uking::ui::Manager::updateMenuStateAndCameraMode()
+    /// call.
     void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Identical to acquireCameraActor(); the second copy of the member function, emitted by a
+    /// different translation unit and only called by the free acquireCameraActorCopy() helper.
+    void acquireCameraActorCopy(ksys::act::ActorLinkConstDataAccess& accessor);
 };
 
-/// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.
-void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
-
-/// Acquires the camera actor into @p accessor through the camera actor holder.
+/// Acquires the camera actor into @p accessor through the camera actor holder. Does nothing if
+/// there is no camera actor. The original binary contains two identical copies of this inline
+/// helper; this one is called by uking::action::ForkASTrgRemainsHowl::calc_() and
+/// updateCameraWaterRemainsData(), uking::ai::TowingPlayer::sendSandSealCameraMessages() and
+/// uking::act::Player::updateModelOpacity().
 void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Identical to acquireCameraActor(); the second copy of the inline helper, emitted by a
+/// different translation unit. It is called by uking::action::Msg2CameraReset::oneShot_(),
+/// uking::action::Msg2CameraKeepState::oneShot_(),
+/// uking::action::Msg2CameraResetNoConnect::oneShot_(), uking::act::Player::respawnAtRestartPos(),
+/// uking::ui::ScreenAppCamera::onOpenStart() and
+/// uking::ui::ScreenMainScreen::updateEnvironmentGauge().
+void acquireCameraActorCopy(ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act

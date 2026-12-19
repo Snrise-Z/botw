@@ -78,7 +78,7 @@ void SiteBossLswordThrowFireBall::loadParams_() {
 
 void SiteBossLswordThrowFireBall::calc_() {
     if (mActor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0,
-                                                    &ksys::as::startASCallback1, 0, true)) {
+                                                    &ksys::as::getASEventForFirstSlot, 0, true)) {
         mHasThrownFireBalls = true;
         sendThrowFireBallMessages();
     }

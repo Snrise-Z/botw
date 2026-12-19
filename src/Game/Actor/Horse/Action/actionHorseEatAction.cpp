@@ -103,8 +103,8 @@ void HorseEatAction::calc_() {
         }
         as_list->setObjectValue(2, 0, y_out);
 
-        if (as_list->invokeSequenceCallback(0x38, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
-                                            true)) {
+        if (as_list->invokeSequenceCallback(0x38, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot,
+                                            0, true)) {
             if (sead::Mathf::abs(stick_x) < *mMaxStickXForEat_s &&
                 sead::Mathf::abs(stick_y) < *mMaxStickYForEat_s) {
                 access.getSameGroupActorName(&mName);
