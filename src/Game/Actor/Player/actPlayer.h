@@ -81,6 +81,12 @@ public:
     /// When @a force is false the sequence is only played if it is not already the current one.
     void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
 
+    /// Plays the face animation named @a name.
+    void playFaceAS(const char* name);
+
+    /// Sets the player's movement velocity from the root motion of the current animation.
+    void applyAnimDrivenVelocityToMove();
+
     /// Moves the player back to the position and orientation stored by setRestartBuf().
     void respawnAtRestartPos();
 
@@ -115,6 +121,13 @@ public:
     /// Applies the ordinary per-frame player movement/state updates.
     void actionCommon();
 
+    /// Returns whether the player is shield surfing on the ground.
+    bool isSurfingOnGround();
+    /// Returns whether a weapon or item equip animation is playing.
+    bool isPlayingWeaponOrItemEquipAS();
+    /// Dispatches the unequip logic for the new equipment type.
+    void dispatchUnequipByNewEquipType();
+
     /// Clears the movement-related player state flags that the player actions set on enter.
     /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
     void clearMoveStateFlagsMaybe();
@@ -125,10 +138,19 @@ public:
     /// @return the angle index of the direction the player is currently facing.
     s32 getFacingYawIdx() const;
 
+    /// @return whether the player is surfing on the ground (i.e. the "in air" flag is clear).
+    bool isSurfingOnGround() const;
+
     /// @return whether the player currently has a shield equipped.
     bool isShieldEquippedImpl();
     /// Makes the equipped shield visible on the player's model.
     void drawShield();
+
+    /// @return whether the player has completely used up their stamina.
+    bool isStaminaExhaustedImpl();
+    /// Picks and plays the idle/wait animation for the player's current state (on foot, on a
+    /// horse, swimming, ...). Called every frame by the waiting actions.
+    void updateWaitAS();
 
     /// @return the weapon equipped in @a slot, or null if there is none.
     Weapon* getWeapon(s32 slot);
@@ -187,7 +209,13 @@ public:
     /// The player's orientation basis matrix; its third column is the direction the player faces.
     sead::Matrix34f mBasis;  // 0x1b18
 
-    u8 _1b48[0x1c68 - 0x1b48];  // 0x1b48
+    /// Rotation composed with #mYawMtx to build #mBasis.
+    sead::Matrix33f mBasisRot;  // 0x1b48
+
+    /// Rotation built from a fixed-point yaw index; composed with #mBasisRot into #mBasis.
+    sead::Matrix33f mYawMtx;  // 0x1b6c
+
+    u8 _1b90[0x1c68 - 0x1b90];  // 0x1b90
 
     /// The yaw index of the direction the player is currently facing.
     u32 mFacingYawIdx;  // 0x1c68
@@ -202,7 +230,14 @@ public:
     /// The command the "do command" screen shows for the player, or -1 if no command is shown.
     s32 mDoCommand;  // 0x1cb0
 
-    u8 _1cb4[0x1ffc - 0x1cb4];  // 0x1cb4
+    u8 _1cb4[0x1cd4 - 0x1cb4];  // 0x1cb4
+
+    /// Index of the character form used while the player is standing.
+    s32 mStandingFormIndex;  // 0x1cd4
+    /// Index of the character form used while the player is crouching.
+    s32 mCrouchingFormIndex;  // 0x1cd8
+
+    u8 _1cdc[0x1ffc - 0x1cdc];  // 0x1cdc
 
     /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
     s32 mExtraLife;  // 0x1ffc
@@ -259,3 +294,8 @@ public:
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
 }  // namespace uking::act
+
+/// These helpers are empty in the original and have no symbol name; they are called right after a
+/// horse-riding check when a player action finishes or updates.
+extern "C" void nullsub_2600(uking::act::Player* player);
+extern "C" void nullsub_2601(uking::act::Player* player);

@@ -48,6 +48,9 @@ public:
     /// state that depends on it.
     /// The body (0x7100f62c14) has not been decompiled yet; only its signature is known.
     void setMaxImpulse(f32 max_impulse);
+    /// Returns the maximum impulse the controller's rigid body accepts.
+    /// The body (0x7100f62ca0) has not been decompiled yet; only its signature is known.
+    f32 getMaxImpulse() const;
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
@@ -119,6 +122,12 @@ public:
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
 
+    /// Resets the state the movement and water code caches in the controller: the stored
+    /// velocities, the water depth and the matching state flags. Used when the player respawns
+    /// or when the controller is removed from the physics world.
+    /// The body (0x7100f6059c) has not been decompiled yet; only its signature is known.
+    void resetPlayerStateMaybe();
+
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
     void getVelocity(sead::Vector3f* out) const;
@@ -144,6 +153,11 @@ public:
     /// controller is switched back to its default rigid body.
     /// The body (0x7100f63388) has not been decompiled yet; only its signature is known.
     void setRigidBodyState(bool enabled, s32 index = -1);
+
+    /// Changes the controller's active character form to the form at @a form_index and moves the
+    /// current rigid body's transform to the body used by that form. The body (0x7100f5f270) has
+    /// not been decompiled yet; only its signature is known.
+    bool setForm(s32 form_index);
 
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);

@@ -121,6 +121,9 @@ public:
         /// Set from Event::InitArg::mIsPauseNonDemoMember; tells the event system to
         /// suspend non-demo actors while this event runs.
         PauseNonDemoMembers = 0x1000000,
+        /// Set from Event::InitArg::mExistEnableSquatInEvent; tells the player actions that they
+        /// may keep the crouching character form while the event runs.
+        EnableSquatInEvent = 0x100000000,
         /// Set once the event metadata and resources have been initialised.
         IsInitialized = 0x20000000000,
         /// The event is the active event (initEventAndReport() was called with
