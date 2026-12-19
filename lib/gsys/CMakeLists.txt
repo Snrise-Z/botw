@@ -5,8 +5,6 @@ add_library(gsys OBJECT
   include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysCSUtil.h
-  include/gsys/gsysCustomShaderTextureSlot.h
-  include/gsys/gsysCustomShaderTextureSlotTable.h
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h

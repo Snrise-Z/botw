@@ -56,11 +56,11 @@ void CSUtil::BindCustomShaderTexture(agl::DrawContext* draw_context, nn::vfx::Sy
     sampler_slot_data.value = static_cast<u32>(sampler->getSamplerId());
 
     const ParticleSystemCoreState* state = getCoreState(system, sead::CoreInfo::getCurrentCoreId());
-    if (state->mCustomShaderTextureSlots == nullptr)
+    const nn::vfx::detail::Shader* shader = state->mShader;
+    if (shader == nullptr)
         return;
 
-    const CustomShaderTextureSlot& slot =
-        state->mCustomShaderTextureSlots->mSlots[static_cast<u32>(type)];
+    const nn::vfx::detail::TextureSamplerSlot& slot = shader->GetTextureSamplerSlot(type);
 
     const nn::gfx::DescriptorSlot& texture_slot =
         nn::gfx::DescriptorSlot::DataToAccessor(texture_slot_data);
@@ -77,6 +77,12 @@ void CSUtil::BindCustomShaderTexture(agl::DrawContext* draw_context, nn::vfx::Sy
     if (slot.mPixelSlot != -1)
         command_buffer->SetTextureAndSampler(slot.mPixelSlot, nn::gfx::ShaderStage_Pixel,
                                              texture_slot, sampler_slot);
+}
+
+void CSUtil::SetCommonCustomShaderConstantBuffer(nn::vfx::System* system,
+                                                 nn::vfx::CustomShaderConstantBufferIndex index,
+                                                 void* host_address, unsigned long size) {
+    system->SetCommonCustomShaderConstantBuffer(index, host_address, size);
 }
 
 }  // namespace gsys
