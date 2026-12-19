@@ -22,6 +22,11 @@ protected:
     float* mDynStopTime_d{};
     // dynamic_param at offset 0x28
     sead::Vector3f* mDynStopPos_d{};
+    // 0x30
+    f32 mTimer = 0;
+    // 0x34
+    sead::Vector3f mUpVec{sead::Vector3f::ey};
 };
+KSYS_CHECK_SIZE_NX150(RemainsFireDroneRailStop, 0x40);
 
 }  // namespace uking::action
