@@ -355,7 +355,7 @@ bool AutoPlacementFlowMgr::resAreReady() {
     return true;
 }
 
-void AutoPlacementFlowMgr::nullsub_2157() {}
+void AutoPlacementFlowMgr::finalizeBootup() {}
 
 AutoPlacementFlowRes* AutoPlacementFlowMgr::getResource1(s32 idx) {
     if (idx <= 9)
