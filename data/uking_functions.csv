@@ -45962,11 +45962,11 @@ Address,Quality,Size,Name
 0x00000071006fa0f4,O,000068,_ZN5uking3act18DragonChallengeMgr16isDropWaitActiveEv
 0x00000071006fa138,O,000072,_ZN5uking3act18DragonChallengeMgr18startDropWaitTimerEf
 0x00000071006fa180,O,000080,_ZN5uking3act18DragonChallengeMgr19updateDropWaitTimerEv
-0x00000071006fa1d0,U,002148,uking::act::DragonBody::copyStateFrom
+0x00000071006fa1d0,m,002148,_ZN5uking3act10DragonBody13copyStateFromERKS1_
 0x00000071006faa34,U,000404,uking::act::dragonBodyPushPathMtx
-0x00000071006fabc8,U,000464,uking::act::DragonBody::bindBones
-0x00000071006fad98,U,001636,uking::act::DragonBody::init
-0x00000071006fb3fc,U,000288,uking::act::DragonBody::setBaseMtx
+0x00000071006fabc8,m,000464,_ZN5uking3act10DragonBody9bindBonesEv
+0x00000071006fad98,m,001636,_ZN5uking3act10DragonBody4initEPN4ksys3act5ActorEPN4sead4HeapE
+0x00000071006fb3fc,O,000288,_ZN5uking3act10DragonBody10setBaseMtxERKN4sead8Matrix34IfEE
 0x00000071006fb51c,U,000732,uking::act::DragonBody::resetSegmentMtxs
 0x00000071006fb7f8,U,000176,uking::act::DragonBody::free
 0x00000071006fb8a8,U,000240,uking::act::DragonBody::unbindBones

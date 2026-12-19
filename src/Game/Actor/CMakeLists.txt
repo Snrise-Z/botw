@@ -48,6 +48,9 @@ target_sources(uking PRIVATE
   actCombatActor.h
   actCookResult.h
   actCurrentCookResultHolder.h
+  actDragonBody.cpp
+  actDragonBody.h
+  actDragonBodySegment.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.cpp
@@ -111,6 +114,7 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
   actOffsetActorBind.h
+  actOnGroundContact.h
   actPartsVacuumHelper.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
@@ -167,7 +171,6 @@ target_sources(uking PRIVATE
   actLastBossMgr.h
   actNoticedActorLinks.h
   actNpcShopData.h
-  actOnGroundContact.h
   actPickOutFromPorch.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
