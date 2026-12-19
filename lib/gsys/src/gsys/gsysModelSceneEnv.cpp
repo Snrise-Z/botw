@@ -9,26 +9,10 @@
 
 #include "KingSystem/Graphics/aglLightMapMgr.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObject.h"
-#include "gsys/gsysEnvObjBufferFields.h"
-#include "gsys/gsysEnvObjSetMgrFields.h"
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneGI.h"
 
 namespace gsys {
-
-namespace {
-
-/// The environment object arrays of the buffer, which agl::env::EnvObjBuffer keeps protected.
-const EnvObjBufferFields& getEnvObjBufferFields(const agl::env::EnvObjBuffer* buffer) {
-    return *reinterpret_cast<const EnvObjBufferFields*>(buffer);
-}
-
-/// The environment object sets of the manager, which agl::env::EnvObjSetMgr keeps private.
-const EnvObjSetMgrFields& getEnvObjSetMgrFields(const agl::env::EnvObjSetMgr* mgr) {
-    return *reinterpret_cast<const EnvObjSetMgrFields*>(mgr);
-}
-
-}  // namespace
 
 // NON_MATCHING: the label object's virtual name getter is in vtable slot 3 in the original but in
 // slot 1 in our build, whose sead::hostio base declares two fewer virtuals; the rest of the
@@ -179,8 +163,7 @@ bool ModelSceneEnv::AreaEnvGetter::checkCompositeState(u32 type, u32 index) cons
         return mgr->mLightMaps[index].mSubLightMaps.size() > 0;
     }
     case 2:
-        return static_cast<s32>(index) <
-               getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr).mEnvObjSets.size();
+        return static_cast<s32>(index) < mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSetNum();
     default:
         return false;
     }
@@ -201,8 +184,7 @@ bool ModelSceneEnv::AreaEnvGetter::checkCompositeState(u32 type, u32 index, u32 
         return num > static_cast<s32>(state) - 1;
     }
     case 2:
-        return static_cast<s32>(state) <
-               getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr).mEnvObjSets.size();
+        return static_cast<s32>(state) < mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSetNum();
     default:
         return false;
     }
@@ -211,13 +193,9 @@ bool ModelSceneEnv::AreaEnvGetter::checkCompositeState(u32 type, u32 index, u32 
 s32 ModelSceneEnv::AreaEnvGetter::getIndividualNum(u32 type) const {
     switch (type) {
     case 0:
-        return getEnvObjBufferFields(&mEnv->mModelScene->mEnvObjMgr)
-            .mTypeRanges[agl::pfx::BloomObj::sTypeInfo->id]
-            .count;
+        return mEnv->mModelScene->mEnvObjMgr.getObjectNum(agl::pfx::BloomObj::sTypeInfo->id);
     case 1:
-        return getEnvObjBufferFields(&mEnv->mModelScene->mEnvObjMgr)
-            .mTypeRanges[agl::pfx::DepthOfFieldObj::sTypeInfo->id]
-            .count;
+        return mEnv->mModelScene->mEnvObjMgr.getObjectNum(agl::pfx::DepthOfFieldObj::sTypeInfo->id);
     case 4:
         if (mEnv->mModelScene->mGI.getCubeMapMgr() == nullptr)
             return 0;
@@ -321,7 +299,7 @@ s32 ModelSceneEnv::AreaEnvGetter::getPrincipalNum(u32 type) const {
         return count;
     }
     case 2:
-        return getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr).mEnvObjSets.size();
+        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSetNum();
     default:
         return 0;
     }
@@ -339,10 +317,10 @@ const char* ModelSceneEnv::AreaEnvGetter::getPrincipalKeyToName(u32 type, u32 in
         break;
     }
     case 2: {
-        const EnvObjSetMgrFields& fields = getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr);
+        const agl::env::EnvObjSetMgr& mgr = mEnv->mModelScene->mEnvObjSetMgr;
         const agl::env::EnvObjSet* set = nullptr;
-        if (fields.mEnvObjSets.size() > index)
-            set = fields.mEnvObjSets[index];
+        if (mgr.getEnvObjSetNum() > index)
+            set = mgr.getEnvObjSet(index);
         name = &set->getName();
         break;
     }
@@ -359,7 +337,7 @@ s32 ModelSceneEnv::AreaEnvGetter::getAccessoryNum(u32 type, u32 index) const {
         return mgr->mLightMaps[index].mSubLightMaps.size() + 1;
     }
     case 2:
-        return getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr).mEnvObjSets.size();
+        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSetNum();
     default:
         return 0;
     }
@@ -385,10 +363,10 @@ const char* ModelSceneEnv::AreaEnvGetter::getAccessoryKeyToName(u32 type, u32 in
         break;
     }
     case 2: {
-        const EnvObjSetMgrFields& fields = getEnvObjSetMgrFields(&mEnv->mModelScene->mEnvObjSetMgr);
+        const agl::env::EnvObjSetMgr& mgr = mEnv->mModelScene->mEnvObjSetMgr;
         const agl::env::EnvObjSet* set = nullptr;
-        if (fields.mEnvObjSets.size() > sub_index)
-            set = fields.mEnvObjSets[sub_index];
+        if (mgr.getEnvObjSetNum() > sub_index)
+            set = mgr.getEnvObjSet(sub_index);
         name = &set->getName();
         break;
     }

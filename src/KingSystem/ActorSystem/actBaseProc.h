@@ -17,6 +17,7 @@
 
 namespace ksys::act {
 
+class ActorDebug;
 class BaseProcAccessor;
 class BaseProc;
 class BaseProcLinkData;
@@ -163,6 +164,7 @@ public:
     bool isDoNotDelete() const { return mFlags.isOn(Flags::DoNotDelete); }
 
 protected:
+    friend class ActorDebug;
     friend class BaseProcLinkDataMgr;
     friend class BaseProcMgr;
 

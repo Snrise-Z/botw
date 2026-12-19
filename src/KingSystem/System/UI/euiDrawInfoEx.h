@@ -46,10 +46,10 @@ public:
     /// Applies the given render buffer info to the current graphics context.
     static void applyRenderBufferInfo(const RenderBufferInfo* info);
 
-    const RenderBufferInfo* mRenderBufferInfo;  // 0xf8
+    const RenderBufferInfo* mRenderBufferInfo = nullptr;  // 0xf8
     /// Set while a capture is in progress, so panes skip being captured again.
-    bool mIsCapturing;       // 0x100
-    u8 _101[0x108 - 0x101];  // 0x101
+    bool mIsCapturing = false;  // 0x100
+    u8 _101[0x108 - 0x101];     // 0x101
     nn::util::IntrusiveList<DynamicCapturePane, nn::util::IntrusiveListMemberNodeTraits<
                                                     DynamicCapturePane, &DynamicCapturePane::m_Link,
                                                     DynamicCapturePane>>
