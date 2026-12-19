@@ -48,6 +48,9 @@ class Placement18;
 class PlacementMapMgr;
 class PlacementTree;
 class PlacementActors;
+class Rail;
+class RailConnectablePoint;
+class RailPoint;
 
 class PlacementMgr {
     SEAD_SINGLETON_DISPOSER(PlacementMgr)
@@ -83,6 +86,16 @@ public:
     f32 getDispDistanceComplex(Object* obj);
     /// Returns the distance at which @a obj is deleted.
     f32 getDeleteDistance(Object* obj);
+    /// Returns the load distance of @a obj plus ten units.
+    f32 getLoadDistancePlus10(Object* obj);
+    /// Returns the unit config name of @a obj stored in its BYAML data.
+    const char* getEntryUnitConfigName(Object* obj);
+    /// Returns whether @a obj was not visited by the most recent traverse (its id still belongs to
+    /// an earlier traverse).
+    bool wasNotVisitedByTraverse(const Object* obj) const;
+    /// Returns whether @a obj must be skipped when the static compound entries of a map are
+    /// assigned.
+    bool isStaticCompoundRegistrationSkipped(const Object* obj) const;
     void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
     /// Looks up the model of @a data, requests it from the resource system and marks the actor
@@ -107,6 +120,11 @@ public:
     void incrementCounter();
     void x();
     void auto5();
+    /// Sets whether the placement thread drops the messages that are queued for it.
+    void setThreadSuspended(bool suspended);
+    /// Latches the night time division and marks the placement tree as ready to be traversed once
+    /// night falls, so that night-only placement objects are picked up.
+    void updateTimeDivisionFlags(bool is_night);
     /// Updates the clustered renderer around @a pos.
     void auto6(f32 dist, const sead::Vector3f& pos, bool x,
                sead::IDelegate1<const gsys::ModelUnitCallbackArg&>* callback);
@@ -115,8 +133,25 @@ public:
     void requestClusteredRendererDraw(
         const sead::Vector3f& pos, f32 dist,
         sead::IDelegate1R<const gsys::ModelUnitCallbackArg&, bool>* callback);
+    /// Requests a draw from the clustered renderer without letting it forward the draw request to
+    /// its model.
+    void clusteredRendererRequestDraw();
+    /// Adds @a obj to the pre-actor result arrays of both traverse results.
+    void insertTraverseResultPreActor(Object* obj);
     void auto16();
     bool someFlagCheck() const;
+    /// Returns the rail connectable point closest to @a pos.
+    RailConnectablePoint* findNearestRailPoint(const sead::Vector3f& pos, s32 max_ring_x,
+                                               s32 max_ring_z);
+    /// Returns the rail with the given unique name that has a point closest to @a pos.
+    Rail* findRailByUniqueName(const sead::SafeString& name, const sead::Vector3f& pos);
+    /// Returns a random point on a rail route whose route id contains @a route_id.
+    RailPoint* findRandomRailPointForRouteId(const sead::SafeString& route_id);
+    /// Returns a point of a rail route whose check point name contains @a name.
+    RailPoint* findRailPointForCheckPointName(const sead::SafeString& name);
+    /// Records @a obj as an object whose actor was removed.
+    void addDeletedActorObject(Object* obj);
+
     /// Returns whether the static compound at @a pos has finished loading.
     bool isStaticCompoundReady(const sead::Vector3f* pos, bool check);
 
@@ -180,6 +215,9 @@ public:
         /// Set to keep the pre-actors of the previous traverse instead of clearing them before a
         /// new traverse.
         KeepPreActors = 0x2000,
+        /// Set while the current time division is night (Night_A/Night_B); a change of day/night
+        /// marks the placement tree as ready so that night-only objects are traversed again.
+        NightTime = 0x4000,
         mDgnMerge = 0x1000,
         /// Set while the stage is being reset or torn down (stage unload, game over, player
         /// reset); placement actor generation is suppressed until it clears.

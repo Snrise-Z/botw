@@ -155,6 +155,24 @@ void PlacementMgr::initClusteredRenderer() {
     }
 }
 
+void PlacementMgr::clusteredRendererRequestDraw() {
+    if (mClusteredRenderer == nullptr)
+        return;
+
+    using Flag = act::ClusteredRenderer::Flag;
+
+    // The renderer only forwards a draw request to its model while DrawRequestEnabled is set, so
+    // clear the bit if needed to keep its draw counters in sync without requesting a draw.
+    if ((mClusteredRenderer->mFlags & u32(Flag::DrawRequestEnabled)) == 0) {
+        mClusteredRenderer->requestDraw();
+        return;
+    }
+
+    mClusteredRenderer->mFlags &= ~u32(Flag::DrawRequestEnabled);
+    mClusteredRenderer->requestDraw();
+    mClusteredRenderer->mFlags |= u32(Flag::DrawRequestEnabled);
+}
+
 void PlacementMgr::auto0() {
     if (mThread == nullptr)
         return;
@@ -187,6 +205,21 @@ void PlacementMgr::incrementCounter() {
     mCounter++;
 }
 
+void PlacementMgr::setThreadSuspended(bool suspended) {
+    sFlags.change(MgrStaticFlags::ThreadSuspended, suspended);
+}
+
+void PlacementMgr::updateTimeDivisionFlags(bool is_night) {
+    if (!is_night) {
+        mFlags.reset(MgrFlag::NightTime);
+        return;
+    }
+
+    if (mFlags.isOff(MgrFlag::NightTime))
+        mFlags.set(MgrFlag::TreeReady);
+    mFlags.set(MgrFlag::NightTime);
+}
+
 void PlacementMgr::stubbed() {}
 
 void PlacementMgr::disableObjStaticCompound(Object* obj) {
@@ -208,6 +241,27 @@ void PlacementMgr::disableObjStaticCompound_0(Object* obj) {
 
     if (auto* map = mPlacementMapMgr->getMap(obj->getIdx()))
         map->setStaticCompoundInstanceEnabled(obj, true);
+}
+
+RailConnectablePoint* PlacementMgr::findNearestRailPoint(const sead::Vector3f& pos, s32 max_ring_x,
+                                                         s32 max_ring_z) {
+    return mPlacement18->findNearestRailPoint(pos, max_ring_x, max_ring_z);
+}
+
+Rail* PlacementMgr::findRailByUniqueName(const sead::SafeString& name, const sead::Vector3f& pos) {
+    return mPlacement18->findRailByUniqueName(name, pos);
+}
+
+RailPoint* PlacementMgr::findRandomRailPointForRouteId(const sead::SafeString& route_id) {
+    return mPlacement18->findRandomRailPointForRouteId(route_id);
+}
+
+RailPoint* PlacementMgr::findRailPointForCheckPointName(const sead::SafeString& name) {
+    return mPlacement18->findRailPointForCheckPointName(name);
+}
+
+void PlacementMgr::addDeletedActorObject(Object* obj) {
+    mPlacementActors->addDeletedActorObject(obj);
 }
 
 bool PlacementMgr::isStaticCompoundReady(const sead::Vector3f* pos, bool check) {
@@ -260,6 +314,38 @@ void PlacementMgr::auto16() {
 
 s32 PlacementMgr::getMassRendererDrawIndex() const {
     return mMassRenderer->mDrawIndex;
+}
+
+f32 PlacementMgr::getDispDistanceComplex(Object* obj) {
+    if (obj == nullptr)
+        return 30.0f;
+
+    return obj->getDispDistanceComplex();
+}
+
+f32 PlacementMgr::getDeleteDistance(Object* obj) {
+    return obj->getDispDistance(true, false) + 10.0f;
+}
+
+f32 PlacementMgr::getLoadDistancePlus10(Object* obj) {
+    return obj->getLoadDistance(true) + 10.0f;
+}
+
+const char* PlacementMgr::getEntryUnitConfigName(Object* obj) {
+    return obj->getUnitConfigNameFromByaml();
+}
+
+bool PlacementMgr::wasNotVisitedByTraverse(const Object* obj) const {
+    return obj->getId() != mNextObjectId;
+}
+
+bool PlacementMgr::isStaticCompoundRegistrationSkipped(const Object* obj) const {
+    return obj->getFlags0().isOn(Object::Flag0::SkipStaticCompound);
+}
+
+void PlacementMgr::insertTraverseResultPreActor(Object* obj) {
+    mTraverseResults[0].pre_actors.pushBack(obj);
+    mTraverseResults[1].pre_actors.pushBack(obj);
 }
 
 bool PlacementMgr::someFlagCheck() const {
