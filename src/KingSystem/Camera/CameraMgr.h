@@ -8,7 +8,8 @@
 
 namespace sead {
 class LookAtCamera;
-}
+class Viewport;
+}  // namespace sead
 
 namespace ksys {
 
@@ -20,6 +21,9 @@ class CameraMgr : public sead::hostio::Node {
 public:
     bool init(const s32* ids);
     sead::LookAtCamera* getLookAtCamera() const;
+    /// Returns the viewport used to project world positions onto the screen, or null if there is
+    /// none. (0x7100d8c4c8, not decompiled yet; only its signature is known.)
+    sead::Viewport* getViewport() const;
 
     // Names come from the function list; their purpose is not clear yet.
     void __auto0(s32 index, sead::LookAtCamera* camera);

@@ -14,6 +14,13 @@ class BoneControl {
 public:
     explicit BoneControl(Actor* actor);
 
+    /// Stops moving the actor's spine and eyeballs.
+    /// The body (0x7100d85794) has not been decompiled yet; only its signature is known.
+    void stop();
+    /// Lets the control move the actor's spine and eyeballs again.
+    /// The body (0x7100d857b0) has not been decompiled yet; only its signature is known.
+    void resume();
+
 private:
     /* 0x00 */ Actor* mActor;
     /// Share of the look-at rotation that is applied to the neck (from the neckAndEyeRatio
