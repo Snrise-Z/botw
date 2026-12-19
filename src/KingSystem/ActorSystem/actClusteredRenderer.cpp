@@ -344,7 +344,7 @@ void ClusteredRenderer::init(const InitArg& arg) {
     mFlags |= 0x40080001;
 
     // Only the centre of the unit bound is reset here; the radius is set once the scene is known.
-    *reinterpret_cast<sead::Vector3f*>(mUnitBoundPtr) = sead::Vector3f::zero;
+    mUnitBoundPtr->mCenter = sead::Vector3f::zero;
     mClusterData = nullptr;
     mTileX = 0xffff;
     mTileY = 0xffff;
@@ -395,9 +395,8 @@ void ClusteredRenderer::init(const InitArg& arg) {
             mAttributeFlags.reset(Attribute::ViewFrustrumCulling);
             mAttributeFlags.reset(Attribute::LodCalculation);
 
-            *mUnitBoundPtr =
-                sead::Vector4f(sead::Vector3f::zero.x, sead::Vector3f::zero.y,
-                               sead::Vector3f::zero.z, 125.0f * sead::numbers::sqrt2_v<f32>);
+            *mUnitBoundPtr = sead::Sphere<sead::Vector3f>(sead::Vector3f::zero,
+                                                          125.0f * sead::numbers::sqrt2_v<f32>);
 
             auto* render_unit = getModelRenderUnit(0);
             render_unit->setPassPriority((render_unit->getPassPriority() & 0xfc3fffff) | 0x3800000);
