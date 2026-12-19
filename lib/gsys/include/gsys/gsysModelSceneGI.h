@@ -18,6 +18,10 @@ class DrawContext;
 class TextureData;
 }  // namespace agl
 
+namespace agl::pfx {
+class GlareFilter;
+}  // namespace agl::pfx
+
 namespace agl::env {
 class EnvObjMgr;
 class EnvObjSetMgr;
@@ -89,6 +93,9 @@ public:
     void calcGPUDrawBackGround(ModelSceneContext* context) const;
     /// Draws the light map of the scene's background.
     void drawLightMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    /// Fills @a glare_filter with the point lights of the scene and writes their number to
+    /// @a num.
+    void setPointLightGlareFilter(int& num, agl::pfx::GlareFilter* glare_filter) const;
     /// Draws the environment cube map of the scene's background.
     void drawEnvCubeMap(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
     /// Draws the planar reflection of the scene.
