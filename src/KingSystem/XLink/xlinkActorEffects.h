@@ -52,6 +52,11 @@ public:
     /// Refreshes the actor's effects after the ELink/SLink assets changed.
     void refreshEffects();
 
+    /// Returns whether the ELink or SLink user instance is active or still needs to be updated.
+    bool x_1();
+    /// Returns whether both the ELink and SLink user instances are idle.
+    bool x_2();
+
     /// Resets the actor's ELink events.
     void resetELinkEvents();
 
