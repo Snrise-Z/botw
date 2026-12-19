@@ -873,6 +873,9 @@ extern const u64 sMenuStateData[];
 void setMenuStateData0(const u64* data);
 void setMenuStateData1(const u64* data);
 
+/// Marks the Sheikah Slate app as unusable inside a Divine Beast, with the given cause.
+void setDRCAppNoUseTag(s32 cause);
+
 /// Unidentified object whose flag at 0x28 is reset when the UI manager starts.
 class UiInitTarget;
 

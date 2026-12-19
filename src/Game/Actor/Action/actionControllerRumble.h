@@ -17,6 +17,10 @@ protected:
     const int* mPattern_s{};
     // dynamic2_param at offset 0x28
     int* mCount_d{};
+    // 0x30: vibration pattern and length copied from the params on enter.
+    u32 mPattern = 0;
+    s32 mCount = 1;
 };
+KSYS_CHECK_SIZE_NX150(ControllerRumble, 0x38);
 
 }  // namespace uking::action
