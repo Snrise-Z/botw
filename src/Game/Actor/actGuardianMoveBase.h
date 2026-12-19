@@ -17,8 +17,8 @@ class GuardianMoveBase {
 public:
     virtual ~GuardianMoveBase() = default;
 
-    /// A destination position that collectPositions may fill in. Unused candidates are chained
-    /// together through mNext.
+    /// A slot of the candidate position pool that collectPositions may fill in. Unused slots are
+    /// chained together through mNext.
     struct TargetPosCandidate {
         TargetPosCandidate() {}
         union {
@@ -29,7 +29,8 @@ public:
     KSYS_CHECK_SIZE_NX150(TargetPosCandidate, 0x10);
 
     /// A preallocated pool of candidate destination positions together with the list of the
-    /// positions that were picked.
+    /// positions that were picked. The picked candidates are stored as their positions, which
+    /// are the first member of a slot.
     struct TargetPosCandidateList {
         static constexpr s32 cMaxNumCandidates = 16;
 
@@ -42,11 +43,11 @@ public:
             mCandidates.setBuffer(cMaxNumCandidates, mBuffer);
         }
 
-        sead::PtrArray<TargetPosCandidate> mCandidates;  // 0x00
+        sead::PtrArray<sead::Vector3f> mCandidates;      // 0x00
         TargetPosCandidate* mFreeList = nullptr;         // 0x10
         TargetPosCandidate* mNodes = nullptr;            // 0x18
         TargetPosCandidate mStorage[cMaxNumCandidates];  // 0x20
-        TargetPosCandidate* mBuffer[cMaxNumCandidates];  // 0x120
+        sead::Vector3f* mBuffer[cMaxNumCandidates];      // 0x120
     };
     KSYS_CHECK_SIZE_NX150(TargetPosCandidateList, 0x1a0);
 
