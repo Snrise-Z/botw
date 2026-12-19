@@ -38,8 +38,10 @@ public:
     /// Stores the DLC warp destination position and rotation in the game data flags.
     void setWarpDLCDestPosAndDegree(const sead::Vector3f& pos, const f32& degree);
 
-    /// No-op. Called when a game scene is destroyed to release the current stage.
-    void nullsub_2605();
+    /// Empty hook run on the singleton by GameScene::~GameScene while the scene is torn down,
+    /// right after GameOverPosMgr has been deleted. The original body only returns, so the name
+    /// is inferred from the call site.
+    void onGameSceneDestroyed();
 
     const sead::SafeString& getStageName() const { return mStageName; }
 
