@@ -45,6 +45,9 @@ public:
     /// Returns the mane model name of the horse referenced by the accessor.
     static const sead::SafeString& getManeName(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the horse referenced by the accessor is still creating its equipment.
+    static bool isCreatingEquipmentMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Attaches the reins actor that belongs to this horse.
     void attachReinsActor(ksys::act::Actor* actor);
     /// Attaches the saddle actor that belongs to this horse.
