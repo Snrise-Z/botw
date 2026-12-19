@@ -1,7 +1,10 @@
 #include "gsys/gsysG3dResModelEx.h"
 
+#include <detail/aglPrivateResource.h>
 #include <heap/seadHeap.h>
+#include <nn/g3d/g3d_ShapeObj.h>
 
+#include "gsys/gsysApplicationPackage.h"
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysMemBuffer.h"
@@ -9,8 +12,24 @@
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelResource.h"
 #include "gsys/gsysORUtil.h"
+#include "nn/g3d/MaterialObj.h"
+#include "nn/g3d/MaterialObjData.h"
+#include "nn/g3d/ResMaterialData.h"
+#include "nn/g3d/ResShadingModel.h"
 
 namespace gsys {
+
+namespace {
+
+/// Returns the material resource of the material at \a index of the given model object.
+nn::g3d::ResMaterial* getModelObjResMaterial(const nn::g3d::ModelObj& model_obj, int index) {
+    const auto* data =
+        reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj.GetMaterials()[index]);
+    return const_cast<nn::g3d::ResMaterial*>(
+        reinterpret_cast<const nn::g3d::ResMaterial*>(data->mResMaterial));
+}
+
+}  // namespace
 
 G3dResModelEx::G3dResModelEx() : mResource(nullptr), mDisplayListSize(0), mMaterialSize(0) {}
 
@@ -145,6 +164,100 @@ u64 G3dResModelEx::setDisplayListMemory(agl::GPUMemAddr<u8> addr, u64 size) {
             &mMaterials[getResModelData()->mShapes[i].mMaterialIndex], current, size - offset);
     }
     return offset;
+}
+
+// NON_MATCHING: the compiler keeps the material pointer and the heap in different registers, spills
+// the heap to a different slot and keeps the model resource data live across the shape loops while
+// the original reloads it each iteration. The calls, the conditions and the stored values are
+// identical.
+void G3dResModelEx::updateMaterial(int index, ModelNW* model, sead::BitFlag<u32> flag,
+                                   IModelResourceCallback* callback, sead::Heap* heap) {
+    G3dResMaterialEx* material = &mMaterials[index];
+
+    if (model != nullptr) {
+        material->setResMaterial(getModelObjResMaterial(*model->getModelObj(), index));
+    } else {
+        const nn::g3d::ResShaderProgram* program = nullptr;
+        if (!flag.isOnBit(0))
+            program = mResource->searchModelShader(mResModel, material);
+
+        if (program == nullptr) {
+            const auto* key =
+                reinterpret_cast<const nn::g3d::ResMaterialData*>(material->getResMaterial())
+                    ->mShaderKey;
+            if (key != nullptr) {
+                program = ApplicationPackage::instance()->searchModelShader(
+                    sead::SafeString(key->mShadingModelName.Get()->GetData()),
+                    sead::SafeString(key->mStaticOption.Get()->GetData()));
+            }
+
+            if (program == nullptr)
+                program = ApplicationPackage::instance()->getInvalidModelShader();
+        }
+
+        // The archive searches are declared to return a shader program, but the value they yield
+        // is the shading model that bindShader() takes.
+        material->bindShader(reinterpret_cast<const nn::g3d::ResShadingModel*>(program), heap,
+                             agl::detail::PrivateResource::instance()->getDebugHeap());
+    }
+
+    material->updateDependShader(this, callback);
+
+    f32 stat0 = 0.0f;
+    f32 stat1 = 0.0f;
+    f32 stat2 = 0.0f;
+    f32 stat3 = 0.0f;
+    s32 num_shapes = 0;
+    if (getResModelData()->mShapeCount != 0) {
+        const sead::BitFlag<u32> shape_flag((flag.getDirect() >> 1) & 1);
+        if (model != nullptr) {
+            for (s32 i = 0; i < getResModelData()->mShapeCount; ++i) {
+                if (getResModelData()->mShapes[i].mMaterialIndex != index)
+                    continue;
+
+                G3dResShapeEx* shape = &mShapes[i];
+                shape->setResShape(model->getModelObj()->GetShapes()[i].GetResShape());
+                shape->mFlags |= G3dResShapeEx::Flag_NoInstanceDisplayList;
+                shape->bindShader(this, shape_flag, heap);
+                shape->constructResourceDL(material, heap);
+                shape->updateShapeName(this, i);
+
+                G3dResShapeEx::ShaderInfo info;
+                shape->calcShaderInfo(ModelEnum::ShaderAssignType::Material, 0, &info);
+                stat0 += static_cast<f32>(info.mStat0);
+                stat1 += static_cast<f32>(info.mStat1);
+                stat2 += static_cast<f32>(info.mStat2);
+                stat3 += static_cast<f32>(info.mStat3);
+                ++num_shapes;
+            }
+        } else {
+            for (s32 i = 0; i < getResModelData()->mShapeCount; ++i) {
+                if (getResModelData()->mShapes[i].mMaterialIndex != index)
+                    continue;
+
+                G3dResShapeEx* shape = &mShapes[i];
+                shape->bindShader(this, shape_flag, heap);
+                shape->constructResourceDL(material, heap);
+                shape->updateShapeName(this, i);
+
+                G3dResShapeEx::ShaderInfo info;
+                shape->calcShaderInfo(ModelEnum::ShaderAssignType::Material, 0, &info);
+                stat0 += static_cast<f32>(info.mStat0);
+                stat1 += static_cast<f32>(info.mStat1);
+                stat2 += static_cast<f32>(info.mStat2);
+                stat3 += static_cast<f32>(info.mStat3);
+                ++num_shapes;
+            }
+        }
+    }
+
+    const f32 divisor = num_shapes != 0 ? static_cast<f32>(num_shapes) : 1.0f;
+    material->updateResUBO(stat0 / divisor, stat1 / divisor, stat2 / divisor, stat3 / divisor);
+
+    if (IModelMgrCallback* mgr_callback = ModelMgr::instance()->getCallback())
+        mgr_callback->initMaterialShaderParamCallbacks(this, index, heap);
+
+    updateShaderKey(index);
 }
 
 void G3dResModelEx::updateShaderKey(int index) {

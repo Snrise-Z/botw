@@ -211,4 +211,8 @@ void Player::stopUpperBodyAS(bool x) {
     stopFaceASLayer1();
 }
 
+void onHorseRideActionCalc(Player* player) {}
+
+void onHorseRideActionLeave(Player* player) {}
+
 }  // namespace uking::act

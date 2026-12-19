@@ -71,11 +71,11 @@ bool GameScene::sIsOpenWorldDemoForced{};
 bool GameScene::sIsOpenWorldDemoRequested{};
 GameScene* GameScene::sInstance = nullptr;
 
-bool GameScene::ret0() {
+bool GameScene::unusedBoolHook() {
     return false;
 }
 
-void GameScene::nullsub_71007a78dc() {}
+void GameScene::unusedHook() {}
 
 // NON_MATCHING: identical member construction, draw method setup and event/instance stores; the
 // compiler emits the inlined message transceiver constructor and the draw method delegate stores
@@ -121,7 +121,7 @@ GameScene::~GameScene() {
     }
 
     GameOverPosMgr::deleteInstance();
-    SceneMgr::instance()->nullsub_2605();
+    SceneMgr::instance()->onGameSceneDestroyed();
     eui::ScreenMgr::instance()->unloadScreen(78);
     ksys::act::ActorHeapUtil::deleteInstance();
 
@@ -239,8 +239,8 @@ bool GameScene::initialize(const InitArg& arg) {
     OnUiActorMgr::createInstance(on_ui_heap);
     OnUiActorMgr::instance()->init(on_ui_heap);
     on_ui_heap->adjust();
-    if (OnUiActorMgr::instance())
-        nullsub_2647();
+    if (auto* on_ui_actor_mgr = OnUiActorMgr::instance())
+        on_ui_actor_mgr->initAfterHeapAdjust();
 
     if (act::CreatePlayerEquipActorMgr::createInstance(heap))
         act::CreatePlayerEquipActorMgr::instance()->init();
