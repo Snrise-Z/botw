@@ -8,6 +8,15 @@
 
 namespace ksys::as {
 
+/// The header of the animation asset a sequence plays. The asset itself is not decompiled yet, so
+/// only the two AS names that the AS system reads are modelled.
+struct AnimationAssetHeader {
+    u8 _00[8];                      // 0x00
+    sead::SafeString mName;         // 0x08
+    sead::SafeString mPlayingName;  // 0x18
+};
+KSYS_CHECK_SIZE_NX150(AnimationAssetHeader, 0x28);
+
 // One entry in AnimSequence's sequence pool.
 class Sequence {
     friend class ASList;
@@ -49,9 +58,9 @@ public:
     const sead::SafeString& getASName() const;
 
 private:
-    /// The animation asset this sequence plays. Its AS names live at 0x08 and 0x18 and its work
-    /// table at 0x28, but its class is not modelled yet.
-    void* mSkeletalAnm = nullptr;  // 0x00
+    /// The animation asset this sequence plays. Only its header is modelled; the work table that
+    /// follows it is not decompiled yet.
+    AnimationAssetHeader* mSkeletalAnm = nullptr;  // 0x00
     /// The sequence set this sequence belongs to. Its type (ASList::SequenceSet) cannot be named
     /// here because ASList.h includes this header.
     void* mSequenceSet = nullptr;  // 0x08

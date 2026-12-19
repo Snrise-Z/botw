@@ -17,8 +17,8 @@ void Placement::registerFactory(sead::Heap* heap) {
 }
 
 void Placement::doCreate_(u8* buffer, u32 bufferSize, sead::Heap* heap) {
-    mUnknown1 = buffer;
-    mUnknown2 = buffer + 0x10;  // Unknown Constant / offset
+    mTable = reinterpret_cast<const PlacementTableHeader*>(buffer);
+    mEntries = reinterpret_cast<const PlacementEntry*>(buffer + sizeof(PlacementTableHeader));
 }
 
 }  // namespace ksys::res
