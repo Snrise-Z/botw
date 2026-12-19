@@ -1,6 +1,7 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
+  sndActorVoice.h
   sndBattleTensionState.h
   sndBgm.cpp
   sndBgm.h
