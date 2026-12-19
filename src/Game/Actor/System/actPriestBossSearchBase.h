@@ -24,6 +24,8 @@ class PriestBossMetaAIUnit;
 class PriestBossSearchBase {
     SEAD_RTTI_BASE(PriestBossSearchBase)
 
+    friend class PriestBossMetaAIUnit;
+
 public:
     /// A search slot assignment: which slot an entry actor was sent to.
     struct Entry {

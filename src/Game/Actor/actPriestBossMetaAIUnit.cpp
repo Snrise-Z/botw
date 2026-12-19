@@ -1,10 +1,13 @@
 #include "Game/Actor/actPriestBossMetaAIUnit.h"
 
 #include <basis/seadNew.h>
+#include <math/seadMathCalcCommon.h>
 #include "Game/Actor/AI/aiPriestBoss.h"
+#include "Game/Actor/System/actPriestBossSearchBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/Resource/Actor/resResourceDamageParam.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverId.h"
@@ -26,6 +29,14 @@ const char* sActorNames[] = {
 };
 
 ksys::MesTransceiverId sMainActorTransceiverId;
+
+PriestBossMetaAIUnit::~PriestBossMetaAIUnit() {
+    if (mEntries) {
+        delete[] mEntries;
+        mEntries = nullptr;
+        mNumEntries = 0;
+    }
+}
 
 // NON_MATCHING: register allocation, inlining of the sead string helpers and an extra store of the
 // base InstParamPack vtable while constructing the EntryActor array differ; the control flow, call
@@ -120,11 +131,241 @@ bool PriestBossMetaAIUnit::createPartsActors(sead::Heap* heap, const PartsActorC
         }
     }
 
-    _3e0 = 0;
-    _3e8 = 0;
-    _350 = 0;
-    _358 = 0;
+    mReflectedIronBallTimer = {};
+    mWaitThunderTimer = {};
     return true;
+}
+
+// NON_MATCHING: the entry scan keeps a running entry pointer and a separate index, while this
+// build recomputes the entry address from the clamped index; the searched entries and the result
+// are identical.
+s32 PriestBossMetaAIUnit::findEntryIndexByActor(ksys::act::Actor* actor) const {
+    for (s32 i = 0; i < cNumEntries; ++i) {
+        if (getEntry(i)->base_proc_link.hasProcById(actor))
+            return i;
+    }
+    return -1;
+}
+
+s32 PriestBossMetaAIUnit::getSearchKind() const {
+    if (!mSearch)
+        return 0;
+    // The original keeps the result on the stack; a volatile copy reproduces that.
+    volatile s32 kind = mSearch->getSearchKind();
+    return kind;
+}
+
+s32 PriestBossMetaAIUnit::getSynchroAttackTypeMaybe() const {
+    if (!mSearch)
+        return 0;
+    // The original keeps the result on the stack; a volatile copy reproduces that.
+    volatile s32 type = mSearch->mStartArg;
+    return type;
+}
+
+s32 PriestBossMetaAIUnit::getFormationIdMaybe() const {
+    if (!mSearch)
+        return -1;
+    return mSearch->mSequence;
+}
+
+s32 PriestBossMetaAIUnit::getEntrySearchSlotState(s32 index) const {
+    if (!mSearch)
+        return 3;
+    // The original keeps the result on the stack; a volatile copy reproduces that.
+    volatile s32 state = mSearch->getSearchSlotState(index);
+    return state;
+}
+
+bool PriestBossMetaAIUnit::getFormationPosMaybe(sead::Vector3f* out, s32 index) const {
+    if (!mSearch)
+        return false;
+    mSearch->getSearchPoint(out, index);
+    return true;
+}
+
+s32 PriestBossMetaAIUnit::getFormationUnitNumber(s32 index) const {
+    if (!mSearch)
+        return -1;
+    return mSearch->mPool.entries.unsafeAt(index - 2)->index;
+}
+
+// NON_MATCHING: the inlined entry scan keeps a running entry pointer rather than recomputing the
+// entry address from the clamped index; the inspected entries and the result are identical.
+bool PriestBossMetaAIUnit::isPairedEntryActorInCalc(ksys::act::Actor* actor) const {
+    const s32 index = findEntryIndexByActor(actor);
+    for (s32 i = 0; i < mEntryIndexPairs.size(); ++i) {
+        const EntryIndexPair& pair = mEntryIndexPairs[i];
+        if (pair.a != index)
+            continue;
+
+        const s32 paired_index = pair.b;
+        if (paired_index < 0 || paired_index >= mNumEntries)
+            return false;
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        ksys::act::acquireActor(&getEntry(paired_index)->base_proc_link, &accessor);
+        if (!accessor.hasProc())
+            return false;
+        return accessor.isStateCalc();
+    }
+    return false;
+}
+
+void PriestBossMetaAIUnit::pushEntryIndexPair(s32 index_a, s32 index_b) {
+    mEntryIndexPairs.pushBack({index_a, index_b});
+}
+
+// NON_MATCHING: the second comparison is materialised as a boolean value instead of being
+// branched on, and the required count is not reloaded; the returned value is identical.
+bool PriestBossMetaAIUnit::isIronBallHitCountReachedMaybe() const {
+    if (mIronBallHitCountRequired < 1)
+        return false;
+    if (mIronBallHitCount < mIronBallHitCountRequired)
+        return false;
+    return true;
+}
+
+bool PriestBossMetaAIUnit::isAttackStartTimeMaybe() const {
+    if (mWaitThunderDuration <= 0.0f)
+        return false;
+    return mWaitThunderTimer.value <= sead::Mathf::epsilon();
+}
+
+void PriestBossMetaAIUnit::updatePhaseTimers() {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (mNumEntries > 1) {
+        ksys::act::acquireActor(&getEntry(1)->base_proc_link, &accessor);
+        if (accessor.hasProc() && !accessor.isStopFromStopTimer())
+            mWaitThunderTimer.update();
+    }
+    mReflectedIronBallTimer.update();
+}
+
+bool PriestBossMetaAIUnit::isAttackTimerUp() const {
+    return mAttackTimer.value <= sead::Mathf::epsilon();
+}
+
+// NON_MATCHING: the wait-thunder timer comparison uses the "less or equal" predicate instead of
+// "less or same" and the plain-update block is laid out after the linked-actor block; the timers
+// updated in each case are identical.
+void PriestBossMetaAIUnit::updateAttackTimer() {
+    if (mWaitThunderDuration <= 0.0f || mWaitThunderTimer.value > sead::Mathf::epsilon()) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (mNumEntries > 1) {
+            ksys::act::acquireActor(&getEntry(1)->base_proc_link, &accessor);
+            if (accessor.hasProc() && !accessor.isStopFromStopTimer())
+                mAttackTimer.update();
+        }
+        return;
+    }
+
+    mAttackTimer.update();
+}
+
+// NON_MATCHING: the two proc pointers are compared before the temporary accessor is released
+// instead of after; the compared actors and the result are identical.
+bool PriestBossMetaAIUnit::isReflectedIronBallMaybe(
+    const ksys::act::ActorLinkConstDataAccess* accessor) {
+    if (mReflectedIronBallTimer.value <= sead::Mathf::epsilon())
+        return false;
+    if (!mReflectedIronBallLink.hasProc())
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess local;
+    ksys::act::acquireActor(&mReflectedIronBallLink, &local);
+    if (local.getProc() == accessor->getProc())
+        return true;
+    return false;
+}
+
+// NON_MATCHING: the command locals are kept in registers instead of on the stack, so the stack
+// frame is larger and the receiver blocks are laid out in a different order; the commands handled
+// and the flags, links and timers they update are identical.
+bool PriestBossMetaAIUnit::handleReceivedMessages(const ksys::Message& message) {
+    if (mBossBattleRoomRotateReceiver.receive(message)) {
+        const u32 command = mBossBattleRoomRotateReceiver.getCommand();
+        if (command == 5) {
+            mFlags.resetBit(Flag(Flag::IsBossBattleRoomRotating));
+        } else if (command == 4) {
+            mFlags.setBit(Flag(Flag::IsBossBattleRoomRotating));
+            mBossBattleRoomRotation = mBossBattleRoomRotateReceiver.getRotation();
+        }
+    }
+
+    if (mBananaModeReceiver.receive(message)) {
+        switch (mBananaModeReceiver.getCommand()) {
+        case 0:
+            mFlags.setBit(Flag(Flag::IsBananaModeRequested));
+            break;
+        case 1:
+            if (mBananaModeReceiver.getFlag())
+                mFlags.setBit(Flag(Flag::IsBananaModeStarted));
+            else
+                mFlags.resetBit(Flag(Flag::IsBananaModeStarted));
+            break;
+        case 2:
+            if (mBananaModeReceiver.getFlag()) {
+                mFlags.setBit(Flag(Flag::IsBananaMode));
+            } else {
+                mFlags.resetBit(Flag(Flag::IsBananaMode));
+                if (mFlags.isOnBit(Flag(Flag::IsBananaModeStarted)))
+                    mFlags.resetBit(Flag(Flag::IsBananaModeStarted));
+            }
+            break;
+        default:
+            break;
+        }
+    }
+
+    if (mIronBallCtrlReceiver.receive(message)) {
+        switch (mIronBallCtrlReceiver.getCommand()) {
+        case 3:
+            mReflectedIronBallLink = mIronBallCtrlReceiver.mLink;
+            if (mReflectedIronBallLink.hasProc())
+                mReflectedIronBallTimer.reset(60.0f);
+            break;
+        case 2: {
+            const f32 wait = static_cast<f32>(mIronBallCtrlReceiver.getWaitThunderTime());
+            mWaitThunderTimer.reset(wait);
+            mWaitThunderDuration = wait;
+            break;
+        }
+        default:
+            break;
+        }
+
+        mIronBallCtrlReceiver.mReceived = false;
+        mIronBallCtrlReceiver.mLink.reset();
+        mIronBallCtrlReceiver.resetPayload();
+        return true;
+    }
+
+    if (mPhaseEndStateReceiver.receive(message)) {
+        s32 phase = mPhaseEndStateReceiver.getPhaseIndex();
+        if (static_cast<u32>(phase) >= 5)
+            phase = 0;
+
+        const u32 command = mPhaseEndStateReceiver.getCommand();
+        s32 delta;
+        switch (command) {
+        case 1:
+            delta = 1;
+            break;
+        case 2:
+            delta = -1;
+            break;
+        default:
+            return true;
+        }
+
+        PhaseStateCount& state = mPhaseStateCounts[phase];
+        state.count = static_cast<u8>(state.count + delta);
+        state.initialized = 1;
+        return true;
+    }
+
+    return false;
 }
 
 }  // namespace uking::act
