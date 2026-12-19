@@ -242,6 +242,39 @@ s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, u32 index) const {
     }
 }
 
+// NON_MATCHING: the compiler sign-extends the environment object type id while it loads it and then
+// scales the offset with a plain shift, whereas the original keeps the sign extension in the offset
+// computation itself; the type ranges and objects looked up are identical.
+const char* ModelSceneEnv::AreaEnvGetter::getIndividualKeyToName(u32 type, u32 index) const {
+    agl::env::EnvObj* obj = nullptr;
+    switch (type) {
+    case 0: {
+        if (static_cast<s32>(index) >= 0)
+            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::BloomObj::sTypeInfo->id, index);
+        obj = sead::DynamicCast<agl::pfx::BloomObj>(obj);
+        break;
+    }
+    case 1: {
+        if (static_cast<s32>(index) >= 0)
+            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::DepthOfFieldObj::sTypeInfo->id,
+                                                          index);
+        obj = sead::DynamicCast<agl::pfx::DepthOfFieldObj>(obj);
+        break;
+    }
+    case 4: {
+        if (mEnv->mModelScene->mGI.getCubeMapMgr() == nullptr)
+            return "";
+        agl::env::CubeMapMgr* mgr = mEnv->mModelScene->mGI.getCubeMapMgr();
+        return mgr->getUnitName(mEnv->mModelScene->mGI.getCubeMapMgr()->mReservedUnits.nth(index));
+    }
+    default:
+        return "";
+    }
+    // The environment object of the requested type; the original does not guard against a null
+    // object here, as the indices it queries are the ones of the objects of the scene.
+    return obj->getEnvObjName().cstr();
+}
+
 s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, const sead::SafeString& name) const {
     switch (type) {
     case 0:

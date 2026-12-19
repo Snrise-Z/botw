@@ -6,6 +6,13 @@ Attack::Attack(const InitArg& arg) : StoppingAttackBase(arg), mAttackASControlle
 
 void Attack::enter_(ksys::act::ai::InlineParamPack* params) {
     StoppingAttackBase::enter_(params);
+
+    playAttackAS();
+
+    if (auto* controller = getAttackASController())
+        controller->mAttackType = getAttackType();
+
+    mFlags.reset(Flag::Changeable);
 }
 
 void Attack::leave_() {
@@ -19,6 +26,9 @@ void Attack::loadParams_() {
 
 void Attack::calc_() {
     StoppingAttackBase::calc_();
+
+    if (isAttackASFinished())
+        setFinished();
 }
 
 void Attack::playAttackAS() {
