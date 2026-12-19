@@ -17,11 +17,11 @@ public:
     sead::FixedSafeString<32> mName;  // 0x00
 
     /// Opaque handle of the SDK audio memory pool backing this pool, if any.
-    void* mMemoryPoolHandle;  // 0x38
-    void* mMemory;            // 0x40
-    u64 mSize;                // 0x48
-    bool mAttached;           // 0x50
-    u8 _51[7];                // 0x51
+    void* mMemoryPoolHandle = nullptr;  // 0x38
+    void* mMemory = nullptr;            // 0x40
+    u64 mSize = 0;                      // 0x48
+    bool mAttached = false;             // 0x50
+    u8 _51[7];                          // 0x51
 
     /// Node used to link the pool into a MemoryPoolManager request list.
     sead::ListNode mListNode;  // 0x58

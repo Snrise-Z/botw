@@ -24,8 +24,6 @@ target_sources(uking PRIVATE
   aglRenderer.h
   aglShadowMask.h
   aglShadowMap.h
-  aglShadowPrePass.cpp
-  aglShadowPrePass.h
   aglSSAO.cpp
   aglSSAO.h
   aglSSII.h
