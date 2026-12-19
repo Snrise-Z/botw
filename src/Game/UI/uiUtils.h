@@ -855,6 +855,10 @@ void closeFadeStatus();
 /// Sets whether the error viewer (the system error dialog) is being displayed.
 void setErrorViewerOpen(bool open);
 
+/// Plays the move animation of the minigame screen (e.g. when the clock starts running).
+/// The body (0x7100a996c4) has not been decompiled yet; only its signature is known.
+void minigameScreenMove();
+
 void loadHorseLayoutAndColorInfoImpl(sead::Heap* heap);
 void loadHorseLayoutResImpl();
 bool hasHorseLayoutLoadFailureImpl();
