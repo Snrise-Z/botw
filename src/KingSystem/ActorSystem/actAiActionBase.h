@@ -21,6 +21,10 @@ class AIProgram;
 class GParamList;
 }  // namespace ksys::res
 
+namespace uking::act {
+class GiantNecklaceUnit;
+}
+
 namespace ksys::act {
 
 class Actor;
@@ -234,6 +238,10 @@ protected:
     res::AIProgram* getAIProg() const;
     auto& getDef() const;
     res::GParamList* getGParamList() const;
+
+    // GiantNecklaceUnit::loadParams reads the AI's static and map unit parameters through the
+    // getters below, so it needs access to them.
+    friend class uking::act::GiantNecklaceUnit;
 
     template <typename T>
     bool getStaticParam(T* value, const sead::SafeString& key) const;

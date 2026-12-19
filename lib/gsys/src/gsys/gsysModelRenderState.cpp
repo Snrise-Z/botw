@@ -93,7 +93,6 @@ sead::SafeString getRenderInfoValueAt(const nn::g3d::ResRenderInfo* info, s32 in
 // places), so registers and stack slots do not line up.
 void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback* callback) {
     nn::g3d::ResMaterial* res_material = material->getResMaterial();
-    GraphicsContextFields& gc = *reinterpret_cast<GraphicsContextFields*>(&mGraphicsContext);
 
     // The render info booleans select which kinds of shadows, cube maps and reflection probes the
     // material is rendered with.
@@ -190,20 +189,20 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                                   ModelEnum::RenderInfoState::RenderStateBlendMode)));
             const bool no_blend =
                 value.isEqual(ModelSharedResource::getBlendModeName(ModelEnum::BlendMode::None));
-            gc.mBlendEnableMask = no_blend ? 0u : 0xffffffffu;
+            mGraphicsContext.setBlendEnableMask(no_blend ? 0u : 0xffffffffu);
         }
 
         // Depth test and write.
-        gc.mDepthTestEnable =
+        mGraphicsContext.setDepthTestEnable(
             getRenderInfoValue(
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::DepthTestEnable)))
-                .isEqual("true");
-        gc.mDepthWriteEnable =
+                .isEqual("true"));
+        mGraphicsContext.setDepthWriteEnable(
             getRenderInfoValue(
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::DepthTestWrite)))
-                .isEqual("true");
+                .isEqual("true"));
 
         // Depth test function.
         {
@@ -211,21 +210,23 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::DepthTestFunc)));
             const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
-            gc.mDepthFunc = static_cast<sead::Graphics::DepthFunc>(cDepthTestFuncValues[index]);
+            mGraphicsContext.setDepthFunc(
+                static_cast<sead::Graphics::DepthFunc>(cDepthTestFuncValues[index]));
         }
 
         // Alpha test.
-        gc.mAlphaTestEnable =
+        mGraphicsContext.setAlphaTestEnable(
             getRenderInfoValue(
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::AlphaTestEnable)))
-                .isEqual("true");
+                .isEqual("true"));
+        sead::Graphics::AlphaFunc alpha_test_func;
         {
             const sead::SafeString value = getRenderInfoValue(
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::AlphaTestFunc)));
             const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
-            gc.mAlphaTestFunc = static_cast<sead::Graphics::AlphaFunc>(cDepthTestFuncValues[index]);
+            alpha_test_func = static_cast<sead::Graphics::AlphaFunc>(cDepthTestFuncValues[index]);
         }
         {
             const nn::g3d::ResRenderInfo* info =
@@ -248,7 +249,7 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                     *reinterpret_cast<f32*>(params->pValues + value_index) = alpha_test_value;
                 }
             }
-            gc.mAlphaTestRefValue = alpha_test_value;
+            mGraphicsContext.setAlphaTestFunc(alpha_test_func, alpha_test_value);
         }
 
         // The constant color used when the material blends with a constant.
@@ -269,13 +270,11 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                     }
                 }
             }
-            gc.mBlendColor = color;
+            mGraphicsContext.setBlendConstantColor(color);
         }
 
         // The blend factors and equations of every render target.
         for (s32 i = 0; i < 8; ++i) {
-            GraphicsContextFields::BlendTarget& target = gc.mBlendTargets[i];
-
             const sead::SafeString src_color_value = getRenderInfoValue(findRenderInfo(
                 res_material, ModelSharedResource::getRenderInfoStateName(
                                   ModelEnum::RenderInfoState::ColorBlendRgbSrcFunc)));
@@ -289,19 +288,16 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                 res_material, ModelSharedResource::getRenderInfoStateName(
                                   ModelEnum::RenderInfoState::ColorBlendAlphaDstFunc)));
 
-            const u8 src_color =
-                cBlendFactorValues[findNameIndex(src_color_value, cBlendFactorNames, 19)];
-            const u8 dst_color =
-                cBlendFactorValues[findNameIndex(dst_color_value, cBlendFactorNames, 19)];
-            const u8 src_alpha =
-                cBlendFactorValues[findNameIndex(src_alpha_value, cBlendFactorNames, 19)];
-            const u8 dst_alpha =
-                cBlendFactorValues[findNameIndex(dst_alpha_value, cBlendFactorNames, 19)];
+            const sead::Graphics::BlendFactor src_color = static_cast<sead::Graphics::BlendFactor>(
+                cBlendFactorValues[findNameIndex(src_color_value, cBlendFactorNames, 19)]);
+            const sead::Graphics::BlendFactor dst_color = static_cast<sead::Graphics::BlendFactor>(
+                cBlendFactorValues[findNameIndex(dst_color_value, cBlendFactorNames, 19)]);
+            const sead::Graphics::BlendFactor src_alpha = static_cast<sead::Graphics::BlendFactor>(
+                cBlendFactorValues[findNameIndex(src_alpha_value, cBlendFactorNames, 19)]);
+            const sead::Graphics::BlendFactor dst_alpha = static_cast<sead::Graphics::BlendFactor>(
+                cBlendFactorValues[findNameIndex(dst_alpha_value, cBlendFactorNames, 19)]);
 
-            target.sourceColorFactor = static_cast<sead::Graphics::BlendFactor>(src_color);
-            target.sourceAlphaFactor = static_cast<sead::Graphics::BlendFactor>(src_alpha);
-            target.destinationColorFactor = static_cast<sead::Graphics::BlendFactor>(dst_color);
-            target.destinationAlphaFactor = static_cast<sead::Graphics::BlendFactor>(dst_alpha);
+            mGraphicsContext.setBlendFactorSeparate(i, src_color, dst_color, src_alpha, dst_alpha);
 
             const sead::SafeString color_op_value = getRenderInfoValue(
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
@@ -310,10 +306,12 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                 findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                                  ModelEnum::RenderInfoState::ColorBlendAlphaOp)));
 
-            target.colorEquation = static_cast<sead::Graphics::BlendEquation>(
-                cBlendEquationValues[findNameIndex(color_op_value, cBlendEquationNames, 5)]);
-            target.alphaEquation = static_cast<sead::Graphics::BlendEquation>(
-                cBlendEquationValues[findNameIndex(alpha_op_value, cBlendEquationNames, 5)]);
+            mGraphicsContext.setBlendEquationSeparate(
+                i,
+                static_cast<sead::Graphics::BlendEquation>(
+                    cBlendEquationValues[findNameIndex(color_op_value, cBlendEquationNames, 5)]),
+                static_cast<sead::Graphics::BlendEquation>(
+                    cBlendEquationValues[findNameIndex(alpha_op_value, cBlendEquationNames, 5)]));
         }
     }
 
@@ -341,7 +339,7 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
                 material->setFlags(material->getFlags() | 0x80);
             mPassType = static_cast<u8>(ModelEnum::PassType::ReducedBuffer);
         } else if (mode == Mode::Custom) {
-            if (gc.mDepthWriteEnable)
+            if (mGraphicsContext.getDepthWriteEnable())
                 material->setFlags(material->getFlags() | 0x100);
         }
         mMode = mode;

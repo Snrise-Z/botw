@@ -6,8 +6,6 @@ namespace uking::act {
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000dc;
 
-MessageReceiverPriestBossPhaseEndState::~MessageReceiverPriestBossPhaseEndState() = default;
-
 bool MessageReceiverPriestBossPhaseEndState::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;

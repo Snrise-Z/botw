@@ -8,8 +8,13 @@ namespace uking::act {
 
 class MessageReceiverPriestBossPhaseEndState : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossPhaseEndState() override;
+    ~MessageReceiverPriestBossPhaseEndState() override = default;
     bool receive(const ksys::Message& message) override;
+
+    /// The phase index of the last message copied into the payload.
+    s32 getPhaseIndex() const { return mPhaseIndex; }
+    /// The command of the last message copied into the payload.
+    u32 getCommand() const { return mCommand; }
 
 private:
     struct Payload {
