@@ -6,6 +6,7 @@
 
 namespace ksys::act {
 
+class Actor;
 class AwarenessSource;
 
 /// Holds the awareness source that represents the actor's own awareness state.
@@ -26,8 +27,8 @@ public:
     /// Resets the held awareness source.
     virtual void reset();
 
-    /// Updates the held awareness source.
-    virtual void calc();
+    /// Updates the held awareness source for @a actor.
+    virtual void calc(Actor* actor);
 
     /// Resets the params of the held awareness source.
     virtual void resetParams();
@@ -45,5 +46,8 @@ public:
     /* 0x68 */ bool mIsFrozen{};
 };
 KSYS_CHECK_SIZE_NX150(AwarenessSourceHolder, 0x70);
+
+/// No-op hook that is called on the holder alongside calc() when the actor's Calc1 job runs.
+void nullsub_3798(AwarenessSourceHolder* holder, Actor* actor);
 
 }  // namespace ksys::act
