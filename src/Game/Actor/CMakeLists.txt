@@ -105,11 +105,13 @@ target_sources(uking PRIVATE
   actMotorcycleWheel.h
   actMotorcycleWheelContactListener.h
   actMoveTrigger.h
+  actMoveTriggerArray.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
   actOffsetActorBind.h
+  actPartsVacuumHelper.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
