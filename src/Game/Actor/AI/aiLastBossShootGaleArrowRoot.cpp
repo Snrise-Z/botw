@@ -2,6 +2,7 @@
 
 #include <gsys/gsysModel.h>
 #include <gsys/gsysModelUnit.h>
+#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitUtil.h>
@@ -15,8 +16,9 @@
 namespace uking::ai {
 
 // Rotation applied to the direction from the boss's wrist at which the gale arrow is spawned.
-// The original binary stores this in a writable global; it reads as zero until the boss sets it.
-static sead::Vector3f sArrowRotate;
+// The original stores it as a writable global that is never written, so it is always a
+// 180-degree rotation about Y.
+static sead::Vector3f sArrowRotate(0.0f, sead::Mathf::pi(), 0.0f);
 
 LastBossShootGaleArrowRoot::LastBossShootGaleArrowRoot(const InitArg& arg)
     : LastBossShootNormalArrowRoot(arg) {}
