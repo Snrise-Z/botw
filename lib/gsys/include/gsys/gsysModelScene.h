@@ -49,6 +49,8 @@ class TextureData;
 
 namespace gsys {
 
+class ParticleMgr;
+
 /// A scene that manages the models of the game world.
 class ModelScene : public IModelProcedural, public sead::IDisposer, public sead::hostio::Node {
     SEAD_RTTI_OVERRIDE(ModelScene, IModelProcedural)
@@ -131,6 +133,7 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
     friend class ModelMgr;
+    friend class ParticleMgr;
 
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 

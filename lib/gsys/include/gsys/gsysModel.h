@@ -124,6 +124,11 @@ public:
 
     bool getBoundSphere(sead::Sphere<sead::Vector3f>* sphere) const;
 
+    /// The OR of the cull results of the model's units, as a bit set of the views that render it.
+    u32 getRenderedFlag() const;
+    /// The number of bones of every unit of the model.
+    u32 countBoneNum() const;
+
     /// Writes the model's bounding box to @a aabb.
     void calcBoundAABB(sead::BoundBox3f* aabb, bool) const;
 
