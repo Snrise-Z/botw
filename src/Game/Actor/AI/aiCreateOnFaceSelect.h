@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // map_unit_param at offset 0x38
     const bool* mIsCreateOnFace_m{};
 };
