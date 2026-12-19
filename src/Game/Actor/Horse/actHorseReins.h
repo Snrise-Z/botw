@@ -27,4 +27,10 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(HorseReins, 0x870);
 
+/// Returns the horse that the equipment actor @a horse_reins belongs to, or null if there is none.
+/// (0x7100e7ba64)
+ksys::act::Actor* getEquipmentOwnerHorseMaybe(HorseReins* horse_reins);
+/// Links @a horse_reins to @a horse, or releases the link if @a horse is null. (0x7100e7bc10)
+void setEquipmentOwnerHorseMaybe(HorseReins* horse_reins, ksys::act::Actor* horse);
+
 }  // namespace uking::act

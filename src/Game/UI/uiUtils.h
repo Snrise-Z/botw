@@ -38,6 +38,7 @@ class Quest;
 
 namespace eui {
 class Animator;
+class CapturePane;
 class ControlBase;
 class LayoutEx;
 class MessageString;
@@ -547,6 +548,10 @@ const char* getWeatherTypeEnumText(u32 weather_type);
 /// Finds the pane with the given name inside the layout.
 nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
 
+/// Finds the capture pane with the given name inside the layout.
+/// The body (0x7100945b38) has not been decompiled yet; only its signature is known.
+eui::CapturePane* findPaneByNameAndCast(eui::LayoutEx* layout, const sead::SafeString& name);
+
 /// Fills in the display info for the rune app with the given index.
 void getRuneAppDisplayInfo(s32 index, RuneAppDisplayInfo* info, s32 flag);
 
@@ -675,6 +680,11 @@ void fadeSlowEffect();
 /// known.
 void setStaminaGaugeDisplayFlag(bool display);
 void setStaminaGaugeDisplayExFlag(bool display_ex);
+
+/// Whether the stamina gauge is displayed. It is turned off while an event is playing.
+KSYS_VISIBILITY_HIDDEN extern bool sStaminaGaugeDisplayFlag;
+/// Whether the extra stamina gauge is displayed. It is turned off while an event is playing.
+KSYS_VISIBILITY_HIDDEN extern bool sStaminaGaugeDisplayExFlag;
 
 /// Sets the extra energy that will be displayed on the next gauge update.
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
