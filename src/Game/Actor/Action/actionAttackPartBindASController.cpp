@@ -45,8 +45,8 @@ bool AttackPartBindASController::checkAttackStartASEvent(const sead::SafeString&
     if (!as_list)
         return false;
 
-    return as_list->invokeSequenceCallback(3, &as_name, mASSlot, 0, &ksys::as::startASCallback2, 0,
-                                           true);
+    return as_list->invokeSequenceCallback(3, &as_name, mASSlot, 0,
+                                           &ksys::as::getASEventForSecondSlot, 0, true);
 }
 
 bool AttackPartBindASController::checkAttackEndASEvent() {
@@ -54,8 +54,8 @@ bool AttackPartBindASController::checkAttackEndASEvent() {
     if (!as_list)
         return false;
 
-    return as_list->invokeSequenceCallback(3, nullptr, mASSlot, 0, &ksys::as::startASCallback4, 0,
-                                           true);
+    return as_list->invokeSequenceCallback(3, nullptr, mASSlot, 0,
+                                           &ksys::as::getASEventForThirdSlot, 0, true);
 }
 
 }  // namespace uking::action

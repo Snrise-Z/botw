@@ -68,7 +68,8 @@ void WaterUpDownAnmDrivenMove::calc_() {
         return setFailed();
 
     ksys::as::ASEvent event;
-    if (as_list->invokeSequenceCallback(0x2f, &event, 0, 0, &ksys::as::startASCallback2, 0, true)) {
+    if (as_list->invokeSequenceCallback(0x2f, &event, 0, 0, &ksys::as::getASEventForSecondSlot, 0,
+                                        true)) {
         f32 rate = 1.0f;
         if (!sead::StringUtil::tryParseF32(&rate, event.mName) ||
             (rate <= sead::Mathf::epsilon() && rate >= -sead::Mathf::epsilon()))
@@ -84,7 +85,7 @@ void WaterUpDownAnmDrivenMove::calc_() {
             sead::Mathf::clampMin((depth - *mInWaterDepth_s - *mTargetDepth_s) / rate, 0.0f);
     }
 
-    if (as_list->invokeSequenceCallback(0x2f, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
+    if (as_list->invokeSequenceCallback(0x2f, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
                                         true)) {
         sead::Vector3f velocity;
         cc->getLinearVelocity(&velocity);

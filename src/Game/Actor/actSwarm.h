@@ -21,6 +21,10 @@ class SwarmUnitBase;
 class Swarm : public Enemy {
     SEAD_RTTI_OVERRIDE(Swarm, Enemy)
 public:
+    /// Hook called by AddSwarmMove::enter_ with the AI's material animation @a name; it has no
+    /// effect in release builds. The name is inferred from that call site and its argument.
+    void setMaterialAnim(const sead::SafeString& name);
+
     /// The swarm units; each unit drives one of the actor's sub-models.
     /* 0x14c8 */ sead::Buffer<SwarmUnitBase*> mUnits;
 
@@ -48,7 +52,3 @@ void rotateSwarmUnitsUpToVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 void setAllSwarmUnitsMaterialAnim(ksys::act::Actor* actor, f32 frame, const sead::SafeString& name);
 
 }  // namespace uking::act
-
-/// This helper does nothing in release builds.
-/// TODO: the original name is unknown; it is only called by AddSwarmMove::enter_.
-extern "C" void nullsub_938(uking::act::Swarm* swarm, const sead::SafeString* name);
