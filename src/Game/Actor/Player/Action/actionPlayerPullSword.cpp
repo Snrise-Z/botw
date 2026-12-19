@@ -1,14 +1,18 @@
 #include "Game/Actor/Player/Action/actionPlayerPullSword.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadDelegate.h>
 
 #include "Game/Actor/Player/actPlayer.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actCombatActor.h"
+#include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include "KingSystem/ActorSystem/actNearestActorSearch.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/System/ControllerEnableMgr.h"
@@ -156,6 +160,35 @@ void PlayerPullSword::updatePullTimerAndFailure() {
         player->mSwordPullTimer.value = new_time;
         player->mSwordPullTimer.previous_value = new_time;
     }
+}
+
+// NON_MATCHING: clang gives the nearest-actor search, its result pointer and the Delegate1
+// different stack slots (in the original the delegate sits directly below the frame pointer) and
+// schedules the weapon type check differently; the operations are the same.
+void equipNearestMasterSword(ksys::act::ai::ActionBase* action) {
+    auto* proc_mgr = ksys::act::BaseProcMgr::instance();
+    if (!proc_mgr)
+        return;
+
+    ksys::act::BaseProc* found = nullptr;
+    ksys::act::NearestActorSearch search("", action->getActor(), &found, sead::Vector3f::zero);
+    sead::Delegate1<ksys::act::NearestActorSearch, ksys::act::BaseProc*> delegate(
+        &search, &ksys::act::NearestActorSearch::search);
+    const ksys::act::BaseProcMgr::ProcFilters no_filters{};
+
+    proc_mgr->forEachProc("Weapon_Sword_070", delegate, no_filters);
+
+    if (!found)
+        return;
+
+    if (!found->checkDerivedRuntimeTypeInfo(uking::act::Weapon::getRuntimeTypeInfoStatic()))
+        return;
+
+    asCombatActor(static_cast<uking::act::Player*>(action->getActor()))
+        ->equipWeapon(cSwordSlot, static_cast<uking::act::Weapon*>(found), false, true);
+    static_cast<uking::act::Player*>(action->getActor())
+        ->getWeapons()
+        ->setSlotActive(cSwordSlot, false);
 }
 
 void PlayerPullSword::calc_() {
