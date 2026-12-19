@@ -3,6 +3,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
+#include "KingSystem/World/worldShootingStarKey.h"
 
 namespace ksys::act {
 class InstParamPack;
@@ -19,6 +20,10 @@ public:
     /// Tries to spawn the FldObj_DLC_ShootingStarCollaboration actor for this entry.
     /// (0x71010d00b0, not decompiled yet.)
     void spawn();
+
+    /// Sets the "fallout" game data flag that belongs to this entry.
+    /// (0x71010d1348, not decompiled yet; only its signature is known.)
+    void setFalloutFlag(bool value);
 
     // 0x00: vtable
     char mIdBuffer[0x20];          // 0x08
@@ -40,6 +45,14 @@ public:
     bool mHasSpawnedActor;         // 0x89
 };
 KSYS_CHECK_SIZE_NX150(ShootingStar, 0x90);
+
+/// Returns the shooting star entry whose ID matches @a key, or null if there is none.
+/// (0x71010d0464, not decompiled yet; only its signature is known.)
+ShootingStar* findShootingStar(const ShootingStarKey& key);
+
+/// Returns the distance within which the falling object has to hit the ground from the entry's
+/// position to count as having landed on it. (0x71010d05f0, not decompiled yet.)
+f32 getShootingStarImpactRadius();
 
 /// Calculates a DLC shooting star entry.
 void calcShootingStarDLC(ShootingStar* star);

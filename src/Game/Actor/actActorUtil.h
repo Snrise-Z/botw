@@ -142,6 +142,10 @@ bool actorHasContactCollector(ksys::act::Actor* actor);
 /// The body (0x71007a4638) has not been decompiled yet; only its signature is known.
 bool hasSteepContact(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether @a actor has a sensor attack of one of a fixed set of attack types.
+/// The body (0x71007a274c) has not been decompiled yet; only its signature is known.
+bool hasSensorAttackOfType(ksys::act::Actor* actor);
+
 /// @return whether @a actor has the type of the enemy the target of @a link escaped from.
 /// The body (0x7100739930) has not been decompiled yet; only its signature is known.
 bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
@@ -160,6 +164,10 @@ s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor)
 /// @return whether the actor referenced by @a link has the "explosives enemy" tag.
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
+
+/// @return whether the actor referenced by @a link is a warrior NPC.
+/// The body (0x7100736414) has not been decompiled yet; only its signature is known.
+bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);
 
 /// @return whether the actor referenced by @a link is a simple Korok.
 /// The body (0x71007368a4) has not been decompiled yet; only its signature is known.

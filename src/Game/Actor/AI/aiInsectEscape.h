@@ -14,8 +14,16 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
 protected:
+    /// Sets up the escape move child: computes the direction away from the target, derives a
+    /// random escape position from it and passes both positions to the "移動" child.
+    void changeToEscapeMoveChild();
+    /// Derives an escape position from @a dir (the direction to move away from the target) and
+    /// @a distance, clamped to the water surface, and stores it in mEscapeTargetPos.
+    void calcEscapeTargetPos(const sead::Vector3f& dir, f32 distance);
+
     // static_param at offset 0x38
     const float* mRunAwayDistanceMax_s{};
     // static_param at offset 0x40
@@ -30,6 +38,10 @@ protected:
     const bool* mInWater_s{};
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
+    // 0x70
+    sead::Vector3f mMoveAwayFromPos;
+    // 0x7c
+    sead::Vector3f mEscapeTargetPos;
 };
 
 }  // namespace uking::ai

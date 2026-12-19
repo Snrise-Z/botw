@@ -66,6 +66,8 @@ public:
         Cloth2 = 1 << 23,
         Cloth3 = 1 << 24,
         InDemo = 1 << 25,
+        /// Set while impulses are disabled on the instance's ragdoll rigid bodies.
+        RagdollImpulsesDisabled = 1u << 30,
         /// A full re-derivation of the instance's transforms was requested.
         ResetTransform = 1u << 31,
     };
@@ -94,6 +96,10 @@ public:
     void resetReleasedFromCarried() { mFlags.reset(Flag::ReleasedFromCarried); }
     /// Clears the "released from being carried" mark, if it is set.
     bool clearReleasedFromCarried() { return mFlags.testAndClear(Flag::ReleasedFromCarried); }
+    /// Disables or restores impulses on the instance's ragdoll rigid bodies.
+    /// The body (0x7100fbdd40) has not been decompiled yet; only its signature is known.
+    void setRagdollImpulsesDisabled(bool disabled);
+
     /// Enables the actor's model effect.
     void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
     /// Disables the actor's model effect.

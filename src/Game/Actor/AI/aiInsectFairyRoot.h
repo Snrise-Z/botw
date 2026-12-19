@@ -15,6 +15,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
+    bool shouldFlee() override;
+    void changeToThawed() override;
+    /// Switches to the child action played right after the actor thaws out.
+    virtual void changeToAfterThaw();
 
 protected:
 };

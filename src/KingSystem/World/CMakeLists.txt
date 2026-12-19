@@ -39,6 +39,7 @@ target_sources(uking PRIVATE
   worldManager.cpp
   worldManager.h
   worldShootingStar.h
+  worldShootingStarKey.h
   worldShootingStarMgr.cpp
   worldShootingStarMgr.h
   worldShootingStarMgrEx.cpp
