@@ -161,6 +161,10 @@ s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor)
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 
+/// @return whether the actor referenced by @a link is a warrior NPC.
+/// The body (0x7100736414) has not been decompiled yet; only its signature is known.
+bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);
+
 /// @return whether the actor referenced by @a link is a simple Korok.
 /// The body (0x71007368a4) has not been decompiled yet; only its signature is known.
 bool isKokkoLink(ksys::act::BaseProcLink* link);
