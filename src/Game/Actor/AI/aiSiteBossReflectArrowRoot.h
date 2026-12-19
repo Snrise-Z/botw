@@ -54,8 +54,9 @@ protected:
     /// Not referenced by any decompiled function.
     // 0x348
     sead::SafeArray<ksys::act::BaseProcLink, SiteBossChildActors::cNumChildDevices> _348;
-    /// Whether the child device can no longer be picked, either because it is gone or because it
-    /// was already used as the target.
+    /// Whether the child device can no longer be picked. It is set on entry for the devices that
+    /// have no actor or are not being calculated, and handleMessage_ sets it when a device reports
+    /// that it broke or disappeared.
     // 0x488
     sead::SafeArray<bool, SiteBossChildActors::cNumChildDevices> mIsChildDeviceUnusable;
     /// Whether the child device has already been selected by the target search.

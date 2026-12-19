@@ -16,8 +16,9 @@ namespace uking::ai {
 // Message sent by a bow child device when it breaks or disappears. The payload is its ID.
 static constexpr u32 cDestroyedMessageType = 0x08000057;
 
-// The maximum distance at which a child device can be picked as the reflect target.
-static constexpr f32 cMaxChildDeviceDistance = 15.0f;
+// The minimum distance between the boss and a child device for it to be picked as the reflect
+// target. Devices that are closer are ignored.
+static constexpr f32 cMinChildDeviceDistance = 15.0f;
 
 SiteBossReflectArrowRoot::SiteBossReflectArrowRoot(const InitArg& arg)
     : SiteBossShootNormalArrowRoot(arg) {}
@@ -98,9 +99,10 @@ void SiteBossReflectArrowRoot::calc_() {
 }
 
 // NON_MATCHING: pure codegen difference. The normalized boss direction and the boss position are
-// kept in different registers and stack slots, the lower end of the distance range check is
-// emitted before the branch instead of after it and the final if/else is lowered to a conditional
-// move; the calls, the computed distances and the values stored are identical.
+// kept in different registers and stack slots, the rejected distance is loaded before the minimum
+// distance test instead of being written by a separate block the test jumps to, and the final
+// if/else is lowered to a conditional move; the calls, the computed distances and the values
+// stored are identical.
 void SiteBossReflectArrowRoot::updateChildDeviceDistances() {
     auto* site_boss = sead::DynamicCast<uking::act::SiteBoss>(mActor);
     if (!site_boss)
@@ -129,7 +131,7 @@ void SiteBossReflectArrowRoot::updateChildDeviceDistances() {
 
         sead::Vector3f to_device(device_pos.x - pos.x, 0.0f, device_pos.z - pos.z);
         const f32 dist = to_device.normalize();
-        if (dist < cMaxChildDeviceDistance) {
+        if (dist < cMinChildDeviceDistance) {
             mChildDeviceDistances[i] = -1.0f;
             continue;
         }
@@ -162,9 +164,9 @@ void SiteBossReflectArrowRoot::changeToShootArrow() {
 }
 
 // NON_MATCHING: pure codegen difference. The result is kept in another register, the two constant
-// offsets of the child device link address are folded into one and the store of the searched arrow
-// index is scheduled at a different point; the control flow, the values stored and the result are
-// identical.
+// offsets of the child device link address are folded into one, and the store of the searched
+// arrow index is hoisted out of the branches because both of them store the same value; the
+// control flow, the values stored and the result are identical.
 bool SiteBossReflectArrowRoot::getTargetChildDevicePos(sead::Vector3f* pos) {
     auto* site_boss = sead::DynamicCast<uking::act::SiteBoss>(mActor);
     if (!site_boss)
@@ -206,7 +208,7 @@ bool SiteBossReflectArrowRoot::getTargetChildDevicePos(sead::Vector3f* pos) {
         const u32 num = *mArrowNum_s;
         for (u32 i = 0; i < num; ++i) {
             if (mChildDeviceDistances[i] > 0.0f) {
-                mIsChildDeviceUnusable[i] = true;
+                mIsChildDeviceSelected[i] = true;
                 mTargetChildDeviceIndex = i;
                 found = true;
                 break;
