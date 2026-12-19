@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -26,6 +28,9 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x40
     float* mBaseHeight_d{};
+    // 0x48: saves and restores the character controller's motion type.
+    ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(AnmDrivenHoverBase, 0x50);
 
 }  // namespace uking::action
