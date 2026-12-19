@@ -114,6 +114,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditor.h
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
+  include/gsys/gsysModelUnitCallbackArg.h
   include/gsys/gsysModelUnitDrawArray.h
   include/gsys/gsysModelUnitGroup.h
   include/gsys/gsysModelWorkBuffer.h
