@@ -1108,9 +1108,18 @@ bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 
             lod_distance = -(radius * frustum_culling->mLodDistanceScale) / depth;
         view_info->mValue = lod_distance;
 
-        if (tFrustum) {
-            if (!frustum_culling->isInsideExceptFar(center, radius, depth))
-                culling_flags &= ~(1u << mFrustumCullingIndex);
+        if (!tFrustum || frustum_culling->isInsideExceptFar(center, radius, depth)) {
+            if (tOcclusionQuery) {
+                if (depth < view_data->mDepthThreshold) {
+                    draw_obj->mOcclusionQuery.mValidMask |= view_data->mVisibilityMask;
+                    result->mOcclusionFlags = 0x80000000;
+                }
+            }
+
+            result->mMinDepth = sead::Mathf::max(result->mMinDepth, radius + depth);
+            result->mMaxDepth = sead::Mathf::max(result->mMaxDepth, lod_distance);
+        } else {
+            culling_flags &= ~(1u << mFrustumCullingIndex);
         }
 
         if (tShadow) {
@@ -1119,13 +1128,6 @@ bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 
                     view_index, reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(center), lod,
                     view_info->mValue, mDepthShadowCascade);
                 culling_flags = (culling_flags & ~0x78u) | (static_cast<u32>(cascade) << 3);
-            }
-        }
-
-        if (tOcclusionQuery) {
-            if (depth < view_data->mDepthThreshold) {
-                draw_obj->mOcclusionQuery.mValidMask |= view_data->mVisibilityMask;
-                result->mOcclusionFlags = 0x80000000;
             }
         }
 
