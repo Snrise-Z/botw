@@ -53,6 +53,15 @@ public:
     void onHeldMaybe();
     void updateNoContactFrameCount();
     void updateLiftOffsetMtxMaybe();
+    /// Disables the actor's collisions if a dynamic body is between it and its carrier.
+    void checkDynamicBodyBetweenCarrier(const sead::Matrix34f& mtx);
+    /// Registers the contact point callback if the actor is blocked by a dynamic body.
+    void registerContactPointCallbackIfBlocked();
+    /// Updates the contact point callback after the carrier stopped carrying the actor.
+    void updateContactPointCallback();
+    void unregisterContactPointCallback();
+    /// Updates the IsDropped flag from the actor's drop data and revival state.
+    void updateIsDroppedFlag();
 
     ksys::act::Actor* getActor() const { return mActor; }
 

@@ -1,9 +1,6 @@
 #include "Game/Actor/Action/actionEventMiniGameTimeMove.h"
 
-namespace uking::ui {
-/// Declared here because no UI header declares it yet.
-void minigameScreenMove();
-}  // namespace uking::ui
+#include "Game/UI/uiUtils.h"
 
 namespace uking::action {
 
