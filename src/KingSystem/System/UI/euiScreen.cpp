@@ -36,7 +36,6 @@
 #include "KingSystem/System/UI/euiUIController.h"
 #include "KingSystem/System/UI/euiUniteButton.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
-#include "KingSystem/System/UI/ui2dPaneView.h"
 
 namespace eui {
 

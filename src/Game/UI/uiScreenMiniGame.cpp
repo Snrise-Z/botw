@@ -6,9 +6,9 @@
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/System/UI/euiAnimator.h"
+#include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMessageString.h"
-#include "KingSystem/System/UI/ui2dPaneView.h"
 
 namespace uking::ui {
 
@@ -284,7 +284,7 @@ bool ScreenMiniGame::openPart(s32 part, bool use_loop_anim) {
     if (part == Part_NewRecord) {
         nn::ui2d::Pane* pane = findPaneByName(mPartLayouts[Part_NewRecord], "N_Capture_00");
         if (pane)
-            reinterpret_cast<nn::ui2d::PaneView*>(pane)->mRequestCapture = 1;
+            static_cast<eui::CapturePane*>(pane)->RequestCapture();
     } else if (part == Part_Timer) {
         if (mTimerMoveAnim)
             mTimerMoveAnim->StopAtMin();
