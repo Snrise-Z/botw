@@ -80,8 +80,9 @@ public:
     // 0xb50
     u8 _b50[0x20];  // 0xb50
     /// Horse flags. Updated atomically because other threads may also change them.
-    /// Known bits: 0 = map icon enabled, 2 = creating equipment, 8 = extra skeletal slot limit,
-    /// 9 = extra charge (spur) upgrade unlocked.
+    /// Known bits: 0 = map icon enabled, 2 = creating equipment, 5 = set by
+    /// HorseReinsBindAction when the horse has no reins actor linked, 8 = extra skeletal slot
+    /// limit, 9 = extra charge (spur) upgrade unlocked.
     sead::Atomic<u32> mHorseFlags;  // 0xb70
     // 0xb74
     u16 mFlags;

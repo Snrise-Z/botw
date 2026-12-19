@@ -6,20 +6,15 @@
 
 namespace uking::action {
 
-/// Binds the reins bones on the horse the reins actor is attached to.
+/// Bone bind used by HorseReinsDefaultAction. Only the layout is known so far.
 class HorseReinsMultiBoneActorBind : public ksys::act::MultiBoneActorBind20 {
 public:
     HorseReinsMultiBoneActorBind() = default;
 
-    /// Updates the bone bindings. (0x7100e55c9c)
-    void update(sead::Matrix34f* mtx) override;
-    bool updateAfterWorldMatrix(ksys::act::Actor* actor) override { return false; }
-
 private:
-    /// Key for the "Reins_Root" bone.
-    /* 0xe98 */ gsys::BoneAccessKeyEx mReinsRootKey;
-    /// Key for the "Bit" bone.
-    /* 0xed0 */ gsys::BoneAccessKeyEx mBitKey;
+    // 0xe98: bone access keys; what they are used for has not been decompiled yet.
+    gsys::BoneAccessKeyEx _e98;
+    gsys::BoneAccessKeyEx _ed0;
 };
 KSYS_CHECK_SIZE_NX150(HorseReinsMultiBoneActorBind, 0xf08);
 
