@@ -9,6 +9,19 @@ namespace gsys {
 /// The SDK's `nn::vfx::System` is only an opaque byte buffer in this tree, so this view exposes
 /// the small part of the per-core buffer that the game accesses, with its real offsets.
 struct ParticleSystemCoreState {
+    /// The state of one particle group of the core. The particle system accumulates the flags of
+    /// the emitter sets that belong to the group in the first word of the entry.
+    union GroupState {
+        /// The flags of the emitter sets of the group.
+        u32 mEmitterSetFlags;  // 0x600 + 4 * group
+        /// The same flags, byte by byte.
+        struct {
+            u8 mEmitterSetFlagsLow;   // 0x600
+            u8 mEmitterSetFlagsHigh;  // 0x601
+            u8 _2[2];                 // 0x602
+        } mBytes;
+    };
+
     /// The view mask of the core, built by ParticleMgr::drawList as `1 << draw_arg->mViewIndex`.
     u32 mViewMask;  // 0x000
 
@@ -19,7 +32,10 @@ struct ParticleSystemCoreState {
     u64 mTexture0;  // 0x5f0
     u64 mTexture1;  // 0x5f8
 
-    u8 _600[0x830 - 0x600];
+    /// The state of every particle group of the core.
+    GroupState mGroupStates[0x40];  // 0x600
+
+    u8 _700[0x830 - 0x700];
 };
 
 static_assert(sizeof(ParticleSystemCoreState) == 0x830, "ParticleSystemCoreState size mismatch");

@@ -17,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void updateNearPlayerEffects() override;
+    void createElementBall(const sead::Vector3f& pos) override;
 };
 
 }  // namespace uking::ai

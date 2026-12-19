@@ -2,9 +2,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: pure codegen difference. The member initialisations are emitted in a different
+// order; the resulting object state is identical.
 BokoblinArrowBattle::BokoblinArrowBattle(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
-
-BokoblinArrowBattle::~BokoblinArrowBattle() = default;
 
 void BokoblinArrowBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
