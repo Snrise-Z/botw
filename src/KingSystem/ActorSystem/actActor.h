@@ -387,6 +387,8 @@ public:
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void setModelEffectAmount(f32 value);
+    /// @return the amount of the actor's model effect (used by warp effects).
+    f32 getModelEffectAmount() const { return mModelEffectAmount; }
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     /// Removes the actor's physics from the world. When @a reset_links is set the rigid bodies'

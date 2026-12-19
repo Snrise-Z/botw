@@ -18,6 +18,7 @@ public:
     void loadParams_() override;
 
     bool canAttack() override;
+    bool isTargetInAttackAngle() override;
     void changeToBattleAttack() override;
 
     /// @returns whether the actor is currently outside the camera's view. When the actor is in
@@ -29,6 +30,10 @@ public:
     void calcRandomSideOutScreenAttackOffset(sead::Vector3f* offset);
 
 protected:
+    /// Switches to the "画面外攻撃" (out-of-camera attack) child, after picking a random side
+    /// offset for the target position, and counts the attack.
+    void changeToOffScreenAttackChild();
+
     // static_param at offset 0x90
     const int* mOutScreenAttackNum_s{};
     // static_param at offset 0x98

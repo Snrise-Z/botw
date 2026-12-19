@@ -38,4 +38,8 @@ bool hasGolemPartChemicalVanished(const GolemChemicalController* controller);
 /// The body (0x71007089bc) has not been decompiled yet; only its signature is known.
 void activateGolemPartChemical(GolemChemicalController::Part* part);
 
+/// Puts @a part's chemical into the state used while the golem is asleep.
+/// The body (0x7100708b64) has not been decompiled yet; only its signature is known.
+void applyGolemPartSleepChemicalState(GolemChemicalController::Part* part);
+
 }  // namespace uking::act

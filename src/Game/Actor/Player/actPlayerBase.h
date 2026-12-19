@@ -1,5 +1,6 @@
 #pragma once
 
+#include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
@@ -371,9 +372,9 @@ public:
     virtual void setActorFlag2_20WithEquipment();                                    // 0x9b8
     virtual void getModelBoneIndex();                                                // 0x9c0
     virtual void doNothingMaybe();                                                   // 0x9c8
-    virtual void getDamageColor();                                                   // 0x9d0
+    virtual sead::Color4f& getDamageColor();                                         // 0x9d0
     virtual void getModelOpacityForEquipmentMaybe();                                 // 0x9d8
-    virtual void getWarpEffectValue();                                               // 0x9e0
+    virtual f32 getWarpEffectValue();                                                // 0x9e0
     virtual void getChemicalIceRatio();                                              // 0x9e8
     virtual void getBoneAttachedObjectMaybe();                                       // 0x9f0
     virtual void getNoiseRate();                                                     // 0x9f8
