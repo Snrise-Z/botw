@@ -1,6 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -14,6 +17,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Emits the sound for the pre-jump attack with the given jump index.
+    virtual void emitPreJumpAttackSound(u32 index) {}
 
 protected:
     void calc_() override;
@@ -34,6 +40,19 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
+    /// Number of jumps performed so far.
+    // 0x68
+    s32 mJumpCount{};
+    /// The actor's rotation when the action was entered.
+    // 0x6c
+    sead::Matrix33f mInitialRotationMtx{};
+    /// The rotation matrix that is rotated towards the target every frame and then applied to
+    /// the actor.
+    // 0x90
+    sead::Matrix33f mRotationMtx{};
+    /// The actor's speed when the action was entered.
+    // 0xb4
+    ksys::VFRValue mInitialSpeed{};
 };
 
 }  // namespace uking::action

@@ -2,6 +2,8 @@
 
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
+#include <nn/gfx/gfx_CommandBuffer.h>
+#include <nn/gfx/gfx_DescriptorSlot.h>
 #include <nn/os.h>
 #include <nn/vfx/vfx_System.h>
 #include <nvn/nvn.h>
@@ -10,6 +12,8 @@
 
 #include <cstring>
 
+#include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/gsysLayer3D.h"
 #include "common/aglDrawContext.h"
 #include "gsys/gsysModel.h"
@@ -296,6 +300,39 @@ void ParticleMgr::setColorMask(agl::DrawContext* draw_context, u32 mask) {
     }
 
     nvnCommandBufferBindChannelMaskState(command_buffer, &state);
+}
+
+void ParticleMgr::BindCustomShaderTexture(agl::DrawContext* draw_context, int index,
+                                          const agl::TextureSampler* sampler) {
+    // The texture fields are protected in agl, so view the texture through an accessor.
+    const auto* texture = static_cast<const agl::TextureDataAccessor*>(&sampler->getTextureData());
+    texture->mTexture.setReference_();
+
+    // The vendor nn::gfx header declares nn::gfx::DescriptorSlot's constructor out of line, while
+    // the original inlines it into the invalid-value store, so build the slots through their data
+    // and view them as descriptor slots.
+    nn::gfx::DescriptorSlotData texture_slot_data;
+    texture_slot_data.value = texture->mImageByteSize;
+
+    nn::gfx::DescriptorSlotData sampler_slot_data = {static_cast<u64>(-1)};
+    sampler->update();
+    sampler_slot_data.value = static_cast<u32>(sampler->getSamplerId());
+
+    const nn::gfx::DescriptorSlot& texture_slot =
+        nn::gfx::DescriptorSlot::DataToAccessor(texture_slot_data);
+    const nn::gfx::DescriptorSlot& sampler_slot =
+        nn::gfx::DescriptorSlot::DataToAccessor(sampler_slot_data);
+
+    // The SDK's TCommandBuffer forwards SetTextureAndSampler to this implementation inline; the
+    // vendor header only declares the forwarder, so call the implementation directly.
+    nn::gfx::detail::CommandBufferImpl<nn::gfx::ApiVariationNvn8>* command_buffer =
+        draw_context->getCommandBuffer();
+    command_buffer->SetTextureAndSampler(index, nn::gfx::ShaderStage_Vertex, texture_slot,
+                                         sampler_slot);
+    command_buffer->SetTextureAndSampler(index, nn::gfx::ShaderStage_Pixel, texture_slot,
+                                         sampler_slot);
+    command_buffer->SetTextureAndSampler(index, nn::gfx::ShaderStage_Compute, texture_slot,
+                                         sampler_slot);
 }
 
 // NON_MATCHING: codegen only (352 vs 372 bytes). The counter, the scene views and the view offset

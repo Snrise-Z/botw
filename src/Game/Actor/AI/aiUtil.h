@@ -171,6 +171,12 @@ bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
 
+/// Returns whether @a pos lies in an area where auto-placement is disabled.
+bool isPosInNonAutoPlacementArea(const sead::Vector3f& pos);
+
+/// Returns whether @a actor's position lies in an area where auto-placement is disabled.
+bool isActorInNonAutoPlacementArea(ksys::act::Actor* actor);
+
 /// Returns the enemy target state of @a actor, or 0 if it has none. The meaning of the values
 /// is not known yet; 2 and 3 are the states in which a Lynel shoots arrows normally.
 /// The body (0x71005d9744) has not been decompiled yet; only its signature is known.
@@ -522,6 +528,12 @@ void getDamageImpactDir(sead::Vector3f* out, ksys::act::Actor* actor,
 /// The body (0x71005e242c) has not been decompiled yet; only its signature is known.
 void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
                                        uking::act::DamageManagerBase* damage_mgr);
+
+/// Computes the velocity of @a actor plus @a dir scaled by @a impulse and writes the result to
+/// @a out.
+/// The body (0x71005e22d4) has not been decompiled yet; only its signature is known.
+void calcVelocityPlusImpulse(sead::Vector3f* out, ksys::act::Actor* actor,
+                             const sead::Vector3f* dir, f32 impulse);
 
 /// Applies the ground material to @a actor's model and returns whether it succeeded. @a
 /// is_in_ground selects the ground ray's direction, @a offset shifts its start along the actor's

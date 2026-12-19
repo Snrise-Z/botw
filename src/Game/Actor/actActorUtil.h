@@ -6,6 +6,7 @@
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actNoticedActorLinks.h"
+#include "Game/Actor/actOnGroundContact.h"
 #include "KingSystem/System/VFR.h"
 
 namespace sead {
@@ -194,8 +195,12 @@ s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& acce
 /// @return whether the horse accessed by @a accessor should be shown on the map.
 bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
-/// @return the position of the actor's ground contact with the given index, or nullptr.
-sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+/// @return the ground contact with the given index of @a actor, or nullptr.
+OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+
+/// Sets @a actor's forced drop position to @a src_pos; @a pos receives a copy of it.
+/// @return whether the drop position was applied.
+bool setActorForceDropPos(ksys::act::Actor* actor, sead::Vector3f* pos, sead::Vector3f* src_pos);
 
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
@@ -529,6 +534,12 @@ void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
                                                       ksys::phys::CharacterController* cc,
                                                       f32 scale);
 
+/// Sets the movement speed of @a cc to @a speed (a distance per frame) and requests the
+/// direction @a dir as the velocity the controller should reach.
+/// The body (0x710073770c) has not been decompiled yet; only its signature is known.
+void setCharacterControllerMoveSpeedAndVelocity(ksys::phys::CharacterController* cc,
+                                                const sead::Vector3f& dir, f32 speed);
+
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
@@ -551,6 +562,21 @@ bool calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
 /// @return the jump speed needed to reach @a height under @a gravity.
 /// The body (0x710072d068) has not been decompiled yet; only its signature is known.
 f32 calcJumpSpeedForHeightMaybe(f32 height, const sead::Vector3f* gravity);
+
+/// Computes the number of frames a jump from @a pos towards @a target_pos takes under @a gravity,
+/// given the initial vertical speed @a vertical_speed, and writes the horizontal speed needed to
+/// reach the target to @a horizontal_speed. Returns whether the target height is reached.
+/// The body (0x710072cf4c) has not been decompiled yet; only its signature is known.
+bool calcJumpFrameCountAndHorizontalSpeed(f32* horizontal_speed, f32* frame_count,
+                                          const sead::Vector3f* pos,
+                                          const sead::Vector3f* target_pos,
+                                          const sead::Vector3f* gravity, f32 vertical_speed);
+
+/// Returns the link to @a actor's parts actor registered under the name @a name, or the dummy
+/// link if @a actor has no parts actor with that name.
+/// The body (0x710073e9a8) has not been decompiled yet; only its signature is known.
+ksys::act::BaseProcLink& getEnemyPartsActorLink(ksys::act::Actor* actor,
+                                                const sead::SafeString& name);
 
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
@@ -907,6 +933,11 @@ void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* hors
 ///         @a weapon_type (0..4), or 1.0 if it cannot be determined.
 /// The body (0x710072d86c) has not been decompiled yet; only its signature is known.
 f32 getEnemyRaceWeaponScaleByType(ksys::act::Actor* actor, const s32* weapon_type);
+
+/// Sets the "IsPlayerPut" AI tree variable of @a actor, which marks the actor as having been put
+/// down by the player.
+/// The body (0x7100731000) has not been decompiled yet; only its signature is known.
+bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 
 }  // namespace uking::act
 

@@ -28,6 +28,8 @@ public:
     void init(sead::Heap* heap);
     bool registerActor(Actor* actor);
     void unregisterActor(Actor* actor);
+    /// Updates the position of @a actor on the nav mesh after it was registered as a villager.
+    void updateVillagerPositionMaybe(Actor* actor, bool force);
 
 private:
     static constexpr s32 cNumEntries = 10;

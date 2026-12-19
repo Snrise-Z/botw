@@ -17,6 +17,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    virtual void changeToEscapeStartChild();
+    virtual bool isInEscapeStartChild();
+
     // static_param at offset 0xa8
     const int* mNumTimesAllowStuck_s{};
     // static_param at offset 0xb0

@@ -46,6 +46,9 @@ public:
     enum Flag : u32 {
         /// Set by initialize(); every entry point returns early while it is clear.
         Flag_Initialized = 1u << 0,
+        /// Selects the first variation of the merge shader; the merge pass tests it to pick the
+        /// macro. It is set by the caller like the other flags.
+        Flag_MergeSSSFirstVariation = 1u << 2,
         /// The model light buffer holds the final result, so draw() keeps it and
         /// getSSSBufferSampler() reads it instead of an SSS buffer.
         Flag_UseModelLight = 1u << 3,
@@ -209,7 +212,10 @@ private:
     u8 _48[0x20];                                // 0x048
     sead::GraphicsContext mGraphicsContexts[6];  // 0x068 (original: 0x68, 0xdc, 0x150, 0x1c4,
                                                  //        0x238, 0x2ac)
-    u8 _338[0x14];                               // 0x338 (original: 0x320)
+    /// The color the blur passes scatter the SSS light with.
+    sead::Color4f mBlurColor;  // 0x338 (original: 0x320)
+    /// Scales the blurred SSS light the blur passes write.
+    f32 mBlurScale;  // 0x348 (original: 0x330)
     /// The level the model light buffer is created at, clamped to the levels of the view.
     s32 mModelLightLevel;  // 0x34c (original: 0x334)
     /// The number of blur passes; at most three are used.
@@ -218,7 +224,8 @@ private:
     s32 mColorLevelNum;  // 0x354 (original: 0x33c)
     /// The number of levels every blur pass covers.
     s32 mBlurLevelNum;  // 0x358 (original: 0x340)
-    f32 _35c;           // 0x35c (original: 0x344)
+    /// The depth scale the merge pass applies to the scene depth.
+    f32 mMergeDepthScale;  // 0x35c (original: 0x344)
     /// The SSS colour of each level; the expand pass of a level normalises it with the colours of
     /// the other levels.
     sead::Color4f mSSSColor[3];               // 0x360 (original: 0x348)

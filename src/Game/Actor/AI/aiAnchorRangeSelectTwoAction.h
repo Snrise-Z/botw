@@ -13,14 +13,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    f32 getDistanceToTargetPos() const override;
+
     // static_param at offset 0x70
     const float* mFarDist_s{};
     // static_param at offset 0x78
     sead::SafeString mAnchorName_s{};
 };
+KSYS_CHECK_SIZE_NX150(AnchorRangeSelectTwoAction, 0x88);
 
 }  // namespace uking::ai

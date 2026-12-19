@@ -26,4 +26,9 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(PlayerRagdollPhysics, 0x2b8);
 
+/// Stops the player's ragdoll: its rigid bodies are removed from the world and its flags are
+/// cleared so that the character controller can move the player again.
+/// The body (0x7100eb51e0) has not been decompiled yet; only its signature is known.
+void stopPlayerRagdoll(PlayerRagdollPhysics* ragdoll);
+
 }  // namespace uking::act
