@@ -52,9 +52,9 @@ void PlayerHorseGetOff::loadParams_() {
 }
 
 // NON_MATCHING: pure codegen. The compiler keeps the player pointer in different registers, uses a
-// smaller stack frame, fuses some multiply-add pairs into fused multiply-adds, inlines the
-// animation matrix copy and orders the destructor and shared-tail blocks differently. Every call,
-// constant and field access is identical.
+// smaller stack frame, fuses some multiply-add pairs into fused multiply-adds and inlines the
+// animation matrix copy, so the spill slots and the block ordering differ. The operations, their
+// operand order and the stored values are the same.
 void PlayerHorseGetOff::calc_() {
     if (++mFrameCounter == 2) {
         const sead::Vector3f& move = mActor->getASList()->getAnimDrivenMoveVec();
@@ -95,7 +95,7 @@ void PlayerHorseGetOff::calc_() {
                     mActor->getVelocity() * 2.0f;
                 bool hit = false;
                 {
-                    f32 radius = uking::act::cPlayerCastRadius;
+                    f32 radius = 0.35f;
                     cc->getFormRadius(&radius, 0);
                     radius *= 0.7f;
 
@@ -139,14 +139,16 @@ void PlayerHorseGetOff::calc_() {
                                 ksys::phys::GroundHit::Player);
                             query.setLayers(mask_builder);
                             query.setStartAndDisplacement(target, sead::Vector3f::ey * 1.8f);
-                            if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+                            query.worldRayCast(ksys::phys::ContactLayerType::Entity);
+                            if (query.hasHit()) {
                                 sead::Vector3f ray_start =
                                     static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
                                 sead::Vector3f ray_end =
                                     static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
                                 ray_end.y -= 1.8f;
                                 query.setStartAndEnd(ray_start, ray_end);
-                                if (query.worldRayCast(ksys::phys::ContactLayerType::Entity))
+                                query.worldRayCast(ksys::phys::ContactLayerType::Entity);
+                                if (query.hasHit())
                                     query.getHitPosition(&target);
                                 else
                                     target = ray_end;
@@ -161,10 +163,10 @@ void PlayerHorseGetOff::calc_() {
 
                 anim_mtx.invert();
                 sead::Matrix34f anim_delta;
-                anim_delta.setMul(anim_mtx, anim_mtx_next);
+                anim_delta.setMul(anim_mtx_next, anim_mtx);
                 sead::Matrix34f basis = static_cast<uking::act::Player*>(mActor)->mBasis;
                 sead::Matrix34f prod;
-                prod.setMul(basis, anim_delta);
+                prod.setMul(anim_delta, basis);
                 sead::Vector3f up = prod.getBase(1);
                 up.normalize();
                 sead::Quatf rot;
@@ -172,7 +174,7 @@ void PlayerHorseGetOff::calc_() {
                 sead::Matrix34f rot_mtx;
                 rot_mtx.fromQuat(rot);
                 sead::Matrix34f new_basis;
-                new_basis.setMul(rot_mtx, basis);
+                new_basis.setMul(rot_mtx, prod);
                 new_basis.setTranslation(
                     static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos);
                 static_cast<uking::act::Player*>(mActor)->mBasis = new_basis;
