@@ -107,6 +107,8 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.h
     UI/euiScalableFontTextBoxEx.h
     UI/euiScissorPane.h
+    UI/euiScreen.cpp
+    UI/euiScreen.h
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.cpp
     UI/euiSelectButton.h
@@ -145,7 +147,6 @@ target_sources(uking PRIVATE
     UI/ui2dRect.h
     UI/uiControl.cpp
     UI/uiControl.h
-    UI/euiScreen.h
     UI/euiScreenMgr.h
     UI/euiUniteButton.h
     UI/UI.cpp
