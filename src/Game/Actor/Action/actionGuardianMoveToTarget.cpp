@@ -85,7 +85,7 @@ void GuardianMoveToTarget::calc_() {
             if (list.mCandidates.size() <= 0)
                 return;
 
-            auto* begin = reinterpret_cast<sead::Vector3f**>(list.mCandidates.data());
+            sead::Vector3f** const begin = list.mCandidates.data();
             nav->setTargetPositions(begin, begin + list.mCandidates.size());
         }
     }
@@ -138,7 +138,7 @@ void GuardianMoveToTarget::calcMoveDir(uking::act::Guardian::MoveCtl* move,
             move->mDir2 = move->mCurrentPos;
             move->mDist = 0.0f;
         } else {
-            sead::Vector3f dir = list.mCandidates[0]->mPos - getActor()->getMtx().getTranslation();
+            sead::Vector3f dir = *list.mCandidates[0] - getActor()->getMtx().getTranslation();
             const f32 len = dir.length();
             if (len > 0.0f)
                 dir *= 1.0f / len;
