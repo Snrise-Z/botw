@@ -24,7 +24,9 @@ struct WeaponChemicalEnergy {
     /* 0x10 */ f32 mRecoverTimer;
     /// Remaining chemical energy.
     /* 0x14 */ f32 mEnergy;
-    /// State flags: bit 0 is set while the energy is depleted, bit 3 while it is usable.
+    /// State flags: bit 0 is set while the energy is depleted, bit 3 while it is usable. Bits 1
+    /// and 4 keep the energy from recovering (see updateChemicalEnergyRecovery); bit 4 is cleared
+    /// when the charging action starts.
     /* 0x18 */ u8 mFlags;
     u8 _19[0x07];
 };
