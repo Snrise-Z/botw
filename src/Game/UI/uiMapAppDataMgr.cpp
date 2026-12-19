@@ -43,25 +43,24 @@ static void setMarkerIcon(MapMarker* marker, s32 kind, s32 icon_kind, s32 icon_t
 
 // NON_MATCHING: setData() is not inlined because the overrides live in other translation units
 // (two of them are not decompiled yet), so the markers that have placement data are initialised
-// by calls instead of inlined code; the list of marker definitions is also walked by checking the
-// count and the entry pointer instead of comparing against the end of the list. Same calls,
-// conditions and values stored.
+// by calls instead of inlined code, and the list of marker definitions is walked with front() and
+// next() instead of comparing the node pointer against the end of the list.
 void MapAppDataMgr::createMapMarkers(sead::Heap* heap) {
     auto* manager = Manager::instance();
 
     for (MapMarkerData* data = manager->mMapMarkerDataList.front(); data;
          data = manager->mMapMarkerDataList.next(data)) {
-        // The dungeon markers of the Divine Beasts are stored as regular dungeon locations; move
-        // them to the icon kind of the Divine Beast dungeons if their flag names one of them.
+        // The dungeon markers of the Divine Beasts are stored as regular dungeon locations and are
+        // recognized by their flag name; any other dungeon location is skipped entirely.
         if (data->mKind == 2) {
             const sead::SafeString flag_name{data->mFlagName};
-            if (flag_name.startsWith("Location_Dungeon")) {
-                for (s32 dungeon_num = 0x78; dungeon_num < 0x88; ++dungeon_num) {
-                    const sead::FormatFixedSafeString<64> suffix("Dungeon%03d", dungeon_num);
-                    if (flag_name.endsWith(suffix)) {
-                        data->mKind = 0x2b;
-                        break;
-                    }
+            if (!flag_name.startsWith("Location_Dungeon"))
+                continue;
+            for (s32 dungeon_num = 0x78; dungeon_num < 0x88; ++dungeon_num) {
+                const sead::FormatFixedSafeString<64> suffix("Dungeon%03d", dungeon_num);
+                if (flag_name.endsWith(suffix)) {
+                    data->mKind = 0x2b;
+                    break;
                 }
             }
         }
@@ -385,10 +384,10 @@ void MapAppDataMgr::createMapMarkers(sead::Heap* heap) {
     // the same size and cover every icon the map can show.
     s32 num_icon_pos = 0;
     s32 num_icon_no = 0;
-    ksys::gdt::Manager::instance()->getParam().get().getBuffer()->getVec3fArraySize(
+    ksys::gdt::Manager::instance()->getParam().get1().getBuffer()->getVec3fArraySize(
         &num_icon_pos, sMapIconPosName);
     if (num_icon_pos >= 0x69) {
-        ksys::gdt::Manager::instance()->getParam().get().getBuffer()->getS32ArraySize(
+        ksys::gdt::Manager::instance()->getParam().get1().getBuffer()->getS32ArraySize(
             &num_icon_no, sMapIconNoName);
         if (num_icon_no >= 0x69 && num_icon_pos == num_icon_no)
             mNumMapIcons = num_icon_no;
