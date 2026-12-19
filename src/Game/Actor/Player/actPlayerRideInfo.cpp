@@ -57,8 +57,8 @@ void Player::RideInfo::updateRideState() {
     if (rideable->getEffectiveGear() == 0 &&
         mOwner->getASList()->getCurrentASName(0, 0) == "HorseWait") {
         sead::SafeString empty;
-        if (mount->getASList()->invokeSequenceCallback(0x2e, &empty, 0, 0,
-                                                       &ksys::as::startASCallback8, 0, true)) {
+        if (mount->getASList()->invokeSequenceCallback(
+                0x2e, &empty, 0, 0, &ksys::as::getASEventForFourthSlot, 0, true)) {
             mOwner->getASList()->goLimpFromHeadShotMaybe(0x2f, empty, 0);
         } else {
             mOwner->getASList()->goLimpFromHeadShotMaybe(0x2f, "Wait", 0);
@@ -70,16 +70,16 @@ void Player::RideInfo::updateRideState() {
     if (reins) {
         reins->mAttachedActorLink.acquire(mOwner, false);
         reins->mFlags.changeBit(0, !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
-                                       0x24, nullptr, &ksys::as::startASCallback8, 0, true));
+                                       0x24, nullptr, &ksys::as::getASEventForFourthSlot, 0, true));
         reins->mFlags.changeBit(1, !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
-                                       0x25, nullptr, &ksys::as::startASCallback8, 0, true));
+                                       0x25, nullptr, &ksys::as::getASEventForFourthSlot, 0, true));
         if (mane) {
             mane->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
             mane->mFlags.setBit(3);
         }
     } else if (mane) {
         if (mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
-                0x25, nullptr, &ksys::as::startASCallback8, 0, true)) {
+                0x25, nullptr, &ksys::as::getASEventForFourthSlot, 0, true)) {
             mane->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
             mane->mFlags.setBit(3);
         } else {
@@ -92,10 +92,12 @@ void Player::RideInfo::updateRideState() {
     if (saddle) {
         ksys::act::Actor* attached = (player && player->isDismountRequested()) ? nullptr : mOwner;
         saddle->mAttachedActorLink.acquire(attached, false);
-        saddle->mFlags.changeBit(0, !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
-                                        0x26, nullptr, &ksys::as::startASCallback8, 0, true));
-        saddle->mFlags.changeBit(1, !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
-                                        0x27, nullptr, &ksys::as::startASCallback8, 0, true));
+        saddle->mFlags.changeBit(0,
+                                 !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
+                                     0x26, nullptr, &ksys::as::getASEventForFourthSlot, 0, true));
+        saddle->mFlags.changeBit(1,
+                                 !mOwner->getASList()->invokeSequenceCallbackOnAnySequence(
+                                     0x27, nullptr, &ksys::as::getASEventForFourthSlot, 0, true));
     }
 
     if (ksys::gdt::Manager::instance() && !(rideable->getProcLink().mRideState & (1 << 10)) &&

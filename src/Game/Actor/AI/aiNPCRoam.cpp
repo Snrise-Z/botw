@@ -64,7 +64,7 @@ void NPCRoam::calc_() {
         if (getCurrentChild()->isFinished()) {
             const char* as_name = mActor->getASList()->getCurrentASName(0, 0).getStringTop();
             const bool has_event = mActor->getASList()->invokeSequenceCallback(
-                0x16, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true);
+                0x16, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0, true);
 
             ksys::act::ai::InlineParamPack params;
             params.addVec3(mTargetPos, "TargetPos", -1);

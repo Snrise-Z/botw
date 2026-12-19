@@ -61,8 +61,12 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
+    /// Updates the sound system for the frame.
     void calc();
-    void calc2();
+    /// Updates the audio output mode and settings and recalculates the sound managers that depend
+    /// on them. This is the sound work of the frame's invoker-4 job (ksys::frm::MCMgr::invoked4);
+    /// calc() runs it as well when that job has not done so already.
+    void updateAudioOutputSettings();
 
     /// Returns the sound effects manager, stored at offset 0x50.
     FxMgr* getFxMgr() const { return mFxMgr; }
@@ -135,6 +139,12 @@ s64 getEnvTypeForXlink();
 /// Returns whether battle music is currently playing.
 /// 0x7100ffed80 (unnamed in the function list).
 bool isPlayingBattleBgm();
+
+/// Hook called by uking::action::AdvanceTime::enter_ right before the action applies the new time
+/// of day. It does nothing in release builds; the original name is unknown, so it is named after
+/// its only call site.
+/// 0x7100ffee10
+void onTimeOfDayChanged();
 
 }  // namespace ksys::snd
 
