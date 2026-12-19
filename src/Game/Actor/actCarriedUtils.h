@@ -18,4 +18,12 @@ void calcLiftCenterOffsetShift(HeldState* state, sead::Vector3f* out_shift,
 /// Returns whether the matrix reached the lift offset.
 bool moveCarriedMtxTowardsLiftOffsetMaybe(HeldState* state, f32 rot_speed, f32 move_speed);
 
+/// Registers the contact point callback that disables the carried actor's collisions with
+/// dynamic bodies and moving trolleys on @a state's body.
+void registerCarriedContactPointCallbackMaybe(HeldState* state);
+
+/// Unregisters the contact point callback that was registered by
+/// registerCarriedContactPointCallbackMaybe.
+void unregisterCarriedContactPointCallbackMaybe(HeldState* state);
+
 }  // namespace uking::act
