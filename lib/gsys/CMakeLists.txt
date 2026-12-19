@@ -126,7 +126,6 @@ add_library(gsys OBJECT
   include/gsys/gsysPartialSkeletalAnmBase.h
   include/gsys/gsysPartialSkeletalAnmEx.h
   include/gsys/gsysParticleSystemCoreState.h
-  include/gsys/gsysParticleSystemLayout.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysPointLightRig.h
   include/gsys/gsysProcessMeter.h
