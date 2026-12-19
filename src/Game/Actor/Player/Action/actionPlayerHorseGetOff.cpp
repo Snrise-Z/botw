@@ -53,8 +53,8 @@ void PlayerHorseGetOff::loadParams_() {
 
 // NON_MATCHING: pure codegen. The compiler keeps the player pointer in different registers, uses a
 // smaller stack frame, fuses some multiply-add pairs into fused multiply-adds, inlines the
-// animation matrix copy and lays the destructor blocks out differently. Every call, constant and
-// field access is identical.
+// animation matrix copy and orders the destructor and shared-tail blocks differently. Every call,
+// constant and field access is identical.
 void PlayerHorseGetOff::calc_() {
     if (++mFrameCounter == 2) {
         const sead::Vector3f& move = mActor->getASList()->getAnimDrivenMoveVec();
@@ -106,48 +106,51 @@ void PlayerHorseGetOff::calc_() {
                         sead::Vector3f(0.0f, radius, 0.0f), radius, sead::SafeString::cEmptyString,
                         ksys::phys::LowPriority::No);
 
-                    ksys::phys::LayerMaskBuilder mask_builder;
-                    mask_builder.addLayer(ksys::phys::ContactLayer::EntityGround);
-                    mask_builder.addLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
-                    mask_builder.addLayer(ksys::phys::ContactLayer::EntityGroundObject);
-                    mask_builder.addLayer(ksys::phys::ContactLayer::EntityTree);
-                    mask_builder.addLayer(ksys::phys::ContactLayer::EntityAirWall);
-                    cast.getContactPointInfo()->setLayerMasks(mask_builder);
+                    if (auto* info = cast.getContactPointInfo()) {
+                        ksys::phys::LayerMaskBuilder mask_builder;
+                        mask_builder.addLayer(ksys::phys::ContactLayer::EntityGround);
+                        mask_builder.addLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+                        mask_builder.addLayer(ksys::phys::ContactLayer::EntityGroundObject);
+                        mask_builder.addLayer(ksys::phys::ContactLayer::EntityTree);
+                        mask_builder.addLayer(ksys::phys::ContactLayer::EntityAirWall);
+                        info->setLayerMasks(mask_builder);
 
-                    sead::Vector3f start =
-                        static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos -
-                        sead::Vector3f(static_cast<uking::act::Player*>(mActor)->mBasis(0, 1),
-                                       static_cast<uking::act::Player*>(mActor)->mBasis(1, 1),
-                                       static_cast<uking::act::Player*>(mActor)->mBasis(2, 1)) *
-                            0.1f;
-                    sead::Vector3f dir = target - start;
-                    dir.normalize();
-                    start += dir * radius * 0.8f;
-                    cast.setStartAndEnd(start, target);
+                        sead::Vector3f start =
+                            static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos -
+                            sead::Vector3f(static_cast<uking::act::Player*>(mActor)->mBasis(0, 1),
+                                           static_cast<uking::act::Player*>(mActor)->mBasis(1, 1),
+                                           static_cast<uking::act::Player*>(mActor)->mBasis(2, 1)) *
+                                0.2f;
+                        sead::Vector3f dir = target - start;
+                        dir.normalize();
+                        start += dir * radius * 0.8f;
+                        cast.setStartAndEnd(start, target);
 
-                    // Called through the base reference so that the cast goes through
-                    // ShapeCast::executeQuery.
-                    ksys::phys::ShapeCast& shape_cast = cast;
-                    if (shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
-                        target = cast.getContactPointInfo()->begin().getHitPosition(cast);
-                        hit = true;
+                        // Called through the base reference so that the cast goes through
+                        // ShapeCast::executeQuery.
+                        ksys::phys::ShapeCast& shape_cast = cast;
+                        if (shape_cast.executeQuery(
+                                ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+                            target = info->begin().getHitPosition(cast);
+                            hit = true;
 
-                        ksys::phys::RayCastBodyQuery query(
-                            mActor->getPhysics()->getAssignedSystemGroupHandler(0),
-                            ksys::phys::GroundHit::Player);
-                        query.setLayers(mask_builder);
-                        query.setStartAndDisplacement(target, sead::Vector3f::ey * 1.8f);
-                        if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
-                            sead::Vector3f ray_start =
-                                static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
-                            sead::Vector3f ray_end =
-                                static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
-                            ray_end.y -= 1.8f;
-                            query.setStartAndEnd(ray_start, ray_end);
-                            if (query.worldRayCast(ksys::phys::ContactLayerType::Entity))
-                                query.getHitPosition(&target);
-                            else
-                                target = ray_end;
+                            ksys::phys::RayCastBodyQuery query(
+                                mActor->getPhysics()->getAssignedSystemGroupHandler(0),
+                                ksys::phys::GroundHit::Player);
+                            query.setLayers(mask_builder);
+                            query.setStartAndDisplacement(target, sead::Vector3f::ey * 1.8f);
+                            if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+                                sead::Vector3f ray_start =
+                                    static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
+                                sead::Vector3f ray_end =
+                                    static_cast<uking::act::Player*>(mActor)->mWaterFallBasePos;
+                                ray_end.y -= 1.8f;
+                                query.setStartAndEnd(ray_start, ray_end);
+                                if (query.worldRayCast(ksys::phys::ContactLayerType::Entity))
+                                    query.getHitPosition(&target);
+                                else
+                                    target = ray_end;
+                            }
                         }
                     }
                 }
@@ -185,6 +188,11 @@ void PlayerHorseGetOff::calc_() {
                     if (hit)
                         velocity = sead::Vector3f::zero;
                     cc->setVelocity(velocity);
+
+                    if (!mActor->getAiInhibitor() &&
+                        !(mActor->getMapObject() && mActor->getMapObject()->getFlags0().isOn(
+                                                        ksys::map::Object::Flag0::IsRegistered)))
+                        setFinished();
                 }
             }
         }
