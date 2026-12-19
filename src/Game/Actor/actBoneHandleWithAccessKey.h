@@ -23,13 +23,16 @@ public:
     virtual bool search(const gsys::Model* model);
     virtual gsys::BoneAccessKey* getKey() { return &mKey.getKey(); }
 
-private:
+protected:
     /* 0x20 */ sead::Matrix34f mMtx = sead::Matrix33f::ident;
     /* 0x50 */ sead::SafeString mName;
     /* 0x60 */ gsys::BoneAccessKeyEx mKey;
     /// Whether the transform should also be applied to the bone's children.
     /* 0x98 */ bool mApplyToChildren = false;
 };
+/// Sets the name of @a handle and resets its key, unless the handle is already bound to a bone.
+void setBoneHandleNameMaybe(BoneHandleWithAccessKey* handle, const sead::SafeString& name);
+
 KSYS_CHECK_SIZE_NX150(BoneHandleWithAccessKey, 0xa0);
 
 }  // namespace uking::act

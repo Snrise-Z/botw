@@ -44,4 +44,9 @@ namespace cam {
 /// frustum. The body (0x7100d8c658) has not been decompiled yet; only its signature is known.
 bool isVisibleFromCamera(const sead::Vector3f& pos, f32 radius);
 
+/// Returns whether @a pos is visible in the current look-at camera's frustum, ignoring anything
+/// closer than @a near or farther than @a far.
+/// The body (0x7100d8c538) has not been decompiled yet; only its signature is known.
+bool isVisibleFromCameraWithinDistance(const sead::Vector3f& pos, f32 near, f32 far);
+
 }  // namespace cam

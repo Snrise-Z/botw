@@ -770,6 +770,11 @@ public:
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
 
+    /// Per-actor override of the job types the actor is treated as special for.
+    const sead::BitFlag8& getSpecialJobTypesMaskOverride() const {
+        return mSpecialJobTypesMaskOverride;
+    }
+
     /// Returns the impulse data recorded for this actor, if it has any.
     ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
 
