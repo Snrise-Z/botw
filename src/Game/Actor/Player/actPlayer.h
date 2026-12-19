@@ -315,8 +315,14 @@ public:
 
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
-    // 0x2690: the un-modelled ride information and the rest of the player-specific status.
-    u8 _2690[0x2c28 - 0x2690];  // 0x2690
+    // 0x2690: the player-specific status before the ride information has not been decompiled yet.
+    u8 _2690[0x26b0 - 0x2690];  // 0x2690
+
+    /// Ride information for the horse the player is riding. It attaches the player to the mount
+    /// and detaches them again when they get off.
+    RideInfo mRideInfo;  // 0x26b0
+
+    u8 _29a8[0x2c28 - 0x29a8];  // 0x29a8
 
     /// Link to the paraglider actor the player holds while gliding. The actions put it to sleep
     /// while the player is on the ground and wake it up again when the paraglider is needed.

@@ -11,9 +11,12 @@ public:
     ~ForceMasterSwordFakeMode() override;
 
     bool init_(sead::Heap* heap) override;
+    bool oneShot_() override;
     void loadParams_() override;
 
 protected:
 };
+
+KSYS_CHECK_SIZE_NX150(ForceMasterSwordFakeMode, 0x20);
 
 }  // namespace uking::action
