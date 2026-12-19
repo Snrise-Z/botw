@@ -9,8 +9,13 @@ namespace uking::act {
 
 class MessageReceiverPriestBossIronBallCtrl : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossIronBallCtrl() override;
+    ~MessageReceiverPriestBossIronBallCtrl() override = default;
     bool receive(const ksys::Message& message) override;
+
+    /// The command of the last message copied into the payload.
+    u32 getCommand() const { return mCommand; }
+    /// The iron ball's "wait thunder" time copied from the payload.
+    s32 getWaitThunderTime() const { return mWaitThunderTime; }
 
 private:
     struct Payload {

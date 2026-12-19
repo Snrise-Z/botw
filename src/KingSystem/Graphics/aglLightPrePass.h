@@ -206,13 +206,9 @@ public:
     /// The shader gets the reciprocal of this value, or zero while it is not positive.
     /* 0x50 */ f32 mSpecularPowerScale = 1.0f;
     /* 0x54 */ u32 _54 = 1;
-    /// NOTE: the pass owns four sead::GraphicsContext members here (at 0x58, 0xcc, 0x140 and 0x1b4,
-    /// 0x74 bytes apart). sead::GraphicsContext is four bytes longer in this tree than in the
-    /// original (a whole context is copied with a 0x74 byte memcpy in
-    /// agl::pfx::DepthOfField::drawCompose_ and the four members and the context of Context below
-    /// are 0x74 bytes apart in the original), so the members cannot be modelled here without
-    /// shifting everything that follows them. They stay a gap, which keeps the offsets of every
-    /// other member, until sead::GraphicsContext is fixed.
+    /// The pass owns four sead::GraphicsContext members here (at 0x58, 0xcc, 0x140 and 0x1b4, 0x74
+    /// bytes apart). sead::GraphicsContext now has its original size, so they can be modelled as
+    /// soon as the code that uses them is decompiled.
     /* 0x58 */ u8 _58[0x1d0];
     /// Not modelled yet: the debug texture page, the light buffer texture data and the parameter
     /// curves of the specular power texture.
@@ -286,8 +282,8 @@ public:
     /* 0x8e8 */ RenderTargetColor mColorTarget1;
     /// The depth target the lights are tested against with Flag_DepthTest.
     /* 0xa60 */ RenderTargetDepth mDepthTarget;
-    /// NOTE: the graphics context of the view, 0x74 bytes in the original. It stays a gap for the
-    /// reason given on LightPrePass::_58.
+    /// The graphics context of the view (0x74 bytes). It stays a gap until the code that uses it
+    /// is decompiled (see LightPrePass::_58).
     /* 0xbd8 */ u8 _bd8[0x74];
     /* 0xc4c */ u8 _c4c[0x04];
     /// The state of the light buffer; see State.

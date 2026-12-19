@@ -6,8 +6,6 @@ namespace uking::act {
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000da;
 
-MessageReceiverPriestBossIronBallCtrl::~MessageReceiverPriestBossIronBallCtrl() = default;
-
 bool MessageReceiverPriestBossIronBallCtrl::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
