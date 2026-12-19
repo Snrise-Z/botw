@@ -104,6 +104,11 @@ inline sead::Vector3f getCol(const sead::Matrix34f& mtx, int col) {
 void makeDirMtx(sead::Matrix34f& mtx, const sead::Vector3f& dir, const sead::Vector3f& up,
                 const sead::Vector3f& pos, bool flag);
 
+/// Builds the rotation part of the matrix that the other makeDirMtx overload creates. `flag` is
+/// unused by the original code.
+void makeDirMtx(sead::Matrix33f& mtx, const sead::Vector3f& dir, const sead::Vector3f& up,
+                bool flag);
+
 /// Computes the rotation that turns `from` into `to` as a rotation vector (a unit axis scaled by
 /// the rotation angle in radians). If the rotation is (nearly) the identity, `fallback_axis` is
 /// used as the axis.

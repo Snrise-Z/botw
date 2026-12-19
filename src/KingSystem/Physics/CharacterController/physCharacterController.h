@@ -48,6 +48,9 @@ public:
     /// state that depends on it.
     /// The body (0x7100f62c14) has not been decompiled yet; only its signature is known.
     void setMaxImpulse(f32 max_impulse);
+    /// Returns the maximum impulse the controller's rigid body accepts.
+    /// The body (0x7100f62ca0) has not been decompiled yet; only its signature is known.
+    f32 getMaxImpulse() const;
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
