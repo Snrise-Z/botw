@@ -11,7 +11,7 @@ class RenderInfo;
 
 namespace ksys::act {
 
-class ActorDebugModelMgr;
+class DebugModelMgr;
 class BaseProc;
 
 class ActorDebug {
@@ -66,8 +66,8 @@ public:
     /// Proc names are matched against this substring before any link tag text is drawn.
     sead::FixedSafeString<256> mNameFilter;  // 0x170
     /// Manages the models that the link tag debug text is drawn for.
-    ActorDebugModelMgr* mModelMgr;  // 0x288
-    u8 _290[0x1c];                  // 0x290
+    DebugModelMgr* mModelMgr;  // 0x288
+    u8 _290[0x1c];             // 0x290
     /// Minimum ratio of the camera distance to an object's bounding radius for it to be counted
     /// as a far model.
     f32 mFarModelDistanceRatio;  // 0x2ac
