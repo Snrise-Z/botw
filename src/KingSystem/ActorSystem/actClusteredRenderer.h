@@ -17,6 +17,8 @@
 #include <thread/seadDelegateThread.h>
 #include <thread/seadMessageQueue.h>
 #include <thread/seadThread.h>
+#include "KingSystem/ActorSystem/actClusterFileEntry.h"
+#include "KingSystem/ActorSystem/actClusterFileHeader.h"
 #include "KingSystem/Resource/resResDerived.h"
 #include "KingSystem/Utils/Types.h"
 #include "common/aglGPUMemAddr.h"

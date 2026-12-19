@@ -146,15 +146,14 @@ public:
                 sead::PtrUtil::addOffset(node, -offsetof(HidePoint, mListNode)));
         }
 
-        /// A hide point node has the same layout as sead::ObjList<sead::Vector3f>::Node, so its
-        /// positions can be iterated with the latter's iterator type.
+        /// The position is the first member of a hide point and its list node sits at the same
+        /// offset as the node of a sead::ObjList<sead::Vector3f> element, so the positions of the
+        /// hide points in this list can be iterated with the latter's iterator type.
         sead::ObjList<sead::Vector3f>::iterator positionsBegin() {
-            return sead::ObjList<sead::Vector3f>::iterator(
-                reinterpret_cast<sead::Vector3f*>(getNode(begin())));
+            return sead::ObjList<sead::Vector3f>::iterator(&getNode(begin())->mPosition);
         }
         sead::ObjList<sead::Vector3f>::iterator positionsEnd() {
-            return sead::ObjList<sead::Vector3f>::iterator(
-                reinterpret_cast<sead::Vector3f*>(getNode(end())));
+            return sead::ObjList<sead::Vector3f>::iterator(&getNode(end())->mPosition);
         }
 
     protected:
