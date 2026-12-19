@@ -24,6 +24,8 @@ public:
     void setUp(u32 size, const sead::SafeString& name, sead::Heap* heap);
     void cleanUp();
 
+    bool isAllocated() const { return mIsAllocated; }
+
 private:
     // The constructor is implemented in the lib/agl submodule, so it still initialises the fields
     // through their historical `_NN` names. The anonymous unions expose a meaningful name for the
