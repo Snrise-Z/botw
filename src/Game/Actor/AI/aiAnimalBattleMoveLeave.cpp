@@ -165,9 +165,10 @@ sead::Vector3f AnimalBattleMoveLeave::findReachableLeavePos() {
     return *mTargetPos_d;
 }
 
-// NON_MATCHING: the logic is identical; the compiler assigns different stack slots to the
-// temporaries (positions, parameter packs and strings), reorders the loads of the forward
-// distance and of the forward direction and orders the blocks differently.
+// NON_MATCHING: the logic is identical and every block is the same; the compiler assigns
+// different stack slots to the temporaries (positions, parameter packs and strings), addresses
+// some of them through the frame pointer instead of the stack pointer, and schedules the loads of
+// the forward distance and of the forward direction around the nav mesh queries differently.
 void AnimalBattleMoveLeave::calc_() {
     if (!isCurrentChild("旋回") && mLeavePosTimer.value <= sead::Mathf::epsilon() &&
         mCirclingTimer.value <= sead::Mathf::epsilon()) {
@@ -221,13 +222,11 @@ void AnimalBattleMoveLeave::calc_() {
             changeChild("移動", &pack);
         }
     } else if (child->isChangeable() && !isCurrentChild("旋回")) {
-        // Keep moving unless the animal has been moving for long enough or the way ahead is
-        // blocked, in which case it circles around the target instead.
+        // Switch to circling once the move timer has run out and the way ahead is free.
         if (mCirclingTimer.value <= sead::Mathf::epsilon() &&
-            !uking::act::checkNavMeshLineOfSightAlongDir(
+            uking::act::checkNavMeshLineOfSightAlongDir(
                 *mCheckForwardDist_s, mActor, mActor->getMtx().getBase(2), nullptr, 1, nullptr))
-            return;
-        changeToCircling();
+            changeToCircling();
     }
 }
 
