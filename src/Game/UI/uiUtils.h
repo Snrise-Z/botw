@@ -772,6 +772,11 @@ void appearFullPouchInfo(const sead::SafeString& item_name);
 /// @return whether one of the other number counter screens is currently open.
 bool isOtherCounterScreenOpenMaybe(s32 screenId);
 
+/// Marks the flags of the horse the player owns as changed when the horse equipment edit is
+/// finished; returns whether a horse was found.
+/// The body (0x7100a990ec) has not been decompiled yet; only its signature is known.
+bool checkHorseCustomizeEdit();
+
 /// Reads the named game-data flag into @a value as a float and returns whether the flag was
 /// copied.
 /// The body (0x7100900ce0) has not been decompiled yet; only its signature is known.
