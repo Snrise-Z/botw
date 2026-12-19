@@ -10,6 +10,8 @@ public:
     BoneHandleBase();
     virtual ~BoneHandleBase() { ; }
 
+    bool isBound() const { return mIsBound; }
+
 protected:
     /* 0x08 */ bool mIsBound = false;
     // Set from the is_dynamic argument of Actor::boneHandleStuff when the handle is bound; dynamic

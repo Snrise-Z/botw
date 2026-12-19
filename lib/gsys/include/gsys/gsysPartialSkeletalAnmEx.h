@@ -5,7 +5,8 @@
 #include <prim/seadSafeString.h>
 
 #include "gsys/gsysPartialSkeletalAnmBase.h"
-#include "nn/g3d/AnimObj.h"
+
+#include <nn/g3d/g3d_AnimObj.h>
 
 namespace sead {
 class Heap;

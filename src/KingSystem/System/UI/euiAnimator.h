@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/font/font_Util.h>
+#include <nn/util/util_IntrusiveList.h>
 #include "KingSystem/System/UI/ui2dAnimTransform.h"
 #include "KingSystem/Utils/Types.h"
 #include "nn/ui2d/ui2d_AnimResource.h"
@@ -63,22 +64,16 @@ public:
         Flag_StateMask = 0xf0,
     };
 
-private:
+public:
     /// Node used by the owning screen's active-animator list. An animator that is not part of the
     /// list links the node to itself.
-    struct ActiveListNode {
-        ActiveListNode* mPrev;
-        ActiveListNode* mNext;
-    };
-
-public:
-    ActiveListNode mActiveListNode;  // 0x40
-    f32 mRate;                       // 0x50
-    u16 mReserved;                   // 0x54: always zero; only written by the constructor
-    u8 mPlayType;                    // 0x56
-    u8 mFlags;                       // 0x57
-    LayoutEx* mLayout;               // 0x58
-    const char* mTagName;            // 0x60
+    nn::util::IntrusiveListNode mActiveListNode;  // 0x40
+    f32 mRate;                                    // 0x50
+    u16 mReserved;         // 0x54: always zero; only written by the constructor
+    u8 mPlayType;          // 0x56
+    u8 mFlags;             // 0x57
+    LayoutEx* mLayout;     // 0x58
+    const char* mTagName;  // 0x60
 };
 KSYS_CHECK_SIZE_NX150(Animator, 0x68);
 
