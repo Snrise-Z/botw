@@ -31,6 +31,10 @@ public:
     /// (0x7100f1e8a4).
     void setCookRatio(gsys::Model* model, f32 ratio);
 
+    /// Sets the "uk_shadow_alpha" material parameter of every material of @a model
+    /// (0x7100f1e100).
+    void setShadowAlpha(gsys::Model* model, f32 alpha);
+
     /// Sets the "uking_wind_vtx_transform_lie_intensity" material parameter of every material of
     /// @a model to zero. The body (0x7100f1ebf0) has not been decompiled yet; only its signature
     /// is known.

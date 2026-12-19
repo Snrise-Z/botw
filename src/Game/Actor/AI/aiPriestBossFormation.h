@@ -70,7 +70,6 @@ protected:
             *static_cast<uking::AITreeVariableBase**>(mPriestBossMetaAIUnit_a));
     }
 
-private:
     // aitree_variable at offset 0x38
     void* mPriestBossMetaAIUnit_a{};
     // 0x40: the formation id this AI was last entered for

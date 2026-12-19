@@ -87,8 +87,6 @@ public:
     s32 getSearchKind() const;
     /// Returns the synchro attack type of the unit's active search, or 0 if there is none.
     s32 getSynchroAttackTypeMaybe() const;
-    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
-    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
     /// Returns the formation id of the unit's active search, or -1 if there is none.
     s32 getFormationIdMaybe() const;
     /// Returns the search slot state of the entry actor with the given index.
@@ -111,6 +109,8 @@ public:
     void updateAttackTimer();
     /// Returns whether the actor behind @a accessor is the reflected iron ball the unit tracks.
     bool isReflectedIronBallMaybe(const ksys::act::ActorLinkConstDataAccess* accessor);
+    /// Returns the index of the entry actor that @a actor refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
 
     /// Handles the boss part messages addressed to the unit.
     virtual bool handleReceivedMessages(const ksys::Message& message);
@@ -197,7 +197,12 @@ private:
     f32 mGiantImpulseThresholdLv2 = 0;  // 0x438
     f32 mGiantImpulseDamageLv2 = 0;     // 0x43c
     f32 mGiantImpulseDamageLv3 = 0;     // 0x440
-    u8 _444[0x448 - 0x444];             // 0x444
+
+public:
+    /// Set by the fourth-phase eye beam AI when its aim phase finished with the stand-up
+    /// animation played and the player not being hurt. PriestBossActorGiantFouthRoot then picks
+    /// the eye beam attack as the next attack and clears the flag again.
+    bool mIsEyeBeamAttackRequested = false;  // 0x444
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 
