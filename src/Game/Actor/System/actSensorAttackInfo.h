@@ -67,6 +67,15 @@ void calcAttackHitSpinDir(SensorAttackInfo* info, ksys::phys::RigidBody* body);
 /// Returns whether @a actor has any sensor attack information recorded.
 bool hasSensorAttackInfo(ksys::act::Actor* actor);
 
+/// Returns whether any of @a actor's recorded sensor attack information has a specific attack
+/// type. The body (0x71007a274c) has not been decompiled yet; only its signature is known.
+bool hasSensorAttackOfType(ksys::act::Actor* actor);
+
+/// Applies the impulse recorded in @a info to @a actor.
+/// The body (0x7100733e24) has not been decompiled yet; only its signature is known.
+void applyAttackImpulse(ksys::act::Actor* actor, const sead::Vector3f& impulse,
+                        SensorAttackInfo* info, SensorAttackInfo* source_info);
+
 /// Returns the number of sensor attack information entries recorded for @a actor.
 s32 getNumSensorAttackInfo(ksys::act::Actor* actor);
 
