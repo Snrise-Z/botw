@@ -5,7 +5,8 @@
 #include "gsys/gsysAnimationAccessKey.h"
 #include "gsys/gsysG3dResAnimationEx.h"
 #include "gsys/gsysSkeletalAnmType.h"
-#include "nn/g3d/ICalculateBlendWeightCallback.h"
+
+#include <nn/g3d/g3d_ICalculateBlendWeightCallback.h>
 
 namespace nn::g3d {
 class AnimObj;

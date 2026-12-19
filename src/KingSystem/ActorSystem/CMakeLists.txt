@@ -56,9 +56,9 @@ target_sources(uking PRIVATE
     actPreActorPool.h
     actWeaponGlobal.h
     actWeaponGlobalSub.h
+    AS/asAnimationAssetHeader.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
-    AS/asAnimationAssetHeader.h
     AS/asAsset.h
     AS/asBoolSelector.cpp
     AS/asBoolSelector.h
@@ -213,6 +213,7 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
+    actDebugModelMgr.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp
