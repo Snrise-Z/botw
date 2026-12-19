@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
   gfxDgnEntranceLocationalLight.h
   gfxDgnGoalLocationalLight.cpp
   gfxDgnGoalLocationalLight.h
+  gfxEnvCubeMapCapture.h
   gfxFarModelCullMgr.cpp
   gfxFarModelCullMgr.h
   gfxForestRenderer.cpp

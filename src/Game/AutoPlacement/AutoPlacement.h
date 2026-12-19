@@ -157,6 +157,12 @@ struct ActorSpawnInfo {
     u16 mNumAttempts;
 };
 
+/// Returns whether @a group is allowed to spawn its actors for the given @a distance.
+/// When @a check_life_conditions is set, the time and weather conditions of the actor are tested
+/// as well.
+bool canSpawnAutoPlacementEntry(AutoPlacement* placement, PlacementGroup* group, f32 distance,
+                                bool check_life_conditions);
+
 class AutoPlacement {
 public:
     AutoPlacement();
@@ -171,8 +177,8 @@ public:
     bool hasNearbyPlacedActorWithNameInGroup(const sead::SafeString& name,
                                              const sead::Vector3f& pos, f32& distance);
 
-    /// Finds the spawnable entry nearest to @a pos and writes it to @a out_pos.
-    ActorSpawnInfo* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
+    /// Finds the spawnable group nearest to @a pos and writes its position to @a out_pos.
+    PlacementGroup* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
                                               const sead::SafeString& name,
                                               const sead::Vector3f& pos);
 
@@ -182,7 +188,10 @@ public:
     void clearSpawnInfo();
     void collectNearbyPlacementLocators(sead::PtrArrayImpl* arrays, const sead::Vector3f& pos);
 
+    /// Advances the spawn state and returns whether the current group can spawn its actors.
     bool stepSpawnState();
+    /// Returns the next group that is active and still has spawns left, or -1 if there is none.
+    s32 selectNextSpawnableGroup(const sead::Vector3f& pos);
     bool stepRandomPosRaycast(const sead::Vector3f* pos);
     void startFlowForNextEntry();
     /// Records a spawn request for the current flow entry in a new group.

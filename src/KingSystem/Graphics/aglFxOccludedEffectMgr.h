@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
@@ -17,7 +18,14 @@
 
 namespace sead {
 class Heap;
-}
+class Viewport;
+}  // namespace sead
+
+namespace agl {
+class DrawContext;
+class RenderBuffer;
+class RenderTargetDepth;
+}  // namespace agl
 
 namespace agl::fx {
 
@@ -112,6 +120,16 @@ public:
     /// Returns the Ofx instance of type T with the given index, or nullptr if there is none.
     template <typename T>
     T* getOfx(int index);
+
+    void calcView(int view_index, const sead::Matrix34f& view_matrix,
+                  const sead::Matrix44f& projection_matrix, f32 near_distance, f32 far_distance,
+                  f32 fovy, f32 aspect, const sead::Vector2f& offset);
+    void updateGPU();
+    void updateViewGPU(int view_index, const agl::RenderBuffer& render_buffer) const;
+    void draw(agl::DrawContext* draw_context, int view_index,
+              const agl::RenderBuffer& render_buffer, const sead::Viewport& viewport,
+              const agl::RenderTargetDepth& depth) const;
+    void drawDebug(agl::DrawContext* draw_context, int view_index) const;
 
 private:
     /// Builds the vertex and index streams of the quad and octagon volume meshes.
