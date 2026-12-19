@@ -237,7 +237,7 @@ public:
     virtual void updateWeaponsDamage();                                              // 0x580
     virtual bool isRidingHorse();                                                    // 0x588
     virtual bool isDashing();                                                        // 0x590
-    virtual void isBowEquipmentType();                                               // 0x598
+    virtual bool isBowEquipmentType();                                               // 0x598
     virtual void isReloadingOrChargingOrShootingBow();                               // 0x5a0
     virtual void isPlayingWeaponThrowChargeOrThrowAS();                              // 0x5a8
     virtual void isPlayingWeaponThrowAS();                                           // 0x5b0
@@ -421,7 +421,9 @@ public:
     // are set by switchToAnimSequenceMaybe and playUpperBodyAS; updateAS consumes them to restart
     // the animation on slot 1.
     u32 mPlayerFlags2;  // 0xc48
-    u8 _c4c[0x4];       // 0xc4c
+    /// Additional player state flags. Bit 2 is set by the actions that land the player after a
+    /// side step or a back jump.
+    u32 mPlayerFlags7;  // 0xc4c
 
     /// Player action flags. Bit 4 is set while the back-jump action is active, bits 6 and 7
     /// hold the bow charge state, and bit 10 is checked by the "Lifted" AI to decide that a
@@ -473,8 +475,10 @@ public:
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
 
-    u8 _cfd[0x14];  // 0xcfd
+    u8 _cfd[0x13];  // 0xcfd
 
+    /// Set every frame while the attention system holds a target in the enemy priority slot.
+    bool mHasEnemyAttentionTarget;  // 0xd10
     /// Set while the player is carrying an actor (attached as the connected calc child).
     bool mIsCarryingActor;  // 0xd11
 
@@ -483,7 +487,11 @@ public:
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
 
-    u8 _d1c[0x14];  // 0xd1c
+    /// Quadrant classification of an angle index (0..3); the player's turning actions store the
+    /// result here and pick their animation variant from it.
+    u8 mAngleIdxQuadrant;  // 0xd1c
+
+    u8 _d1d[0x13];  // 0xd1d
 
     /// Equipment type name that the equipment type queries (isBowEquipmentType, ...) compare
     /// against the names returned by getEquipmentTypeName().
@@ -524,7 +532,13 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x1770 - 0x113c];  // 0x113c
+    u8 _113c[0x1280 - 0x113c];  // 0x113c
+
+    /// Link of the actor that the player's side-step and just-avoid actions hand to the
+    /// attention system so that it points at the actor they are reacting to.
+    ksys::act::BaseProcLink mAttentionTargetLink;  // 0x1280
+
+    u8 _1290[0x1770 - 0x1290];  // 0x1290
 
     /// Position the player last used for a waterfall climb.
     sead::Vector3f mWaterFallBasePos;  // 0x1770
@@ -558,7 +572,17 @@ public:
         /// drives.
         f32 mAnimSpeedScale;  // 0x1800
     };
-    u8 _1804[0x1844 - 0x1804];  // 0x1804
+    u8 _1804[0x1810 - 0x1804];  // 0x1804
+
+    /// Position the player has to stay close to while charging the super jump. The charge action
+    /// copies mWaterFallBasePos here on enter and cancels the charge once the two drift apart.
+    sead::Vector3f mSuperJumpChargeStartPos;  // 0x1810
+
+    u8 _181c[0x1834 - 0x181c];  // 0x181c
+
+    /// Yaw index the player's actions add to the facing yaw index when they set @ref mFacingYawIdx.
+    u32 mFacingYawOffset;       // 0x1834
+    u8 _1838[0x1844 - 0x1838];  // 0x1838
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
     /// Timer that measures how long the player has been pulling the Master Sword. It advances

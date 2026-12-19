@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionAtOnWait.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -21,6 +22,10 @@ protected:
 
     // static_param at offset 0x28
     const int* mAtkAttrType_s{};
+    /// Never read or written by any decompiled function.
+    // 0x30
+    u32 _30{};
 };
+KSYS_CHECK_SIZE_NX150(AtOnWaitNoHitRope, 0x38);
 
 }  // namespace uking::action

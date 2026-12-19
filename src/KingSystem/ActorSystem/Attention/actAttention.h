@@ -103,6 +103,17 @@ public:
     /// Writes the attention target actor's proc link to @a link and returns whether there is one.
     bool getAttentionTargetActor(BaseProcLink* link);
 
+    /// Returns whether no actor is stored in the attention slot for @a priority.
+    bool isAttentionTargetSlotEmpty(s32 priority) const;
+
+    /// Acquires the actor stored at @a index in the attention slot for @a priority into @a
+    /// accessor.
+    bool getAttentionTargetActor(s32 priority, s32 index, ActorLinkConstDataAccess* accessor);
+
+    /// Marks @a link as an actor the attention system points at; does nothing when @a link has no
+    /// actor.
+    void setAttentionTarget(const BaseProcLink* link);
+
     /// Returns whether the attention system is currently pointing at an actor whose action code
     /// is @p action_code.
     bool isCurrentAttActionCode(AttActionCode action_code);

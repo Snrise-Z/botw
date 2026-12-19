@@ -213,6 +213,8 @@ target_sources(uking PRIVATE
   actionAttackJumpToTarget.h
   actionAttackPartBind.cpp
   actionAttackPartBind.h
+  actionAttackPartBindASController.cpp
+  actionAttackPartBindASController.h
   actionAttackWithAS.cpp
   actionAttackWithAS.h
   actionAvoidingCloseMoveActionBase.cpp
