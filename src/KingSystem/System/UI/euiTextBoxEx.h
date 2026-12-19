@@ -1,6 +1,6 @@
 #pragma once
 
-#include <nn/font/nnFontTextWriterBase.h>
+#include <nn/font/font_TextWriterBase.h>
 #include <nn/util/util_IntrusiveList.h>
 #include <prim/seadDelegate.h>
 #include "KingSystem/System/UI/euiControlBase.h"
