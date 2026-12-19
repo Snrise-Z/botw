@@ -116,6 +116,7 @@ target_sources(uking PRIVATE
   gsysCopyLayerTexture.h
   gsysLayer.cpp
   gsysLayer.h
+  gsysLayer3D.cpp
   gsysLayer3D.h
   gsysLayerTexture.cpp
   gsysLayerTexture.h

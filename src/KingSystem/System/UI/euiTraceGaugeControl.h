@@ -11,7 +11,8 @@ class Heap;
 
 namespace uking::ui {
 class MainScreenTempMeterPart;
-}
+class StaminaGaugePart;
+}  // namespace uking::ui
 
 namespace eui {
 
@@ -37,9 +38,12 @@ public:
 
     /// Enables or disables the tracing animation.
     void setTracingEnabled(bool enabled) { mTracingEnabled = enabled; }
+    /// @return whether the tracing animation is enabled.
+    bool isTracingEnabled() const { return mTracingEnabled; }
 
 private:
     friend class uking::ui::MainScreenTempMeterPart;
+    friend class uking::ui::StaminaGaugePart;
 
     /// Drives the gauge and trace animators to match the current gauge and tracing values.
     void applyAnimation_();
