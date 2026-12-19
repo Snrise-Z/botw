@@ -12,10 +12,36 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    // The virtual functions this class adds to the vtable, in declaration order. None of them
+    // have been decompiled yet; the declarations are only here so that the vtable layout of the
+    // derived classes is preserved.
+    virtual bool isHoldTimeOver();
+    virtual void changeToChildDeviceShoot();
+    virtual void changeToHold(bool is_start, f32 hold_time);
+    virtual void changeToShootArrow();
+    virtual void changeToAvoid(bool is_avoid, s32 avoid_count);
+    virtual void onStartHold();
+    virtual void onHoldTimerEnd();
+    virtual void onShootArrow();
+    virtual void onAllArrowsShotMaybe();
+    virtual bool canContinueShooting();
+    virtual s32 getAtAttr();
+    virtual void getTargetPos(sead::Vector3f* pos);
+    virtual void getShootTargetPos(sead::Vector3f* pos);
+    virtual bool hasChildDevice();
+    virtual bool isAllArrowsShot();
+    virtual void rotateTowardsTarget(const sead::Vector3f& target_pos);
+    virtual void registerCreatedArrow(ksys::act::Actor* actor, s32 index);
+    /// Returns a constant offset vector. Neither this class's vector nor the zero vector the
+    /// reflect arrow AI returns is read by any decompiled function, so the purpose is not known.
+    virtual const sead::Vector3f* getArrowPosOffset();
+    virtual void createArrow(s32 index);
+
     // static_param at offset 0x38
     const int* mArrowNum_s{};
     // static_param at offset 0x40
@@ -72,6 +98,18 @@ protected:
     bool* mIsCancelAttack_d{};
     // dynamic_param at offset 0x118
     sead::Vector3f* mTargetPos_d{};
+
+    // The members between the parameters and the arrow index have not been decompiled yet.
+    // 0x120
+    u8 _120[0x144 - 0x120];
+    /// The index of the arrow that is currently being shot. It is reset on entry and incremented
+    /// after every shot.
+    // 0x144
+    u32 mArrowIndex{};
+    // The remaining members have not been decompiled yet.
+    // 0x148
+    u8 _148[0x338 - 0x148];
 };
+KSYS_CHECK_SIZE_NX150(SiteBossShootNormalArrowRoot, 0x338);
 
 }  // namespace uking::ai

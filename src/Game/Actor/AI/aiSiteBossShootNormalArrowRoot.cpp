@@ -2,6 +2,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: the constructor of this class has not been decompiled yet. Its body only
+// constructs the ActionBase base class and therefore does not initialise the parameters and the
+// other members that the original's constructor sets up.
 SiteBossShootNormalArrowRoot::SiteBossShootNormalArrowRoot(const InitArg& arg)
     : ksys::act::ai::Ai(arg) {}
 
