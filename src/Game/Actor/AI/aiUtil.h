@@ -648,6 +648,18 @@ void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys:
 /// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.
 bool linkHasAtkWithAttackInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Returns the weapon equipped in the weapon slot @a index of @a actor, or null if the slot is
+/// empty or does not hold a usable weapon.
+/// The body (0x71005da374) has not been decompiled yet; only its signature is known.
+ksys::act::WeaponBase* getEquippedWeaponChecked(ksys::act::Actor* actor, s32 index);
+
+/// Makes @a actor or, if it is not an actor that can hold weapons, the NPC it belongs to, drop
+/// the weapon in slot @a index. @a pos is the position the weapon is dropped at relative to the
+/// actor; the remaining arguments are forwarded to the actor's dropWeapon.
+/// The body (0x71005d85c8) has not been decompiled yet; only its signature is known.
+bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index, bool a,
+                           bool b, void* c, bool d);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.

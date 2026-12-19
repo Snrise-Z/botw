@@ -23,6 +23,30 @@ s32 getEnemyRank(const ksys::act::BaseProcLink* link);
 /// The body (0x710067477c) has not been decompiled yet; only its signature is known.
 bool isEquippedWeaponDataUpdateActiveMaybe();
 
+/// Four links to the actors that are tracked as the nearest ones to the player, and the index of
+/// the nearest of them. All accesses are protected by a read-write lock.
+class DamageInfoProcLinks4 {
+public:
+    /// Stores @a proc in the first slot that is not in use.
+    /// @return whether a slot was free.
+    bool acquireFreeSlot(ksys::act::BaseProc* proc);
+    /// Clears the slot that refers to @a proc.
+    void releaseActor(ksys::act::BaseProc* actor);
+    /// Returns whether the nearest actor of the four is the player.
+    bool isNearestLinkedActorToPlayer() const;
+
+    // 0x00
+    ksys::act::BaseProcLink mLinks[4];
+    // 0x40
+    sead::ReadWriteLock mLock;
+    /// Index of the nearest of the four actors, or -1 if there is none.
+    // 0xf8
+    s32 mNearestIdx{-1};
+    // 0xfc
+    u8 _fc[4];
+};
+KSYS_CHECK_SIZE_NX150(DamageInfoProcLinks4, 0x100);
+
 // FIXME: incomplete
 class DamageInfoMgr {
     SEAD_SINGLETON_DISPOSER(DamageInfoMgr)
@@ -65,6 +89,9 @@ public:
 
     MasterSwordEvilSourceList& getMasterSwordEvilSourceList() { return mMasterSwordEvilSourceList; }
 
+    DamageInfoProcLinks4& getProcLinks() { return mProcLinks; }
+    const DamageInfoProcLinks4& getProcLinks() const { return mProcLinks; }
+
     EnemyNoticeLimitList& getEnemyNoticeLimitList() { return mEnemyNoticeLimitList; }
     const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
 
@@ -84,12 +111,7 @@ private:
     /* 0x11e8 */ bool mMasterSwordDetectedEvil;
     /* 0x11e9 */ bool mMasterSwordDisableTrueForm;
     /* 0x11ea */ bool mOneHitObliteratorActive;
-    /* 0x11f0 */ ksys::act::BaseProcLink _11f0;
-    /* 0x1200 */ ksys::act::BaseProcLink _1200;
-    /* 0x1210 */ ksys::act::BaseProcLink _1210;
-    /* 0x1220 */ ksys::act::BaseProcLink _1230;
-    /* 0x1230 */ sead::ReadWriteLock mProcLinkLock;
-    /* 0x12e8 */ void* _12e8;
+    /* 0x11f0 */ DamageInfoProcLinks4 mProcLinks;
 };
 KSYS_CHECK_SIZE_NX150(DamageInfoMgr, 0x12F0);
 
