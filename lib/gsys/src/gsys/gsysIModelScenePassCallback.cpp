@@ -7,7 +7,7 @@ void IModelScenePassCallback::bindModelScene(ModelScene*) {}
 void IModelScenePassCallback::unbindModelScene(ModelScene*) {}
 void IModelScenePassCallback::clearModelSceneQueue(bool) {}
 void IModelScenePassCallback::calcModelSceneFrame(f32) {}
-void IModelScenePassCallback::calcModelSceneCalcRenderView(u32) {}
+void IModelScenePassCallback::calcModelSceneCalcRenderView(u32, ModelScene*, ModelSceneContext*) {}
 void IModelScenePassCallback::drawModelSceneBG(agl::DrawContext*, u32, ModelScene*,
                                                ModelSceneContext*) {}
 void IModelScenePassCallback::drawModelSceneOpa(agl::DrawContext*, u32, ModelScene*,

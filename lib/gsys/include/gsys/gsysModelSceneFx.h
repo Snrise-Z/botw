@@ -24,7 +24,9 @@ class EnvObjMgr;
 
 namespace agl::fx {
 class OccludedEffectMgr;
-}
+class DecalDrawer;
+class RadialBlur;
+}  // namespace agl::fx
 
 namespace agl::sdw {
 class ShadowPrePass;
@@ -34,6 +36,7 @@ namespace gsys {
 
 class ModelSceneContext;
 class ModelSceneShadow;
+class ParticleScene;
 class RenderBufferContext;
 
 /// The component that owns the scene's post effects.
@@ -73,12 +76,22 @@ public:
 
     void initialize(const CreateArg& arg, agl::env::EnvObjMgr* env_obj_mgr, sead::Heap* heap,
                     sead::Heap* heap2);
+    /// Updates the occluded effects of the scene.
+    void calcOccludedEffect(ParticleScene* particle_scene);
+    /// Updates the decals of the scene.
+    void calcDecal();
+    /// Updates the effects of the scene.
+    void calc(ParticleScene* particle_scene);
+    void calcView(const ModelSceneContext& scene_context);
+    void calcViewOccludedEffect(const ModelSceneContext& scene_context);
     void calcGPU();
     /// Draws the decals of the scene's background.
     void drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext* context) const;
 
     /// True if the scene has a cloud effect to draw.
     bool isCloudEnabled() const;
+    /// True if the scene has decals to draw.
+    bool isDecalEnabled() const;
     /// True if the cloud effect is drawn into the reduced quarter buffer.
     bool isCloudDrawReduceBufffer() const;
     /// True if the cloud effect allocates the reduced quarter buffer itself.
@@ -112,6 +125,13 @@ public:
                           const agl::TextureData& texture0, const agl::TextureData& texture1) const;
 
 private:
-    u8 _280[0x2e0 - 0x280];  // 0x280
+    friend class ModelScene;
+
+    u8 _280[0x10];  // 0x280
+    /// The radial blur effect of the scene.
+    agl::fx::RadialBlur* mRadialBlur;  // 0x290
+    /// The decal drawer of the scene.
+    agl::fx::DecalDrawer* mDecalDrawer;  // 0x298
+    u8 _2a0[0x2e0 - 0x2a0];              // 0x2a0
 };
 }  // namespace gsys

@@ -243,7 +243,7 @@ public:
     virtual void isWaterFallActive();                                                // 0x5f8
     virtual f32 getWaterFallTargetY();                                               // 0x600
     virtual bool isShieldRide_();                                                    // 0x608
-    virtual void isParagliderOut();                                                  // 0x610
+    virtual bool isParagliderOut();                                                  // 0x610
     virtual void isParagliderLanding();                                              // 0x618
     virtual void isKokkoGlideActive();                                               // 0x620
     virtual bool isCutShieldRide();                                                  // 0x628
@@ -380,6 +380,8 @@ public:
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the Magnesis rune may be used by this player.
     bool runeMgrCheckCanUseMagnesis();
+    /// Returns whether the camera rune is currently selected.
+    bool runeMgrCheckIsCameraSelected() const;
     /// Returns whether changing equipment is currently blocked.
     bool isEquipChangeBlocked();
     /// Returns whether the player is in a state that blocks the item commands.
@@ -419,7 +421,10 @@ public:
     /// Secondary player state flags, protected by mStateLock.
     u32 mStateFlags2;  // 0xce0
 
-    u8 _ce4[0x8];  // 0xce4
+    u8 _ce4[0x4];  // 0xce4
+    /// State field cleared when the player starts operating the beetle; its exact meaning is
+    /// unknown.
+    u32 mBeetleState;  // 0xce8
 
     // Bit flags describing the player's current state. Bit 0 is set while a Stain action is
     // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
@@ -520,8 +525,11 @@ public:
 
     u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
     /// Countdown timer used by the player's actions, started from their static time parameters.
-    ksys::Timer mActionTimer;   // 0x1844
-    u8 _1850[0x1868 - 0x1850];  // 0x1850
+    ksys::Timer mActionTimer;  // 0x1844
+    /// Timer that measures how long the player has been pulling the Master Sword. It advances
+    /// one frame per frame and is rebased by the pull action every time the interval has elapsed.
+    ksys::Timer mSwordPullTimer;  // 0x1850
+    u8 _185c[0x1868 - 0x185c];    // 0x185c
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c
@@ -556,5 +564,8 @@ namespace uking {
 
 /// @return whether @a controller's action button is triggering the given action.
 bool isPlayerActionButtonTrig(sead::Controller* controller, s32 action);
+
+/// @return whether @a controller's action button is being held for the given action.
+bool isPlayerActionButtonHold(sead::Controller* controller, s32 action);
 
 }  // namespace uking

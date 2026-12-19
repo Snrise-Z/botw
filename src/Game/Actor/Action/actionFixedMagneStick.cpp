@@ -3,7 +3,7 @@
 #include "Game/MagneMgr.h"
 #include "KingSystem/ActorSystem/Reaction/actContactReactionUnit.h"
 #include "KingSystem/ActorSystem/actActor.h"
-#include "KingSystem/Physics/Constraint/physFixedCs.h"
+#include "KingSystem/Physics/Constraint/physConstraint.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 
 namespace uking::action {
