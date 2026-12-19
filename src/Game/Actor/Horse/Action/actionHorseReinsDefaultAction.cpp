@@ -4,8 +4,6 @@ namespace uking::action {
 
 HorseReinsDefaultAction::HorseReinsDefaultAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-HorseReinsDefaultAction::~HorseReinsDefaultAction() = default;
-
 void HorseReinsDefaultAction::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
 }

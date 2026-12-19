@@ -4,6 +4,7 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
 #include "Game/Actor/Horse/actHorseReins.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -49,6 +50,9 @@ public:
     /// Attaches the saddle actor that belongs to this horse.
     void attachSaddleActor(ksys::act::Actor* actor);
 
+    /// Returns whether the reins actor that belongs to this horse is @a actor. (0x7100e6af2c)
+    bool isReinsActor(ksys::act::Actor* actor) const;
+
     /// Returns the reins actor that belongs to this horse, or nullptr if it does not exist.
     HorseReins* getReinsActorConst() const;
     /// Returns the saddle actor that belongs to this horse, or nullptr if it does not exist.
@@ -61,7 +65,12 @@ public:
 
 public:
     // 0x840: fields that have not been decompiled yet.
-    u8 _840[0x2f0];
+    u8 _840[0x30];
+    /// Link to the reins actor that belongs to this horse.
+    // 0x870
+    ksys::act::BaseProcLink mReinsLink;
+    // 0x880: fields that have not been decompiled yet.
+    u8 _880[0x2b0];
     // 0xb30: link to the horse that this horse should follow.
     ksys::act::BaseProcLink mLeaderLink;
     // 0xb40: rail the horse walks along, if any.
@@ -70,8 +79,10 @@ public:
     ksys::IMessageBroker* mMessageBroker;
     // 0xb50
     u8 _b50[0x20];  // 0xb50
-    /// Horse upgrade flags; bit 9 is set once the extra charge (spur) upgrade is unlocked.
-    sead::BitFlag32 mUpgradeFlags;  // 0xb70
+    /// Horse flags. Updated atomically because other threads may also change them.
+    /// Known bits: 0 = map icon enabled, 2 = creating equipment, 8 = extra skeletal slot limit,
+    /// 9 = extra charge (spur) upgrade unlocked.
+    sead::Atomic<u32> mHorseFlags;  // 0xb70
     // 0xb74
     u16 mFlags;
 };
