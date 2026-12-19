@@ -7,7 +7,7 @@
 #include <gfx/seadGraphicsContext.h>
 #include <gfx/seadViewport.h>
 #include <math/seadMathCalcCommon.h>
-#include <nn/ui2d/ui2d_LayoutSizeView.h>
+#include <nn/ui2d/ui2d_Layout.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_Window.h>
 #include <prim/seadSafeString.h>
@@ -96,7 +96,7 @@ agl::TextureData* FrameBufferMultiFilter::captureAndFilter(const nn::ui2d::Pane&
     agl::RenderTargetColor* src_target = info->mFrameBuffer->getRenderTargetColor(0);
     src_target->invalidateGPUCache(info->mDrawContext);
 
-    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
+    const nn::ui2d::Size& layout_size = draw_info.mLayout->GetSize();
 
     const nn::ui2d::Size& pane_size = pane.GetSize();
     const nn::util::MatrixT4x3fType& pane_mtx = pane.GetMtx();
@@ -115,8 +115,8 @@ agl::TextureData* FrameBufferMultiFilter::captureAndFilter(const nn::ui2d::Pane&
     const u32 src_height = static_cast<u32>(sead::Mathi::max(
         static_cast<s32>(src_view->getMinHeight_()), static_cast<s32>(src_view->mSurface.mHeight)));
 
-    const f32 texture_width = capture_size_x * static_cast<f32>(src_width) / layout->mWidth;
-    const f32 texture_height = capture_size_y * static_cast<f32>(src_height) / layout->mHeight;
+    const f32 texture_width = capture_size_x * static_cast<f32>(src_width) / layout_size.width;
+    const f32 texture_height = capture_size_y * static_cast<f32>(src_height) / layout_size.height;
 
     agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
         info->mDrawContext, sead::SafeString("FrameBufferMultiFilter"),
@@ -151,8 +151,8 @@ agl::TextureData* FrameBufferMultiFilter::captureAndFilter(const nn::ui2d::Pane&
     context.setDepthTestEnable(false);
     context.apply(info->mDrawContext);
 
-    const sead::Vector2f tex_coord(capture_size_x / layout->mWidth,
-                                   capture_size_y / layout->mHeight);
+    const sead::Vector2f tex_coord(capture_size_x / layout_size.width,
+                                   capture_size_y / layout_size.height);
     const sead::Vector2f tex_scale(pane_mtx.m[0][3] / capture_size_x,
                                    -pane_mtx.m[1][3] / capture_size_y);
     const sead::Vector2f scale(
@@ -215,12 +215,14 @@ void FrameBufferMultiFilter::applyTextureDataToPictureMaterial(PictureEx* pictur
     const u32 height = static_cast<u32>(sead::Mathi::max(static_cast<s32>(view->getMinHeight_()),
                                                          static_cast<s32>(view->mSurface.mHeight)));
 
-    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
-    if (static_cast<u32>(layout->mWidth) == width && static_cast<u32>(layout->mHeight) == height)
+    const nn::ui2d::Size& layout_size = draw_info.mLayout->GetSize();
+    if (static_cast<u32>(layout_size.width) == width &&
+        static_cast<u32>(layout_size.height) == height)
         return;
 
-    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout->mWidth;
-    material->getTexMatrix()[mMaterialIndex].mScaleY = static_cast<f32>(height) / layout->mHeight;
+    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout_size.width;
+    material->getTexMatrix()[mMaterialIndex].mScaleY =
+        static_cast<f32>(height) / layout_size.height;
 }
 
 void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
