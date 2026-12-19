@@ -185,7 +185,6 @@ add_library(gsys OBJECT
   include/nn/g3d/SkeletonData.h
   include/nn/g3d/SkeletonObjView.h
   include/nn/g3d/SubMeshRange.h
-  include/nn/gfx/detail/gfx_NvnHelper.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysCSUtil.cpp
