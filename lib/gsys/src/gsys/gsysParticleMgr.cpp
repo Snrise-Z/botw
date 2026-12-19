@@ -612,7 +612,7 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
 
     // The particles of the draw list need the shader mode of the pass they are drawn in.
     if (draw_context->mShaderMode != agl::cShaderMode_UniformBlock ||
-        draw_context->mShaderOptimizeType != arg->mShaderMode) {
+        draw_context->mForceShaderModeChange != arg->mShaderMode) {
         draw_context->changeShaderMode(agl::cShaderMode_UniformBlock,
                                        static_cast<agl::ShaderOptimizeType>(arg->mShaderMode));
     }
