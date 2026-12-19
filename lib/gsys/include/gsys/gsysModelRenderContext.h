@@ -155,6 +155,7 @@ protected:
     friend class ModelSceneBuffer;
     friend class ModelScene;
     friend class ModelSceneDebug;
+    friend class ModelSceneFx;
     friend class ModelScenePfx;
     friend class ModelUnitDrawArray;
     friend class ParticleCS;
