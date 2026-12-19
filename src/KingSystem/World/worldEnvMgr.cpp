@@ -4,7 +4,9 @@
 #include "KingSystem/Graphics/Graphics.h"
 #include "KingSystem/Sound/sndEventBgmRemainsElecBattle.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiFade.h"
 #include "KingSystem/System/UI/uiScreenBaseEx.h"
+#include "KingSystem/System/UI/uiScreenFadeDemo.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/World/worldManager.h"
 
@@ -348,19 +350,17 @@ void EnvMgr::init_(sead::Heap* heap) {
 
 void EnvMgr::calc_() {}
 
-// NON_MATCHING: the two sead::DynamicCast calls share one RTTI static-initialisation guard here,
-// while the original initialises two separate guards, so this body needs one less saved register.
 bool EnvMgr::isFadeOrFadeDemoScreenOpened() {
     auto* mgr = eui::ScreenMgr::instance();
     if (!mgr)
         return false;
 
     u32 opened = 0;
-    if (auto* screen = sead::DynamicCast<ksys::ui::ScreenBaseEx>(mgr->getScreen(0x4e)))
-        opened = screen->isOpened();
-    if (auto* screen =
-            sead::DynamicCast<ksys::ui::ScreenBaseEx>(eui::ScreenMgr::instance()->getScreen(0x45)))
-        opened |= screen->isOpened();
+    if (auto* fade = sead::DynamicCast<ksys::ui::Fade>(mgr->getScreen(0x4e)))
+        opened = fade->isOpened();
+    if (auto* fade_demo = sead::DynamicCast<ksys::ui::ScreenFadeDemo>(
+            eui::ScreenMgr::instance()->getScreen(0x45)))
+        opened |= fade_demo->isOpened();
 
     return opened != 0;
 }
