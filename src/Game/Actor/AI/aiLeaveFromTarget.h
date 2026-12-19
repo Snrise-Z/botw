@@ -12,6 +12,7 @@ public:
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
@@ -20,5 +21,7 @@ protected:
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
 };
+
+KSYS_CHECK_SIZE_NX150(LeaveFromTarget, 0x48);
 
 }  // namespace uking::ai
