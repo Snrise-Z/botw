@@ -4,8 +4,19 @@
 #include <mc/seadWorkerMgr.h>
 #include <nn/os.h>
 #include <nn/vfx/vfx_System.h>
+#include <nvn/nvn.h>
+#include <nvn/nvn_FuncPtrInline.h>
 #include <prim/seadTypedBitFlag.h>
 
+#include <cstring>
+
+#include "KingSystem/Graphics/gsysLayer3D.h"
+#include "common/aglDrawContext.h"
+#include "gsys/gsysModel.h"
+#include "gsys/gsysModelMgr.h"
+#include "gsys/gsysModelScene.h"
+#include "gsys/gsysModelSceneContext.h"
+#include "gsys/gsysModelUnit.h"
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
@@ -31,6 +42,8 @@ constexpr u8 cEmitterSetHighFlagMask = 0xc;
 }  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(ParticleMgr)
+
+ParticleMgr::~ParticleMgr() {}
 
 // NON_MATCHING: codegen only (748 vs 696 bytes). The core index is spilled to a different stack
 // slot, and this code counts the group loop down to a trip count instead of comparing the group
@@ -180,6 +193,292 @@ void ParticleMgr::manualCalcEmitter() {
     mEmitterJob.mUserData = 0;
     mEmitterJob.mTimingKind = 0;
     mEmitterJob.invoke();
+}
+
+namespace {
+
+/// The display a layer is rendered on: the display that was forced for it, or its own display.
+u8 getLayerDisplayType(const Layer3D* layer) {
+    if (layer->mForcedDisplayType != 0xff)
+        return layer->mForcedDisplayType;
+    return layer->mDisplayType;
+}
+
+}  // namespace
+
+void ParticleMgr::clearGroupInfo() {
+    // A paused frame keeps the group info of the previous frame.
+    if (mPauseType == PauseType::Paused)
+        return;
+
+    memset(mGroupInfo, 0, sizeof(mGroupInfo));
+}
+
+void ParticleMgr::addGroupInfo(s32 group, ParticleScene* scene) {
+    GroupInfo& info = mGroupInfo[group];
+    for (s32 i = 0; i < info.mSceneCount; ++i) {
+        if (info.mScenes[i] == scene)
+            return;
+    }
+
+    info.mScenes[info.mSceneCount++] = scene;
+}
+
+bool ParticleMgr::isEnableDrawInfo(const s32* groups, s32 count, ParticleDrawInfo info) const {
+    for (s32 i = 0; i < count; ++i) {
+        const GroupInfo& group_info = mGroupInfo[groups[i]];
+        for (s32 core = 0; core < cNumCores; ++core) {
+            if ((group_info.mCoreDrawInfo[core] & info) != 0)
+                return true;
+        }
+    }
+
+    // Group 0x3f holds the emitters of the model scene, which every pass draws.
+    const GroupInfo& model_info = mGroupInfo[0x3f];
+    for (s32 core = 0; core < cNumCores; ++core) {
+        if ((model_info.mCoreDrawInfo[core] & info) != 0)
+            return true;
+    }
+    return false;
+}
+
+// NON_MATCHING: codegen only (172 vs 164 bytes). This code tests the number of cores and loads the
+// core state buffer once before the group loop, while the original reloads both for every group.
+// The conditions, the order of the tests and the result are the same.
+bool ParticleMgr::isNeedDraw(const s32* groups, s32 count, u32 mask) const {
+    const ParticleSystemLayout* layout = reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
+
+    for (s32 i = 0; i < count; ++i) {
+        const s32 group = groups[i];
+        for (s32 core = 0; core < layout->mCoreStates.size(); ++core) {
+            const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core);
+            if ((state->mGroupPassMask[group] & mask) != 0)
+                return true;
+        }
+    }
+
+    // Group 0x3f holds the emitters of the model scene, which every pass draws.
+    for (s32 core = 0; core < layout->mCoreStates.size(); ++core) {
+        const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core);
+        if ((state->mGroupPassMask[0x3f] & mask) != 0)
+            return true;
+    }
+    return false;
+}
+
+void ParticleMgr::BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
+                                                   const ParticleDrawArg* arg, u32 param) {
+    arg->mDrawContext = draw_context;
+
+    mPtclSystem->beginRender(draw_context->getCommandBuffer(), arg->mProjectionMatrix,
+                             arg->mViewMatrix, arg->mCameraPosition, arg->mNear, arg->mFar,
+                             arg->mFrustumFovy);
+    draw_context->changeShaderMode(agl::cShaderMode_UniformBlock,
+                                   static_cast<agl::ShaderOptimizeType>(1));
+
+    if (mDrawCallback != nullptr)
+        mDrawCallback(mPtclSystem, arg);
+
+    // The SDK takes the draw argument as an opaque pointer.
+    mPtclSystem->BatchCalculationComputeShaderEmitter(draw_context->getCommandBuffer(),
+                                                      const_cast<ParticleDrawArg*>(arg), param);
+}
+
+void ParticleMgr::setColorMask(agl::DrawContext* draw_context, u32 mask) {
+    NVNcommandBuffer* command_buffer =
+        draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+
+    NVNchannelMaskState state;
+    for (s32 i = 0; i < 8; ++i) {
+        const u32 channel_mask = mask >> (i * 4);
+        nvnChannelMaskStateSetChannelMask(&state, i, channel_mask & 1, (channel_mask >> 1) & 1,
+                                          (channel_mask >> 2) & 1, (channel_mask >> 3) & 1);
+    }
+
+    nvnCommandBufferBindChannelMaskState(command_buffer, &state);
+}
+
+// NON_MATCHING: codegen only (352 vs 372 bytes). The counter, the scene views and the view offset
+// are kept in different registers, and the view loop is compared against the view count instead of
+// counted up to it, so the blocks of the loop are laid out in a different order. The conditions
+// and the result are the same.
+u32 ParticleMgr::getNumModel() {
+    s32 num = 0;
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (!mFlags.isOn(Flag::EnumerateModels))
+            continue;
+
+        ModelScene* scene = model.getScene();
+        if (scene == nullptr)
+            continue;
+
+        const s32 num_views = scene->mViews.size();
+        for (s32 view = 0; view < num_views; ++view) {
+            if ((model.getRenderedFlag() & (1u << view)) == 0)
+                continue;
+
+            scene = model.getScene();
+            if (scene == nullptr)
+                continue;
+
+            const Layer3D* layer = scene->mViews[view].mLayer;
+            if (layer == nullptr)
+                continue;
+
+            if ((mFlags.isOn(Flag::EnumerateDisplay1) && getLayerDisplayType(layer) == 1) ||
+                (mFlags.isOn(Flag::EnumerateDisplay0) && getLayerDisplayType(layer) == 0))
+                ++num;
+        }
+    }
+    model_mgr->mModelCalcCS.unlock();
+    return num;
+}
+
+// NON_MATCHING: codegen only (420 vs 432 bytes). The counter is spilled to the stack in the
+// original and kept in a register here, the view loop is compared against the view count instead
+// of counted up to it, and the result of a model name is written to the return slot after the
+// lock is released here while the original writes it first and releases the lock last. The
+// conditions, the returned strings and the result are the same.
+sead::SafeString ParticleMgr::getModelName(s32 index) {
+    s32 num = 0;
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (!mFlags.isOn(Flag::EnumerateModels))
+            continue;
+
+        ModelScene* scene = model.getScene();
+        if (scene == nullptr)
+            continue;
+
+        const s32 num_views = scene->mViews.size();
+        for (s32 view = 0; view < num_views; ++view) {
+            if ((model.getRenderedFlag() & (1u << view)) == 0)
+                continue;
+
+            scene = model.getScene();
+            if (scene == nullptr)
+                continue;
+
+            const Layer3D* layer = scene->mViews[view].mLayer;
+            if (layer == nullptr)
+                continue;
+
+            if (!(mFlags.isOn(Flag::EnumerateDisplay1) && getLayerDisplayType(layer) == 1) &&
+                !(mFlags.isOn(Flag::EnumerateDisplay0) && getLayerDisplayType(layer) == 0))
+                continue;
+
+            // The particle system identifies the single model it enumerates by an empty name.
+            if (num == index) {
+                model_mgr->mModelCalcCS.unlock();
+                return sead::SafeString::cEmptyString;
+            }
+            ++num;
+        }
+    }
+    model_mgr->mModelCalcCS.unlock();
+    return sead::SafeString("Error");
+}
+
+// NON_MATCHING: codegen only. The original compares the name with sead::SafeString::cEmptyString
+// with the two assurance calls of that comparison resolved away, because the empty string constant
+// is a plain string whose assurance call does nothing; this code keeps those two calls. The
+// comparison and its result are the same. The size is 356 bytes, against 324 in the original.
+u32 ParticleMgr::getNumBone(const sead::SafeString& name) {
+    u32 num_bone = 0;
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (sead::SafeString::cEmptyString == name) {
+            num_bone = model.countBoneNum();
+            break;
+        }
+    }
+    model_mgr->mModelCalcCS.unlock();
+    return num_bone;
+}
+
+// NON_MATCHING: codegen only. The original compares the name with sead::SafeString::cEmptyString
+// with the two assurance calls of that comparison resolved away, because the empty string constant
+// is a plain string whose assurance call does nothing; this code keeps those two calls. The
+// comparison and its result are the same. The size is 588 bytes, against 548 in the original.
+sead::SafeString ParticleMgr::getBoneName(const sead::SafeString& name, s32 index) {
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (sead::SafeString::cEmptyString != name)
+            continue;
+
+        s32 num_bone = 0;
+        for (s32 i = 0; i < model.getUnits().size(); ++i) {
+            ModelUnit* unit = model.getUnits()[i]->mModelUnit;
+            // The bones of the units are numbered consecutively across the units of the model.
+            s32 j = 0;
+            for (; j < unit->getBoneNum(); ++j) {
+                if (num_bone + j != index)
+                    continue;
+
+                const sead::SafeString bone_name = unit->getBoneName(j);
+                model_mgr->mModelCalcCS.unlock();
+                return bone_name;
+            }
+            num_bone += j;
+        }
+    }
+    model_mgr->mModelCalcCS.unlock();
+    return sead::SafeString::cEmptyString;
+}
+
+// NON_MATCHING: codegen only. The original compares the name with sead::SafeString::cEmptyString
+// with the two assurance calls of that comparison resolved away, because the empty string constant
+// is a plain string whose assurance call does nothing; this code keeps those two calls. The
+// comparison and its result are the same. The size is 552 bytes, against 556 in the original.
+void ParticleMgr::getBoneMtx(sead::Matrix34f* mtx, const sead::SafeString& name, s32 index) {
+    *mtx = sead::Matrix34f::ident;
+
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (sead::SafeString::cEmptyString != name)
+            continue;
+
+        s32 num_bone = 0;
+        for (s32 i = 0; i < model.getUnits().size(); ++i) {
+            ModelUnit* unit = model.getUnits()[i]->mModelUnit;
+            s32 j = 0;
+            for (; j < unit->getBoneNum(); ++j) {
+                if (num_bone + j != index)
+                    continue;
+
+                unit->getBoneWorldMatrix(mtx, j);
+                model_mgr->mModelCalcCS.unlock();
+                return;
+            }
+            num_bone += j;
+        }
+    }
+    model_mgr->mModelCalcCS.unlock();
+}
+
+// NON_MATCHING: codegen only. The original compares the name with sead::SafeString::cEmptyString
+// with the two assurance calls of that comparison resolved away, because the empty string constant
+// is a plain string whose assurance call does nothing; this code keeps those two calls. The
+// comparison and its result are the same. The size is 392 bytes, against 384 in the original.
+void ParticleMgr::getModelRootMtx(sead::Matrix34f* mtx, const sead::SafeString& name) {
+    *mtx = sead::Matrix34f::ident;
+
+    ModelMgr* model_mgr = ModelMgr::instance();
+    model_mgr->mModelCalcCS.lock();
+    for (Model& model : model_mgr->mModelCalcList) {
+        if (sead::SafeString::cEmptyString != name)
+            continue;
+
+        *mtx = model.getMatrix();
+        break;
+    }
+    model_mgr->mModelCalcCS.unlock();
 }
 
 }  // namespace gsys
