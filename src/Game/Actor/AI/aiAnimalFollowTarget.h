@@ -13,10 +13,13 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    const sead::Vector3f* getSelfPositionOffsetLocal() override;
+
     // static_param at offset 0xe0
     const int* mUseLocalOffsetType_s{};
 };

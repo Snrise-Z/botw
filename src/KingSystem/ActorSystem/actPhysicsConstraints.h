@@ -24,6 +24,10 @@ public:
     /// Returns whether the actor has any physics constraints.
     bool hasConstraints() const { return mConstraints.size() > 0; }
 
+    /// Enables the actor's physics constraints.
+    /// The body (0x7100d40338) has not been decompiled yet; only its signature is known.
+    bool enable();
+
     /// Disables all of the actor's constraints.
     void disable() {
         for (s32 i = 0; i < mConstraints.size(); ++i) {

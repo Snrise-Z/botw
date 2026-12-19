@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiAppearFromTargetFrontGround.h"
 
+#include "Game/Actor/AI/aiAppearFromTarget.h"
+
 namespace uking::ai {
 
 AppearFromTargetFrontGround::AppearFromTargetFrontGround(const InitArg& arg)
@@ -13,6 +15,10 @@ bool AppearFromTargetFrontGround::init_(sead::Heap* heap) {
 
 void AppearFromTargetFrontGround::enter_(ksys::act::ai::InlineParamPack* params) {
     AppearFromTarget::enter_(params);
+}
+
+void AppearFromTargetFrontGround::calc_() {
+    AppearFromTarget::calc_();
 }
 
 void AppearFromTargetFrontGround::leave_() {
