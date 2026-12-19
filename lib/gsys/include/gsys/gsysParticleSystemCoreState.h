@@ -1,6 +1,8 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <nn/gfx/gfx_GpuAddress.h>
+
 #include <cstddef>
 
 namespace gsys {
@@ -36,7 +38,10 @@ struct ParticleSystemCoreState {
     /// ParticleShaderType value and is only set while a draw list is drawn.
     s32 mShaderType;  // 0x108
 
-    u8 _10c[0x5f0 - 0x10c];
+    u8 _10c[0x5e0 - 0x10c];
+
+    /// The constant buffer address the particle system draws the emitters of the core with.
+    nn::gfx::GpuAddress mEmitterConstantBufferAddress;  // 0x5e0
 
     /// The texture ids the system reads the particle textures with, or -1 when no texture is
     /// registered for the slot.
@@ -46,11 +51,23 @@ struct ParticleSystemCoreState {
     /// The state of every particle group of the core.
     GroupState mGroupStates[0x40];  // 0x600
 
-    u8 _700[0x830 - 0x700];
+    u8 _700[0x828 - 0x700];
+
+    /// Whether the emitter constant buffer of the core has already been bound; the draw parameter
+    /// of the core only passes the address of the buffer on when it has not.
+    bool mEmitterConstantBufferBound;  // 0x828
+
+    u8 _829[0x830 - 0x829];
 };
 
 static_assert(offsetof(ParticleSystemCoreState, mGroupPassMask) == 0x008,
               "ParticleSystemCoreState group pass mask offset mismatch");
+static_assert(offsetof(ParticleSystemCoreState, mShaderType) == 0x108,
+              "ParticleSystemCoreState shader type offset mismatch");
+static_assert(offsetof(ParticleSystemCoreState, mEmitterConstantBufferAddress) == 0x5e0,
+              "ParticleSystemCoreState emitter constant buffer offset mismatch");
+static_assert(offsetof(ParticleSystemCoreState, mEmitterConstantBufferBound) == 0x828,
+              "ParticleSystemCoreState emitter constant buffer flag offset mismatch");
 static_assert(sizeof(ParticleSystemCoreState) == 0x830, "ParticleSystemCoreState size mismatch");
 
 }  // namespace gsys

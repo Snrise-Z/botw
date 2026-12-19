@@ -124,6 +124,7 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleCS.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleDrawArg.h
+  include/gsys/gsysParticleEmitterProfilerArg.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysParticleScene.h
   include/gsys/gsysPartialSkeletalAnmBase.h

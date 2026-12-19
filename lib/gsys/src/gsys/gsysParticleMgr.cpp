@@ -25,6 +25,7 @@
 #include "gsys/gsysModelUnit.h"
 #include "gsys/gsysParticleCS.h"
 #include "gsys/gsysParticleDrawArg.h"
+#include "gsys/gsysParticleEmitterProfilerArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
 
@@ -32,7 +33,7 @@ namespace gsys {
 
 /// Selects the shader type of the particle draw lists that are drawn with the normal shader type;
 /// values outside 0 to 2 are ignored.
-s32 sShaderTypeOverride = -1;
+KSYS_VISIBILITY_HIDDEN s32 sShaderTypeOverride = -1;
 
 /// The time kind that measures the draw step; the kinds before it measure the calculation steps.
 constexpr s32 cDrawTimeKind = ParticleMgr::cNumTimeKinds - 1;
@@ -52,6 +53,52 @@ constexpr u32 cEmitterSetFlagMask = ~0xc18u;
 /// the group state of a core. Only this test is known; what the SDK puts in these bits is
 /// unknown.
 constexpr u8 cEmitterSetHighFlagMask = 0xc;
+
+/// The particle system's callback for drawing the emitters of a particle draw list: it fills the
+/// draw parameter of the core an emitter is drawn on from the render state of the core and draws
+/// the emitter.
+// NON_MATCHING: codegen only (300 vs 300 bytes). In the two texture assignments the address of the
+// core state is formed before the draw parameter address is loaded here, while the original loads
+// both pointers first and then forms the addresses. The operations and the order of the stores are
+// the same.
+void drawEmitter(nn::vfx::DrawEmitterProfilerArg& profiler_arg) {
+    const auto* const arg = reinterpret_cast<const ParticleEmitterProfilerArg*>(&profiler_arg);
+    if (arg->mEmitter == nullptr)
+        return;
+
+    agl::DrawContext* const draw_context =
+        static_cast<const ParticleDrawArg*>(arg->mUserData)->getDrawContext();
+    const s32 core_id = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+
+    nn::vfx::DrawParameterArg* draw_param = nullptr;
+    const auto* const layout = reinterpret_cast<const ParticleSystemLayout*>(arg->mSystem);
+    if (layout->mCoreStates.size() > core_id) {
+        layout->mCoreDrawParameters[core_id].mViewMask =
+            layout->mCoreStates.unsafeGet(core_id)->mViewMask;
+        layout->mCoreDrawParameters[core_id].mShaderType =
+            layout->mCoreStates.unsafeGet(core_id)->mShaderType;
+        layout->mCoreDrawParameters[core_id].mTexture0 =
+            layout->mCoreStates.unsafeGet(core_id)->mTexture0;
+        layout->mCoreDrawParameters[core_id].mTexture1 =
+            layout->mCoreStates.unsafeGet(core_id)->mTexture1;
+
+        // The particle system binds the emitter constant buffer of the core itself unless the game
+        // has already bound it.
+        const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core_id);
+        if (state->mEmitterConstantBufferBound) {
+            layout->mCoreDrawParameters[core_id].mEmitterConstantBuffer = nullptr;
+        } else {
+            layout->mCoreDrawParameters[core_id].mEmitterConstantBuffer =
+                &state->mEmitterConstantBufferAddress;
+        }
+
+        draw_param =
+            reinterpret_cast<nn::vfx::DrawParameterArg*>(&layout->mCoreDrawParameters[core_id]);
+    }
+
+    arg->mSystem->DrawEmitter(draw_context->getCommandBuffer(), arg->mEmitter, true, arg->mUserData,
+                              draw_param);
+}
 
 }  // namespace
 
@@ -528,14 +575,13 @@ void ParticleMgr::getModelRootMtx(sead::Matrix34f* mtx, const sead::SafeString& 
     model_mgr->mModelCalcCS.unlock();
 }
 
-// NON_MATCHING: codegen only (1032 vs 1040 bytes). The particle system's draw callback is
-// declared in the header but not implemented in this translation unit yet, so its address and the
-// shader type override variable are reached through the module's global offset table instead of
-// locally. The range test that selects the override's shader type is compiled as a single
-// unsigned comparison instead of a sign test followed by a comparison, the sign extension of the
-// core index for the per-core render state is materialized differently in the two shader type
-// branches, and the temporaries are assigned to other registers and stack slots. The operations,
-// the order of the calls and the control flow are the same.
+// NON_MATCHING: codegen only (1032 vs 1040 bytes). The range test that selects the shader type of
+// the override is compiled as a single unsigned comparison here instead of a sign test followed by
+// a signed comparison. The sign extension of the core index for the per-core render state is
+// placed differently in the two shader type branches, so that one branch reloads the extended
+// index while the other extends it again. The temporaries of the core time and draw parameter
+// computations are assigned to other registers and stack slots. The operations, the order of the
+// calls and the control flow are the same.
 void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                            const ParticleDrawArg* arg, bool param) {
     // The particle draw lists of a skipped frame are not drawn.
@@ -613,7 +659,7 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
 
     // The particle system asks the particle manager to draw the emitters of the draw list.
     reinterpret_cast<ParticleSystemLayout*>(mPtclSystem)->mDrawEmitterProfilerCallback =
-        &ParticleMgr::drawEmitter;
+        &drawEmitter;
 
     mPtclSystem->DrawSortBuffer(sead::CoreInfo::getCurrentCoreId(),
                                 draw_context->getCommandBuffer(), true,
