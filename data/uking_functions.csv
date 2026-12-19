@@ -19532,7 +19532,7 @@ Address,Quality,Size,Name
 0x00000071002d4274,U,000040,uking::act::Swarm::dtorDelete_thunk188
 0x00000071002d429c,U,000472,uking::act::Swarm::getBoundingSphere
 0x00000071002d4474,U,000864,uking::act::Swarm::initMaterialAnim
-0x00000071002d47d4,U,000004,nullsub_938
+0x00000071002d47d4,O,000004,_ZN5uking3act5Swarm15setMaterialAnimERKN4sead14SafeStringBaseIcEE
 0x00000071002d47d8,U,000068,uking::act::Swarm::isCollisionSlotColliding
 0x00000071002d481c,U,000048,uking::act::isSwarmCollisionSlotBodyColliding
 0x00000071002d484c,U,000052,uking::act::Swarm::releaseUnit
