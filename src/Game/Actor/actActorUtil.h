@@ -418,6 +418,10 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// @return whether the player's slow-motion (flurry rush) state is currently active.
+/// The body (0x710072b7c4) has not been decompiled yet; only its signature is known.
+bool isSlowTimeActiveMaybe();
+
 /// The rate at which the game world runs while slow motion is active (a fraction of normal time).
 extern const f32 cSlowTimeRate;
 
