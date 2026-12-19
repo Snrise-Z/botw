@@ -39,6 +39,9 @@ protected:
     const sead::Vector3f* mReflectOffset_s{};
     // dynamic_param at offset 0x98
     sead::Vector3f* mTargetPos_d{};
+    // The number of arrows that have been shot so far. Used as the index of the parts actor to
+    // shoot next and to decide when all arrows have been fired.
+    s32 mShotArrowNum{};  // 0xa0
 };
 
 }  // namespace uking::ai
