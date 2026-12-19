@@ -1,5 +1,6 @@
 #include "KingSystem/System/UI/euiHoverButton.h"
 
+#include <nn/font/font_Util.h>
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiAnimatorSet.h"
 #include "KingSystem/System/UI/euiBoundingEx.h"
@@ -7,7 +8,6 @@
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiScreen.h"
-#include "nn/font/nnFontUtil.h"
 #include "nn/ui2d/ui2d_Pane.h"
 #include "nn/ui2d/ui2d_ResExtUserData.h"
 

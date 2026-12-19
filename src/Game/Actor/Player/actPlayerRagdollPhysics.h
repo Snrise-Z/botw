@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -30,5 +32,11 @@ KSYS_CHECK_SIZE_NX150(PlayerRagdollPhysics, 0x2b8);
 /// cleared so that the character controller can move the player again.
 /// The body (0x7100eb51e0) has not been decompiled yet; only its signature is known.
 void stopPlayerRagdoll(PlayerRagdollPhysics* ragdoll);
+
+/// Tells the ragdoll where the player should land when they get off a horse. When @a enabled is
+/// set the position is stored and the ragdoll is flagged to use it, otherwise the position is
+/// cleared.
+void setPlayerRagdollHorseGetOffPosMaybe(PlayerRagdollPhysics* ragdoll, bool enabled,
+                                         const sead::Vector3f& pos);
 
 }  // namespace uking::act

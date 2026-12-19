@@ -14,11 +14,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isChangeable() const override;
+
 protected:
     void calc_() override;
 
     // static_param at offset 0x20
     const float* mSideFallSpeed_s{};
+    /// Number of frames the action has been running; the animation-driven movement is only set up
+    /// once it reaches 2, i.e. after the first two frames.
+    s32 mFrameCounter = 0;  // 0x28
 };
 
 }  // namespace uking::action
