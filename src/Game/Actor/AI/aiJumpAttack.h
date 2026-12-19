@@ -9,7 +9,9 @@ class JumpAttack : public ksys::act::ai::Ai {
 public:
     explicit JumpAttack(const InitArg& arg);
 
+    bool isFinished() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -17,5 +19,6 @@ protected:
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(JumpAttack, 0x40);
 
 }  // namespace uking::ai
