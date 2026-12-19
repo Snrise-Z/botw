@@ -48,6 +48,8 @@ target_sources(uking PRIVATE
   actCombatActor.h
   actCookResult.h
   actCurrentCookResultHolder.h
+  actDragonBody.cpp
+  actDragonBody.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.cpp
