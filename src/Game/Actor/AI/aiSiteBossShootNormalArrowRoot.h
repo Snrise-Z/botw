@@ -1,6 +1,11 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBoneHandle.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -99,16 +104,53 @@ protected:
     // dynamic_param at offset 0x118
     sead::Vector3f* mTargetPos_d{};
 
-    // The members between the parameters and the arrow index have not been decompiled yet.
+    /// How much time is left until the hold ends.
     // 0x120
-    u8 _120[0x144 - 0x120];
+    ksys::Timer mHoldTimer;
+    /// Triggers the event that is configured with the TrigEventAtHold parameter while holding.
+    // 0x12c
+    ksys::Timer mTrigEventAtHoldTimer;
+    /// Counts down the wait time that is rolled from the AvoidWaitCount parameters in calc_.
+    // 0x138
+    ksys::Timer mAvoidWaitTimer;
     /// The index of the arrow that is currently being shot. It is reset on entry and incremented
     /// after every shot.
     // 0x144
     u32 mArrowIndex{};
-    // The remaining members have not been decompiled yet.
+    /// Zeroed on entry together with mIsAvoid; not read by any decompiled function yet.
     // 0x148
-    u8 _148[0x338 - 0x148];
+    bool _148{};
+    /// Whether the last avoid roll decided to avoid the attack.
+    // 0x149
+    bool mIsAvoid{};
+    /// Whether an avoid roll has been performed before. The first call of changeToAvoid uses the
+    /// passed-in flag instead of rolling.
+    // 0x14a
+    bool mHasRolledAvoid{};
+    /// The state of the hold and shoot sequence that calc_ switches on. The constructor and enter_
+    /// set it to 2 and calc_ changes it to 0 or 1 once the player aims a bow at the boss.
+    // 0x14c
+    s32 mState{2};
+    // The members at 0x150, which enter_ initialises, have not been decompiled yet.
+    // 0x150
+    u8 _150[0x20];
+    /// Interpolation factor of the rotation towards the target; it is passed to slerpTo.
+    // 0x170
+    f32 mRotateInterpRatio{};
+    /// Whether the bone matrix is used for aiming instead of the actor matrix.
+    // 0x174
+    bool mIsBoneAimActive{};
+    /// The handles of the bones the arrows are aimed from; enter_ sets them to "Arm_1_R" and
+    /// "Arm_2_R".
+    // 0x178
+    ksys::act::BoneHandle mBoneHandleArm1R;
+    // 0x220
+    ksys::act::BoneHandle mBoneHandleArm2R;
+    /// The access keys that are used to look up the two arm bones in the boss's model.
+    // 0x2c8
+    gsys::BoneAccessKeyEx mBoneAccessKey1;
+    // 0x300
+    gsys::BoneAccessKeyEx mBoneAccessKey2;
 };
 KSYS_CHECK_SIZE_NX150(SiteBossShootNormalArrowRoot, 0x338);
 

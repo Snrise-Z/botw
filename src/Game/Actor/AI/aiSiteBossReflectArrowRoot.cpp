@@ -175,7 +175,7 @@ bool SiteBossReflectArrowRoot::getTargetChildDevicePos(sead::Vector3f* pos) {
         return false;
 
     bool searched = false;
-    if (mSearchedArrowIndex != index) {
+    if (mSearchedArrowIndex != static_cast<s32>(index)) {
         mSearchedArrowIndex = index;
         searched = true;
     } else if (mTargetChildDeviceIndex == -1) {
