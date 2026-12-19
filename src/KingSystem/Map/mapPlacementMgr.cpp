@@ -268,8 +268,6 @@ bool PlacementMgr::someFlagCheck() const {
     return mFlags.isOn(MgrFlag::DynamicMapLoaded);
 }
 
-// NON_MATCHING: instruction scheduling and basic-block layout differ throughout; the same
-// messages are dispatched, the same traversals are run and the same flags are set.
 void PlacementMgr::loadAllPreactors(const sead::Vector3f* pos, bool wait) {
     sead::Vector3f clamped = *pos;
     clamped.x = sead::Mathf::clamp(clamped.x, -4999.0f, 4999.0f);
@@ -281,7 +279,7 @@ void PlacementMgr::loadAllPreactors(const sead::Vector3f* pos, bool wait) {
     const s32 index =
         mPlacementTree->calcIndexFromPosition(clamped, mPlacementTree->mBuffer.size() - 1);
 
-    const s32 cell_id = (s32(clamped.x) / 2) * 10000 + s32(clamped.z) / 2;
+    const s32 cell_id = (static_cast<s32>(clamped.x) / 2) * 10000 + static_cast<s32>(clamped.z) / 2;
     if (cell_id != mLastCellId || sead::Mathf::abs(mLastCellY - clamped.y) > 2.0f) {
         mLastCellId = cell_id;
         mLastCellY = clamped.y;
@@ -322,6 +320,8 @@ void PlacementMgr::threadHandleChecksAndDirectActorGen(s32 idx) {
         mLoadState = 4;
 }
 
+// NON_MATCHING: instruction scheduling and basic-block layout differ throughout; the same
+// messages are dispatched, the same traversals are run and the same flags are set.
 void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element msg) {
     if (sFlags.isOn(MgrStaticFlags::ThreadSuspended)) {
         mRequestedMsg &= ~(1 << msg);
@@ -717,8 +717,6 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     if (obj->getFlags0().isOff(Object::Flag0::StaticCompoundInstanceEnabled) &&
                         obj->getStaticCompoundActorId() >= 0) {
                         if (data.mFlags.isOnBit(ActorData::Flag::MapConstActive)) {
-                            // getMap returns a reference, but the original null-checks its
-                            // result before enabling the static compound instance.
                             if (auto* map = mPlacementMapMgr->getMap(obj->getIdx()))
                                 map->setStaticCompoundInstanceEnabled(obj, true);
                         }
@@ -803,12 +801,12 @@ void PlacementMgr::threadTraverse(s32 idx) {
         mLoadState = 3;
 }
 
-bool PlacementMgr::invoked1(Task* arg) {
-    if (!sead::IsDerivedFrom<act::BaseProcCreateTask>(arg))
+bool PlacementMgr::invoked1(Task* task) {
+    if (!sead::IsDerivedFrom<act::BaseProcCreateTask>(task))
         return false;
 
-    auto* task = static_cast<act::BaseProcCreateTask*>(arg);
-    Object* obj = task->getMapObject();
+    auto* create_task = static_cast<act::BaseProcCreateTask*>(task);
+    Object* obj = create_task->getMapObject();
     if (obj == nullptr)
         return false;
 

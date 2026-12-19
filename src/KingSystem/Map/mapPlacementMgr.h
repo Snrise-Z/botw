@@ -120,17 +120,11 @@ public:
     /// Returns whether the static compound at @a pos has finished loading.
     bool isStaticCompoundReady(const sead::Vector3f* pos, bool check);
 
-    /// Per-frame placement update: processes the traverse results and updates the object effects
-    /// of the objects that were traversed.
-    void calc();
     /// Sets up the placement manager for a new stage: clamps @a pos, updates the placement tree
     /// index and the area manager and requests a traverse.
-    void loadAllPreactors(const sead::Vector3f* pos, bool unload);
+    void loadAllPreactors(const sead::Vector3f* pos, bool wait);
     /// Stubbed out in release builds.
     void stubbed();
-    /// Requests the load of the pre-actor model of @a data. Returns whether the model was already
-    /// available; @a notify controls whether the deferred build request is submitted.
-    bool requestPreActorBuildModel(ActorData* data, bool x, bool notify);
 
     void threadFn(sead::Thread* thread, sead::MessageQueue::Element msg);
     // 0x00000071011eb4dc
