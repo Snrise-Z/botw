@@ -22,12 +22,13 @@ class TextureSampler;
 
 namespace sead {
 class Heap;
+class TextWriter;
 class WorkerMgr;
 }  // namespace sead
 
 namespace nn::vfx {
 class System;
-}
+}  // namespace nn::vfx
 
 namespace gsys {
 
@@ -95,6 +96,10 @@ public:
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param);
+
+    /// Draws how much of a frame the particle calculation and the particle draw of the previous
+    /// frame took, as percentages of a frame at 60 fps.
+    void drawCpuLoadMin(sead::TextWriter* writer);
 
     /// Runs the stream out calculation of the emitters of the given draw argument.
     void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,

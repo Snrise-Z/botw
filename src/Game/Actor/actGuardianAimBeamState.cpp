@@ -21,8 +21,7 @@ namespace uking::act {
 namespace {
 
 xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
-    return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
-                                                                 sizeof(xlink2::Event));
+    return &static_cast<xlink2::EventELink*>(event)->getDelayEmitParam();
 }
 
 /// Points an emitted ELink event at `pos` and gives it a uniform scale of `scale`.
@@ -82,11 +81,8 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
 /// Writes the two components of the laser emitter's emission scale that DelayEmitParam flag bit 10
 /// applies (the third component is left as-is).
 void setEmissionScale(xlink2::EventELink::DelayEmitParam* param, f32 x, f32 y) {
-    // xlink2 still groups the emission-scale vector into an unnamed byte block (at offset 0x74 of
-    // the delay-emit parameter, right after emissionIntervalScale), so derive it from that field.
-    auto& emissionScale = *reinterpret_cast<sead::Vector3f*>(&param->emissionIntervalScale + 4);
-    emissionScale.x = x;
-    emissionScale.y = y;
+    param->emissionScale.x = x;
+    param->emissionScale.y = y;
     param->flag1.setBit(10);
 }
 

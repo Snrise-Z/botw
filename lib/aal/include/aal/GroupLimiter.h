@@ -20,6 +20,7 @@ class SoundSource;
 /// Enforces the active and request sound limits of a group.
 class GroupLimiter {
 public:
+    friend class GroupMgr;
     friend class SoundGroup;
 
     GroupLimiter();

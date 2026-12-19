@@ -593,6 +593,24 @@ s32 getEnemyStateForTargetMaybe(const ksys::act::ActorLinkConstDataAccess& acces
 bool isNavMeshFaceTraversableAtPos(f32 dist, s32 flag, ksys::phys::NavMeshCharacter* nav_mesh,
                                    sead::Vector3f* out);
 
+/// Rotates @a dir_a towards @a dir_b in @a num_dirs steps and writes the furthest point found
+/// along the line of sight of @a nav_mesh in those directions to @a out. When the two directions
+/// coincide the whole circle around @a dir_a is swept instead. @a distance and @a tolerance are
+/// forwarded to the nav mesh queries.
+/// The body (0x71007428ec) has not been decompiled yet; only its signature is known.
+void findLineOfSightPointAmongRotatedDirs(sead::Vector3f* out,
+                                          ksys::phys::NavMeshCharacter* nav_mesh,
+                                          const sead::Vector3f& dir_a, const sead::Vector3f& dir_b,
+                                          s32 num_dirs, f32 distance, f32 tolerance);
+
+/// Like findLineOfSightPointAmongRotatedDirs, but takes a single direction, so the whole circle
+/// around @a dir is swept.
+/// The body (0x71007428dc) has not been decompiled yet; only its signature is known.
+void findLineOfSightPointAmongRotatedDirsDefault(sead::Vector3f* out,
+                                                 ksys::phys::NavMeshCharacter* nav_mesh,
+                                                 const sead::Vector3f& dir, s32 num_dirs,
+                                                 f32 distance, f32 tolerance);
+
 /// Writes the point on the ellipsoid around @a mtx that faces @a target towards @a out.
 /// The body (0x7100742c7c) has not been decompiled yet; only its signature is known.
 void calcEllipsoidPointTowardsPos(sead::Vector3f* out, const sead::Matrix34f& mtx,

@@ -23,6 +23,8 @@ class IDuckingSource;
 /// Ducks the sounds of target groups while an IDuckingSource is active.
 class GroupDucker : public sead::hostio::Node {
 public:
+    friend class GroupMgr;
+
     /// Ducking parameters for a single target group.
     struct TargetSettings {
         f32 mDuckVolume;           // 0x00

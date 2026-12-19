@@ -2,8 +2,8 @@
 
 namespace gsys {
 
-ModelAssignRenderInfo::ModelAssignRenderInfo() : _10(false), _18(nullptr) {}
+ModelAssignRenderInfo sEmptyAssignRenderInfo;
 
-ModelAssignRenderInfo::~ModelAssignRenderInfo() = default;
+ModelAssignRenderInfo::ModelAssignRenderInfo() : _10(false), _18(nullptr) {}
 
 }  // namespace gsys

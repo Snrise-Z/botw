@@ -7,6 +7,7 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resModelTextureBinding.h"
+#include "KingSystem/Resource/resPlacement.h"
 #include "KingSystem/Resource/resResDerived.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -67,12 +68,12 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(Entry, 0xa8);
 
-    u8 mFlags = 0;                          // 0x00
-    u32 mLoadedMask = 0;                    // 0x04
-    res::Handle mRes;                       // 0x08
-    const u8* mPlacementTable = nullptr;    // 0x58
-    const u8* mPlacementEntries = nullptr;  // 0x60
-    sead::Buffer<Entry> mEntries;           // 0x68
+    u8 mFlags = 0;                                               // 0x00
+    u32 mLoadedMask = 0;                                         // 0x04
+    res::Handle mRes;                                            // 0x08
+    const res::PlacementTableHeader* mPlacementTable = nullptr;  // 0x58
+    const res::PlacementEntry* mPlacementEntries = nullptr;      // 0x60
+    sead::Buffer<Entry> mEntries;                                // 0x68
 };
 
 KSYS_CHECK_SIZE_NX150(FarActorMerge, 0x78);

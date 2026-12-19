@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/Resource/resEntryFactory.h"
+#include "KingSystem/Resource/resPlacementEntry.h"
+#include "KingSystem/Resource/resPlacementTableHeader.h"
 #include "KingSystem/Resource/resResource.h"
 #include "resource/seadResource.h"
 
@@ -16,8 +18,8 @@ public:
 
     void doCreate_(u8* buffer, u32 bufferSize, sead::Heap* heap) override;
 
-    void* mUnknown1 = nullptr;
-    void* mUnknown2 = nullptr;
+    const PlacementTableHeader* mTable = nullptr;  // 0x38
+    const PlacementEntry* mEntries = nullptr;      // 0x40
 };
 
 }  // namespace ksys::res
