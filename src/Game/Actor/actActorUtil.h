@@ -529,6 +529,12 @@ void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
                                                       ksys::phys::CharacterController* cc,
                                                       f32 scale);
 
+/// Sets the movement speed of @a cc to @a speed (a distance per frame) and requests the
+/// direction @a dir as the velocity the controller should reach.
+/// The body (0x710073770c) has not been decompiled yet; only its signature is known.
+void setCharacterControllerMoveSpeedAndVelocity(ksys::phys::CharacterController* cc,
+                                                const sead::Vector3f& dir, f32 speed);
+
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
@@ -551,6 +557,21 @@ bool calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
 /// @return the jump speed needed to reach @a height under @a gravity.
 /// The body (0x710072d068) has not been decompiled yet; only its signature is known.
 f32 calcJumpSpeedForHeightMaybe(f32 height, const sead::Vector3f* gravity);
+
+/// Computes the number of frames a jump from @a pos towards @a target_pos takes under @a gravity,
+/// given the initial vertical speed @a vertical_speed, and writes the horizontal speed needed to
+/// reach the target to @a horizontal_speed. Returns whether the target height is reached.
+/// The body (0x710072cf4c) has not been decompiled yet; only its signature is known.
+bool calcJumpFrameCountAndHorizontalSpeed(f32* horizontal_speed, f32* frame_count,
+                                          const sead::Vector3f* pos,
+                                          const sead::Vector3f* target_pos,
+                                          const sead::Vector3f* gravity, f32 vertical_speed);
+
+/// Returns the link to @a actor's parts actor registered under the name @a name, or the dummy
+/// link if @a actor has no parts actor with that name.
+/// The body (0x710073e9a8) has not been decompiled yet; only its signature is known.
+ksys::act::BaseProcLink& getEnemyPartsActorLink(ksys::act::Actor* actor,
+                                                const sead::SafeString& name);
 
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.

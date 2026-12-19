@@ -115,6 +115,10 @@ public:
     /// Applies the ordinary per-frame player movement/state updates.
     void actionCommon();
 
+    /// Clears the movement-related player state flags that the player actions set on enter.
+    /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
+    void clearMoveStateFlagsMaybe();
+
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 

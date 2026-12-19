@@ -10,15 +10,22 @@
 
 namespace agl {
 class DrawContext;
-}
+class RenderBuffer;
+}  // namespace agl
 
 namespace sead {
 class Heap;
-}
+class Viewport;
+namespace hostio {
+class Context;
+class PropertyEvent;
+}  // namespace hostio
+}  // namespace sead
 
 namespace agl::fx {
 
 class OccludedEffectMgr;
+class OcclusionRenderer;
 
 /// Base class of the occluded effects (Ofx) managed by OccludedEffectMgr.
 ///
@@ -28,6 +35,8 @@ class OccludedEffectMgr;
 class OfxBase : public agl::env::EnvObj {
 public:
     struct CreateArg;
+    struct Context;
+    struct UpdateViewGPUArg;
 
     /// Base class of the effect presets.
     class PresetBase : public agl::env::EnvObj {
@@ -75,7 +84,38 @@ public:
     /// Returns the EnvObj type id of the effect.
     virtual s32 getTypeID() const = 0;
     /// Draws the debug representation of the effect, consuming mDrawFlags bit 0x80.
-    virtual void drawDebugOfx(agl::DrawContext* context, s32 index) const = 0;
+    virtual void drawDebugOfx(agl::DrawContext* context, s32 index) const;
+    /// The occlusion rate of one view, from the effect's occlusion renderer.
+    virtual f32 getOcclusionRate(s32 index) const;
+    /// The host-io name that identifies this effect instance.
+    virtual const sead::SafeString& getOfxName() const;
+    /// The host-io label that identifies this effect instance.
+    virtual const sead::SafeString& getOfxLabel() const;
+    /// Initializes one preset instance from a preset's create arguments.
+    virtual void initializePreset(PresetBase* preset, const PresetBase::CreateArg& arg, s32 index,
+                                  sead::Heap* heap);
+    /// Creates the effect's implementation resources from the given arguments.
+    virtual void initializeImpl_(const CreateArg& arg, sead::Heap* heap) = 0;
+    /// Advances the effect's CPU-side simulation by one frame.
+    virtual void updateImpl_() = 0;
+    /// Computes one view's context (visibility, occlusion and screen-space state).
+    virtual void calcContextImpl_(s32 index, const Context& context,
+                                  const UpdateViewGPUArg& arg) = 0;
+    /// Uploads the effect's GPU state once per frame.
+    virtual void updateGPUImpl_() = 0;
+    /// Uploads the effect's per-view GPU state.
+    virtual void updateViewGPUImpl_(s32 index, const Context& context,
+                                    const UpdateViewGPUArg& arg) = 0;
+    /// Draws the effect's geometry for one view.
+    virtual void drawImpl_(agl::DrawContext* context, s32 index, const agl::RenderBuffer& buffer,
+                           const sead::Viewport& viewport, const Context& ctx,
+                           const OcclusionRenderer& occlusion_renderer) const = 0;
+    /// Draws the debug representation of the effect for one view.
+    virtual void drawDebugImpl_(agl::DrawContext* context, s32 index, const Context& ctx) const = 0;
+    /// Adds the effect to the host-io tree.
+    virtual void genMessageImpl_(sead::hostio::Context* context);
+    /// Handles a host-io property event for the effect.
+    virtual void listenPropertyEventImpl_(const sead::hostio::PropertyEvent* event);
 
 private:
     // The effect's instance state (elements, preset data and renderer state) is not modelled yet;

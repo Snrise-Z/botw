@@ -5,6 +5,12 @@
 #include "gsys/gsysModel.h"
 #include "gsys/gsysModelScene.h"
 
+namespace agl::env {
+
+template EnvObj* EnvObj::TypeToID<gsys::MaskedSpotLightRig>::createInstance(sead::Heap*);
+
+}  // namespace agl::env
+
 namespace gsys {
 
 // NON_MATCHING: the original stores the direction parameter's vtable pointer twice because it

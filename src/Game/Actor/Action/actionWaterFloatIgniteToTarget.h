@@ -19,6 +19,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Launches the actor that @a handle references towards the dynamic target position.
+    void launchCreatedActorTowardTarget(ksys::act::BaseProcHandle* handle);
+
     // static_param at offset 0x88
     const float* mIgniteSpeed_s{};
     // static_param at offset 0x90
@@ -42,5 +45,6 @@ protected:
     // dynamic_param at offset 0xe0
     ksys::act::BaseProcHandle** mIgniteHandle_d{};
 };
+KSYS_CHECK_SIZE_NX150(WaterFloatIgniteToTarget, 0xe8);
 
 }  // namespace uking::action
