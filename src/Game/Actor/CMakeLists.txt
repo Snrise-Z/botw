@@ -105,6 +105,7 @@ target_sources(uking PRIVATE
   actMotorcycleWheel.h
   actMotorcycleWheelContactListener.h
   actMoveTrigger.h
+  actMoveTriggerArray.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h

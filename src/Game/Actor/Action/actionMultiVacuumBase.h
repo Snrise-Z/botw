@@ -1,7 +1,7 @@
 #pragma once
 
 #include <prim/seadSafeString.h>
-#include "Game/Actor/actMoveTrigger.h"
+#include "Game/Actor/actMoveTriggerArray.h"
 #include "Game/Actor/actPartsVacuumHelper.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/System/Timer.h"
