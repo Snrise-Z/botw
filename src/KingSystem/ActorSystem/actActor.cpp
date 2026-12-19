@@ -128,7 +128,8 @@ void Actor::job4() {
     VFR::instance()->useBufferB();
     xlinkAlwaysEffectStuff();
 
-    if (!mLodState || !mLodState->getFlags8().isOn(0x1000) || mXLink->x_1() || !mXLink->x_2()) {
+    if (!mLodState || !mLodState->getFlags8().isOn(0x1000) || mXLink->isAnyUserInstanceActive() ||
+        !mXLink->areUserInstancesIdle()) {
         refreshEffects();
         mSpecialJobTypesMaskOverride.setBit(BaseProcMgr::getConstant4());
     }

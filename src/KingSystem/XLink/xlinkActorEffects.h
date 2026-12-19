@@ -96,9 +96,9 @@ public:
     void refreshEffects();
 
     /// Returns whether the ELink or SLink user instance is active or still needs to be updated.
-    bool x_1();
+    bool isAnyUserInstanceActive();
     /// Returns whether both the ELink and SLink user instances are idle.
-    bool x_2();
+    bool areUserInstancesIdle();
 
     /// Resets the actor's ELink events.
     void resetELinkEvents();
