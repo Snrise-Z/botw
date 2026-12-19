@@ -58,6 +58,9 @@ public:
 
     NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
 
+    /// Marks the pane so that it captures its content during the next calculation.
+    void RequestCapture() { mCaptureRequested = 1; }
+
     void Calculate(nn::ui2d::DrawInfo& draw_info, nn::ui2d::Pane::CalculateContext& context,
                    bool arg) override;
     void Draw(nn::ui2d::DrawInfo& draw_info, nn::gfx::CommandBuffer& command_buffer) override;

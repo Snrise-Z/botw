@@ -139,6 +139,7 @@ target_sources(uking PRIVATE
   actSiteBossChildActors.h
   actSiteBossTalkHint.h
   actSpeedTerrorEmitter.h
+  actSwarm.cpp
   actSwarm.h
   actSwarmUnitBase.h
   actTargetInfo.h

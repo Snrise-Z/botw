@@ -23,8 +23,9 @@ class Actor;
 }
 
 namespace ksys::snd {
+class ActorVoice;
 class ResourceList;
-}
+}  // namespace ksys::snd
 
 namespace ksys::xlink {
 
@@ -155,7 +156,8 @@ public:
     /* 0x90 */ s32* _90{};
     /* 0x98 */ snd::ResourceList* mSLinkAssetInfoReader{};
     /* 0xa0 */ void* mFootStepProc{};
-    /* 0xa8 */ void* _a8{};
+    /// The actor's NPC voice; only actors with a UMii (NPC) model have one.
+    /* 0xa8 */ snd::ActorVoice* mVoice{};
     /* 0xb0 */ void* _b0{};
     /* 0xb8 */ s32 _b8{};
     /* 0xbc */ s32 _bc{};

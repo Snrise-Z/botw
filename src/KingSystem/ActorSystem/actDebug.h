@@ -9,6 +9,10 @@ namespace agl::lyr {
 class RenderInfo;
 }
 
+namespace ksys::map {
+class MapProperties;
+}
+
 namespace ksys::act {
 
 class DebugModelMgr;
@@ -53,6 +57,12 @@ public:
     const char* getNullStr(HashUnused* u);
     bool isProfileEnabled(const char* profile) const;
     bool hasFlag(Flag flag) const { return mFlags.isOn(flag); }
+
+    /// Hands the properties of the map being loaded to the debug manager. The original has an
+    /// empty body, so this does nothing in the release build; the name is inferred from its
+    /// call sites (PlacementMgr::createMapsAndInitAndStartPlacementThread and
+    /// OpenWorldStage::init).
+    void setMapProperties(map::MapProperties* map_props);
 
     /// Draws the actor debug text for the current scene.
     void drawScene(agl::lyr::RenderInfo* renderInfo);

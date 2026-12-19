@@ -4,7 +4,6 @@
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
 
-#include <nn/g3d/ModelObjResView.h>
 #include <nn/g3d/SkeletalAnimObj.h>
 #include <nn/g3d/g3d_BoneVisibilityAnimObj.h>
 #include <nn/g3d/g3d_MaterialAnimObj.h>
@@ -131,8 +130,8 @@ void ModelAutoAnimation::initialize_(const InitArg& arg, ModelNW* model, sead::H
     mModel = model;
 
     nn::g3d::ModelObj* model_obj = model->getModelObj();
-    const auto* res_model = reinterpret_cast<const nn::g3d::ResModelData*>(
-        reinterpret_cast<const nn::g3d::ModelObjResView*>(model_obj)->mResModel);
+    const auto* res_model =
+        reinterpret_cast<const nn::g3d::ResModelData*>(model_obj->GetResource());
 
     s32 random_index = 0;
 

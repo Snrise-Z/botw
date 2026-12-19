@@ -1,0 +1,19 @@
+#pragma once
+
+#include "Game/UI/uiMapMarker.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::ui {
+
+/// Marker for the Master Cycle Zero.
+class MapMarkerMotorcycle : public MapMarker {
+    SEAD_RTTI_OVERRIDE(MapMarkerMotorcycle, MapMarker)
+public:
+    void updateVisibility() override;
+    void updateVisibilityOnFlagChange() override;
+    void updatePos() override;
+    void updatePosOnMap() override;
+};
+KSYS_CHECK_SIZE_NX150(MapMarkerMotorcycle, 0x50);
+
+}  // namespace uking::ui

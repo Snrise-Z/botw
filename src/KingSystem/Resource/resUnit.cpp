@@ -728,7 +728,7 @@ void ResourceUnit::load() {
             mLoadArg.device == ResourceMgrTask::instance()->getOffsetReadFileDevice()) {
             mResource = sead::DynamicCast<sead::DirectResource>(
                 sead::ResourceMgr::instance()->tryLoadWithoutDecomp(mLoadArg));
-            nullsub_4709(mPath, false);
+            stubbedLogFileLoad(mPath, false);
             if (return_0__())
                 stubbedLogFunction();
         } else {
@@ -742,7 +742,7 @@ void ResourceUnit::load() {
             mResource =
                 sead::DynamicCast<sead::DirectResource>(sead::ResourceMgr::instance()->tryLoad(
                     mLoadArg, sead::SafeString::cEmptyString, decompressor));
-            nullsub_4709(mPath, true);
+            stubbedLogFileLoad(mPath, true);
             if (return_0__())
                 stubbedLogFunction();
         } else {

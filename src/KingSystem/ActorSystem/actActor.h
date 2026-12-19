@@ -821,6 +821,7 @@ protected:
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
     friend class uking::MagneComponent;
+    friend class xlink::ActorEffects;
 
     struct ActorRef {
         Actor* actor;

@@ -45,8 +45,10 @@ target_sources(uking PRIVATE
   uiItemUtil.cpp
   uiJpegTextureResource.cpp
   uiJpegTextureResource.h
+  uiKorokLocation.h
   uiLocationInfo.cpp
   uiLocationInfo.h
+  uiLocationPointer.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -64,12 +66,15 @@ target_sources(uking PRIVATE
   uiMainScreenWeatherPart.h
   uiManager.cpp
   uiManager.h
+  uiMapAppDataMgr.cpp
   uiMapAppDataMgr.h
   uiMapArea.h
   uiMapIconEntry.h
   uiMapMarker.cpp
   uiMapMarker.h
+  uiMapMarkerChallenge.h
   uiMapMarkerData.h
+  uiMapMarkerDeathPlace.h
   uiMapMarkerDungeon.h
   uiMapMarkerGuardian.cpp
   uiMapMarkerGuardian.h
@@ -77,8 +82,13 @@ target_sources(uking PRIVATE
   uiMapMarkerHeroDungeon.h
   uiMapMarkerHorse.cpp
   uiMapMarkerHorse.h
+  uiMapMarkerKorok.h
   uiMapMarkerLabo.cpp
   uiMapMarkerLabo.h
+  uiMapMarkerMapName.h
+  uiMapMarkerMapPin.h
+  uiMapMarkerMapStamp.h
+  uiMapMarkerMotorcycle.h
   uiMapMarkerPlayer.h
   uiMapMarkerPointGuide.cpp
   uiMapMarkerPointGuide.h
@@ -88,7 +98,9 @@ target_sources(uking PRIVATE
   uiMapMarkerStartPoint.h
   uiMapMarkerTower.cpp
   uiMapMarkerTower.h
+  uiMapMarkerWarpDLC.h
   uiMapMarkerWithLocation.h
+  uiMapMarkerWolfLink.h
   uiMapMarkerYunBo.cpp
   uiMapMarkerYunBo.h
   uiMapPlayerPartBase.cpp

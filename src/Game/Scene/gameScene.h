@@ -51,7 +51,6 @@ extern bool sIsFirstLaunch;
 
 void initStageChangeRequestStrings();
 void setSomePosition(const sead::Vector3f& pos);
-void nullsub_2647();
 
 namespace act {
 /// Returns the handler that decides which demo (cutscene) the actor system plays.
@@ -112,8 +111,11 @@ public:
 
     virtual ~GameScene();
 
-    virtual bool ret0();
-    virtual void nullsub_71007a78dc();
+    /// Unused virtual hooks: neither of them is called or overridden anywhere in the original
+    /// binary, so their purpose is unknown. This one always returns false.
+    virtual bool unusedBoolHook();
+    /// Unused virtual hook whose body is empty.
+    virtual void unusedHook();
 
     virtual void StageMgrEnter();
     virtual void StageMgrRun();
