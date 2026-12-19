@@ -19,6 +19,8 @@ public:
     void* getUserData() override;
 
 private:
+    friend class PriestBossFormation;
+
     static constexpr u32 cMessageType = 0x080000d3;
 
     struct Slot {

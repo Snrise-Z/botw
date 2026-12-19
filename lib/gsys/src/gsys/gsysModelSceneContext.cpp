@@ -265,4 +265,60 @@ void ModelSceneContext::drawParticle(agl::DrawContext* draw_context,
     ModelRenderContext::bindDefaultFrameBuffer(draw_context, false);
 }
 
+// NON_MATCHING: the same calls are made in the same order and the same values are stored; only
+// register allocation and instruction scheduling differ: the table of default pass textures is
+// read twice for the two particle textures that share an entry instead of once, because the writes
+// through the draw argument are not known to leave that table alone, and the draw argument pointer
+// is kept live in a register instead of being reloaded from the context.
+void ModelSceneContext::drawParticle_AlphaTestOnly(agl::DrawContext* draw_context, f32 near,
+                                                   f32 far, ParticlePass pass,
+                                                   PtclAOnlyPassType a_only_pass,
+                                                   const sead::Matrix34f& view_matrix,
+                                                   const sead::Matrix44f& projection_matrix,
+                                                   const agl::cull::ViewFrustumCulling* culling,
+                                                   [[maybe_unused]] int param) {
+    if (!isDrawParticle(pass))
+        return;
+
+    ParticleDrawArg* arg = mParticleDrawArg;
+
+    if (ParticleMgr* mgr = ParticleMgr::instance()) {
+        arg->mParticleTexture0 = sDefaultPassTextureSamplers[12];
+        arg->mParticleTexture1 = sDefaultPassTextureSamplers[27];
+        arg->mParticleTexture2 = sDefaultPassTextureSamplers[12];
+        arg->mNear = near;
+        arg->mFar = far;
+        arg->applySystem(mgr->mPtclSystem);
+    }
+
+    if (!ParticleMgr::instance()->isNeedDraw(arg->mParticleGroupList, arg->mParticleGroupCount,
+                                             1u << static_cast<s32>(pass)))
+        return;
+
+    // The alpha-tested particles write neither colour nor a blend of their own; they only pass
+    // where the depth and the alpha test of the pass let them through.
+    sead::GraphicsContext gc;
+    gc.setDepthTestEnable(true);
+    gc.setDepthWriteEnable(true);
+    gc.setAlphaTestEnable(true);
+    gc.setBlendEnableMask(0);
+    gc.setColorMask(0);
+    gc.apply(draw_context);
+
+    arg->mPass = pass;
+    arg->mShaderType = ParticleShaderType::AlphaTestOnly;
+    arg->mAlphaTestPass = a_only_pass;
+
+    arg->mViewMatrix = view_matrix;
+    arg->mProjectionMatrix = projection_matrix;
+    arg->mCameraPosition = calcCameraPosition(view_matrix);
+    arg->mFrustumCulling = culling;
+
+    arg->mDrawContext = draw_context;
+
+    ParticleMgr::instance()->drawList(draw_context, arg->mParticleGroupList,
+                                      arg->mParticleGroupCount, 1u << static_cast<s32>(pass), arg,
+                                      (mParticleFlags >> 2) & 1);
+}
+
 }  // namespace gsys

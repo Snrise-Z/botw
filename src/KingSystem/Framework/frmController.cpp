@@ -20,11 +20,6 @@ namespace ksys::frm {
 // Global frame count used by the original implementation to compute the rumble thread duration.
 extern s64 gFrameCount;
 
-// Unnamed no-op helpers that the original implementation calls before allocating the heap object
-// owned by the controller.
-extern "C" void nullsub_4748();
-extern "C" void nullsub_4749();
-
 namespace {
 
 // The pinned sead submodule does not expose sead::Controller::addAddon() or
@@ -49,8 +44,8 @@ void addController(sead::ControllerMgr* mgr, sead::Controller* controller) {
 Controller::~Controller() {
     mSeadControllers.clear();
 
-    delete _28;
-    _28 = nullptr;
+    delete mListener;
+    mListener = nullptr;
 }
 
 u32 Controller::getState() const {
@@ -97,9 +92,9 @@ bool Controller::init(const InitArg& arg, sead::Heap* heap) {
 
     {
         sead::ScopedCurrentHeapSetter heap_setter(heap);
-        nullsub_4748();
-        nullsub_4749();
-        _28 = new (heap) Listener;
+        prepareControllerListener();
+        prepareControllerListener2();
+        mListener = new (heap) Listener;
     }
 
     InitArg local;
@@ -151,5 +146,9 @@ void Controller::removeSeadController(SeadController* controller) {
 }
 
 Controller::Listener::~Listener() {}
+
+void prepareControllerListener() {}
+
+void prepareControllerListener2() {}
 
 }  // namespace ksys::frm
