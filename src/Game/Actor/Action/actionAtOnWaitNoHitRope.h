@@ -22,7 +22,9 @@ protected:
 
     // static_param at offset 0x28
     const int* mAtkAttrType_s{};
-    /// Never read or written by any decompiled function.
+
+    /// Four bytes that no function in the game reads or writes; the constructor only
+    /// zero-initialises them. Their purpose is unknown, but they keep the class size at 0x38.
     // 0x30
     u32 _30{};
 };

@@ -136,6 +136,7 @@ add_library(aal OBJECT
   include/aal/ShapeParam.h
   include/aal/ShapeSegment.h
   include/aal/ShapeSetupper.h
+  include/aal/ShapeSetupperHeader.h
   include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h

@@ -150,6 +150,7 @@ target_sources(uking PRIVATE
   uiPartBase.h
   uiPatternAnimPart.cpp
   uiPatternAnimPart.h
+  uiPendingExtraEnergy.h
   uiPerCoreTextureData.cpp
   uiPerCoreTextureData.h
   uiPickUpWinIconResource.h
@@ -222,6 +223,8 @@ target_sources(uking PRIVATE
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiSlotIconInfo.h
+  uiStaminaGaugePart.cpp
+  uiStaminaGaugePart.h
   uiStarNumWidget.h
   uiSwkbdMgr.h
   uiSystemWindow_02PAScreen.cpp

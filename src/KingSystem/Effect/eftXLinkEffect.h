@@ -30,10 +30,7 @@ public:
         if (event == nullptr || event->getCreateId() != u32(mELink.getCreateId()))
             return;
 
-        // EventELink keeps its delay emit parameters private, so compute their address instead
-        // of accessing the member directly. They follow the Event base subobject.
-        auto& param = *reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(
-            reinterpret_cast<u8*>(event) + sizeof(xlink2::Event));
+        auto& param = event->getDelayEmitParam();
         param.matrix34f = mtx;
         param.scale.set(1.0f, 1.0f, 1.0f);
         param.flag1.setBit(3);

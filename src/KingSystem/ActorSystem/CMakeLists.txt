@@ -23,6 +23,9 @@ target_sources(uking PRIVATE
     actCCAccessor.cpp
     actChemical.cpp
     actChemical.h
+    actClusterFileEntry.h
+    actClusterFileHeader.h
+    actClusterFileInstance.h
     actDieInfo.h
     actDropHandleList.cpp
     actDropHandleList.h
@@ -53,6 +56,7 @@ target_sources(uking PRIVATE
     actPreActorPool.h
     actWeaponGlobal.h
     actWeaponGlobalSub.h
+    AS/asAnimationAssetHeader.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/asAsset.h
