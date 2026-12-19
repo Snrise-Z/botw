@@ -14,7 +14,6 @@ public:
     /// The command of the last message copied into the payload.
     u32 getCommand() const { return mCommand; }
 
-private:
     // The first two fields of the payload form an 8-byte value that is always copied as a
     // whole; keep them grouped so that the compiler can do that with a single access.
     struct Rotation {
@@ -22,6 +21,10 @@ private:
         /* 0x04 */ f32 y = 0;
     };
 
+    /// The rotation of the last message copied into the payload.
+    const Rotation& getRotation() const { return mRotation; }
+
+private:
     struct Payload {
         /* 0x00 */ Rotation rotation;
         /* 0x08 */ u32 command = 0;

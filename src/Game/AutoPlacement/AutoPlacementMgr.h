@@ -74,8 +74,8 @@ public:
     /// Returns whether the auto placement forbid grid cell containing @a pos is set.
     bool isGridCellBitSetAtPos(const sead::Vector3f& pos);
 
-    /// Finds the spawnable entry nearest to @a pos across all placements.
-    ActorSpawnInfo* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
+    /// Finds the spawnable group nearest to @a pos across all placements.
+    PlacementGroup* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
                                               const sead::SafeString& name,
                                               const sead::Vector3f& pos);
 
@@ -121,6 +121,8 @@ public:
 
     /// The player position the manager last placed actors around.
     const sead::Vector3f& getPrevCell() const { return mPrevCell; }
+    /// The grid cell position the manager currently places actors in.
+    const sead::Vector3f& getCell() const { return mCell; }
 
     /// Forest density statistics used by the "TreeRate" placement query.
     ksys::StatisticsMgr::Stats*& getForestDensityStats() { return mForestDensityStats; }

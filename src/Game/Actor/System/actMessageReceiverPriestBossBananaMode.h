@@ -8,8 +8,13 @@ namespace uking::act {
 
 class MessageReceiverPriestBossBananaMode : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossBananaMode() override;
+    ~MessageReceiverPriestBossBananaMode() override = default;
     bool receive(const ksys::Message& message) override;
+
+    /// The command of the last message copied into the payload.
+    u32 getCommand() const { return mCommand; }
+    /// The flag of the last message copied into the payload.
+    u8 getFlag() const { return mFlag; }
 
 private:
     struct Payload {
