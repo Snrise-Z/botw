@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Writes the direction to face when appearing to @a out.
+    virtual void getAppearDir(sead::Vector3f* out);
+    /// Writes the base position to appear around to @a out.
+    virtual void getAppearBasePos(sead::Vector3f* out);
+    /// Returns whether @a pos is a valid position for the actor to appear at.
+    virtual bool isValidAppearPos(const sead::Vector3f& pos);
+
     // static_param at offset 0x38
     const float* mDist_s{};
     // static_param at offset 0x40
