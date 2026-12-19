@@ -15,7 +15,7 @@ MultiVacuumBase::MultiVacuumBase(const InitArg& arg)
 
 // NON_MATCHING: the inline print formatter of this build reserves a 0x40-byte format-mark buffer
 // while the original reserves 0x20 bytes (the formatter never writes more than 0x20 bytes into
-// it), so the stack frame is 0x20 bytes larger, the locals are placed at different offsets and
+// it), so the stack frame is 0x30 bytes larger, the locals are placed at different offsets and
 // one more callee-saved register is used; the parameter names that are built and the calls that
 // are made are identical.
 MultiVacuumBase::~MultiVacuumBase() {
@@ -38,10 +38,10 @@ MultiVacuumBase::~MultiVacuumBase() {
 // the parameter names that are built and the calls that are made are identical.
 bool MultiVacuumBase::init_(sead::Heap* heap) {
     mPartsKey.copy("Vacuum0");
-    if (!mPartsVacuumHelper.setKey(heap, mPartsKey))
+    if (!uking::act::setPartsVacuumHelperKey(&mPartsVacuumHelper, heap, mPartsKey))
         return false;
     // 30 triggers: one per frame for a second
-    if (!mMoveTriggerArray.init(heap, 30, mActor))
+    if (!uking::act::initMoveTriggerArray(&mMoveTriggerArray, heap, 30, mActor))
         return false;
 
     if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
@@ -72,7 +72,10 @@ void MultiVacuumBase::enter_(ksys::act::ai::InlineParamPack* params) {
     mMoveTriggerArray.mBaseWeight = *mBaseWeight_s;
     mMoveTriggerArray.mTargetSpeed = *mTargetSpeed_s;
     mMoveTriggerArray.mTargetAccRate = *mTargetAccRate_s;
-    mPartsVacuumHelper.mTargetLink.reset();
+    // The target link is built in place by constructPartsVacuumHelper.
+    auto* target_link =
+        reinterpret_cast<ksys::act::BaseProcLink*>(mPartsVacuumHelper.mTargetLinkStorage);
+    target_link->reset();
     mPartsVacuumHelper.mState = uking::act::PartsVacuumHelper::State::Idle;
     mNumFoundParts = 0;
     for (; mNumFoundParts < *mVacuumNum_s; ++mNumFoundParts) {
@@ -81,7 +84,7 @@ void MultiVacuumBase::enter_(ksys::act::ai::InlineParamPack* params) {
             formatter << "Vacuum%d", static_cast<u32>(mNumFoundParts);
             formatter.flush();
         }
-        if (mPartsVacuumHelper.isActorMissing())
+        if (uking::act::isPartsVacuumActorMissing(&mPartsVacuumHelper))
             break;
     }
 
@@ -112,10 +115,9 @@ void MultiVacuumBase::loadParams_() {
     getStaticParam(&mVacuumPosOffset_s, "VacuumPosOffset");
 }
 
-// NON_MATCHING: pure codegen difference. The original checks *mChangeableTiming_s against zero
-// with an extra masking step in the start state, and computes the set and clear masks of the
-// changeable flag in the opposite order into swapped temporaries in the vacuum state; the
-// conditions that are tested and the flags that are set are identical.
+// NON_MATCHING: pure codegen difference. The set and clear masks of the changeable flag in the
+// vacuum state are computed in the opposite order into swapped temporaries; the condition that is
+// tested and the flag bits that are written are identical.
 void MultiVacuumBase::calc_() {
     switch (mState) {
     case State::Start:
@@ -124,14 +126,15 @@ void MultiVacuumBase::calc_() {
         playAS(mLoopAS_s.cstr(), false, 0, 0, -1.0f);
         mState = State::Vacuum;
         mTimer.reset(0.0f, 1.0f);
-        mFlags.change(Flag::Changeable, *mChangeableTiming_s == 0);
+        mFlags.change(Flag::Changeable, *mChangeableTiming_s == 0 || *mChangeableTiming_s == 1);
         break;
 
     case State::Vacuum:
         calcPartsVacuum(this);
         if (mNumFoundParts >= *mVacuumNum_s ||
             (mTimer.value > static_cast<f32>(mTime) &&
-             (mPartsVacuumHelper.isActorMissing() || mPartsVacuumHelper.isActorSleeping()))) {
+             (uking::act::isPartsVacuumActorMissing(&mPartsVacuumHelper) ||
+              uking::act::isPartsVacuumActorSleeping(&mPartsVacuumHelper)))) {
             if (mEndAS_s.isEmpty())
                 setFinished();
             else
@@ -151,7 +154,7 @@ void MultiVacuumBase::calc_() {
 }
 
 bool MultiVacuumBase::handleAck_(const ksys::MessageAck& message) {
-    return mPartsVacuumHelper.handleAck(message);
+    return uking::act::handlePartsVacuumAck(&mPartsVacuumHelper, message);
 }
 
 }  // namespace uking::action
