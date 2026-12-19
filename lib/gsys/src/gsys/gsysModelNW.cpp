@@ -25,13 +25,10 @@
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
 #include "gsys/gsysModelUnitDrawArray.h"
-#include "nn/g3d/ModelObjResView.h"
-#include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResModelData.h"
-#include "nn/g3d/ResShapeView.h"
+#include "nn/g3d/ResVertex.h"
 #include "nn/g3d/SkeletonData.h"
-#include "nn/g3d/SkeletonObjView.h"
 
 namespace gsys {
 
@@ -39,9 +36,8 @@ namespace {
 
 /// Returns the gsys extension that is attached to the material at \a material_idx.
 const G3dResMaterialEx* getMaterialEx(const nn::g3d::ModelObj& model_obj, int material_idx) {
-    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(&model_obj);
     const auto* data =
-        reinterpret_cast<const nn::g3d::MaterialObjData*>(&view->mMaterials[material_idx]);
+        reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj.GetMaterials()[material_idx]);
     return static_cast<const G3dResMaterialEx*>(data->mResMaterial->mEx);
 }
 
@@ -205,8 +201,7 @@ int ModelNW::getBoneParentIndex(int bone_idx) const {
 }
 
 void ModelNW::clearTexture(int material_idx) {
-    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(getModelObj());
-    agl::g3d::MaterialObj::ClearTexture(&view->mMaterials[material_idx]);
+    agl::g3d::MaterialObj::ClearTexture(&getModelObj()->GetMaterials()[material_idx]);
 }
 
 // NON_MATCHING: the argument registers are allocated in a different order and the mask and bits
@@ -314,15 +309,12 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
 
     aabb->setUndef();
 
-    const auto* model_obj_view = reinterpret_cast<const nn::g3d::ModelObjView*>(&mModelObj);
-    nn::g3d::SkeletonObj* skeleton_obj = model_obj_view->mSkeleton;
-    auto* skeleton = reinterpret_cast<nn::g3d::SkeletonObjView*>(skeleton_obj);
+    nn::g3d::SkeletonObj* skeleton_obj = mModelObj.GetSkeleton();
 
     for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
         const ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
         const nn::g3d::ResShape* res_shape =
-            model_obj_view->mShapes[render_unit->getShapeIndex()].mResShape;
-        const auto* res_shape_view = reinterpret_cast<const nn::g3d::ResShapeView*>(res_shape);
+            mModelObj.GetShapes()[render_unit->getShapeIndex()].GetResShape();
 
         const f32 max_number = sead::Mathf::maxNumber();
         sead::Vector3f min(max_number, max_number, max_number);
@@ -331,11 +323,11 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
         if (res_shape->mShapeFlags == 0) {
             // The shape has no vertices to skin, so its bounds follow a single matrix of the
             // skeleton.
-            skeleton->mFlags |= nn::g3d::SkeletonObjView::cFlagShapeBoundUpdated;
+            skeleton_obj->SetShapeBoundUpdated(true);
             nn::g3d::Aabb shape_aabb;
-            shape_aabb.Transform(res_shape_view->mBoundings[res_shape->mResMesh[0].subMeshCount],
+            shape_aabb.Transform(res_shape->mBoundings[res_shape->mResMesh[0].subMeshCount],
                                  reinterpret_cast<const nn::util::neon::MatrixRowMajor4x3fType&>(
-                                     skeleton->mWorldMtxArray[res_shape_view->mBoundMtxIndex]));
+                                     skeleton_obj->GetWorldMtxArray()[res_shape->mBoundMtxIndex]));
             min = sead::Vector3f(shape_aabb.mMin.x, shape_aabb.mMin.y, shape_aabb.mMin.z);
             max = sead::Vector3f(shape_aabb.mMax.x, shape_aabb.mMax.y, shape_aabb.mMax.z);
         } else if (calc_skinned) {
@@ -377,7 +369,7 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
                     0, shader_attribute->getVertexBufferSize(buffer_index));
             }
 
-            const int vertex_num = res_shape_view->mVertexBlock->mVertexCount;
+            const int vertex_num = res_shape->mResVertex->mVertexCount;
             if (vertex_num > 0) {
                 const int smooth_mtx_num = skeleton_data->mSmoothMtxCount;
 
@@ -449,13 +441,14 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
         } else {
             // The bounds of the shape are the transformed bounds of every bone that it follows.
             const nn::g3d::Bounding& bounding =
-                res_shape_view->mBoundings[res_shape->mResMesh[0].subMeshCount];
-            for (int j = 0; j < res_shape_view->mBoundBoneNum; ++j) {
-                skeleton->mFlags |= nn::g3d::SkeletonObjView::cFlagShapeBoundUpdated;
+                res_shape->mBoundings[res_shape->mResMesh[0].subMeshCount];
+            for (int j = 0; j < res_shape->mBoundBoneNum; ++j) {
+                skeleton_obj->SetShapeBoundUpdated(true);
                 nn::g3d::Aabb shape_aabb;
                 shape_aabb.Transform(
-                    bounding, reinterpret_cast<const nn::util::neon::MatrixRowMajor4x3fType&>(
-                                  skeleton->mWorldMtxArray[res_shape_view->mBoundBoneIndices[j]]));
+                    bounding,
+                    reinterpret_cast<const nn::util::neon::MatrixRowMajor4x3fType&>(
+                        skeleton_obj->GetWorldMtxArray()[res_shape->mBoundBoneIndices[j]]));
                 expandBounds(
                     min, max,
                     sead::Vector3f(shape_aabb.mMin.x, shape_aabb.mMin.y, shape_aabb.mMin.z));
@@ -487,28 +480,25 @@ void ModelNW::calcBounding_() {
     if (mNumVisibleRenderUnits == 0)
         return;
 
-    auto* model_obj_view = reinterpret_cast<nn::g3d::ModelObjView*>(&mModelObj);
-    nn::g3d::Sphere* bound_sphere = model_obj_view->mBoundSphere;
-    const nn::g3d::SkeletonObj* skeleton = model_obj_view->mSkeleton;
+    nn::g3d::Sphere* bound_sphere = mModelObj.GetBoundSphere();
+    const nn::g3d::SkeletonObj* skeleton = mModelObj.GetSkeleton();
 
     for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
         const ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
-        nn::g3d::ModelObjView::Shape& shape_view =
-            model_obj_view->mShapes[render_unit->getShapeIndex()];
-        auto* shape = reinterpret_cast<nn::g3d::ShapeObj*>(&shape_view);
+        nn::g3d::ShapeObj& shape = mModelObj.GetShapes()[render_unit->getShapeIndex()];
 
-        shape->CalculateBounding(skeleton, 0);
+        shape.CalculateBounding(skeleton, 0);
 
-        const nn::g3d::Sphere* shape_bound = &shape_view.mBoundSphereArray[0];
+        const nn::g3d::Sphere* shape_bound = &shape.GetBoundSphereArray()[0];
         if (i > 0)
             bound_sphere->Merge(*bound_sphere, *shape_bound);
         else
             *bound_sphere = *shape_bound;
 
         if (mAttributeFlags.isOn(Attribute::ShapeCulling)) {
-            const int sub_mesh_num = shape_view.mResShape->mLod;
+            const int sub_mesh_num = shape.GetResShape()->mLod;
             for (int j = 0; j < sub_mesh_num; ++j)
-                shape->CalculateSubMeshBounding(skeleton, j);
+                shape.CalculateSubMeshBounding(skeleton, j);
         }
     }
 
@@ -676,8 +666,7 @@ void ModelNW::drawDetail(agl::DrawContext* context) const {
 
 void ModelNW::edit(const G3dResModelEx* model) {
     if (model) {
-        const auto* res_model =
-            reinterpret_cast<const nn::g3d::ModelObjResView*>(&mModelObj)->mResModel;
+        const auto* res_model = mModelObj.GetResource();
         if (reinterpret_cast<const nn::g3d::ResModelData*>(res_model)->mEx != model)
             return;
     }

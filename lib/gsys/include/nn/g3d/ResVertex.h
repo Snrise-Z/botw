@@ -44,6 +44,9 @@ public:
     /* 0x38 */ nn::gfx::BufferInfo* mBufferInfos;
     /// The vertex buffers of the vertex resource.
     /* 0x40 */ const VertexBuffer* mVertexBuffers;
+    /* 0x48 */ u8 _48[0x10];
+    /// The number of vertices in the vertex resource.
+    /* 0x58 */ s32 mVertexCount;
 };
 
 }  // namespace nn::g3d
