@@ -275,6 +275,7 @@ add_library(gsys OBJECT
   src/gsys/gsysProcessMeter.cpp
   src/gsys/gsysRenderBufferContext.cpp
   src/gsys/gsysResourceEditor.cpp
+  src/gsys/gsysShaderContext.cpp
   src/gsys/gsysShaderHolder.cpp
   src/gsys/gsysSnapshotTexture.cpp
   src/gsys/gsysSnapshotTextureMgr.cpp
