@@ -91,6 +91,10 @@ public:
     s32 getFormationIdMaybe() const;
     /// Returns the search slot state of the entry actor with the given index.
     s32 getEntrySearchSlotState(s32 index) const;
+    /// Returns whether the flag word at 0x80 has the bit of the given entry index set; indices
+    /// outside 3 to 10 are always reported as clear.
+    /// The body (0x7100719978) has not been decompiled yet; only its signature is known.
+    bool isEntryFlagSet(s32 index) const;
     /// Computes the search point for the entry actor with the given index.
     bool getFormationPosMaybe(sead::Vector3f* out, s32 index) const;
     /// Returns the unit number the search assigned to the entry actor with the given index.
@@ -155,9 +159,13 @@ private:
     /// Index of the Priest Boss phase that is currently active.
     s32 mPhase = 0;       // 0x3c
     u8 _40[0x78 - 0x40];  // 0x40
-    /// Flags controlling the unit's state.
+
+public:
+    /// Flags controlling the unit's state. The boss part AIs read and write this word directly.
     sead::BitFlag<u32> mFlags{};  // 0x78
-    u8 _7c[0x88 - 0x7c];          // 0x7c
+
+private:
+    u8 _7c[0x88 - 0x7c];  // 0x7c
     /// The search behaviour the unit is currently running.
     PriestBossSearchBase* mSearch = nullptr;  // 0x88
     u8 _90[0x1a0 - 0x90];                     // 0x90

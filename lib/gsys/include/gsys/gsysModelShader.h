@@ -6,10 +6,10 @@
 
 #include <common/aglGPUMemBlock.h>
 
+#include <nn/g3d/g3d_ShaderSelector.h>
+#include <nn/g3d/g3d_ShadingModelObj.h>
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelEnum.h"
-#include "nn/g3d/ShaderSelector.h"
-#include "nn/g3d/ShadingModelObj.h"
 
 namespace sead {
 class Heap;
