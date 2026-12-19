@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiTargetMyUp.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 TargetMyUp::TargetMyUp(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,39 @@ bool TargetMyUp::init_(sead::Heap* heap) {
 }
 
 void TargetMyUp::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    sead::Vector3f pos;
+    mActor->getMtx().getTranslation(pos);
+    if (pos.y > *mEndHeight_s) {
+        changeChild("終了", nullptr);
+        return;
+    }
+
+    ksys::act::ai::InlineParamPack pack;
+
+    // The target is the actor's own position raised to the end height.
+    pos.y = *mEndHeight_s;
+    pack.addVec3(pos, "TargetPos", -1);
+    changeChild("行動", &pack);
+}
+
+void TargetMyUp::calc_() {
+    auto* child = getCurrentChild();
+
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("行動"))
+            changeChild("終了", nullptr);
+        else if (child->isFinished())
+            setFinished();
+        else
+            setFailed();
+        return;
+    }
+
+    if (!child->isChangeable() || !isCurrentChild("行動"))
+        return;
+
+    if (mActor->getMtx().getTranslation().y > *mEndHeight_s)
+        changeChild("終了", nullptr);
 }
 
 void TargetMyUp::leave_() {

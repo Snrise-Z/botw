@@ -102,6 +102,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
 
+/// Returns whether @a actor's life is at or below @a rate of its maximum life.
+/// The body (0x710073d51c) has not been decompiled yet; only its signature is known.
+bool checkHpRate(ksys::act::Actor* actor, f32 rate);
+
 /// @return whether the player is currently dead.
 /// The body (0x710072b660) has not been decompiled yet; only its signature is known.
 bool isPlayerDead();
@@ -164,6 +168,10 @@ s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor)
 /// @return whether the actor referenced by @a link has the "explosives enemy" tag.
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
+
+/// @return whether the actor referenced by @a link is a warrior NPC.
+/// The body (0x7100736414) has not been decompiled yet; only its signature is known.
+bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);
 
 /// @return whether the actor referenced by @a link is a simple Korok.
 /// The body (0x71007368a4) has not been decompiled yet; only its signature is known.

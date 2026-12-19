@@ -1,5 +1,11 @@
 #include "Game/Actor/Action/actionWaterFloatWait.h"
 
+#include <math/seadMathCalcCommon.h>
+#include <random/seadGlobalRandom.h>
+
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 WaterFloatWait::WaterFloatWait(const InitArg& arg) : WaterFloatImmobile(arg) {}
@@ -12,6 +18,15 @@ bool WaterFloatWait::init_(sead::Heap* heap) {
 
 void WaterFloatWait::enter_(ksys::act::ai::InlineParamPack* params) {
     WaterFloatImmobile::enter_(params);
+
+    const f32 time = static_cast<f32>(*mTime_s) +
+                     static_cast<f32>(*mTimeRand_s) * sead::GlobalRandom::instance()->getF32();
+    mTimer.reset(time);
+
+    if (!mASName_s.isEmpty())
+        playAS(mASName_s.cstr(), *mIsIgnoreSameAS_s, 0, 0, -1.0f);
+
+    mFlags.set(Flag::Changeable);
 }
 
 void WaterFloatWait::leave_() {
@@ -29,6 +44,21 @@ void WaterFloatWait::loadParams_() {
 
 void WaterFloatWait::calc_() {
     WaterFloatImmobile::calc_();
+
+    if (*mIsEndWhenASFinished_s && mActor->getASList()->isASFinished(0, 0)) {
+        setFinished();
+        return;
+    }
+
+    if (*mTime_s < 1)
+        return;
+
+    if (mTimer.value <= sead::Mathf::epsilon()) {
+        setFinished();
+        return;
+    }
+
+    mTimer.update();
 }
 
 }  // namespace uking::action

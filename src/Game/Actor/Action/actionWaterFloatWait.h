@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionWaterFloatImmobile.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -29,6 +30,10 @@ protected:
     const bool* mIsEndWhenASFinished_s{};
     // static_param at offset 0x90
     sead::SafeString mASName_s{};
+
+    // 0xa0
+    ksys::Timer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(WaterFloatWait, 0xb0);
 
 }  // namespace uking::action
