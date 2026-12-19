@@ -21,7 +21,8 @@ public:
     virtual void onInitializeModelResource(ModelResource* resource);
     virtual void onAddModel(Model* model, sead::Heap* heap);
     virtual void onAddModelUnit(ModelUnit* unit);
-    virtual void initMaterialShaderParamCallbacks(G3dResModelEx* model, s32 material_idx);
+    virtual void initMaterialShaderParamCallbacks(G3dResModelEx* model, s32 material_idx,
+                                                  sead::Heap* heap);
     virtual void onSetUpModelUnitMaterialAndShape(ModelUnit* unit, int material_idx,
                                                   sead::Heap* heap);
     virtual void onAddModelScene(ModelScene* scene, sead::Heap* heap);

@@ -33,4 +33,12 @@ public:
     /// The per-actor-kind XLink property tables, indexed by the table index selected from the
     /// actor's XLink setting.
     ksys::xlink::PropertyTable** mPropertyTables;  // 0x150
+
+private:
+    u8 _158[0x1cc - 0x158];  // 0x158
+
+public:
+    /// The XLink frame time. It advances every frame and wraps back to zero when it exceeds its
+    /// maximum value.
+    f32 mFrameTime;  // 0x1cc
 };
