@@ -10,6 +10,7 @@
 #include <xlink2/xlink2UserInstanceSLink.h>
 #include <xlink2/xlink2Util.h>
 
+#include <nn/font/font_Util.h>
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Framework/frmCaptureGate.h"
@@ -32,7 +33,6 @@
 #include "KingSystem/System/UI/ui2dTextBox.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/Utils/Thread/MessageDispatcher.h"
-#include "nn/font/nnFontUtil.h"
 
 namespace uking::ui {
 
