@@ -22,8 +22,8 @@ ModelDrawObj::ModelDrawObj() {
     mShapeIndex = 0xffff;
     mViewInfos = nullptr;
 
-    mOcclusionQuery.mCenter = sead::Vector3f::zero;
-    mOcclusionQuery.mRadius = 0.0f;
+    mOcclusionQuery.mSphere.mCenter = sead::Vector3f::zero;
+    mOcclusionQuery.mSphere.mRadius = 0.0f;
 
     mMatrix = sead::Matrix34f::ident;
     mScale = sead::Vector3f::ones;
@@ -122,13 +122,14 @@ void ModelDrawObj::updateMtx(const sead::Vector3f& position, float radius_scale,
     sead::Matrix34f scaled = mMatrix;
     scaled.scaleBases(mScale.x, mScale.y, mScale.z);
 
-    mOcclusionQuery.mCenter.x = scaled.m[0][0] * position.x + scaled.m[0][1] * position.y +
-                                scaled.m[0][2] * position.z + scaled.m[0][3];
-    mOcclusionQuery.mCenter.y = scaled.m[1][0] * position.x + scaled.m[1][1] * position.y +
-                                scaled.m[1][2] * position.z + scaled.m[1][3];
-    mOcclusionQuery.mCenter.z = scaled.m[2][0] * position.x + scaled.m[2][1] * position.y +
-                                scaled.m[2][2] * position.z + scaled.m[2][3];
-    mOcclusionQuery.mRadius = sead::Mathf::max3(mScale.x, mScale.y, mScale.z) * radius_scale;
+    mOcclusionQuery.mSphere.mCenter.x = scaled.m[0][0] * position.x + scaled.m[0][1] * position.y +
+                                        scaled.m[0][2] * position.z + scaled.m[0][3];
+    mOcclusionQuery.mSphere.mCenter.y = scaled.m[1][0] * position.x + scaled.m[1][1] * position.y +
+                                        scaled.m[1][2] * position.z + scaled.m[1][3];
+    mOcclusionQuery.mSphere.mCenter.z = scaled.m[2][0] * position.x + scaled.m[2][1] * position.y +
+                                        scaled.m[2][2] * position.z + scaled.m[2][3];
+    mOcclusionQuery.mSphere.mRadius =
+        sead::Mathf::max3(mScale.x, mScale.y, mScale.z) * radius_scale;
 
     sead::Matrix34f result;
     result.setMul(scaled, matrix);
