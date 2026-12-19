@@ -40,10 +40,10 @@ void ItemOnTree::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 // NON_MATCHING: codegen only. The same calls, constants, branches and field updates are used, but
-// this build assigns the temporaries and stack slots differently: it reloads the hit power instead
-// of keeping it in a variable across the odds computation, orders a couple of the commutative
-// floating-point operands the other way round, and duplicates the fall check for the timer path
-// instead of sharing it.
+// this build merges the "already breaking off" flag with the result of the fall timer update
+// before it stores the chased timer and then tests that merged flag for its low bit, whereas the
+// original merges the two conditions only after the store and tests the merged value for being
+// one; the basic-block layout of the tail differs accordingly.
 void ItemOnTree::calc_() {
     ItemRoot::calc_();
     auto* actor = getActor();
@@ -62,13 +62,14 @@ void ItemOnTree::calc_() {
     if (mIsHit) {
         should_break_off = true;
     } else if (mHasNewHitPower && !mIsFalling) {
-        if (mHitPower >= *mFallPowerMin_s) {
+        const s32 hit_power = mHitPower;
+        if (hit_power >= *mFallPowerMin_s) {
             const f32 ratio = static_cast<f32>(*mFallOddsMax_s - *mFallOddsMin_s) /
                               static_cast<f32>(*mFallPowerMax_s - *mFallPowerMin_s);
             const f32 min_odds =
                 static_cast<f32>(*mFallOddsMin_s) - static_cast<f32>(*mFallPowerMin_s) * ratio;
             const s32 rand = sead::GlobalRandom::instance()->getU32(100);
-            const s32 odds = static_cast<s32>(min_odds + static_cast<f32>(mHitPower) * ratio);
+            const s32 odds = static_cast<s32>(min_odds + static_cast<f32>(hit_power) * ratio);
 
             if (odds > rand) {
                 mFallInterval = *mFallIntervalRange_s * sead::GlobalRandom::instance()->getF32();
