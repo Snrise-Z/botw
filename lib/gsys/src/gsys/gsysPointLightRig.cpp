@@ -5,14 +5,6 @@
 #include "gsys/gsysModel.h"
 #include "gsys/gsysModelScene.h"
 
-// TODO: the agl DevTools stub declares this function as `drawPou32Light`; declare the original
-// symbol here until the library stub is fixed.
-namespace agl::utl::DevTools {
-void drawPointLight(agl::DrawContext* context, const sead::Vector3f& position, f32 radius,
-                    const sead::Color4f& color, const sead::Matrix34f& mtx,
-                    const sead::Matrix44f& mtx2);
-}  // namespace agl::utl::DevTools
-
 namespace gsys {
 
 PointLightRig::PointLightRig()

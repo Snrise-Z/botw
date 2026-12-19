@@ -79,6 +79,8 @@ public:
     void disableObjStaticCompound(Object* obj);
     void disableObjStaticCompound_0(Object* obj);
     f32 getDispDistanceComplex(Object* obj);
+    /// Returns the distance at which @a obj is deleted.
+    f32 getDeleteDistance(Object* obj);
     void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
     void loadModel(Object* obj);
