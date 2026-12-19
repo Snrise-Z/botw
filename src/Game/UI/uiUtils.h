@@ -78,6 +78,10 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 /// The body (0x7100a9a644) has not been decompiled yet; only its signature is known.
 void setRemainsMapIconActor(ksys::act::Actor* actor);
 
+/// Resets the map state of the divine beast remains.
+/// The body (0x7100a9d748) has not been decompiled yet; only its signature is known.
+void resetRemainsMapState();
+
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
 
@@ -184,6 +188,10 @@ void showInfoOverlay(s32 id);
 /// Requests the "do command" screen to run the given @a command.
 /// The body (0x7100a95f5c) has not been decompiled yet; only its signature is known.
 void requestDoCommand(s32 command);
+
+/// Requests the pop-up help screen of the given @a help_type to be shown.
+/// The body (0x7100a95dc4) has not been decompiled yet; only its signature is known.
+void requestOpenPopUpHelp(s32 help_type);
 
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
