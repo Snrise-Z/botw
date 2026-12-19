@@ -122,6 +122,9 @@ public:
 
     ksys::res::DamageParam* getActorDamageParam();
 
+    /// Sets the defense level that is added to the actor's defense power.
+    void setDefenceAddLevel(s32 level) { mDefenceAddLevel = level; }
+
     /// Sets the scale the impulse needed to damage the actor is multiplied by.
     /// The body (0x71006d81d8) has not been decompiled yet; only its signature is known.
     void setImpulseThresholdScale(f32 scale);

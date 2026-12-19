@@ -112,4 +112,8 @@ bool DieSelect::isChangeable() const {
     return false;
 }
 
+bool DieSelect::isDrownDamage(s32 reaction_type, s32 damage_type) const {
+    return reaction_type == 0x16 && damage_type == 0x1d;
+}
+
 }  // namespace uking::ai
