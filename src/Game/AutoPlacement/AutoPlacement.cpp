@@ -745,10 +745,11 @@ void AutoPlacement::addSpawnRequest(AutoPlacementFlowRes* res, s32 spawn_count,
 }
 
 // NON_MATCHING: purely codegen differences. Which argument pointers are kept in registers for the
-// whole function differs (one of them is kept on the stack instead), the group address is
-// recomputed from the group index after the two string assignments, and the spawn type is tested
-// again before the spawn position is stored in the matrix; the values and control flow are
-// identical.
+// whole function differs (one of them is kept on the stack instead), and the group address is
+// recomputed from the group index after the two string assignments, which the original does not.
+// The spawn position is always handed to setTranslation here, while the original only rewrites
+// the matrix translation when the group has no locator; in the other case the value written is
+// the translation that was already copied from the group matrix, so the result is identical.
 bool AutoPlacement::getActorToSpawn(sead::SafeString& name, sead::Matrix34f& mtx,
                                     sead::SafeString& unit_name, s32& locator_type,
                                     s32& equip_limit, bool& near_create, s32& spawn_count,
@@ -758,8 +759,8 @@ bool AutoPlacement::getActorToSpawn(sead::SafeString& name, sead::Matrix34f& mtx
 
     PlacementGroup& grp = mGroups[mGroupIdx];
 
-    name = grp.mRideList;
-    unit_name = grp.mUnitName;
+    name = grp.mUnitName;
+    unit_name = grp.mRideList;
     // A spawn type of -1 means that the group has no locator, so it is reported as signed.
     locator_type = static_cast<s8>(grp.mSpawnType);
     mtx = grp.mMatrix;
