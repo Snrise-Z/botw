@@ -8,6 +8,7 @@
 #include "KingSystem/Graphics/aglLightMapMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
+#include "gsys/gsysModelSceneEnv.h"
 
 namespace sead {
 class Heap;
@@ -23,6 +24,7 @@ class GlareFilter;
 }  // namespace agl::pfx
 
 namespace agl::env {
+class CubeMapMgr;
 class EnvObjMgr;
 class EnvObjSetMgr;
 }  // namespace agl::env
@@ -41,6 +43,7 @@ namespace gsys {
 class Model;
 class ModelNW;
 class ModelSceneContext;
+class ModelSceneEnv;
 class ParticleScene;
 class RenderBufferContext;
 class LightProbeMgr;
@@ -129,6 +132,8 @@ public:
     void copyForSSIIReprojection(agl::DrawContext* draw_context, ModelSceneContext* context,
                                  const RenderBufferContext& buffer_context) const;
     bool isCubeMapReady() const;
+    /// The cube map manager of the scene, or nullptr when the scene has no cube maps.
+    agl::env::CubeMapMgr* getCubeMapMgr();
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);
@@ -160,6 +165,7 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
     friend class ModelScene;
+    friend class ModelSceneEnv::AreaEnvGetter;
 
     u8 _420[0x438 - 0x420];         // 0x420
     LightProbeMgr* mLightProbeMgr;  // 0x438
