@@ -18,6 +18,10 @@ public:
 
 protected:
     void calc_() override;
+
+    void createConstraint(sead::Heap* heap) override;
+    void setupConstraintPivot(f32 half_height,
+                              ksys::act::ActorLinkConstDataAccess& accessor) override;
 };
 
 }  // namespace uking::action
