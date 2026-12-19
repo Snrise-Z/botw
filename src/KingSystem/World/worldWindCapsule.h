@@ -10,6 +10,10 @@ namespace aal {
 class Shape;
 }
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::phys {
 class CapsuleRigidBody;
 }
@@ -24,8 +28,15 @@ public:
     WindCapsule();
     virtual ~WindCapsule();
 
+    /// Creates the capsule's rigid body and shape.
+    void init(sead::Heap* heap);
     /// Removes the capsule from the physics world and fades its effect and sound links.
     void deinit(bool resetLinks);
+    /// Moves the capsule to @a matrix and updates its dimensions and wind effect strength.
+    void update(const sead::Matrix34f& matrix, f32 length, f32 radius, f32 scale);
+    /// Returns whether the capsule's rigid body (if any) has already left the physics world.
+    bool updateForPreDelete();
+    void setIsAscending(bool is_ascending) { mIsAscending = is_ascending; }
 
 private:
     ElementDirectionalWind* mElement;    // 0x08

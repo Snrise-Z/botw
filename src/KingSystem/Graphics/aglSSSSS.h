@@ -34,12 +34,6 @@ namespace agl::lght {
 /// The effect reduces the model light buffer of a view into a pyramid of half resolution buffers,
 /// blurs the levels of the pyramid, merges them back into one SSS buffer and expands that buffer
 /// back to the resolution the model is rendered with.
-///
-/// NOTE: sead::GraphicsContext is 0x78 bytes in this tree while the original's is 0x74 (its
-/// constructor stops at 0x70 and a whole context is copied with a 0x74 byte memcpy in
-/// agl::pfx::DepthOfField::drawCompose_). The six graphics contexts below are 0x74 bytes apart in
-/// the original, so every member after them sits 0x18 bytes further along here than in the
-/// original binary; the offsets in the comments are the original ones.
 class SSSSS : public sead::IDisposer, public sead::hostio::Node {
 public:
     /// What the flags of the effect select; gsys sets them to configure the effect.
@@ -210,29 +204,28 @@ private:
     sead::IDelegate1<const CallbackArg&>* mCallbackDelegate;  // 0x040
     /// The delegate gsys stores the callback in.
     u8 _48[0x20];                                // 0x048
-    sead::GraphicsContext mGraphicsContexts[6];  // 0x068 (original: 0x68, 0xdc, 0x150, 0x1c4,
-                                                 //        0x238, 0x2ac)
+    sead::GraphicsContext mGraphicsContexts[6];  // 0x068
     /// The color the blur passes scatter the SSS light with.
-    sead::Color4f mBlurColor;  // 0x338 (original: 0x320)
+    sead::Color4f mBlurColor;  // 0x320
     /// Scales the blurred SSS light the blur passes write.
-    f32 mBlurScale;  // 0x348 (original: 0x330)
+    f32 mBlurScale;  // 0x330
     /// The level the model light buffer is created at, clamped to the levels of the view.
-    s32 mModelLightLevel;  // 0x34c (original: 0x334)
+    s32 mModelLightLevel;  // 0x334
     /// The number of blur passes; at most three are used.
-    s32 mBlurPassNum;  // 0x350 (original: 0x338)
+    s32 mBlurPassNum;  // 0x338
     /// The number of levels before the blur passes start.
-    s32 mColorLevelNum;  // 0x354 (original: 0x33c)
+    s32 mColorLevelNum;  // 0x33c
     /// The number of levels every blur pass covers.
-    s32 mBlurLevelNum;  // 0x358 (original: 0x340)
+    s32 mBlurLevelNum;  // 0x340
     /// The depth scale the merge pass applies to the scene depth.
-    f32 mMergeDepthScale;  // 0x35c (original: 0x344)
+    f32 mMergeDepthScale;  // 0x344
     /// The SSS colour of each level; the expand pass of a level normalises it with the colours of
     /// the other levels.
-    sead::Color4f mSSSColor[3];               // 0x360 (original: 0x348)
-    TextureData mTextureData;                 // 0x390 (original: 0x378)
-    TextureSampler mTextureSampler;           // 0x4b8 (original: 0x4a0)
-    utl::DebugTexturePage mDebugTexturePage;  // 0x628 (original: 0x610)
+    sead::Color4f mSSSColor[3];               // 0x348
+    TextureData mTextureData;                 // 0x378
+    TextureSampler mTextureSampler;           // 0x4a0
+    utl::DebugTexturePage mDebugTexturePage;  // 0x610
 };
-KSYS_CHECK_SIZE_NX150(SSSSS, 0x868);
+KSYS_CHECK_SIZE_NX150(SSSSS, 0x850);
 
 }  // namespace agl::lght
