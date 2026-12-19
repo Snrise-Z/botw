@@ -17,6 +17,7 @@ target_sources(uking PRIVATE
     actLastBossDamageStatus.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
+    actDamageInfoProcLinks4.h
     actDamageManagerBase.cpp
     actDamageManagerBase.h
     actDamageMgr.cpp

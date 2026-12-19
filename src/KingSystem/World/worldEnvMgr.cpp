@@ -1,6 +1,12 @@
 #include "KingSystem/World/worldEnvMgr.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Graphics/Graphics.h"
+#include "KingSystem/Sound/sndEventBgmRemainsElecBattle.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiFade.h"
+#include "KingSystem/System/UI/uiScreenBaseEx.h"
+#include "KingSystem/System/UI/uiScreenFadeDemo.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/World/worldManager.h"
 
@@ -28,10 +34,120 @@ EnvMgr::EnvMgr() {
     initEnvPaletteStatic();
     initDungeonFog();
     mDungeonSizeType = DungeonSize::M;
-    _6b5b0 = 1.0;
+    mBrightnessTarget = 1.0;
 }
 
 EnvMgr::EnvPaletteStatic::EnvPaletteStatic() = default;
+
+void EnvMgr::reset() {
+    mBloodMoonStartState = 0;
+    mEnvTimeTransition = 0.0f;
+    mBloodMoonEndState = 0;
+    mPrevSkyEnvTimeDivision = 0;
+    mSkyEnvTimeDivision = 0;
+
+    mPaletteSetOverride = -1;
+    mPaletteSetOverrideTimer = 0;
+    mPaletteSetForClimate = -1;
+    mPaletteSetForClimateTimer = 0;
+    mPaletteSelSpeed = 0;
+    mPaletteSelSpeedTimer = 0;
+    mPaletteChangeFrame = 1;
+    mPaletteEndFrame = 1;
+    mPaletteSpeed = 1.0f;
+    mBlockPaletteSetOverride = false;
+
+    mYfogRatioTimer = 0;
+    mEventYfogRatio = 0.0f;
+    mCloudAlpha = 1.0f;
+    mEventDiffuseAttenuateDiameter = 1.0f;
+    mDiffuseAttenuateTimer = 0;
+
+    mCharAmbientScale = {1.0f, 1.0f, 1.0f, 1.0f};
+    mCharAmbientScaleTimer = 0;
+    mCharMainLightScale = {1.0f, 1.0f, 1.0f, 1.0f};
+    mCharMainLightScaleTimer = 0;
+
+    mBgDifColor = {0.452f, 0.652f, 0.989f, 1.0f};
+    mWindDirMin = 12.0f;
+    mWindDirMax = 6.0f;
+    mFogColor = {0.499f, 0.935f, 0.792f, 0.3f};
+
+    mUseEventWindA = true;
+    mEventWindDir = -25.0f;
+    mUseEventWindB = true;
+    mEventWindSpeed = 600.0f;
+    mYFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    mEventWindDir2 = -10.0f;
+    mEventWindSpeed2 = 10.0f;
+    mWarpMistIntensity = 0.0f;
+    mWarpMistTimer = 0;
+    mCloudRatio = 0.0f;
+
+    mPreviousPaletteSet = 0;
+    mActivePaletteSet = 0;
+    if (Manager::instance()->getStageType() == StageType::Indoor) {
+        mPreviousPaletteSet = 5;
+        mActivePaletteSet = 5;
+    }
+
+    mPaletteSetTransition = 1.0f;
+    mBloodMoonProgress = 1.0f;
+    mDungeonSizeType = Manager::instance()->getDungeonSize();
+    mRemainsElectricDistThreshold = 300.0f;
+
+    mPaletteChangeFrame = 1;
+    mPaletteEndFrame = 1;
+    mPaletteSpeed = 1.0f;
+    mBlockPaletteSetOverride = false;
+
+    mExposure = -1.0f;
+    mSkySunColor = {-1.0f, -1.0f, -1.0f, -1.0f};
+    mPaletteSelCache2 = 0;
+    mPaletteSelCache3 = 0;
+    mPaletteSelCache0 = 0;
+    mPaletteSelCache1 = 0;
+
+    if (auto* graphics = Graphics::instance()) {
+        if (auto* capture = graphics->getEnvCubeMapCapture())
+            capture->setType(0);
+    }
+
+    mForcedBloodMoonReady = false;
+    if (!Manager::instance()->isMainField()) {
+        mForcedBloodMoonRequested = false;
+        mForcedBloodMoonStatus = 0;
+        mForcedBloodMoonTimer = 0.0f;
+        mDeactivateForcedBloodMoon = false;
+    }
+
+    mWindPowerA = 1.0f;
+    mWindPowerB = 1.0f;
+    mFogSetDirectTimer = 0;
+    mFogRatio = 1.0f;
+    mFogNear = -1.0f;
+    mFogFar = 1000.0f;
+    mFogInstantSW = false;
+    mFogNearUse = false;
+    mFogFagUse = false;
+    mEventBrightness = 1.0f;
+    mIndoorBrightness = 0.0f;
+    mConcentrationBM = 0.0f;
+    mBloodMoonTimeRangeProgress = 0.0f;
+    mEventWindAEnded = false;
+    mEventWindBEnded = false;
+    mEventWindActive = false;
+    mBrightness = mBrightnessTarget;
+}
+
+void EnvMgr::resetForStageUnload() {
+    mForcedBloodMoonRequested = false;
+    mDeactivateForcedBloodMoon = false;
+    mForcedBloodMoonReady = false;
+    mBloodMoonProhibited = false;
+    mForcedBloodMoonStatus = 0;
+    mForcedBloodMoonTimer = 0.0f;
+}
 
 void EnvMgr::initEnvAttribute(int idx) {
     auto& attr = mEnvAttributes[idx];
@@ -234,6 +350,21 @@ void EnvMgr::init_(sead::Heap* heap) {
 
 void EnvMgr::calc_() {}
 
+bool EnvMgr::isFadeOrFadeDemoScreenOpened() {
+    auto* mgr = eui::ScreenMgr::instance();
+    if (!mgr)
+        return false;
+
+    u32 opened = 0;
+    if (auto* fade = sead::DynamicCast<ksys::ui::Fade>(mgr->getScreen(0x4e)))
+        opened = fade->isOpened();
+    if (auto* fade_demo = sead::DynamicCast<ksys::ui::ScreenFadeDemo>(
+            eui::ScreenMgr::instance()->getScreen(0x45)))
+        opened |= fade_demo->isOpened();
+
+    return opened != 0;
+}
+
 void EnvMgr::updateTimeDivision() {
     auto* wm = Manager::instance();
     const auto time = wm->getTimeMgr()->getTimeForSkyEnv();
@@ -324,11 +455,6 @@ void EnvMgr::setBloodMoonProhibition(bool prohibited) {
         mBloodMoonProhibited = prohibited;
 }
 
-// FIXME: remove this once EnvMgr::isLoadingScreenOpened is implemented
-// This is necessary because Clang would otherwise pass this to the member function
-// as it can't see that "this" is unused
-bool isLoadingScreenOpened_TEMP();
-
 void EnvMgr::updateForcedBloodMoon() {
     static constexpr float BloodMoonTimerDuration = 90.0f;
 
@@ -368,7 +494,7 @@ void EnvMgr::updateForcedBloodMoon() {
             mForcedBloodMoonReady = false;
             break;
         }
-        if (mForcedBloodMoonReady || isLoadingScreenOpened_TEMP())
+        if (mForcedBloodMoonReady || isFadeOrFadeDemoScreenOpened())
             break;
         mForcedBloodMoonTimer = BloodMoonTimerDuration;
         ++mForcedBloodMoonStatus;
@@ -420,6 +546,101 @@ void EnvMgr::updateForcedBloodMoon() {
             mBloodMoonEndState = 2;
         }
         mBloodMoonProgress = progress;
+    }
+}
+
+// NON_MATCHING: only instruction scheduling and comparison-code selection differ; the same
+// fields are read/written with the same values in the same order.
+void EnvMgr::updateBloodMoon() {
+    if (mForcedBloodMoonRequested) {
+        updateForcedBloodMoon();
+        return;
+    }
+
+    auto* mgr = Manager::instance();
+
+    if (mBloodMoonTimeRangeProgress > 0.001f) {
+        const float time = mgr->getTimeMgr()->getTimeForSkyEnv();
+
+        float concentration;
+        if (time > 357.5f) {
+            const float progress = (time - 357.5f) / 2.5f;
+            float scale;
+            if (progress > 0.5f)
+                scale = 1.0f;
+            else
+                scale = progress + progress;
+            concentration = scale * mConcentrationBM;
+            if (mBloodMoonStartState != 2) {
+                mBloodMoonEndState = mBloodMoonStartState;
+                mBloodMoonStartState = 2;
+            }
+        } else if (time > 1.25f) {
+            concentration = 1.0f;
+        } else {
+            concentration = ((1.25f - time) / 1.25f) * mConcentrationBM;
+        }
+
+        int start = mBloodMoonStartState;
+        const int end = mBloodMoonEndState;
+        if (0.01f < concentration || start != 2) {
+            mBloodMoonProgress = end == 2 ? 1.0f : concentration;
+        } else {
+            mBloodMoonStartState = end;
+            mBloodMoonEndState = 2;
+            mBloodMoonProgress = 1.0f;
+            start = end;
+        }
+
+        if (mgr->getTimeMgr()->getBloodMoonForceMode() == TimeMgr::BloodMoonForceMode::Immediate) {
+            mBloodMoonEndState = start;
+            mBloodMoonStartState = 2;
+            mBloodMoonProgress = 1.0f;
+        }
+        return;
+    }
+
+    if (mBloodMoonProgress >= 0.999f) {
+        mBloodMoonProgress = 1.0f;
+
+        if (mgr->getRemainsElectricTimer() == 0 || mActivePaletteSet != 8) {
+            const auto weather = mgr->getWeatherMgr()->getWeather();
+            if (weather == WeatherType::Bluesky || weather == WeatherType::BlueskyRain) {
+                if (mBloodMoonStartState != 0) {
+                    mBloodMoonEndState = mBloodMoonStartState;
+                    mBloodMoonStartState = 0;
+                    mBloodMoonProgress = 0.0f;
+                }
+            } else if (mgr->getSkyMgr()->getSkyAnimWeight() > 0.2f && mBloodMoonStartState != 1) {
+                mBloodMoonEndState = mBloodMoonStartState;
+                mBloodMoonStartState = 1;
+                mBloodMoonProgress = 0.0f;
+            }
+        } else {
+            auto* bgm = snd::getRemainsElecBattleBgmMaybe();
+            const float dist = mgr->getRemainsElectricDist();
+            mBloodMoonEndState = mBloodMoonStartState;
+            if (dist <= mRemainsElectricDistThreshold) {
+                mBloodMoonStartState = 1;
+                mBloodMoonProgress = 0.0f;
+                if (bgm)
+                    bgm->mIsElecBattleClose = true;
+            } else {
+                mBloodMoonStartState = 0;
+                mBloodMoonProgress = 0.0f;
+                if (bgm)
+                    bgm->mIsElecBattleClose = false;
+            }
+        }
+    } else {
+        if (mgr->getRemainsElectricTimer() == 0)
+            VFR::lerp(&mBloodMoonProgress, 1.0f, 0.01f, 0.0025f, 0.001f);
+        else
+            VFR::lerp(&mBloodMoonProgress, 1.0f, 0.1f, 0.01f, 0.01f);
+
+        if (mgr->getTempTimer() != 0 || mgr->isAocField()) {
+            mBloodMoonProgress = 1.0f;
+        }
     }
 }
 

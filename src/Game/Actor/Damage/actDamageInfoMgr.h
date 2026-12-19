@@ -4,6 +4,7 @@
 #include <container/seadBuffer.h>
 #include <heap/seadDisposer.h>
 #include <thread/seadReadWriteLock.h>
+#include "Game/Actor/Damage/actDamageInfoProcLinks4.h"
 #include "Game/Actor/Damage/actDamageReactionTable.h"
 #include "Game/Actor/Damage/actEnemyNoticeLimitList.h"
 #include "Game/Actor/Damage/actMasterSwordEvilSourceList.h"
@@ -65,6 +66,9 @@ public:
 
     MasterSwordEvilSourceList& getMasterSwordEvilSourceList() { return mMasterSwordEvilSourceList; }
 
+    DamageInfoProcLinks4& getProcLinks() { return mProcLinks; }
+    const DamageInfoProcLinks4& getProcLinks() const { return mProcLinks; }
+
     EnemyNoticeLimitList& getEnemyNoticeLimitList() { return mEnemyNoticeLimitList; }
     const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
 
@@ -84,12 +88,7 @@ private:
     /* 0x11e8 */ bool mMasterSwordDetectedEvil;
     /* 0x11e9 */ bool mMasterSwordDisableTrueForm;
     /* 0x11ea */ bool mOneHitObliteratorActive;
-    /* 0x11f0 */ ksys::act::BaseProcLink _11f0;
-    /* 0x1200 */ ksys::act::BaseProcLink _1200;
-    /* 0x1210 */ ksys::act::BaseProcLink _1210;
-    /* 0x1220 */ ksys::act::BaseProcLink _1230;
-    /* 0x1230 */ sead::ReadWriteLock mProcLinkLock;
-    /* 0x12e8 */ void* _12e8;
+    /* 0x11f0 */ DamageInfoProcLinks4 mProcLinks;
 };
 KSYS_CHECK_SIZE_NX150(DamageInfoMgr, 0x12F0);
 

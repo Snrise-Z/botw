@@ -4,6 +4,7 @@
 #include <container/seadObjArray.h>
 #include <container/seadPtrArray.h>
 #include <evfl/Action.h>
+#include <evfl/Query.h>
 #include <framework/seadTaskID.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
@@ -40,6 +41,13 @@ void handler_TipsDisplayNG(const evfl::ActionArg& arg, evfl::ActionDoneHandler d
 void handler_FlagOn(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
 void handler_UnknownTipsAction(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
 
+/// Runs the AI query bound to the query user data of @a arg and returns its result.
+/// The body (0x71009212d0) has not been decompiled yet; only its signature is known.
+int handler_TipsQuery(const evfl::QueryArg& arg);
+/// Fallback query handler for tips flows; always returns 0.
+/// The body (0x7100921324) has not been decompiled yet; only its signature is known.
+int handler_UnknownTipsQuery(const evfl::QueryArg& arg);
+
 /// Creates one of the manager tasks that the game requests by name.
 sead::TaskBase* createMgrTaskByName(const char* name, const sead::TaskConstructArg& arg);
 
@@ -50,6 +58,14 @@ public:
     void init(sead::Heap* heap);
 
     void loadResourcesAndSpawnActor();
+
+    /// Stops the tips actor and marks the manager as no longer awake.
+    void sleepTipsActorAndReset();
+    /// Wakes the tips actor up and marks the manager as awake.
+    void initBeforeStageGen();
+
+    /// Records the tips that the tips screen has shown since the last reset.
+    void recordShownTipsMaybe();
 
 private:
     static constexpr s32 cNumGroups = 9;
@@ -95,6 +111,33 @@ private:
         sead::SafeString mEvfl;
     };
     KSYS_CHECK_SIZE_NX150(EventFlowEntry, 0x30);
+
+    /// Returns the index of the tip group that @a index refers to, or the first group's index if
+    /// it is out of range.
+    static s32 getTipGroupIndex(s32 index) {
+        return static_cast<u32>(index) < static_cast<u32>(cNumGroups) ? index : 0;
+    }
+
+    /// Adds the tips of the given group that can be shown to @a out.
+    void collectTipsFromGroup(sead::PtrArray<Tip>* out, s32 group_index) {
+        const s32 num = mTipGroups[getTipGroupIndex(group_index)].size();
+        if (num < 1)
+            return;
+
+        for (s32 i = 0; i < num; ++i) {
+            auto* tip = mTipGroups[getTipGroupIndex(group_index)][i];
+            if (buildEventFlow(tip))
+                out->pushBack(tip);
+        }
+    }
+    /// Adds the tips that should be offered in the current situation to @a out. @a mode selects
+    /// the tips of the field or dungeon group.
+    void collectTipsForStage(sead::PtrArray<Tip>* out, s32 mode);
+    /// Checks whether @a tip's cooldown has elapsed, builds @a tip's EventFlow from its condition
+    /// file and entry point, installs the tips action and query handlers and starts the flow.
+    /// Returns whether the flow's display action allows the tip to be shown; the action handlers
+    /// record that decision in the returned flag.
+    bool buildEventFlow(Tip* tip);
 
     sead::Heap* mHeap = nullptr;                    // 0x20
     u8 _28[8];                                      // 0x28
