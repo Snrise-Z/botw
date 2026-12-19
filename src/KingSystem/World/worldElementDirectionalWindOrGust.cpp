@@ -96,8 +96,7 @@ ElementDirectionalWindOrGust::~ElementDirectionalWindOrGust() {
         if (event != nullptr && event->getCreateId() == u32(mSLink.getCreateId())) {
             auto* executor = static_cast<xlink2::EventSLink*>(event)->getAliveAssetExecutor();
             if (executor != nullptr) {
-                auto* sound_source =
-                    reinterpret_cast<aal::Handle*>(executor->getHandle())->getSoundSource();
+                auto* sound_source = executor->getHandle()->getSoundSource();
                 if (sound_source != nullptr) {
                     auto* calculator = sound_source->getSpatialCalculator();
                     if (calculator != nullptr)
