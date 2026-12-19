@@ -2,78 +2,31 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
-#include <container/seadPtrArray.h>
-#include <environment/aglEnvObj.h>
-#include <environment/aglEnvObjSet.h>
-#include <environment/aglEnvObjSetMgr.h>
-#include <environment/aglFog.h>
-#include <environment/aglLight.h>
-#include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
-#include <math/seadVector.h>
 #include <prim/seadDelegate.h>
-#include <utility/aglParameter.h>
 
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
-class Viewport;
 }  // namespace sead
 
 namespace agl {
-class DrawContext;
-class ShaderLocation;
-class UniformBlock;
 
 namespace cull {
 class ViewFrustumCulling;
 }
+
+namespace env {
+class EnvObjSetMgr;
+class Fog;
+}  // namespace env
 }  // namespace agl
 
 namespace gsys {
 
 class ModelNW;
-
-/// Layout mirror of the environment object set array that agl::env::EnvObjSetMgr keeps private.
-struct EnvObjSetMgrFields {
-    u8 _00[0x1f0];                                    // 0x000
-    sead::PtrArray<agl::env::EnvObjSet> mEnvObjSets;  // 0x1f0
-};
-KSYS_CHECK_SIZE_NX150(EnvObjSetMgrFields, 0x200);
-
-/// Layout mirrors of the agl environment light parameters. The agl headers keep those parameters
-/// private, so the parts of the environment UBO builder that read them use these views.
-struct AmbientLightFields : public agl::env::EnvObj {
-    agl::utl::Parameter<sead::Color4f> mColor;  // 0x110
-    agl::utl::Parameter<f32> mIntensity;        // 0x138
-};
-KSYS_CHECK_SIZE_NX150(AmbientLightFields, 0x158);
-
-struct DirectionalLightFields : public agl::env::EnvObj {
-    agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
-    agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
-    agl::utl::Parameter<sead::Color4f> mBacksideColor;  // 0x160
-    agl::utl::Parameter<f32> mIntensity;                // 0x188
-    agl::utl::Parameter<sead::Vector3f> mDirection;     // 0x1a8
-    agl::utl::Parameter<bool> mViewCoordinate;          // 0x1d0
-    /// The normalized direction and back side direction of the light, one entry per view.
-    sead::Buffer<sead::Vector3f> mViewDirections;      // 0x1f0
-    sead::Buffer<sead::Vector3f> mBacksideDirections;  // 0x200
-    u8 _210[0x48];                                     // 0x210
-};
-KSYS_CHECK_SIZE_NX150(DirectionalLightFields, 0x258);
-
-struct HemisphereLightFields : public agl::env::EnvObj {
-    agl::utl::Parameter<sead::Color4f> mSkyColor;     // 0x110
-    agl::utl::Parameter<sead::Color4f> mGroundColor;  // 0x138
-    agl::utl::Parameter<f32> mIntensity;              // 0x160
-    agl::utl::Parameter<sead::Vector3f> mDirection;   // 0x180
-    /// The normalized direction of the light, one entry per view.
-    sead::Buffer<sead::Vector3f> mViewDirections;  // 0x1a8
-};
-KSYS_CHECK_SIZE_NX150(HemisphereLightFields, 0x1b8);
 
 /// Holds the shader-side state (uniform blocks, context buffers) used while a model is drawn.
 class ShaderContext {

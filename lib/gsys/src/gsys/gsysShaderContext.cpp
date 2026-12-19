@@ -1,7 +1,13 @@
 #include <gsys/gsysShaderContext.h>
 
+#include <environment/aglFog.h>
+#include <environment/aglLight.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "gsys/gsysAmbientLightFields.h"
+#include "gsys/gsysDirectionalLightFields.h"
+#include "gsys/gsysEnvObjSetMgrFields.h"
+#include "gsys/gsysHemisphereLightFields.h"
 #include "gsys/gsysModelSharedResource.h"
 
 namespace gsys {
