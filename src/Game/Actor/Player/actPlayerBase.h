@@ -236,7 +236,7 @@ public:
     virtual bool isBowChargeActive();                                                // 0x5c0
     virtual void isHangingOnWall();                                                  // 0x5c8
     virtual void isClimbing();                                                       // 0x5d0
-    virtual void isOnLadder();                                                       // 0x5d8
+    virtual bool isOnLadder();                                                       // 0x5d8
     virtual void isSwimming();                                                       // 0x5e0
     virtual void isSwimDashActive();                                                 // 0x5e8
     virtual void isDiveMoveActive();                                                 // 0x5f0
