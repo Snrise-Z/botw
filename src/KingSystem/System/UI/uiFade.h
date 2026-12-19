@@ -4,7 +4,7 @@
 
 namespace ksys::ui {
 
-/// The screen that displays the "tips" messages.
+/// The fade screen, which also carries the tips message display.
 class Fade : public ScreenBaseEx {
     SEAD_RTTI_OVERRIDE(Fade, ScreenBaseEx)
 
@@ -16,7 +16,6 @@ public:
     /// Returns whether the colour animation has reached its last frame.
     s32 isColorAnimatorFinished() const;
 
-public:
     /// Fields that no decompiled function touches yet.
     u8 _300[0xa10 - 0x300];  // 0x300
     /// The number of tips that the screen has shown since it was opened.

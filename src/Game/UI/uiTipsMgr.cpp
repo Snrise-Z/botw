@@ -359,8 +359,9 @@ void TipsMgr::collectTipsForStage(sead::PtrArray<Tip>* out, s32 mode) {
 
 // NON_MATCHING: the interval checks are laid out in a different order, the action handler table
 // lookup is unrolled per table entry instead of merging the action name comparisons into a
-// single length dispatch, and register allocation and the stack layout differ. Every check, call
-// and stored value is identical.
+// single length dispatch, the two never-read "handler set/missing" flags that the original writes
+// are removed here as dead stores, and register allocation and the stack layout differ. The
+// checks, the calls, the registered handlers and the returned values are the same.
 bool TipsMgr::buildEventFlow(Tip* tip) {
     if (tip->mInterval == Interval::UntilPowerOff && tip->mLastShownReadCount >= 0)
         return false;
@@ -427,61 +428,47 @@ bool TipsMgr::buildEventFlow(Tip* tip) {
         }
     }
 
-    {
-        // Whether the handlers were set; the flow binding helpers report these the same way.
-        u8 ok = 0;
-        u8 failed = 0;
+    for (auto& obj : context.GetObjs()) {
+        for (auto& binding : obj.GetActBinder().GetBindings()) {
+            if (!binding.IsUsed() || !binding.IsInitialized())
+                continue;
 
-        for (auto& obj : context.GetObjs()) {
-            for (auto& binding : obj.GetActBinder().GetBindings()) {
-                if (!binding.IsUsed() || !binding.IsInitialized())
-                    continue;
-
-                for (auto& action : binding.GetActions()) {
-                    evfl::ActionHandler handler = handler_UnknownTipsAction;
-                    const ore::StringView name = *action.res_action->name.Get();
-                    for (const auto& entry : sTipsActionHandlers) {
-                        if (name == entry.first) {
-                            handler = entry.second;
-                            break;
-                        }
+            for (auto& action : binding.GetActions()) {
+                evfl::ActionHandler handler = handler_UnknownTipsAction;
+                const ore::StringView name = *action.res_action->name.Get();
+                for (const auto& entry : sTipsActionHandlers) {
+                    if (name == entry.first) {
+                        handler = entry.second;
+                        break;
                     }
-
-                    action.handler = handler;
-                    action.user_data = nullptr;
-                    (handler ? ok : failed) = true;
                 }
+
+                action.handler = handler;
+                action.user_data = nullptr;
             }
         }
     }
 
-    {
-        u8 ok = 0;
-        u8 failed = 0;
+    for (auto& obj : context.GetObjs()) {
+        for (auto& binding : obj.GetActBinder().GetBindings()) {
+            if (!binding.IsUsed() || !binding.IsInitialized())
+                continue;
 
-        for (auto& obj : context.GetObjs()) {
-            for (auto& binding : obj.GetActBinder().GetBindings()) {
-                if (!binding.IsUsed() || !binding.IsInitialized())
-                    continue;
+            for (auto& query : binding.GetQueries()) {
+                query.handler = handler_UnknownTipsQuery;
+                query.user_data = nullptr;
 
-                for (auto& query : binding.GetQueries()) {
-                    query.handler = handler_UnknownTipsQuery;
-                    query.user_data = nullptr;
-
-                    // Bind the flow query to the query of the tips actor with the same name.
-                    if (sTipsSystemActorQueries) {
-                        const ore::StringView name = *query.res_query->name.Get();
-                        const auto& classes = sTipsSystemActorQueries->getClasses();
-                        for (s32 i = 0; i < classes.size(); ++i) {
-                            auto* q = classes[i];
-                            if (name == q->getName()) {
-                                query.handler = handler_TipsQuery;
-                                query.user_data = q;
-                            }
+                // Bind the flow query to the query of the tips actor with the same name.
+                if (sTipsSystemActorQueries) {
+                    const ore::StringView name = *query.res_query->name.Get();
+                    const auto& classes = sTipsSystemActorQueries->getClasses();
+                    for (s32 i = 0; i < classes.size(); ++i) {
+                        auto* q = classes[i];
+                        if (name == q->getName()) {
+                            query.handler = handler_TipsQuery;
+                            query.user_data = q;
                         }
                     }
-
-                    (query.handler ? ok : failed) = true;
                 }
             }
         }
@@ -489,8 +476,10 @@ bool TipsMgr::buildEventFlow(Tip* tip) {
 
     context.Start(nullptr);
 
+    // If no node could be allocated, the entry point has no main event, so no action handler
+    // ran and the flow context is disposed right away. Both exits return the same flag.
     if (context.GetNumAllocatedNodes() == 0)
-        return false;
+        return result;
 
     return result;
 }

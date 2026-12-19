@@ -133,8 +133,10 @@ private:
     /// Adds the tips that should be offered in the current situation to @a out. @a mode selects
     /// the tips of the field or dungeon group.
     void collectTipsForStage(sead::PtrArray<Tip>* out, s32 mode);
-    /// Returns whether @a tip can be shown now and runs its EventFlow to find out whether the
-    /// player has already seen it.
+    /// Checks whether @a tip's cooldown has elapsed, builds @a tip's EventFlow from its condition
+    /// file and entry point, installs the tips action and query handlers and starts the flow.
+    /// Returns whether the flow's display action allows the tip to be shown; the action handlers
+    /// record that decision in the returned flag.
     bool buildEventFlow(Tip* tip);
 
     sead::Heap* mHeap = nullptr;                    // 0x20
