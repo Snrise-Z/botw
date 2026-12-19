@@ -27,6 +27,7 @@ class IModelShaderCallback;
 class Model;
 class ModelScene;
 class ModelUnit;
+class ParticleMgr;
 
 /// Manages the models and model scenes that are registered for rendering.
 class ModelMgr : public sead::hostio::Node {
@@ -113,6 +114,8 @@ public:
     f32 getMeterScale() const;
 
 private:
+    friend class ParticleMgr;
+
     void appendOR_(Model* model);
 
     sead::WorkerMgr* getWorker(sead::WorkerMgr* worker, Flag flag) const {

@@ -1092,8 +1092,16 @@ target_sources(uking PRIVATE
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
   aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.h
+  aiIsPressBreakByEnNpcActorFilter.cpp
+  aiIsPressBreakByEnNpcActorFilter.h
+  aiIsRemainsLithographBallAoCActorFilter.cpp
+  aiIsRemainsLithographBallAoCActorFilter.h
   aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
+  aiIsStalfosPartsInRangeFilter.cpp
+  aiIsStalfosPartsInRangeFilter.h
+  aiIsUnheldAttentionWeaponFilter.cpp
+  aiIsUnheldAttentionWeaponFilter.h
   aiItemAmiiboRoot.cpp
   aiItemAmiiboRoot.h
   aiItemConductor.cpp

@@ -144,6 +144,11 @@ public:
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
 
+    /// Limits the slopes the controller accepts to 45 degrees when @a use_45_degrees is set;
+    /// otherwise the slope angle configured for the actor's form is restored.
+    /// The body (0x7100f6321c) has not been decompiled yet; only its signature is known.
+    void setMaxSlopeAngle45(bool use_45_degrees);
+
     /// Sets the controller's rigid body transform to @a mtx.
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void setMtxForWarp(const sead::Matrix34f& mtx);
