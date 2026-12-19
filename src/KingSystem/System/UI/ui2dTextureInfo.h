@@ -22,7 +22,6 @@ public:
     /// The size of the texture.
     u16 mWidth = 0;   // 0x10
     u16 mHeight = 0;  // 0x12
-    u8 _14[4];        // 0x14
 };
 KSYS_CHECK_SIZE_NX150(TextureInfo, 0x18);
 

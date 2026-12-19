@@ -213,4 +213,8 @@ KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
 /// Returns whether the NPC accessed by @a accessor can guard with its shield.
 bool accNpcCanGuardWithShield(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Returns whether the NPC accessed by @a accessor has NPC flag bit 2000 set.
+/// The body (0x7100022fd0) has not been decompiled yet; only its signature is known.
+bool accIsNpcWithFlagBit2000(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 }  // namespace uking::act

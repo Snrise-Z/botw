@@ -142,7 +142,7 @@ void PriestBossCloneBulletRoot::calc_() {
 
             if (auto* contact = uking::act::getOnGroundContactForActor(getActor(), 0)) {
                 sead::Matrix34f mtx;
-                makeMtxFromHorizontalDirAndPos(mtx, getActor()->getVelocity(), *contact);
+                makeMtxFromHorizontalDirAndPos(mtx, getActor()->getVelocity(), contact->position);
                 getActor()->setMtx(mtx, true, true);
                 getActor()->onMtxUpdated();
             }

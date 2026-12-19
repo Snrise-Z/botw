@@ -85,6 +85,9 @@ public:
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
+    /// Returns whether the player is riding the Master Cycle Zero.
+    bool isRidingMotorcycle();
+
     /// Returns whether the player can use a remote bomb (round or square).
     bool checkCanUseRemoteBomb();
     /// Returns whether the player can use a rune such as Cryonis or Stasis.
@@ -196,9 +199,6 @@ public:
     /// bow is being readied (1.0 if no player is referenced).
     static f32 getBowSlowRateDiam(const ksys::act::ActorLinkConstDataAccess& accessor);
 
-    /// @return whether the player is currently riding a motorcycle.
-    bool isRidingMotorcycle();
-
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots are declared here
     // (in vtable order) so that virtual calls through a PlayerBase land on the same slots as in the
     // original. The names up to and including updateWeaponsDamage are the DynamicActor/CombatActor
@@ -245,7 +245,7 @@ public:
     virtual void isHangingOnWall();                                                  // 0x5c8
     virtual void isClimbing();                                                       // 0x5d0
     virtual bool isOnLadder();                                                       // 0x5d8
-    virtual void isSwimming();                                                       // 0x5e0
+    virtual bool isSwimming();                                                       // 0x5e0
     virtual void isSwimDashActive();                                                 // 0x5e8
     virtual void isDiveMoveActive();                                                 // 0x5f0
     virtual void isWaterFallActive();                                                // 0x5f8
@@ -398,6 +398,15 @@ public:
     /// false.
     bool isUsingRuneMaybe();
 
+    /// Returns whether the ragdoll physics flags mark the player as ragdolling. Used by the death
+    /// and drowning actions to tell whether the ragdoll has already taken over the player.
+    /// The body (0x710084bce8) has not been decompiled yet; only its signature is known.
+    bool isRagdollActiveMaybe();
+
+    /// Applies the pending stamina delta to the player's maximum stamina.
+    /// The body (0x710084ae78) has not been decompiled yet; only its signature is known.
+    void addPendingStaminaDeltaMaxStamina();
+
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
 
@@ -533,7 +542,11 @@ public:
     /// Set once the wake board physics has been started.
     bool mIsWakeBoardStarted;  // 0x17f1
 
-    u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
+    u8 _17f2[0x1800 - 0x17f2];  // 0x17f2
+    /// Scale factor the player's actions apply to the animation-driven movement speed, e.g. the
+    /// distance a dive move still has to cover divided by the distance its animation drives.
+    f32 mAnimSpeedScale;        // 0x1800
+    u8 _1804[0x1844 - 0x1804];  // 0x1804
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
     /// Timer that measures how long the player has been pulling the Master Sword. It advances
