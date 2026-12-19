@@ -1,7 +1,12 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/System/VFRValue.h"
+
+namespace ksys::phys {
+class CharacterController;
+}
 
 namespace uking::action {
 
@@ -18,6 +23,12 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Returns the radius of the circle the actor keeps around its target.
+    virtual f32 getCircleRadius();
+    /// Applies the movement @a velocity scaled by @a speed to @a cc.
+    virtual void applyMoveVelocity(ksys::phys::CharacterController* cc,
+                                   const sead::Vector3f& velocity, f32 speed);
 
     // static_param at offset 0x20
     const float* mSpeed_s{};
