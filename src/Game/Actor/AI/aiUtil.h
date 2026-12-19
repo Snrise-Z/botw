@@ -515,6 +515,12 @@ void getDamageImpactDir(sead::Vector3f* out, ksys::act::Actor* actor,
 void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
                                        uking::act::DamageManagerBase* damage_mgr);
 
+/// Computes the velocity of @a actor plus @a dir scaled by @a impulse and writes the result to
+/// @a out.
+/// The body (0x71005e22d4) has not been decompiled yet; only its signature is known.
+void calcVelocityPlusImpulse(sead::Vector3f* out, ksys::act::Actor* actor,
+                             const sead::Vector3f* dir, f32 impulse);
+
 /// Applies the ground material to @a actor's model and returns whether it succeeded. @a
 /// is_in_ground selects the ground ray's direction, @a offset shifts its start along the actor's
 /// up axis and @a scale scales the ray's displacement.

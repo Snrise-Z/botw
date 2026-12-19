@@ -525,6 +525,12 @@ void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
                                                       ksys::phys::CharacterController* cc,
                                                       f32 scale);
 
+/// Sets the movement speed of @a cc to @a speed (a distance per frame) and requests the
+/// direction @a dir as the velocity the controller should reach.
+/// The body (0x710073770c) has not been decompiled yet; only its signature is known.
+void setCharacterControllerMoveSpeedAndVelocity(ksys::phys::CharacterController* cc,
+                                                const sead::Vector3f& dir, f32 speed);
+
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
