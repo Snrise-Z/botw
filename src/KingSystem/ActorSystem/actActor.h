@@ -690,6 +690,8 @@ public:
     bool hasPlacementLinkWithTypeAxisY() const;
     /// Returns whether this actor has a placement link of type NAxisY.
     bool hasPlacementLinkWithTypeNAxisY() const;
+    /// Returns whether this actor has a placement link of type Freeze.
+    bool hasPlacementLinkWithTypeFreeze() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;

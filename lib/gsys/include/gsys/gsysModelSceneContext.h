@@ -24,6 +24,7 @@ class Layer3D;
 class ModelRenderCache;
 class ModelRenderQueue;
 class ParticleDrawArg;
+class ParticleMgr;
 class RenderBufferContext;
 class ShaderContext;
 
@@ -101,6 +102,7 @@ public:
 protected:
     friend class ModelSceneBuffer;
     friend class ModelScene;
+    friend class ParticleMgr;
 
     /// Rendering flags; bit 0 enables drawing, bit 4 enables the Z pre-pass.
     u8 mFlags;  // 0x390
