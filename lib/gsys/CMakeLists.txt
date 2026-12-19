@@ -150,8 +150,6 @@ add_library(gsys OBJECT
   include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
-  include/nn/g3d/ModelObjResView.h
-  include/nn/g3d/ModelObjView.h
   include/nn/g3d/ResAnimCurve.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
@@ -168,12 +166,10 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderOption.h
   include/nn/g3d/ShaderSelector.h
   include/nn/g3d/ShadingModelObj.h
-  include/nn/g3d/ResShapeView.h
   include/nn/g3d/ResVertex.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
-  include/nn/g3d/SkeletonObjView.h
   include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp

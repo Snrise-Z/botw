@@ -9,9 +9,7 @@
 #include "Game/Scene/gameScene.h"
 #include "KingSystem/Framework/frmController.h"
 #include "KingSystem/Utils/HeapUtil.h"
-
-// The name comes from the function list; the original function has an empty body.
-extern "C" void nullsub_4162();
+#include "KingSystem/ksys.h"
 
 namespace uking::act {
 
@@ -35,7 +33,7 @@ bool System::init(const InitArg& arg) {
     if (!mGameScene->initialize(scene_arg))
         return false;
 
-    nullsub_4162();
+    ksys::initGameScene();
     ksys::frm::Controller::instance()->setInputFlag(0, true);
     MotionSensor::setInstance(&mMotionSensor);
     ksys::util::adjustHeapOrCurrentHeap(mHeap);

@@ -343,10 +343,9 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
-/// Empty hooks that the player actions call at the end of their update (calc_) and their leave
-/// (leave_) while the player is riding a horse. Their bodies were compiled out of the original
-/// binary; they do nothing in release builds. The original functions are unnamed nullsubs, so the
-/// names are inferred from their call sites.
+/// Empty hooks called at the end of a player action's calc_ and leave_ while the player is
+/// riding a horse (guarded by Player::isRidingHorse()). The original functions have no body, so
+/// the names are inferred from their call sites.
 void onHorseRideActionCalc(Player* player);
 void onHorseRideActionLeave(Player* player);
 

@@ -95,7 +95,7 @@ Actor::~Actor() {
 void Actor::job1_2() {
     if (mAwarenessSourceHolder) {
         mAwarenessSourceHolder->calc(this);
-        nullsub_3798(mAwarenessSourceHolder, this);
+        mAwarenessSourceHolder->postCalc(this);
     }
 
     if (!mActorFlags2.isOn(ActorFlag2::PlayerControl)) {

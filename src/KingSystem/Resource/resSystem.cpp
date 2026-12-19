@@ -44,6 +44,8 @@ bool return_0__() {
     return false;
 }
 
+void stubbedLogFileLoad(const sead::SafeString& path, bool isCompressed) {}
+
 void writeResourceListToCsv() {}
 
 void clearAllCaches() {

@@ -9,7 +9,7 @@
 #include <gfx/seadViewport.h>
 #include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
-#include <nn/ui2d/ui2d_LayoutSizeView.h>
+#include <nn/ui2d/ui2d_Layout.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
@@ -181,7 +181,7 @@ agl::TextureData* CapturePane::drawCapture_(nn::ui2d::Pane* pane, nn::ui2d::Draw
                                             sead::Color4f* clear_color,
                                             nn::gfx::CommandBuffer& command_buffer) {
     const auto* info = static_cast<const DrawInfoEx&>(draw_info).mRenderBufferInfo;
-    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
+    const nn::ui2d::Size& layout_size = draw_info.mLayout->GetSize();
 
     const nn::ui2d::Size& pane_size = pane->GetSize();
     f32 scaled_width = pane_size.width;
@@ -189,8 +189,8 @@ agl::TextureData* CapturePane::drawCapture_(nn::ui2d::Pane* pane, nn::ui2d::Draw
 
     if (flags->isOn(Flag_OriginalSize)) {
         const sead::BoundBox2f& area = info->mFrameBuffer->getPhysicalArea();
-        scaled_width = area.getSizeX() * scaled_width / layout->mWidth;
-        scaled_height = area.getSizeY() * scaled_height / layout->mHeight;
+        scaled_width = area.getSizeX() * scaled_width / layout_size.width;
+        scaled_height = area.getSizeY() * scaled_height / layout_size.height;
     }
 
     const u32 width = static_cast<u32>(scaled_width);
@@ -258,10 +258,11 @@ agl::TextureData* CapturePane::drawCapture_(nn::ui2d::Pane* pane, nn::ui2d::Draw
         const f32 center_y = mtx.m[1][0] * position.x + mtx.m[1][1] * position.y +
                              mtx.m[1][2] * position.z + mtx.m[1][3];
 
-        const sead::Vector2f uv_scale(layout->mWidth / src_width, layout->mHeight / src_height);
+        const sead::Vector2f uv_scale(layout_size.width / src_width,
+                                      layout_size.height / src_height);
         const sead::Vector2f quad_pos(
-            -((center_x - pane_size.width * 0.5f) + layout->mWidth * 0.5f),
-            (center_y + pane_size.height * 0.5f) - layout->mHeight * 0.5f);
+            -((center_x - pane_size.width * 0.5f) + layout_size.width * 0.5f),
+            (center_y + pane_size.height * 0.5f) - layout_size.height * 0.5f);
 
         agl::utl::ImageFilter2D::drawTexture(info->mDrawContext, sampler, viewport, uv_scale,
                                              quad_pos);

@@ -7,7 +7,6 @@
 
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelNW.h"
-#include "nn/g3d/ModelObjView.h"
 
 namespace gsys {
 
@@ -54,9 +53,8 @@ ModelRenderUnitNW::~ModelRenderUnitNW() {
 }
 
 nn::g3d::MaterialObj* ModelRenderUnitNW::getMatObj() const {
-    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(
-        static_cast<const ModelNW*>(mModelUnit)->getModelObj());
-    return &view->mMaterials[mMaterialIndex];
+    const nn::g3d::ModelObj* model_obj = static_cast<const ModelNW*>(mModelUnit)->getModelObj();
+    return &model_obj->GetMaterials()[mMaterialIndex];
 }
 
 int ModelRenderUnitNW::getType() const {
