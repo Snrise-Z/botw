@@ -138,6 +138,9 @@ public:
     /// @return the angle index of the direction the player is currently facing.
     s32 getFacingYawIdx() const;
 
+    /// @return whether the player is surfing on the ground (i.e. the "in air" flag is clear).
+    bool isSurfingOnGround() const;
+
     /// @return whether the player currently has a shield equipped.
     bool isShieldEquippedImpl();
     /// Makes the equipped shield visible on the player's model.
@@ -206,7 +209,13 @@ public:
     /// The player's orientation basis matrix; its third column is the direction the player faces.
     sead::Matrix34f mBasis;  // 0x1b18
 
-    u8 _1b48[0x1c68 - 0x1b48];  // 0x1b48
+    /// Rotation composed with #mYawMtx to build #mBasis.
+    sead::Matrix33f mBasisRot;  // 0x1b48
+
+    /// Rotation built from a fixed-point yaw index; composed with #mBasisRot into #mBasis.
+    sead::Matrix33f mYawMtx;  // 0x1b6c
+
+    u8 _1b90[0x1c68 - 0x1b90];  // 0x1b90
 
     /// The yaw index of the direction the player is currently facing.
     u32 mFacingYawIdx;  // 0x1c68
