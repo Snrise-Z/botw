@@ -124,8 +124,8 @@ void PriestBossGiantDownSeq::calc_() {
     }
 
     if (isCurrentChild(cChildInAir)) {
-        if (!getActor()->getASList()->invokeSequenceCallback(0x38, nullptr, 0, 0,
-                                                             &ksys::as::startASCallback1, 0, true))
+        if (!getActor()->getASList()->invokeSequenceCallback(
+                0x38, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true))
             return;
 
         uking::act::setPriestBossFreeMoving(false, getActor());
@@ -145,8 +145,8 @@ void PriestBossGiantDownSeq::calc_() {
         else
             setFinished();
     } else if (isCurrentChild(cChildRecover)) {
-        if (getActor()->getASList()->invokeSequenceCallback(0x44, nullptr, 0, 0,
-                                                            &ksys::as::startASCallback1, 0, true)) {
+        if (getActor()->getASList()->invokeSequenceCallback(
+                0x44, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true)) {
             uking::act::setPriestBossFreeMoving(true, getActor());
             *mIsActive_a = true;
             *mDestinationPos_a = mStartPos;
