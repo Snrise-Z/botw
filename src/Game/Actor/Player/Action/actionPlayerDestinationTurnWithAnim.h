@@ -16,6 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void updateAnimation() override;
+    bool isAnimFinished() const override;
+    bool usesPartBind() const override;
+
 protected:
     void calc_() override;
 
