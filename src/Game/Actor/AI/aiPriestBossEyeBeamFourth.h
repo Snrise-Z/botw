@@ -13,8 +13,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    void changeToInitialState() override;
+    sead::SafeString getBeamName() const override;
+    virtual void changeToSearch(const sead::Vector3f& pos);
+    virtual void changeToQuickAim(const sead::Vector3f& pos);
+
+    /// Returns whether "StandEyeBeamFoot" is the current AS and its sequence has not yet reached
+    /// its loop start frame.
+    bool isPlayingStandEyeBeamFootAS();
 
 protected:
     // static_param at offset 0xb8
@@ -43,6 +53,13 @@ protected:
     sead::Vector3f* mFacePos_a{};
     // aitree_variable at offset 0x118
     void* mPriestBossMetaAIUnit_a{};
+    /// Set once the StandEyeBeamFoot sequence was seen playing while "索敵" or "照準" is active.
+    // 0x120
+    bool mDidStartStandEyeBeamFootAS{};
+    /// Set if the player was in a damage or death action while that sequence was playing.
+    // 0x121
+    bool mIsPlayerInDamageAction{};
 };
+KSYS_CHECK_SIZE_NX150(PriestBossEyeBeamFourth, 0x128);
 
 }  // namespace uking::ai
