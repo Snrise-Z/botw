@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-MessageSenderPriestBossFormation::~MessageSenderPriestBossFormation() = default;
-
 void* MessageSenderPriestBossFormation::getUserData() {
     return &mPayload;
 }

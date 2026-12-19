@@ -3,8 +3,11 @@
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
+#include <stddef.h>
 
+#include <common/aglGPUMemAddr.h>
 #include <detail/aglUniformBlock.h>
+#include <nn/g3d/MaterialObj.h>
 #include <nn/gfx/gfx_Types.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -118,10 +121,11 @@ private:
     mutable ModelShader mShader;  // 0x18
     /// The render state that was built from the material's render info.
     ModelRenderState mRenderState;  // 0x298
-    /// The material object (an nn::g3d::MaterialObj at 0x320) and the fields after it. It stays a
-    /// gap until the duplicate NintendoSDK placeholder of nn::g3d::MaterialObj is retired
-    /// (libfix:nn#forward-dup-placeholders), so that the nnware class can be embedded here.
-    u8 _320[0x3b8 - 0x320];  // 0x320
+    /// The material object built from the wrapped material by setupMaterialObj.
+    nn::g3d::MaterialObj mMaterialObj;  // 0x320
+    /// The GPU address of the material's block buffer. So far only the constructor
+    /// zero-initializes it; no decompiled function reads or writes it yet.
+    agl::GPUMemAddrBase mBlockBuffer;  // 0x3a0
     /// The uniform block that holds the material's shader parameters.
     agl::UniformBlock mUniformBlock;  // 0x3b8
     /// The index of the area environment the material is drawn with, or -1 if it uses none.
@@ -132,6 +136,16 @@ private:
     /// The size of the block buffer the material object is copied into.
     u32 mBlockBufferSize;  // 0x438
     u8 _43c[4];            // 0x43c
+
+    // The members are private, so the offset assertions have to live in a member function body.
+    static void checkLayout() {
+        static_assert(offsetof(G3dResMaterialEx, mMaterialObj) == 0x320,
+                      "G3dResMaterialEx material object offset mismatch");
+        static_assert(offsetof(G3dResMaterialEx, mBlockBuffer) == 0x3a0,
+                      "G3dResMaterialEx block buffer offset mismatch");
+        static_assert(offsetof(G3dResMaterialEx, mUniformBlock) == 0x3b8,
+                      "G3dResMaterialEx uniform block offset mismatch");
+    }
 };
 KSYS_CHECK_SIZE_NX150(G3dResMaterialEx, 0x440);
 
