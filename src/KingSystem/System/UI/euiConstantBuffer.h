@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/font/nnFontGpuBuffer.h>
+#include <nn/font/font_GpuBuffer.h>
 #include <nn/gfx/gfx_Common.h>
 #include <nn/gfx/gfx_MemoryPool.h>
 #include "KingSystem/Utils/Types.h"

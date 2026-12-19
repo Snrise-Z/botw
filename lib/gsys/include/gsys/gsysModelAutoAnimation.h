@@ -6,11 +6,11 @@
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 
-#include <nn/g3d/AnimObj.h>
 #include <nn/g3d/ResBoneVisibilityAnimData.h>
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResModelData.h>
 #include <nn/g3d/ResSkeletalAnimData.h>
+#include <nn/g3d/g3d_AnimObj.h>
 
 #include "KingSystem/Utils/Types.h"
 

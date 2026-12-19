@@ -12,7 +12,8 @@
 
 namespace ksys::act {
 class ActorCreator;
-}
+class ActorDebug;
+}  // namespace ksys::act
 
 namespace ksys::map {
 
@@ -103,6 +104,7 @@ private:
     bool shouldSkipJobPush_(act::JobType type) override;
 
     friend class act::ActorCreator;
+    friend class act::ActorDebug;
 
     /* 0x180 */ act::BaseProcJobHandlerT<LinkTag> mJobHandler{this, &LinkTag::calc};
 
