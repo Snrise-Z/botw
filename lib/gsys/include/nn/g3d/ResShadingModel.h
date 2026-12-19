@@ -39,7 +39,13 @@ public:
     /* 0x28 */ const Attribute* mAttributes;
     /// The names of the vertex attributes.
     /* 0x30 */ nn::util::ResDic* mAttributeDic;
-    /* 0x38 */ u8 _38[0x28];
+    /* 0x38 */ u8 _38[0x08];
+    /// The names of the samplers of the shading model.
+    /* 0x40 */ nn::util::ResDic* mSamplerDic;
+    /* 0x48 */ u8 _48[0x08];
+    /// The names of the uniform blocks of the shading model.
+    /* 0x50 */ nn::util::ResDic* mUniformBlockDic;
+    /* 0x58 */ u8 _58[0x08];
     /* 0x60 */ ResShaderProgram* mPrograms;
     /* 0x68 */ u8 _68[0x28];
     /// Application specific data attached to the shading model.
