@@ -6,6 +6,7 @@
 #include "KingSystem/ActorSystem/actBaseProcCreateTask.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actClusteredRenderer.h"
+#include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/ActorSystem/actVillagerMgr.h"
@@ -29,9 +30,6 @@
 
 namespace ksys::map {
 
-/// No-op debug validation hook.
-void nullsub_3745(void* mgr, MapProperties* map_props);
-
 namespace {
 /// Splits a comma separated list of unit config names into tokens. The original inlines this at
 /// every call site, so force it to be inlined here as well.
@@ -47,9 +45,6 @@ __attribute__((always_inline)) u8 parseNameList(sead::SafeArray<sead::FixedSafeS
     return count;
 }
 }  // namespace
-
-/// Set by the stage code; only used to inform the debug manager about the new map properties.
-extern void* sSomeStageGlobal;
 
 SEAD_SINGLETON_DISPOSER_IMPL(PlacementMgr)
 
@@ -963,9 +958,8 @@ void PlacementMgr::createMapsAndInitAndStartPlacementThread(
 
     mPlacementMapMgr = new (heap) PlacementMapMgr(heap, map_props, mPlacementActors, mPlacement18);
 
-    if (sSomeStageGlobal != nullptr) {
-        nullsub_3745(sSomeStageGlobal, map_props);
-    }
+    if (auto* actor_debug = act::ActorDebug::instance())
+        actor_debug->setMapProperties(map_props);
 
     sPlacementMapMgr = mPlacementMapMgr;
     mPlacementMapMgr->initStaticMaps(heap);
