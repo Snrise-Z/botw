@@ -180,6 +180,11 @@ public:
     /// The body (0x71002ef980) has not been decompiled yet; only its signature is known.
     static bool hasParentActor(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the weapon held by the actor referenced by @a accessor forbids the
+    /// attention signal. The body (0x71002f1228) has not been decompiled yet; only its signature
+    /// is known.
+    static bool checkForbidAttentionSignal(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// @return whether the weapon is a multi-shot bow (fires several arrows at once).
     /// The body (0x71002ea0d4) has not been decompiled yet; only its signature is known.
     bool isBowMultiShot();

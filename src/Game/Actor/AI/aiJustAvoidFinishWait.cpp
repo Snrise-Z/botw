@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiJustAvoidFinishWait.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::ai {
 
 JustAvoidFinishWait::JustAvoidFinishWait(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +13,27 @@ bool JustAvoidFinishWait::init_(sead::Heap* heap) {
 }
 
 void JustAvoidFinishWait::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    changeChild("メイン", params);
+}
+
+void JustAvoidFinishWait::calc_() {
+    auto* child = getCurrentChild();
+    if (!child)
+        return;
+
+    if (child->isChangeable())
+        mFlags.set(Flag::Changeable);
+
+    if (child->isFinished() || child->isFailed()) {
+        if (!uking::act::isSlowTimeActiveMaybe()) {
+            if (isCurrentChild("メイン") && *mIsUseWaitAfterMain_s)
+                changeChild("待機", nullptr);
+            else if (child->isFinished())
+                setFinished();
+            else
+                setFailed();
+        }
+    }
 }
 
 void JustAvoidFinishWait::leave_() {
