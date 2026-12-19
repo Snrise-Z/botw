@@ -343,7 +343,8 @@ void PlacementMgr::threadTraverse(s32 idx) {
     // Clear the traverse markers of every actor data entry.
     for (s32 i = 0; i < mPlacementActors->mActorDataMapSize; ++i) {
         auto& data = mPlacementActors->mActorData[i];
-        data.mFlags.resetBit(static_cast<ActorData::Flag>(idx + 1));
+        if (idx + 1 < 0x40)
+            data.mFlags.resetBit(static_cast<ActorData::Flag>(idx + 1));
         data.mFlags.resetBit(ActorData::Flag::InTraverseArea);
     }
 
@@ -357,14 +358,13 @@ void PlacementMgr::threadTraverse(s32 idx) {
     }
     traverse_flags ^= (mgr_flags >> 2) & 2;
 
-    auto& results = mTraverseResults[idx];
-    results.actors.clear();
-    results.undispCutOrPreActorXLinkOrChemicalObjects.clear();
-    results.flag1Objects.clear();
-    results.canGetPouchObjects.clear();
-    results.hasCreateOrDeleteLinkObjects.clear();
-    results.dragon_item_drop_targets.clear();
-    results.treeOrBushObjects.clear();
+    mTraverseResults[mTraverseResultIdx].actors.clear();
+    mTraverseResults[mTraverseResultIdx].undispCutOrPreActorXLinkOrChemicalObjects.clear();
+    mTraverseResults[mTraverseResultIdx].flag1Objects.clear();
+    mTraverseResults[mTraverseResultIdx].canGetPouchObjects.clear();
+    mTraverseResults[mTraverseResultIdx].hasCreateOrDeleteLinkObjects.clear();
+    mTraverseResults[mTraverseResultIdx].dragon_item_drop_targets.clear();
+    mTraverseResults[mTraverseResultIdx].treeOrBushObjects.clear();
 
     s32 num_points = 0;
     sead::SafeArray<sead::Vector3f, 64> positions;
@@ -392,11 +392,11 @@ void PlacementMgr::threadTraverse(s32 idx) {
             far_field = cull->getSortedCount();
         }
 
-        mPlacementTree->checkSpawnStuff(1, &results, this, mCachedTraverseTreeIndex, traverse_flags,
-                                        &mCameraPos, load_data, 30.0f, far_field, -1);
+        mPlacementTree->checkSpawnStuff(1, &mTraverseResults[mTraverseResultIdx], this,
+                                        mCachedTraverseTreeIndex, traverse_flags, &mCameraPos,
+                                        load_data, 30.0f, far_field, -1);
     } else {
         const f32 max_distance = mTraversePointMaxDistance;
-        const s32 sort_disabled = static_cast<s32>(mStartTick);
 
         // Find the last point that is already within the activation distance.
         s32 start = 0;
@@ -416,18 +416,19 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     mPlacementTree->calcIndexFromPosition(pos, mPlacementTree->mBuffer.size() - 1);
                 auto* cull = gfx::System::instance()->getFarModelCullMgr();
                 auto* load_data = cull->callLoadData(pos);
-                mPlacementTree->checkSpawnStuff(1, &results, this, tree_index, traverse_flags, &pos,
-                                                load_data, 30.0f, cull->getSortedCount(), i);
+                mPlacementTree->checkSpawnStuff(1, &mTraverseResults[mTraverseResultIdx], this,
+                                                tree_index, traverse_flags, &pos, load_data, 30.0f,
+                                                cull->getSortedCount(), i);
             }
         }
 
-        if (sort_disabled == 0) {
+        if (static_cast<s32>(mStartTick) == 0) {
             const sead::Vector3f& origin = positions[start];
-            const s32 size = results.pre_actors.size();
+            const s32 size = mTraverseResults[mTraverseResultIdx].pre_actors.size();
             for (s32 i = 0; i < size; ++i) {
                 for (s32 j = i + 1; j < size; ++j) {
-                    Object* a = results.pre_actors[i];
-                    Object* b = results.pre_actors[j];
+                    Object* a = mTraverseResults[mTraverseResultIdx].pre_actors[i];
+                    Object* b = mTraverseResults[mTraverseResultIdx].pre_actors[j];
                     const sead::Vector3f& at = a->getTranslate();
                     const sead::Vector3f& bt = b->getTranslate();
                     const f32 a_dist = (at.x - origin.x) * (at.x - origin.x) +
@@ -435,7 +436,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     const f32 b_dist = (bt.x - origin.x) * (bt.x - origin.x) +
                                        (bt.z - origin.z) * (bt.z - origin.z);
                     if (b_dist < a_dist)
-                        results.pre_actors.swap(i, j);
+                        mTraverseResults[mTraverseResultIdx].pre_actors.swap(i, j);
                 }
             }
         }
@@ -452,7 +453,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
         if (!names.isEmpty()) {
             sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
             const u8 count = parseNameList(tokens, names);
-            auto& pre_actors = results.pre_actors;
+            auto& pre_actors = mTraverseResults[mTraverseResultIdx].pre_actors;
             const s32 size = pre_actors.size();
             if (size > 0xc80 && count != 0) {
                 s32 dst = 0xc80;
@@ -461,9 +462,10 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     for (u8 t = 0; t < count; ++t) {
                         if (sead::SafeString(obj->getUnitConfigName()).findIndex(tokens[t]) == -1)
                             continue;
-                        if (dst < size && dst > 0) {
+                        if (dst < size) {
                             --dst;
-                            pre_actors.swap(dst, i);
+                            if (dst >= 0 && dst < size)
+                                pre_actors.swap(dst, i);
                         }
                     }
                 }
@@ -474,8 +476,8 @@ void PlacementMgr::threadTraverse(s32 idx) {
     // Register the objects that were marked as registered during the last frame.
     for (s32 i = 0; i < mNumRegisteredObjects; ++i) {
         Object* obj = mRegisteredObjects[i];
-        if (results.actors.indexOf(obj) == -1)
-            results.actors.pushBack(obj);
+        if (mTraverseResults[mTraverseResultIdx].actors.indexOf(obj) == -1)
+            mTraverseResults[mTraverseResultIdx].actors.pushBack(obj);
     }
 
     // Add the dragons and their LOD objects.
@@ -484,9 +486,9 @@ void PlacementMgr::threadTraverse(s32 idx) {
         if (dragon == nullptr || dragon->getTranslate().y <= 0.0f)
             continue;
 
-        results.actors.pushBack(dragon);
+        mTraverseResults[mTraverseResultIdx].actors.pushBack(dragon);
         if (Object* lod = dragon->getPlacementLODLinkObj_0())
-            results.actors.pushBack(lod);
+            mTraverseResults[mTraverseResultIdx].actors.pushBack(lod);
     }
 
     // The second name list brings the LOD objects linked from pre-actors to the front.
@@ -499,7 +501,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
         if (!names.isEmpty()) {
             sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
             const u8 count = parseNameList(tokens, names);
-            auto& pre_actors = results.pre_actors;
+            auto& pre_actors = mTraverseResults[mTraverseResultIdx].pre_actors;
             if (pre_actors.size() > 0) {
                 if (count != 0) {
                     for (s32 i = 0; i < pre_actors.size(); ++i) {
@@ -546,7 +548,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
         if (!names.isEmpty()) {
             sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
             const u8 count = parseNameList(tokens, names);
-            auto& pre_actors = results.pre_actors;
+            auto& pre_actors = mTraverseResults[mTraverseResultIdx].pre_actors;
             const s32 size = pre_actors.size();
             if (size > 0 && count != 0) {
                 for (s32 i = 0; i < size; ++i) {
@@ -567,7 +569,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
 
     // Update the generation groups of the actors.
     {
-        auto& actors = results.actors;
+        auto& actors = mTraverseResults[mTraverseResultIdx].actors;
         for (s32 i = 0; i < actors.size(); ++i) {
             Object* obj = actors[i];
             if (obj->getHardModeFlags().isOff(Object::HardModeFlag::ActorCreated))
@@ -587,7 +589,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
 
     // Register every pre-actor and update its actor data.
     {
-        auto& pre_actors = results.pre_actors;
+        auto& pre_actors = mTraverseResults[mTraverseResultIdx].pre_actors;
         for (s32 i = 0; i < pre_actors.size(); ++i) {
             Object* obj = pre_actors[i];
             auto& data = mPlacementActors->mActorData[obj->getActorDataIdx()];
@@ -612,8 +614,10 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     if (obj->getFlags0().isOff(Object::Flag0::StaticCompoundInstanceEnabled) &&
                         obj->getStaticCompoundActorId() >= 0) {
                         if (data.mFlags.isOnBit(ActorData::Flag::MapConstActive)) {
-                            auto& map = mPlacementMapMgr->getMap(obj->getIdx());
-                            map.setStaticCompoundInstanceEnabled(obj, true);
+                            // getMap returns a reference, but the original null-checks its
+                            // result before enabling the static compound instance.
+                            if (auto* map = &mPlacementMapMgr->getMap(obj->getIdx()))
+                                map->setStaticCompoundInstanceEnabled(obj, true);
                         }
                     }
                     auto4(obj, true);
@@ -630,14 +634,14 @@ void PlacementMgr::threadTraverse(s32 idx) {
 
     // Mark the remaining result arrays as seen in this traverse.
     sead::PtrArray<Object>* lists[8] = {
-        &results.pre_actors,
-        &results.actors,
-        &results.undispCutOrPreActorXLinkOrChemicalObjects,
-        &results.flag1Objects,
-        &results.canGetPouchObjects,
-        &results.hasCreateOrDeleteLinkObjects,
-        &results.dragon_item_drop_targets,
-        &results.treeOrBushObjects,
+        &mTraverseResults[mTraverseResultIdx].pre_actors,
+        &mTraverseResults[mTraverseResultIdx].actors,
+        &mTraverseResults[mTraverseResultIdx].undispCutOrPreActorXLinkOrChemicalObjects,
+        &mTraverseResults[mTraverseResultIdx].flag1Objects,
+        &mTraverseResults[mTraverseResultIdx].canGetPouchObjects,
+        &mTraverseResults[mTraverseResultIdx].hasCreateOrDeleteLinkObjects,
+        &mTraverseResults[mTraverseResultIdx].dragon_item_drop_targets,
+        &mTraverseResults[mTraverseResultIdx].treeOrBushObjects,
     };
 
     for (s32 arr = 1; arr < 8; ++arr) {
