@@ -27,6 +27,13 @@ protected:
     const float* mMinAddScaleRate_s{};
     // map_unit_param at offset 0x48
     const float* mScaleTime_m{};
+    // 0x50: minimum change of the scale per frame while it is being interpolated
+    f32 mMinScaleDelta{};
+    // 0x54: maximum change of the scale per frame while it is being interpolated
+    f32 mMaxScaleDelta{1.0};
+    // 0x58: scale the actor is interpolated towards
+    f32 mTargetScale{1.0};
 };
+KSYS_CHECK_SIZE_NX150(ForkAddCalcScaleMapUnit, 0x60);
 
 }  // namespace uking::action

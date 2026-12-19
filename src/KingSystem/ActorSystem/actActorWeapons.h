@@ -43,6 +43,12 @@ public:
     /// Returns whether the weapon in the given slot is currently active.
     bool isWeaponActive(s32 index) const { return mLinks[index].mIsActive; }
 
+    /// Returns the link to the weapon actor in the given slot.
+    const BaseProcLink& getProcLink(s32 index) const {
+        const s32 slot = static_cast<u32>(index) < cNumSlots ? index : 0;
+        return mLinks[slot].mLink;
+    }
+
     /// Sets whether the weapon actor in slot @a index is active.
     void setSlotActive(s32 index, bool isActive) { mLinks[index].mIsActive = isActive; }
 

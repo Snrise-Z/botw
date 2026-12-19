@@ -19,6 +19,15 @@ namespace sead {
 class Heap;
 }
 
+namespace agl {
+class DrawContext;
+class ShaderProgram;
+
+namespace utl {
+class PrimitiveShape;
+}  // namespace utl
+}  // namespace agl
+
 namespace agl::sdw {
 
 /// Builds the shadow mask texture: a set of spheres and cylinders that are rasterized into an
@@ -39,18 +48,19 @@ public:
     static_assert(sizeof(Shape) == 0x2c);
 
     /// The per-cascade state of the mask: the uniform blocks the sphere and cylinder shaders read
-    /// and the render targets the mask is drawn into.
+    /// and the render targets the mask is drawn into. The graphics resources are mutable so that
+    /// the const draw functions can update their GPU state.
     class Context {
     public:
         UniformBlock mScreenUniformBlock;                   // 0x00
         sead::Buffer<UniformBlock> mSphereUniformBlocks;    // 0x78
         sead::Buffer<UniformBlock> mCylinderUniformBlocks;  // 0x88
-        TextureSampler mShadowTextureSampler;               // 0x98
-        TextureSampler mMaskTextureSampler;                 // 0x208
-        RenderTargetColor mRenderTargetColor;               // 0x378
-        RenderBuffer mRenderBuffer;                         // 0x4f0
-        TextureData* mTempTextureData;                      // 0x558
-        RenderTargetDepth mRenderTargetDepth;               // 0x560
+        mutable TextureSampler mShadowTextureSampler;       // 0x98
+        mutable TextureSampler mMaskTextureSampler;         // 0x208
+        mutable RenderTargetColor mRenderTargetColor;       // 0x378
+        mutable RenderBuffer mRenderBuffer;                 // 0x4f0
+        mutable TextureData* mTempTextureData;              // 0x558
+        mutable RenderTargetDepth mRenderTargetDepth;       // 0x560
     };
 
     ShadowMask();
@@ -59,14 +69,29 @@ public:
     void initialize(s32 cascade_num, s32 object_num_max, sead::Heap* heap);
     void calc();
 
+    /// Draws the mask of the given cascade. The mask is rasterized into the render buffer and the
+    /// temporary texture is the sampler the caller provides for the scene render target.
+    void draw(DrawContext* draw_context, s32 context_index, const RenderBuffer& render_buffer,
+              const RenderTargetDepth& render_target_depth, const TextureData& texture_data) const;
+
     /// Flags selecting the shadow mask pass; bit 0 enables it and bits 1-2 select the variant.
     u32 getFlags() const { return mFlags; }
 
 private:
+    void calcGPU(s32 context_index, const sead::Matrix34f& mtx34, const sead::Matrix44f& mtx44,
+                 f32 near, f32 far, f32 tan_half_fovy, f32 aspect, s32 width, s32 height) const;
     void calcGPUSphere(s32 index, const Context& context, const sead::Matrix34f& mtx34,
                        const sead::Matrix44f& mtx44) const;
     void calcGPUCylinder(s32 index, const Context& context, const sead::Matrix34f& mtx34,
                          const sead::Matrix44f& mtx44) const;
+    void drawPrimSphere(DrawContext* draw_context, s32 object_index, const Context& context,
+                        const utl::PrimitiveShape* shape, const ShaderProgram* shader) const;
+    void drawPrimCylinder(DrawContext* draw_context, s32 object_index, const Context& context,
+                          const utl::PrimitiveShape* shape, const ShaderProgram* shader) const;
+    void drawFullScrQuad(DrawContext* draw_context, const Context& context) const;
+    void setupOffscrBuffer(DrawContext* draw_context, const RenderBuffer& render_buffer,
+                           const RenderTargetDepth& render_target_depth,
+                           const Context& context) const;
 
     s32 mObjectNumMax;                        // 0x08
     sead::Buffer<Context> mContexts;          // 0x10

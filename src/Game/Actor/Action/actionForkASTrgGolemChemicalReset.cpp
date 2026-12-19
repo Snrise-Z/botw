@@ -1,4 +1,8 @@
 #include "Game/Actor/Action/actionForkASTrgGolemChemicalReset.h"
+#include <prim/seadRuntimeTypeInfo.h>
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/actAITreeVariableBase.h"
+#include "Game/Actor/actGolemChemicalController.h"
 
 namespace uking::action {
 
@@ -12,7 +16,7 @@ bool ForkASTrgGolemChemicalReset::init_(sead::Heap* heap) {
 }
 
 void ForkASTrgGolemChemicalReset::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkASTrgGolemChemicalReset::leave_() {
@@ -24,7 +28,14 @@ void ForkASTrgGolemChemicalReset::loadParams_() {
 }
 
 void ForkASTrgGolemChemicalReset::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (uking::ai::checkASTriggerEvent(mActor, 0x47, nullptr, 0, 0)) {
+        auto* base = *static_cast<uking::AITreeVariableBase**>(mGolemChemicalController_a);
+        auto* controller = sead::DynamicCast<uking::act::GolemChemicalController>(base);
+        if (controller != nullptr && controller->mParts.size() >= 1) {
+            for (s32 i = 0; i < controller->mParts.size(); ++i)
+                controller->mParts[i].reset();
+        }
+    }
 }
 
 }  // namespace uking::action

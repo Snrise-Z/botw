@@ -14,8 +14,32 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void applyParams() override;
 
 protected:
+    /// @returns whether the actor should flee from its current target.
+    virtual bool shouldFlee();
+    /// @returns whether the actor should switch to its death state.
+    virtual bool shouldChangeToDeath();
+    /// @returns whether the actor should be deleted once it has fled.
+    virtual bool shouldDeleteAfterFlee();
+    /// Switches to the state used when the actor spawns from a locator.
+    virtual void changeToLocatorSpawn();
+    /// Switches to the actor's normal idle state.
+    virtual void changeToNormal();
+    /// Switches to the actor's fleeing state.
+    virtual void changeToFlee();
+    /// Switches to the actor's death state.
+    virtual void changeToDeath();
+    /// Switches to the state used when the actor is placed on the ground.
+    virtual void changeToOnGround();
+    /// Switches to the state used when the player puts the actor down.
+    virtual void changeStateOnPlayerPut();
+    /// Switches to the state used when the actor is dropped.
+    virtual void changeStateOnDrop();
+    /// Switches to the state used after the actor thaws out.
+    virtual void changeToThawed();
+
     // FIXME: remove this
     u8 pad_0x38[0x30];
     // static_param at offset 0x68
@@ -36,6 +60,17 @@ protected:
     const bool* mIsLocatorCreate_m{};
     // map_unit_param at offset 0xa8
     const bool* mIsCreateDead_m{};
+    // aitree_variable at offset 0xb0
+    bool* mIsDrop_a{};
+    // Fields set by applyParams/enter_ that are not used by decompiled functions yet.
+    // offsets 0xb8..0xf3
+    u8 _b8[0x3c];
+    // 0xf4
+    bool mIsLocatorSpawn{};
+    // 0xf5
+    bool mIsFrozen{};
+    // 0xf6
+    bool mIsAmiibo{};
 };
 
 }  // namespace uking::ai
