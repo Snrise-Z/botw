@@ -8,9 +8,14 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverId.h"
 
-namespace ksys::act {
-class ActorLinkConstDataAccess;
+namespace ksys {
+class Message;
 }
+
+namespace ksys::act {
+class Actor;
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -60,6 +65,37 @@ public:
 
     /// Resets the entry actors' state.
     void resetEntryState();
+
+    /// Returns whether `actor` is one of the two entry actors of the unit's current attack.
+    bool isPairedEntryActorInCalc(ksys::act::Actor* actor) const;
+
+    /// Returns the kind of search that the unit's active search behaviour performs.
+    s32 getSearchKind() const;
+    /// Returns the synchro attack type of the unit's active search, or 0 if there is none.
+    s32 getSynchroAttackTypeMaybe() const;
+    /// Returns the formation id of the unit's active search, or -1 if there is none.
+    s32 getFormationIdMaybe() const;
+    /// Returns the search slot state of the entry actor with the given index.
+    s32 getEntrySearchSlotState(s32 index) const;
+    /// Computes the search point for the entry actor with the given index.
+    bool getFormationPosMaybe(sead::Vector3f* out, s32 index) const;
+    /// Returns the unit number the search assigned to the entry actor with the given index.
+    s32 getFormationUnitNumber(s32 index) const;
+    /// Returns whether the iron ball has been hit often enough.
+    bool isIronBallHitCountReachedMaybe() const;
+    /// Returns whether the iron ball's wait-thunder time has elapsed.
+    bool isAttackStartTimeMaybe() const;
+    /// Advances the wait-thunder and reflected-iron-ball timers.
+    void updatePhaseTimers();
+    /// Returns whether the iron ball's attack timer has elapsed.
+    bool isAttackTimerUp() const;
+    /// Advances the iron ball's attack timer.
+    void updateAttackTimer();
+    /// Returns whether the actor behind `accessor` is the reflected iron ball the unit tracks.
+    bool isReflectedIronBallMaybe(const ksys::act::ActorLinkConstDataAccess* accessor);
+
+    /// Handles the boss part messages addressed to the unit.
+    bool handleReceivedMessages(const ksys::Message& message);
 
 private:
     // 0x00

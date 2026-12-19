@@ -33,6 +33,10 @@ public:
     static void setSunazarashiTurnParam(const ksys::act::ActorLinkConstDataAccess& accessor,
                                         void* turn_param);
 
+    /// Requests the camera pack described by @a arg from the camera actor that @a accessor
+    /// accesses. Does nothing if there is no such camera actor.
+    static void requestCameraPack(const ksys::act::ActorLinkConstDataAccess& accessor, void* arg);
+
     /// Resets the look-at camera so that it looks at the player again.
     void resetLookAtToPlayer();
 

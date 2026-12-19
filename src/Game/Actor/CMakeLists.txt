@@ -83,6 +83,9 @@ target_sources(uking PRIVATE
   actGiantEnemy.h
   actGiantEnemyDamageCallback.h
   actGiantEnemyIk.h
+  actGiantNecklaceBoneCalc.h
+  actGiantNecklaceUnit.cpp
+  actGiantNecklaceUnit.h
   actGiantPartBoneUnit.h
   actGolemChemicalController.h
   actGolemIk.h
