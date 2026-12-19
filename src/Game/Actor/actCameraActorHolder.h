@@ -20,6 +20,12 @@ public:
 
     /// Returns the current camera actor, or null if there is none.
     Camera* getCameraActor();
+
+    /// Acquires the current camera actor into @a accessor; does nothing if @a accessor is null.
+    void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Acquires the current camera actor into @a accessor like acquireCameraActor_0().
+    void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
 };
 
 /// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.
