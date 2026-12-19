@@ -1,12 +1,7 @@
 #include <gsys/gsysModelSceneEnv.h>
 
 #include <codec/seadHashCRC32.h>
-#include <environment/aglCubeMapMgr.h>
-#include <environment/aglEnvObj.h>
-#include <environment/aglEnvObjMgr.h>
 #include <environment/aglEnvObjSetMgr.h>
-#include <postfx/aglBloom.h>
-#include <postfx/aglDepthOfField.h>
 #include <prim/seadMemUtil.h>
 
 #include "KingSystem/Graphics/aglLightMapMgr.h"
@@ -64,128 +59,6 @@ bool ModelSceneEnv::AreaEnvGetter::isViewDependence(u32 type) const {
     }
 }
 
-bool ModelSceneEnv::AreaEnvGetter::checkCompositeState(u32 type, u32 index) const {
-    if (type == 3)
-        return mEnv->mModelScene->mGI.mLightMapMgr->mLightMaps[index].mSubLightMaps.size() > 0;
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets().size() > static_cast<s32>(index);
-    return false;
-}
-
-bool ModelSceneEnv::AreaEnvGetter::checkCompositeState(u32 type, u32 index, u32 state) const {
-    if (type == 3) {
-        const agl::lght::LightMap& light_map =
-            mEnv->mModelScene->mGI.mLightMapMgr->mLightMaps[index];
-        if (light_map.mSubLightMaps.size() < 1)
-            return false;
-        if (state == 0)
-            return true;
-        return light_map.mSubLightMaps.size() > static_cast<s32>(state - 1);
-    }
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets().size() > static_cast<s32>(state);
-    return false;
-}
-
-s32 ModelSceneEnv::AreaEnvGetter::getIndividualNum(u32 type) const {
-    switch (type) {
-    case 0:
-        return mEnv->mModelScene->mEnvObjMgr.getObjectNum(agl::pfx::BloomObj::sTypeInfo->id);
-    case 1:
-        return mEnv->mModelScene->mEnvObjMgr.getObjectNum(agl::pfx::DepthOfFieldObj::sTypeInfo->id);
-    case 4:
-        return mEnv->mModelScene->mGI.getCubeMapMgr() ?
-                   mEnv->mModelScene->mGI.getCubeMapMgr()->getUnitNum() :
-                   0;
-    default:
-        return 0;
-    }
-}
-
-s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, u32 index) const {
-    if (type != 4)
-        return static_cast<s32>(index);
-
-    gsys::ModelSceneGI& gi = mEnv->mModelScene->mGI;
-    if (!gi.getCubeMapMgr())
-        return static_cast<s32>(index);
-    agl::env::CubeMapMgr::ReservedUnit* unit = gi.getCubeMapMgr()->getUnit(index);
-    return gi.getCubeMapMgr()->getUnitIndex(unit);
-}
-
-s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, const sead::SafeString& name) const {
-    if (type == 0) {
-        if (name.isEmpty())
-            return -1;
-        return mEnv->mModelScene->mEnvObjMgr.searchTypeIndex(agl::pfx::BloomObj::sTypeInfo->id,
-                                                             name);
-    }
-
-    if (type == 1) {
-        if (name.isEmpty())
-            return -1;
-        return mEnv->mModelScene->mEnvObjMgr.searchTypeIndex(
-            agl::pfx::DepthOfFieldObj::sTypeInfo->id, name);
-    }
-
-    if (type != 4)
-        return -1;
-    if (name.isEmpty())
-        return -1;
-    if (!mEnv->mModelScene->mGI.getCubeMapMgr())
-        return -1;
-    return mEnv->mModelScene->mGI.getCubeMapMgr()->searchUnitIndex(name);
-}
-
-// NON_MATCHING: our build sign-extends the environment object type id while indexing the type
-// range instead of loading it into a 32-bit register first; the object lookup, the RTTI check and
-// the returned names are identical.
-const char* ModelSceneEnv::AreaEnvGetter::getIndividualKeyToName(u32 type, u32 index) const {
-    if (type == 0) {
-        agl::env::EnvObj* obj = nullptr;
-        if (static_cast<s32>(index) >= 0)
-            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::BloomObj::sTypeInfo->id, index);
-        return sead::DynamicCast<agl::pfx::BloomObj>(obj)->getEnvObjName().cstr();
-    }
-
-    if (type == 1) {
-        agl::env::EnvObj* obj = nullptr;
-        if (static_cast<s32>(index) >= 0)
-            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::DepthOfFieldObj::sTypeInfo->id,
-                                                          index);
-        return sead::DynamicCast<agl::pfx::DepthOfFieldObj>(obj)->getEnvObjName().cstr();
-    }
-
-    if (type != 4)
-        return "";
-    if (!mEnv->mModelScene->mGI.getCubeMapMgr())
-        return "";
-    return mEnv->mModelScene->mGI.getCubeMapMgr()->getUnitName(
-        mEnv->mModelScene->mGI.getCubeMapMgr()->getUnit(index));
-}
-
-// NON_MATCHING: our build keeps the light map traversal count in 32-bit registers where the
-// original uses 64-bit ones; the number of composite light maps is identical.
-s32 ModelSceneEnv::AreaEnvGetter::getPrincipalNum(u32 type) const {
-    if (type == 3) {
-        const agl::lght::LightMapMgr* mgr = mEnv->mModelScene->mGI.mLightMapMgr;
-        if (!mgr)
-            return 0;
-
-        s32 count = 0;
-        const agl::lght::LightMap* light_map = mgr->mLightMaps.getBufferPtr();
-        const u32 num = mgr->mLightMaps.size();
-        for (u32 i = 0; i != num; ++i, ++light_map) {
-            if (light_map->mSubLightMaps.size() > 0)
-                ++count;
-        }
-        return count;
-    }
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets().size();
-    return 0;
-}
-
 // NON_MATCHING: our build materialises the -1 result after the loop into a register before the
 // loop and returns it through an extra block, instead of sharing the -1 return of the other cases;
 // the loop and the values are identical.
@@ -234,29 +107,6 @@ s32 ModelSceneEnv::AreaEnvGetter::getPrincipalKey(u32 type, const sead::SafeStri
     }
 }
 
-// NON_MATCHING: our build folds the light map name's member offset into a pre-indexed load instead
-// of computing the address separately; the returned names are identical.
-const char* ModelSceneEnv::AreaEnvGetter::getPrincipalKeyToName(u32 type, u32 index) const {
-    if (type == 3) {
-        const agl::lght::LightMapMgr* mgr = mEnv->mModelScene->mGI.mLightMapMgr;
-        const agl::lght::LightMap* light_map = nullptr;
-        if (index != static_cast<u32>(-1))
-            light_map = &mgr->mLightMaps[index];
-        return light_map->mName.cstr();
-    }
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets()[index]->getName().cstr();
-    return "";
-}
-
-s32 ModelSceneEnv::AreaEnvGetter::getAccessoryNum(u32 type, u32 index) const {
-    if (type == 3)
-        return mEnv->mModelScene->mGI.mLightMapMgr->mLightMaps[index].mSubLightMaps.size() + 1;
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets().size();
-    return 0;
-}
-
 s32 ModelSceneEnv::AreaEnvGetter::getAccessoryKey(u32 type, u32 index, u32 sub_index) const {
     switch (type) {
     case 2:
@@ -301,24 +151,6 @@ s32 ModelSceneEnv::AreaEnvGetter::getAccessoryKey(u32 type, u32 index,
     default:
         return -1;
     }
-}
-
-// NON_MATCHING: our build folds the light map name's member offset into a pre-indexed load and
-// keeps the selected object in a different register; the returned names are identical.
-const char* ModelSceneEnv::AreaEnvGetter::getAccessoryKeyToName(u32 type, u32 index,
-                                                                u32 sub_index) const {
-    if (type == 3) {
-        const agl::lght::LightMapMgr* mgr = mEnv->mModelScene->mGI.mLightMapMgr;
-        const agl::lght::LightMap* light_map = nullptr;
-        if (index != static_cast<u32>(-1))
-            light_map = &mgr->mLightMaps[index];
-        if (sub_index == 0)
-            return light_map->mName.cstr();
-        return light_map->mSubLightMaps[sub_index - 1]->mName.cstr();
-    }
-    if (type == 2)
-        return mEnv->mModelScene->mEnvObjSetMgr.getEnvObjSets()[sub_index]->getName().cstr();
-    return "";
 }
 
 void ModelSceneEnv::PartsSet::interpolate(const Parts*, const Parts*, f32) const {}
