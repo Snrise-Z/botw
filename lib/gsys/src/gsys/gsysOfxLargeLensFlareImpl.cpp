@@ -4,6 +4,14 @@
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 
+namespace agl::env {
+
+template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareImpl>::createInstance(sead::Heap*);
+template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareImpl::Preset>::createInstance(sead::Heap*);
+template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareRig>::createInstance(sead::Heap*);
+
+}  // namespace agl::env
+
 namespace agl::fx {
 
 /// Returns the Ofx instance of type T with the given index, or nullptr if there is none.
