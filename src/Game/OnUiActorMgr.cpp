@@ -594,4 +594,6 @@ void OnUiActorMgr::equipWeapon(const sead::SafeString& name) {
         &params, nullptr, 2);
 }
 
+void OnUiActorMgr::initAfterHeapAdjust() {}
+
 }  // namespace uking
