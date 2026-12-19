@@ -38,6 +38,12 @@ public:
     /// texture that has no dynamic texture allocated.
     const TextureData& getTextureData() const { return mTextureData; }
 
+    /// The registered NVN sampler the texture is read with.
+    const driver::NVNsampler_& getSampler() const { return mSampler; }
+
+    /// The registered sampler id the GPU reads the sampler state from.
+    s32 getSamplerId() const { return mSampler.getSamplerId(); }
+
 private:
     mutable driver::NVNsampler_ mSampler;  // 0x000
     mutable TextureData mTextureData;      // 0x010
