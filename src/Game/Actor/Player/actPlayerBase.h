@@ -520,8 +520,11 @@ public:
 
     u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
     /// Countdown timer used by the player's actions, started from their static time parameters.
-    ksys::Timer mActionTimer;   // 0x1844
-    u8 _1850[0x1868 - 0x1850];  // 0x1850
+    ksys::Timer mActionTimer;  // 0x1844
+    /// Timer that measures how long the player has been pulling the Master Sword. It advances
+    /// one frame per frame and is rebased by the pull action every time the interval has elapsed.
+    ksys::Timer mSwordPullTimer;  // 0x1850
+    u8 _185c[0x1868 - 0x185c];    // 0x185c
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c
@@ -556,5 +559,8 @@ namespace uking {
 
 /// @return whether @a controller's action button is triggering the given action.
 bool isPlayerActionButtonTrig(sead::Controller* controller, s32 action);
+
+/// @return whether @a controller's action button is being held for the given action.
+bool isPlayerActionButtonHold(sead::Controller* controller, s32 action);
 
 }  // namespace uking
