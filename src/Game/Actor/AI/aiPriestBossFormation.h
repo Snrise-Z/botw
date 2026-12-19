@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include "Game/Actor/AI/aiMessageSenderPriestBossFormation.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::act {
@@ -22,12 +23,13 @@ public:
 
     bool isChangeable() const override;
 
-    // The virtuals below have not been decompiled yet. They are declared so that the overrides
-    // in the derived classes land on the same vtable slots as in the original.
+protected:
+    void calc_() override;
+
     virtual void updateFormationPhase(uking::act::PriestBossMetaAIUnit* unit);
     virtual void notifyFormationStepFinished(uking::act::PriestBossMetaAIUnit* unit);
     virtual bool checkFormationStepFinished();
-    virtual bool shouldChangeToWaitAfterStep();
+    virtual bool shouldChangeToWaitAfterStep() const;
     virtual void getFormationTargetPos(sead::Vector3f* out);
     virtual void changeToAttack();
     virtual void changeToFormationDisappear();
@@ -37,14 +39,12 @@ public:
     virtual void changeToCloneErase();
     virtual void changeToAfterAttack();
 
-protected:
-    void calc_() override;
-
     // aitree_variable at offset 0x38
     void* mPriestBossMetaAIUnit_a{};
-    // The formation state and the formation message sender that follow the AI tree variable have
-    // not been modelled yet.
-    u8 _40[0x80 - 0x40];  // 0x40
+    // 0x40: id of the formation the boss is currently running
+    s32 mFormationId = -1;
+    // 0x48: reports the formation slot occupied by this actor to the boss
+    MessageSenderPriestBossFormation mMessageSender;
 };
 KSYS_CHECK_SIZE_NX150(PriestBossFormation, 0x80);
 
