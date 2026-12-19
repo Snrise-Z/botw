@@ -32,7 +32,11 @@ struct ParticleSystemCoreState {
     /// `1 << ParticlePass`. ParticleMgr::isNeedDraw tests it per core.
     u32 mGroupPassMask[0x40];  // 0x008
 
-    u8 _108[0x5f0 - 0x108];
+    /// The shader type the particle draw lists of the core are drawn with; it is a
+    /// ParticleShaderType value and is only set while a draw list is drawn.
+    s32 mShaderType;  // 0x108
+
+    u8 _10c[0x5f0 - 0x10c];
 
     /// The texture ids the system reads the particle textures with, or -1 when no texture is
     /// registered for the slot.

@@ -1,5 +1,6 @@
 #include "gsys/gsysParticleMgr.h"
 
+#include <gfx/seadTextWriter.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
 #include <nn/gfx/gfx_CommandBuffer.h>
@@ -9,6 +10,7 @@
 #include <nvn/nvn.h>
 #include <nvn/nvn_FuncPtrInline.h>
 #include <prim/seadTypedBitFlag.h>
+#include <time/seadTickSpan.h>
 
 #include <cstring>
 
@@ -21,11 +23,19 @@
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneContext.h"
 #include "gsys/gsysModelUnit.h"
+#include "gsys/gsysParticleCS.h"
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
 
 namespace gsys {
+
+/// Selects the shader type of the particle draw lists that are drawn with the normal shader type;
+/// values outside 0 to 2 are ignored.
+s32 sShaderTypeOverride = -1;
+
+/// The time kind that measures the draw step; the kinds before it measure the calculation steps.
+constexpr s32 cDrawTimeKind = ParticleMgr::cNumTimeKinds - 1;
 
 /// Overrides the calculation scale of every particle group when it is not negative.
 f32 sCalcScaleOverride = -1.0f;
@@ -516,6 +526,149 @@ void ParticleMgr::getModelRootMtx(sead::Matrix34f* mtx, const sead::SafeString& 
         break;
     }
     model_mgr->mModelCalcCS.unlock();
+}
+
+// NON_MATCHING: codegen only (1032 vs 1040 bytes). The particle system's draw callback is
+// declared in the header but not implemented in this translation unit yet, so its address and the
+// shader type override variable are reached through the module's global offset table instead of
+// locally. The range test that selects the override's shader type is compiled as a single
+// unsigned comparison instead of a sign test followed by a comparison, the sign extension of the
+// core index for the per-core render state is materialized differently in the two shader type
+// branches, and the temporaries are assigned to other registers and stack slots. The operations,
+// the order of the calls and the control flow are the same.
+void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
+                           const ParticleDrawArg* arg, bool param) {
+    // The particle draw lists of a skipped frame are not drawn.
+    if (mFlags.isAnyOn({Flag::SkipFrame, Flag::SkipDraw}))
+        return;
+
+    const u32 core_index = sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
+
+    // The draw step is measured as the last time kind, which drawCpuLoadMin() shows as the draw
+    // load.
+    {
+        const u32 time_index =
+            sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
+        if (!mCoreTimeSuspended[time_index]) {
+            mCoreTimeKind[time_index] = cDrawTimeKind;
+            mCoreStartTick[time_index] = nn::os::GetSystemTick().GetInt64Value();
+        }
+    }
+
+    // The particles of the draw list need the shader mode of the pass they are drawn in.
+    if (draw_context->mShaderMode != agl::cShaderMode_UniformBlock ||
+        draw_context->mForceShaderModeChange != arg->mShaderMode) {
+        draw_context->changeShaderMode(agl::cShaderMode_UniformBlock,
+                                       static_cast<agl::ShaderOptimizeType>(arg->mShaderMode));
+    }
+
+    // The particle system keeps the view a core draws the particles for in its render state.
+    {
+        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
+        const s32 core_id = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+        if (layout->mCoreStates.size() > core_id)
+            layout->mCoreStates.unsafeGet(core_id)->mViewMask = 1u << arg->mViewIndex;
+    }
+
+    // The water compute shader has to fill its buffer before the draw lists are drawn.
+    if (arg->mPass == ParticlePass::Water) {
+        mCoreTimeSuspended[core_index] = true;
+        ParticleCS::prepareWater(draw_context, this, const_cast<ParticleDrawArg*>(arg), groups,
+                                 count);
+        mCoreTimeSuspended[core_index] = false;
+    }
+
+    // The particle system's draw callback reads the shader type of the draw list from the render
+    // state of the core; the override only selects a shader type for the draw lists that are
+    // drawn with the normal one.
+    if (arg->mShaderType == ParticleShaderType::Normal) {
+        if (sShaderTypeOverride >= 0 && sShaderTypeOverride <= 2) {
+            auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
+            if (layout->mCoreStates.size() > static_cast<s32>(core_index))
+                layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+                    sShaderTypeOverride;
+        }
+    } else if (arg->mShaderType <= ParticleShaderType::AlphaTest) {
+        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
+        if (layout->mCoreStates.size() > static_cast<s32>(core_index)) {
+            layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+                static_cast<s32>(arg->mShaderType);
+        }
+    }
+
+    mPtclSystem->beginRender(draw_context->getCommandBuffer(), arg->mProjectionMatrix,
+                             arg->mViewMatrix, arg->mCameraPosition, arg->mNear, arg->mFar,
+                             arg->mFrustumFovy);
+
+    if (mDrawCallback != nullptr)
+        mDrawCallback(mPtclSystem, arg);
+
+    // The particles of the draw list are drawn on the core the game runs on.
+    for (s32 i = 0; i < count; ++i)
+        mPtclSystem->AddSortBuffer(sead::CoreInfo::getCurrentCoreId(), groups[i], mask);
+
+    // Group 0x3f holds the emitters of the model scene, which the draw list draws as well.
+    if (param)
+        mPtclSystem->AddSortBuffer(sead::CoreInfo::getCurrentCoreId(), 0x3f, mask);
+
+    // The particle system asks the particle manager to draw the emitters of the draw list.
+    reinterpret_cast<ParticleSystemLayout*>(mPtclSystem)->mDrawEmitterProfilerCallback =
+        &ParticleMgr::drawEmitter;
+
+    mPtclSystem->DrawSortBuffer(sead::CoreInfo::getCurrentCoreId(),
+                                draw_context->getCommandBuffer(), true,
+                                const_cast<ParticleDrawArg*>(arg));
+
+    // The shader type of the core is only set while the draw list is drawn.
+    {
+        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
+        if (layout->mCoreStates.size() > static_cast<s32>(core_index)) {
+            layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+                static_cast<s32>(ParticleShaderType::Normal);
+        }
+    }
+
+    if (arg->mPass == ParticlePass::Water)
+        ParticleCS::disorganizeWater(this, const_cast<ParticleDrawArg*>(arg));
+
+    // Pass 0xe has no enumerator in ParticlePass yet; it is the other pass of the metaball
+    // effect.
+    if (arg->mPass == ParticlePass::OpaMask || arg->mPass == static_cast<ParticlePass>(0xe))
+        ParticleCS::disorganizeMetaball(this, const_cast<ParticleDrawArg*>(arg));
+
+    // End the measurement of the draw step.
+    {
+        const u32 time_index =
+            sCoreIndexTable[static_cast<s32>(sead::CoreInfo::getCurrentCoreId())];
+        if (!mCoreTimeSuspended[time_index]) {
+            const u64 tick = nn::os::GetSystemTick().GetInt64Value();
+            const s32 kind = mCoreTimeKind[time_index];
+            mCoreTimes[kind] += tick - mCoreStartTick[time_index];
+            mCoreTimeKind[time_index] = -1;
+        }
+    }
+}
+
+// The percentages are shown relative to one frame at 60 fps.
+static constexpr f32 cFrameTimeMs = 1000.0f / 60.0f;
+
+/// Draws how much of a frame's time the particle calculation and the particle draw of the previous
+/// frame took.
+void ParticleMgr::drawCpuLoadMin(sead::TextWriter* writer) {
+    sead::FixedSafeString<256> text;
+
+    // The calculation time is the sum of every time kind before the draw kind.
+    u64 calc_ticks = 0;
+    for (s32 i = 0; i < cDrawTimeKind; ++i)
+        calc_ticks += mPrevCoreTimes[i];
+
+    const sead::TickSpan calc_span(calc_ticks);
+    const sead::TickSpan draw_span(mPrevCoreTimes[cDrawTimeKind]);
+
+    text.format("Calc:%5.2f％ Draw:%5.2f％\n",
+                static_cast<f32>(calc_span.toMicroSeconds()) / 1000.0f / cFrameTimeMs * 100.0f,
+                static_cast<f32>(draw_span.toMicroSeconds()) / 1000.0f / cFrameTimeMs * 100.0f);
+    writer->printf(text.cstr());
 }
 
 }  // namespace gsys
