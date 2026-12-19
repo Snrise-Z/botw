@@ -5,6 +5,7 @@
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "Game/UI/uiDurationTimer.h"
+#include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -16,7 +17,6 @@ class IDelegateR;
 namespace eui {
 class Animator;
 class CapturePane;
-class LayoutEx;
 class TraceGaugeControl;
 }  // namespace eui
 
@@ -24,7 +24,7 @@ namespace uking::ui {
 
 /// One of the stamina gauges of the main screen: either the main stamina wheel or the extra
 /// stamina wheel. The subclasses provide the stamina values, the gauge range and the visibility
-/// rules, this class drives the gauge control and the gauge's animators.
+/// rules; this class drives the gauge control and the gauge's animators.
 class StaminaGaugePart {
     SEAD_RTTI_BASE(StaminaGaugePart)
 
@@ -38,15 +38,15 @@ public:
     /// @return the number of ring panes ("N_Capture_xx") the gauge's layout contains.
     virtual s32 getCapturePaneCount() const;
     /// @return the stamina value the gauge displays.
-    virtual f32 getValue() const;
+    virtual f32 getValue() const = 0;
     /// @return the maximum stamina value.
-    virtual f32 getMaxValue() const;
+    virtual f32 getMaxValue() const = 0;
     /// @return the stamina value that corresponds to a completely full gauge.
-    virtual f32 getGaugeRange() const;
+    virtual f32 getGaugeRange() const = 0;
     /// @return the frame rate the size animation plays at for the given maximum stamina value.
-    virtual f32 calcSizeAnimRate(f32 max_value) const;
+    virtual f32 calcSizeAnimRate(f32 max_value) const = 0;
     /// @return whether the gauge should be shown.
-    virtual bool shouldShow() const;
+    virtual bool shouldShow() const = 0;
     /// Hook called every frame, right after the gauge control has been updated.
     virtual void onUpdateHook();
     /// Hook called when the gauge's layout starts opening.
@@ -119,6 +119,19 @@ public:
 private:
     /// Opens or closes the gauge's layout depending on whether the gauge should be shown.
     void updateLayoutVisibility();
+
+    /// @return whether the gauge's layout is playing its open animation or has finished opening.
+    bool isOpenedOrOpening() const {
+        return mLayout && (mLayout->mAnimState == 1 || mLayout->mAnimState == 2);
+    }
+    /// @return whether the gauge's layout has finished opening.
+    bool isOpened() const { return mLayout && mLayout->mAnimState == 2; }
+    /// @return whether the gauge's layout is closed or is playing its close animation.
+    bool isClosedOrClosing() const {
+        return !mLayout || mLayout->mAnimState == 0 || mLayout->mAnimState == 3;
+    }
+    /// @return whether the gauge's layout is fully closed.
+    bool isClosed() const { return !mLayout || mLayout->mAnimState == 0; }
 
 protected:
     eui::LayoutEx* mLayout = nullptr;             // 0x08

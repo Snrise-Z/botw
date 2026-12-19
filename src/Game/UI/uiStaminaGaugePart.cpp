@@ -9,7 +9,6 @@
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/RuneMgr.h"
 #include "Game/UI/uiManager.h"
-#include "Game/UI/uiPendingExtraEnergy.h"
 #include "Game/UI/uiScreenEx.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/System/UI/euiAnimator.h"
@@ -126,7 +125,7 @@ void StaminaGaugePart::stateTrackValue() {
     updateLayoutVisibility();
     onUpdateHook();
 
-    if (!mLayout || mLayout->mAnimState == 0)
+    if (isClosed())
         return;
 
     setTargetValue(mValue);
@@ -162,19 +161,19 @@ void StaminaGaugePart::stateTrackValue() {
 }
 
 void StaminaGaugePart::closeAndResetLayout() {
-    if (mLayout && (mLayout->mAnimState == 1 || mLayout->mAnimState == 2))
+    if (isOpenedOrOpening())
         mLayout->startAnimCloseImpl_(false, false);
-    if (mLayout && mLayout->mAnimState != 0)
+    if (!isClosed())
         mLayout->startAnimCloseImpl_(false, true);
 
     hidePaneAndQueueMaybe(mLayout->GetPane());
 }
 
 void StaminaGaugePart::startCloseAnim(bool force) {
-    if (mLayout && (mLayout->mAnimState == 1 || mLayout->mAnimState == 2))
+    if (isOpenedOrOpening())
         mLayout->startAnimCloseImpl_(false, false);
 
-    if (force && mLayout && mLayout->mAnimState != 0)
+    if (force && !isClosed())
         mLayout->startAnimCloseImpl_(false, true);
 }
 
@@ -216,7 +215,7 @@ void StaminaGaugePart::update() {
         sPendingExtraEnergy.mPending = false;
     }
 
-    if (mLayout && mLayout->mAnimState != 0) {
+    if (!isClosed()) {
         for (eui::CapturePane& pane : mRingPanes)
             pane.mCaptureRequested = 1;
     }
@@ -312,21 +311,21 @@ void StaminaGaugePart::updateLayoutVisibility() {
         }
 
         if (mLayout) {
-            if (mLayout->mAnimState == 0 || mLayout->mAnimState == 3) {
+            if (isClosedOrClosing()) {
                 resyncToCurrentValue();
                 mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0), true);
                 onOpenHook();
             }
 
-            if (should_open && !(mLayout && mLayout->mAnimState == 2))
+            if (should_open && !isOpened())
                 mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1), true);
         }
     } else {
         const bool should_close = isAppCameraModeActiveMaybe() || !isMainScreenHudVisible();
 
-        if (mLayout && (mLayout->mAnimState == 1 || mLayout->mAnimState == 2))
+        if (isOpenedOrOpening())
             mLayout->startAnimCloseImpl_(false, false);
-        if (should_close && mLayout && mLayout->mAnimState != 0)
+        if (should_close && !isClosed())
             mLayout->startAnimCloseImpl_(false, true);
     }
 }
@@ -457,7 +456,7 @@ void StaminaGaugePart::show(bool force, bool resync) {
     if (!mLayout)
         return;
 
-    if (mLayout->mAnimState == 0 || mLayout->mAnimState == 3) {
+    if (isClosedOrClosing()) {
         if (resync)
             resyncToCurrentValue();
 
@@ -465,7 +464,7 @@ void StaminaGaugePart::show(bool force, bool resync) {
         onOpenHook();
     }
 
-    if (force && !(mLayout && mLayout->mAnimState == 2))
+    if (force && !isOpened())
         mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(1), true);
 }
 
