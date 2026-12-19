@@ -24375,7 +24375,7 @@ Address,Quality,Size,Name
 0x00000071003b3340,O,000084,_ZN5uking2ai15EnemyRoamSelectC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x00000071003b3394,O,000008,_ZN5uking2ai15EnemyRoamSelect5init_EPN4sead4HeapE
 0x00000071003b339c,O,000900,_ZN5uking2ai15EnemyRoamSelect6enter_EPN4ksys3act2ai15InlineParamPackE
-0x00000071003b3720,U,000300,
+0x00000071003b3720,U,000300,uking::ai::EnemyRoamSelect::isNotReturn
 0x00000071003b384c,U,000424,uking::ai::findLinkedEnemyViewActor
 0x00000071003b39f4,O,001852,_ZN5uking2ai15EnemyRoamSelect5calc_Ev
 0x00000071003b4130,O,000008,_ZN5uking2ai15EnemyRoamSelect6leave_Ev
@@ -45845,11 +45845,11 @@ Address,Quality,Size,Name
 0x00000071006f4cf0,O,000264,_ZN5uking3act11CarriedData5resetEv
 0x00000071006f4df8,m,000312,_ZN5uking3act11CarriedData25updateNoContactFrameCountEv
 0x00000071006f4f30,O,000072,_ZN5uking3act11CarriedData24updateLiftOffsetMtxMaybeEv
-0x00000071006f4f78,U,001012,uking::act::CarriedData::checkDynamicBodyBetweenCarrier
-0x00000071006f536c,U,000080,uking::act::CarriedData::registerContactPointCallbackIfBlocked
-0x00000071006f53bc,U,000148,uking::act::CarriedData::updateContactPointCallback
-0x00000071006f5450,U,000052,uking::act::CarriedData::unregisterContactPointCallback
-0x00000071006f5484,U,000100,uking::act::CarriedData::updateIsDroppedFlag
+0x00000071006f4f78,m,001012,_ZN5uking3act11CarriedData30checkDynamicBodyBetweenCarrierERKN4sead8Matrix34IfEE
+0x00000071006f536c,O,000080,_ZN5uking3act11CarriedData37registerContactPointCallbackIfBlockedEv
+0x00000071006f53bc,O,000148,_ZN5uking3act11CarriedData26updateContactPointCallbackEv
+0x00000071006f5450,O,000052,_ZN5uking3act11CarriedData30unregisterContactPointCallbackEv
+0x00000071006f5484,O,000100,_ZN5uking3act11CarriedData19updateIsDroppedFlagEv
 0x00000071006f54e8,U,000004,nullsub_2304
 0x00000071006f54ec,U,000076,uking::act::ensureFreeMovingState
 0x00000071006f5538,U,000076,uking::act::ensureInAirState
@@ -91385,7 +91385,7 @@ Address,Quality,Size,Name
 0x0000007101162fe8,U,000092,
 0x0000007101163044,U,000096,
 0x00000071011630a4,U,000092,
-0x0000007101163100,U,000096,
+0x0000007101163100,U,000096,ksys::as::Sequence::setRate
 0x0000007101163160,U,000092,
 0x00000071011631bc,U,000020,
 0x00000071011631d0,U,000012,
@@ -91404,7 +91404,7 @@ Address,Quality,Size,Name
 0x00000071011637d8,U,000020,
 0x00000071011637ec,U,000044,
 0x0000007101163818,U,000036,
-0x000000710116383c,U,000044,
+0x000000710116383c,U,000044,ksys::as::startASCallback2
 0x0000007101163868,U,000036,
 0x000000710116388c,U,000044,
 0x00000071011638b8,U,000036,
