@@ -41,16 +41,16 @@ struct AutoPlacementFlowRes {
     ~AutoPlacementFlowRes();
 
     bool load(s32 idx, sead::Heap* heap);
-    void start(AutoPlacement* placement, const sead::SafeString& unit_name, int*);
+    void start(AutoPlacement* placement, const char* unit_name, const u16* spawn_location);
 
     ksys::res::Handle handle;              // 0x000
     sead::SafeString evfl_name;            // 0x050
     evfl::FlowchartContext flowchart_ctx;  // 0x060
     AutoPlacement* placement = nullptr;    // 0x0f0
     sead::SafeString unit_name;            // 0x0f8
-    u8 idx = 0xFF;                         // 0x108
+    s8 idx = -1;                           // 0x108
     s8 placement_type = 0;                 // 0x109
-    u16 _10a = 0;                          // 0x10a
+    u16 spawn_location = 0;                // 0x10a
     NamePool mNamePool;                    // 0x110
 };
 KSYS_CHECK_SIZE_NX150(AutoPlacementFlowRes, 0x430);

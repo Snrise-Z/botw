@@ -114,6 +114,8 @@ public:
         sead::IDelegate1R<const gsys::ModelUnitCallbackArg&, bool>* callback);
     void auto16();
     bool someFlagCheck() const;
+    /// Returns whether the static compound at @a pos has finished loading.
+    bool isStaticCompoundReady(const sead::Vector3f* pos, bool check);
 
     void threadFn(sead::Thread* thread, sead::MessageQueue::Element msg);
     // 0x00000071011eb4dc

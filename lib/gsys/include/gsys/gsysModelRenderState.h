@@ -25,7 +25,6 @@ public:
     /// The pass the material belongs to.
     u8 getPassType() const { return mPassType; }
 
-private:
     /// The render state mode the material is drawn with. The values 3 and 4 are the ones a
     /// material gets when its pass is overridden.
     enum class Mode : u8 {
@@ -37,6 +36,11 @@ private:
         Custom = 5,
     };
 
+    /// The mode the material is drawn with, after its pass override was applied. The mode is stored
+    /// in the low three bits of the field.
+    Mode getMode() const { return static_cast<Mode>(static_cast<u8>(mMode) & 0x7); }
+
+private:
     /// The faces a material is drawn for. Note that this is a different ordering from
     /// ModelEnum::DisplayFaceType, which only names the render info values.
     enum class FaceType : u8 {
