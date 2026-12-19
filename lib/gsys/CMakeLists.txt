@@ -89,6 +89,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelShaderHolder.h
   include/gsys/gsysModelShaderVariationKey.h
   include/gsys/gsysModelSharedResource.h
+  include/gsys/gsysModelUnitCallbackArg.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelViewLodData.h
