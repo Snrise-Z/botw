@@ -1,11 +1,21 @@
 #include "Game/Actor/Action/actionControllerRumble.h"
 
+#include <math/seadMathCalcCommon.h>
+
+#include "KingSystem/System/Rumble.h"
+
 namespace uking::action {
 
 ControllerRumble::ControllerRumble(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 void ControllerRumble::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    setFinished();
+
+    mPattern = *mPattern_s;
+    mCount = sead::Mathi::max(*mCount_d, 1);
+
+    if (auto* rumble = ksys::Rumble::instance())
+        rumble->start(mPattern, mCount);
 }
 
 void ControllerRumble::loadParams_() {
