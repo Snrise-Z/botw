@@ -1,11 +1,24 @@
 #pragma once
 
+#include <container/seadRingBuffer.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
+#include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
+#include "Game/Actor/System/actMessageReceiverBossBattleRoomRotate.h"
+#include "Game/Actor/System/actMessageReceiverPriestBossBananaMode.h"
+#include "Game/Actor/System/actMessageReceiverPriestBossIronBallCtrl.h"
+#include "Game/Actor/System/actMessageReceiverPriestBossPhaseEndState.h"
 #include "Game/Actor/actAITreeVariableBase.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverId.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys {
+class Message;
+}
 
 namespace sead {
 class Heap;
@@ -26,6 +39,7 @@ class PriestBoss;
 namespace uking::act {
 
 class PriestBossMetaAIUnit;
+class PriestBossSearchBase;
 
 /// Searches an AI tree for the Priest Boss node that owns `unit`.
 uking::ai::PriestBoss* findPriestBossAiInTree(PriestBossMetaAIUnit* unit,
@@ -44,6 +58,16 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(PartsActorCreateArg, 0x30);
 
+    /// The bits of the unit's state flag word that are named so far, in bit order. The word also
+    /// uses bits 11 and 15, which PriestBossMetaAIRoot::notifyUnitAndEntriesOnPlayerValueChange
+    /// sets from the player value and from a player vtable call; those are not modelled as
+    /// enumerators yet. Bit 2 is not referenced by any decompiled code, so it is kept as Unused
+    /// to keep the following enumerators on their original bit numbers.
+    SEAD_ENUM(Flag, IsSyncMode, IsCloneDamaged, Unused, IsCloneAttackEnabled, IsClonesSpawned,
+              HasBattleArea, IsBossBattleRoomRotating, HasBaitItem, IsBananaMode,
+              IsBananaModeStarted, IsBananaModeRequested)
+    static_assert(Flag::IsClonesSpawned == 4);
+
     ~PriestBossMetaAIUnit() override;
 
     /// Acquires the entry actor with the given index into @a accessor.
@@ -55,10 +79,39 @@ public:
     bool acquireActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
     /// Returns whether @a actor is one of the two entry actors of the unit's current attack.
-    /// The body (0x710071a06c) has not been decompiled yet; only its signature is known.
-    bool isPairedEntryActorInCalc(const ksys::act::Actor* actor) const;
+    bool isPairedEntryActorInCalc(ksys::act::Actor* actor) const;
 
     bool createPartsActors(sead::Heap* heap, const PartsActorCreateArg& arg);
+
+    /// Returns the kind of search that the unit's active search behaviour performs.
+    s32 getSearchKind() const;
+    /// Returns the synchro attack type of the unit's active search, or 0 if there is none.
+    s32 getSynchroAttackTypeMaybe() const;
+    /// Returns the formation id of the unit's active search, or -1 if there is none.
+    s32 getFormationIdMaybe() const;
+    /// Returns the search slot state of the entry actor with the given index.
+    s32 getEntrySearchSlotState(s32 index) const;
+    /// Computes the search point for the entry actor with the given index.
+    bool getFormationPosMaybe(sead::Vector3f* out, s32 index) const;
+    /// Returns the unit number the search assigned to the entry actor with the given index.
+    s32 getFormationUnitNumber(s32 index) const;
+    /// Records a pair of entry actor indices for the unit's current attack.
+    void pushEntryIndexPair(s32 index_a, s32 index_b);
+    /// Returns whether the iron ball has been hit often enough.
+    bool isIronBallHitCountReachedMaybe() const;
+    /// Returns whether the iron ball's wait-thunder time has elapsed.
+    bool isAttackStartTimeMaybe() const;
+    /// Advances the wait-thunder and reflected-iron-ball timers.
+    void updatePhaseTimers();
+    /// Returns whether the iron ball's attack timer has elapsed.
+    bool isAttackTimerUp() const;
+    /// Advances the iron ball's attack timer.
+    void updateAttackTimer();
+    /// Returns whether the actor behind @a accessor is the reflected iron ball the unit tracks.
+    bool isReflectedIronBallMaybe(const ksys::act::ActorLinkConstDataAccess* accessor);
+
+    /// Handles the boss part messages addressed to the unit.
+    virtual bool handleReceivedMessages(const ksys::Message& message);
 
 private:
     struct EntryActor {
@@ -68,25 +121,84 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(EntryActor, 0xf0);
 
+    /// A pair of entry actor indices recorded for the unit's current attack.
+    struct EntryIndexPair {
+        s32 a = 0;  // 0x00
+        s32 b = 0;  // 0x04
+    };
+    KSYS_CHECK_SIZE_NX150(EntryIndexPair, 0x08);
+
+    /// Per-phase bookkeeping for the boss's phase end state messages.
+    struct PhaseStateCount {
+        u8 initialized = 0;  // 0x00
+        u8 count = 0;        // 0x01
+        u8 _02;              // 0x02
+    };
+    KSYS_CHECK_SIZE_NX150(PhaseStateCount, 0x03);
+
     static constexpr s32 cNumEntries = 33;
 
-    s32 mNumEntries = 0;                     // 0x08
-    u8 _0c[0x10 - 0x0c];                     // 0x0c
-    EntryActor* mEntries = nullptr;          // 0x10
-    ksys::act::BaseProcLink mMainActorLink;  // 0x18
-    u8 _28[0x2b0 - 0x28];                    // 0x28
-    sead::FixedSafeString<128> mArrowName;   // 0x2b0
-    u8 _348[0x350 - 0x348];                  // 0x348
-    u64 _350 = 0;                            // 0x350
-    u32 _358 = 0;                            // 0x358
-    u8 _35c[0x3e0 - 0x35c];                  // 0x35c
-    u64 _3e0 = 0;                            // 0x3e0
-    u32 _3e8 = 0;                            // 0x3e8
-    u8 _3ec[0x438 - 0x3ec];                  // 0x3ec
-    f32 mGiantImpulseThresholdLv2 = 0;       // 0x438
-    f32 mGiantImpulseDamageLv2 = 0;          // 0x43c
-    f32 mGiantImpulseDamageLv3 = 0;          // 0x440
-    u8 _444[0x448 - 0x444];                  // 0x444
+    /// Returns the entry actor with the given index, or the first entry if it is out of range.
+    EntryActor* getEntry(s32 index) const {
+        return static_cast<u32>(index) < static_cast<u32>(mNumEntries) ? &mEntries[index] :
+                                                                         &mEntries[0];
+    }
+
+    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
+
+    s32 mNumEntries = 0;                       // 0x08
+    u8 _0c[0x10 - 0x0c];                       // 0x0c
+    EntryActor* mEntries = nullptr;            // 0x10
+    ksys::act::BaseProcLink mMainActorLink;    // 0x18
+    ksys::act::BaseProcLink mTargetActorLink;  // 0x28
+    u8 _38[0x3c - 0x38];                       // 0x38
+    /// Index of the Priest Boss phase that is currently active.
+    s32 mPhase = 0;       // 0x3c
+    u8 _40[0x78 - 0x40];  // 0x40
+    /// Flags controlling the unit's state.
+    sead::BitFlag<u32> mFlags{};  // 0x78
+    u8 _7c[0x88 - 0x7c];          // 0x7c
+    /// The search behaviour the unit is currently running.
+    PriestBossSearchBase* mSearch = nullptr;  // 0x88
+    u8 _90[0x1a0 - 0x90];                     // 0x90
+    /// Transceiver id of the actor that runs the boss battle room, i.e. the destination of the
+    /// "rotate the room" messages the boss parts send.
+    ksys::MesTransceiverId mBossBattleRoomTransceiverId;                // 0x1a0
+    MessageReceiverBossBattleRoomRotate mBossBattleRoomRotateReceiver;  // 0x1b8
+    /// The rotation of the running boss battle room rotation.
+    MessageReceiverBossBattleRoomRotate::Rotation mBossBattleRoomRotation;  // 0x200
+    MessageReceiverPriestBossBananaMode mBananaModeReceiver;                // 0x208
+    u8 _248;                                                                // 0x248
+    PhaseStateCount mPhaseStateCounts[5];                                   // 0x249
+    MessageReceiverPriestBossPhaseEndState mPhaseEndStateReceiver;          // 0x258
+    u8 _2a8[0x2b0 - 0x2a8];                                                 // 0x2a8
+    sead::FixedSafeString<128> mArrowName;                                  // 0x2b0
+    /// Number of iron ball hits required to reach the threshold.
+    s32 mIronBallHitCountRequired = 0;  // 0x348
+    /// Number of times the iron ball has been hit.
+    s32 mIronBallHitCount = 0;  // 0x34c
+    /// Counts down from the iron ball's wait-thunder time.
+    ksys::Timer mWaitThunderTimer;  // 0x350
+    /// Counts down while the iron ball attack is active.
+    ksys::Timer mAttackTimer;                                     // 0x35c
+    MessageReceiverPriestBossIronBallCtrl mIronBallCtrlReceiver;  // 0x368
+    f32 mWaitThunderDuration = 0;                                 // 0x3c8
+    u8 _3cc;                                                      // 0x3cc
+    /// The iron ball the unit is tracking after it was reflected.
+    ksys::act::BaseProcLink mReflectedIronBallLink;  // 0x3d0
+    /// Counts down the remaining time the reflected iron ball is tracked.
+    ksys::Timer mReflectedIronBallTimer;  // 0x3e0
+    u8 _3ec[0x3f0 - 0x3ec];               // 0x3ec
+    /// Ring buffer of pairs of entry actor indices (see pushEntryIndexPair).
+    sead::RingBuffer<EntryIndexPair> mEntryIndexPairs;  // 0x3f0
+    /// Backing array of mEntryIndexPairs. In the original it directly follows the 0x14-byte ring
+    /// buffer at 0x404; sead's ring buffer has four bytes of tail padding, so it lands here.
+    u64 mEntryIndexPairBuffer[6];       // 0x408
+    f32 mGiantImpulseThresholdLv2 = 0;  // 0x438
+    f32 mGiantImpulseDamageLv2 = 0;     // 0x43c
+    f32 mGiantImpulseDamageLv3 = 0;     // 0x440
+    u8 _444[0x448 - 0x444];             // 0x444
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 
