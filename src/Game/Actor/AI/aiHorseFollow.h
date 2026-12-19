@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,18 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    virtual void calcFollowPos(sead::Vector3f* out, const sead::Vector3f& a,
+                               const sead::Vector3f& b, const sead::Vector3f& c,
+                               const sead::Vector3f& d);
+    virtual f32 updateFollowState();
+    virtual bool shouldStopOnChildEnd();
+    virtual bool shouldPassTargetPos();
+    /// Returns the local offset the follower should keep from the target, or the static parameter
+    /// if the actor has no actor-specific offset.
+    virtual const sead::Vector3f* getSelfPositionOffsetLocal();
+
     // static_param at offset 0x38
     const float* mDistanceSuccessEnd_s{};
     // static_param at offset 0x40
@@ -52,6 +65,13 @@ protected:
     float* mDistanceKept_d{};
     // dynamic_param at offset 0xc0
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+private:
+    /* 0xc8 */ u8 _c8[0xc]{};
+    /* 0xd4 */ s32 _d4 = -1;
+    /* 0xd8 */ u16 _d8 = 0xffff;
+    /* 0xda */ u8 _da = 0;
 };
+KSYS_CHECK_SIZE_NX150(HorseFollow, 0xe0);
 
 }  // namespace uking::ai
