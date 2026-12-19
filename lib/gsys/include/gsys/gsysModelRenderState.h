@@ -62,6 +62,6 @@ private:
     u32 mRenderInfoBoolFlags;                // 0x10
     sead::GraphicsContext mGraphicsContext;  // 0x14
 };
-KSYS_CHECK_SIZE_NX150(ModelRenderState, 0x90);
+KSYS_CHECK_SIZE_NX150(ModelRenderState, 0x88);
 
 }  // namespace gsys
