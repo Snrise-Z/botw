@@ -5,6 +5,8 @@
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
+#include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -43,7 +45,7 @@ class Renderer;
 ///
 /// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
 /// declared here with just the interface and layout the decompiled callers need.
-class Layer {
+class Layer : public sead::IDisposer, public sead::hostio::Node {
 public:
     Layer();
     virtual ~Layer();
@@ -135,13 +137,6 @@ public:
         sead::FixedSafeString<256> mText;          // 0x3c8
     };
     KSYS_CHECK_SIZE_NX150(DebugInfo, 0x4e0);
-
-    // 0x08: not decompiled yet.
-    u8 _8[0x8];  // 0x08
-    /// The frame buffer that this layer is rendered into.
-    sead::LogicalFrameBuffer* mFrameBuffer;  // 0x10
-    // 0x18: not decompiled yet.
-    u8 _18[0x28 - 0x18];  // 0x18
 
     /// The renderer that owns this layer.
     Renderer* mRenderer;  // 0x28
