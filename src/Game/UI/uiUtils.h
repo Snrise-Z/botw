@@ -553,6 +553,13 @@ bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
 /// @return whether the UI state with the given ID is active.
 bool isUiStateIdActive(s32 id);
 
+/// @return whether the Sheikah Slate camera (selfie) mode is active.
+bool isSheikahCameraModeActive();
+
+/// @return whether the player is not on the main map. The original implementation always returns
+/// false; the body (0x7100a9bfa8) has not been decompiled yet.
+bool return0();
+
 /// @return whether the rune selected in the rune manager matches the given item (rune) type.
 bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
 
