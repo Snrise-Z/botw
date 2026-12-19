@@ -19,6 +19,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Updates #mFloatSpeedY from the controller's vertical velocity.
+    void calcFloatSpeedY();
+
     // static_param at offset 0x20
     const float* mInWaterDepth_s{};
     // static_param at offset 0x28
@@ -38,5 +41,6 @@ protected:
     // 0x54
     ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(WaterFloatBase, 0x60);
 
 }  // namespace uking::action
