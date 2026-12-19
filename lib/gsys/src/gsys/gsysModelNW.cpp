@@ -19,16 +19,16 @@
 #include <nn/g3d/g3d_Sphere.h>
 #include <prim/seadSafeString.h>
 
+#include <nn/g3d/g3d_ResMaterialData.h>
+#include <nn/g3d/g3d_ResModelData.h>
+#include <nn/g3d/g3d_ResVertex.h>
+#include <nn/g3d/g3d_SkeletonData.h>
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
 #include "gsys/gsysModelUnitDrawArray.h"
-#include "nn/g3d/ResMaterialData.h"
-#include "nn/g3d/ResModelData.h"
-#include "nn/g3d/ResVertex.h"
-#include "nn/g3d/SkeletonData.h"
 
 namespace gsys {
 
