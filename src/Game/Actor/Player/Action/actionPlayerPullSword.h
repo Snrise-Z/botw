@@ -9,8 +9,8 @@ class ActionBase;
 
 namespace uking::action {
 
-/// Equips the nearest Master Sword weapon actor on the player that belongs to @a action.
-/// The body (0x71008077fc) has not been decompiled yet; only its signature is known.
+/// Searches for the nearest "Weapon_Sword_070" (Master Sword) actor and equips it in the sword
+/// slot of the player that belongs to @a action, then marks that slot inactive again.
 void equipNearestMasterSword(ksys::act::ai::ActionBase* action);
 
 class PlayerPullSword : public PlayerAction {
@@ -60,8 +60,10 @@ private:
     /// Called by calc_() while the pull demo is playing.
     void updatePullTimerAndFailure();
 
-    // Member at offset 0x20 is unused by the decompiled functions; the constructor zeroes it.
-    u64 _20{};  // 0x20
+    // 0x20: a slot reserved in the static-parameter block below. The constructor zero-initialises
+    // it together with the parameters, but no function of this class reads or writes it, so its
+    // type and purpose are unknown and it keeps the `_<offset>` convention.
+    void* _20{};  // 0x20
 
     // static_param at offset 0x28
     const float* mLifeDecInterval1_s{};  // 0x28
@@ -75,8 +77,8 @@ private:
     const float* mLifeDecInterval5_s{};  // 0x48
     // static_param at offset 0x50
     const float* mInterruptInterval_s{};  // 0x50
-    // Member at offset 0x58 is unused by the decompiled functions; the constructor zeroes it.
-    u64 _58{};  // 0x58
+    // 0x58: reserved like @a _20; zero-initialised by the constructor, never read or written.
+    void* _58{};  // 0x58
     // static_param at offset 0x60
     const int* mSuccessLife_s{};  // 0x60
 
