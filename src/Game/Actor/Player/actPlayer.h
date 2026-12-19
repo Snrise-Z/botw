@@ -115,6 +115,13 @@ public:
     /// Applies the ordinary per-frame player movement/state updates.
     void actionCommon();
 
+    /// Returns whether the player is shield surfing on the ground.
+    bool isSurfingOnGround();
+    /// Returns whether a weapon or item equip animation is playing.
+    bool isPlayingWeaponOrItemEquipAS();
+    /// Dispatches the unequip logic for the new equipment type.
+    void dispatchUnequipByNewEquipType();
+
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 
@@ -251,3 +258,8 @@ public:
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
 }  // namespace uking::act
+
+/// These helpers are empty in the original and have no symbol name; they are called right after a
+/// horse-riding check when a player action finishes or updates.
+extern "C" void nullsub_2600(uking::act::Player* player);
+extern "C" void nullsub_2601(uking::act::Player* player);

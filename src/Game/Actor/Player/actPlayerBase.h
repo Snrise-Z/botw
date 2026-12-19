@@ -85,6 +85,9 @@ public:
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
+    /// Returns whether the player is riding the Master Cycle Zero.
+    bool isRidingMotorcycle();
+
     /// Returns whether the player can use a remote bomb (round or square).
     bool checkCanUseRemoteBomb();
     /// Returns whether the player can use a rune such as Cryonis or Stasis.
@@ -242,7 +245,7 @@ public:
     virtual void isHangingOnWall();                                                  // 0x5c8
     virtual void isClimbing();                                                       // 0x5d0
     virtual void isOnLadder();                                                       // 0x5d8
-    virtual void isSwimming();                                                       // 0x5e0
+    virtual bool isSwimming();                                                       // 0x5e0
     virtual void isSwimDashActive();                                                 // 0x5e8
     virtual void isDiveMoveActive();                                                 // 0x5f0
     virtual void isWaterFallActive();                                                // 0x5f8
@@ -253,7 +256,7 @@ public:
     virtual void isKokkoGlideActive();                                               // 0x620
     virtual bool isCutShieldRide();                                                  // 0x628
     virtual void isNoShieldDamageFloor();                                            // 0x630
-    virtual void isSquatting();                                                      // 0x638
+    virtual bool isSquatting();                                                      // 0x638
     virtual void isInAir();                                                          // 0x640
     virtual void isCaught();                                                         // 0x648
     virtual void isSubjectiveView();                                                 // 0x650
