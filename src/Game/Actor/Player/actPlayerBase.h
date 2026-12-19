@@ -530,7 +530,12 @@ public:
     /// Set once the wake board physics has been started.
     bool mIsWakeBoardStarted;  // 0x17f1
 
-    u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
+    u8 _17f2[0x1800 - 0x17f2];  // 0x17f2
+
+    /// Maximum impulse saved by actions that temporarily raise the character controller's limit.
+    f32 mSavedMaxImpulse;  // 0x1800
+
+    u8 _1804[0x1844 - 0x1804];  // 0x1804
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
     /// Timer that measures how long the player has been pulling the Master Sword. It advances
