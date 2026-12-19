@@ -24,6 +24,19 @@ public:
     TextureSampler(const TextureData& texture_data);
     ~TextureSampler() = default;
 
+    /// Copies the whole sampler state. The destination keeps every sampler state flag set so that
+    /// its GPU sampler is rebuilt from the copied state.
+    TextureSampler& operator=(const TextureSampler& other) {
+        mSampler = other.mSampler;
+        mTextureData = other.mTextureData;
+        mSamplerObject = other.mSamplerObject;
+        mCompSel = other.mCompSel;
+        mDirtyFlags = 0x7fffffff;
+        mCompSelDirty = other.mCompSelDirty;
+        mDebugLabel = other.mDebugLabel;
+        return *this;
+    }
+
     void applyTextureData(const TextureData& texture_data);
 
     /// Binds the sampler and its texture to the given location. Returns false if the location

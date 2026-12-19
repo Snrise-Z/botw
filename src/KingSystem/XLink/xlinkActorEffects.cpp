@@ -13,6 +13,7 @@
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/XLink/XLink.h"
 #include "KingSystem/XLink/xlinkActorXLinkInstanceBuilder.h"
+#include "KingSystem/XLink/xlinkActorXLinkUser.h"
 #include "KingSystem/XLink/xlinkInfoData.h"
 #include "KingSystem/XLink/xlinkPropertyTable.h"
 #include "KingSystem/ksys.h"
@@ -185,6 +186,29 @@ void ActorEffects::setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader) {
         mSLinkUserInstance->setAssetInfoReader(reader);
 }
 
+void ActorEffects::prepareDelete() {
+    mFlags |= u32(Flag::PreparingDelete);
+
+    // Cut the XLink user's back-reference to the effects, as the effects are about to be
+    // destroyed.
+    mXLinkUser->mEffects = nullptr;
+
+    if (mELinkUserInstance != nullptr) {
+        mELinkUserInstance->fadeIfLoopEffect();
+        // Bit 3 tells xlink2 that the effects are being faded out: no new events are emitted
+        // while it is set.
+        mELinkUserInstance->getBitFlag().setBit(3);
+    }
+
+    if (mSLinkUserInstance != nullptr) {
+        mSLinkUserInstance->fadeIfLoopSound();
+        stopSLinkSounds();
+        mSLinkUserInstance->getBitFlag().setBit(3);
+    } else {
+        mFlags |= u32(Flag::NoSLinkUser);
+    }
+}
+
 void ActorEffects::sleepELink() {
     if (mELinkUserInstance == nullptr)
         return;
@@ -233,6 +257,45 @@ void ActorEffects::setMask(s32 reason) {
     }
 
     mSleepMask.setBit(bit);
+}
+
+/// Checks whether the action slot @a slot of the user instance @a instance has an action trigger
+/// controller, i.e. whether the action slot exists in the XLink resource.
+static bool hasActionTriggerCtrl(xlink2::UserInstance* instance, s32 slot) {
+    auto* param = instance->getTriggerCtrlMgr().getParam();
+    return param != nullptr && param->actionTriggerCtrlBuffer.isBufferReady() &&
+           param->actionTriggerCtrlBuffer[slot] != nullptr;
+}
+
+void ActorEffects::prepareAIChangeMaybe(const char* name, const char* context) {
+    // The action slots after the AS, Skl and Mat slots are the plain action slot ("Act") and the
+    // AI action slot ("AI/Act"), in that order.
+    const s32 act_slot = mNumActionSlotNames[0] + mNumActionSlotNames[1] + mNumActionSlotNames[2];
+    const s32 ai_act_slot = act_slot + 1;
+
+    // The AI action slot is named after the AI node and the action: "<context>/<name>".
+    sead::FormatFixedSafeString<128> ai_action_name("%s/%s", context, name);
+
+    mActionFrame = 0;
+    mFrameOrigin = XLink::sInstance->mFrameTime;
+
+    if (mELinkUserInstance != nullptr) {
+        if (hasActionTriggerCtrl(mELinkUserInstance, act_slot))
+            mELinkUserInstance->changeAction(name, 0, act_slot);
+
+        if (hasActionTriggerCtrl(mELinkUserInstance, ai_act_slot))
+            mELinkUserInstance->changeAction(ai_action_name.cstr(), static_cast<s32>(mActionFrame),
+                                             ai_act_slot);
+    }
+
+    if (mSLinkUserInstance != nullptr) {
+        if (hasActionTriggerCtrl(mSLinkUserInstance, act_slot))
+            mSLinkUserInstance->changeAction(name, static_cast<s32>(mActionFrame), act_slot);
+
+        if (hasActionTriggerCtrl(mSLinkUserInstance, ai_act_slot))
+            mSLinkUserInstance->changeAction(ai_action_name.cstr(), static_cast<s32>(mActionFrame),
+                                             ai_act_slot);
+    }
 }
 
 // NON_MATCHING: the logic is identical; only code generation differs. The register allocation of

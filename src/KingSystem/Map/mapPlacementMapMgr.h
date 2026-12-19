@@ -67,7 +67,9 @@ public:
     /// Runs the dynamic map load/unload pass around the given map cell.
     void updateDynamicMaps(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree);
 
-    PlacementMap& getMap(s32 idx);
+    /// Returns the map with the given index, or the first map of the buffer if the index is out
+    /// of range; the result may be null if no maps were allocated yet.
+    PlacementMap* getMap(s32 idx);
 
     void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 

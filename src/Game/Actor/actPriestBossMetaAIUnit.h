@@ -95,6 +95,8 @@ public:
     bool getFormationPosMaybe(sead::Vector3f* out, s32 index) const;
     /// Returns the unit number the search assigned to the entry actor with the given index.
     s32 getFormationUnitNumber(s32 index) const;
+    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
     /// Records a pair of entry actor indices for the unit's current attack.
     void pushEntryIndexPair(s32 index_a, s32 index_b);
     /// Returns whether the iron ball has been hit often enough.
@@ -144,9 +146,6 @@ private:
                                                                          &mEntries[0];
     }
 
-    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
-    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
-
     s32 mNumEntries = 0;                       // 0x08
     u8 _0c[0x10 - 0x0c];                       // 0x0c
     EntryActor* mEntries = nullptr;            // 0x10
@@ -173,7 +172,11 @@ private:
     PhaseStateCount mPhaseStateCounts[5];                                   // 0x249
     MessageReceiverPriestBossPhaseEndState mPhaseEndStateReceiver;          // 0x258
     u8 _2a8[0x2b0 - 0x2a8];                                                 // 0x2a8
-    sead::FixedSafeString<128> mArrowName;                                  // 0x2b0
+
+public:
+    sead::FixedSafeString<128> mArrowName;  // 0x2b0
+
+private:
     /// Number of iron ball hits required to reach the threshold.
     s32 mIronBallHitCountRequired = 0;  // 0x348
     /// Number of times the iron ball has been hit.
@@ -198,7 +201,12 @@ private:
     f32 mGiantImpulseThresholdLv2 = 0;  // 0x438
     f32 mGiantImpulseDamageLv2 = 0;     // 0x43c
     f32 mGiantImpulseDamageLv3 = 0;     // 0x440
-    u8 _444[0x448 - 0x444];             // 0x444
+
+public:
+    /// Set by the fourth-phase eye beam AI when its aim phase finished with the stand-up
+    /// animation played and the player not being hurt. PriestBossActorGiantFouthRoot then picks
+    /// the eye beam attack as the next attack and clears the flag again.
+    bool mIsEyeBeamAttackRequested = false;  // 0x444
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 
