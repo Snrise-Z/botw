@@ -69,7 +69,7 @@ void HorseAttackBehavior::calc() {
     s32 dir_type;
 
     if (as_list->getCurrentASName(0, 0) == cASNameKickBack) {
-        if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
+        if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
                                             true)) {
             new_attach_point = AttachPoint::Ankles;
             dir_type = 0;
@@ -79,7 +79,7 @@ void HorseAttackBehavior::calc() {
 
     if (new_attach_point == AttachPoint::None &&
         as_list->getCurrentASName(0, 0) == cASNameAttackFront) {
-        if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
+        if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
                                             true)) {
             new_attach_point = AttachPoint::Head;
             dir_type = -1;
@@ -88,7 +88,7 @@ void HorseAttackBehavior::calc() {
     }
 
     if (new_attach_point == AttachPoint::None &&
-        as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
+        as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0,
                                         true)) {
         new_attach_point = AttachPoint::RiderAttachBone;
         dir_type = 0;

@@ -92,8 +92,8 @@ void WizzrobeWeatherMagic::calc_() {
 
         if (mTimer.getValue() <= sead::Mathf::epsilon()) {
             auto* as_list = getActor()->getASList();
-            if (as_list && as_list->invokeSequenceCallback(0x47, nullptr, 0, 0,
-                                                           &ksys::as::startASCallback1, 0, true)) {
+            if (as_list && as_list->invokeSequenceCallback(
+                               0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0, true)) {
                 ksys::act::ai::InlineParamPack pack;
                 pack.addVec3(*mTargetPos_d, "TargetPos", -1);
                 changeChild("発動", &pack);
@@ -106,8 +106,8 @@ void WizzrobeWeatherMagic::calc_() {
         auto* as_list = getActor()->getASList();
         ksys::as::ASEvent entry;
         if (as_list &&
-            as_list->invokeSequenceCallback(0x47, &entry, 0, 0, &ksys::as::startASCallback1, 0,
-                                            true) &&
+            as_list->invokeSequenceCallback(0x47, &entry, 0, 0, &ksys::as::getASEventForFirstSlot,
+                                            0, true) &&
             entry.mName == "ShootMagic" && mWizzrobeMagicWeatherUnit) {
             const auto* wizzrobe = getGParamList()->getWizzrobe();
             if (wizzrobe)
@@ -142,13 +142,15 @@ void WizzrobeWeatherMagic::calcMagicSpawnPosFromASEvent(sead::Vector3f* out) {
         return;
 
     ksys::as::ASEvent entry;
-    if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback2, 0, true)) {
+    if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::getASEventForSecondSlot, 0,
+                                        true)) {
         mMagicRadius = -1.0f;
         if (entry.mName == "Right" || entry.mName == "Left")
             mMagicRadius = sead::Mathf::max(entry.mValue, 2.0f);
     }
 
-    if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback8, 0, true)) {
+    if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
+                                        true)) {
         f32 scale = 1.0f;
         if (mMagicRadius > 0.0f)
             scale = sead::Mathf::clamp(
@@ -162,8 +164,8 @@ void WizzrobeWeatherMagic::calcMagicSpawnPosFromASEvent(sead::Vector3f* out) {
             return;
 
         out->mul(getActor()->getMtx());
-    } else if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback4, 0,
-                                               true)) {
+    } else if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0,
+                                               &ksys::as::getASEventForThirdSlot, 0, true)) {
         if (entry.mName == "Right")
             out->set(-0.05f, 0.05f, 0.0f);
         else if (entry.mName == "Left")

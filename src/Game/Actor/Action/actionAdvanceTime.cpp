@@ -1,6 +1,7 @@
 #include "Game/Actor/Action/actionAdvanceTime.h"
 
 #include "Game/Scene/Resetter.h"
+#include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/World/worldManager.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
@@ -28,7 +29,7 @@ void AdvanceTime::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    nullsub_4329();
+    ksys::snd::onTimeOfDayChanged();
 
     if (*mDestTime_d != -1) {
         // DestTime selects one of the fixed times of the day, encoded as a TimeMgr time value
