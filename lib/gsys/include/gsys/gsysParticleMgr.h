@@ -93,17 +93,31 @@ public:
     bool isEnableDrawInfo(const s32* groups, s32 count, ParticleDrawInfo info) const;
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
-                  const ParticleDrawArg* arg, bool param) const;
+                  const ParticleDrawArg* arg, bool param);
 
     /// Runs the stream out calculation of the emitters of the given draw argument.
     void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
                                           const ParticleDrawArg* arg, u32 param);
+
+    /// Sets the channel write mask of the render targets the custom shader draws into:
+    /// render target i writes the red, green, blue and alpha channels of the four bits at
+    /// position i in \a mask.
+    static void setColorMask(agl::DrawContext* draw_context, u32 mask);
 
     /// The render flags of the particle system.
     enum class Flag : u32 {
         /// The emitter groups are calculated by the worker job that calcStep4() enqueues instead
         /// of by the main thread.
         WorkerCalc = 1 << 0,
+        /// The model enumeration counts the models whose layer is drawn on display 1. No
+        /// decompiled code sets it.
+        EnumerateDisplay1 = 1 << 3,
+        /// The model enumeration counts the models whose layer is drawn on display 0. No
+        /// decompiled code sets it.
+        EnumerateDisplay0 = 1 << 4,
+        /// The particle system enumerates the models of the model scene. No decompiled code sets
+        /// it.
+        EnumerateModels = 1 << 5,
         /// The particle calculation and the particle draw lists of the frame are skipped.
         SkipFrame = 1 << 6,
         /// The water effect is rendered with a compute shader.
