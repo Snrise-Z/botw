@@ -3,6 +3,7 @@
 #include <math/seadBoundBox.h>
 #include <nn/ui2d/ui2d_Layout.h>
 #include "KingSystem/System/UI/euiAnimator.h"
+#include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/System/UI/euiMessageString.h"
 #include "KingSystem/System/UI/ui2dTexMap.h"
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
@@ -67,7 +68,9 @@ public:
     LayoutEx* findPartsLayout(const char* name);
     void startAnimOpenImpl_(bool child_also, OpenAnim anim, bool force);
     void startAnimCloseImpl_(bool child_also, bool force);
+    bool isAnimOpenEnd(bool child_also) const;
     bool isAnimCloseEnd(bool child_also) const;
+    void setDrawTargetAnim(DrawTarget draw_target);
     bool setMessageStringForEachId(const char* id, const MessageString& message, bool recurse,
                                    void* ctx);
 
@@ -90,8 +93,9 @@ public:
     u8 mFlags;                // 0x90
     s8 mAnimState;            // 0x91
 
-protected:
     virtual void animatorDisableCallback(Animator* animator);  // 0x14
+
+protected:
     virtual LayoutEx* doCreatePartsLayout_(const char* name,
                                            const nn::ui2d::Layout::PartsBuildDataSet& data_set,
                                            const nn::ui2d::BuildArgSet& args);       // 0x15
@@ -136,6 +140,9 @@ void ApplyDynamicCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout);
 
 /// Marks every capture pane below the given pane as requesting a capture.
 void IteratePaneForRequestCapture(nn::ui2d::Pane* pane);
+
+/// Frees the texture data of every capture pane below the given pane.
+void IteratePaneForFreeCaptureTextureData(nn::ui2d::Pane* pane, LayoutEx* layout);
 
 /// Runs the post-build capture setup on every pane below the given one.
 void SetupCapturePaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
