@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -30,6 +31,13 @@ protected:
     const float* mRetGravityPer_s{};
     // static_param at offset 0x48
     const bool* mIsStopGravitySpeed_s{};
+    // 0x50: gravity factor applied while the action is running
+    ksys::VFRValue mGravityFactor;
+    // 0x5c: gravity factor the controller had when the action was entered
+    f32 mInitialGravityFactor{};
+    // 0x60: set once the acrobatics ended and the gravity is being restored
+    bool mIsRestoringGravity{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAerialAcrobatics, 0x68);
 
 }  // namespace uking::action

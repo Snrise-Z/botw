@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionForkAllowReactionLift.h"
+#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actActorUtil.h"
 
 namespace uking::action {
 
@@ -11,11 +13,22 @@ bool ForkAllowReactionLift::init_(sead::Heap* heap) {
 }
 
 void ForkAllowReactionLift::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
+    *mIsAllowReactionLift_a = true;
+
+    if (ksys::act::isAttClientEnabled(mActor, "Grab")) {
+        mWasGrabAttClientEnabled = true;
+    } else {
+        mWasGrabAttClientEnabled = false;
+        ksys::act::enableAttClient(mActor, "Grab");
+    }
 }
 
 void ForkAllowReactionLift::leave_() {
-    ksys::act::ai::Action::leave_();
+    *mIsAllowReactionLift_a = false;
+
+    if (!mWasGrabAttClientEnabled)
+        ksys::act::disableAttClient(mActor, "Grab");
 }
 
 void ForkAllowReactionLift::loadParams_() {

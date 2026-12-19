@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -22,6 +24,10 @@ protected:
     float* mSpeed_d{};
     // dynamic_param at offset 0x28
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x30: how far the actor moves per frame, derived from mSpeed_d.
+    ksys::VFRValue mSpeed;
 };
+KSYS_CHECK_SIZE_NX150(WaterSurfaceMove, 0x40);
 
 }  // namespace uking::action

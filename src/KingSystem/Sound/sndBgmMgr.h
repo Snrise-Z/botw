@@ -37,6 +37,12 @@ public:
     /// Allocates the priority list and the music information table.
     virtual void initWork(sead::Heap* heap);
 
+    /// Fades out the currently playing BGM and clears the pending start/stop requests.
+    /// @a fade_type selects the fade time: 1 for the normal fade-out time, 2 for the short one
+    /// and any other value for a very short fade.
+    /// The body (0x7100ff8684) has not been decompiled yet; only its behaviour is known.
+    void stop(s32 fade_type);
+
 private:
     /// Per-slot BGM playback state.
     /// NOTE: the class name is inferred; it is not named in uking_functions.csv.

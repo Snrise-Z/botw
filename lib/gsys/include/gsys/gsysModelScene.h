@@ -133,6 +133,7 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
     friend class ModelMgr;
+    friend class ModelSceneEnv::AreaEnvGetter;
     friend class ParticleMgr;
 
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);

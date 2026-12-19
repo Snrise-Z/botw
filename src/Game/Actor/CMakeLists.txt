@@ -121,8 +121,10 @@ target_sources(uking PRIVATE
   actRoot7.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
+  actSiteBoss.cpp
   actSiteBoss.h
   actSiteBossChildActors.h
+  actSiteBossTalkHint.h
   actSpeedTerrorEmitter.h
   actSwarm.h
   actSwarmUnitBase.h
