@@ -269,9 +269,10 @@ void ModelSceneFx::drawDecalTrail(agl::DrawContext* draw_context, s32 view_index
     }
 }
 
-// NON_MATCHING: the screen buffer is computed once before the trail loop instead of being
-// recomputed for every trail, and the resolution check is ordered before the lookup; the same
-// pre-draw, trail draws and post-draw are issued.
+// NON_MATCHING: the resolution mode checks are ordered before the screen buffer lookups and the
+// decal drawer resolution mode is read before the trail loop instead of inside it; the alpha
+// pre-pass uses the shadow pre-pass resolution mode and the trail draws the decal drawer
+// resolution mode, so the same pre-draw, trail draws and post-draw are issued.
 void ModelSceneFx::drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
                                                     const RenderBufferContext& buffer_context,
                                                     const agl::sdw::ShadowPrePass* shadow_pre_pass,
@@ -284,11 +285,18 @@ void ModelSceneFx::drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_conte
     if (!mDecalTrailMgr->hasFlag(agl::fx::DecalTrailMgr::Flag_Mirror1))
         return;
 
-    const s32 buffer_index = shadow_pre_pass->getResolutionMode() == 1 ? 1 : 0;
+    // The screen buffer of the alpha pre-pass follows the shadow pre-pass resolution mode, while
+    // the trails themselves are drawn into the buffer of the decal drawer; the two are independent
+    // settings.
+    const s32 prepass_buffer_index = shadow_pre_pass->getResolutionMode() == 1 ? 1 : 0;
+    const RenderBufferContext::BufferData& prepass_buffer =
+        buffer_context.getContext(view_index).mBufferData[prepass_buffer_index];
+    mDecalDrawer->preDrawAo(draw_context, view_index, prepass_buffer.mDepth, texture);
+
+    const s32 buffer_index =
+        mDecalDrawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half ? 1 : 0;
     const RenderBufferContext::BufferData& buffer =
         buffer_context.getContext(view_index).mBufferData[buffer_index];
-    mDecalDrawer->preDrawAo(draw_context, view_index, buffer.mDepth, texture);
-
     for (s32 i = 0; i < mDecalTrailMgr->getVisibleTrails().size(); ++i)
         mDecalDrawer->draw(draw_context, view_index, buffer.mDepth,
                            &buffer.mSampler1.getTextureData(), &buffer.mSampler2.getTextureData(),
@@ -316,7 +324,8 @@ void ModelSceneFx::drawWaterNormalModify(agl::DrawContext* draw_context, ModelSc
                               ParticleShaderType::Normal, 0, nullptr);
         mNormalDrawer->postDraw(draw_context, context->mViewIndex,
                                 &buffer.mSampler2.getTextureData());
-        context->mPassTextures[22] =
+        // 0x16 has no enumerator in PassTextureType yet.
+        context->mPassTextures[0x16] =
             &mNormalDrawer->getContext(context->mViewIndex).getNormalSampler();
     }
 
@@ -337,8 +346,10 @@ void ModelSceneFx::drawCloud(agl::DrawContext* draw_context,
 }
 
 // NON_MATCHING: the view index and frustum fields are reloaded per call instead of kept in
-// temporaries, and the cloud reduce buffer test is scheduled after the view lookup instead of
-// before it; the same set of GPU updates is issued with the same arguments.
+// temporaries, and the cloud reduce buffer test and the view lookup are scheduled separately; the
+// same set of GPU updates is issued with the same arguments. The cloud is updated with the view
+// matrix of the render view and the projection matrix, near and far of its culling, like the
+// original does.
 void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
     if (mOfxMgr != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OccludedEffect))
         mOfxMgr->updateViewGPU(context.mViewIndex, *context.mFrameBuffer);
@@ -381,9 +392,9 @@ void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
     if (mCloud != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) &&
         mCloud->isEnable()) {
         const ModelRenderContext::View& view = context.mViews[context.mParticlePassIndex];
-        mCloud->updateViewGPU(context.mViewIndex, view.mCulling.mViewMatrix,
-                              view.mCulling.mProjectionMatrix, view.mCulling.mNearDistance,
-                              view.mCulling.mFarDistance, !mCloud->isForceReduceBuffer(), 0);
+        mCloud->updateViewGPU(context.mViewIndex, view.mViewMatrix, view.mCulling.mProjectionMatrix,
+                              view.mCulling.mNearDistance, view.mCulling.mFarDistance,
+                              !mCloud->isForceReduceBuffer(), 0);
     }
 }
 
