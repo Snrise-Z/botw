@@ -18,11 +18,8 @@ void EnemyPursuingArrowBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     BokoblinArrowBattle::enter_(params);
 }
 
-// NON_MATCHING: pure codegen differences. The three component differences of the squared distance
-// to the target are loaded and squared in a different order, and the timer comparison at the end
-// uses the comparison form that treats an unordered (NaN) delay as not greater than the epsilon
-// while the original treats it as greater, so a NaN delay would not be advanced. The computed
-// distance and the rest of the behaviour are identical.
+// NON_MATCHING: pure codegen difference. The three component differences of the squared distance
+// to the target are loaded and squared in a different order; the computed distance is identical.
 void EnemyPursuingArrowBattle::calc_() {
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
@@ -52,7 +49,7 @@ void EnemyPursuingArrowBattle::calc_() {
     BokoblinArrowBattle::calc_();
 
     // The delay only elapses while the standby child is active, and it stops once it has run out.
-    if (isCurrentChild("待機") && mPursuingAttackTimer.value > sead::Mathf::epsilon())
+    if (isCurrentChild("待機") && !(mPursuingAttackTimer.value <= sead::Mathf::epsilon()))
         mPursuingAttackTimer.update();
 }
 
