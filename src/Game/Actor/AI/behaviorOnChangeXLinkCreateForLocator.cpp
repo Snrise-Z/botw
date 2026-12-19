@@ -105,7 +105,7 @@ bool OnChangeXLinkCreateForLocator::init_(sead::Heap* heap) {
 
             if (fieldBodyGroupIdx >= 0) {
                 auto* map_mgr = ksys::map::PlacementMgr::instance()->mPlacementMapMgr;
-                auto* pmap = &map_mgr->getMap(obj->getIdx());
+                auto* pmap = map_mgr->getMap(obj->getIdx());
                 if (pmap != nullptr && (pmap->mMapKind == 1 || fieldBodyGroupIdx > 0))
                     loc.mBodyGroup = pmap->getFieldBodyGroup(fieldBodyGroupIdx);
             }

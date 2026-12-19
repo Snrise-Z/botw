@@ -4,7 +4,9 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actBaseProcCreateTask.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actClusteredRenderer.h"
+#include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/ActorSystem/actVillagerMgr.h"
@@ -17,17 +19,16 @@
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementActors.h"
+#include "KingSystem/Map/mapPlacementAreaMgr.h"
 #include "KingSystem/Map/mapPlacementMap.h"
 #include "KingSystem/Map/mapPlacementMapMgr.h"
 #include "KingSystem/Map/mapPlacementTree.h"
 #include "KingSystem/Physics/System/physPhysicsMemSys.h"
+#include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/System/GameToolBase.h"
 #include "KingSystem/System/VFR.h"
 
 namespace ksys::map {
-
-/// No-op debug validation hook.
-void nullsub_3745(void* mgr, MapProperties* map_props);
 
 namespace {
 /// Splits a comma separated list of unit config names into tokens. The original inlines this at
@@ -44,9 +45,6 @@ __attribute__((always_inline)) u8 parseNameList(sead::SafeArray<sead::FixedSafeS
     return count;
 }
 }  // namespace
-
-/// Set by the stage code; only used to inform the debug manager about the new map properties.
-extern void* sSomeStageGlobal;
 
 SEAD_SINGLETON_DISPOSER_IMPL(PlacementMgr)
 
@@ -184,6 +182,54 @@ void PlacementMgr::incrementCounter() {
     mCounter++;
 }
 
+void PlacementMgr::stubbed() {}
+
+void PlacementMgr::disableObjStaticCompound(Object* obj) {
+    if (obj->getFlags0().isOff(Object::Flag0::StaticCompoundInstanceEnabled))
+        return;
+
+    if (auto* map = mPlacementMapMgr->getMap(obj->getIdx()))
+        map->setStaticCompoundInstanceEnabled(obj, false);
+}
+
+void PlacementMgr::disableObjStaticCompound_0(Object* obj) {
+    if (obj->getFlags0().isOn(Object::Flag0::StaticCompoundInstanceEnabled))
+        return;
+    if (obj->getStaticCompoundActorId() < 0)
+        return;
+    if (mPlacementActors->mActorData[obj->getActorDataIdx()].mFlags.isOffBit(
+            ActorData::Flag::MapConstActive))
+        return;
+
+    if (auto* map = mPlacementMapMgr->getMap(obj->getIdx()))
+        map->setStaticCompoundInstanceEnabled(obj, true);
+}
+
+bool PlacementMgr::isStaticCompoundReady(const sead::Vector3f* pos, bool check) {
+    mStaticCompoundCheckPos = *pos;
+    return mPlacementMapMgr->isDynamicLoadedAtPosition(*pos, check);
+}
+
+void PlacementMgr::loadModel(ActorData* data) {
+    act::InfoData::ModelInfo model_info;
+    act::InfoData::instance()->getModelInfo(data->mActorName.cstr(), model_info);
+
+    if (model_info.bfres != nullptr) {
+        sead::FixedSafeString<64> path;
+        path.format("Model/%s.bfres", model_info.bfres);
+
+        data->mScale = model_info.baseScale;
+
+        ksys::res::LoadRequest req;
+        req.mRequester = "PlacementMgr";
+        req.mIsOnDemandLoad = true;
+        req.mHasHandle = true;
+        data->mResDerived.requestLoad(path, &req, nullptr);
+    }
+
+    data->mFlags.setBit(ActorData::Flag::ModelLoadRequested);
+}
+
 void PlacementMgr::x() {
     if (mFlags.isOn(MgrFlag::Paused))
         return;
@@ -215,6 +261,58 @@ bool PlacementMgr::someFlagCheck() const {
     if (mFlags.isOn(MgrFlag::DynamicMapRenderPending))
         return true;
     return mFlags.isOn(MgrFlag::DynamicMapLoaded);
+}
+
+void PlacementMgr::loadAllPreactors(const sead::Vector3f* pos, bool wait) {
+    sead::Vector3f clamped = *pos;
+    clamped.x = sead::Mathf::clamp(clamped.x, -4999.0f, 4999.0f);
+    clamped.z = sead::Mathf::clamp(clamped.z, -3999.0f, 3999.0f);
+
+    mCameraPos = clamped;
+    mFlags.set(MgrFlag::StagePositionSet);
+
+    const s32 index =
+        mPlacementTree->calcIndexFromPosition(clamped, mPlacementTree->mBuffer.size() - 1);
+
+    const s32 cell_id = (static_cast<s32>(clamped.x) / 2) * 10000 + static_cast<s32>(clamped.z) / 2;
+    if (cell_id != mLastCellId || sead::Mathf::abs(mLastCellY - clamped.y) > 2.0f) {
+        mLastCellId = cell_id;
+        mLastCellY = clamped.y;
+    }
+
+    mCachedTraverseTreeIndex = index;
+    mPlacementActors->mAreaMgr->weirdSetup(*pos);
+
+    const s32 msg = wait ? 3 : 4;
+    mRequestedMsg |= static_cast<u16>(1 << msg);
+    mThread->sendMessage(msg, sead::MessageQueue::BlockType::NonBlocking);
+
+    mFlags.set(MgrFlag::LoadingMaps);
+}
+
+void PlacementMgr::threadHandleChecksAndDirectActorGen(s32 idx) {
+    if (mFlags.isOff(MgrFlag::KeepPreActors)) {
+        mJobType = 9;
+        mPlacementActors->threadFn_x2_a(mPlayerPos, &mTraverseResults[idx].pre_actors);
+        mPrevPlayerPos = mPlayerPos;
+    }
+
+    if (mFlags.isOff(MgrFlag::LoadingMaps)) {
+        mJobType = 8;
+        act::BaseProcMgr::instance()->removeInitializerTasksIf(mInvoker);
+        mPlacementActors->threadSpawnGenGroupActors(mCameraPos, &mTraverseResults[idx].actors);
+
+        const f32 dx = mPrevCameraPos.x - mCameraPos.x;
+        const f32 dz = mPrevCameraPos.z - mCameraPos.z;
+        mDeltaCameraDistance = std::sqrt(dx * dx + dz * dz);
+        mPrevCameraPos = mCameraPos;
+    }
+
+    if (mStatus == Status::WaitingForDirectActorGen)
+        mStatus = Status::Idle;
+
+    if (mLoadState == 3)
+        mLoadState = 4;
 }
 
 // NON_MATCHING: instruction scheduling and basic-block layout differ throughout; the same
@@ -614,9 +712,7 @@ void PlacementMgr::threadTraverse(s32 idx) {
                     if (obj->getFlags0().isOff(Object::Flag0::StaticCompoundInstanceEnabled) &&
                         obj->getStaticCompoundActorId() >= 0) {
                         if (data.mFlags.isOnBit(ActorData::Flag::MapConstActive)) {
-                            // getMap returns a reference, but the original null-checks its
-                            // result before enabling the static compound instance.
-                            if (auto* map = &mPlacementMapMgr->getMap(obj->getIdx()))
+                            if (auto* map = mPlacementMapMgr->getMap(obj->getIdx()))
                                 map->setStaticCompoundInstanceEnabled(obj, true);
                         }
                     }
@@ -700,12 +796,12 @@ void PlacementMgr::threadTraverse(s32 idx) {
         mLoadState = 3;
 }
 
-bool PlacementMgr::invoked1(void* arg) {
-    auto* task = static_cast<act::BaseProcCreateTask*>(arg);
+bool PlacementMgr::invoked1(Task* task) {
     if (!sead::IsDerivedFrom<act::BaseProcCreateTask>(task))
         return false;
 
-    Object* obj = task->getMapObject();
+    auto* create_task = static_cast<act::BaseProcCreateTask*>(task);
+    Object* obj = create_task->getMapObject();
     if (obj == nullptr)
         return false;
 
@@ -862,9 +958,8 @@ void PlacementMgr::createMapsAndInitAndStartPlacementThread(
 
     mPlacementMapMgr = new (heap) PlacementMapMgr(heap, map_props, mPlacementActors, mPlacement18);
 
-    if (sSomeStageGlobal != nullptr) {
-        nullsub_3745(sSomeStageGlobal, map_props);
-    }
+    if (auto* actor_debug = act::ActorDebug::instance())
+        actor_debug->setMapProperties(map_props);
 
     sPlacementMapMgr = mPlacementMapMgr;
     mPlacementMapMgr->initStaticMaps(heap);

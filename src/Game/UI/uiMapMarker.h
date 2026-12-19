@@ -77,24 +77,32 @@ public:
     /// @return whether the marker uses the village icon.
     bool isVillageIcon() const;
 
+    /// Changes the marker's kind. The marker is flagged as changed if the kind differs.
+    void setKind(s32 kind) {
+        if (kind != mKind) {
+            mFlags |= 0x4000;
+            mKind = kind;
+        }
+    }
+
     /// @return whether the marker's icon is neither the point guide nor the map name icon.
     bool isIconExceptPointGuideAndMapName() const;
 
     /// @return whether the marker's icon is a static location icon.
     bool isStaticLocationIcon() const;
 
-    MapIconEntry* mIconEntry = nullptr;  // 0x08
-    eui::Animator* mParent = nullptr;    // 0x10
-    f32 mScale = -1.0f;                  // 0x18
-    s32 mKind = 0x2d;                    // 0x1c
-    s32 mIconKind = 0x19;                // 0x20
-    u32 mIconType = 0x21;                // 0x24
-    sead::Vector3f mPos;                 // 0x28
-    sead::Vector2f mScreenPos;           // 0x34
-    u32 mFlags = 0;                      // 0x3c
-    s32 mIndex = -1;                     // 0x40
-    s32 mMapAreaNum = -1;                // 0x44
-    const char* mMapAreaName = nullptr;  // 0x48
+    MapIconEntry* mIconEntry = nullptr;                   // 0x08
+    eui::Animator* mParent = nullptr;                     // 0x10
+    f32 mScale = -1.0f;                                   // 0x18
+    s32 mKind = 0x2d;                                     // 0x1c
+    s32 mIconKind = 0x19;                                 // 0x20
+    u32 mIconType = 0x21;                                 // 0x24
+    sead::Vector3f mPos = sDefaultMarkerPos;              // 0x28
+    sead::Vector2f mScreenPos = sDefaultMarkerScreenPos;  // 0x34
+    u32 mFlags = 0;                                       // 0x3c
+    s32 mIndex = -1;                                      // 0x40
+    s32 mMapAreaNum = -1;                                 // 0x44
+    const char* mMapAreaName = nullptr;                   // 0x48
 };
 KSYS_CHECK_SIZE_NX150(MapMarker, 0x50);
 

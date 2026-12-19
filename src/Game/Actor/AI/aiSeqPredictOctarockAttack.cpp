@@ -96,10 +96,11 @@ void SeqPredictOctarockAttack::updatePredictedAttackPos() {
         return;
     }
 
-    if (as_list->invokeSequenceCallback(0x22, nullptr, 0, 0, &ksys::as::startASCallback2, 0, true))
+    if (as_list->invokeSequenceCallback(0x22, nullptr, 0, 0, &ksys::as::getASEventForSecondSlot, 0,
+                                        true))
         mIsTrackingTarget = false;
 
-    if (!as_list->invokeSequenceCallback(0x22, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
+    if (!as_list->invokeSequenceCallback(0x22, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
                                          true) &&
         mIsTrackingTarget) {
         mPredictedTargetPos = *mTargetPos_d;
@@ -121,7 +122,8 @@ void SeqPredictOctarockAttack::updatePredictedAttackPos() {
         }
     }
 
-    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0, true))
+    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0,
+                                        true))
         mIsTrackingTarget = true;
 }
 

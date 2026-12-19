@@ -5,6 +5,7 @@
 #include <gsys/gsysParticleMgr.h>
 #include <nn/vfx/vfx_Resource.h>
 #include <prim/seadSafeString.h>
+#include <xlink2/xlink2UserInstance.h>
 
 #include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Resource/resHandle.h"
@@ -116,6 +117,15 @@ VfxResource* VfxResourceMgr::loadResource(sead::Heap* heap, const char* name,
 
     mLoadMutex.unlock();
     return resource;
+}
+
+// Registers the xlink user instance's resources while holding the nn::vfx mutex.
+bool VfxResourceMgr::setupUserInstanceResource(sead::Heap* heap,
+                                               xlink2::UserInstance* user_instance) {
+    mNnMutex.lock();
+    user_instance->setupResource(heap);
+    mNnMutex.unlock();
+    return true;
 }
 
 // NON_MATCHING: register allocation differs, and the empty-string singleton is addressed relative

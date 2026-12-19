@@ -13,7 +13,8 @@
 
 namespace ksys {
 class GameToolBase;
-}
+class Task;
+}  // namespace ksys
 
 namespace gsys {
 class ModelNW;
@@ -84,7 +85,9 @@ public:
     f32 getDeleteDistance(Object* obj);
     void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
-    void loadModel(Object* obj);
+    /// Looks up the model of @a data, requests it from the resource system and marks the actor
+    /// data as having requested its model load.
+    void loadModel(ActorData* data);
     /// Unloads the static mubins of maps that are no longer in use and rebuilds the placement tree
     /// from the static objects that are still in use. Returns true once the maps were unloaded.
     bool unloadStaticMaps();
@@ -117,6 +120,12 @@ public:
     /// Returns whether the static compound at @a pos has finished loading.
     bool isStaticCompoundReady(const sead::Vector3f* pos, bool check);
 
+    /// Sets up the placement manager for a new stage: clamps @a pos, updates the placement tree
+    /// index and the area manager and requests a traverse.
+    void loadAllPreactors(const sead::Vector3f* pos, bool wait);
+    /// Stubbed out in release builds.
+    void stubbed();
+
     void threadFn(sead::Thread* thread, sead::MessageQueue::Element msg);
     // 0x00000071011eb4dc
     bool auto17(Object* obj);
@@ -125,7 +134,7 @@ public:
     void threadTraverse(s32 idx);
     void threadHandleChecksAndDirectActorGen(s32 idx);
 
-    bool invoked1(void* arg);
+    bool invoked1(Task* task);
     bool invoked2(void* arg);
     void invoked2_(void* arg);
 
@@ -195,6 +204,9 @@ public:
         RequestMassRendererSetup = 0x200000,
         /// Requests a mass renderer update.
         RequestMassRendererUpdate = 0x400000,
+        /// Set once a valid position has been passed to preCalc or loadAllPreactors; the area
+        /// manager and villager updates are held back until then.
+        StagePositionSet = 0x2000000,
         _1000000 = 0x1000000,
     };
 
@@ -262,11 +274,20 @@ public:
     Placement18* mPlacement18;          // 0x208
     sead::IDisposer* mPlacementObjs;    // 0x210
     act::VillagerMgr* mVillagerMgr;     // 0x218
-    u8 _220[8];                         // 0x220
+    /// Cell id of the last position the placement areas were set up for.
+    s32 mLastCellId;  // 0x220
+    /// Y coordinate of the last position the placement areas were set up for.
+    f32 mLastCellY;  // 0x224
     /// Counts down the frames until the static maps may be unloaded (see unloadStaticMaps).
     s32 mStaticMapUnloadTimer = 0;  // 0x228
     s32 mNumStaticObjs;             // 0x22c
-    u8 _230[0x20];                  // 0x230
+    /// Number of actor data entries of the current stage.
+    u32 mNumActorDataEntries;  // 0x230
+    /// Position used for the static compound check of the current frame.
+    sead::Vector3f mStaticCompoundCheckPos;  // 0x234
+    /// Camera position the stage was loaded at.
+    sead::Vector3f mStartCameraPos;  // 0x240
+    u8 _24c[4];                      // 0x24c
     /// One-byte marker allocated from the debug heap and only freed on teardown.
     void* mDebugHeapMarker;  // 0x250
     /// Set while a valid traverse point list is available for the next traverse.
@@ -319,7 +340,7 @@ public:
     u32 mMassRendererReqCount = 0;
     u32 mMassRendererStatus = 0;
 
-    sead::Delegate1R<PlacementMgr, void*, bool> mInvoker;  // 0x7d0
+    sead::Delegate1R<PlacementMgr, Task*, bool> mInvoker;  // 0x7d0
 
     s32 mRemovalState = -1;  // 0x7f0
     u32 _7f4;                // 0x7f4

@@ -6,6 +6,10 @@
 
 #include "KingSystem/Effect/eftVfxResource.h"
 
+namespace xlink2 {
+class UserInstance;
+}
+
 namespace ksys::eft {
 
 /// Manages the effect resources (`.esetlist` files) that are currently loaded.
@@ -14,6 +18,10 @@ public:
     VfxResourceMgr();
 
     VfxResource* loadResource(sead::Heap* heap, const char* name, ksys::res::Handle* pack);
+
+    /// Registers the resources the xlink user instance needs with the particle system.
+    bool setupUserInstanceResource(sead::Heap* heap, xlink2::UserInstance* user_instance);
+
     bool freeResource(VfxResource* resource);
 
 private:

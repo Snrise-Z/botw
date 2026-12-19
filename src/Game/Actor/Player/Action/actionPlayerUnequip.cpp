@@ -106,7 +106,7 @@ void PlayerUnequip::leave_() {
     }
 
     if (static_cast<uking::act::Player*>(getActor())->isRidingHorse())
-        nullsub_2601(static_cast<uking::act::Player*>(getActor()));
+        uking::act::onHorseRideActionLeave(static_cast<uking::act::Player*>(getActor()));
 }
 
 void PlayerUnequip::calc_() {
@@ -127,7 +127,7 @@ void PlayerUnequip::calc_() {
     }
 
     if (static_cast<uking::act::Player*>(mActor)->isRidingHorse())
-        nullsub_2600(static_cast<uking::act::Player*>(mActor));
+        uking::act::onHorseRideActionCalc(static_cast<uking::act::Player*>(mActor));
 }
 
 bool PlayerUnequip::isChangeable() const {

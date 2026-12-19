@@ -115,6 +115,8 @@ Rail* Placement18::parseRail(PlacementActors* pa, u32 idx, const sead::SafeStrin
     return rail;
 }
 
-void Placement18::nullsub_3771() {}
+// Empty in the original; the name is inferred from the call sites that run it once the stage's
+// maps have been loaded.
+void Placement18::onMapsLoaded() {}
 
 }  // namespace ksys::map

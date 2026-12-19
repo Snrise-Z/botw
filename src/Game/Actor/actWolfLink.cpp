@@ -956,8 +956,8 @@ void WolfLink::updateTackleAttackMaybe() {
         return;
 
     ksys::as::ASEvent event;
-    const bool playing =
-        mASList->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0, 1);
+    const bool playing = mASList->invokeSequenceCallbackOnAnySequence(
+        3, &event, &ksys::as::getASEventForFourthSlot, 0, 1);
 
     if (!mFlags.isOnBit(0)) {
         if (!mFlags.isOnBit(1) && !playing)

@@ -95,6 +95,8 @@ public:
     bool getFormationPosMaybe(sead::Vector3f* out, s32 index) const;
     /// Returns the unit number the search assigned to the entry actor with the given index.
     s32 getFormationUnitNumber(s32 index) const;
+    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
     /// Records a pair of entry actor indices for the unit's current attack.
     void pushEntryIndexPair(s32 index_a, s32 index_b);
     /// Returns whether the iron ball has been hit often enough.
@@ -109,8 +111,6 @@ public:
     void updateAttackTimer();
     /// Returns whether the actor behind @a accessor is the reflected iron ball the unit tracks.
     bool isReflectedIronBallMaybe(const ksys::act::ActorLinkConstDataAccess* accessor);
-    /// Returns the index of the entry actor that @a actor refers to, or -1 if there is none.
-    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
 
     /// Handles the boss part messages addressed to the unit.
     virtual bool handleReceivedMessages(const ksys::Message& message);
@@ -172,7 +172,11 @@ private:
     PhaseStateCount mPhaseStateCounts[5];                                   // 0x249
     MessageReceiverPriestBossPhaseEndState mPhaseEndStateReceiver;          // 0x258
     u8 _2a8[0x2b0 - 0x2a8];                                                 // 0x2a8
-    sead::FixedSafeString<128> mArrowName;                                  // 0x2b0
+
+public:
+    sead::FixedSafeString<128> mArrowName;  // 0x2b0
+
+private:
     /// Number of iron ball hits required to reach the threshold.
     s32 mIronBallHitCountRequired = 0;  // 0x348
     /// Number of times the iron ball has been hit.

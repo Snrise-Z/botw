@@ -58,7 +58,7 @@ void StagePreActorCache::loadMaps(const sead::SafeString& map_type) {
     mMgr->initForestRendererFiles(mHeap);
     mMgr->initStaticMaps(mHeap);
 
-    mP18->nullsub_3771();
+    mP18->onMapsLoaded();
 
     mMapTypeChanged = false;
 }

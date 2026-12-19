@@ -75,12 +75,12 @@ void AssassinBossIronMagicChargeShot::calc_() {
         life = *life_ptr;
 
     // Request the stronger attack level once the boss' life has dropped below the threshold.
-    const s32 level = static_cast<f32>(life) <=
-                      static_cast<f32>(mActor->getMaxHp()) * *mLevel2AttackLifeRatio_s;
+    const s32 level =
+        static_cast<f32>(life) <= static_cast<f32>(mActor->getMaxHp()) * *mLevel2AttackLifeRatio_s;
 
     // The charge "omen" animation: notify every iron ball before the shot is fired.
     auto* as_list = mActor->getASList();
-    if (as_list->invokeSequenceCallback(0x37, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
+    if (as_list->invokeSequenceCallback(0x37, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0,
                                         true)) {
         if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
             sead::FixedSafeString<32> name;
@@ -107,7 +107,7 @@ void AssassinBossIronMagicChargeShot::calc_() {
     }
 
     // The shot itself: operate a single iron ball that has not been used yet.
-    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
+    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0,
                                         true)) {
         if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
             sead::FixedSafeString<32> name;

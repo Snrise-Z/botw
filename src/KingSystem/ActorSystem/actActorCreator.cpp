@@ -277,7 +277,7 @@ phys::StaticCompoundRigidBodyGroup* ActorCreator::getFieldBodyGroup(map::Object*
     ++body_group_idx;
 
     const s32 idx = object->getIdx();
-    map::PlacementMap& map = map::PlacementMgr::instance()->mPlacementMapMgr->getMap(idx);
+    map::PlacementMap& map = *map::PlacementMgr::instance()->mPlacementMapMgr->getMap(idx);
     if (map.mMapKind != 1 && body_group_idx < 1)
         return nullptr;
 
