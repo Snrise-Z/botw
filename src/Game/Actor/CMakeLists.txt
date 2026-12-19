@@ -50,6 +50,7 @@ target_sources(uking PRIVATE
   actCurrentCookResultHolder.h
   actDragonBody.cpp
   actDragonBody.h
+  actDragonBodySegment.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.cpp
