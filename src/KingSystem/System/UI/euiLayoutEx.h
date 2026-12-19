@@ -80,9 +80,6 @@ public:
         Flag_LoopRandom = 1 << 1,
     };
 
-    /// The library model of nn::ui2d::Layout stops at 0x58, but the original layout has one more
-    /// unmodelled word there. Declaring it here keeps the derived members at their real offsets.
-    u64 _58;                   // 0x58
     Animator* mAnimatorIn;     // 0x60
     Animator* mAnimatorOut;    // 0x68
     Animator* mAnimatorLoop;   // 0x70

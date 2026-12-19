@@ -1,7 +1,6 @@
 #include "KingSystem/System/UI/euiTraceGaugeControl.h"
 
 #include <math/seadMathCalcCommon.h>
-#include <nn/ui2d/ui2d_LayoutNameView.h>
 #include <nn/ui2d/ui2d_Pane.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include "KingSystem/System/UI/euiLayoutEx.h"
@@ -54,7 +53,7 @@ void TraceGaugeControl::initialize(const nn::ui2d::ControlSrc& src, LayoutEx* la
     if (layout->GetPane()->GetParent() != nullptr)
         mName = layout->GetPane()->GetName();
     else
-        mName = reinterpret_cast<const nn::ui2d::LayoutNameView*>(layout)->mName;
+        mName = layout->GetName();
 
     mAnimatorGauge = layout->createAnimatorAuto(src.FindFunctionalAnimName("GaugeRatio"), true);
     mAnimatorTrace = layout->createAnimatorAuto(src.FindFunctionalAnimName("TraceRatio"), true);
