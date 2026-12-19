@@ -12,7 +12,7 @@ Msg2CameraKeepState::Msg2CameraKeepState(const InitArg& arg) : ksys::act::ai::Ac
 // All instructions and values are identical.
 bool Msg2CameraKeepState::oneShot_() {
     ksys::act::ActorLinkConstDataAccess accessor;
-    uking::act::acquireCameraActor(accessor);
+    uking::act::acquireCameraActorForMsg2CameraActions(accessor);
 
     if (accessor.hasProc()) {
         sendMessageMaybe(*accessor.getMessageTransceiverId(), ksys::MessageType(0x0880000a),

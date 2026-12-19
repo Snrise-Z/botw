@@ -55127,7 +55127,7 @@ Address,Quality,Size,Name
 0x00000071009270a4,U,000108,uking::act::hasControllerStickInput
 0x0000007100927110,U,000120,uking::act::isCameraPadButton13TriggeredMaybe
 0x0000007100927188,U,000016,uking::act::CameraActorHolder::getInstance
-0x0000007100927198,U,000024,uking::act::CameraActorHolder::acquireCameraActor_0
+0x0000007100927198,U,000024,uking::act::CameraActorHolder::acquireCameraActor
 0x00000071009271b0,U,000120,uking::act::isCameraPadButton13HeldMaybe
 0x0000007100927228,U,000008,
 0x0000007100927230,U,000008,
@@ -55145,7 +55145,7 @@ Address,Quality,Size,Name
 0x00000071009286a4,U,000092,uking::act::CameraActorHolder::SingletonDisposer_::dtorDelete
 0x0000007100928700,U,000124,uking::act::CameraActorHolder::createInstance
 0x000000710092877c,U,000080,uking::act::CameraActorHolder::deleteInstance
-0x00000071009287cc,U,000024,uking::act::CameraActorHolder::acquireCameraActor
+0x00000071009287cc,U,000024,uking::act::CameraActorHolder::acquireCameraActorForMsg2CameraActions
 0x00000071009287e4,U,000084,uking::act::CameraActorHolder::getCameraActor
 0x0000007100928838,U,000028,uking::act::CameraActorHolder::setCameraActor
 0x0000007100928854,U,000020,uking::act::CameraActorHolder::clearCameraActorIfSame
@@ -55203,7 +55203,7 @@ Address,Quality,Size,Name
 0x000000710092dab8,U,000024,
 0x000000710092dad0,U,000024,
 0x000000710092dae8,U,000036,uking::act::acquireCameraActor
-0x000000710092db0c,U,000036,uking::act::acquireCameraActor_0
+0x000000710092db0c,U,000036,uking::act::acquireCameraActorForMsg2CameraActions
 0x000000710092db30,U,000068,uking::act::acquireCameraActorLink
 0x000000710092db74,U,000048,uking::act::getCameraActorIfAccessSafeOut
 0x000000710092dba4,U,000092,uking::act::getCameraYawIdx
