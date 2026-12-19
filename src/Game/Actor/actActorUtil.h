@@ -526,9 +526,9 @@ void ensureInAirState(ksys::phys::CharacterController* cc);
 void ensureFreeMovingState(ksys::phys::CharacterController* cc);
 
 /// Computes the jump speed and jump time needed to reach @a height from @a pos towards
-/// @a target_pos under @a gravity.
+/// @a target_pos under @a gravity. Returns whether the calculation succeeded.
 /// The body (0x710072cd88) has not been decompiled yet; only its signature is known.
-void calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
+bool calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
                                    const sead::Vector3f* pos, const sead::Vector3f* target_pos,
                                    const sead::Vector3f* gravity);
 

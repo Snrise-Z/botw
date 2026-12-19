@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void startUpDownMove(ksys::as::ASEvent* event) override;
 
     // static_param at offset 0x88
     const float* mStartDepth_s{};
