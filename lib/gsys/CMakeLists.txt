@@ -125,6 +125,8 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleCS.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleDrawArg.h
+  include/gsys/gsysParticleEmitterDrawParameter.h
+  include/gsys/gsysParticleEmitterProfilerArg.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysParticleScene.h
   include/gsys/gsysPartialSkeletalAnmBase.h
@@ -174,10 +176,12 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
+  include/nn/g3d/ResShapeData.h
   include/nn/g3d/ResShaderOption.h
   include/nn/g3d/ShaderSelector.h
   include/nn/g3d/ShadingModelObj.h
   include/nn/g3d/ResShapeView.h
+  include/nn/g3d/ResVertex.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h

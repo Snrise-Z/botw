@@ -72,13 +72,7 @@ bool XLinkEventCreateAction::oneShot_() {
 
                         auto* event = static_cast<xlink2::EventSLink*>(handle.getEvent());
                         if (event != nullptr && event->getCreateId() == u32(handle.getCreateId())) {
-                            // EventSLink's flag word and position are private in the xlink2 header.
-                            auto* base = reinterpret_cast<u8*>(event) + sizeof(xlink2::Event);
-                            auto* bits = reinterpret_cast<u16*>(base);
-                            bits[0] |= 0x100;
-                            *reinterpret_cast<sead::Vector3f*>(base + 0x24) =
-                                getActor()->getMtx().getTranslation();
-                            bits[1] |= 0x100;
+                            event->setPos(getActor()->getMtx().getTranslation());
                         }
                         slink_created = true;
                     }
