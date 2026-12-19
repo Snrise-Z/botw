@@ -25,11 +25,8 @@ namespace {
 /// The hit effects to play for each hit effect index.
 const char* const cHitEffectNames[] = {"Beam_Top", "Barrier"};
 
-/// xlink2::EventELink::mDelayEmitParam is private and directly follows the Event base, so compute
-/// its address instead of accessing the member directly.
 xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
-    return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
-                                                                 sizeof(xlink2::Event));
+    return &static_cast<xlink2::EventELink*>(event)->getDelayEmitParam();
 }
 
 }  // namespace
@@ -183,15 +180,10 @@ void LineBeam::updateHitEffect() {
         params->flag1.setBit(3);
     }
 
-    auto* sound_event = mHitEffectSLink.getEvent();
+    auto* sound_event = static_cast<xlink2::EventSLink*>(mHitEffectSLink.getEvent());
     if (sound_event != nullptr &&
         sound_event->getCreateId() == u32(mHitEffectSLink.getCreateId())) {
-        // EventSLink's flag word and position are private in the xlink2 header.
-        auto* base = reinterpret_cast<u8*>(sound_event) + sizeof(xlink2::Event);
-        auto* bits = reinterpret_cast<u16*>(base);
-        bits[0] |= 0x100;
-        *reinterpret_cast<sead::Vector3f*>(base + 0x24) = mStartPos;
-        bits[1] |= 0x100;
+        sound_event->setPos(mStartPos);
     }
 }
 
