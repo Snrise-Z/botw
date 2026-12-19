@@ -104,7 +104,7 @@ void PriestBossFormation::setContactNoneOrEnableNPCLayer(bool set_contact_none) 
     if (set_contact_none)
         character_controller->setContactNone();
     else
-        character_controller->enableContactLayer(ksys::phys::ContactLayer::EntityNPC);
+        character_controller->disableContactLayer(ksys::phys::ContactLayer::EntityNPC);
 }
 
 void PriestBossFormation::updateFormationPhase(uking::act::PriestBossMetaAIUnit* unit) {
