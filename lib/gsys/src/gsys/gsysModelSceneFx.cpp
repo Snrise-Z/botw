@@ -219,8 +219,7 @@ bool ModelSceneFx::isDecalEnabled() const {
 }
 
 bool ModelSceneFx::isVolumeMaskEnabled() const {
-    if (mVolumeMask == nullptr ||
-        !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask))
+    if (mVolumeMask == nullptr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask))
         return false;
     return mVolumeMask->isEnable();
 }
@@ -237,12 +236,6 @@ bool ModelSceneFx::isCloudDrawAllocBufffer() const {
     return mCloud->isForceReduceBuffer();
 }
 
-// The decal buffer is drawn into the screen buffer of the resolution mode of the drawer: the
-// half resolution mode uses the half resolution buffer, every other mode the full resolution one.
-static s32 getDecalBufferIndex(const agl::fx::DecalDrawer* decal_drawer) {
-    return decal_drawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half ? 1 : 0;
-}
-
 void ModelSceneFx::drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext* context) const {
     if (mDecalDrawer == nullptr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal) ||
         !mDecalDrawer->isEnable())
@@ -252,6 +245,9 @@ void ModelSceneFx::drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext
         mDecalAoMgr->updateDecal_draw(draw_context);
 }
 
+// NON_MATCHING: the resolution mode of the decal drawer is read before the screen buffer lookup
+// and the screen buffer index is materialised as a separate temporary; the same depth target,
+// textures and trails are passed to the same draw calls.
 void ModelSceneFx::drawDecalTrail(agl::DrawContext* draw_context, s32 view_index,
                                   const RenderBufferContext& buffer_context) const {
     if (mDecalTrailMgr == nullptr || !mConfig->mUseDecalTrail.ref() ||
@@ -262,15 +258,20 @@ void ModelSceneFx::drawDecalTrail(agl::DrawContext* draw_context, s32 view_index
         return;
 
     for (s32 i = 0; i < mDecalTrailMgr->getVisibleTrails().size(); ++i) {
-        const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+        // The decals of the half resolution mode are drawn into the half resolution screen buffer.
+        const s32 buffer_index =
+            mDecalDrawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half ? 1 : 0;
         const RenderBufferContext::BufferData& buffer =
-            screen_buffer.mBufferData[getDecalBufferIndex(mDecalDrawer)];
+            buffer_context.getContext(view_index).mBufferData[buffer_index];
         mDecalDrawer->draw(draw_context, view_index, buffer.mDepth,
-                           &buffer.mSampler1.mTextureData, &buffer.mSampler2.mTextureData,
+                           &buffer.mSampler1.getTextureData(), &buffer.mSampler2.getTextureData(),
                            mDecalTrailMgr->getVisibleTrails()[i]);
     }
 }
 
+// NON_MATCHING: the screen buffer is computed once before the trail loop instead of being
+// recomputed for every trail, and the resolution check is ordered before the lookup; the same
+// pre-draw, trail draws and post-draw are issued.
 void ModelSceneFx::drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
                                                     const RenderBufferContext& buffer_context,
                                                     const agl::sdw::ShadowPrePass* shadow_pre_pass,
@@ -283,42 +284,47 @@ void ModelSceneFx::drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_conte
     if (!mDecalTrailMgr->hasFlag(agl::fx::DecalTrailMgr::Flag_Mirror1))
         return;
 
-    const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+    const s32 buffer_index = shadow_pre_pass->getResolutionMode() == 1 ? 1 : 0;
     const RenderBufferContext::BufferData& buffer =
-        screen_buffer.mBufferData[shadow_pre_pass->getResolutionMode() == 1 ? 1 : 0];
+        buffer_context.getContext(view_index).mBufferData[buffer_index];
     mDecalDrawer->preDrawAo(draw_context, view_index, buffer.mDepth, texture);
 
     for (s32 i = 0; i < mDecalTrailMgr->getVisibleTrails().size(); ++i)
         mDecalDrawer->draw(draw_context, view_index, buffer.mDepth,
-                           &buffer.mSampler1.mTextureData, &buffer.mSampler2.mTextureData,
+                           &buffer.mSampler1.getTextureData(), &buffer.mSampler2.getTextureData(),
                            mDecalTrailMgr->getVisibleTrails()[i]);
 
     mDecalDrawer->postDrawAo(draw_context, view_index, texture);
 }
 
+// NON_MATCHING: the resolution mode check is scheduled before the screen buffer lookup and the
+// view index is reloaded for every use instead of kept in a temporary; the same pre-draw, particle
+// draw, post-draw and pass texture are set up.
 void ModelSceneFx::drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
-                                        const RenderBufferContext& buffer_context) const {
+                                         const RenderBufferContext& buffer_context) const {
     if (mNormalDrawer != nullptr &&
         mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer) &&
         mNormalDrawer->isEnable()) {
-        const s32 view_index = context->mViewIndex;
-        const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+        const s32 buffer_index =
+            mNormalDrawer->getResolutionMode() == agl::fx::NormalDrawer::cResolutionMode_Half ? 1 :
+                                                                                                0;
         const RenderBufferContext::BufferData& buffer =
-            screen_buffer.mBufferData[mNormalDrawer->getResolutionMode() ==
-                                               agl::fx::NormalDrawer::cResolutionMode_Half ?
-                                           1 :
-                                           0];
-        mNormalDrawer->preDraw(draw_context, view_index, buffer.mDepth);
+            buffer_context.getContext(context->mViewIndex).mBufferData[buffer_index];
+        mNormalDrawer->preDraw(draw_context, context->mViewIndex, buffer.mDepth);
         // 3 has no enumerator in ParticlePass yet.
         context->drawParticle(draw_context, buffer_context, static_cast<ParticlePass>(3),
                               ParticleShaderType::Normal, 0, nullptr);
-        mNormalDrawer->postDraw(draw_context, view_index, &buffer.mSampler2.mTextureData);
-        context->mPassTextures[22] = &mNormalDrawer->getContext(view_index).getNormalSampler();
+        mNormalDrawer->postDraw(draw_context, context->mViewIndex,
+                                &buffer.mSampler2.getTextureData());
+        context->mPassTextures[22] =
+            &mNormalDrawer->getContext(context->mViewIndex).getNormalSampler();
     }
 
     context->bindDefaultFrameBuffer(draw_context, false);
 }
 
+// NON_MATCHING: the cloud pointer is loaded before the cloud feature test instead of after it;
+// the same cloud draw, render texture finish and frame buffer rebind are issued.
 void ModelSceneFx::drawCloud(agl::DrawContext* draw_context,
                              const ModelSceneContext* context) const {
     if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) && mCloud->isEnable())
@@ -330,20 +336,21 @@ void ModelSceneFx::drawCloud(agl::DrawContext* draw_context,
     }
 }
 
+// NON_MATCHING: the view index and frustum fields are reloaded per call instead of kept in
+// temporaries, and the cloud reduce buffer test is scheduled after the view lookup instead of
+// before it; the same set of GPU updates is issued with the same arguments.
 void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
-    const s32 view_index = context.mViewIndex;
-
     if (mOfxMgr != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OccludedEffect))
-        mOfxMgr->updateViewGPU(view_index, *context.mFrameBuffer);
+        mOfxMgr->updateViewGPU(context.mViewIndex, *context.mFrameBuffer);
 
     if (mRadialBlur != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::RadialBlur))
-        mRadialBlur->updateViewGPU(view_index);
+        mRadialBlur->updateViewGPU(context.mViewIndex);
 
     if (mDecalDrawer != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal) &&
         mDecalDrawer->isEnable()) {
-        mDecalDrawer->calcGPU(view_index);
+        mDecalDrawer->calcGPU(context.mViewIndex);
         const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
-        mDecalSimple->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+        mDecalSimple->calcGPU(context.mViewIndex, culling.mViewMatrix, culling.mProjectionMatrix,
                               culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
                               culling.mAspect);
     }
@@ -351,7 +358,7 @@ void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
     if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref() &&
         mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal)) {
         const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
-        mDecalAoMgr->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+        mDecalAoMgr->calcGPU(context.mViewIndex, culling.mViewMatrix, culling.mProjectionMatrix,
                              culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
                              culling.mAspect);
     }
@@ -359,7 +366,7 @@ void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
     if (mDecalTrailMgr != nullptr && mConfig->mUseDecalTrail.ref() &&
         mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal)) {
         const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
-        mDecalTrailMgr->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+        mDecalTrailMgr->calcGPU(context.mViewIndex, culling.mViewMatrix, culling.mProjectionMatrix,
                                 culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
                                 culling.mAspect);
     }
@@ -367,14 +374,14 @@ void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
     if (mNormalDrawer != nullptr &&
         mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer)) {
         const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
-        mNormalDrawer->calcGPU(view_index, culling.mViewMatrix, culling.mNearDistance,
+        mNormalDrawer->calcGPU(context.mViewIndex, culling.mViewMatrix, culling.mNearDistance,
                                culling.mFarDistance, 1280.0f, 720.0f);
     }
 
     if (mCloud != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) &&
         mCloud->isEnable()) {
         const ModelRenderContext::View& view = context.mViews[context.mParticlePassIndex];
-        mCloud->updateViewGPU(view_index, view.mCulling.mViewMatrix,
+        mCloud->updateViewGPU(context.mViewIndex, view.mCulling.mViewMatrix,
                               view.mCulling.mProjectionMatrix, view.mCulling.mNearDistance,
                               view.mCulling.mFarDistance, !mCloud->isForceReduceBuffer(), 0);
     }
