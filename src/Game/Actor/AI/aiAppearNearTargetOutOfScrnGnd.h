@@ -13,10 +13,14 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void getAppearDir(sead::Vector3f* out) override;
+    void getAppearBasePos(sead::Vector3f* out) override;
+    bool isValidAppearPos(const sead::Vector3f& pos) override;
 };
 
 }  // namespace uking::ai
