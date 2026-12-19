@@ -558,7 +558,13 @@ public:
         /// drives.
         f32 mAnimSpeedScale;  // 0x1800
     };
-    u8 _1804[0x1844 - 0x1804];  // 0x1804
+    u8 _1804[0x1810 - 0x1804];  // 0x1804
+
+    /// Position the player has to stay close to while charging the super jump. The charge action
+    /// copies mWaterFallBasePos here on enter and cancels the charge once the two drift apart.
+    sead::Vector3f mSuperJumpChargeStartPos;  // 0x1810
+
+    u8 _181c[0x1844 - 0x181c];  // 0x181c
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
     /// Timer that measures how long the player has been pulling the Master Sword. It advances
