@@ -230,11 +230,18 @@ public:
     /// Transform of the actor linked by mInterestTargetLink.
     /* 0x0e18 */ sead::Matrix34f mInterestTargetMtx;
 
+    /// Offset subtracted from the interest target's position when mInterestTargetOffsetEnabled is
+    /// set.
+    /* 0x0e48 */ sead::Vector3f mInterestTargetOffset;
+
 private:
-    /* 0x0e48 */ sead::Vector3f mField_e48;
     /* 0x0e54 */ sead::Vector3f mField_e54;
     /* 0x0e60 */ u32 mField_e60{};
-    /* 0x0e64 */ u16 mField_e64{};
+    /* 0x0e64 */ u8 mField_e64{};
+
+public:
+    /// Whether the interest target's position is offset by mInterestTargetOffset.
+    /* 0x0e65 */ u8 mInterestTargetOffsetEnabled{};
 
 public:
     /// Time during which the enemy is not allowed to start an attack.

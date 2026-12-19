@@ -80,6 +80,7 @@ add_library(aal OBJECT
   include/aal/GroupFolder.h
   include/aal/GroupLimiter.h
   include/aal/GroupMgr.h
+  include/aal/GroupReader.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAssetList.h
@@ -257,6 +258,7 @@ add_library(aal OBJECT
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp
   src/aal/GroupLimiter.cpp
+  src/aal/GroupMgr.cpp
   src/aal/IAssetInfoReadable.cpp
   src/aal/IAssetList.cpp
   src/aal/IGroupFactory.cpp
