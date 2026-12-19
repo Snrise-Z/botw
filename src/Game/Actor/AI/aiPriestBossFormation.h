@@ -46,5 +46,6 @@ protected:
     // 0x48: reports the formation slot occupied by this actor to the boss
     MessageSenderPriestBossFormation mMessageSender;
 };
+KSYS_CHECK_SIZE_NX150(PriestBossFormation, 0x80);
 
 }  // namespace uking::ai
