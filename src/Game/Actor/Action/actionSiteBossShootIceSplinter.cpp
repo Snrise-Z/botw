@@ -81,9 +81,7 @@ void SiteBossShootIceSplinter::sendMessageToSplinterSlot(s32 index) {
     if (!boss)
         return;
 
-    const s32 device_index =
-        static_cast<u32>(index) < SiteBossChildActors::cNumChildDevices ? index : 0;
-    auto& link = boss->mChildActors.mChildDeviceLinks[device_index];
+    auto& link = boss->mChildActors.mChildDeviceLinks[index];
     if (!link.hasProc())
         return;
 

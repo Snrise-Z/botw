@@ -1,5 +1,7 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
+
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -17,6 +19,11 @@ public:
 
     /// Sends the 0x800005C message with @a value to the boss's child device actors.
     void sendMsg800005C(int value);
+
+    /// Sends the 0x800004F message with @a link as the payload to @a count of the boss's child
+    /// device actors.
+    /// The body (0x710066c540) has not been decompiled yet; only its signature is known.
+    void sendMsg800004F(ksys::act::BaseProcLink* link, s32 count);
 
     /// Puts the child device actor at @a index to sleep.
     void sleepChildDevice(s32 index);
@@ -37,7 +44,7 @@ public:
     /// Handles of the child device actors.
     ksys::act::BaseProcHandle mChildDeviceHandles[cNumChildDevices];
     /// Links to the child device actors that have been spawned.
-    ksys::act::BaseProcLink mChildDeviceLinks[cNumChildDevices];
+    sead::SafeArray<ksys::act::BaseProcLink, cNumChildDevices> mChildDeviceLinks;
 };
 KSYS_CHECK_SIZE_NX150(SiteBossChildActors, 0x320);
 
