@@ -343,9 +343,11 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
-}  // namespace uking::act
+/// Empty hooks that the player actions call at the end of their update (calc_) and their leave
+/// (leave_) while the player is riding a horse. Their bodies were compiled out of the original
+/// binary; they do nothing in release builds. The original functions are unnamed nullsubs, so the
+/// names are inferred from their call sites.
+void onHorseRideActionCalc(Player* player);
+void onHorseRideActionLeave(Player* player);
 
-/// These helpers are empty in the original and have no symbol name; they are called right after a
-/// horse-riding check when a player action finishes or updates.
-extern "C" void nullsub_2600(uking::act::Player* player);
-extern "C" void nullsub_2601(uking::act::Player* player);
+}  // namespace uking::act

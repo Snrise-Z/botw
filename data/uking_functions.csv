@@ -52605,8 +52605,8 @@ Address,Quality,Size,Name
 0x000000710086fa2c,U,000104,uking::act::Player::getRiddenAnimalType
 0x000000710086fa94,U,000012,uking::act::Player::m383
 0x000000710086faa0,U,000012,uking::act::Player::isRidingWeaponOrItemActionMaybeViaIPlayer
-0x000000710086faac,U,000004,nullsub_2600
-0x000000710086fab0,U,000004,nullsub_2601
+0x000000710086faac,O,000004,_ZN5uking3act21onHorseRideActionCalcEPNS0_6PlayerE
+0x000000710086fab0,O,000004,_ZN5uking3act22onHorseRideActionLeaveEPNS0_6PlayerE
 0x000000710086fab4,U,001868,uking::act::Player::equipWeapon
 0x0000007100870200,U,004300,uking::act::Player::equipCreatedEquipmentActors
 0x00000071008712cc,U,000360,uking::act::Player::releaseEquippedWeapon
