@@ -3,7 +3,10 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actCarriedUtils.h"
+#include "Game/Actor/actDropData.h"
+#include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actHeldState.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
@@ -15,6 +18,7 @@
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectLiftable.h"
 
@@ -186,6 +190,146 @@ void CarriedData::updateLiftOffsetMtxMaybe() {
 
     if (moveCarriedMtxTowardsLiftOffsetMaybe(held_state, mRotSpeed, mMoveSpeed))
         mFlags.set(Flag::AtLiftOffset);
+}
+
+// NON_MATCHING: codegen difference only. The register allocation and instruction scheduling of
+// the three ray casts differ; the calls, conditions and stored values are identical.
+void CarriedData::checkDynamicBodyBetweenCarrier(const sead::Matrix34f& mtx) {
+    auto* held_state = mActor->getHeldState();
+    if (!held_state)
+        return;
+    if (held_state->mContactPointFlags.isOn(HeldState::ContactPointFlag::IgnoreMovingTrolley))
+        return;
+
+    auto* carrier = sead::DynamicCast<ksys::act::Actor>(mActor->getConnectedCalcParent());
+    carrier = sead::DynamicCast<uking::act::Enemy>(carrier);
+    if (!carrier)
+        return;
+
+    ksys::phys::RigidBody* body;
+    if (auto* cc = mActor->getCharacterController()) {
+        body = cc->getRigidBody();
+        if (!body)
+            return;
+    } else {
+        body = mActor->getMainBody();
+        if (!body)
+            return;
+    }
+
+    sead::Vector3f center;
+    body->getCenterOfMassInWorld(&center);
+
+    sead::Vector3f target = mtx.getTranslation();
+
+    ksys::phys::RayCastBodyQuery query(
+        getActorPhysicsSystemGroupHandler(carrier, ksys::phys::ContactLayerType::Entity),
+        ksys::phys::GroundHit::HitAll);
+    query.enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    query.enableLayer(ksys::phys::ContactLayer::EntityObject);
+    query.enableLayer(ksys::phys::ContactLayer::EntityRope);
+    query.enableLayer(ksys::phys::ContactLayer::EntityTree);
+    query.enableLayer(ksys::phys::ContactLayer::EntityNPC);
+    query.enableLayer(ksys::phys::ContactLayer::EntityNPC_NoHitPlayer);
+    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::FrontFace);
+
+    if ((center - target).length() > 0.1f) {
+        query.setStartAndEnd(center, target);
+        if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+            if (auto* hit = query.getHitRigidBody();
+                hit && hit->getMotionType() == ksys::phys::MotionType::Dynamic)
+                held_state->mContactPointFlags.set(
+                    HeldState::ContactPointFlag::DynamicBodyBetweenCarrier);
+        }
+    }
+
+    if (!held_state->mContactPointFlags.isOn(
+            HeldState::ContactPointFlag::DynamicBodyBetweenCarrier)) {
+        target = carrier->getMtx().getTranslation();
+        target.y += 0.35f;
+        if ((center - target).length() > 0.1f) {
+            query.resetCastResult();
+            query.setStartAndEnd(center, target);
+            if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+                if (auto* hit = query.getHitRigidBody();
+                    hit && hit->getMotionType() == ksys::phys::MotionType::Dynamic)
+                    held_state->mContactPointFlags.set(
+                        HeldState::ContactPointFlag::DynamicBodyBetweenCarrier);
+            }
+        }
+    }
+
+    if (!held_state->mContactPointFlags.isOn(
+            HeldState::ContactPointFlag::DynamicBodyBetweenCarrier)) {
+        target = carrier->getMtx().getTranslation();
+        target.y = center.y;
+        if ((center - target).length() > 0.1f) {
+            query.resetCastResult();
+            query.setStartAndEnd(center, target);
+            if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+                if (auto* hit = query.getHitRigidBody();
+                    hit && hit->getMotionType() == ksys::phys::MotionType::Dynamic)
+                    held_state->mContactPointFlags.set(
+                        HeldState::ContactPointFlag::DynamicBodyBetweenCarrier);
+            }
+        }
+    }
+}
+
+void CarriedData::registerContactPointCallbackIfBlocked() {
+    auto* held_state = mActor->getHeldState();
+    if (!held_state)
+        return;
+
+    if (held_state->mContactPointFlags.countOnBit() >= 1)
+        registerCarriedContactPointCallbackMaybe(held_state);
+}
+
+void CarriedData::updateContactPointCallback() {
+    auto* held_state = mActor->getHeldState();
+    if (!held_state)
+        return;
+    if (!held_state->mContactCallbackFlags.isOn(HeldState::ContactCallbackFlag::Registered))
+        return;
+
+    if (held_state->mContactPointFlags.isOn(
+            HeldState::ContactPointFlag::DynamicBodyBetweenCarrier)) {
+        if (mFlags.isOn(Flag::CarrierNotCarrying) ||
+            held_state->mState == HeldState::CarriedState::Held)
+            held_state->mContactPointFlags.reset(
+                HeldState::ContactPointFlag::DynamicBodyBetweenCarrier);
+    }
+
+    if (held_state->mContactPointFlags.countOnBit() > 0)
+        return;
+
+    if (auto* state = mActor->getHeldState()) {
+        if (state->mContactCallbackFlags.isOn(HeldState::ContactCallbackFlag::Registered))
+            unregisterCarriedContactPointCallbackMaybe(state);
+    }
+}
+
+void CarriedData::unregisterContactPointCallback() {
+    auto* held_state = mActor->getHeldState();
+    if (!held_state)
+        return;
+
+    if (held_state->mContactCallbackFlags.isOn(HeldState::ContactCallbackFlag::Registered))
+        unregisterCarriedContactPointCallbackMaybe(held_state);
+}
+
+void CarriedData::updateIsDroppedFlag() {
+    mFlags.reset(Flag::IsDropped);
+
+    if (auto* drop_data = mActor->getDropData()) {
+        if (drop_data->isDropSuppressed())
+            return;
+    }
+
+    if (mActor->isWaitRevivalForDrop())
+        return;
+
+    mFlags.set(Flag::IsDropped);
 }
 
 }  // namespace uking::act
