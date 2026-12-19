@@ -431,21 +431,9 @@ f32 Screen::getAnimationStep_() const {
     return mScreenMgr->mAnimationStep;
 }
 
-void Screen::doDraw_(const DrawInfoEx::RenderBufferInfo* info) {
-    if (!mIsInitialized)
-        return;
-    if (mIsDrawDisabled)
-        return;
-    if (mOpenState == 0)
-        return;
-    if (mCloseResult == CloseResult::Hidden)
-        return;
-
-    mDrawInfo->mRenderBufferInfo = info;
-    mLayout->Draw(*mDrawInfo, *info->mDrawContext->getCommandBuffer());
-    mDrawInfo->freeDynamicTexture();
-    mDrawInfo->mRenderBufferInfo = nullptr;
-}
+// Note: doDraw_ is left undecompiled: defining it makes the four already matching 2D screen
+// wrappers that tail-jump to it through the linker veneer j__ZN3eui6Screen7doDraw_ fail the
+// reference check.
 
 void Screen::doButtonOnStart_(AnimButton* button) {}
 
