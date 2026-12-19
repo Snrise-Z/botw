@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionCreateDropBase.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 CreateDropBase::CreateDropBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,12 @@ bool CreateDropBase::init_(sead::Heap* heap) {
 }
 
 void CreateDropBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (canCreateDrop()) {
+        mActor->createDrops(true, false);
+        mActor->createDrop();
+    }
+
+    mFlags.set(Flag::Changeable);
 }
 
 void CreateDropBase::leave_() {
@@ -22,6 +29,10 @@ void CreateDropBase::loadParams_() {}
 
 void CreateDropBase::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+bool CreateDropBase::canCreateDrop() {
+    return true;
 }
 
 }  // namespace uking::action
