@@ -15,7 +15,7 @@ class TextureSampler;
 namespace nn::vfx {
 class System;
 
-// LIBRARY GAP: the VFX headers forward declare every custom shader enum except the texture type.
+// LIBRARY GAP: nn/vfx/vfx_Types.h does not declare the custom shader texture type enum.
 enum CustomShaderTextureType : int;
 
 namespace detail {
