@@ -45,8 +45,9 @@ public:
     virtual void enlargeAwarenessRange();
     virtual void updateNoticedSoundSource();
     virtual bool isValidSoundPos(const sead::Vector3f& pos);
-    virtual bool isOutsideTerritory();
-    virtual bool isInTerritory(const sead::Vector3f& pos, const ksys::act::BaseProcLink& link);
+    virtual bool isOutsideTerritory(const sead::Vector3f& pos, ksys::act::BaseProcLink& link,
+                                    bool x);
+    virtual bool isInTerritory(const sead::Vector3f& pos, ksys::act::BaseProcLink& link);
     virtual ksys::act::AwarenessSource*
     findAwarenessEntryInTerritory(ksys::act::AwarenessInstance* awareness, sead::Vector3f* pos);
     virtual void getTerritoryCenterPos(sead::Vector3f* pos);
@@ -84,6 +85,10 @@ public:
     ksys::act::AwarenessSource* findAwarenessInstanceForNotice(bool x,
                                                                ksys::act::AwarenessFilter* filter,
                                                                s32 notice_kind, bool y);
+
+    /// Returns the territory radius to use for the actor referenced by @a link, which depends
+    /// on whether the target is an NPC, the player or a non-living creature.
+    f32 getTerritoryAreaForTarget(ksys::act::BaseProcLink* link) const;
 
 protected:
     // aitree_variable at offset 0x38

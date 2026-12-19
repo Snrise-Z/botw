@@ -194,8 +194,18 @@ s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& acce
 /// @return whether the horse accessed by @a accessor should be shown on the map.
 bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
-/// @return the position of the actor's ground contact with the given index, or nullptr.
-sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+/// The world position and separating normal of one of an actor's ground contacts.
+struct OnGroundContact {
+    sead::Vector3f position;          // 0x00
+    sead::Vector3f separatingNormal;  // 0x0c
+};
+
+/// @return the ground contact with the given index of @a actor, or nullptr.
+OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+
+/// Sets @a actor's forced drop position to @a src_pos; @a pos receives a copy of it.
+/// @return whether the drop position was applied.
+bool setActorForceDropPos(ksys::act::Actor* actor, sead::Vector3f* pos, sead::Vector3f* src_pos);
 
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
