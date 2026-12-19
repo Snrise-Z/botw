@@ -27,10 +27,16 @@ class RenderBuffer;
 class RenderTargetDepth;
 }  // namespace agl
 
+namespace gsys {
+class EffectLensFlareMgr;
+}  // namespace gsys
+
 namespace agl::fx {
 
 /// The manager that owns the occluded effects.
 class OccludedEffectMgr {
+    friend class gsys::EffectLensFlareMgr;
+
 public:
     /// The arguments used to create the occluded effects and their presets.
     class CreateArg {
@@ -146,7 +152,10 @@ private:
     u8 _31c[0x324 - 0x31c];  // 0x31c
     /// The EnvObj type id of every effect type.
     sead::SafeArray<s32, 0x80> mOfxType;  // 0x324
-    u8 _524[0x2120 - 0x524];              // 0x524
+    u8 _524[0x724 - 0x524];               // 0x524
+    /// The number of registered effect instances of every effect type.
+    sead::SafeArray<s32, 0x80> mNumOfx;  // 0x724
+    u8 _924[0x2120 - 0x924];             // 0x924
 
     GPUMemBlock<Vtx> mQuadVertexMemBlock;        // 0x2120
     VertexBuffer mQuadVertexBuffer;              // 0x2158
