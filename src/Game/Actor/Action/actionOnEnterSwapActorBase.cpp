@@ -52,7 +52,7 @@ void OnEnterSwapActorBase::enter_(ksys::act::ai::InlineParamPack* params) {
     if (*mOnGroundPos_s) {
         if (uking::act::isBgGroundHit(getActor(), false)) {
             if (auto* pos = uking::act::getOnGroundContactForActor(getActor(), 0))
-                mSwapActorMtx.setTranslation(*pos);
+                mSwapActorMtx.setTranslation(pos->position);
         }
     } else {
         sead::Vector3f pos;
