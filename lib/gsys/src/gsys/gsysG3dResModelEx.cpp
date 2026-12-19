@@ -4,6 +4,8 @@
 #include <heap/seadHeap.h>
 #include <nn/g3d/g3d_ShapeObj.h>
 
+#include <nn/g3d/g3d_ResMaterialData.h>
+#include <nn/g3d/g3d_ResShadingModel.h>
 #include "gsys/gsysApplicationPackage.h"
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
@@ -14,8 +16,6 @@
 #include "gsys/gsysORUtil.h"
 #include "nn/g3d/MaterialObj.h"
 #include "nn/g3d/MaterialObjData.h"
-#include "nn/g3d/ResMaterialData.h"
-#include "nn/g3d/ResShadingModel.h"
 
 namespace gsys {
 
