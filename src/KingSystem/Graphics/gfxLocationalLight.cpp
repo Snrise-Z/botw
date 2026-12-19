@@ -2,7 +2,6 @@
 
 #include <cfloat>
 #include <common/aglTextureData.h>
-#include <driver/aglNVNtexture.h>
 #include "KingSystem/Graphics/gfxLineLocationalLight.h"
 #include "KingSystem/Graphics/gfxLocationalLightDepthCube.h"
 #include "KingSystem/Graphics/gfxLocationalLightMgr.h"
@@ -40,12 +39,9 @@ LocationalLightDepthCube::LocationalLightDepthCube()
     : mEnabled(true), mParams(0.0f, 0.0f, 0.0f, 0.0f), mIndexBuffer(), mNear(0.0f), mFar(20.0f),
       mBBox(), mMemAddr(), mTextureData(nullptr) {}
 
-// NON_MATCHING: the agl::TextureData destructor is trivial in this repository, so the NVNtexture_
-// it stores has to be destroyed explicitly before the texture data is freed.
 LocationalLightDepthCube::~LocationalLightDepthCube() {
     if (auto* texture_data = mTextureData) {
-        reinterpret_cast<TextureDataView*>(texture_data)->mTexture.~NVNtexture_();
-        operator delete(texture_data);
+        delete texture_data;
         mTextureData = nullptr;
     }
 
