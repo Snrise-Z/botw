@@ -193,8 +193,7 @@ void CarriedData::updateLiftOffsetMtxMaybe() {
 }
 
 // NON_MATCHING: codegen difference only. The register allocation and instruction scheduling of
-// the three ray casts differ, and the original redundantly clears one query field before the
-// first cast; the calls, conditions and stored values are identical.
+// the three ray casts differ; the calls, conditions and stored values are identical.
 void CarriedData::checkDynamicBodyBetweenCarrier(const sead::Matrix34f& mtx) {
     auto* held_state = mActor->getHeldState();
     if (!held_state)
@@ -232,6 +231,7 @@ void CarriedData::checkDynamicBodyBetweenCarrier(const sead::Matrix34f& mtx) {
     query.enableLayer(ksys::phys::ContactLayer::EntityTree);
     query.enableLayer(ksys::phys::ContactLayer::EntityNPC);
     query.enableLayer(ksys::phys::ContactLayer::EntityNPC_NoHitPlayer);
+    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::FrontFace);
 
     if ((center - target).length() > 0.1f) {
         query.setStartAndEnd(center, target);

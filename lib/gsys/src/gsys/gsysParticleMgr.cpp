@@ -25,9 +25,11 @@
 #include "gsys/gsysModelUnit.h"
 #include "gsys/gsysParticleCS.h"
 #include "gsys/gsysParticleDrawArg.h"
+#include "gsys/gsysParticleEmitterDrawParameter.h"
 #include "gsys/gsysParticleEmitterProfilerArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
+#include "gsys/gsysParticleSystemLayout.h"
 
 namespace gsys {
 
@@ -45,6 +47,21 @@ namespace {
 
 /// The index of the per-core arrays of the particle manager for the id of a core.
 constexpr u32 sCoreIndexTable[ParticleMgr::cNumCores] = {0, 1, 2};
+
+/// Returns the per-core render state of the particle system for the given core.
+ParticleSystemCoreState* getCoreState(nn::vfx::System* system, s32 core) {
+    return reinterpret_cast<ParticleSystemCoreState*>(system->mCoreStates) + core;
+}
+
+/// Returns the per-core render state of the particle system for the given core.
+const ParticleSystemCoreState* getCoreState(const nn::vfx::System* system, s32 core) {
+    return reinterpret_cast<const ParticleSystemCoreState*>(system->mCoreStates) + core;
+}
+
+/// Returns the per-core draw parameters of the particle system.
+ParticleEmitterDrawParameter* getCoreDrawParameters(nn::vfx::System* system) {
+    return reinterpret_cast<ParticleEmitterDrawParameter*>(system->mCoreDrawParameters);
+}
 
 /// The emitter set flag bits the particle manager tests in the first word of the group state of a
 /// core. Only this test is known; what the SDK puts in these bits is unknown.
@@ -71,29 +88,26 @@ void drawEmitter(nn::vfx::DrawEmitterProfilerArg& profiler_arg) {
     const s32 core_id = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
 
     nn::vfx::DrawParameterArg* draw_param = nullptr;
-    const auto* const layout = reinterpret_cast<const ParticleSystemLayout*>(arg->mSystem);
-    if (layout->mCoreStates.size() > core_id) {
-        layout->mCoreDrawParameters[core_id].mViewMask =
-            layout->mCoreStates.unsafeGet(core_id)->mViewMask;
-        layout->mCoreDrawParameters[core_id].mShaderType =
-            layout->mCoreStates.unsafeGet(core_id)->mShaderType;
-        layout->mCoreDrawParameters[core_id].mTexture0 =
-            layout->mCoreStates.unsafeGet(core_id)->mTexture0;
-        layout->mCoreDrawParameters[core_id].mTexture1 =
-            layout->mCoreStates.unsafeGet(core_id)->mTexture1;
+    nn::vfx::System* const system = arg->mSystem;
+    if (system->GetCoreCount() > core_id) {
+        getCoreDrawParameters(system)[core_id].mViewMask = getCoreState(system, core_id)->mViewMask;
+        getCoreDrawParameters(system)[core_id].mShaderType =
+            getCoreState(system, core_id)->mShaderType;
+        getCoreDrawParameters(system)[core_id].mTexture0 = getCoreState(system, core_id)->mTexture0;
+        getCoreDrawParameters(system)[core_id].mTexture1 = getCoreState(system, core_id)->mTexture1;
 
         // The particle system binds the emitter constant buffer of the core itself unless the game
         // has already bound it.
-        const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core_id);
+        const ParticleSystemCoreState* state = getCoreState(system, core_id);
         if (state->mEmitterConstantBufferBound) {
-            layout->mCoreDrawParameters[core_id].mEmitterConstantBuffer = nullptr;
+            getCoreDrawParameters(system)[core_id].mEmitterConstantBuffer = nullptr;
         } else {
-            layout->mCoreDrawParameters[core_id].mEmitterConstantBuffer =
+            getCoreDrawParameters(system)[core_id].mEmitterConstantBuffer =
                 &state->mEmitterConstantBufferAddress;
         }
 
         draw_param =
-            reinterpret_cast<nn::vfx::DrawParameterArg*>(&layout->mCoreDrawParameters[core_id]);
+            reinterpret_cast<nn::vfx::DrawParameterArg*>(&getCoreDrawParameters(system)[core_id]);
     }
 
     arg->mSystem->DrawEmitter(draw_context->getCommandBuffer(), arg->mEmitter, true, arg->mUserData,
@@ -188,10 +202,8 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
         for (ParticleDrawInfo& draw_info : info.mCoreDrawInfo)
             draw_info = static_cast<ParticleDrawInfo>(0);
 
-        const ParticleSystemLayout* layout =
-            reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
-        for (s32 i = 0; i < layout->mCoreStates.size(); ++i) {
-            const ParticleSystemCoreState* core = layout->mCoreStates.unsafeGet(i);
+        for (s32 i = 0; i < mPtclSystem->GetCoreCount(); ++i) {
+            const ParticleSystemCoreState* core = getCoreState(mPtclSystem, i);
             if (core->mGroupStates[group].mBytes.mEmitterSetFlagsHigh & cEmitterSetHighFlagMask) {
                 info.mCoreDrawInfo[core_index] = static_cast<ParticleDrawInfo>(
                     info.mCoreDrawInfo[core_index] | ParticleDrawInfo_Flags);
@@ -199,9 +211,8 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
             }
         }
 
-        layout = reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
-        for (s32 i = 0; i < layout->mCoreStates.size(); ++i) {
-            const ParticleSystemCoreState* core = layout->mCoreStates.unsafeGet(i);
+        for (s32 i = 0; i < mPtclSystem->GetCoreCount(); ++i) {
+            const ParticleSystemCoreState* core = getCoreState(mPtclSystem, i);
             if (core->mGroupStates[group].mEmitterSetFlags & cEmitterSetFlagMask) {
                 info.mCoreDrawInfo[core_index] = static_cast<ParticleDrawInfo>(
                     info.mCoreDrawInfo[core_index] | ParticleDrawInfo_Particles);
@@ -307,20 +318,18 @@ bool ParticleMgr::isEnableDrawInfo(const s32* groups, s32 count, ParticleDrawInf
 // core state buffer once before the group loop, while the original reloads both for every group.
 // The conditions, the order of the tests and the result are the same.
 bool ParticleMgr::isNeedDraw(const s32* groups, s32 count, u32 mask) const {
-    const ParticleSystemLayout* layout = reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
-
     for (s32 i = 0; i < count; ++i) {
         const s32 group = groups[i];
-        for (s32 core = 0; core < layout->mCoreStates.size(); ++core) {
-            const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core);
+        for (s32 core = 0; core < mPtclSystem->GetCoreCount(); ++core) {
+            const ParticleSystemCoreState* state = getCoreState(mPtclSystem, core);
             if ((state->mGroupPassMask[group] & mask) != 0)
                 return true;
         }
     }
 
     // Group 0x3f holds the emitters of the model scene, which every pass draws.
-    for (s32 core = 0; core < layout->mCoreStates.size(); ++core) {
-        const ParticleSystemCoreState* state = layout->mCoreStates.unsafeGet(core);
+    for (s32 core = 0; core < mPtclSystem->GetCoreCount(); ++core) {
+        const ParticleSystemCoreState* state = getCoreState(mPtclSystem, core);
         if ((state->mGroupPassMask[0x3f] & mask) != 0)
             return true;
     }
@@ -610,10 +619,9 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
 
     // The particle system keeps the view a core draws the particles for in its render state.
     {
-        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
         const s32 core_id = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
-        if (layout->mCoreStates.size() > core_id)
-            layout->mCoreStates.unsafeGet(core_id)->mViewMask = 1u << arg->mViewIndex;
+        if (mPtclSystem->GetCoreCount() > core_id)
+            getCoreState(mPtclSystem, core_id)->mViewMask = 1u << arg->mViewIndex;
     }
 
     // The water compute shader has to fill its buffer before the draw lists are drawn.
@@ -629,15 +637,13 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
     // drawn with the normal one.
     if (arg->mShaderType == ParticleShaderType::Normal) {
         if (sShaderTypeOverride >= 0 && sShaderTypeOverride <= 2) {
-            auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
-            if (layout->mCoreStates.size() > static_cast<s32>(core_index))
-                layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+            if (mPtclSystem->GetCoreCount() > static_cast<s32>(core_index))
+                getCoreState(mPtclSystem, static_cast<s32>(core_index))->mShaderType =
                     sShaderTypeOverride;
         }
     } else if (arg->mShaderType <= ParticleShaderType::AlphaTest) {
-        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
-        if (layout->mCoreStates.size() > static_cast<s32>(core_index)) {
-            layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+        if (mPtclSystem->GetCoreCount() > static_cast<s32>(core_index)) {
+            getCoreState(mPtclSystem, static_cast<s32>(core_index))->mShaderType =
                 static_cast<s32>(arg->mShaderType);
         }
     }
@@ -658,8 +664,7 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
         mPtclSystem->AddSortBuffer(sead::CoreInfo::getCurrentCoreId(), 0x3f, mask);
 
     // The particle system asks the particle manager to draw the emitters of the draw list.
-    reinterpret_cast<ParticleSystemLayout*>(mPtclSystem)->mDrawEmitterProfilerCallback =
-        &drawEmitter;
+    mPtclSystem->mDrawEmitterProfilerCallback = &drawEmitter;
 
     mPtclSystem->DrawSortBuffer(sead::CoreInfo::getCurrentCoreId(),
                                 draw_context->getCommandBuffer(), true,
@@ -667,9 +672,8 @@ void ParticleMgr::drawList(agl::DrawContext* draw_context, const s32* groups, s3
 
     // The shader type of the core is only set while the draw list is drawn.
     {
-        auto* layout = reinterpret_cast<ParticleSystemLayout*>(mPtclSystem);
-        if (layout->mCoreStates.size() > static_cast<s32>(core_index)) {
-            layout->mCoreStates.unsafeGet(static_cast<s32>(core_index))->mShaderType =
+        if (mPtclSystem->GetCoreCount() > static_cast<s32>(core_index)) {
+            getCoreState(mPtclSystem, static_cast<s32>(core_index))->mShaderType =
                 static_cast<s32>(ParticleShaderType::Normal);
         }
     }

@@ -3,8 +3,9 @@
 #include <basis/seadTypes.h>
 
 namespace ksys::xlink {
+class ActorEffects;
 class PropertyTable;
-}
+}  // namespace ksys::xlink
 
 /// The game's XLink manager.
 /// Not decompiled yet; only the parts used by other decompiled code are declared here.
@@ -14,6 +15,9 @@ public:
 
     /// Sets a xlink2 global property on both the ELink and SLink systems.
     static void setGlobalPropertyValue(XLink* xlink, u32 id, f32 value);
+
+    /// Adds the actor's effects to the list of effects that the manager updates every frame.
+    void registerEffects(ksys::xlink::ActorEffects* effects);
 
 private:
     u8 _0[0x60];  // 0x00
