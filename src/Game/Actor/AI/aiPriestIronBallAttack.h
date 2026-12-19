@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mSpeed_s{};
     // static_param at offset 0x40
@@ -27,5 +29,6 @@ protected:
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(PriestIronBallAttack, 0x60);
 
 }  // namespace uking::ai
