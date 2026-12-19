@@ -25,6 +25,8 @@ extern const u32 cYawIdxMask;
 /// Returns the current camera yaw index.
 s32 getCameraYawIdx();
 
+class Weapon;
+
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
     SEAD_RTTI_OVERRIDE(Player, PlayerBase)
@@ -113,6 +115,10 @@ public:
     /// Applies the ordinary per-frame player movement/state updates.
     void actionCommon();
 
+    /// Clears the movement-related player state flags that the player actions set on enter.
+    /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
+    void clearMoveStateFlagsMaybe();
+
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 
@@ -124,10 +130,59 @@ public:
     /// Makes the equipped shield visible on the player's model.
     void drawShield();
 
+    /// @return the weapon equipped in @a slot, or null if there is none.
+    Weapon* getWeapon(s32 slot);
+
+    /// @return whether the horse call animation is playing on the upper body slot.
+    bool isHorseCallASPlaying();
+    /// @return whether the player is playing a bow shooting animation.
+    bool isShootingBow();
+
+    /// Resets the partial animation bind flags of the upper body slot and binds the default bones.
+    void resetPartialAnimSlotBonesMaybe();
+    /// Sets up the upper body partial animation bones for both hands.
+    void setUpperBodyPartialBonesBothMaybe();
+    /// Sets up the upper body partial animation bones for the left hand.
+    void setUpperBodyPartialBonesLeftMaybe();
+    /// Sets up the partial animation bones used while a weapon is held.
+    void setWeaponPartialAnimBones();
+
+    /// Links the animations on slots 0 and 1 so that they share their frame ranges.
+    void linkASSlots0And1();
+    /// Synchronises the frames of the animations on slots 0 and 1.
+    void syncASFramesSlots0And1();
+
+    /// Sets the blend weights of the two sequences of the upper body slot.
+    void setUpperBodyASBlendMaybe(f32 blend);
+
+    /// Stops the face animation of layer 1.
+    /// The body (0x7100855af8) has not been decompiled yet; only its signature is known.
+    void stopFaceASLayer1();
+
+    /// Indices into #mBoneAccessKeys that the partial animation code uses.
+    enum BoneAccessKeyIdx : s32 {
+        /// Bone the AS list is attached to and the root of every partial upper-body animation.
+        BoneAccessKey_UpperBody = 0,
+        /// Root bone the animation-driven root motion is applied to.
+        BoneAccessKey_RootMotion = 1,
+        /// Bone that keeps its base animation while a partial upper-body animation runs.
+        BoneAccessKey_UpperBodyBase = 2,
+        /// Bone of the weapon the player is holding.
+        BoneAccessKey_Weapon = 4,
+        /// Bone of the left arm.
+        BoneAccessKey_LeftArm = 25,
+        /// Bone that is animated additively together with the upper body.
+        BoneAccessKey_UpperBodyAdd = 50,
+    };
+
     /// The player's ragdoll and board physics container.
     PlayerRagdollPhysics* mRagdoll = nullptr;  // 0x1870
 
-    u8 _1878[0x1b18 - 0x1878];  // 0x1878
+    u8 _1878[0x19f0 - 0x1878];  // 0x1878
+
+    /// The bones of the player's model, looked up by name in init_ and indexed with
+    /// #BoneAccessKeyIdx.
+    gsys::BoneAccessKey mBoneAccessKeys[74];  // 0x19f0
 
     /// The player's orientation basis matrix; its third column is the direction the player faces.
     sead::Matrix34f mBasis;  // 0x1b18
@@ -174,7 +229,13 @@ public:
     /// Volume of the main rigid body of the actor the player is currently carrying.
     f32 mCarriedActorVolume;  // 0x20fc
 
-    u8 _2100[0x2160 - 0x2100];  // 0x2100
+    u8 _2100[0x4];  // 0x2100
+
+    /// Blend weight that switchToAnimSequenceMaybe stores for the slot 0 animation that updateAS
+    /// starts on slot 1.
+    f32 mSwitchASBlend;  // 0x2104
+
+    u8 _2108[0x2160 - 0x2108];  // 0x2108
 
     /// Position of the wall the player last hit.
     sead::Vector3f mWallHitPos;  // 0x2160
@@ -184,10 +245,17 @@ public:
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
     // 0x2690: the un-modelled ride information and the rest of the player-specific status.
-    u8 _2690[0x2c38 - 0x2690];  // 0x2690
+    u8 _2690[0x2c28 - 0x2690];  // 0x2690
+
+    /// Link to the paraglider actor the player holds while gliding. The actions put it to sleep
+    /// while the player is on the ground and wake it up again when the paraglider is needed.
+    ksys::act::BaseProcLink mParagliderLink;  // 0x2c28
 
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
+
+    u8 _2c48[0x2ec0 - 0x2c48];  // 0x2c48
 };
+KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
 }  // namespace uking::act

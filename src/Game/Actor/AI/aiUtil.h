@@ -94,6 +94,14 @@ void calcRandomizedLaunchVelocityTowardTarget(sead::Vector3f* out_velocity,
                                               const sead::Vector3f* pitch_yaw_max, f32 speed,
                                               f32 gravity_y, f32 min_speed);
 
+/// Places the actor that @a handle references at @a pos with the rotation @a rot, sets its
+/// velocity from @a velocity and @a ang_vel and attaches it to @a carrier.
+void initCreatedActorTransformAndVelocity(ksys::act::BaseProcHandle* handle,
+                                          ksys::act::Actor* carrier, const sead::Vector3f* pos,
+                                          const sead::Matrix33f* rot,
+                                          const sead::Vector3f* velocity,
+                                          const sead::Vector3f* ang_vel);
+
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a grab_idx selects the grab
 /// point of the carrier that the actor is attached to (the helper at 0x71011db1e4 switches over
 /// the six grab point offsets).
@@ -514,6 +522,12 @@ void getDamageImpactDir(sead::Vector3f* out, ksys::act::Actor* actor,
 /// The body (0x71005e242c) has not been decompiled yet; only its signature is known.
 void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
                                        uking::act::DamageManagerBase* damage_mgr);
+
+/// Computes the velocity of @a actor plus @a dir scaled by @a impulse and writes the result to
+/// @a out.
+/// The body (0x71005e22d4) has not been decompiled yet; only its signature is known.
+void calcVelocityPlusImpulse(sead::Vector3f* out, ksys::act::Actor* actor,
+                             const sead::Vector3f* dir, f32 impulse);
 
 /// Applies the ground material to @a actor's model and returns whether it succeeded. @a
 /// is_in_ground selects the ground ray's direction, @a offset shifts its start along the actor's

@@ -10,6 +10,13 @@ bool PowerupRune::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
+bool PowerupRune::oneShot_() {
+    if (*mRuneType_d == 2)
+        powerupRuneStuff(true);
+
+    return true;
+}
+
 void PowerupRune::loadParams_() {
     getDynamicParam(&mRuneType_d, "RuneType");
 }

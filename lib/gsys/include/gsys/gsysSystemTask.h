@@ -107,6 +107,31 @@ public:
         Flag_UseWorkerMgrForFrameCalc = 1 << 2,
         /// The GPU is updated right after the FFL textures were drawn, before the layers.
         Flag_UpdateGPUAfterFFLDraw = 1 << 3,
+        /// The model calculation manager is driven from updateGPU_().
+        Flag_EnableMCMgrForGPU = 1 << 8,
+        /// Together with Flag_UseWorkerMgrForFrameCalc, the frame worker manager also updates the
+        /// GPU.
+        Flag_UseWorkerMgrForUpdateGPU = 1 << 19,
+    };
+
+    /// Flags of mCalcFlags.
+    enum CalcFlag : u32 {
+        /// The frame buffer is not handed over to the game framework for the TV display.
+        CalcFlag_DisableFrameBufferOutput = 1 << 11,
+        /// The bounds of the TV display's frame buffer are drawn.
+        CalcFlag_DrawFrameBufferBounds = 1 << 13,
+        /// The TV display's sizes and scales are drawn as text.
+        CalcFlag_DrawDisplayInfo = 1 << 14,
+        /// The model calculation manager is not driven from updateGPU_().
+        CalcFlag_DisableMCMgrForGPU = 1 << 17,
+        /// The debug grid is drawn on the TV display.
+        CalcFlag_DrawGrid = 1 << 18,
+    };
+
+    /// Flags of mOptionFlags.
+    enum OptionFlag : u32 {
+        /// The display is rendered with sRGB color instead of linear color.
+        OptionFlag_SRGB = 1 << 0,
     };
 
     /// Flags of mStateFlags.
@@ -174,7 +199,7 @@ public:
     /// Called by the framework once it has waited for the drawing to finish.
     static void waitDrawDoneCallback(bool wait_done);
 
-    bool searchAglShaderFile(void** file, void** size,
+    void searchAglShaderFile(void** file, void** size,
                              const sead::SafeStringBase<char>& name) const;
 
 private:
