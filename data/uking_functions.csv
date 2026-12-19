@@ -26285,7 +26285,7 @@ Address,Quality,Size,Name
 0x00000071004048a4,W,000236,_ZN5uking2ai12GolfBallRoot6enter_EPN4ksys3act2ai15InlineParamPackE
 0x0000007100404990,U,002504,_ZN5uking2ai12GolfBallRoot5calc_Ev
 0x0000007100405358,U,000848,uking::ai::GolfBallRoot::moveBallToRetryPos
-0x00000071004056a8,U,003964,_ZN5uking2ai12GolfBallRoot16setupSmashCameraEv
+0x00000071004056a8,M,003964,_ZN5uking2ai12GolfBallRoot16setupSmashCameraEv
 0x0000007100406624,O,000004,_ZN5uking2ai12GolfBallRoot6leave_Ev
 0x0000007100406628,O,000156,_ZN5uking2ai12GolfBallRoot11loadParams_Ev
 0x00000071004066c4,U,000004,uking::ai::GolfBallRoot::m34
