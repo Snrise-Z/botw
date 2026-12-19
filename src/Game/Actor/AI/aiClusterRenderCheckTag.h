@@ -1,6 +1,11 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+
+namespace gsys {
+class ModelUnitCallbackArg;
+}
 
 namespace uking::ai {
 
@@ -16,6 +21,21 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Callback the clustered renderer invokes for each model unit of the actor; it marks the
+    /// actor as visible once the model unit is drawn.
+    bool checkVisible_(const gsys::ModelUnitCallbackArg& arg);
+
+    // 0x38
+    sead::Delegate1R<ClusterRenderCheckTag, const gsys::ModelUnitCallbackArg&, bool> mCallback;
+    /// Set by @a checkVisible_ when the actor's model was drawn by the clustered renderer.
+    // 0x58
+    bool mIsVisible{};
+    // 0x59: untouched by any decompiled function yet.
+    bool _59{};
 };
+
+KSYS_CHECK_SIZE_NX150(ClusterRenderCheckTag, 0x60);
 
 }  // namespace uking::ai
