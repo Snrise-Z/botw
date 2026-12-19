@@ -1,5 +1,6 @@
 #pragma once
 
+#include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
@@ -371,9 +372,9 @@ public:
     virtual void setActorFlag2_20WithEquipment();                                    // 0x9b8
     virtual void getModelBoneIndex();                                                // 0x9c0
     virtual void doNothingMaybe();                                                   // 0x9c8
-    virtual void getDamageColor();                                                   // 0x9d0
+    virtual sead::Color4f& getDamageColor();                                         // 0x9d0
     virtual void getModelOpacityForEquipmentMaybe();                                 // 0x9d8
-    virtual void getWarpEffectValue();                                               // 0x9e0
+    virtual f32 getWarpEffectValue();                                                // 0x9e0
     virtual void getChemicalIceRatio();                                              // 0x9e8
     virtual void getBoneAttachedObjectMaybe();                                       // 0x9f0
     virtual void getNoiseRate();                                                     // 0x9f8
@@ -543,9 +544,20 @@ public:
     bool mIsWakeBoardStarted;  // 0x17f1
 
     u8 _17f2[0x1800 - 0x17f2];  // 0x17f2
-    /// Scale factor the player's actions apply to the animation-driven movement speed, e.g. the
-    /// distance a dive move still has to cover divided by the distance its animation drives.
-    f32 mAnimSpeedScale;        // 0x1800
+
+    // Per-action scratch value: actions that temporarily speed up their movement or raise a
+    // physics limit stash the value they need later in this slot. WaterDivingJump keeps the
+    // character controller's impulse limit here so that leave_ can restore it, DiveMove stores
+    // the scale its animation-driven speed is multiplied by.
+    union {
+        /// Maximum impulse saved by actions that temporarily raise the character controller's
+        /// limit.
+        f32 mSavedMaxImpulse;  // 0x1800
+        /// Scale factor the player's actions apply to the animation-driven movement speed, e.g.
+        /// the distance a dive move still has to cover divided by the distance its animation
+        /// drives.
+        f32 mAnimSpeedScale;  // 0x1800
+    };
     u8 _1804[0x1844 - 0x1804];  // 0x1804
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
