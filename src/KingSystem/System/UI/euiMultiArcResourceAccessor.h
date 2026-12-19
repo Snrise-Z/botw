@@ -14,10 +14,13 @@ class ResTextureFile;
 namespace eui {
 
 class ArcResourceMgr;
+class FontMgr;
 
 /// Resource accessor that looks up assets in the archives held by an ArcResourceMgr.
 class MultiArcResourceAccessor : public nn::ui2d::ResourceAccessor {
 public:
+    MultiArcResourceAccessor(const ArcResourceMgr* arc_resource_mgr, const FontMgr* font_mgr);
+
     NN_RUNTIME_TYPEINFO(nn::ui2d::ResourceAccessor)
 
     /// A named texture that has been loaded through the accessor.

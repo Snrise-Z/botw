@@ -4,7 +4,7 @@
 #include <math/seadVector.h>
 
 namespace sead {
-class Camera;
+class LookAtCamera;
 class PerspectiveProjection;
 class Viewport;
 }  // namespace sead
@@ -24,7 +24,7 @@ void scaleByViewportHalfSize(sead::Vector2f* out, const sead::Vector2f& pos);
 bool calcScreenPosToWorldRayDir(const sead::Vector2f& screen_pos, sead::Vector3f* out_dir);
 
 /// Returns the game's default camera, or null if it does not exist yet.
-sead::Camera* getDefaultCamera();
+sead::LookAtCamera* getDefaultCamera();
 
 /// Writes the left/right camera stick input to @a out, or zero if there is none.
 void getCameraStickInput(sead::Vector2f* out);

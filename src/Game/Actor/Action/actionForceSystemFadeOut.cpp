@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionForceSystemFadeOut.h"
 
+#include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiFade.h"
+
 namespace uking::action {
 
 ForceSystemFadeOut::ForceSystemFadeOut(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +15,17 @@ bool ForceSystemFadeOut::init_(sead::Heap* heap) {
 }
 
 void ForceSystemFadeOut::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* fade = sead::DynamicCast<ksys::ui::Fade>(eui::ScreenMgr::instance()->getScreen(0x4e));
+    if (!fade)
+        return;
+
+    if (fade->isOpened() || fade->isOpening()) {
+        fade->close(static_cast<eui::Screen::CloseOption>(-1));
+        mIsWaitingForClose = true;
+    } else {
+        mIsWaitingForClose = false;
+        setFinished();
+    }
 }
 
 void ForceSystemFadeOut::leave_() {
@@ -21,7 +35,16 @@ void ForceSystemFadeOut::leave_() {
 void ForceSystemFadeOut::loadParams_() {}
 
 void ForceSystemFadeOut::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (!mIsWaitingForClose) {
+        setFinished();
+        return;
+    }
+
+    if (auto* fade =
+            sead::DynamicCast<ksys::ui::Fade>(eui::ScreenMgr::instance()->getScreen(0x4e))) {
+        if (fade->isClosed())
+            setFinished();
+    }
 }
 
 }  // namespace uking::action
