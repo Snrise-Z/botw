@@ -1,6 +1,16 @@
 #pragma once
 
+#include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
+#include "KingSystem/Graphics/gfxEnvCubeMapCapture.h"
+
+namespace agl::pfx {
+class Sky;
+}
+
+namespace gsys {
+class ModelScene;
+}
 
 namespace uking {
 class Screen;
@@ -31,6 +41,23 @@ public:
     uking::Screen* getRegisteredScreen();
     /// Unregisters @a screen if it is the head of the screen list.
     void unregisterScreen(uking::Screen* screen);
+
+    /// Returns the sky renderer, if it has been created.
+    agl::pfx::Sky* getSky() const { return mSky; }
+    /// Returns the environment cube map capture, if it has been created.
+    gfx::EnvCubeMapCapture* getEnvCubeMapCapture() const { return mEnvCubeMapCapture; }
+    /// Returns the first model scene.
+    gsys::ModelScene* getModelScene() const {
+        return static_cast<gsys::ModelScene*>(mModelScenes.unsafeAt(0));
+    }
+
+private:
+    u8 _20[0x130];                                  // 0x020
+    sead::PtrArray<gsys::ModelScene> mModelScenes;  // 0x150
+    u8 _160[0x948];                                 // 0x160
+    agl::pfx::Sky* mSky;                            // 0xaa8
+    u8 _ab0[0x8];                                   // 0xab0
+    gfx::EnvCubeMapCapture* mEnvCubeMapCapture;     // 0xab8
 };
 
 }  // namespace ksys
