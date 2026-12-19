@@ -929,6 +929,11 @@ bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataA
 /// known.
 void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
 
+/// @return the scale that the EnemyRace parameter of @a actor assigns to the weapon type
+///         @a weapon_type (0..4), or 1.0 if it cannot be determined.
+/// The body (0x710072d86c) has not been decompiled yet; only its signature is known.
+f32 getEnemyRaceWeaponScaleByType(ksys::act::Actor* actor, const s32* weapon_type);
+
 /// Sets the "IsPlayerPut" AI tree variable of @a actor, which marks the actor as having been put
 /// down by the player.
 /// The body (0x7100731000) has not been decompiled yet; only its signature is known.

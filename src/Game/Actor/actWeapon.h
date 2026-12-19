@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include "Game/Actor/actWeaponChemicalEnergy.h"
@@ -14,6 +15,7 @@ class RigidBody;
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class Chemical;
 class InstParamPack;
 namespace ai {
 struct InlineParamPack;
@@ -28,11 +30,18 @@ namespace ksys::res {
 class GParamList;
 }
 
+namespace uking {
+class MagneComponent;
+}
+
 namespace uking::ui {
 class PouchItem;
 }
 
 namespace uking::act {
+
+class ClothReactionUnit;
+class DamageMgr;
 
 /// @return the attack range of the weapon in slot @a weapon_idx, or 0 if there is none.
 f32 getWeaponAttackRange(ksys::act::Actor* actor, s32 weapon_idx);
@@ -211,16 +220,107 @@ public:
     /// The body (0x71002e88d8) has not been decompiled yet; only its signature is known.
     s32 getEffectiveAttackPower(ksys::act::Actor* actor);
 
-    /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
-    u8 _ab8[0x238];
+    /// @return whether the weapon is the Master Sword in its true form.
+    bool isTrueFormMasterSword();
+
+    /// @return whether an arrow is being loaded or is nocked (bows only).
+    bool isArrowLoadingOrNocked();
+
+    /// Performs the weapon's attack: updates the chemical element state and the attack rigid
+    /// body, and cuts grass when the attack body touches it.
+    void doAttackMaybe();
+
+    /// Syncs the model color, opacity, ice ratio and warp effect of the weapon with the model
+    /// state of its parent actor.
+    void syncModelStateFromParent();
+
+    /// Computes the scale the weapon is displayed with from the equipment scale of the NPC or
+    /// enemy that the weapon is bound to through its model bind info.
+    void updateScaleForBoundNpcOrEnemy();
+
+    /// Computes the scale the weapon is displayed with from the equipment scale of its holder.
+    void updateScaleForHolder();
+
+    /// Recomputes the weapon flags and the model and physics state for this frame.
+    void preCalc() override;
+    /// Updates the weapon state after the frame's calculations are done.
+    void postCalc() override;
+
+    /// Writes the weapon's model color and updates the color of the model's calc child.
+    void setModelColor(const sead::Color4f& color);
+    /// Sets the model opacity of the weapon (and of its arrow, if it has one).
+    void setModelOpacityWithArrow(f32 opacity);
+    /// Sets the ice ratio of the weapon's model and of the models linked to it.
+    void setModelIceRatio(f32 ratio);
+    /// Sets the warp effect value of the model's calc child, if it has one.
+    void setWarpEffectValueWithCalcChild(f32 value);
+    /// Applies the pending opacity fade request (see requestOpacityFade).
+    void applyOpacityFadeRequest();
+
+    /// Executes the pending shockwave attack request (action 8).
+    void doShockwaveAttackMaybe();
+    /// Applies the pending attack parameters to the attack rigid body.
+    void applyPendingAtkParamsMaybe();
+    /// Cuts the grass that the attack rigid body is touching.
+    void cutGrassOnAttack();
+
+    /// Flags stored in mStateFlags.
+    enum class Flag : u16 {
+        /// Set in postCalc while isHeld(). isHeld() returns it while the weapon is in the held
+        /// attachment state.
+        IsHeld = 0x4,
+        /// Read by isThrown().
+        IsThrown = 0x8,
+        /// Set by detachFromParent(); cleared when the weapon is equipped or dropped. The player
+        /// equipment scale is used while it is set even if the weapon has no parent actor.
+        IsDetached = 0x10,
+        /// Set in preCalc while the holder should use the weapon's "in use" state: for bows
+        /// while the arrow is not loading, otherwise while the holder is the player and the
+        /// requested action is 2 or 3. Read by uking::ai (0x71005d83c8).
+        InUseMaybe = 0x40,
+        /// Set by uking::ai::BowEquiped while the bow is drawing an arrow; read by
+        /// isArrowLoadingOrNocked().
+        ArrowLoading = 0x80,
+        /// Set by onReleased() and by the attack code while the weapon was thrown.
+        WasThrown = 0x400,
+    };
+
+    /// Fields in [0xab8, 0xaf8) have not been decompiled yet.
+    u8 _ab8[0x44];
+    /// The action requested by the last call to setActionRequest().
+    /* 0xaf8 */ s32 mAction = -1;
+    /* 0xafc */ s32 mActionArg = 0;
+    /* 0xb00 */ sead::Vector3f mActionPos{0, 0, 0};
+    /* 0xb0c */ sead::Vector3f mActionDir{0, 0, 0};
+    /* 0xb18 */ ksys::act::BaseProcLink mActionLink;
+    /* 0xb28 */ f32 mActionValue = 1.0f;
+    /* 0xb2c */ f32 mActionRate = 1.0f;
+    /* 0xb30 */ s32 mActionIndex = -1;
+    /* 0xb34 */ u8 mActionFlag = 0;
+    /* 0xb38 */ u64 mActionUserData = 0;
+    /// Set by setActionRequest() and cleared once the request has been handled.
+    /* 0xb40 */ bool mActionPending = false;
+    /// Fields in [0xb41, 0xce0) have not been decompiled yet.
+    u8 _b41[0xce0 - 0xb41];
+    /// Set by requestOpacityFade() and cleared by applyOpacityFadeRequest().
+    /* 0xce0 */ bool mOpacityFadeRequested = false;
+    /// Fields in [0xce1, 0xcf0) have not been decompiled yet.
+    u8 _ce1[0xcf0 - 0xce1];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
     /* 0xcf0 */ s32 mWeaponType = -1;
     /// Fields in [0xcf4, 0xd38) have not been decompiled yet.
     u8 _cf4[0x44];
     /// The chemical energy of the weapon, if it has any; created in prepareInit_.
     /* 0xd38 */ WeaponChemicalEnergy* mChemicalEnergy = nullptr;
-    /// Fields in [0xd40, 0xd68) have not been decompiled yet.
-    u8 _d40[0x28];
+    /// Fields in [0xd40, 0xd54) have not been decompiled yet.
+    u8 _d40[0x14];
+    /// Model effect state derived from the requested action in postCalc(); 0 if none, 1 for
+    /// action 3 and 2 for action 4. The model effect setters only apply while it is 1 or 2.
+    /* 0xd54 */ s32 mModelEffectState = 0;
+    /// Fields in [0xd58, 0xd5c) have not been decompiled yet.
+    u8 _d58[4];
+    /// The scale of the weapon itself; the holder's equipment scale is applied on top of it.
+    /* 0xd5c */ sead::Vector3f mWeaponScale{1, 1, 1};
 
     /// The attack rigid body that the weapon is currently using.
     /* 0xd68 */ ksys::phys::RigidBody* mAtkBody = nullptr;
@@ -230,8 +330,36 @@ public:
     /* 0xd78 */ ksys::phys::RigidBody* mAtkEnemyBody = nullptr;
     /// Candidate attack rigid body used when the weapon is held by an NPC.
     /* 0xd80 */ ksys::phys::RigidBody* mAtkNPCBody = nullptr;
-    /// Fields in [0xd88, 0x1038) have not been decompiled yet.
-    u8 _d88[0x2b0];
+    /// Fields in [0xd88, 0xd90) have not been decompiled yet.
+    u8 _d88[8];
+    /// The weapon's Magnesis component.
+    /* 0xd90 */ uking::MagneComponent* mMagneComponent = nullptr;
+    /// Fields in [0xd98, 0xe28) have not been decompiled yet.
+    u8 _d98[0xe28 - 0xd98];
+    /// The weapon's damage manager.
+    /* 0xe28 */ DamageMgr* mDamageMgr = nullptr;
+    /// Fields in [0xe30, 0xe50) have not been decompiled yet.
+    u8 _e30[0xe50 - 0xe30];
+    /// Weapon state flags; see Flag.
+    /* 0xe50 */ sead::TypedBitFlag<Flag> mStateFlags;
+    /// Hold offset change flags; bit 0 is returned by hasHoldOffsetChanged(). Cleared by
+    /// postCalc() once the hold offset change has been applied.
+    /* 0xe52 */ u16 mHoldOffsetChangeFlags = 0;
+    /// Fields in [0xe54, 0xf73) have not been decompiled yet.
+    u8 _e54[0xf73 - 0xe54];
+    /// Set by onHolderDeleteRequested(); while it is set the weapon's calculations and model
+    /// state updates are skipped.
+    /* 0xf73 */ bool mHolderDeleted = false;
+    /// Fields in [0xf74, 0xfe0) have not been decompiled yet.
+    u8 _f74[0xfe0 - 0xf74];
+    /// The set of cloth reactions driven by the weapon's state.
+    /* 0xfe0 */ ClothReactionUnit* mClothReactionUnit = nullptr;
+    /// Fields in [0xfe8, 0x102c) have not been decompiled yet.
+    u8 _fe8[0x102c - 0xfe8];
+    /// Lerp rate used when the scale is interpolated towards the holder's equipment scale.
+    /* 0x102c */ f32 mScaleLerpRate = 0.0f;
+    /// Fields in [0x1030, 0x1038) have not been decompiled yet.
+    u8 _1030[0x1038 - 0x1030];
 };
 KSYS_CHECK_SIZE_NX150(Weapon, 0x1038);
 

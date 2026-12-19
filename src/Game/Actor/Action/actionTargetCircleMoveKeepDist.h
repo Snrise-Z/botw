@@ -18,9 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    f32 getCircleRadius() override;
 
     // static_param at offset 0x80
     sead::SafeString mASName_s{};
+    // 0x90
+    f32 mRadius{};
 };
 
 }  // namespace uking::action
