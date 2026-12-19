@@ -87,6 +87,8 @@ public:
     s32 getSearchKind() const;
     /// Returns the synchro attack type of the unit's active search, or 0 if there is none.
     s32 getSynchroAttackTypeMaybe() const;
+    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
     /// Returns the formation id of the unit's active search, or -1 if there is none.
     s32 getFormationIdMaybe() const;
     /// Returns the search slot state of the entry actor with the given index.
@@ -143,9 +145,6 @@ private:
         return static_cast<u32>(index) < static_cast<u32>(mNumEntries) ? &mEntries[index] :
                                                                          &mEntries[0];
     }
-
-    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
-    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
 
     s32 mNumEntries = 0;                       // 0x08
     u8 _0c[0x10 - 0x0c];                       // 0x0c
