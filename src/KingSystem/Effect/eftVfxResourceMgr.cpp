@@ -3,11 +3,10 @@
 #include <cstring>
 
 #include <gsys/gsysParticleMgr.h>
+#include <nn/vfx/vfx_Resource.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Effect/eftSystem.h"
-#include "KingSystem/Effect/eftVfxResourceLayout.h"
-#include "KingSystem/Effect/eftVfxSystemLayout.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 
@@ -22,10 +21,8 @@ nn::vfx::System* getNnVfxSystem() {
 
 // The resource table of the nn::vfx system; slot 10 holds the resource shared by effect sets.
 nn::vfx::Resource* getSharedNnVfxResource(nn::vfx::System* nn_system) {
-    auto* system = reinterpret_cast<VfxSystemLayout*>(nn_system);
-    auto* resource = system->mResources[10];
-    auto* layout = reinterpret_cast<VfxResourceLayout*>(resource);
-    return (resource && layout->mIsValid) ? resource : nullptr;
+    nn::vfx::Resource* const resource = nn_system->GetResource(10);
+    return resource != nullptr && resource->IsValid() ? resource : nullptr;
 }
 
 }  // namespace
