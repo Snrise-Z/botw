@@ -28,7 +28,6 @@ T DynamicCastMaybe(Base* obj) {
 }  // namespace nn::ui2d
 
 namespace eui {
-class PartsEx;
 class TextBoxEx;
 }  // namespace eui
 
@@ -38,9 +37,6 @@ class Pane;
 /// The UI code casts panes to eui::TextBoxEx with the out-of-line copy of this instantiation (see
 /// ui2dDynamicCastMaybe.cpp); declaring it here keeps the cast out of line everywhere.
 extern template eui::TextBoxEx* DynamicCast<eui::TextBoxEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
-
-/// Likewise for the parts layout cast used while adjusting pane sizes to their text.
-extern template eui::PartsEx* DynamicCast<eui::PartsEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
 
 }  // namespace nn::ui2d
 

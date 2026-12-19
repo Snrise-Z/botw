@@ -40,21 +40,6 @@
 
 namespace eui {
 
-namespace {
-
-/// Compares a name against a name stored in a pane, up to the fixed maximum length of a pane name.
-bool isNameEqual(const char* name, const char* pane_name) {
-    for (s32 i = 0; i < 64; ++i) {
-        if (name[i] != pane_name[i])
-            return false;
-        if (name[i] == '\0')
-            return true;
-    }
-    return true;
-}
-
-}  // namespace
-
 // NON_MATCHING: clang does not inline the DynamicCastMaybe<CheckKeepButton*, AnimButton> cast (its
 // inline cost is just above the threshold, so it calls the out-of-line copy) and turns the
 // checked/unchecked event name into a conditional select; the casts, the events and their order
@@ -222,17 +207,6 @@ void Screen::setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* a
         text_box->createLetterAnimControl_(&mControlList, layout);
 
     countEffectLinkPane_(pane, arg);
-}
-
-void Screen::iteratePaneForAdjustPaneSizeToTextSize_(nn::ui2d::Pane* pane, LayoutEx* layout) {
-    if (auto* parts = nn::ui2d::DynamicCast<PartsEx*, nn::ui2d::Pane>(pane))
-        layout = parts->mLayout;
-
-    AdjustPaneSizeToTextSize(pane, layout);
-
-    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
-    for (nn::ui2d::Pane& child : view->mChildList)
-        iteratePaneForAdjustPaneSizeToTextSize_(&child, layout);
 }
 
 void Screen::setPropertyDefinitionCallbackStatic_(void* ctx, xlink2::UserInstanceSLink* instance) {
@@ -488,31 +462,6 @@ nn::ui2d::Pane* Screen::findPane_(const char* name) {
 
 LayoutEx* Screen::findPartsLayout_(const char* name) {
     return mLayout->findPartsLayout(name);
-}
-
-// NON_MATCHING: clang devirtualises sead's inline string comparison, which calls
-// assureTerminationImpl_() through the vtable in the original, so the SafeString temporaries and
-// their virtual calls are elided; the search and the returned control are identical.
-ControlBase* Screen::findControlWithParentParts_(const char* name, const char* parent_parts_name) {
-    for (ControlBase& control : mControlList) {
-        LayoutEx* parent = control.getLayout()->mParentLayout;
-        if (sead::SafeString(name) == control.mName) {
-            if (parent != nullptr && isNameEqual(parent_parts_name, parent->GetPane()->GetName()))
-                return &control;
-        }
-    }
-    return nullptr;
-}
-
-// NON_MATCHING: clang devirtualises sead's inline string comparison, which calls
-// assureTerminationImpl_() through the vtable in the original, so the SafeString temporaries and
-// their virtual calls are elided; the search and the returned control are identical.
-ControlBase* Screen::findControlWithParentLayout_(const char* name, const LayoutEx* layout) {
-    for (ControlBase& control : mControlList) {
-        if (sead::SafeString(name) == control.mName && control.getLayout()->mParentLayout == layout)
-            return &control;
-    }
-    return nullptr;
 }
 
 }  // namespace eui

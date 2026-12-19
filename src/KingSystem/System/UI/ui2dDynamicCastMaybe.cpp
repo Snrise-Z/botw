@@ -1,7 +1,6 @@
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 
 #include <basis/seadTypes.h>
-#include "KingSystem/System/UI/euiPartsEx.h"
 #include "KingSystem/System/UI/euiPictureEx.h"
 #include "KingSystem/System/UI/euiTextBoxEx.h"
 #include "KingSystem/System/UI/euiWindowEx.h"
@@ -20,11 +19,6 @@ DynamicCastMaybe<ksys::ui::TagProcessor*, nn::font::TagProcessorBase<unsigned sh
 /// It lives here rather than next to TextBoxEx so that it does not hold back the out-of-line
 /// type info function of the class (the compiler would turn GetRuntimeTypeInfo() into a tail call).
 template eui::TextBoxEx* DynamicCast<eui::TextBoxEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
-
-/// NON_MATCHING: the placeholder header of eui::PartsEx declares GetRuntimeTypeInfoStatic out of
-/// line, so this copy calls it while the original inlines the type information guard here; the
-/// lookup itself is identical.
-template eui::PartsEx* DynamicCast<eui::PartsEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
 
 }  // namespace nn::ui2d
 
