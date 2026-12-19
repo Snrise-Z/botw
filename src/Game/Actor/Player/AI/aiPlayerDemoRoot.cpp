@@ -18,6 +18,8 @@ void PlayerDemoRoot::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
+void PlayerDemoRoot::calc_() {}
+
 void PlayerDemoRoot::loadParams_() {}
 
 }  // namespace uking::ai

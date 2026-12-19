@@ -549,6 +549,13 @@ bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
 /// @return whether the UI state with the given ID is active.
 bool isUiStateIdActive(s32 id);
 
+/// @return whether the Sheikah Slate camera (selfie) mode is active.
+bool isSheikahCameraModeActive();
+
+/// @return whether the player is not on the main map. The original implementation always returns
+/// false; the body (0x7100a9bfa8) has not been decompiled yet.
+bool return0();
+
 /// @return whether the rune selected in the rune manager matches the given item (rune) type.
 bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
 
@@ -771,6 +778,11 @@ void appearFullPouchInfo(const sead::SafeString& item_name);
 
 /// @return whether one of the other number counter screens is currently open.
 bool isOtherCounterScreenOpenMaybe(s32 screenId);
+
+/// Marks the flags of the horse the player owns as changed when the horse equipment edit is
+/// finished; returns whether a horse was found.
+/// The body (0x7100a990ec) has not been decompiled yet; only its signature is known.
+bool checkHorseCustomizeEdit();
 
 /// Reads the named game-data flag into @a value as a float and returns whether the flag was
 /// copied.
