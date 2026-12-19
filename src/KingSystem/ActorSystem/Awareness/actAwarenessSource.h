@@ -39,6 +39,9 @@ public:
     /// Stores @a value for the param with the given index, keeping the larger of the two.
     virtual void setParamValue(s32 index, f32 value);
 
+    /// Sets or clears the flag with the given index in the source's flag word.
+    virtual void setFlag(s32 index, bool value);
+
     /// Link to the tracked actor.
     BaseProcLink& getTargetLink() { return mTargetLink; }
     const BaseProcLink& getTargetLink() const { return mTargetLink; }

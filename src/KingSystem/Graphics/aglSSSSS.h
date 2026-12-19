@@ -46,6 +46,9 @@ public:
     enum Flag : u32 {
         /// Set by initialize(); every entry point returns early while it is clear.
         Flag_Initialized = 1u << 0,
+        /// Selects the first variation of the merge shader; the merge pass tests it to pick the
+        /// macro. It is set by the caller like the other flags.
+        Flag_MergeSSSFirstVariation = 1u << 2,
         /// The model light buffer holds the final result, so draw() keeps it and
         /// getSSSBufferSampler() reads it instead of an SSS buffer.
         Flag_UseModelLight = 1u << 3,
