@@ -246,6 +246,8 @@ public:
     auto getActorDataIdx() const { return mActorDataIdx; }
     auto getIdx() const { return mIdx; }
     auto getId() const { return mId; }
+    void setId(u16 id) { mId = id; }
+    void setFadeCounter(u8 counter) { mFadeCounter = counter; }
     auto getStaticCompoundActorId() const { return mStaticCompoundActorId; }
     void setStaticCompoundActorId(s16 id) { mStaticCompoundActorId = id; }
 
@@ -296,6 +298,10 @@ private:
 KSYS_CHECK_SIZE_NX150(Object, 0x70);
 
 bool isLinkTagNAndOrNOr(const sead::SafeString& name);
+/// Returns whether the given world position is inside water.
+bool isInWater(const sead::Vector3f& pos);
+/// Returns whether the given world position is under water.
+bool isUnderWater(const sead::Vector3f& pos);
 bool isFlagSet(bool* out, bool debug, const Object* obj);
 gdt::FlagHandle getLinkTagRevivalGameDataFlagHash(const sead::SafeString& name, Object* obj,
                                                   bool* out);
