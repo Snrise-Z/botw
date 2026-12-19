@@ -2,7 +2,8 @@
 
 namespace uking::ai {
 
-PriestBossFormation::PriestBossFormation(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
+PriestBossFormation::PriestBossFormation(const InitArg& arg)
+    : ksys::act::ai::Ai(arg), mMessageSender(*getActor()) {}
 
 PriestBossFormation::~PriestBossFormation() = default;
 
