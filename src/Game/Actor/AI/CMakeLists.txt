@@ -1085,6 +1085,7 @@ target_sources(uking PRIVATE
   aiIsEnemyRaceSearchTargetFilter.h
   aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
   aiIsEnemySearchTargetFilter.h
+  aiIsExplosivesEnemyAIActorFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.h

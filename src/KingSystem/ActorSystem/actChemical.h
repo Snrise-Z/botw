@@ -42,6 +42,11 @@ public:
     /// Enables or disables the chemical; a disabled chemical is not applied to other actors.
     void setDisabled(bool disabled);
 
+    /// Enables or disables the element state of the chemical object.
+    /// The body (0x7100d91098) has not been decompiled yet; only its signature is known. The same
+    /// body is modelled as chm::Object::setElementEnabled in chmObject.h.
+    void setElementEnabled(bool enabled);
+
     /// Enables or disables the element power of the chemical: the element power flag is updated
     /// and the chemical element is simulated again. The body (0x7100d90af4) has not been
     /// decompiled yet; only its signature is known.
