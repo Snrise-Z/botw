@@ -1,6 +1,7 @@
 #include "KingSystem/System/UI/euiBoxCursorControl.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <nn/ui2d/ui2d_LayoutNameView.h>
 #include <nn/ui2d/ui2d_Pane.h>
 
 #include "KingSystem/System/UI/euiAnimButton.h"
@@ -236,7 +237,8 @@ bool BoxCursorControl::isEqualActiveNodePartsLayoutName(
     if (!layout)
         return false;
 
-    return isNameEqual(name.cstr(), layout->GetName());
+    return isNameEqual(name.cstr(),
+                       reinterpret_cast<const nn::ui2d::LayoutNameView*>(layout)->mName);
 }
 
 // NON_MATCHING: the screen loops iterate the enabled screen indices directly instead of scanning
