@@ -21,6 +21,9 @@ public:
     /// @return the sorted model list, or nullptr if there is nothing to draw.
     sead::Buffer<int>* callLoadData(const sead::Vector3f& pos);
 
+    /// Returns the number of entries in the sorted model list produced by callLoadData.
+    s32 getSortedCount() const { return mSortedCount; }
+
     void loadData(const sead::Vector3f& pos);
 
 private:

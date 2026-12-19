@@ -14,6 +14,11 @@ public:
     void spawn(Object* obj);
     void removeObject(Object* obj);
 
+    /// Returns true if no object in the group has the given object id.
+    bool hasNoObjectWithId(const s16* id) const;
+    /// Sets or clears the hard-mode flag bit at @a flag on every object in the group.
+    void changeHardModeFlag(const u32& flag, bool on);
+
     u32 mFlags = 0;             // 0x00
     u32 _04 = 0;                // 0x04
     s32 mNumObjects = 0;        // 0x08

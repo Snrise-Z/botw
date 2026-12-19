@@ -92955,7 +92955,7 @@ Address,Quality,Size,Name
 0x00000071011e7080,O,000080,_ZN4ksys3map12PlacementMgr6auto16Ev
 0x00000071011e70d0,O,000028,_ZNK4ksys3map12PlacementMgr13someFlagCheckEv
 0x00000071011e70ec,U,000276,ksys::map::PlacementMgr::threadHandleChecksAndDirectActorGen
-0x00000071011e7200,U,007300,ksys::map::PlacementMgr::threadTraverse
+0x00000071011e7200,M,007300,_ZN4ksys3map12PlacementMgr14threadTraverseEi
 0x00000071011e8e84,U,002376,ksys::map::PlacementMgr::threadLoadUnloadCheck
 0x00000071011e97cc,U,001044,ksys::map::PlacementMgr::calc
 0x00000071011e9be0,U,000072,ksys::map::PlacementMgr::disableObjStaticCompound
@@ -93025,7 +93025,7 @@ Address,Quality,Size,Name
 0x00000071011ed428,O,000084,_ZN4ksys3map13PlacementTreeD1Ev
 0x00000071011ed47c,U,000940,PlacementTree::x
 0x00000071011ed828,U,000160,PlacementTree::resetPlacementObjPtrs
-0x00000071011ed8c8,U,000152,PlacementTree::x_1
+0x00000071011ed8c8,U,000152,ksys::map::PlacementTree::calcIndexFromPosition
 0x00000071011ed960,U,000140,
 0x00000071011ed9ec,U,000396,ksys::map::PlacementTree::calledForPlaceActor1
 0x00000071011edb78,U,000448,ksys::map::PlacementTree::checkSpawnStuff_x
