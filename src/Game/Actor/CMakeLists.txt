@@ -121,6 +121,7 @@ target_sources(uking PRIVATE
   actRagdollHelper.h
   actRainStopsASKeyState.h
   actRefPosVibrateCheckerData.h
+  actRemains.h
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h
