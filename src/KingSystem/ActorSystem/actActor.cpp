@@ -142,8 +142,9 @@ void Actor::afterUpdateState_() {
     mActorFlags2Prev = mActorFlags2;
 }
 
-// NON_MATCHING: the rotation matrix is computed with a different set of common subexpressions and
-// a different temporary register allocation; the values stored into the bind matrix are identical.
+// NON_MATCHING: the rotation matrix is built from a different set of common subexpressions, so the
+// temporary registers and the store order differ; the value written to every element of the bind
+// matrix is identical.
 bool Actor::initModelBind(sead::Heap* heap) {
     mActorFlags.resetBit(ActorFlag::IsModelBindInfoLocked);
 
@@ -193,8 +194,8 @@ bool Actor::initModelBind(sead::Heap* heap) {
     info->mMtx(2, 0) = -sin_y;
     info->mMtx(1, 1) = sin_x * sin_y * sin_z + cos_x * cos_z;
     info->mMtx(2, 1) = sin_x * cos_y;
-    info->mMtx(0, 1) = sin_x * sin_z + sin_y * cos_x * cos_z;
-    info->mMtx(0, 2) = sin_x * sin_y * cos_z - sin_z * cos_x;
+    info->mMtx(0, 1) = sin_x * sin_y * cos_z - sin_z * cos_x;
+    info->mMtx(0, 2) = sin_x * sin_z + sin_y * cos_x * cos_z;
     info->mMtx(1, 2) = sin_y * sin_z * cos_x - sin_x * cos_z;
     info->mMtx(2, 2) = cos_x * cos_y;
     info->mMtx(0, 3) = pos.x;
