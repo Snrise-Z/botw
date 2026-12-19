@@ -78,6 +78,7 @@ class EnemyRecognizeTargetBase;
 class EnemyRoot;
 class LandingChemicalBall;
 struct ProcHandleLink;
+class SiteBossShootNormalArrowRoot;
 struct TargetInfo;
 
 /// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
@@ -187,6 +188,10 @@ ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or an empty link if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLinkOrEmpty(ksys::act::Actor* actor);
+
+/// Returns whether the hold time of @a root is over. The bool argument is unused by the original.
+/// The body (0x7100588164) has not been decompiled yet; only its signature is known.
+bool checkHoldTimeOver(SiteBossShootNormalArrowRoot* root, bool);
 
 /// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
 uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);

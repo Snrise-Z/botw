@@ -7,6 +7,7 @@
 #include <new>
 #include <nn/os.h>
 #include <prim/seadScopedLock.h>
+#include <ptcl/seadPtclSystem.h>
 #include <time/seadTickTime.h>
 #include "Game/AOC/aocHardModeManager.h"
 #include "KingSystem/AOC/aocManager.h"
@@ -19,7 +20,6 @@
 #include "KingSystem/Effect/eftEffectModelData.h"
 #include "KingSystem/Effect/eftEffectModelMgr.h"
 #include "KingSystem/Effect/eftSystem.h"
-#include "KingSystem/Effect/eftVfxSystemLayout.h"
 #include "KingSystem/Graphics/gfxForestRenderer.h"
 #include "KingSystem/Map/mapDebug.h"
 #include "KingSystem/Map/mapObject.h"
@@ -1403,10 +1403,10 @@ void PlacementActors::createEffectModel(ActorData* data) {
     if (model_res == nullptr)
         return;
 
-    auto* layout =
-        reinterpret_cast<eft::VfxSystemLayout*>(gsys::ParticleMgr::instance()->getNnVfxSystem());
+    auto* ptcl_system =
+        static_cast<sead::ptcl::PtclSystem*>(gsys::ParticleMgr::instance()->getNnVfxSystem());
     data->mEffectModel = eft::System::instance()->getEffectModelMgr().entry(
-        layout->mEffectModelHeap, nullptr, model_res, info.bfres);
+        ptcl_system->mHeaps[2].mHeap, nullptr, model_res, info.bfres);
 }
 
 void PlacementActors::releaseEffectModel(ActorData* data) {

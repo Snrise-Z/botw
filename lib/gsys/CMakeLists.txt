@@ -23,7 +23,6 @@ add_library(gsys OBJECT
   include/gsys/gsysGBuffer.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGraphics.h
-  include/gsys/gsysGraphicsContextFields.h
   include/gsys/gsysIModelAnimationCallback.h
   include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h

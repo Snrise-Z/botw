@@ -551,18 +551,18 @@ bool AutoPlacementMgr::isNonAutoPlacement(const sead::Vector3f& pos,
 // NON_MATCHING: the compiler strength-reduces the placement array index into a running pointer,
 // reloads the radar manager for the target check instead of reusing the loaded pointer, and lays
 // out the loops differently; the values and control flow are identical.
-ActorSpawnInfo* AutoPlacementMgr::findNearestSpawnableEntry(sead::Vector3f* out_pos,
+PlacementGroup* AutoPlacementMgr::findNearestSpawnableEntry(sead::Vector3f* out_pos,
                                                             f32* out_distance,
                                                             const sead::SafeString& name,
                                                             const sead::Vector3f& pos) {
-    ActorSpawnInfo* result = nullptr;
+    PlacementGroup* result = nullptr;
 
 #pragma clang loop unroll(disable)
     for (s32 i = 0; i < 9; ++i) {
         if (RadarMgr::instance()->isPaused() || RadarMgr::instance()->hasSearchTarget())
             return nullptr;
 
-        if (ActorSpawnInfo* entry =
+        if (PlacementGroup* entry =
                 mAutoPlacements[i].findNearestSpawnableEntry(out_pos, out_distance, name, pos))
             result = entry;
     }
@@ -572,7 +572,7 @@ ActorSpawnInfo* AutoPlacementMgr::findNearestSpawnableEntry(sead::Vector3f* out_
         if (RadarMgr::instance()->isPaused() || RadarMgr::instance()->hasSearchTarget())
             return nullptr;
 
-        if (ActorSpawnInfo* entry = mNearbyPlacements[i].placement().findNearestSpawnableEntry(
+        if (PlacementGroup* entry = mNearbyPlacements[i].placement().findNearestSpawnableEntry(
                 out_pos, out_distance, name, pos))
             result = entry;
     }
