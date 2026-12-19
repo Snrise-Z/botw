@@ -3,6 +3,12 @@
 #include "Game/seadHostIOPropertyEvent.h"
 #include "KingSystem/Graphics/aglLightPrePass.h"
 
+namespace agl::env {
+
+template EnvObj* EnvObj::TypeToID<gsys::MaskedProjLight>::createInstance(sead::Heap*);
+
+}  // namespace agl::env
+
 namespace gsys {
 
 MaskedProjLight::MaskedProjLight()
