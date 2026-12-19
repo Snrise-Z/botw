@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionForkAlwaysColTgOff.h"
+#include "Game/Actor/actActorUtil.h"
 
 namespace uking::action {
 
@@ -11,11 +12,12 @@ bool ForkAlwaysColTgOff::init_(sead::Heap* heap) {
 }
 
 void ForkAlwaysColTgOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    uking::act::setTgtBodyContactLayerSensorQueryOnly(mActor);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkAlwaysColTgOff::leave_() {
-    ksys::act::ai::Action::leave_();
+    uking::act::restoreTgtBodyContactLayer(mActor);
 }
 
 void ForkAlwaysColTgOff::loadParams_() {}
