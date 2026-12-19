@@ -17,6 +17,12 @@ namespace uking::act {
 /// Returns the rank (strength) of the enemy tracked by `link`.
 s32 getEnemyRank(const ksys::act::BaseProcLink* link);
 
+/// Returns the global flag at 0x710243c398. Weapon::doAttackMaybe uses it to decide whether the
+/// weapon's element effect is enabled, and Weapon::onReleased uses it to decide whether the
+/// equipped weapon's item value is updated.
+/// The body (0x710067477c) has not been decompiled yet; only its signature is known.
+bool isEquippedWeaponDataUpdateActiveMaybe();
+
 // FIXME: incomplete
 class DamageInfoMgr {
     SEAD_SINGLETON_DISPOSER(DamageInfoMgr)

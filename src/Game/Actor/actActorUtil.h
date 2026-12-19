@@ -903,6 +903,11 @@ bool hasNoDamageReactionEffectForArrowMaybe(const ksys::act::ActorLinkConstDataA
 /// known.
 void updateNpcRiderFaceFromHorseAS(ksys::act::Actor* npc, ksys::act::Actor* horse);
 
+/// @return the scale that the EnemyRace parameter of @a actor assigns to the weapon type
+///         @a weapon_type (0..4), or 1.0 if it cannot be determined.
+/// The body (0x710072d86c) has not been decompiled yet; only its signature is known.
+f32 getEnemyRaceWeaponScaleByType(ksys::act::Actor* actor, const s32* weapon_type);
+
 }  // namespace uking::act
 
 namespace uking::act {
