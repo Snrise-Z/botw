@@ -20,7 +20,10 @@ public:
     ModelDrawObj* mDrawObj;  // 0x10
     void* mUserData;         // 0x18
     s32 mViewIndex;          // 0x20
+    u8 _24[0x80 - 0x24];     // 0x24
+    /// Non-zero while the clustered renderer is drawing the model unit.
+    bool mIsVisible;  // 0x80
 };
-KSYS_CHECK_SIZE_NX150(ModelUnitCallbackArg, 0x28);
+KSYS_CHECK_SIZE_NX150(ModelUnitCallbackArg, 0x88);
 
 }  // namespace gsys

@@ -59,11 +59,11 @@ void ModelRenderUnit::getBoundSphere(sead::Sphere<sead::Vector3<float>>* sphere)
         return;
     }
 
-    const sead::Vector4f* bound = mModelUnit->mUnitBoundPtr;
-    sphere->mCenter.x = bound->x;
-    sphere->mCenter.y = bound->y;
-    sphere->mCenter.z = bound->z;
-    sphere->mRadius = bound->w;
+    const sead::Sphere<sead::Vector3f>* bound = mModelUnit->mUnitBoundPtr;
+    sphere->mCenter.x = bound->mCenter.x;
+    sphere->mCenter.y = bound->mCenter.y;
+    sphere->mCenter.z = bound->mCenter.z;
+    sphere->mRadius = bound->mRadius;
 }
 
 bool ModelRenderUnit::isInsideViewFrustum(const agl::cull::ViewFrustumCulling& culling,

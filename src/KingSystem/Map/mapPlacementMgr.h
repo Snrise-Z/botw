@@ -106,6 +106,11 @@ public:
     /// Updates the clustered renderer around @a pos.
     void auto6(f32 dist, const sead::Vector3f& pos, bool x,
                sead::IDelegate1<const gsys::ModelUnitCallbackArg&>* callback);
+    /// Requests a clustered renderer draw around @a pos, running @a callback for each of the
+    /// renderer's model units.
+    void requestClusteredRendererDraw(
+        const sead::Vector3f& pos, f32 dist,
+        sead::IDelegate1R<const gsys::ModelUnitCallbackArg&, bool>* callback);
     void auto16();
     bool someFlagCheck() const;
 
