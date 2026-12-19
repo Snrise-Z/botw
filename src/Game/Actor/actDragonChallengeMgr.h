@@ -15,12 +15,18 @@ namespace ksys::act {
 class Actor;
 }
 
+namespace uking::ai {
+class DragonFireRoot;
+}
+
 namespace uking::act {
 
 /// Manages the DLC "Dragon Challenge" (the Rito part of the Champions' Ballad): tracks the
 /// dragons that are part of the challenge and the xlink/effect handles attached to them.
 class DragonChallengeMgr {
     SEAD_SINGLETON_DISPOSER(DragonChallengeMgr)
+    /// The dragon AI hands the effect holder actor over to the manager when it enters.
+    friend class ai::DragonFireRoot;
 
 public:
     DragonChallengeMgr() {
