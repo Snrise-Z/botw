@@ -102,6 +102,7 @@ public:
 protected:
     friend class ModelSceneBuffer;
     friend class ModelScene;
+    friend class ModelSceneFx;
     friend class ParticleMgr;
 
     /// Rendering flags; bit 0 enables drawing, bit 4 enables the Z pre-pass.

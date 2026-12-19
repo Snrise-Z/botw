@@ -18,7 +18,7 @@ class ActorXLinkInstanceBuilder {
 public:
     ActorXLinkInstanceBuilder();
 
-private:
+    // Public so that ActorEffects can read the data it needs to build its user instances.
     /* 0x00 */ act::Actor* mActor;
     /* 0x08 */ sead::SafeString mActorName;
     /* 0x18 */ sead::SafeString mXLinkSettingName;

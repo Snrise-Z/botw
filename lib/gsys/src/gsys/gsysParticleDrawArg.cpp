@@ -4,11 +4,16 @@
 
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
 #include "gsys/gsysParticleMgr.h"
-#include "gsys/gsysParticleSystemLayout.h"
+#include "gsys/gsysParticleSystemCoreState.h"
 
 namespace gsys {
 
 namespace {
+
+/// Returns the per-core render state of the particle system for the given core.
+ParticleSystemCoreState* getCoreState(nn::vfx::System* system, s32 core) {
+    return reinterpret_cast<ParticleSystemCoreState*>(system->mCoreStates) + core;
+}
 
 /// Sets the sampler state the water and metaball passes read their textures with: linear filtering
 /// fixed to the first mip level.
@@ -88,26 +93,23 @@ ParticleDrawArg::ParticleDrawArg(s32 view_index) {
 }
 
 ParticleDrawArg::~ParticleDrawArg() {
-    ParticleSystemLayout* layout =
-        reinterpret_cast<ParticleSystemLayout*>(ParticleMgr::instance()->mPtclSystem);
+    sead::ptcl::PtclSystem* const system = ParticleMgr::instance()->mPtclSystem;
 
     s32 core = sead::CoreInfo::getCurrentCoreId();
-    if (layout->mCoreStates.size() > core)
-        layout->mCoreStates.unsafeGet(core)->mTexture0 = static_cast<u64>(-1);
+    if (system->GetCoreCount() > core)
+        getCoreState(system, core)->mTexture0 = static_cast<u64>(-1);
 
     core = sead::CoreInfo::getCurrentCoreId();
-    if (layout->mCoreStates.size() > core)
-        layout->mCoreStates.unsafeGet(core)->mTexture1 = static_cast<u64>(-1);
+    if (system->GetCoreCount() > core)
+        getCoreState(system, core)->mTexture1 = static_cast<u64>(-1);
 
     // The original resets the second texture slot twice; keep the duplicate so the stores match.
     core = sead::CoreInfo::getCurrentCoreId();
-    if (layout->mCoreStates.size() > core)
-        layout->mCoreStates.unsafeGet(core)->mTexture1 = static_cast<u64>(-1);
+    if (system->GetCoreCount() > core)
+        getCoreState(system, core)->mTexture1 = static_cast<u64>(-1);
 }
 
 void ParticleDrawArg::applySystem(sead::ptcl::PtclSystem* system) {
-    ParticleSystemLayout* layout = reinterpret_cast<ParticleSystemLayout*>(system);
-
     if (mParticleTexture0 != nullptr) {
         const auto* texture =
             static_cast<const agl::TextureDataAccessor*>(&mParticleTexture0->getTextureData());
@@ -115,8 +117,8 @@ void ParticleDrawArg::applySystem(sead::ptcl::PtclSystem* system) {
 
         const u32 texture_id = texture->mImageByteSize;
         const s32 core = sead::CoreInfo::getCurrentCoreId();
-        if (layout->mCoreStates.size() > core)
-            layout->mCoreStates.unsafeGet(core)->mTexture0 = texture_id;
+        if (system->GetCoreCount() > core)
+            getCoreState(system, core)->mTexture0 = texture_id;
     }
 
     if (mParticleTexture1 != nullptr) {
@@ -126,8 +128,8 @@ void ParticleDrawArg::applySystem(sead::ptcl::PtclSystem* system) {
 
         const u32 texture_id = texture->mImageByteSize;
         const s32 core = sead::CoreInfo::getCurrentCoreId();
-        if (layout->mCoreStates.size() > core)
-            layout->mCoreStates.unsafeGet(core)->mTexture1 = texture_id;
+        if (system->GetCoreCount() > core)
+            getCoreState(system, core)->mTexture1 = texture_id;
     }
 }
 

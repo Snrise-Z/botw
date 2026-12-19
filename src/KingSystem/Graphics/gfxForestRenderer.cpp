@@ -8,12 +8,12 @@
 #include <gsys/gsysParticleMgr.h>
 #include <heap/seadExpHeap.h>
 #include <prim/seadBitFlag.h>
+#include <ptcl/seadPtclSystem.h>
 #include <thread/seadThread.h>
 #include <time/seadTickSpan.h>
 
 #include "KingSystem/Effect/eftEffectModelMgr.h"
 #include "KingSystem/Effect/eftSystem.h"
-#include "KingSystem/Effect/eftVfxSystemLayout.h"
 #include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -165,10 +165,10 @@ bool ForestRenderer::ModelResHandle::loadModel() {
 
     if ((mType == 0x15 || mType == 0x16) && !mEffectModel) {
         if (eft::System* system = eft::System::instance()) {
-            auto* layout = reinterpret_cast<eft::VfxSystemLayout*>(
+            auto* ptcl_system = static_cast<sead::ptcl::PtclSystem*>(
                 gsys::ParticleMgr::instance()->getNnVfxSystem());
             mEffectModel = system->getEffectModelMgr().entry(
-                layout->mEffectModelHeap, nullptr,
+                ptcl_system->mHeaps[2].mHeap, nullptr,
                 static_cast<res::ModelResource*>(mHandle.getResourceUnchecked()), mName);
         }
     }

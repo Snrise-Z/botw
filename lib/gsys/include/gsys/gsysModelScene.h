@@ -104,7 +104,8 @@ public:
     bool isSnapshotMgrEnabled() const;
     void skipDraw();
 
-    EffectModelDrawMgr* getEffectModelDrawMgr() const { return mEffectModelDrawMgr; }
+    /// The manager of the effect models of the scene; its storage belongs to ModelSceneFx.
+    EffectModelDrawMgr* getEffectModelDrawMgr() const { return mFx.mEffectModelDrawMgr; }
 
     /// Number of views this scene is drawn for.
     u32 getNumViews() const { return mViews.size(); }
@@ -199,8 +200,6 @@ private:
     ModelSceneShadow mShadow;                         // 0x19c8
     ModelScenePfx mPfx;                               // 0x3190
     ModelSceneFx mFx;                                 // 0x3478
-    EffectModelDrawMgr* mEffectModelDrawMgr;          // 0x3758
-    u8 _3760[0x3778 - 0x3760];                        // 0x3760
     ModelSceneBuffer mBuffer;                         // 0x3778
     ModelSceneGI mGI;                                 // 0x4ea0
     ModelJobQueue mJobQueue;                          // 0x5550

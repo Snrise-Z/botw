@@ -24,8 +24,6 @@ target_sources(uking PRIVATE
   aglRenderer.h
   aglShadowMask.h
   aglShadowMap.h
-  aglShadowPrePass.cpp
-  aglShadowPrePass.h
   aglSSAO.cpp
   aglSSAO.h
   aglSSII.h
@@ -54,6 +52,7 @@ target_sources(uking PRIVATE
   gfxDgnEntranceLocationalLight.h
   gfxDgnGoalLocationalLight.cpp
   gfxDgnGoalLocationalLight.h
+  gfxEnvCubeMapCapture.h
   gfxFarModelCullMgr.cpp
   gfxFarModelCullMgr.h
   gfxForestRenderer.cpp

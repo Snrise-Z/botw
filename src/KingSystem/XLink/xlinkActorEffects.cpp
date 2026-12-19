@@ -3,12 +3,73 @@
 #include <xlink2/xlink2UserInstanceELink.h>
 #include <xlink2/xlink2UserInstanceSLink.h>
 
+#include <gsys/gsysModel.h>
+
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Sound/sndInfoData.h"
+#include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/XLink/XLink.h"
+#include "KingSystem/XLink/xlinkActorXLinkInstanceBuilder.h"
 #include "KingSystem/XLink/xlinkInfoData.h"
 #include "KingSystem/XLink/xlinkPropertyTable.h"
+#include "KingSystem/ksys.h"
 
 namespace ksys::xlink {
+
+// The action slot names that are reported to the XLink tool. The names are grouped by slot kind;
+// the AS group starts at index 1 because slot 0 always uses the "AS[0]" name.
+static const char* const sActionSlotNamesAS[] = {
+    "AS[0]", "AS[1]", "AS[2]", "AS[3]", "AS[4]", "AS[5]", "AS[6]", "AS[7]", "AS[8]", "AS[9]",
+};
+static const char* const sActionSlotNamesSkl[] = {
+    "Skl[0]", "Skl[1]", "Skl[2]", "Skl[3]", "Skl[4]",
+    "Skl[5]", "Skl[6]", "Skl[7]", "Skl[8]", "Skl[9]",
+};
+static const char* const sActionSlotNamesMat[] = {
+    "Mat[0]",
+    "Mat[1]",
+};
+
+// NON_MATCHING: the logic is identical; only code generation differs. The stack frame size,
+// register allocation and the order in which the zero-initialised members are written differ, and
+// the indoor-occlusion condition is reassociated; the calls, conditions and stored values are the
+// same.
+ActorEffects::ActorEffects(const ActorXLinkInstanceBuilder& builder) {
+    if (builder.mActor != nullptr) {
+        const sead::SafeString& profile = builder.mActor->getProfile();
+
+        if (profile == "SoundSystemActor")
+            mFlags |= u32(Flag::SoundSystemActor);
+
+        const char* slink_user = act::InfoData::instance()->getSLinkUser(profile.cstr());
+        const al::ByamlIter info = snd::InfoData::instance()->getInfo(slink_user);
+        const bool in_door_occlusion = snd::InfoData::instance()->getMiscInDoorOcclusion(info);
+
+        bool use_indoor_flags;
+        if (snd::getEnvTypeForXlink() == 1)
+            use_indoor_flags = in_door_occlusion && profile.findIndex("Enemy_GanonGrudge") == -1;
+        else
+            use_indoor_flags = in_door_occlusion;
+
+        if (use_indoor_flags) {
+            if (profile.findIndex("MapConst") != -1 || profile == "Guardian" ||
+                profile == "GiantEnemy" || profile == "Dragon" || profile == "Sandworm")
+                mFlags |= u32(Flag::LargeActor);
+        } else {
+            mFlags &= ~u32(Flag::IndoorOcclusion);
+        }
+
+        if (act::hasTag(builder.mActor, 0xf42c303))
+            mFlags |= u32(Flag::SpecialTag);
+    }
+
+    mModel = builder.mModel;
+    mActor = builder.mActor;
+    mCategory = builder.mType;
+}
 
 // NON_MATCHING: the logic is identical; only code generation differs. The compiler keeps the
 // selected table index in a register and computes the flag-clearing mask where it is used, while
@@ -98,14 +159,123 @@ void ActorEffects::init_(const al::ByamlIter& iter, PropertyTable** property_tab
         mFlags &= ~u32(Flag::HasActorPropertyTable);
 }
 
+// NON_MATCHING: the logic is identical; only code generation differs. The original recomputes the
+// sleep mask after the initial check instead of keeping it in a register, and turns the final
+// setIsActive call into a sibling call; the instruction scheduling and function size differ.
+void ActorEffects::toggle(s32 reason) {
+    // Re-read the bit index for every mask update, like the original: the mask is recomputed
+    // instead of being kept in a register.
+    const volatile s32 bit = reason;
+    if (mSleepMask.isOffBit(bit))
+        return;
+
+    const u8 old_mask = mSleepMask;
+    mSleepMask.resetBit(bit);
+    if (old_mask == 0 || !mSleepMask.isZero())
+        return;
+
+    if (mELinkUserInstance != nullptr)
+        mELinkUserInstance->setIsActive(true);
+    if (mSLinkUserInstance != nullptr)
+        mSLinkUserInstance->setIsActive(true);
+}
+
 void ActorEffects::setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader) {
     if (mSLinkUserInstance != nullptr)
         mSLinkUserInstance->setAssetInfoReader(reader);
 }
 
+void ActorEffects::sleepELink() {
+    if (mELinkUserInstance == nullptr)
+        return;
+
+    if (mELinkUserInstance->getBitFlag().isOnBit(1))
+        return;
+
+    mELinkUserInstance->postCalc();
+    mELinkUserInstance->sleep();
+}
+
 void ActorEffects::resetELinkEvents() {
     if (mELinkUserInstance != nullptr)
         mELinkUserInstance->killAll();
+}
+
+void ActorEffects::sleep(s32 reason) {
+    // Re-read the bit index for every mask update, like the original: the mask is recomputed
+    // instead of being kept in a register.
+    const volatile s32 bit = reason;
+    if (mSleepMask.isOnBit(bit))
+        return;
+
+    if (mSleepMask.isZero()) {
+        if (ksys::getSceneStatus() == 4) {
+            mSleepMask.setBit(bit);
+            sleep_();
+        } else {
+            XLink::sInstance->registerEffects(this);
+        }
+    }
+
+    mSleepMask.setBit(bit);
+}
+
+void ActorEffects::setMask(s32 reason) {
+    // Re-read the bit index for every mask update, like the original: the mask is recomputed
+    // instead of being kept in a register.
+    const volatile s32 bit = reason;
+    if (mSleepMask.isOnBit(bit))
+        return;
+
+    if (mSleepMask.isZero()) {
+        mSleepMask.setDirect(static_cast<u8>(1 << bit));
+        sleep_();
+    }
+
+    mSleepMask.setBit(bit);
+}
+
+// NON_MATCHING: the logic is identical; only code generation differs. The register allocation of
+// the action slot name loops and the form of the loop induction variable differ; the table
+// entries written and the calls are the same.
+void ActorEffects::initCreateArg(const ActorXLinkInstanceBuilder& builder,
+                                 xlink2::UserInstance::CreateArg* arg, sead::Heap* heap) {
+    arg->rootMtx.setRawMtx(builder.mMtx, 0);
+    arg->rootPos = builder.mRootPos;
+    arg->scale = builder.mScale;
+
+    if (builder.mModel != nullptr)
+        arg->rootMtx.setRawMtx(&builder.mModel->getMatrix(), 0);
+
+    if (mActionSlotNames == nullptr) {
+        const s32 num_names =
+            mNumActionSlotNames[0] + mNumActionSlotNames[1] + mNumActionSlotNames[2] + 2;
+        mActionSlotNames = new (heap) const char*[num_names];
+
+        s32 idx = mNumActionSlotNames[0];
+        if (idx >= 1) {
+            mActionSlotNames[0] = "AS[0]";
+            for (s32 i = 1; i < mNumActionSlotNames[0]; ++i)
+                mActionSlotNames[i] = sActionSlotNamesAS[i];
+        }
+
+        for (s32 i = 0; i < mNumActionSlotNames[1]; ++i)
+            mActionSlotNames[idx + i] = sActionSlotNamesSkl[i];
+        idx += mNumActionSlotNames[1];
+
+        for (s32 i = 0; i < mNumActionSlotNames[2]; ++i)
+            mActionSlotNames[idx + i] = sActionSlotNamesMat[i];
+        idx += mNumActionSlotNames[2];
+
+        mActionSlotNames[idx] = "Act";
+        mActionSlotNames[idx + 1] = "AI/Act";
+    }
+
+    arg->numActionSlot =
+        mNumActionSlotNames[0] + mNumActionSlotNames[1] + mNumActionSlotNames[2] + 2;
+    arg->actionSlotNames = mActionSlotNames;
+    arg->numLocalProperty =
+        mPropertyTable != nullptr ? mPropertyTable->getNumPropertyDefinitions() : 0;
 }
 
 }  // namespace ksys::xlink

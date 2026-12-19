@@ -3,6 +3,8 @@
 #include <basis/seadNew.h>
 #include <codec/seadHashCRC16.h>
 #include <heap/seadHeap.h>
+#include <math/seadMathCalcCommon.h>
+#include <nn/g3d/g3d_ResMesh.h>
 
 #include <common/aglGPUMemBlock.h>
 
@@ -109,6 +111,50 @@ void G3dResShapeEx::destroyShapeDL(sead::UnsafeArray<ModelAssignRenderInfo*, 60>
     if (mRequiredDisplayListSize != 0)
         reinterpret_cast<agl::GPUMemBlock<u8>*>(render_infos + mInstanceCount)->freeBuffer();
     operator delete(render_infos);
+}
+
+// The size of a single display list is capped to the size of the renderer's display list buffers.
+constexpr u64 cMaxDisplayListBufferSize = 0x400000;
+
+// NON_MATCHING: the loop keeps a plain offset into the mesh array instead of an offset already
+// biased to the sub mesh count, the display list pointer is loaded after the draw context is
+// constructed, and the address fields of the display list buffer are stored just before the buffer
+// is set instead of right after they are read. The same display lists are set up, the same sub
+// meshes are drawn with the same buffers and the same offsets are accumulated.
+u64 G3dResShapeEx::setDisplayListMemory(const G3dResMaterialEx* material, agl::GPUMemAddr<u8> addr,
+                                        u64 size) {
+    u64 offset = 0;
+
+    // The shape records one display list per LOD level, unless it draws no instance of its own.
+    if ((mFlags & Flag_NoInstanceDisplayList) == 0 && mResShape->mLod != 0) {
+        for (s32 i = 0; i < mResShape->mLod; ++i) {
+            agl::DrawContext draw_context;
+            agl::DisplayList& display_list = mDisplayLists[i];
+            draw_context.setCommandBuffer(&display_list);
+
+            agl::GPUMemAddrBase buffer_addr(addr, static_cast<int>(offset));
+            display_list.setBuffer(*reinterpret_cast<agl::GPUMemAddr<u8>*>(&buffer_addr),
+                                   sead::MathSizeT::min(size - offset, cMaxDisplayListBufferSize));
+
+            if (display_list.beginDisplayList()) {
+                nn::g3d::ResMesh* mesh = mResShape->mResMesh + i;
+                mesh->DrawSubMesh(draw_context.getCommandBuffer(), 0, mesh->subMeshCount, 1);
+                display_list.endDisplayList();
+            }
+
+            offset += (static_cast<u64>(display_list.getUsedSize()) + 3) & ~u64(3);
+        }
+    }
+
+    // The display lists of the material's resources are recorded after the instance display lists.
+    if (mDisplayListSize != 0) {
+        agl::GPUMemAddrBase buffer_addr(addr, static_cast<int>(offset));
+        mDisplayListMemAddr = *reinterpret_cast<agl::GPUMemAddr<u8>*>(&buffer_addr);
+        updateResourceDL(material);
+        offset += mDisplayListSize;
+    }
+
+    return offset;
 }
 
 // NON_MATCHING: the mask flag is shifted into place once and the hash bits are shifted out before
