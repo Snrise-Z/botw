@@ -4,7 +4,7 @@
 #include <hostio/seadHostIONode.h>
 
 #include <nn/atk/SoundArchivePlayer.h>
-#include <nn/atk/SoundDataManager.h>
+#include <nn/atk/atk_SoundDataManager.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -75,7 +75,7 @@ private:
 
     u8* mSoundSystemMemory = nullptr;         // 0xbd8
     u8* _be0 = nullptr;                       // 0xbe0
-    u8* _be8 = nullptr;                       // 0xbe8
+    u8* mSoundArchiveFileBuffer = nullptr;    // 0xbe8
     u8* _bf0 = nullptr;                       // 0xbf0
     u8* mSoundArchiveHeader = nullptr;        // 0xbf8
     u8* _c00 = nullptr;                       // 0xc00
@@ -92,6 +92,7 @@ private:
 
     MemoryPool mMemoryPool;  // 0xc58
 };
+KSYS_CHECK_SIZE_NX150(SDKFoundation, 0xcc0);
 
 static_assert(sizeof(SDKFoundation::InitializeArg) == 0x68,
               "aal::SDKFoundation::InitializeArg size mismatch");
