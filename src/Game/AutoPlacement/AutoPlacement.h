@@ -25,40 +25,48 @@ class PlacementThing;
 
 struct PlacementGroup {
     /// Name of the map unit this group spawns.
-    sead::SafeString mUnitName;
-    u32 _10;
-    u32 _14;
-    u8 _18;
-    u8 _19;
+    sead::SafeString mUnitName;  // 0x00
+    /// Search radius used to decide whether the group is near a placement request.
+    f32 mGroupRadius;  // 0x10
+    /// Vertical offset applied to the spawn position.
+    f32 mOffsetPosY;  // 0x14
+    /// Grid cell this group was created in.
+    u8 mCellX;  // 0x18
+    u8 mCellY;  // 0x19
     /// Number of actors to spawn from this group.
-    u8 mSpawnCount;
+    u8 mSpawnCount;  // 0x1a
     /// Number of actors in this group that are spawned holding a weapon.
-    u8 mEquipWeaponActorCount;
+    u8 mEquipWeaponActorCount;  // 0x1b
     /// Placement type reported by the flow resource.
-    u8 mPlacementType;
+    u8 mPlacementType;  // 0x1c
     /// Spawn locator type; 0xff if the group has no locator.
-    u8 mSpawnType;
-    u8 _1e;
-    u8 _1f{};
+    u8 mSpawnType;  // 0x1d
+    /// Set while the group is being filled in; cleared by reset().
+    u8 mActive;  // 0x1e
+    /// Spawn options: bit 0 = random near flag, bit 1 = mimicry, bit 2 = spawn in the air.
+    u8 mFlags;  // 0x1f
     /// Index into AutoPlacement::mObjectRefs, or -1 if unused.
-    s16 mObjectRefIndex;
-    u16 _22{};
+    s16 mObjectRefIndex;  // 0x20
+    /// Locator index reported by the flow, or -1 if unused.
+    u16 mSpawnLocatorIdx;  // 0x22
     /// Number of held actors that died before they could be released.
-    u8 mNumDead;
-    u8 _25{};
-    void* _28;
-    void* _30;
-    void* _38;
-    void* _40;
-    void* _48;
-    void* _50;
-    void* _58;
-    void* _60;
-    void* _68;
+    u8 mNumDead;  // 0x24
+    /// Additional flow output copied into the group, or 0xff if unused.
+    u8 mSpawnUnitIdx;  // 0x25
+    /// Item-use index picked for the group, or -1 if unused.
+    s8 mItemUseIdx;  // 0x26
+    /// Position the group is spawned at.
+    sead::Vector3f mPosition;  // 0x28
+    /// Transform of the spawn locator.
+    sead::Matrix34f mMatrix;  // 0x34
     /// The "RideList" actor name associated with this group.
-    sead::SafeString mRideList;
+    sead::SafeString mRideList;  // 0x68
+    /// Route distance to the nearest spawn point, plus 100.
+    f32 mTraverseDistPlus100;  // 0x78
+    /// Route distance to the nearest spawn point.
+    f32 mTraverseDist;  // 0x7c
     /// Number of actors currently spawned from this group.
-    sead::Atomic<u32> mNumSpawned{};
+    sead::Atomic<u32> mNumSpawned{};  // 0x80
 };
 KSYS_CHECK_SIZE_NX150(PlacementGroup, 0x88);
 
@@ -177,6 +185,17 @@ public:
     bool stepSpawnState();
     bool stepRandomPosRaycast(const sead::Vector3f* pos);
     void startFlowForNextEntry();
+    /// Records a spawn request for the current flow entry in a new group.
+    void addSpawnRequest(AutoPlacementFlowRes* res, s32 spawn_count, s32 equip_weapon_count,
+                         const sead::SafeString& ride_list, bool mimicry, f32 group_radius,
+                         f32 offset_pos_y);
+    /// Returns whether the current group matches a spawn request with the given parameters.
+    bool doesCurrentEntryMatchRequest(const sead::SafeString& name, s32 min_count, s32 max_count,
+                                      s32 placement_type, bool mimicry);
+    /// Finds the spawn transform of @a unit_name for the given locator type. Writes the transform
+    /// to @a mtx and the matching object reference index to @a object_ref_idx.
+    bool findLocatorSpawnTransform(const sead::SafeString& unit_name, sead::Matrix34f* mtx,
+                                   s32* object_ref_idx, s32 spawn_type, s32 idx);
 
     /// Returns whether the eco area item set of @a placement_type at @a pos contains a spawnable
     /// entry named @a name. Nearby placements always pass.
@@ -212,7 +231,8 @@ private:
         void* _8;
     };
 
-    s16 _0 = 0;
+    /// Number of groups currently recorded in mGroups.
+    s16 mNumGroups = 0;
     s16 mGroupIdx = -1;
     /// Grid cell (x, y) this placement belongs to.
     u8 mCellX = 0xFF;
@@ -226,12 +246,14 @@ private:
     sead::BitFlag<u8> mNearFlag{};
     /// Item-use code passed to uking::pickRandomWeightedEntryByItemUse.
     /* 0xb */ sead::BitFlag<s8> mItemUse{};
-    u8 _c = 0;
+    /// Index of the spawn info entry that is being processed.
+    u8 mSpawnInfoIdx = 0;
     /// Number of ActorSpawnInfo entries in mSpawnInfo.
     u8 mNumSpawnInfo = 0;
-    u8 _e = 0;
-    u8 _f = 0;
-    u8 _10 = 0;
+    /// Locator index reported by the flow, or 0xffff if unused.
+    /* 0xe */ u16 mSpawnLocatorIdx = 0;
+    /// Additional flow output, or 0xff if unused.
+    u8 mSpawnUnitIdx = 0;
     /// Identifier of the current placement; incremented on every reset.
     s32 mPlacementId = 0;
     sead::Buffer<ActorSpawnInfo> mSpawnInfo;
@@ -247,6 +269,22 @@ private:
     sead::Buffer<ObjectRef> mObjectRefs;
     /// Number of entries in mObjectRefs.
     u32 mNumObjectRefs = 0;
+
+    /// Advances the round-robin cursor and returns the next spawn info that still has spawns left,
+    /// or nullptr if every entry is exhausted.
+    ActorSpawnInfo* getNextSpawnableEntry() {
+        for (s32 i = 0; i < mNumSpawnInfo; ++i) {
+            u8 idx = mSpawnInfoIdx + 1;
+            if (static_cast<u8>(mNumSpawnInfo) <= idx)
+                idx = 0;
+            mSpawnInfoIdx = idx;
+            ActorSpawnInfo& info = mSpawnInfo[idx];
+            if (info.mMaxSpawns > info.mNumSpawned && info.mMaxAttempts > info.mNumAttempts &&
+                info.flow != nullptr)
+                return &info;
+        }
+        return nullptr;
+    }
 };
 KSYS_CHECK_SIZE_NX150(AutoPlacement, 0x8b08);
 
