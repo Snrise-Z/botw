@@ -21,6 +21,14 @@ public:
     /// Puts the child device actor at @a index to sleep.
     void sleepChildDevice(s32 index);
 
+    /// Puts every live child device actor to sleep.
+    /// The body (0x710066d094) has not been decompiled yet; only its signature is known.
+    void sleepChildLinks();
+
+    /// Requests the deletion of every live child device actor.
+    /// The body (0x710066bc04) has not been decompiled yet; only its signature is known.
+    void deleteLaterChildLinks();
+
     /// The fields before the child device handles; the rest of the class has not been decompiled.
     u8 _0[0xa0];
     /// Handles of the child device actors.
@@ -28,5 +36,6 @@ public:
     /// Links to the child device actors that have been spawned.
     ksys::act::BaseProcLink mChildDeviceLinks[cNumChildDevices];
 };
+KSYS_CHECK_SIZE_NX150(SiteBossChildActors, 0x320);
 
 }  // namespace uking
