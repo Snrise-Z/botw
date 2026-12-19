@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
   mapPlacement18a.h
   mapProperties.cpp
   mapProperties.h
+  mapSpawnStats.h
   mapTypes.h
   mapDebug.cpp
   mapDebug.h

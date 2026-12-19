@@ -16,7 +16,8 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysIModelAnimationCallback.h"
-#include "nn/g3d/AnimObj.h"
+
+#include <nn/g3d/g3d_AnimObj.h>
 
 namespace gsys {
 class Model;
