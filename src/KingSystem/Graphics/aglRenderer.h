@@ -12,6 +12,7 @@
 #include "KingSystem/Utils/Types.h"
 #include "common/aglTextureEnum.h"
 #include "lyr/aglRenderDLBuffer.h"
+#include "lyr/aglRenderDisplay.h"
 
 namespace sead {
 class Controller;
@@ -138,6 +139,9 @@ public:
 
     /// Whether the DRC (Wii U gamepad) display is rendered.
     bool isDrcEnabled() const { return (mFlags & 0x8) != 0; }
+
+    /// Whether the render display at `index` has the render buffer that it is scanned out to.
+    bool hasRenderBuffer(s32 index) const { return (getRenderDisplay(index)->mFlags & 0x400) != 0; }
 
     void postCalcCommand();
     void calcGPU(bool param) const;
