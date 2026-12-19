@@ -5,7 +5,8 @@
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysAnimationAccessKey.h"
 #include "gsys/gsysG3dResAnimationEx.h"
-#include "nn/g3d/AnimObj.h"
+
+#include <nn/g3d/g3d_AnimObj.h>
 
 namespace gsys {
 

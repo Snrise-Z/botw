@@ -16,7 +16,8 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysIModelAnimationCallback.h"
-#include "nn/g3d/AnimObj.h"
+
+#include <nn/g3d/g3d_AnimObj.h>
 
 namespace gsys {
 class Model;
@@ -222,6 +223,10 @@ public:
     /// Refreshes and returns the rotation (the accumulated animation root rotation) that the
     /// current animation is driving the object with.
     sead::Vector3f& getAnimDrivenRotVec();
+    /// Computes the animation-driven transform of the sequence set at @a frame into @a out.
+    /// @a use_loop is forwarded to the sequence's anim-driven motion computation.
+    /// The body (0x710115d4a4) has not been decompiled yet; only its signature is known.
+    void getAnimDrivenMtx(sead::Matrix34f* out, bool use_loop, f32 frame);
 
     /// Resolves the bone named by @a key on the model and stores its name and index.
     void setBone(const gsys::BoneAccessKey& key);

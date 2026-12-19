@@ -78,6 +78,13 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ShaderInfo, 0x14);
 
+    /// Flags of a shape, stored in mFlags.
+    enum Flag : u8 {
+        /// The shape has no instance display lists of its own, so its display list memory is only
+        /// used for the material resource display lists.
+        Flag_NoInstanceDisplayList = 1 << 0,
+    };
+
     G3dResShapeEx();
     virtual ~G3dResShapeEx();
 

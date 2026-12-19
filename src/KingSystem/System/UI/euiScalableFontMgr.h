@@ -7,9 +7,9 @@
 #include <thread/seadMessageQueue.h>
 #include <thread/seadThread.h>
 
+#include <nn/font/font_ScalableFont.h>
+#include <nn/font/font_TextureCache.h>
 #include "KingSystem/Utils/Types.h"
-#include "nn/font/nnFontScalableFont.h"
-#include "nn/font/nnFontTextureCache.h"
 
 namespace sead {
 class Heap;

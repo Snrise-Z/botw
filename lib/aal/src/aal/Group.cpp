@@ -13,8 +13,8 @@ namespace aal {
 Group::Group()
     : sead::TTreeNode<Group*>(this), mInitialized(false), mDucker(nullptr), _98(0),
       mComputedParam(nullptr), mParamBuffer(nullptr), mDuckingVolume(1.0f),
-      mDuckingVolumeFloor(0.0f), mDuckingMode(DuckingMode::Min), _13c(0), mIsDefaultParamSet(true),
-      mLimiter(nullptr), mNumSounds(0) {
+      mDuckingVolumeFloor(0.0f), mDuckingMode(DuckingMode::Min), mAttribute(0),
+      mIsDefaultParamSet(true), mLimiter(nullptr), mNumSounds(0) {
     _168 = 0;
     _170 = 0;
     mActiveSoundNum = 0;
