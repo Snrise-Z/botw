@@ -7,6 +7,7 @@
 
 #include "KingSystem/Effect/eftEffect.h"
 #include "KingSystem/Effect/eftEffectModelMgr.h"
+#include "KingSystem/Effect/eftVfxResourceMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/XLink/xlinkErrorCallback.h"
 #include "xlink2/xlink2IEventCallbackELink.h"
@@ -67,7 +68,14 @@ public:
     s32 mEventKillDelay;
 
 private:
-    u8 _193e4[0x2a3d8 - 0x193e4];
+    u8 _193e4[0x19c78 - 0x193e4];
+
+public:
+    /// Manages the effect resources (`.esetlist` files) that are currently loaded.
+    VfxResourceMgr mVfxResourceMgr;  // 0x19c78
+
+private:
+    u8 _26598[0x2a3d8 - 0x26598];
 
 public:
     // Heap the effect system loads its `.esetlist` resources from.
