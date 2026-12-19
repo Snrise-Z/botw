@@ -5,6 +5,7 @@
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
+#include <math/seadSphere.h>
 #include <math/seadVector.h>
 #include <nn/g3d/g3d_World.h>
 #include <prim/seadBitFlag.h>
@@ -69,7 +70,7 @@ public:
         u16 mOcclusionViewMask;  // 0x0a
         u8 _0c[0x78 - 0x0c];
         /// The bound of the unit that is queued for drawing.
-        sead::Vector4f mUnitBound;  // 0x78
+        sead::Sphere<sead::Vector3f> mUnitBound;  // 0x78
     };
 
     enum class Flag {
@@ -321,8 +322,8 @@ protected:
     ModelUnitDrawArray* mDrawArray;                      // 0x28
     QueueData* mQueueData;                               // 0x30
     const agl::cull::OcclusionQuery* mOcclusionQuery;    // 0x38
-    sead::Vector4f mUnitBound;                           // 0x40
-    sead::Vector4f* mUnitBoundPtr;                       // 0x50
+    sead::Sphere<sead::Vector3f> mUnitBound;             // 0x40
+    sead::Sphere<sead::Vector3f>* mUnitBoundPtr;         // 0x50
     ViewMaterialInfo* mViewMaterialInfo;                 // 0x58
     ModelViewLodData* mViewData;                         // 0x60
     MaterialInfo* mMaterialInfo;                         // 0x68
@@ -337,6 +338,8 @@ protected:
 #endif
 };
 KSYS_CHECK_SIZE_NX150(ModelUnit, 0xc8);
+static_assert(offsetof(ModelUnit::QueueData, mUnitBound) == 0x78,
+              "QueueData unit bound offset mismatch");
 
 /// Checks \a render_unit against the depth shadow cascades of \a shadow for the given view and
 /// returns \a flags with the cascade the unit belongs to in its low four bits.
