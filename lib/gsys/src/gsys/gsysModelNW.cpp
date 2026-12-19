@@ -512,8 +512,10 @@ void ModelNW::calcBounding_() {
         }
     }
 
-    *mUnitBoundPtr = sead::Vector4f(bound_sphere->mPosition.x, bound_sphere->mPosition.y,
-                                    bound_sphere->mPosition.z, bound_sphere->mRadius);
+    *mUnitBoundPtr = sead::Sphere<sead::Vector3f>(sead::Vector3f(bound_sphere->mPosition.x,
+                                                                 bound_sphere->mPosition.y,
+                                                                 bound_sphere->mPosition.z),
+                                                  bound_sphere->mRadius);
 
     if (mQueueData != nullptr)
         mQueueData->mUnitBound = *mUnitBoundPtr;

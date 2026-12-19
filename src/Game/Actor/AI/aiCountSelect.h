@@ -15,9 +15,17 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mCounter_s{};
+    /// Number of times this AI has been entered; compared against @a mCounter_s.
+    // 0x40
+    s32 mEntryCount{};
 };
 
 }  // namespace uking::ai

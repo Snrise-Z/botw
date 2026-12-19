@@ -51,7 +51,8 @@ ModelUnit::ModelUnit() : mName("モデル") {
     mDrawArray = nullptr;
     mQueueData = nullptr;
     mOcclusionQuery = nullptr;
-    mUnitBound = sead::Vector4f::zero;
+    mUnitBound.mCenter = sead::Vector3f::zero;
+    mUnitBound.mRadius = 0.0f;
     mUnitBoundPtr = &mUnitBound;
     mViewMaterialInfo = nullptr;
     mViewData = nullptr;
@@ -579,7 +580,7 @@ bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
     }
 
     gatherVisibleModelRenderUnit();
-    mUnitBoundPtr->w = 1.0f;
+    mUnitBoundPtr->mRadius = 1.0f;
     mShapeNum = getShapeNum();
     return true;
 }
@@ -656,9 +657,13 @@ void ModelUnit::enableUserQueueFlag(int flag_index, bool enable) {
 }
 
 void ModelUnit::calcBoundAABB(sead::BoundBox3f* aabb, bool) const {
-    const float w = mUnitBoundPtr->w;
-    aabb->setMin(sead::Vector3f(mUnitBoundPtr->x - w, mUnitBoundPtr->y - w, mUnitBoundPtr->z - w));
-    aabb->setMax(sead::Vector3f(w + mUnitBoundPtr->x, w + mUnitBoundPtr->y, w + mUnitBoundPtr->z));
+    const float radius = mUnitBoundPtr->mRadius;
+    aabb->setMin(sead::Vector3f(mUnitBoundPtr->mCenter.x - radius,
+                                mUnitBoundPtr->mCenter.y - radius,
+                                mUnitBoundPtr->mCenter.z - radius));
+    aabb->setMax(sead::Vector3f(radius + mUnitBoundPtr->mCenter.x,
+                                radius + mUnitBoundPtr->mCenter.y,
+                                radius + mUnitBoundPtr->mCenter.z));
 }
 
 void ModelUnit::enableRenderOption(ModelEnum::RenderOption option, bool enable) {
@@ -833,7 +838,7 @@ template <bool B0, bool B1, bool B2, bool B3>
 u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult* result,
                             ModelScene* scene, u32 visibility_mask, u32 opt, int lod,
                             const BranchArg& arg) {
-    sead::Vector4f* bound = mUnitBoundPtr;
+    const sead::Sphere<sead::Vector3f>* bound = mUnitBoundPtr;
 
     u32 planar = 0;
     if (mQueueFlags & 1) {
@@ -881,28 +886,26 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                     culled = true;
             } else {
                 f32 lod_distance = sead::Mathf::maxNumber();
-                f32 z = culling->mViewMatrix.m[2][0] * bound->x +
-                        culling->mViewMatrix.m[2][1] * bound->y +
-                        culling->mViewMatrix.m[2][2] * bound->z + culling->mViewMatrix.m[2][3];
+                f32 z = culling->mViewMatrix.m[2][0] * bound->mCenter.x +
+                        culling->mViewMatrix.m[2][1] * bound->mCenter.y +
+                        culling->mViewMatrix.m[2][2] * bound->mCenter.z +
+                        culling->mViewMatrix.m[2][3];
                 view_info->mValue2 = z;
                 if (z < 0.0f)
-                    lod_distance = -(bound->w * culling->mLodDistanceScale) / z;
+                    lod_distance = -(bound->mRadius * culling->mLodDistanceScale) / z;
                 view_info->mValue = lod_distance;
 
                 if (B1) {
-                    if (!culling->isInsideExceptFar(reinterpret_cast<const sead::Vector3f&>(*bound),
-                                                    bound->w, z)) {
+                    if (!culling->isInsideExceptFar(bound->mCenter, bound->mRadius, z)) {
                         entry->mCullingFlags &= ~(1u << mFrustumCullingIndex);
                     }
                     if (planar) {
                         agl::cull::ViewFrustumCulling* extra = data.mFrustumCulling[1];
-                        f32 extra_z = extra->mViewMatrix.m[2][0] * bound->x +
-                                      extra->mViewMatrix.m[2][1] * bound->y +
-                                      extra->mViewMatrix.m[2][2] * bound->z +
+                        f32 extra_z = extra->mViewMatrix.m[2][0] * bound->mCenter.x +
+                                      extra->mViewMatrix.m[2][1] * bound->mCenter.y +
+                                      extra->mViewMatrix.m[2][2] * bound->mCenter.z +
                                       extra->mViewMatrix.m[2][3];
-                        if (!extra->isInsideExceptFar(
-                                reinterpret_cast<const sead::Vector3f&>(*bound), bound->w,
-                                extra_z)) {
+                        if (!extra->isInsideExceptFar(bound->mCenter, bound->mRadius, extra_z)) {
                             entry->mCullingFlags &= ~2u;
                         }
                     }
@@ -911,9 +914,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                 if (entry->mRenderFlags & 0x20) {
                     if (B2 && !B0) {
                         const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
-                            data.mViewIndex,
-                            reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound), lod,
-                            view_info->mValue, mDepthShadowCascade);
+                            data.mViewIndex, *bound, lod, view_info->mValue, mDepthShadowCascade);
                         entry->mCullingFlags =
                             (entry->mCullingFlags & ~0x78u) | (static_cast<u32>(cascade) << 3);
                         entry->mRenderFlags |= static_cast<u32>(cascade) & 0xf;
@@ -926,11 +927,9 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                     entry->mCullingFlags = 0;
                     culled = true;
                 } else {
-                    view_info->calcLodLevel(
-                        lod_num, lod_data.mLod, *culling,
-                        reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound),
-                        data.mDistance);
-                    entry->mMinDepth = view_info->mValue2 + bound->w;
+                    view_info->calcLodLevel(lod_num, lod_data.mLod, *culling, *bound,
+                                            data.mDistance);
+                    entry->mMinDepth = view_info->mValue2 + bound->mRadius;
                     entry->mMaxDepth = view_info->mValue;
                     if (B3 && entry->mMinDepth < data.mDepthThreshold)
                         entry->mOcclusionFlags = 0x80000000;
@@ -1051,8 +1050,9 @@ bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 
     const int count = draw_array->getSize();
     for (int i = 0; i < count; ++i) {
         ModelDrawObj* draw_obj = draw_objs[i];
-        const sead::Vector3f& center = draw_obj->mOcclusionQuery.mCenter;
-        const float radius = draw_obj->mOcclusionQuery.mRadius;
+        const sead::Sphere<sead::Vector3f>& bound = draw_obj->mOcclusionQuery.mSphere;
+        const sead::Vector3f& center = bound.mCenter;
+        const float radius = bound.mRadius;
 
         if (tFirst) {
             if (has_callback && (draw_obj->mFlags & 4) != 0) {
@@ -1062,8 +1062,8 @@ bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 
 
             if ((draw_obj->mFlags & 2) != 0 ||
                 draw_array->mFlags.isOn(ModelUnitDrawArray::Flag::LocalMatrixUpdate)) {
-                draw_obj->updateMtx(reinterpret_cast<const sead::Vector3f&>(*mUnitBoundPtr),
-                                    mUnitBoundPtr->w, draw_array->mMatrix);
+                draw_obj->updateMtx(mUnitBoundPtr->mCenter, mUnitBoundPtr->mRadius,
+                                    draw_array->mMatrix);
             }
 
             const sead::Vector3f obj_min(center.x - radius, center.y - radius, center.z - radius);
@@ -1125,15 +1125,13 @@ bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 
         if (tShadow) {
             if ((result->mRenderFlags & 0x20) != 0) {
                 const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
-                    view_index, reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(center), lod,
-                    view_info->mValue, mDepthShadowCascade);
+                    view_index, bound, lod, view_info->mValue, mDepthShadowCascade);
                 culling_flags = (culling_flags & ~0x78u) | (static_cast<u32>(cascade) << 3);
             }
         }
 
         if (culling_flags != 0) {
-            view_info->calcLodLevel(lod_num, mViewData[view_index].mLod, *frustum_culling,
-                                    reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(center),
+            view_info->calcLodLevel(lod_num, mViewData[view_index].mLod, *frustum_culling, bound,
                                     view_data->mDistance);
             view_info->mLevel = culling_flags;
             result->mCullingFlags |= culling_flags;
