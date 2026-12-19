@@ -57,9 +57,9 @@ void FarActorMerge::loadModels() {
         res::LoadRequest req;
         req.mRequester = "FarActorMerge";
 
-        const s32 name_table_offset = *reinterpret_cast<const s32*>(mPlacementTable + 0xc);
-        const char* bfres_name = reinterpret_cast<const char*>(mPlacementTable + name_table_offset +
-                                                               entry.mSource->mBfresNameOffset);
+        const s32 name_table_offset = mPlacementTable->mNameTableOffset;
+        const char* bfres_name = reinterpret_cast<const char*>(mPlacementTable) +
+                                 name_table_offset + entry.mSource->mBfresNameOffset;
 
         sead::FormatFixedSafeString<128> path("Model/%s.bfres", bfres_name);
 
@@ -71,8 +71,8 @@ void FarActorMerge::loadModels() {
         create_arg.mNumViews = 0x3;
 
         res::ModelResource* model_res = entry.mRes.getModelRes();
-        const char* model_name = reinterpret_cast<const char*>(mPlacementTable + name_table_offset +
-                                                               entry.mSource->mModelNameOffset);
+        const char* model_name = reinterpret_cast<const char*>(mPlacementTable) +
+                                 name_table_offset + entry.mSource->mModelNameOffset;
         const char* names[1] = {model_name};
         gsys::Model* model = gsys::Model::create(
             model_res->getGsysModelResource(), names, 1, sead::SafeString(model_name), create_arg,

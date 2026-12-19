@@ -53,6 +53,9 @@ public:
     /// Removes every particle group from the draw argument.
     void clearParticleGroup();
 
+    /// The draw context the particles of the view are drawn with.
+    agl::DrawContext* getDrawContext() const { return mDrawContext; }
+
     /// Sets the Z fog the particles are shaded with.
     void setZFog(const agl::env::Fog* fog);
     /// Sets the Y fog the particles are shaded with.

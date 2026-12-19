@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    sead::SafeString* getActorName() override;
+
 protected:
+    void calc_() override;
+
     // map_unit_param at offset 0x68
     sead::SafeString mCarryActorName_m{};
 };
