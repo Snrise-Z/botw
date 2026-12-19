@@ -85,6 +85,15 @@ public:
     /// Returns the saddle model name of the currently owned horse, or nullptr.
     const char* getActiveHorseSaddleName();
 
+    /// Replaces the mane model of the currently owned horse with @a name, created on @a heap.
+    bool setOwnedHorseMane(const sead::SafeString& name, sead::Heap* heap);
+    /// Replaces the reins model of the currently owned horse with @a name, created on @a heap.
+    bool setOwnedHorseReins(const sead::SafeString& name, sead::Heap* heap);
+    /// Replaces the saddle model of the currently owned horse with @a name, created on @a heap.
+    bool setOwnedHorseSaddle(const sead::SafeString& name, sead::Heap* heap);
+    /// Marks the currently owned horse's equipment as changed so that it is respawned.
+    bool markOwnedHorseEquipmentChanged();
+
     /// Returns whether a registered horse (or a dead one, depending on @a use_game_data) has the
     /// given ridden animal type.
     bool hasRegisteredHorseOfRiddenAnimalType(s32 animal_type, bool use_game_data);

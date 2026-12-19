@@ -32,6 +32,8 @@ public:
     sead::Matrix34f getAutoInputMtxSource() const override;
 
 private:
+    friend class ActorEffects;
+
     /* 0x08 */ ActorEffects* mEffects;
     /// Reserved asset names reported to the XLink tool through getReservedAssetName().
     /* 0x10 */ const char** mReservedAssetNames;

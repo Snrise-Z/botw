@@ -1,9 +1,28 @@
 #include "Game/Actor/actActorObserver.h"
 
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 
 namespace uking::act {
+
+bool isPlayerBodyOtherThanAreaSensor(const ksys::phys::RigidBody* body) {
+    auto* tag = body->getUserTag();
+    if (!tag)
+        return false;
+    const sead::RuntimeTypeInfo::Interface* type_info =
+        ksys::act::PhysicsUserTag::getRuntimeTypeInfoStatic();
+    if (!tag->checkDerivedRuntimeTypeInfo(type_info))
+        return false;
+
+    auto* player_tag = static_cast<ksys::act::PhysicsUserTag*>(tag);
+    ksys::act::ActorLinkConstDataAccess accessor;
+    player_tag->acquireActor(&accessor);
+    if (!accessor.hasProc() || !accessor.isPlayerProfile())
+        return false;
+
+    return body->getHkBodyName() != "SensorForArea";
+}
 
 ActorObserver::ActorObserver(ksys::act::ai::ActionBase* owner) : ActorObserverBase(owner) {}
 

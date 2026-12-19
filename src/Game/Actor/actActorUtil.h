@@ -781,6 +781,9 @@ bool isPlayingOneHitObliteratorQuest();
 /// Writes the rotation part of @a actor's transform to @a mtx.
 void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
 
+/// Writes @a mtx into the rotation part of @a actor's transform.
+void setActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
+
 /// Writes the rotation part of @a actor's transform to @a mtx. Identical to
 /// getActorRotationMatrix, which the original duplicates.
 void getActorRotationMatrix2(sead::Matrix33f* mtx, ksys::act::Actor* actor);

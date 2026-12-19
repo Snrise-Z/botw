@@ -185,6 +185,9 @@ public:
     /// Sets (@a visible) or clears the visibility mask bit @a mask_index on every model unit.
     void setVisible(bool visible, s32 mask_index);
 
+    /// Sets (@a enabled) or clears the depth shadow render view option on every model unit.
+    void setEnableRenderToDepthShadow(bool enabled, s32 mask_index);
+
     // For internal use.
     void add_(IModelAccesssHandle* handle) const;
     void remove_(IModelAccesssHandle* handle) const;
