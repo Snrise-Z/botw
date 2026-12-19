@@ -28,12 +28,12 @@ public:
     virtual void changeToChallenge();
 
 protected:
-    // 0x50: only constructed and destroyed; no decompiled function uses it yet.
-    ksys::act::BaseProcLink _50;
-    // 0x60
-    void* _60{};
-    // 0x68
-    void* _68{};
+    // 0x50: only constructed and destroyed together with the AI; no other code in the binary
+    // reads or writes it, so its purpose is unknown.
+    ksys::act::BaseProcLink _50{};
+    // 0x60: zero-initialised by the constructor; no other code in the binary reads or writes it,
+    // so its layout is unknown. Kept only to preserve the original layout.
+    u8 _60[0x10]{};
     // 0x70: whether the challenge child was selected. Kept up to date by changeToChallenge()
     // and changeToNormalAction() so that updateChildAction() only changes the child when the
     // battle state actually changed.
