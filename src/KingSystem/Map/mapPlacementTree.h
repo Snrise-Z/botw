@@ -6,19 +6,13 @@
 #include <math/seadVector.h>
 #include <thread/seadReadWriteLock.h>
 #include "KingSystem/Map/mapPlacementMgr.h"
+#include "KingSystem/Map/mapSpawnStats.h"
 
 using F32Limits = std::numeric_limits<f32>;
 
 namespace ksys::map {
 
 class Object;
-
-/// Counts of the placement objects that checkSpawnStuff added to the traverse result arrays.
-/// Callers ignore the result; it only has to have the right size and passing convention.
-struct SpawnStats {
-    s32 mCounts[6];
-};
-KSYS_CHECK_SIZE_NX150(SpawnStats, 0x18);
 
 // FIXME
 class PlacementTree {
