@@ -27,8 +27,10 @@ public:
 
 private:
     const SoundArchive* mSoundArchive;  // 0x08
-    u8 _10[0x08];                       // 0x10
 };
+
+static_assert(sizeof(SoundArchiveLoader) == 0x10,
+              "nn::atk::detail::SoundArchiveLoader size mismatch");
 
 }  // namespace detail
 }  // namespace atk

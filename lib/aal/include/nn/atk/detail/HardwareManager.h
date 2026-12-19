@@ -26,6 +26,31 @@ namespace driver {
 /// Owns the audio hardware renderer and the biquad filter callbacks registered with it.
 class HardwareManager {
 public:
+    /// Rendering parameters derived from the sound system configuration.
+    struct HardwareManagerParameter {
+        s32 mSampleRate;                     // 0x00
+        s32 mSampleCount;                    // 0x04
+        bool mUsePerformanceFrameBuffer;     // 0x08
+        u8 _09[3];                           // 0x09
+        s32 mWorkerCount;                    // 0x0c
+        bool mEnableMixBuffer;               // 0x10
+        bool mEnableAdditionalMixBuffer;     // 0x11
+        bool mUseManyMixBuffers;             // 0x12
+        bool mUseRecorder;                   // 0x13
+        u32 mWorkBufferParameter;            // 0x14
+        bool mUseCircularBufferSink;         // 0x18
+        bool mUseDefaultMixBuffers;          // 0x19
+        bool mIsSurround;                    // 0x1a
+        bool mUseSoundThread;                // 0x1b
+        bool mIsVoiceDropEnabled;            // 0x1c
+        bool mEnableAuxBusEffect;            // 0x1d
+        bool mEnableAdditionalAuxBusEffect;  // 0x1e
+        bool mEnableFinalMixEffect;          // 0x1f
+    };
+    static_assert(sizeof(HardwareManagerParameter) == 0x20,
+                  "nn::atk::detail::driver::HardwareManager::HardwareManagerParameter "
+                  "size mismatch");
+
     /// Registers or clears the callback used to compute the coefficients of the filter with the
     /// given hardware register index.
     void SetBiquadFilterCallback(s32 index, const nn::atk::BiquadFilterCallback* callback);
@@ -61,6 +86,17 @@ public:
 
     /// Configuration of the audio renderer owned by this manager.
     nn::audio::AudioRendererConfig& getAudioRendererConfig() { return mAudioRendererConfig; }
+
+    void AttachMemoryPool(nn::audio::MemoryPoolType* pool, void* buffer, u64 size, bool attach);
+    void DetachMemoryPool(nn::audio::MemoryPoolType* pool, bool detach);
+    void Finalize();
+
+    u64 GetRequiredMemSize(const HardwareManagerParameter& param) const;
+    u64 GetRequiredPerformanceFramesBufferSize(const HardwareManagerParameter& param) const;
+    u64 GetRequiredRecorderWorkBufferSize(const HardwareManagerParameter& param) const;
+    u64 GetRequiredCircularBufferSinkWithMemoryPoolBufferSize(
+        const HardwareManagerParameter& param) const;
+    u64 GetRequiredMemSizeForMemoryPool(s32 voiceCount) const;
 
 private:
     bool mInitialized = false;  // 0x00
