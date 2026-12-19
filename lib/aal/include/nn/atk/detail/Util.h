@@ -13,14 +13,6 @@ public:
     public:
         static T* GetInstance();
     };
-
-    /// Debug logger that buffers warnings and prints them once per frame.
-    class WarningLogger {
-    public:
-        void Log(int, int, int);
-        void SwapBuffer();
-        void Print();
-    };
 };
 
 }  // namespace detail
