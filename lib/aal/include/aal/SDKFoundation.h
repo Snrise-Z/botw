@@ -3,8 +3,8 @@
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
 
-#include <nn/atk/SoundArchivePlayer.h>
-#include <nn/atk/SoundDataManager.h>
+#include <nn/atk/atk_SoundArchivePlayer.h>
+#include <nn/atk/atk_SoundDataManager.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -92,6 +92,7 @@ private:
 
     MemoryPool mMemoryPool;  // 0xc58
 };
+KSYS_CHECK_SIZE_NX150(SDKFoundation, 0xcc0);
 
 static_assert(sizeof(SDKFoundation::InitializeArg) == 0x68,
               "aal::SDKFoundation::InitializeArg size mismatch");
