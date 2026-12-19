@@ -208,6 +208,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
   src/gsys/gsysLightRigObj.cpp
+  src/gsys/gsysMaskedLight.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMaskedSpotLightRig.cpp
@@ -241,6 +242,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelResourceMgr.cpp
+  src/gsys/gsysModelRig.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneAreaEnv.cpp
   src/gsys/gsysModelSceneBuffer.cpp
