@@ -330,9 +330,11 @@ void ModelUnitDrawArray::drawShape_(agl::DrawContext* draw_context, ModelRenderC
 // the one that walks the bound draw objects directly and frustum-culls them. The shape draw itself
 // selects the occlusion query test and the display list.
 //
-// NON_MATCHING: register allocation and instruction scheduling differ throughout, and the
+// NON_MATCHING: register allocation and instruction scheduling differ throughout, the
 // object-stream loop lowers its continue and failure-return edges through a shared status value
-// instead of separate branches. The tested values, the counts and the calls are identical.
+// instead of separate branches, and the display list command handle is passed through a copy
+// because DisplayList::getCommandHandle returns by value. The tested values, the counts and the
+// calls are identical.
 template <bool tOcclusionQuery, bool tDisplayList, bool tObjectStream>
 int ModelUnitDrawArray::drawEachNode_(ModelRenderCache* cache, const ModelRenderUnitNW* unit,
                                       int mesh_index, u32 lod) const {

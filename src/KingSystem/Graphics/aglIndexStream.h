@@ -2,9 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nvn/nvn.h>
-#include <nvn/nvn_FuncPtrInline.h>
 #include "KingSystem/Utils/Types.h"
-#include "common/aglDrawContext.h"
 #include "common/aglGPUMemAddr.h"
 
 namespace agl {
@@ -29,18 +27,6 @@ public:
 
     /// Sets the primitive the indices are drawn with.
     void setDrawPrimitive(NVNdrawPrimitive primitive) { mDrawPrimitive = primitive; }
-
-    /// Draws the indices as the stream's primitive; a stream without indices draws nothing.
-    void draw(agl::DrawContext* draw_context) const {
-        if (mNumIndices == 0)
-            return;
-
-        NVNcommandBuffer* command_buffer =
-            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
-        nvnCommandBufferDrawElements(command_buffer, mDrawPrimitive,
-                                     static_cast<NVNindexType>(mFormat), mNumIndices,
-                                     nvnBufferGetAddress(&mBufferObj));
-    }
 
     IndexStreamFormat getFormat() const { return mFormat; }
     NVNdrawPrimitive getDrawPrimitive() const { return mDrawPrimitive; }

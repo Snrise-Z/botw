@@ -327,7 +327,14 @@ void RenderBufferContext::updateHalfNLD(agl::DrawContext* draw_context, s32 view
         const agl::IndexStream& index_stream =
             agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
                 agl::utl::PrimitiveShape::DrawType::Solid);
-        index_stream.draw(draw_context);
+        if (index_stream.getNumIndices() != 0) {
+            NVNcommandBuffer* command_buffer =
+                draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+            nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                         static_cast<NVNindexType>(index_stream.getFormat()),
+                                         index_stream.getNumIndices(),
+                                         nvnBufferGetAddress(index_stream.getBufferObj()));
+        }
     }
 
     if ((flags & color_flag) != 0) {
@@ -431,7 +438,14 @@ void RenderBufferContext::updateNLD(agl::DrawContext* draw_context, s32 view_ind
         const agl::IndexStream& index_stream =
             agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
                 agl::utl::PrimitiveShape::DrawType::Solid);
-        index_stream.draw(draw_context);
+        if (index_stream.getNumIndices() != 0) {
+            NVNcommandBuffer* command_buffer =
+                draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+            nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                         static_cast<NVNindexType>(index_stream.getFormat()),
+                                         index_stream.getNumIndices(),
+                                         nvnBufferGetAddress(index_stream.getBufferObj()));
+        }
     }
 
     buf.mColor1.invalidateGPUCache(draw_context);
@@ -470,7 +484,14 @@ void RenderBufferContext::updateNLD(agl::DrawContext* draw_context, s32 view_ind
         const agl::IndexStream& index_stream =
             agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
                 agl::utl::PrimitiveShape::DrawType::Solid);
-        index_stream.draw(draw_context);
+        if (index_stream.getNumIndices() != 0) {
+            NVNcommandBuffer* command_buffer =
+                draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+            nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                         static_cast<NVNindexType>(index_stream.getFormat()),
+                                         index_stream.getNumIndices(),
+                                         nvnBufferGetAddress(index_stream.getBufferObj()));
+        }
 
         half_buf.mRenderBuffer.setRenderTargetColor(0, &half_buf.mColor0);
         ctx.mValidFlags |= Context::ValidFlag_NLDBlurAdjust;
@@ -608,7 +629,14 @@ void RenderBufferContext::drawBack(agl::DrawContext* draw_context, s32 view_inde
     const agl::IndexStream& index_stream =
         agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
             agl::utl::PrimitiveShape::DrawType::Solid);
-    index_stream.draw(draw_context);
+    if (index_stream.getNumIndices() != 0) {
+        NVNcommandBuffer* command_buffer =
+            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                     static_cast<NVNindexType>(index_stream.getFormat()),
+                                     index_stream.getNumIndices(),
+                                     nvnBufferGetAddress(index_stream.getBufferObj()));
+    }
 }
 
 // NON_MATCHING: the same calls are made with the same arguments in the same order; the code
@@ -703,7 +731,14 @@ void RenderBufferContext::updateHalfBuffer(agl::DrawContext* draw_context, s32 v
         const agl::IndexStream& index_stream =
             agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
                 agl::utl::PrimitiveShape::DrawType::Solid);
-        index_stream.draw(draw_context);
+        if (index_stream.getNumIndices() != 0) {
+            NVNcommandBuffer* command_buffer =
+                draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+            nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                         static_cast<NVNindexType>(index_stream.getFormat()),
+                                         index_stream.getNumIndices(),
+                                         nvnBufferGetAddress(index_stream.getBufferObj()));
+        }
     }
 
     buf.mColor0.invalidateGPUCache(draw_context);
@@ -834,7 +869,14 @@ void RenderBufferContext::endQuarterBuffer(agl::DrawContext* draw_context, s32 v
     const agl::IndexStream& index_stream =
         agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
             agl::utl::PrimitiveShape::DrawType::Solid);
-    index_stream.draw(draw_context);
+    if (index_stream.getNumIndices() != 0) {
+        NVNcommandBuffer* command_buffer =
+            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                     static_cast<NVNindexType>(index_stream.getFormat()),
+                                     index_stream.getNumIndices(),
+                                     nvnBufferGetAddress(index_stream.getBufferObj()));
+    }
 
     ctx.mRenderBuffer2.setRenderTargetDepth(nullptr);
     // The quarter resolution buffer shares the half resolution texture when it is a mip level of
@@ -910,7 +952,14 @@ void RenderBufferContext::endHalfBuffer(agl::DrawContext* draw_context, s32 view
         const agl::IndexStream& index_stream =
             agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
                 agl::utl::PrimitiveShape::DrawType::Solid);
-        index_stream.draw(draw_context);
+        if (index_stream.getNumIndices() != 0) {
+            NVNcommandBuffer* command_buffer =
+                draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+            nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                         static_cast<NVNindexType>(index_stream.getFormat()),
+                                         index_stream.getNumIndices(),
+                                         nvnBufferGetAddress(index_stream.getBufferObj()));
+        }
     }
 
     ctx.mRenderBuffer1.setRenderTargetDepth(nullptr);

@@ -147,27 +147,15 @@ private:
 
     /// The buffer that holds the effect instances and the presets of every type.
     agl::env::EnvObjBuffer* mpEnvObjBuffer;  // 0x310
-
-public:
-    /// The number of effect types the manager holds.
-    s32 mNumOfxTypes;  // 0x318
-
-private:
+    /// The number of registered effect types.
+    s32 mNumOfxTypes;        // 0x318
     u8 _31c[0x324 - 0x31c];  // 0x31c
-
-public:
     /// The EnvObj type id of every effect type.
     sead::SafeArray<s32, 0x80> mOfxType;  // 0x324
-
-private:
-    u8 _524[0x724 - 0x524];  // 0x524
-
-public:
+    u8 _524[0x724 - 0x524];               // 0x524
     /// The number of registered effect instances of every effect type.
     sead::SafeArray<s32, 0x80> mNumOfx;  // 0x724
-
-private:
-    u8 _924[0x2120 - 0x924];  // 0x924
+    u8 _924[0x2120 - 0x924];             // 0x924
 
     GPUMemBlock<Vtx> mQuadVertexMemBlock;        // 0x2120
     VertexBuffer mQuadVertexBuffer;              // 0x2158
