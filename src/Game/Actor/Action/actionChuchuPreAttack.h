@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionGelJumpBase.h"
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void emitPreJumpAttackSound(u32 index) override;
 
 protected:
     void calc_() override;
@@ -43,6 +45,12 @@ protected:
     sead::SafeString mLeaveSubAS_s{};
     // static_param at offset 0x130
     sead::SafeString mDamageSubAS_s{};
+    // 0x140
+    uking::act::IgnoreSmallHitDamageCallback mDamageCallback;
+    /// Set while the pre-jump attack triggered by a hit is playing.
+    // 0x168
+    bool mIsDamaged{};
 };
+KSYS_CHECK_SIZE_NX150(ChuchuPreAttack, 0x170);
 
 }  // namespace uking::action

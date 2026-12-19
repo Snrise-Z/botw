@@ -22,6 +22,10 @@ protected:
 
     virtual void applyPosReduceRatio();
 
+    /// Fires the actor parts held by the vacuum shoot state at @a target_pos.
+    /// The body (0x71001b4494) has not been decompiled yet; only its signature is known.
+    virtual void shootVacuumedParts(const sead::Vector3f& target_pos);
+
     // static_param at offset 0x20
     const float* mPosReduceRatio_s{};
     // static_param at offset 0x28

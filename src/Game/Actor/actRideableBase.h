@@ -260,8 +260,11 @@ public:
     u8 _a0[0x130 - 0xa0];  // 0xa0
     /// The animal move type (gear type) whose animation-driven speeds are used by the AI.
     s32 mGearType;  // 0x130
-    // 0x134: fields that have not been decompiled yet.
-    u8 _134[0x148 - 0x134];  // 0x134
+    /// The gear level requested by a gear command message or by the chase AI; 0 when none has
+    /// been requested.
+    s32 mGearCommand;  // 0x134
+    // 0x138: fields that have not been decompiled yet.
+    u8 _138[0x148 - 0x138];  // 0x138
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
     // 0x154: fields that have not been decompiled yet.

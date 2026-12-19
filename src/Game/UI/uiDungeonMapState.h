@@ -68,6 +68,17 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ActorInfo, 0x30);
 
+    /// Data describing the floor entry of an actor that is shown on the dungeon map.
+    struct FloorEntryInfo {
+        s32 mType;                       // 0x00
+        s32 mIndex;                      // 0x04
+        sead::Vector3f mHomePos;         // 0x08
+        sead::Vector3f mTransformedPos;  // 0x14
+        bool mIsWaitRevival;             // 0x20
+        ksys::act::Actor* mActor;        // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(FloorEntryInfo, 0x30);
+
     /// An actor that makes up part of a field body group.
     struct FieldBodyGroupActor {
         virtual ~FieldBodyGroupActor() = default;
@@ -139,6 +150,10 @@ private:
     Camera mCamera;                                  // 0xd70
 };
 KSYS_CHECK_SIZE_NX150(DungeonMapState, 0xdc8);
+
+/// Registers @a info as a floor entry of the dungeon map. Does nothing if the dungeon map state
+/// has not been created.
+void registerDungeonMapFloorEntry(const DungeonMapState::FloorEntryInfo& info);
 
 /// Clears the entries of every floor.
 void clearDungeonMapFloorEntries(DungeonMapState* state);

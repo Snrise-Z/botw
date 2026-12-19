@@ -69,6 +69,11 @@ public:
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Marks the player referenced by @a accessor as having reserved a parashawl (glider) start.
+    /// @return whether the player was found.
+    /// The body (0x710084da70) has not been decompiled yet; only its signature is known.
+    static bool reserveParashawlStart(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Returns whether player control is active for the player referenced by @a accessor, i.e. it
     /// has not been taken away by an event or a cutscene.
     static bool isPlayerControlActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
