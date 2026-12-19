@@ -705,7 +705,7 @@ Address,Quality,Size,Name
 0x000000710001d934,M,000176,_ZN5uking3act3NPC11preDelete2_ERKN4ksys3act8BaseProc12PreDeleteArgE
 0x000000710001d9e4,U,001400,uking::act::NPC::enterCalcSetup
 0x000000710001df5c,U,000648,uking::act::NPC::onEnterCalcInit
-0x000000710001e1e4,U,000268,uking::act::NPC::startPreparingForPreDelete_
+0x000000710001e1e4,O,000268,_ZN5uking3act3NPC27startPreparingForPreDelete_Ev
 0x000000710001e2f0,U,001688,uking::act::NPC::calcBoneControl
 0x000000710001e988,U,001268,uking::act::NPC::init_
 0x000000710001ee7c,U,000448,uking::act::NPC::createEquipmentWeapons
