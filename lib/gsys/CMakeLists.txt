@@ -17,6 +17,7 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
   include/gsys/gsysEffectRadialBlurData.h
   include/gsys/gsysEffectRadialBlurMgr.h
+  include/gsys/gsysEnvObjBufferFields.h
   include/gsys/gsysEnvObjSetMgrFields.h
   include/gsys/gsysG3dResAnimationEx.h
   include/gsys/gsysG3dResMaterialEx.h
