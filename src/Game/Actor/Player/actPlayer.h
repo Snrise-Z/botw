@@ -25,6 +25,9 @@ extern const u32 cYawIdxMask;
 /// Returns the current camera yaw index.
 s32 getCameraYawIdx();
 
+/// @return whether the player is reloading, charging or shooting a bow.
+bool playerIsReloadingOrChargingOrShootingBow(ksys::act::Actor* player);
+
 class Weapon;
 
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
@@ -143,6 +146,17 @@ public:
     /// @return the angle index of the direction the player is currently facing.
     s32 getFacingYawIdx() const;
 
+    /// Applies the pending weapon throw state to the weapon the player is holding.
+    void updateWeaponThrow();
+    /// Equips a bow if the player has one available; @a x is forwarded to the bow setup.
+    void tryEquipBow(bool x);
+    /// Updates the bow aiming, charging and shooting logic; @a x is forwarded to the setup.
+    void updateBowAimChargeShoot(bool x);
+    /// Rotates the player's yaw towards the direction the action wants to face.
+    void rotateYawTowardsDir();
+    /// Cancels a pending shield equip request when the player lands.
+    void cancelShieldEquipOnLand();
+
     /// @return whether the player is surfing on the ground (i.e. the "in air" flag is clear).
     bool isSurfingOnGround() const;
 
@@ -248,7 +262,13 @@ public:
     /// Index of the character form used while the player is crouching.
     s32 mCrouchingFormIndex;  // 0x1cd8
 
-    u8 _1cdc[0x1ffc - 0x1cdc];  // 0x1cdc
+    u8 _1cdc[0x1d70 - 0x1cdc];  // 0x1cdc
+
+    /// Timer for the just-avoid window the dodge and parry actions grant. The actions set it to
+    /// 9999.0f while the action is active and back to 0.0f when they leave.
+    ksys::Timer mJustAvoidTimer;  // 0x1d70
+
+    u8 _1d7c[0x1ffc - 0x1d7c];  // 0x1d7c
 
     /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
     s32 mExtraLife;  // 0x1ffc
@@ -281,7 +301,12 @@ public:
     /// starts on slot 1.
     f32 mSwitchASBlend;  // 0x2104
 
-    u8 _2108[0x2160 - 0x2108];  // 0x2108
+    u8 _2108[0x211c - 0x2108];  // 0x2108
+
+    /// Y offset that postCalc adds to the player's matrix translation. preCalc moves it back to
+    /// zero every frame and the landing actions clear it on enter.
+    f32 mMtxOffsetY;            // 0x211c
+    u8 _2120[0x2160 - 0x2120];  // 0x2120
 
     /// Position of the wall the player last hit.
     sead::Vector3f mWallHitPos;  // 0x2160

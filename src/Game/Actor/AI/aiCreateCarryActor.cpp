@@ -4,7 +4,11 @@ namespace uking::ai {
 
 CreateCarryActor::CreateCarryActor(const InitArg& arg) : CreateActor(arg) {}
 
-CreateCarryActor::~CreateCarryActor() = default;
+CreateCarryActor::~CreateCarryActor() {
+    // Explicitly destroying the string member keeps this destructor non-trivial so that clang
+    // emits the class vtable pointer store that the original destructor performs.
+    mCarryActorName_m.~SafeStringBase();
+}
 
 bool CreateCarryActor::init_(sead::Heap* heap) {
     return CreateActor::init_(heap);
@@ -16,6 +20,16 @@ void CreateCarryActor::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void CreateCarryActor::leave_() {
     CreateActor::leave_();
+}
+
+void CreateCarryActor::calc_() {
+    CreateActor::calc_();
+}
+
+sead::SafeString* CreateCarryActor::getActorName() {
+    if (mCarryActorName_m.isEmpty())
+        return &mActorName_s;
+    return &mCarryActorName_m;
 }
 
 void CreateCarryActor::loadParams_() {
