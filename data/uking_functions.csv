@@ -48929,8 +48929,8 @@ Address,Quality,Size,Name
 0x00000071007a7818,U,000048,
 0x00000071007a7848,U,000092,
 0x00000071007a78a4,U,000048,
-0x00000071007a78d4,O,000008,_ZN5uking9GameScene4ret0Ev
-0x00000071007a78dc,O,000004,_ZN5uking9GameScene18nullsub_71007a78dcEv
+0x00000071007a78d4,O,000008,_ZN5uking9GameScene14unusedBoolHookEv
+0x00000071007a78dc,O,000004,_ZN5uking9GameScene10unusedHookEv
 0x00000071007a78e0,m,001188,_ZN5uking9GameSceneC1Ev
 0x00000071007a7d84,U,000016,uking::GameSceneDrawMethod::drawLayoutScene
 0x00000071007a7d94,U,000008,uking::GameSceneDrawMethod::drawKsysScene
@@ -52988,7 +52988,7 @@ Address,Quality,Size,Name
 0x000000710089636c,O,000020,_ZN5uking8SceneMgrD1Ev
 0x0000007100896380,O,000004,_ZN5uking8SceneMgrD0Ev
 0x0000007100896384,O,000228,_ZN5uking8SceneMgr12setStageNameERKN4sead14SafeStringBaseIcEE
-0x0000007100896468,O,000004,_ZN5uking8SceneMgr12nullsub_2605Ev
+0x0000007100896468,O,000004,_ZN5uking8SceneMgr20onGameSceneDestroyedEv
 0x000000710089646c,M,001576,_ZN5uking8SceneMgr14getMapPositionERKN4sead14SafeStringBaseIcEEPNS1_7Vector3IfEES5_PS4_
 0x0000007100896a94,O,000688,_ZN5uking8SceneMgr34makeCDungeonNameFromCurrentDungeonEPN4sead22BufferedSafeStringBaseIcEE
 0x0000007100896d44,O,001384,_ZN5uking8SceneMgr27findMapStaticStartPosByNameERKN4sead14SafeStringBaseIcEEPNS1_22BufferedSafeStringBaseIcEES8_
@@ -54575,7 +54575,7 @@ Address,Quality,Size,Name
 0x000000710090ab68,U,000080,uking::OnUiActorMgr::receiveMessage
 0x000000710090abb8,U,000204,uking::OnUiActorMgr::handleFairyMessageMaybe
 0x000000710090ac84,U,000080,uking::OnUiActorMgr::receiveMessage_thunk8
-0x000000710090acd4,U,000004,nullsub_2647
+0x000000710090acd4,O,000004,_ZN5uking12OnUiActorMgr19initAfterHeapAdjustEv
 0x000000710090acd8,U,000172,uking::OnUiActorMgr::dtor
 0x000000710090ad84,U,000036,uking::OnUiActorMgr::dtorDelete
 0x000000710090ada8,U,000008,

@@ -51,6 +51,10 @@ public:
     virtual ~OnUiActorMgr();
 
     void init(sead::Heap* heap);
+    /// Empty hook run by GameScene::initialize right after init() and after the manager's heap
+    /// has been adjusted. The original body only returns, so the name is inferred from the call
+    /// site.
+    void initAfterHeapAdjust();
     /// Called every frame while the pause menu is open.
     void update();
     void setupModelSceneCamera();

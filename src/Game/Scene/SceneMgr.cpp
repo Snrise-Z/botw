@@ -18,7 +18,7 @@ SceneMgr::~SceneMgr() {
     ;
 }
 
-void SceneMgr::nullsub_2605() {}
+void SceneMgr::onGameSceneDestroyed() {}
 
 void SceneMgr::setStageName(const sead::SafeString& stage_name) {
     mStageName.copy(stage_name);
