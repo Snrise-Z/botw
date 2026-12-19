@@ -27,6 +27,7 @@ target_sources(uking PRIVATE
   actionHorseReinsBindAction.h
   actionHorseReinsDefaultAction.cpp
   actionHorseReinsDefaultAction.h
+  actionHorseReinsMultiBoneActorBind.h
   actionHorseSaddleBindAction.cpp
   actionHorseSaddleBindAction.h
   actionHorseSaddleDefaultAction.cpp
