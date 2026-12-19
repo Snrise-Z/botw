@@ -68,13 +68,15 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(AssignInfo, 0x40);
 
-    /// Statistics of one shader assignment, used to estimate the rendering cost of a shape.
+    /// Statistics of one shader assignment, used to estimate the rendering cost of a shape. The
+    /// values are averaged over the shapes of a material and written to the material's uniform
+    /// block; the original's calcShaderInfo() does not compute them yet, so they are all zero.
     struct ShaderInfo {
-        u32 _00;  // 0x00
-        u32 _04;  // 0x04
-        u32 _08;  // 0x08
-        u32 _0c;  // 0x0c
-        u32 _10;  // 0x10
+        u32 mStat0;  // 0x00
+        u32 mStat1;  // 0x04
+        u32 mStat2;  // 0x08
+        u32 mStat3;  // 0x0c
+        u32 _10;     // 0x10
     };
     KSYS_CHECK_SIZE_NX150(ShaderInfo, 0x14);
 
