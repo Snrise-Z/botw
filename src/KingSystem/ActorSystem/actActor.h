@@ -741,6 +741,10 @@ public:
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
 
+    /// Creates the drop described by this actor's drop data, or re-creates it if the drop was
+    /// marked as changed. Named after what it does; the original symbol is unnamed.
+    void createDrop();
+
     /// Sets the XLink property @a event to @a value on both the ELink and the SLink user
     /// instance. Unless @a force is true, the property is only set if it is already assigned.
     void xlinkEventOn(s32 event, bool value, bool force);
