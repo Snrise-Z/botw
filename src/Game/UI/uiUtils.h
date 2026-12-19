@@ -181,6 +181,10 @@ void notifyAppToolDownloadEnd();
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
 
+/// Requests the "do command" screen to run the given @a command.
+/// The body (0x7100a95f5c) has not been decompiled yet; only its signature is known.
+void requestDoCommand(s32 command);
+
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
 
