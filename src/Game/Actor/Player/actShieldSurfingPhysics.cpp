@@ -976,7 +976,8 @@ void ShieldSurfingPhysics::calcUprightAngularVelocity(GroundContactInfo* info,
 // instruction scheduling differ. The original calls the sound frame-delta helper while this
 // build inlines it.
 void ShieldSurfingPhysics::updateAS(ksys::as::ASList* as_list, GroundContactInfo* info) {
-    if (as_list->invokeSequenceCallback(0x16, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true))
+    if (as_list->invokeSequenceCallback(0x16, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0,
+                                        true))
         return;
 
     as_list->setObjectValue(9, 0, 1.0f);

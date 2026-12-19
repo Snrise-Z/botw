@@ -99,7 +99,7 @@ bool MCMgr::invoked3_calcEffectMostLikely(void*) {
 
 bool MCMgr::invoked4(void*) {
     if (auto* sound_mgr = snd::SoundMgr::instance())
-        sound_mgr->calc2();
+        sound_mgr->updateAudioOutputSettings();
     return true;
 }
 
@@ -118,7 +118,7 @@ void MCMgr::requestInvoker3() {
 void MCMgr::requestInvoker4OrSound() {
     if (WorkerSupportThreadMgr::instance()->isPaused()) {
         if (auto* sound_mgr = snd::SoundMgr::instance())
-            sound_mgr->calc2();
+            sound_mgr->updateAudioOutputSettings();
     } else {
         WorkerSupportThreadMgr::instance()->submitRequest(6, &mInvoked4Delegate);
     }

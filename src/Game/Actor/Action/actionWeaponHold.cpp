@@ -29,7 +29,7 @@ void WeaponHold::loadParams_() {
 void WeaponHold::calc_() {
     OnetimeStopASPlay::calc_();
     if (mActor->getASList()->invokeSequenceCallback(0x54, nullptr, 0, 0,
-                                                    &ksys::as::startASCallback1, 0, true))
+                                                    &ksys::as::getASEventForFirstSlot, 0, true))
         uking::ai::requestHoldWeapon(mActor, *mWeaponIdx_s);
 }
 
