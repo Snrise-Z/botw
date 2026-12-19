@@ -13,10 +13,16 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void changeToEscapeStartChild() override;
+    bool isInEscapeStartChild() override;
+
+    /// Changes to the "after damage" child, passing the position the actor is heading towards.
+    void changeChildWithTargetPosAhead();
 };
 
 }  // namespace uking::ai
