@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiItemOnTree.h"
-#include "Game/Actor/System/actCreationNestSwarm.h"
+#include "Game/Actor/System/actCreationNestSwarmCtrl.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
