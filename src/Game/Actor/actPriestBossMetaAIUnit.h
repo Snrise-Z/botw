@@ -197,7 +197,12 @@ private:
     f32 mGiantImpulseThresholdLv2 = 0;  // 0x438
     f32 mGiantImpulseDamageLv2 = 0;     // 0x43c
     f32 mGiantImpulseDamageLv3 = 0;     // 0x440
-    u8 _444[0x448 - 0x444];             // 0x444
+
+public:
+    /// Set by the fourth-phase eye beam AI when its aim phase finished with the stand-up
+    /// animation played and the player not being hurt. PriestBossActorGiantFouthRoot then picks
+    /// the eye beam attack as the next attack and clears the flag again.
+    bool mIsEyeBeamAttackRequested = false;  // 0x444
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 

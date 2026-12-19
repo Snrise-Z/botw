@@ -2,6 +2,10 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: codegen only. The compiler keeps the address of the beam actor link alive across
+// the clearing of the static parameter pointers and reuses it for the link's constructor call,
+// while the original recomputes the address afterwards. The base constructor call, the cleared
+// parameter pointers and every stored value are identical.
 PriestBossEyeBeam::PriestBossEyeBeam(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 PriestBossEyeBeam::~PriestBossEyeBeam() = default;
