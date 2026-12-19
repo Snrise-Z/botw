@@ -20,6 +20,9 @@ class ResourceList;
 /// Manages the sound module's audio resources.
 class ResourceManager {
 public:
+    /// Loads the resources listed in the "bars" file @p name into @p list.
+    void loadBars(const sead::SafeString& name, ResourceList* list, sead::Heap* heap, bool arg4);
+
     bool loadBars(const sead::SafeString& name, ResourceList* list, sead::Heap* heap, bool arg4,
                   bool arg5, res::Handle* pack);
 
