@@ -10,6 +10,8 @@ class Heap;
 
 namespace eui {
 
+class Screen;
+
 /// A button that toggles its checked state every time it is pressed.
 class CheckButton : public AnimButton {
 public:
@@ -26,6 +28,8 @@ public:
     bool UpdateDown() override;
 
 protected:
+    friend class Screen;
+
     bool mChecked;             // 0x68
     bool mCheckEnabled;        // 0x69
     u8 _6a[6];                 // 0x6a

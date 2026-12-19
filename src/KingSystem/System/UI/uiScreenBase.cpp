@@ -4,6 +4,7 @@
 #include <nn/gfx/gfx_ResTexture.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 
+#include <nn/font/font_Util.h>
 #include "KingSystem/Framework/frmSeadController.h"
 #include "KingSystem/System/UI/ArcResourceMgrEui.h"
 #include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
@@ -12,7 +13,6 @@
 #include "KingSystem/System/UI/euiUIController.h"
 #include "KingSystem/System/UI/uiTagProcessor.h"
 #include "KingSystem/XLink/XLink.h"
-#include "nn/font/nnFontUtil.h"
 
 namespace ksys::ui {
 
