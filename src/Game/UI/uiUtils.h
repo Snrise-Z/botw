@@ -141,6 +141,10 @@ bool isItemDownloadDemoScreenOpen();
 /// The body (0x7100a963c0) has not been decompiled yet; only its signature is known.
 bool openPickUpScreenWithName(const sead::SafeString& name, s32 num);
 
+/// Opens the item pickup screen for @a actor.
+/// The body (0x7100a96490) has not been decompiled yet; only its signature is known.
+void openPickUpScreen(ksys::act::Actor* actor);
+
 /// Opens the porch (cooking pot) menu for the given @a category.
 /// The body (0x7100a9e584) has not been decompiled yet; only its signature is known.
 void openPorchWithCategory(s32 category);
@@ -176,6 +180,10 @@ void notifyAppToolDownloadEnd();
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
+
+/// Requests the "do command" screen to run the given @a command.
+/// The body (0x7100a95f5c) has not been decompiled yet; only its signature is known.
+void requestDoCommand(s32 command);
 
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
@@ -629,9 +637,18 @@ void openShopSale(uking::act::NpcShopData* shop_data, bool is_select_purchase);
 /// Opens the shop's sale-picture screen for the given shop data.
 /// The body (0x7100a985b8) has not been decompiled yet; only its signature is known.
 void openShopSalePicture(uking::act::NpcShopData* shop_data);
+/// @return whether the shop's make-artifact screen is open.
+/// The body (0x7100a9844c) has not been decompiled yet; only its signature is known.
+bool isShopMakeArtifactOpen();
+/// Opens the shop's make-artifact screen for the given shop data.
+/// The body (0x7100a98428) has not been decompiled yet; only its signature is known.
+void openShopMakeArtifact(uking::act::NpcShopData* shop_data);
 /// Executes a shop trade using the current game data flags.
 /// The body (0x7100a98340) has not been decompiled yet; only its signature is known.
 void npcSellItemImpl();
+/// Manufactures the item shown in the shop's placed-item state.
+/// The body (0x7100a98408) has not been decompiled yet; only its signature is known.
+void npcManufactItem(const sead::SafeString& item_name);
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.

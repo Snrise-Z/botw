@@ -8,7 +8,7 @@ static constexpr u32 cMessageType = 0x080000d8;
 
 MessageReceiverPriestBossBananaMode::~MessageReceiverPriestBossBananaMode() = default;
 
-int MessageReceiverPriestBossBananaMode::receive(const ksys::Message& message) {
+bool MessageReceiverPriestBossBananaMode::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

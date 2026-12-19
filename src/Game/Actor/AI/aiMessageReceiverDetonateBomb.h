@@ -12,7 +12,10 @@ namespace uking::ai {
 /// Receives the "detonate bomb" message sent to an actor that owns a bomb.
 class MessageReceiverDetonateBomb : public uking::act::MessageReceiverLink {
 public:
-    int receive(const ksys::Message& message) override;
+    // Declared before the destructor so that receive() remains the key function and the vtable is
+    // emitted in this class's own translation unit only.
+    bool receive(const ksys::Message& message) override;
+    ~MessageReceiverDetonateBomb() override;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverDetonateBomb, 0x38);
 

@@ -65,9 +65,6 @@ void GambleTreasureBoxRoot::calc_() {
     }
 }
 
-// NON_MATCHING: the original tests bit 0 of receive()'s result and falls through into the
-// "return true" block, while this build tests the same bit with the opposite branch polarity and
-// places the "return false" block first; the returned value is the same in both cases.
 bool GambleTreasureBoxRoot::handleMessage_(const ksys::Message& message) {
     if (isCurrentChild("クローズ待機") && (mReceiver.receive(message) & 1))
         return true;

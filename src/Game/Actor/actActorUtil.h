@@ -195,6 +195,11 @@ bool isActorNameInEquipStandSlots(const sead::SafeString& name);
 /// The body (0x7100700a78) has not been decompiled yet; only its signature is known.
 bool isEquipStandSlotOccupied(s32 slot);
 
+/// Clears the in-use flags of the equipment stand slot @a slot so that another actor can be
+/// displayed there.
+/// The body (0x7100700f1c) has not been decompiled yet; only its signature is known.
+void clearEquipStandSlotFlags(s32 slot);
+
 /// @return whether @a proc is a weapon that can be displayed on the equipment stand in slot
 /// @a slot.
 /// The body (0x7100701774) has not been decompiled yet; only its signature is known.
@@ -890,6 +895,11 @@ struct RefPosVibrateCheckerData;
 
 /// Updates the position history and the stuck timer of @a checker with @a pos.
 void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
+
+/// Moves @a out toward @a target, limiting the step so that the movement is independent of the
+/// frame rate. The body (0x710002fac8) has not been decompiled yet; only its signature is known.
+bool approachVec3FrameRateAdjusted(sead::Vector3f* out, const sead::Vector3f& target, f32 rate,
+                                   f32 max_step, f32 min_step);
 
 }  // namespace uking::act
 

@@ -14,7 +14,7 @@ class MessageReceiverWolfLinkWarp : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverWolfLinkWarp() override;
 
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
 
     struct Payload {
         /* 0x00 */ s32 warpType;

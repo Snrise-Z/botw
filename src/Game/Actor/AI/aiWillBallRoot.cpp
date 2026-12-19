@@ -224,9 +224,6 @@ void WillBallRoot::loadParams_() {
     getMapUnitParam(&mCount_m, "Count");
 }
 
-// NON_MATCHING: the mask of the call-cancel receive result is emitted on its own return path
-// instead of once in the shared function epilogue, which shifts the epilogue and the branches to
-// it; the logic is identical.
 bool WillBallRoot::handleMessage_(const ksys::Message& message) {
     if (message.getType().value == cSleepMessageType) {
         getActor()->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);

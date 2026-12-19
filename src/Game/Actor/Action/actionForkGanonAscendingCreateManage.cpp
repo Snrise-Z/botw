@@ -28,9 +28,6 @@ void ForkGanonAscendingCreateManage::leave_() {
         uking::act::resetActorPoolEntry(entry);
 }
 
-// NON_MATCHING: the branch is laid out the other way round, so the not-handled path falls through
-// to a separate block instead of branching over the body; the test, the calls and the returned
-// value are the same.
 bool ForkGanonAscendingCreateManage::handleMessage_(const ksys::Message& message) {
     if (!(mReceiver.receive(message) & 1))
         return false;

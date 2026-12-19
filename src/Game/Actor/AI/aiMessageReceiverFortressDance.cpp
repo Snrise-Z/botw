@@ -14,7 +14,7 @@ MessageReceiverFortressDance::~MessageReceiverFortressDance() = default;
 // NON_MATCHING: the compiler keeps the payload and its lock in different callee-saved slots and
 // materialises the address passed to acquire() before the type check instead of right before the
 // acquire() call; the calls and their arguments are identical.
-int MessageReceiverFortressDance::receive(const ksys::Message& message) {
+bool MessageReceiverFortressDance::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 

@@ -52,4 +52,11 @@ bool resetActorPartsActor(ActorParts* parts, const sead::SafeString& name);
 /// The body (0x7100d3d108) has not been decompiled yet; only its signature is known.
 bool setActorPartsActor(ActorParts* parts, const sead::SafeString& name, BaseProc* proc);
 
+/// Stores `link` in the parts actor entry registered under `name`, unless the entry already
+/// refers to a different live parts actor.
+/// @return whether the entry's link was updated.
+/// The body (0x7100d3d1e0) has not been decompiled yet; only its signature is known.
+bool setActorPartsActorLink(ActorParts* parts, const sead::SafeString& name,
+                            const BaseProcLink& link);
+
 }  // namespace ksys::act

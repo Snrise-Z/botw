@@ -142,7 +142,17 @@ public:
     /// The yaw index of the direction towards the player's current target (e.g. a wall or ladder).
     u32 mTargetYawIdx;  // 0x1c84
 
-    u8 _1c88[0x207f - 0x1c88];  // 0x1c88
+    u8 _1c88[0x1cb0 - 0x1c88];  // 0x1c88
+
+    /// The command the "do command" screen shows for the player, or -1 if no command is shown.
+    s32 mDoCommand;  // 0x1cb0
+
+    u8 _1cb4[0x1ffc - 0x1cb4];  // 0x1cb4
+
+    /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
+    s32 mExtraLife;  // 0x1ffc
+
+    u8 _2000[0x207f - 0x2000];  // 0x2000
 
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f

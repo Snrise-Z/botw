@@ -9,7 +9,7 @@ namespace uking::act {
 class MessageReceiverGiveUpPosOnNavMesh : public MessageReceiverLink {
 public:
     ~MessageReceiverGiveUpPosOnNavMesh() override;
-    int receive(const ksys::Message& message) override;
+    bool receive(const ksys::Message& message) override;
     void resetPayload() override;
 
 private:

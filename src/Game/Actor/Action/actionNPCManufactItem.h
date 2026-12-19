@@ -11,6 +11,8 @@ public:
     ~NPCManufactItem() override;
 
 protected:
+    bool oneShot_() override;
 };
+KSYS_CHECK_SIZE_NX150(NPCManufactItem, 0x20);
 
 }  // namespace uking::action

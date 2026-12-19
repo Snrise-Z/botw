@@ -15,6 +15,8 @@ public:
     void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    /// The body (0x71003b58d4) has not been decompiled yet; only its signature is known.
+    bool handleMessage_(const ksys::Message& message) override;
 
     // The remaining virtuals are not decompiled yet. Their order matches the original vtable
     // (slots 0x110..0x160) so that virtuals declared by derived classes keep the original slots.

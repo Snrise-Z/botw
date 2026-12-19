@@ -88,9 +88,6 @@ void GyroActivateTerminal::calc_() {
     }
 }
 
-// NON_MATCHING: pure codegen difference. The two return paths are laid out in the opposite order
-// (the original branches to the false path and falls through to the true path); the same bit of
-// AttentionBinder::receive()'s result is tested and the same value is returned either way.
 bool GyroActivateTerminal::handleMessage_(const ksys::Message& message) {
     if (isCurrentChild("待機") && (mAttentionBinder.receive(message) & 1))
         return true;
