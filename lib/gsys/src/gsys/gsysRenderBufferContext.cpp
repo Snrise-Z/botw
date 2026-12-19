@@ -16,7 +16,6 @@
 
 #include "KingSystem/Graphics/aglIndexStream.h"
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
-#include "gsys/gsysGraphicsContextFields.h"
 
 namespace gsys {
 
@@ -271,8 +270,7 @@ void RenderBufferContext::updateHalfNLD(agl::DrawContext* draw_context, s32 view
     if ((flags & depth_flag) != 0) {
         graphics_context.setDepthTestEnable(true);
         graphics_context.setDepthWriteEnable(true);
-        reinterpret_cast<GraphicsContextFields&>(graphics_context).mDepthFunc =
-            static_cast<sead::Graphics::DepthFunc>(8);
+        graphics_context.setDepthFunc(static_cast<sead::Graphics::DepthFunc>(8));
 
         agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
             draw_context,
@@ -849,15 +847,11 @@ void RenderBufferContext::endQuarterBuffer(agl::DrawContext* draw_context, s32 v
 
     graphics_context.setColorMask(0xf);
     agl::ShaderProgram* variation = program->getVariation(0);
-    GraphicsContextFields& fields = reinterpret_cast<GraphicsContextFields&>(graphics_context);
-    fields.mBlendTargets[0].sourceColorFactor =
-        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE);
-    fields.mBlendTargets[0].sourceAlphaFactor =
-        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_DST_ALPHA);
-    fields.mBlendTargets[0].destinationColorFactor =
-        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA);
-    fields.mBlendTargets[0].destinationAlphaFactor =
-        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ZERO);
+    graphics_context.setBlendFactorSeparate(
+        0, static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE),
+        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA),
+        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_DST_ALPHA),
+        static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ZERO));
     graphics_context.setBlendEnableMask(1);
     graphics_context.apply(draw_context);
     variation->activate(draw_context, true);
@@ -924,15 +918,11 @@ void RenderBufferContext::endHalfBuffer(agl::DrawContext* draw_context, s32 view
 
     if ((mFlags & Option_DisableReducedBufferBlend) == 0) {
         graphics_context.setBlendEnableMask(1);
-        GraphicsContextFields& fields = reinterpret_cast<GraphicsContextFields&>(graphics_context);
-        fields.mBlendTargets[0].sourceColorFactor =
-            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE);
-        fields.mBlendTargets[0].sourceAlphaFactor =
-            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE);
-        fields.mBlendTargets[0].destinationColorFactor =
-            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA);
-        fields.mBlendTargets[0].destinationAlphaFactor =
-            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA);
+        graphics_context.setBlendFactorSeparate(
+            0, static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE),
+            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA),
+            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_ONE),
+            static_cast<sead::Graphics::BlendFactor>(NVN_BLEND_FUNC_SRC_ALPHA));
     }
 
     graphics_context.apply(draw_context);
