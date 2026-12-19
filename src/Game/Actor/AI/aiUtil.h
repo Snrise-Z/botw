@@ -655,10 +655,11 @@ ksys::act::WeaponBase* getEquippedWeaponChecked(ksys::act::Actor* actor, s32 ind
 
 /// Makes @a actor or, if it is not an actor that can hold weapons, the NPC it belongs to, drop
 /// the weapon in slot @a index. @a pos is the position the weapon is dropped at relative to the
-/// actor; the remaining arguments are forwarded to the actor's dropWeapon.
+/// actor; the remaining arguments are forwarded to the actor's dropWeapon, and are named after
+/// the matching arguments of WeaponBase::requestDropAtPos.
 /// The body (0x71005d85c8) has not been decompiled yet; only its signature is known.
-bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index, bool a,
-                           bool b, void* c, bool d);
+bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index,
+                           bool spins, bool from_hand, void* drop_params, bool flag);
 
 }  // namespace uking::ai
 

@@ -25,10 +25,17 @@ static constexpr u32 cDropPartMessageType = 0x080000ab;
 /// The message the giant sends to its parts actor when the necklace unit is left.
 static constexpr u32 cPartsActorLeaveMessageType = 0x0300000d;
 
+/// Builds the name of part @a idx into @a name from the printf-style format @a fmt.
+static void makeNecklacePartName(sead::FixedSafeString<64>& name, const char* fmt, u32 idx) {
+    sead::StringCutOffPrintFormatter formatter(&name);
+    formatter << fmt, idx;
+    formatter.flush();
+}
+
 // NON_MATCHING: the message type temporary is assigned a different stack slot; the logic and
 // every call are identical.
 void GiantNecklaceUnit::leave() {
-    DamageInfoMgr::instance()->getProcLinks().releaseActor(mActor);
+    damageInfoProcLinks4_releaseActor(&DamageInfoMgr::instance()->getProcLinks(), mActor);
 
     if (mPartsActorLink.hasProc()) {
         ksys::act::ActorLinkConstDataAccess accessor;
@@ -54,11 +61,7 @@ ksys::act::Actor* GiantNecklaceUnit::getPartsActor(u32 idx) {
         return nullptr;
 
     sead::FixedSafeString<64> name;
-    {
-        sead::StringCutOffPrintFormatter formatter(&name);
-        formatter << "Necklace%d", idx;
-        formatter.flush();
-    }
+    makeNecklacePartName(name, "Necklace%d", idx);
 
     auto* proc = ksys::act::getActorPartsActor(parts, name).getProc(nullptr, mActor);
     return sead::DynamicCast<ksys::act::Actor>(proc);
@@ -71,39 +74,19 @@ ksys::act::Actor* GiantNecklaceUnit::getPartsActor(u32 idx) {
 void GiantNecklaceUnit::loadParams(const ksys::act::ai::ActionBase* ai) {
     sead::FixedSafeString<64> name;
     for (u32 i = 0; i < 3; ++i) {
-        {
-            sead::StringCutOffPrintFormatter formatter(&name);
-            formatter << "NecklaceTgtName%d", i;
-            formatter.flush();
-        }
+        makeNecklacePartName(name, "NecklaceTgtName%d", i);
         ai->getStaticParam(&mParts[i].mTargetName, name);
 
-        {
-            sead::StringCutOffPrintFormatter formatter(&name);
-            formatter << "NecklaceWeaponIdx%d", i;
-            formatter.flush();
-        }
+        makeNecklacePartName(name, "NecklaceWeaponIdx%d", i);
         ai->getStaticParam(&mParts[i].mWeaponIdx, name);
 
-        {
-            sead::StringCutOffPrintFormatter formatter(&name);
-            formatter << "NecklaceClothParticleIdx%d", i;
-            formatter.flush();
-        }
+        makeNecklacePartName(name, "NecklaceClothParticleIdx%d", i);
         ai->getStaticParam(&mParts[i].mClothParticleIdx, name);
 
-        {
-            sead::StringCutOffPrintFormatter formatter(&name);
-            formatter << "NecklaceClothParticle2Idx%d", i;
-            formatter.flush();
-        }
+        makeNecklacePartName(name, "NecklaceClothParticle2Idx%d", i);
         ai->getStaticParam(&mParts[i].mClothParticle2Idx, name);
 
-        {
-            sead::StringCutOffPrintFormatter formatter(&name);
-            formatter << "ObjNecklaceClothParticleIdx%d", i;
-            formatter.flush();
-        }
+        makeNecklacePartName(name, "ObjNecklaceClothParticleIdx%d", i);
         ai->getStaticParam(&mParts[i].mObjClothParticleIdx, name);
     }
 
@@ -182,11 +165,7 @@ bool GiantNecklaceUnit::resetPartsLink(u32 idx) {
         return false;
 
     sead::FixedSafeString<64> name;
-    {
-        sead::StringCutOffPrintFormatter formatter(&name);
-        formatter << "Necklace%d", idx;
-        formatter.flush();
-    }
+    makeNecklacePartName(name, "Necklace%d", idx);
 
     return ksys::act::resetActorPartsActor(parts, name);
 }
@@ -204,11 +183,7 @@ void GiantNecklaceUnit::drop(u32 idx) {
         mPartSenders[idx]->sendMessageToActor(*actor, true);
 }
 
-// NON_MATCHING: @a actor is dead in the original as well; only its type (a pointer, which is
-// passed in the same register as the pointer-valued parameter) could not be recovered.
-f32 GiantNecklaceUnit::getWeaponParticleRadius(ksys::act::Actor* actor, u32 idx) {
-    (void)actor;
-
+f32 GiantNecklaceUnit::getWeaponParticleRadius(ksys::act::Actor*, u32 idx) {
     auto* weapon = uking::ai::getEquippedWeaponChecked(mActor, *mParts[idx].mWeaponIdx);
     gsys::Model* model;
     if (weapon) {

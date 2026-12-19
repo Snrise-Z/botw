@@ -25,11 +25,11 @@ public:
     virtual void calc(ksys::act::Actor* actor);
 
     // 0x08
-    GiantNecklaceBoneCalc* mPrev{};
+    GiantNecklaceBoneCalc* mPrev;
     // 0x10
-    GiantNecklaceBoneCalc* mNext{};
+    GiantNecklaceBoneCalc* mNext;
     // 0x18
-    void* mList{};
+    void* mList;
     // 0x20
     gsys::BoneAccessKeyEx mBoneHandles[3][2];
 };
