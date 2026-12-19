@@ -131,6 +131,11 @@ public:
     /// Dispatches the unequip logic for the new equipment type.
     void dispatchUnequipByNewEquipType();
 
+    /// Starts unequipping the equipment the player is holding; used by actions that put the
+    /// player in a pose that conflicts with the held equipment.
+    /// The body (0x710088b2ec) has not been decompiled yet; only its signature is known.
+    void startUnequipFromNoneOrShield();
+
     /// Clears the movement-related player state flags that the player actions set on enter.
     /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
     void clearMoveStateFlagsMaybe();
@@ -151,10 +156,20 @@ public:
     void rotateYawTowardsDir();
     /// Cancels a pending shield equip request when the player lands.
     void cancelShieldEquipOnLand();
+
+    /// @return whether the player is surfing on the ground (i.e. the "in air" flag is clear).
+    bool isSurfingOnGround() const;
+
     /// @return whether the player currently has a shield equipped.
     bool isShieldEquippedImpl();
     /// Makes the equipped shield visible on the player's model.
     void drawShield();
+
+    /// @return whether the player has completely used up their stamina.
+    bool isStaminaExhaustedImpl();
+    /// Picks and plays the idle/wait animation for the player's current state (on foot, on a
+    /// horse, swimming, ...). Called every frame by the waiting actions.
+    void updateWaitAS();
 
     /// @return the weapon equipped in @a slot, or null if there is none.
     Weapon* getWeapon(s32 slot);
@@ -213,7 +228,13 @@ public:
     /// The player's orientation basis matrix; its third column is the direction the player faces.
     sead::Matrix34f mBasis;  // 0x1b18
 
-    u8 _1b48[0x1c68 - 0x1b48];  // 0x1b48
+    /// Rotation composed with #mYawMtx to build #mBasis.
+    sead::Matrix33f mBasisRot;  // 0x1b48
+
+    /// Rotation built from a fixed-point yaw index; composed with #mBasisRot into #mBasis.
+    sead::Matrix33f mYawMtx;  // 0x1b6c
+
+    u8 _1b90[0x1c68 - 0x1b90];  // 0x1b90
 
     /// The yaw index of the direction the player is currently facing.
     u32 mFacingYawIdx;  // 0x1c68
@@ -228,7 +249,20 @@ public:
     /// The command the "do command" screen shows for the player, or -1 if no command is shown.
     s32 mDoCommand;  // 0x1cb0
 
-    u8 _1cb4[0x1d70 - 0x1cb4];  // 0x1cb4
+    u8 _1cb4[0x1cbe - 0x1cb4];  // 0x1cb4
+
+    /// State of the super jump charge: 0 while it is charging, 1 once it has completed.
+    /// PlayerSuperJump resets it and PlayerNormal plays the super jump animation while it is set.
+    u8 mSuperJumpChargeState;  // 0x1cbe
+
+    u8 _1cbf[0x1cd4 - 0x1cbf];  // 0x1cbf
+
+    /// Index of the character form used while the player is standing.
+    s32 mStandingFormIndex;  // 0x1cd4
+    /// Index of the character form used while the player is crouching.
+    s32 mCrouchingFormIndex;  // 0x1cd8
+
+    u8 _1cdc[0x1d70 - 0x1cdc];  // 0x1cdc
 
     /// Timer for the just-avoid window the dodge and parry actions grant. The actions set it to
     /// 9999.0f while the action is active and back to 0.0f when they leave.
@@ -291,7 +325,15 @@ public:
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
 
-    u8 _2c48[0x2ec0 - 0x2c48];  // 0x2c48
+    u8 _2c48[0x2c78 - 0x2c48];  // 0x2c48
+
+    /// Link to the Rito hero's soul actor, i.e. the actor that performs Revali's Gale.
+    /// PlayerSuperJumpCharge moves it to the player once the charge has completed; the actions
+    /// that dismiss the champion abilities send it the "change to exit" message the hero soul
+    /// AIs react to.
+    ksys::act::BaseProcLink mRitoHeroSoulLink;  // 0x2c78
+
+    u8 _2c88[0x2ec0 - 0x2c88];  // 0x2c88
 };
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 

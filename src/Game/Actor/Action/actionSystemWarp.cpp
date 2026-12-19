@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSystemWarp.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+
 namespace uking::action {
 
 SystemWarp::SystemWarp(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,14 @@ bool SystemWarp::init_(sead::Heap* heap) {
 }
 
 void SystemWarp::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    sead::Matrix34f mtx;
+    mActor->getHomeMtx(&mtx);
+    mtx.setTranslation(*mTargetPos_d);
+
+    if (auto* physics = mActor->getPhysics())
+        physics->setMtxAndScale(mtx, false, false, mActor->getScale().x);
+
+    setFinished();
 }
 
 void SystemWarp::leave_() {
