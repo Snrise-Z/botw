@@ -231,6 +231,94 @@ s32 TextBoxEx::doSetString_(const char16_t* str, u16 length, bool* out, s32 arg,
     return result;
 }
 
+s32 TextBoxEx::doPreprocess_(sead::BufferedSafeStringBase<char16_t>* out, u32* out_length,
+                             u32* line_count, const char16_t* str, u32 length, s32 arg, bool flag,
+                             void* context) {
+    nn::font::TagProcessorBase<u16>* tag_processor = mTagProcessor;
+
+    s32 max_line_count = 1;
+    const f32 box_height = GetSize().height - mFontSize.height;
+    if (!(box_height < 0.0f))
+        max_line_count = sead::Mathf::floor(box_height / (mFontSize.height + mLineSpacing)) + 1;
+
+    if (!isWordwrapOn_())
+        return tag_processor->Preprocess(reinterpret_cast<u16*>(out->getBuffer()), out_length,
+                                         line_count, static_cast<u32>(out->getBufferSize()),
+                                         reinterpret_cast<const u16*>(str), length, arg,
+                                         max_line_count, flag, context);
+
+    sead::WFixedSafeString<2048> buffer;
+    u32 preprocessed_length = 0;
+    const s32 result = tag_processor->Preprocess(
+        reinterpret_cast<u16*>(buffer.getBuffer()), &preprocessed_length, line_count,
+        static_cast<u32>(buffer.getBufferSize()), reinterpret_cast<const u16*>(str), length, arg,
+        max_line_count, flag, context);
+
+    nn::font::TextWriterBase<u16> writer;
+    SetupTextWriter(&writer);
+    writer.mWidthLimit = GetSize().width;
+
+    WordWrapCallback callback(&writer);
+    nn::font::WordWrapConfig config;
+    config.lineCount = max_line_count;
+
+    nn::font::WordWrapping::CalculateWordWrapping(
+        out_length, reinterpret_cast<u16*>(out->getBuffer()),
+        static_cast<u32>(out->getBufferSize()), reinterpret_cast<const u16*>(buffer.cstr()),
+        preprocessed_length, callback, config);
+    return result;
+}
+
+// NON_MATCHING: the compiler places the local minimum scale and the font size and text writer
+// temporaries in different stack slots than the original, but the control flow and every computed
+// value are identical.
+void TextBoxEx::adjustText_(LayoutEx* layout) {
+    if (mStringLength == 0)
+        return;
+    if (GetFont() == nullptr)
+        return;
+
+    f32 min_scale = 0.0f;
+    if (!getTextAdjustMinScale_(&min_scale))
+        return;
+
+    if (layout == nullptr && IsLocationAdjust()) {
+        const nn::ui2d::ResExtUserData* data = FindExtUserDataByName("TextScaleOn");
+        nn::ui2d::Size font_size = mFontSize;
+        if (data == nullptr || data->dataLength != 2) {
+            font_size.width = static_cast<f32>(GetFont()->GetWidth()) *
+                              (font_size.height / static_cast<f32>(GetFont()->GetHeight()));
+        } else {
+            // The payload of a TextScaleOn entry holds the minimum scale followed by a width
+            // multiplier for the font's native width.
+            font_size.width = static_cast<f32>(GetFont()->GetWidth()) *
+                              reinterpret_cast<const f32*>(data->getData())[1];
+        }
+        SetFontSize(font_size);
+    }
+
+    f32 string_width = 0.0f;
+    if (mStringLength != 0 && GetFont() != nullptr) {
+        nn::font::TextWriterBase<u16> writer;
+        SetupTextWriter(&writer);
+        writer.mWidthLimit = sead::Mathf::maxNumber();
+        string_width = writer.CalculateStringWidth(reinterpret_cast<const u16*>(mString),
+                                                   static_cast<s32>(mStringLength));
+    }
+
+    const f32 box_width = GetSize().width;
+    if (!(string_width > box_width))
+        return;
+
+    f32 scale = box_width / string_width;
+    scale = sead::Mathf::max(scale, min_scale);
+    nn::ui2d::Size font_size = mFontSize;
+    font_size.width = scale * font_size.width;
+    SetFontSize(font_size);
+    SetLocationAdjust(true);
+    SetGlobalMatrixDirty(true);
+}
+
 const u16* TextBoxEx::WordWrapCallback::GetLineBreakLimit(const u16* str, const u16* str_end) {
     return mWriter->FindPosOfWidthLimit(str, static_cast<s32>(str_end - str));
 }
