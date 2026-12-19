@@ -173,15 +173,18 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
+  include/nn/g3d/ResShapeData.h
   include/nn/g3d/ResShaderOption.h
   include/nn/g3d/ShaderSelector.h
   include/nn/g3d/ShadingModelObj.h
   include/nn/g3d/ResShapeView.h
+  include/nn/g3d/ResVertex.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
   include/nn/g3d/SkeletonObjView.h
   include/nn/g3d/SubMeshRange.h
+  include/nn/gfx/detail/gfx_NvnHelper.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysCSUtil.cpp
