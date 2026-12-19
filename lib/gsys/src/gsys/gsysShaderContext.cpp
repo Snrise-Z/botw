@@ -4,6 +4,7 @@
 
 #include <common/aglRenderBuffer.h>
 #include <common/aglShaderLocation.h>
+#include <environment/aglEnvObjSetMgr.h>
 #include <environment/aglFog.h>
 #include <environment/aglLight.h>
 #include <g3d/aglShaderUtilG3D.h>
@@ -14,10 +15,6 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
-#include "gsys/gsysAmbientLightFields.h"
-#include "gsys/gsysDirectionalLightFields.h"
-#include "gsys/gsysEnvObjSetMgrFields.h"
-#include "gsys/gsysHemisphereLightFields.h"
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelSharedResource.h"
 #include "nn/g3d/ModelObjView.h"
@@ -25,11 +22,6 @@
 namespace gsys {
 
 namespace {
-
-/// The environment object sets of the manager, which agl::env::EnvObjSetMgr keeps private.
-const EnvObjSetMgrFields& getEnvObjSetMgrFields(const agl::env::EnvObjSetMgr* mgr) {
-    return *reinterpret_cast<const EnvObjSetMgrFields*>(mgr);
-}
 
 /// Writes \a value into one element of \a block.
 template <typename T>
@@ -513,7 +505,7 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
     env_ubo->mFlags |= 1;
 
     agl::UniformBlock* ubo = &env_ubo->mBlock;
-    const agl::env::EnvObjSet* set = getEnvObjSetMgrFields(mgr).mEnvObjSets[index];
+    const agl::env::EnvObjSet* set = mgr->getEnvObjSet(index);
 
     ubo->dcbz(0);
 
@@ -523,15 +515,14 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
         const agl::env::DirectionalLight* light =
             sead::DynamicCast<agl::env::DirectionalLight>(obj);
         if (light != nullptr && light->isEnable()) {
-            const auto* params = reinterpret_cast<const DirectionalLightFields*>(light);
-            const f32 intensity = params->mIntensity.ref();
-            const sead::Color4f diffuse = params->mDiffuseColor.ref() * intensity;
-            const sead::Color4f specular = params->mSpecularColor.ref() * intensity;
-            const sead::Color4f backside = params->mBacksideColor.ref() * intensity;
+            const f32 intensity = light->getIntensity();
+            const sead::Color4f diffuse = light->getDiffuseColor() * intensity;
+            const sead::Color4f specular = light->getSpecularColor() * intensity;
+            const sead::Color4f backside = light->getBacksideColor() * intensity;
             (void)backside;
 
-            ubo->setData_(ubo->mGpuAddr, 4, &params->mViewDirections[mAreaIndex], 0, 1);
-            ubo->setData_(ubo->mGpuAddr, 0x20, &params->mBacksideDirections[mAreaIndex], 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 4, &light->getViewDirection(mAreaIndex), 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 0x20, &light->getBacksideDirection(mAreaIndex), 0, 1);
             ubo->setData_(ubo->mGpuAddr, 5, &intensity, 0, 1);
             ubo->setData_(ubo->mGpuAddr, 6, &diffuse, 0, 1);
             ubo->setData_(ubo->mGpuAddr, 7, &specular, 0, 1);
@@ -547,17 +538,16 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
         const agl::env::DirectionalLight* light =
             sead::DynamicCast<agl::env::DirectionalLight>(obj);
         if (light != nullptr && light->isEnable()) {
-            const auto* params = reinterpret_cast<const DirectionalLightFields*>(light);
             sead::Color4f diffuse;
             sead::Color4f specular;
-            const f32 intensity = params->mIntensity.ref();
-            diffuse = params->mDiffuseColor.ref() * intensity;
-            specular = params->mSpecularColor.ref() * intensity;
-            const sead::Color4f backside = params->mBacksideColor.ref() * intensity;
+            const f32 intensity = light->getIntensity();
+            diffuse = light->getDiffuseColor() * intensity;
+            specular = light->getSpecularColor() * intensity;
+            const sead::Color4f backside = light->getBacksideColor() * intensity;
             (void)backside;
 
-            ubo->setData_(ubo->mGpuAddr, 8, &params->mViewDirections[mAreaIndex], 0, 1);
-            ubo->setData_(ubo->mGpuAddr, 0x21, &params->mBacksideDirections[mAreaIndex], 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 8, &light->getViewDirection(mAreaIndex), 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 0x21, &light->getBacksideDirection(mAreaIndex), 0, 1);
             ubo->setData_(ubo->mGpuAddr, 9, &diffuse, 0, 1);
             ubo->setData_(ubo->mGpuAddr, 0xa, &specular, 0, 1);
         } else {
@@ -571,9 +561,8 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
         agl::env::EnvObj* obj = set->getObject(agl::env::AmbientLight::sTypeInfo->id, 0);
         const agl::env::AmbientLight* light = sead::DynamicCast<agl::env::AmbientLight>(obj);
         if (light != nullptr && light->isEnable()) {
-            const auto* params = reinterpret_cast<const AmbientLightFields*>(light);
             sead::Color4f color;
-            color = params->mColor.ref() * params->mIntensity.ref();
+            color = light->getColor() * light->getIntensity();
             ubo->setData_(ubo->mGpuAddr, 0, &color, 0, 1);
         } else {
             ubo->setData_(ubo->mGpuAddr, 0, &sead::Color4f::cBlack, 0, 1);
@@ -585,17 +574,16 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
         agl::env::EnvObj* obj = set->getObject(agl::env::HemisphereLight::sTypeInfo->id, 0);
         const agl::env::HemisphereLight* light = sead::DynamicCast<agl::env::HemisphereLight>(obj);
         if (light != nullptr && light->isEnable()) {
-            const auto* params = reinterpret_cast<const HemisphereLightFields*>(light);
             sead::Color4f sky;
             sead::Color4f ground;
-            const f32 intensity = params->mIntensity.ref();
-            sky = params->mSkyColor.ref() * intensity;
-            ground = params->mGroundColor.ref() * intensity;
+            const f32 intensity = light->getIntensity();
+            sky = light->getSkyColor() * intensity;
+            ground = light->getGroundColor() * intensity;
 
             ubo->setData_(ubo->mGpuAddr, 1, &sky, 0, 1);
             ubo->setData_(ubo->mGpuAddr, 2, &ground, 0, 1);
-            ubo->setData_(ubo->mGpuAddr, 3, &params->mViewDirections[mAreaIndex], 0, 1);
-            ubo->setData_(ubo->mGpuAddr, 0x1f, &params->mDirection.ref(), 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 3, &light->getViewDirection(mAreaIndex), 0, 1);
+            ubo->setData_(ubo->mGpuAddr, 0x1f, &light->getDirection(), 0, 1);
         } else {
             ubo->setData_(ubo->mGpuAddr, 1, &sead::Color4f::cBlack, 0, 1);
             ubo->setData_(ubo->mGpuAddr, 2, &sead::Color4f::cBlack, 0, 1);
@@ -608,9 +596,8 @@ agl::UniformBlock* ShaderContext::getEnvUBO(const agl::env::EnvObjSetMgr* mgr, i
     const agl::env::EnvObjSet* set1 = set;
     f32 blend = 0.0f;
     if (env_ubo->mAreaOverrideIndex0 != -1 && env_ubo->mAreaOverrideIndex1 != -1) {
-        const auto& fields = getEnvObjSetMgrFields(mgr);
-        set0 = fields.mEnvObjSets[env_ubo->mAreaOverrideIndex0];
-        set1 = fields.mEnvObjSets[env_ubo->mAreaOverrideIndex1];
+        set0 = mgr->getEnvObjSet(env_ubo->mAreaOverrideIndex0);
+        set1 = mgr->getEnvObjSet(env_ubo->mAreaOverrideIndex1);
         blend = env_ubo->mAreaOverrideBlend;
     }
 
