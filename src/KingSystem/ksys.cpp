@@ -10,6 +10,8 @@
 
 namespace ksys {
 
+void initGameScene() {}
+
 void initBaseProcMgr(sead::Heap* heap) {
     sead::ScopedCurrentHeapSetter setter(heap);
 

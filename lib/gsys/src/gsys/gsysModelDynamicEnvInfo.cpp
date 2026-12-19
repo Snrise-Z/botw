@@ -12,8 +12,8 @@
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelSharedResource.h"
 #include "nn/g3d/MaterialObjData.h"
-#include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
+#include "nn/g3d/ResModelData.h"
 #include "nn/g3d/ResShape.h"
 
 namespace gsys {
@@ -113,25 +113,27 @@ void ModelDynamicEnvInfo::calcWorld(ModelScene* scene, const sead::Vector3f& pos
         }
 
         if (model != nullptr) {
-            auto* model_obj_view = reinterpret_cast<nn::g3d::ModelObjView*>(model->getModelObj());
+            nn::g3d::ModelObj* model_obj = model->getModelObj();
+            const auto* model_data =
+                reinterpret_cast<const nn::g3d::ResModelData*>(model_obj->GetResource());
             s32 sub_mesh_num = 1;
-            if (model_obj_view->mShapeBufferSplit != 0)
+            if (model_obj->IsShapeBufferSplit())
                 sub_mesh_num = model->getViewNum();
 
             const s32 shape_num = model->getShapeNum();
             if (shape_num >= 1 && sub_mesh_num >= 1) {
                 for (s32 i = 0; i < shape_num; ++i) {
-                    nn::g3d::ModelObjView::Shape& shape = model_obj_view->mShapes[i];
-                    if ((model->getMaterialInfo(shape.mResShape->mMaterialIndex).mFlags & 1) != 0) {
+                    // The shape object type in this unit is agl's partial model, whose element
+                    // size is smaller than the runtime shape array, so the array is indexed
+                    // through the model object's accessor.
+                    nn::g3d::ShapeObj* shape = model_obj->GetShape(i);
+                    if ((model->getMaterialInfo(model_data->mShapes[i].mMaterialIndex).mFlags &
+                         1) != 0) {
                         for (s32 j = 0; j < sub_mesh_num; ++j) {
-                            void* data = agl::g3d::ShapeObj::Map(
-                                reinterpret_cast<nn::g3d::ShapeObj*>(&shape), j,
-                                model->mLodLevelNum & 3);
+                            void* data = agl::g3d::ShapeObj::Map(shape, j, model->mLodLevelNum & 3);
                             instance_ubo.setData_(data, 4, &local_light_map, 0, 1);
                             instance_ubo.setData_(data, 5, &reference_light_map, 0, 1);
-                            agl::g3d::ShapeObj::FlushAndUnmap(
-                                reinterpret_cast<nn::g3d::ShapeObj*>(&shape), j,
-                                model->mLodLevelNum & 3);
+                            agl::g3d::ShapeObj::FlushAndUnmap(shape, j, model->mLodLevelNum & 3);
                         }
                     }
                 }
@@ -143,7 +145,7 @@ void ModelDynamicEnvInfo::calcWorld(ModelScene* scene, const sead::Vector3f& pos
                     continue;
 
                 const auto* material_data = reinterpret_cast<const nn::g3d::MaterialObjData*>(
-                    &model_obj_view->mMaterials[i]);
+                    &model_obj->GetMaterials()[i]);
                 const auto* material_ex =
                     static_cast<const G3dResMaterialEx*>(material_data->mResMaterial->mEx);
                 const s16 vector_param_index =

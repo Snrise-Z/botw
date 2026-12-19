@@ -17,7 +17,6 @@
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelSharedResource.h"
-#include "nn/g3d/ModelObjView.h"
 
 namespace gsys {
 
@@ -343,10 +342,9 @@ void ShaderContext::loadSceneMaterial(agl::DrawContext* draw_context,
     if (mSceneMaterial == nullptr)
         return;
 
-    const auto* model_obj =
-        reinterpret_cast<const nn::g3d::ModelObjView*>(mSceneMaterial->getModelObj());
+    const nn::g3d::ModelObj* model_obj = mSceneMaterial->getModelObj();
     const auto* material =
-        reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj->mMaterials[0]);
+        reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj->GetMaterials()[0]);
 
     const s32 lod = mSceneMaterial->getLodLevel();
 

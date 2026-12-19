@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToPreAttack() override;
+    bool checkFormationStepFinished() override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

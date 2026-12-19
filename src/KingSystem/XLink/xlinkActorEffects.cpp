@@ -8,7 +8,11 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Effect/eftSystem.h"
+#include "KingSystem/Sound/sndActorVoice.h"
 #include "KingSystem/Sound/sndInfoData.h"
+#include "KingSystem/Sound/sndResourceList.h"
+#include "KingSystem/Sound/sndResourceManager.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/XLink/XLink.h"
@@ -181,6 +185,38 @@ void ActorEffects::toggle(s32 reason) {
         mSLinkUserInstance->setIsActive(true);
 }
 
+void ActorEffects::initAfterActorConstruct(sead::Heap* heap) {
+    if (mELinkUserInstance != nullptr)
+        eft::System::instance()->mVfxResourceMgr.setupUserInstanceResource(heap,
+                                                                           mELinkUserInstance);
+
+    if (mSLinkUserInstance == nullptr)
+        return;
+
+    // Event actors (category 3) do not have their own SLink resource list.
+    if (mCategory != 3) {
+        // Default-initialise the list (not value-initialise it): its constructor already
+        // initialises every member, and the original only stores the initial values once.
+        mSLinkAssetInfoReader = new (heap) snd::ResourceList;
+        snd::SoundMgr::instance()->getResourceManager()->loadBars(
+            sead::SafeString(mSLinkUserInstance->getUserName()), mSLinkAssetInfoReader, heap,
+            false);
+        mSLinkUserInstance->setAssetInfoReader(mSLinkAssetInfoReader);
+
+        // Only actors with a UMii model (NPCs) have a voice.
+        if (mActor != nullptr) {
+            mii::UMii* umii = mActor->mUMii;
+            if (umii != nullptr) {
+                auto* voice = new (heap) snd::ActorVoice();
+                mVoice = voice;
+                voice->init(heap, umii);
+            }
+        }
+    }
+
+    mSLinkUserInstance->setupResource(heap);
+}
+
 void ActorEffects::setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader) {
     if (mSLinkUserInstance != nullptr)
         mSLinkUserInstance->setAssetInfoReader(reader);
@@ -242,6 +278,29 @@ void ActorEffects::sleep(s32 reason) {
     }
 
     mSleepMask.setBit(bit);
+}
+
+void ActorEffects::sleep_() {
+    if (mSleepMask.isZero())
+        return;
+
+    if (mELinkUserInstance != nullptr && !mELinkUserInstance->getBitFlag().isOnBit(1)) {
+        mELinkUserInstance->postCalc();
+        mELinkUserInstance->sleep();
+    }
+
+    if (mSLinkUserInstance == nullptr || mSLinkUserInstance->getBitFlag().isOnBit(1))
+        return;
+
+    // The voice sounds that are paused or virtualized are stopped before the SLink user instance
+    // is put to sleep.
+    stopSLinkSounds();
+    mSLinkUserInstance->postCalc();
+    mSLinkUserInstance->sleep();
+
+    // Do not keep loading the voice's bars file while the effects are asleep.
+    if (mVoice != nullptr && mVoice->getHandle().requestedLoad())
+        mVoice->cancelLoad();
 }
 
 void ActorEffects::setMask(s32 reason) {
