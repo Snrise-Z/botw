@@ -5,7 +5,7 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglDepthShadow.h"
-#include "KingSystem/Graphics/aglShadowPrePass.h"
+#include <sdw/aglShadowPrePass.h>
 #include "gsys/gsysGBuffer.h"
 #include "gsys/gsysModelRenderCache.h"
 #include "gsys/gsysModelRenderContext.h"

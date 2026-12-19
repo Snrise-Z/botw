@@ -19,7 +19,7 @@
 #include "KingSystem/Graphics/aglProjectionShadow.h"
 #include "KingSystem/Graphics/aglSSAO.h"
 #include "KingSystem/Graphics/aglShadowMask.h"
-#include "KingSystem/Graphics/aglShadowPrePass.h"
+#include <sdw/aglShadowPrePass.h>
 #include "KingSystem/Graphics/aglStaticDepthShadow.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
