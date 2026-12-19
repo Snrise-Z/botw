@@ -41,17 +41,9 @@ class ModelRenderUnit;
 class ModelQueueResult;
 class ModelScene;
 class ModelSceneShadow;
+class ModelUnitCallbackArg;
 class ModelViewData;
 class ModelViewLodData;
-
-/// Argument passed to the callbacks a renderer runs while it queues a model unit. Only the flag
-/// used by the decompiled callbacks is modelled so far.
-class ModelUnitCallbackArg {
-public:
-    u8 _0[0x80];  // 0x00
-    /// Non-zero while the model unit is being drawn for the cluster.
-    bool mIsVisible;  // 0x80
-};
 
 using ModelUnitCallback = sead::IDelegate1<const ModelUnitCallbackArg&>;
 using ModelUnitCallbackStorage = sead::AnyDelegate1<const ModelUnitCallbackArg&>;
