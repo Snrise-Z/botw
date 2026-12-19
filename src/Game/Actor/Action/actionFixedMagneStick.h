@@ -13,7 +13,7 @@ class Object;
 }
 
 namespace ksys::phys {
-class FixedCs;
+class Constraint;
 }
 
 namespace uking::action {
@@ -44,7 +44,7 @@ protected:
     virtual bool tryAttachToNearestActor();
     /// Sets the pivot transform of the constraint from the two actors' up axes.
     virtual void setupConstraintPivot(f32 half_height,
-                                      const ksys::act::ActorLinkConstDataAccess& accessor);
+                                      ksys::act::ActorLinkConstDataAccess& accessor);
 
     // map_unit_param at offset 0x20
     const float* mGrabbedMagneReleaseTime_m{};
@@ -53,7 +53,7 @@ protected:
     // aitree_variable at offset 0x30
     bool* mIsTargetFixedAcceptor_a{};
     /// The constraint that attaches this actor to the linked actor.
-    /* 0x38 */ ksys::phys::FixedCs* mConstraint{};
+    /* 0x38 */ ksys::phys::Constraint* mConstraint{};
     /// Counts up to the grabbed magne release time.
     /* 0x40 */ ksys::Timer mTimer;
     /// The grabbed magne release time in seconds.

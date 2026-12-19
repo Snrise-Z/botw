@@ -93,6 +93,13 @@ public:
     /// Stops the upper body animation, blending out, when @a x is set.
     void stopUpperBodyAS(bool x);
 
+    /// @return whether the "GrabPouchUpper" animation is currently playing in the upper body slot.
+    bool isGrabPouchUpperASActiveImpl();
+
+    /// Rotates the player's orientation basis so that its up axis points towards @a dir, limited
+    /// by @a rate (scaled by the frame delta).
+    void rotateUpToDirection(const sead::Vector3f& dir, f32 rate);
+
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 
@@ -135,7 +142,17 @@ public:
     /// The yaw index of the direction towards the player's current target (e.g. a wall or ladder).
     u32 mTargetYawIdx;  // 0x1c84
 
-    u8 _1c88[0x207f - 0x1c88];  // 0x1c88
+    u8 _1c88[0x1cb0 - 0x1c88];  // 0x1c88
+
+    /// The command the "do command" screen shows for the player, or -1 if no command is shown.
+    s32 mDoCommand;  // 0x1cb0
+
+    u8 _1cb4[0x1ffc - 0x1cb4];  // 0x1cb4
+
+    /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
+    s32 mExtraLife;  // 0x1ffc
+
+    u8 _2000[0x207f - 0x2000];  // 0x2000
 
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f
