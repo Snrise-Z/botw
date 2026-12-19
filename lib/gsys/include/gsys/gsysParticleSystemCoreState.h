@@ -5,27 +5,9 @@
 
 #include <cstddef>
 
+#include "gsys/gsysCustomShaderTextureSlotTable.h"
+
 namespace gsys {
-
-/// The texture slots a custom shader samples a custom shader texture through, for one custom
-/// shader texture type and one shader stage.
-struct CustomShaderTextureSlot {
-    /// The slot the pixel shader samples the texture through, or -1 when the stage does not sample
-    /// it.
-    s32 mPixelSlot;  // 0x00
-    /// The slot the vertex shader samples the texture through, or -1 when the stage does not
-    /// sample it.
-    s32 mVertexSlot;  // 0x04
-};
-
-/// The custom shader texture slots of a shader of the VFX library. The library fills the slots of
-/// every custom shader texture type when it builds the shader; the game reads them when it binds a
-/// custom shader texture.
-struct CustomShaderTextureSlotTable {
-    u8 _00[0x14];  // 0x00
-    /// The slots of every custom shader texture type, indexed by that type.
-    CustomShaderTextureSlot mSlots[1];  // 0x14
-};
 
 /// The render state of one core of the particle system that the particle draw argument reads.
 ///

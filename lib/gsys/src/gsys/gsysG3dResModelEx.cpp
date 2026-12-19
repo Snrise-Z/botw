@@ -2,6 +2,7 @@
 
 #include <detail/aglPrivateResource.h>
 #include <heap/seadHeap.h>
+#include <nn/g3d/g3d_ShapeObj.h>
 
 #include "gsys/gsysApplicationPackage.h"
 #include "gsys/gsysG3dResMaterialEx.h"
@@ -13,7 +14,6 @@
 #include "gsys/gsysORUtil.h"
 #include "nn/g3d/MaterialObj.h"
 #include "nn/g3d/MaterialObjData.h"
-#include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResShadingModel.h"
 
@@ -23,8 +23,8 @@ namespace {
 
 /// Returns the material resource of the material at \a index of the given model object.
 nn::g3d::ResMaterial* getModelObjResMaterial(const nn::g3d::ModelObj& model_obj, int index) {
-    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(&model_obj);
-    const auto* data = reinterpret_cast<const nn::g3d::MaterialObjData*>(&view->mMaterials[index]);
+    const auto* data =
+        reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj.GetMaterials()[index]);
     return const_cast<nn::g3d::ResMaterial*>(
         reinterpret_cast<const nn::g3d::ResMaterial*>(data->mResMaterial));
 }
@@ -211,14 +211,12 @@ void G3dResModelEx::updateMaterial(int index, ModelNW* model, sead::BitFlag<u32>
     if (getResModelData()->mShapeCount != 0) {
         const sead::BitFlag<u32> shape_flag((flag.getDirect() >> 1) & 1);
         if (model != nullptr) {
-            const auto* model_obj =
-                reinterpret_cast<const nn::g3d::ModelObjView*>(model->getModelObj());
             for (s32 i = 0; i < getResModelData()->mShapeCount; ++i) {
                 if (getResModelData()->mShapes[i].mMaterialIndex != index)
                     continue;
 
                 G3dResShapeEx* shape = &mShapes[i];
-                shape->setResShape(const_cast<nn::g3d::ResShape*>(model_obj->mShapes[i].mResShape));
+                shape->setResShape(model->getModelObj()->GetShapes()[i].GetResShape());
                 shape->mFlags |= G3dResShapeEx::Flag_NoInstanceDisplayList;
                 shape->bindShader(this, shape_flag, heap);
                 shape->constructResourceDL(material, heap);
