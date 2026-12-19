@@ -6,7 +6,9 @@
 #include "Game/AutoPlacement/AutoPlacementFlowMgr.h"
 #include "Game/AutoPlacement/AutoPlacementMgr.h"
 #include "Game/AutoPlacement/AutoPlacementUtil.h"
+#include "Game/RadarMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
@@ -740,6 +742,277 @@ void AutoPlacement::addSpawnRequest(AutoPlacementFlowRes* res, s32 spawn_count,
     grp.mEquipWeaponActorCount = static_cast<u8>(equip_weapon_count);
     grp.mNumDead = 0;
     grp.mNumSpawned = 0;
+}
+
+// NON_MATCHING: purely codegen differences. Which argument pointers are kept in registers for the
+// whole function differs (one of them is kept on the stack instead), the group address is
+// recomputed from the group index after the two string assignments, and the spawn type is tested
+// again before the spawn position is stored in the matrix; the values and control flow are
+// identical.
+bool AutoPlacement::getActorToSpawn(sead::SafeString& name, sead::Matrix34f& mtx,
+                                    sead::SafeString& unit_name, s32& locator_type,
+                                    s32& equip_limit, bool& near_create, s32& spawn_count,
+                                    bool& is_mimicry, s32& equip_index) {
+    if (mGroupIdx < 0)
+        return false;
+
+    PlacementGroup& grp = mGroups[mGroupIdx];
+
+    name = grp.mRideList;
+    unit_name = grp.mUnitName;
+    // A spawn type of -1 means that the group has no locator, so it is reported as signed.
+    locator_type = static_cast<s8>(grp.mSpawnType);
+    mtx = grp.mMatrix;
+    is_mimicry = (grp.mFlags >> 1) & 1;
+    equip_index = grp.mItemUseIdx;
+
+    if (mNearFlag == 0xFF) {
+        near_create = (grp.mFlags & 1) != 0;
+        equip_limit = static_cast<s8>(grp.mEquipWeaponActorCount);
+        spawn_count = grp.mSpawnCount - grp.mNumSpawned;
+    } else {
+        near_create = false;
+        equip_limit = -1;
+        spawn_count = 1;
+    }
+
+    sead::Vector3f spawn_pos = grp.mMatrix.getTranslation();
+    if (grp.mSpawnType == 0xFF) {
+        f32 y = mThing2.mQueryVec.y;
+        if (mThing2.mUnderwater)
+            y += mThing2.mWaterQuery;
+        y += grp.mOffsetPosY;
+        spawn_pos.x = mThing2.mQueryVec.x;
+        spawn_pos.y = sead::Mathf::max(mThing2.mQueryVec.y, y);
+        spawn_pos.z = mThing2.mQueryVec.z;
+    }
+    mtx.setTranslation(spawn_pos);
+
+    return true;
+}
+
+// NON_MATCHING: purely codegen differences. The group index wrap-around is computed as a select
+// of zero instead of a subtraction of the group count, the spawn count is loaded later in the
+// loop body, and register allocation and instruction scheduling differ in both copies of the
+// loop; the values and control flow are identical.
+s32 AutoPlacement::selectNextSpawnableGroup(const sead::Vector3f& pos) {
+    if (mNumGroups < 1)
+        return -1;
+
+    s32 idx = sead::Mathi::max(mGroupIdx, 0);
+    // While this event flag is set, groups of placement type 2, 3 and 5 are not spawned.
+    const bool check_placement_type =
+        (ksys::act::ActorSystem::instance()->getEventFlags() & 2) != 0;
+
+    for (s32 i = 0; i < mNumGroups; ++i, ++idx) {
+        if (idx == mNumGroups)
+            idx = 0;
+
+        PlacementGroup& grp = mGroups[idx];
+
+        if (check_placement_type) {
+            const s32 placement_type = AutoPlacementMgr::instance()->getFlowResourcePlacementType(
+                grp.mPlacementType, mNearFlag == 0xFF);
+            switch (placement_type) {
+            case 2:
+            case 3:
+            case 5:
+                continue;
+            default:
+                break;
+            }
+        }
+
+        f32 dist = 0.0f;
+        if (mNearFlag != 0xFF) {
+            const sead::Vector3f grp_pos = grp.mMatrix.getTranslation();
+            const f32 dx = grp_pos.x - pos.x;
+            const f32 dz = grp_pos.z - pos.z;
+            dist = dx * dx + dz * dz;
+        }
+
+        if (grp.mActive && grp.mNumSpawned < grp.mSpawnCount &&
+            canSpawnAutoPlacementEntry(this, &grp, dist, false))
+            return idx;
+    }
+
+    return -1;
+}
+
+// NON_MATCHING: purely codegen differences. The spawn thing state is tested in a different order
+// inside the state checks, the "group index is valid" test is emitted as a comparison instead of
+// a branch, and register allocation, stack slot placement and instruction scheduling differ
+// throughout; the values and control flow are identical.
+bool AutoPlacement::stepSpawnState() {
+    if (mThing2.mState == PlacementThing::State::Invalid) {
+        const sead::Vector3f& cell = AutoPlacementMgr::instance()->getCell();
+        const s32 group_idx = selectNextSpawnableGroup(cell);
+        if (group_idx < 0) {
+            mGroupIdx = -1;
+            return false;
+        }
+        mGroupIdx = group_idx;
+
+        PlacementGroup& grp = mGroups[group_idx];
+        if (mNearFlag == 0xFF)
+            grp.mPosition = cell;
+
+        sead::Vector3f pos = grp.mPosition;
+        if (mNearFlag != 0xFF && grp.mGroupRadius > 0.0f && grp.mNumSpawned != 0) {
+            const u32 angle = sead::GlobalRandom::instance()->getU32();
+            f32 sin;
+            f32 cos;
+            sead::Mathf::sinCosIdx(&sin, &cos, angle);
+            const f32 scale =
+                grp.mGroupRadius * (sead::GlobalRandom::instance()->getF32() * 0.5f + 0.5f);
+            pos.x += sin * scale;
+            pos.z += cos * scale;
+        }
+
+        const s32 placement_type = AutoPlacementMgr::instance()->getFlowResourcePlacementType(
+            grp.mPlacementType, mNearFlag == 0xFF);
+        if (AutoPlacementMgr::instance()->isPosInNonAutoPlacementArea(pos, placement_type)) {
+            if (mNearFlag != 0xFF || grp.mUnitName.findIndex("Enemy_Dragon") == -1) {
+                incrementGroup();
+                return false;
+            }
+        }
+
+        if (mNearFlag != 0xFF && AutoPlacementMgr::instance()->isGridCellBitSetAtPos(pos)) {
+            incrementGroup();
+            return false;
+        }
+
+        if (!isAreaItemAvailable(grp.mUnitName, placement_type, pos)) {
+            incrementGroup();
+            return false;
+        }
+
+        if (!ksys::map::PlacementMgr::instance()->isStaticCompoundReady(&pos, false)) {
+            incrementGroup();
+            return false;
+        }
+
+        {
+            auto lock = sead::makeScopedLock(mThing2.mCS);
+            if (AutoPlacementMgr::instance()->auto9())
+                return false;
+
+            if (mThing2.mState == PlacementThing::State::Invalid) {
+                mThing2.mbHit = 0;
+                mThing2.mWaterQuery = -1.0f;
+                mThing2.mUnderwater = 0;
+                mThing2.mHitTree = 0;
+                mThing2.mHitAirWallHorse = 0;
+                mThing2.mState = PlacementThing::State::Uninitialized;
+                mThing2.mVec1 = pos;
+                mThing2.mSweepStep = 0;
+            } else if (mThing2.mState != PlacementThing::State::PlacementDone) {
+                mThing2.mState = PlacementThing::State::PlacementDone;
+            }
+        }
+
+        return false;
+    }
+
+    if (mThing2.mState == PlacementThing::State::RaycastDone) {
+        if (!mThing2.stepGroundAndWaterRay())
+            return false;
+
+        // A group of placement type 1 must not spawn when the raycast hit an AirWallHorse.
+        if (mThing2.mHitAirWallHorse && mGroupIdx >= 0 &&
+            AutoPlacementMgr::instance()->getFlowResourcePlacementType(
+                mGroups[mGroupIdx].mPlacementType, mNearFlag == 0xFF) == 1) {
+            incrementGroup();
+            return false;
+        }
+
+        if (mThing2.mbHit && !mThing2.mHitTree) {
+            if (mGroupIdx < 0)
+                return false;
+            return true;
+        }
+
+        incrementGroup();
+        return false;
+    }
+
+    if (mThing2.mState == PlacementThing::State::Initialized)
+        mThing2.invoke();
+    return false;
+}
+
+// NON_MATCHING: purely codegen differences. The radar manager singleton address is loaded inside
+// the loop instead of being hoisted before it, and register allocation, stack slot placement and
+// instruction scheduling differ throughout (the components of the group position are kept in
+// different kinds of registers); the values and control flow are identical.
+PlacementGroup* AutoPlacement::findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
+                                                         const sead::SafeString& name,
+                                                         const sead::Vector3f& pos) {
+    auto lock = sead::makeScopedLock(mCS);
+
+    PlacementGroup* result = nullptr;
+    if (mNumGroups < 1)
+        return result;
+
+    for (s32 i = 0; i < mNumGroups; ++i) {
+        auto* radar = RadarMgr::instance();
+        if (radar->isPaused() || radar->hasSearchTarget())
+            return nullptr;
+
+        PlacementGroup& grp = mGroups[i];
+        if (grp.mNumDead == grp.mSpawnCount)
+            continue;
+
+        if (AutoPlacementMgr::instance()->isSpawnTypeSuppressed(grp.mPlacementType, false))
+            return nullptr;
+
+        bool matched = grp.mUnitName == name;
+        if (!matched && grp.mItemUseIdx != -1) {
+            ksys::eco::AreaItemSet item_set;
+            ksys::eco::AreaItem* item =
+                findEcoAreaItemAtPos(&item_set, grp.mPosition, grp.mUnitName);
+            sead::FixedSafeString<64> names[3];
+            if (splitCommaSeparatedNames(names, item, grp.mItemUseIdx)) {
+                auto* eco = ksys::eco::Ecosystem::instance();
+                if (eco != nullptr) {
+                    const auto* sensor = eco->getLevelSensor();
+                    if (sensor != nullptr) {
+                        for (s32 j = 0; j < 3; ++j) {
+                            if (names[j].startsWith("Weapon")) {
+                                const char* scaled_name = nullptr;
+                                ksys::eco::WeaponModifier modifier;
+                                if (sensor->scaleWeapon(names[j], ksys::eco::WeaponModifier::None,
+                                                        &scaled_name, &modifier, nullptr))
+                                    names[j].cutOffCopy(scaled_name);
+                            }
+
+                            if (names[j] == name) {
+                                matched = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!matched)
+            continue;
+
+        const sead::Vector3f trans = grp.mMatrix.getTranslation();
+        const f32 dx = trans.x - pos.x;
+        const f32 dy = trans.y - pos.y;
+        const f32 dz = trans.z - pos.z;
+        const f32 dist_sq = dx * dx + dy * dy + dz * dz;
+        if (dist_sq < *out_distance && canSpawnAutoPlacementEntry(this, &grp, -1.0f, true)) {
+            *out_distance = dist_sq;
+            *out_pos = trans;
+            result = &grp;
+        }
+    }
+
+    return result;
 }
 
 }  // namespace uking
