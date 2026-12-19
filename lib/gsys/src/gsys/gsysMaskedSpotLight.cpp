@@ -4,6 +4,12 @@
 
 #include "KingSystem/Graphics/aglLightPrePass.h"
 
+namespace agl::env {
+
+template EnvObj* EnvObj::TypeToID<gsys::MaskedSpotLight>::createInstance(sead::Heap*);
+
+}  // namespace agl::env
+
 namespace gsys {
 
 MaskedSpotLight::MaskedSpotLight()
