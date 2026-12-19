@@ -21,8 +21,8 @@ void PlayerBeetle::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 // NON_MATCHING: the compiler reloads mActor between the zero stores and emits separate 32-bit
-// stores for mStateFlags and mPlayerFlags3 instead of the original's single 64-bit store; the
-// logic, field order and values are identical.
+// stores instead of merging mPlayerFlags4/mPlayerFlags5 and mStateFlags/mPlayerFlags3 into the
+// original's two 64-bit stores; the logic, field order and values are identical.
 void PlayerBeetle::calc_() {
     if (handlePendingChildChange())
         return;
@@ -38,6 +38,7 @@ void PlayerBeetle::calc_() {
             return;
 
         static_cast<uking::act::Player*>(mActor)->mPlayerFlags4 = 0;
+        static_cast<uking::act::Player*>(mActor)->mPlayerFlags5 = 0;
         static_cast<uking::act::Player*>(mActor)->mStateFlags = 0;
         static_cast<uking::act::Player*>(mActor)->mPlayerFlags3 = 0;
         static_cast<uking::act::Player*>(mActor)->mBeetleState = 0;
