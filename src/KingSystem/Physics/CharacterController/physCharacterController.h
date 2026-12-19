@@ -122,6 +122,12 @@ public:
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
 
+    /// Resets the state the movement and water code caches in the controller: the stored
+    /// velocities, the water depth and the matching state flags. Used when the player respawns
+    /// or when the controller is removed from the physics world.
+    /// The body (0x7100f6059c) has not been decompiled yet; only its signature is known.
+    void resetPlayerStateMaybe();
+
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
     void getVelocity(sead::Vector3f* out) const;

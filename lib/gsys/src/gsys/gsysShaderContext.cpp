@@ -40,7 +40,7 @@ void setUniform(agl::UniformBlock& block, s32 elem_index, T value) {
 /// Flushes the CPU cache of the view of \a block that its view index points at.
 void flushUBO(const agl::UniformBlock& block) {
     const agl::GPUMemAddrBase addr(block.mMemAddr,
-                                   block.mViewStride * block.mViewIndex * block.mStride);
+                                   block.mViewIndex * block.mViewStride * block.mStride);
     addr.flushCPUCache(block.mSize);
 }
 
@@ -409,6 +409,94 @@ void ShaderContext::createContextUBO(agl::UniformBlock* block, sead::Heap* heap)
     block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
     block->declare_(agl::UniformBlock::Type_Vec4, 3, 0, 1);
     block->declare_(agl::UniformBlock::Type_Vec4, 16, 0, 1);
+}
+
+// NON_MATCHING: only codegen differences: the memory pool of the GPU address temporary used for
+// the final flush is loaded and stored before the address computation instead of together with
+// the other two fields. The declared layout and the values written to the block are identical.
+void ShaderContext::createEnvUBO(agl::UniformBlock* block, sead::Heap* heap) {
+    block->startDeclare(0x23, heap);
+
+    // Ambient light colour.
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+
+    // Hemisphere light: the sky and ground colours and the per-view direction.
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+
+    // Primary directional light: the per-view direction, the intensity and the two colours.
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+
+    // Second directional light: the per-view direction and the two colours.
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+
+    // The four fog groups, each five uniforms starting at the index setFogUBO is given.
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec4, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Bool, 1, 0, 1);
+
+    // The hemisphere light vector and the backside directions of the two directional lights.
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+    block->declare_(agl::UniformBlock::Type_Vec3, 1, 0, 1);
+
+    // The environment struct that the callback fills.
+    block->declare_(agl::UniformBlock::Type_Struct, 1, 0x1000, 0x10);
+
+    block->create(heap, 1, 1);
+    block->fill(0, 0);
+
+    // The default light setup: a grey ambient light, white diffuse and black specular colours and
+    // every light direction pointing up.
+    block->setData_(block->mGpuAddr, 0, &sead::Color4f::cGray, 0, 1);
+
+    block->setData_(block->mGpuAddr, 1, &sead::Color4f::cBlack, 0, 1);
+    block->setData_(block->mGpuAddr, 2, &sead::Color4f::cBlack, 0, 1);
+    block->setData_(block->mGpuAddr, 3, &sead::Vector3f::ey, 0, 1);
+
+    block->setData_(block->mGpuAddr, 4, &sead::Vector3f::ey, 0, 1);
+    block->setData_(block->mGpuAddr, 6, &sead::Color4f::cWhite, 0, 1);
+    block->setData_(block->mGpuAddr, 7, &sead::Color4f::cBlack, 0, 1);
+
+    block->setData_(block->mGpuAddr, 8, &sead::Vector3f::ey, 0, 1);
+    block->setData_(block->mGpuAddr, 9, &sead::Color4f::cBlack, 0, 1);
+    block->setData_(block->mGpuAddr, 0xa, &sead::Color4f::cBlack, 0, 1);
+
+    // The hemisphere light vector and the backside directions of the directional lights.
+    block->setData_(block->mGpuAddr, 0x1f, &sead::Vector3f::ey, 0, 1);
+    block->setData_(block->mGpuAddr, 0x20, &sead::Vector3f::ey, 0, 1);
+    block->setData_(block->mGpuAddr, 0x21, &sead::Vector3f::ey, 0, 1);
+
+    // Every fog group starts out without a fog object.
+    setFogUBO(nullptr, nullptr, block, 0xb, 0.0f, 0.0f);
+    setFogUBO(nullptr, nullptr, block, 0x10, 0.0f, 0.0f);
+    setFogUBO(nullptr, nullptr, block, 0x15, 0.0f, 1.0f);
+    setFogUBO(nullptr, nullptr, block, 0x1a, 0.0f, 0.0f);
+
+    flushUBO(*block);
 }
 
 // NON_MATCHING: only codegen differences: the compiler keeps the temporary colours in different
