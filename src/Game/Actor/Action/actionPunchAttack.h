@@ -47,4 +47,9 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(PunchAttack, 0xd0);
 
+/// Adds @a attack's attack bodies to the world and configures its attack sensor from the action's
+/// static parameters and the attack event name(s) in @a as_name.
+/// The body (0x710022424c) has not been decompiled yet; only its signature is known.
+void activateAttackSensorFromParams(PunchAttack* attack, const sead::SafeString& as_name);
+
 }  // namespace uking::action
