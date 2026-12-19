@@ -33,6 +33,9 @@ void GolfBallRoot::loadParams_() {
     getStaticParam(&mFloatJudgeStop_s, "FloatJudgeStop");
 }
 
+// NON_MATCHING: the inlined quaternion-to-matrix construction is scalarised instead of vectorised
+// and values are kept in different temporaries, which changes the instruction scheduling and
+// stack layout; the operations, call order and stored values are identical. Codegen only.
 void GolfBallRoot::setupSmashCamera() {
     const f32 speed = mActor->getVelocity().length();
 
@@ -161,8 +164,7 @@ void GolfBallRoot::setupSmashCamera() {
     }
 
     const f32 max_dist = sead::Mathf::max(camera_dist, 10.0f);
-    sead::Vector3f pos0 =
-        actor_pos + right * (max_dist * 0.25f * side) + dir * (max_dist * 1.25f);
+    sead::Vector3f pos0 = actor_pos + right * (max_dist * 0.25f * side) + dir * (max_dist * 1.25f);
     pos0.y += max_dist / 5.0f;
 
     sead::Vector3f start = uking::act::getPlayerPosition();
@@ -177,8 +179,7 @@ void GolfBallRoot::setupSmashCamera() {
     to_start.normalize();
     pos0 += to_start * (speed * 7.0f);
 
-    const sead::Vector3f at0 =
-        uking::act::getPlayerPosition() + dir * (max_dist / 5.0f * 4.0f);
+    const sead::Vector3f at0 = uking::act::getPlayerPosition() + dir * (max_dist / 5.0f * 4.0f);
     mgr->setVec3f(pos0, "MiniGame_SmashGolf_CameraPos0");
     mgr->setVec3f(at0, "MiniGame_SmashGolf_CameraAt0");
 }
