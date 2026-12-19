@@ -33,11 +33,12 @@ constexpr u8 cEmitterSetHighFlagMask = 0xc;
 SEAD_SINGLETON_DISPOSER_IMPL(ParticleMgr)
 
 // NON_MATCHING: codegen only (748 vs 696 bytes). The core index is spilled to a different stack
-// slot, the group loop counts down to its trip count instead of comparing the group index, and
-// the scale override is tested with a different float branch instruction. The group index is
-// compared and passed without truncating it to a byte, and the offsets of the group info and of
-// the model scene freeze flag are formed in registers instead of being folded into the memory
-// operands. The operations, the order of the calls and the control flow are the same.
+// slot, and this code counts the group loop down to a trip count instead of comparing the group
+// index as the original does. The original truncates the group index to a byte before it is
+// compared with group 0x3f and before it is passed to Calculate, while this code keeps the full
+// s32. The scale override is tested with a different float branch instruction, and the group info
+// and model scene freeze flag offsets are formed in registers instead of being folded into the
+// memory operands. The operations, the order of the calls and the control flow are the same.
 void ParticleMgr::preCalc(PauseType pause_type, bool param) {
     mPauseType = pause_type;
 
@@ -74,7 +75,7 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
         // calculated with a zero scale so that their particles stay where they are.
         const bool is_advancing =
             (mParticleGroupMask[word] & bit) != 0 &&
-            (mPauseType != PauseType::PartiallyPaused || (mPausedGroupMask[word] & bit) != 0);
+            (mPauseType != PauseType::PartiallyPaused || (mPausedGroupMask[word] & bit) == 0);
 
         const ParticleSystemLayout* state =
             reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);

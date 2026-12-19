@@ -195,8 +195,8 @@ private:
     /* 0x0030 */ u8 _30[0x58 - 0x30];
     /// The particle groups the game has added to a draw argument, as a bit set.
     /* 0x0058 */ u32 mParticleGroupMask[2];
-    /// The particle groups that keep their own calculation scale while the game is partially
-    /// paused, as a bit set; the groups whose bit is clear are frozen with a zero scale.
+    /// The particle groups that are frozen with a zero scale while the game is partially paused,
+    /// as a bit set; the groups whose bit is clear keep their own calculation scale.
     /* 0x0060 */ u32 mPausedGroupMask[2];
     /// The particle groups that preCalc() calculates on the main thread, as a bit set.
     /* 0x0068 */ u32 mMainThreadGroupMask[2];
