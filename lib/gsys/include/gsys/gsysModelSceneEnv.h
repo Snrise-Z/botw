@@ -9,6 +9,10 @@ namespace sead {
 class Heap;
 }
 
+namespace ksys::res {
+class GParamListObject;
+}
+
 namespace agl {
 class TextureSampler;
 }
@@ -23,7 +27,71 @@ public:
     class Parts;
     struct InitializeArg;
     struct ApplyCallbackArg;
-    class AreaEnvGetter;
+
+    /// Looks up the keys and names of the environment objects the area environment of the scene
+    /// is built from. The scene's managers provide the actual data.
+    class AreaEnvGetter {
+    public:
+        /// The label of the principal parameter of the environment type \a type.
+        virtual const char* getLabel(u32 type) const;
+        /// True if the environment type \a type consists of environment object sets.
+        virtual bool isComposite(u32 type) const;
+        /// True if the environment type \a type depends on the view.
+        virtual bool isViewDependence(u32 type) const;
+        /// True if the \a index-th entry of the environment type \a type exists.
+        virtual bool checkCompositeState(u32 type, u32 index) const;
+        /// True if the \a index-th entry of the environment type \a type has more than \a state
+        /// sub entries.
+        virtual bool checkCompositeState(u32 type, u32 index, u32 state) const;
+
+        /// The number of environment objects that make up the environment type \a type.
+        virtual s32 getIndividualNum(u32 type) const;
+        /// The key of the \a index-th environment object that makes up \a type.
+        virtual s32 getIndividualKey(u32 type, u32 index) const;
+        /// The key of the environment object named \a name that makes up \a type, or -1 when
+        /// there is no such object.
+        virtual s32 getIndividualKey(u32 type, const sead::SafeString& name) const;
+        /// The name of the \a index-th environment object that makes up \a type, or "" when
+        /// there is no such object.
+        virtual const char* getIndividualKeyToName(u32 type, u32 index) const;
+
+        /// The number of principal entries of the environment type \a type.
+        virtual s32 getPrincipalNum(u32 type) const;
+        /// The key of the \a index-th principal entry of \a type.
+        virtual s32 getPrincipalKey(u32 type, u32 index) const;
+        /// The key of the principal entry of \a type named \a name, or -1 when there is no such
+        /// entry.
+        virtual s32 getPrincipalKey(u32 type, const sead::SafeString& name) const;
+        /// The name of the \a index-th principal entry of \a type.
+        virtual const char* getPrincipalKeyToName(u32 type, u32 index) const;
+
+        /// The number of accessory entries of the \a index-th principal entry of \a type.
+        virtual s32 getAccessoryNum(u32 type, u32 index) const;
+        /// The key of the \a sub_index-th accessory entry, or -1 when there is no such entry.
+        virtual s32 getAccessoryKey(u32 type, u32 index, u32 sub_index) const;
+        /// The key of the accessory entry named \a name of the \a index-th principal entry of
+        /// \a type, or -1 when there is no such entry.
+        virtual s32 getAccessoryKey(u32 type, u32 index, const sead::SafeString& name) const;
+        /// The name of the \a sub_index-th accessory entry.
+        virtual const char* getAccessoryKeyToName(u32 type, u32 index, u32 sub_index) const;
+
+    private:
+        /// The indices of the environment types in mLabelParams.
+        enum TypeIndex {
+            cTypeBloom = 0x00,
+            cTypeDof = 0x01,
+            cTypeEnvObjSet = 0x13,
+            cTypeLightMap = 0x14,
+            cTypeEnvMap = 0x1b,
+        };
+
+        ModelSceneEnv* mEnv;  // 0x08
+
+        /// The parameter objects the labels of the principal parameters of the environment types
+        /// are taken from, indexed by the type indices above.
+        const ksys::res::GParamListObject* mLabelParams[0x30];  // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(AreaEnvGetter, 0x190);
 
     /// A set of environment parts. Parts sets that hold binary or string data are created as
     /// derived classes which override the processing steps below.
