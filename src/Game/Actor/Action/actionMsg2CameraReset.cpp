@@ -12,7 +12,7 @@ Msg2CameraReset::Msg2CameraReset(const InitArg& arg) : ksys::act::ai::Action(arg
 // All instructions and values are identical.
 bool Msg2CameraReset::oneShot_() {
     ksys::act::ActorLinkConstDataAccess accessor;
-    uking::act::acquireCameraActorForMsg2CameraActions(accessor);
+    uking::act::acquireCameraActorCopy(accessor);
 
     if (accessor.hasProc()) {
         sendMessageMaybe(*accessor.getMessageTransceiverId(), ksys::MessageType(0x08800008),
