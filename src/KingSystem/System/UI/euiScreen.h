@@ -7,7 +7,9 @@
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiBoxCursorNode.h"
+#include "KingSystem/System/UI/euiButtonBase.h"
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/Utils/Types.h"
@@ -37,6 +39,7 @@ class AnimButton;
 class BoxCursorNode;
 class ButtonGroup;
 class ConstantBuffer;
+class EffectUser;
 class ElinkSystem;
 class FontMgr;
 class LayoutEx;
@@ -54,9 +57,22 @@ public:
     using ControlList = nn::util::IntrusiveList<
         ControlBase,
         nn::util::IntrusiveListMemberNodeTraits<ControlBase, &ControlBase::m_Link, ControlBase>>;
+    using AnimatorList = nn::util::IntrusiveList<
+        Animator,
+        nn::util::IntrusiveListMemberNodeTraits<Animator, &Animator::mActiveListNode, Animator>>;
 
     enum class OpenOption : s32;
     enum class CloseOption : s32;
+
+    /// What the screen does once its close animation has finished.
+    enum class CloseResult : u8 {
+        /// Return to the closed state.
+        Closed = 0,
+        /// Hide the screen instead of returning to the closed state.
+        Hide = 1,
+        /// The screen is hidden; it is no longer drawn.
+        Hidden = 2,
+    };
 
     /// Per-screen flags. Bit 0 is the only one whose exact meaning is known; bit 2 makes
     /// ScreenMgr::updateScreenAll postpone the screen's update until the other screens are done.
@@ -96,7 +112,7 @@ public:
     virtual bool isPlayPartsInOut_() const;
     virtual bool isDisallowHitLowerScreenOnButtonHit_() const;
     virtual LayoutEx* doCreateLayout_(sead::Heap* heap);
-    virtual nn::ui2d::DrawInfo* doCreateDrawInfoEx_(sead::Heap* heap);
+    virtual DrawInfoEx* doCreateDrawInfoEx_(sead::Heap* heap);
     virtual ButtonGroup* doCreateButtonGroup_(sead::Heap* heap);
     virtual void doAfterBuildLayout_(sead::Heap* heap);
     virtual void doSetupDrawInfo_();
@@ -132,16 +148,18 @@ public:
     virtual void updateButton_();
     virtual void updateControl_();
     virtual void openStart_(OpenOption option);
-    virtual bool isOpenEnd_() const;
+    virtual bool isOpenEnd_();
     virtual void openEnd_();
     virtual void closeStart_(CloseOption option);
-    virtual bool isCloseEnd_() const;
+    virtual bool isCloseEnd_();
     virtual void closeEnd_();
     virtual bool isForceGlbMtxDirty_() const;
     virtual void updateAnimator_();
     virtual void registerController_();
     virtual void unregisterController_();
     virtual void setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* arg);
+    /// Frees the capture texture of every capture pane below @a pane.
+    void iteratePaneForAdjustPaneSizeToTextSize_(nn::ui2d::Pane* pane, LayoutEx* layout);
     virtual void countEffectLinkPane_(nn::ui2d::Pane* pane, u32* arg);
     virtual void createEffectLinkUser_(sead::Heap* heap, u32 arg);
     virtual void createSoundLink2User_(sead::Heap* heap);
@@ -184,6 +202,10 @@ public:
     nn::ui2d::Pane* findPane_(const char* name);
     /// Looks up a parts layout by name in this screen's layout.
     LayoutEx* findPartsLayout_(const char* name);
+    /// Looks up a control by name whose parent parts layout has the given pane name.
+    ControlBase* findControlWithParentParts_(const char* name, const char* parent_parts_name);
+    /// Looks up a control by name whose parent layout is the given one.
+    ControlBase* findControlWithParentLayout_(const char* name, const LayoutEx* layout);
     /// Makes the box cursor node with the given button tag the primary one.
     /// The body (0x7100beb520) has not been decompiled yet; only its signature is known.
     void setPrimaryBoxCursorNodeByTag_(s32 tag);
@@ -193,6 +215,15 @@ public:
     /// Sets the box cursor node that another screen reserved for the next move.
     /// The body (0x7100beb518) has not been decompiled yet; only its signature is known.
     void setPrimaryBoxCursorNode_(BoxCursorNode* node);
+    /// Handles a button of this screen changing its state.
+    void buttonStateChangeCallback(AnimButton* button, ButtonBase::State state,
+                                   ButtonBase::State next_state);
+    /// Sets the render type (and with it the draw target) the screen is drawn with.
+    void setDrawUnitId_(s8 render_type);
+    /// Callback that xlink2 invokes to let the screen provide the SLink property definitions.
+    static void setPropertyDefinitionCallbackStatic_(void* ctx,
+                                                     xlink2::UserInstanceSLink* instance);
+
     /// Deactivates the button that the box cursor currently sits on, if the screen uses one.
     /// The body (0x71010aa894) has not been decompiled yet; only its signature is known.
     void inactivateBoxCursor_();
@@ -213,15 +244,16 @@ public:
     friend class BoxCursorMgr;
 
 protected:
-    ScreenMgr* mScreenMgr;          // 0x28
-    LayoutEx* mLayout;              // 0x30
-    ButtonGroup* mButtonGroup;      // 0x38
-    ControlList mControlList;       // 0x40
-    ControlList mAnimControlList;   // 0x50
-    UIController* mUIController;    // 0x60
-    nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
-    TagProcessor* mTagProcessor;    // 0x70
-    u8 _78[0x10];                   // 0x78
+    ScreenMgr* mScreenMgr;         // 0x28
+    LayoutEx* mLayout;             // 0x30
+    ButtonGroup* mButtonGroup;     // 0x38
+    ControlList mControlList;      // 0x40
+    ControlList mAnimControlList;  // 0x50
+    UIController* mUIController;   // 0x60
+    DrawInfoEx* mDrawInfo;         // 0x68
+    TagProcessor* mTagProcessor;   // 0x70
+    /// The animators that this screen updates.
+    AnimatorList mActiveAnimators;  // 0x78
     /// The box cursor nodes that belong to this screen.
     sead::OffsetList<BoxCursorNode> mBoxCursorNodes;  // 0x88
     u8 _a0[0xb8 - 0xa0];                              // 0xa0
@@ -232,7 +264,8 @@ protected:
     BoxCursorNode* mReservedBoxCursorNode;  // 0xd8
     /// The box cursor node that is currently active on this screen, if any.
     BoxCursorNode* mBoxCursorNode;  // 0xe0
-    u8 _e8[0xf0 - 0xe8];            // 0xe8
+    /// The screen's XLink ELink wrapper user, if any.
+    EffectUser* mEffectLinkUser = nullptr;  // 0xe8
     /// The screen's SLink wrapper user, if any.
     SoundUser* mSoundLink2User = nullptr;  // 0xf0
     /// Maximum angle (in radians) a node may deviate from the requested direction.
@@ -243,12 +276,17 @@ protected:
     /// The state of the open/close transition (0 = closed, 1 = opening, 2 = opened,
     /// 3 = closing).
     u8 mOpenState;  // 0xfe
-    u8 _ff;         // 0xff
+    /// The result of the close transition that is in progress, if any.
+    CloseResult mCloseResult;  // 0xff
     /// Set once the screen has been initialised.
-    u8 mIsInitialized;          // 0x100
-    u8 _101[0x104 - 0x101];     // 0x101
+    u8 mIsInitialized;  // 0x100
+    u8 _101;            // 0x101
+    /// Set while the screen must not be drawn.
+    u8 mIsDrawDisabled;         // 0x102
+    u8 _103;                    // 0x103
     u8 mIsButtonUpdateEnabled;  // 0x104
-    u8 _105;                    // 0x105
+    /// Set when something asked for the screen's panes to be captured.
+    u8 mIsCaptureRequested;  // 0x105
     /// Set when a button of this screen changed its state.
     u8 mButtonStateChanged;  // 0x106
     u8 mFlags;               // 0x107
