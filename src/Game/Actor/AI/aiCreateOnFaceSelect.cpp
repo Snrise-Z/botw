@@ -11,7 +11,22 @@ bool CreateOnFaceSelect::init_(sead::Heap* heap) {
 }
 
 void CreateOnFaceSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (*mIsCreateOnFace_m)
+        changeChild("表面生成", params);
+    else
+        changeChild("通常", params);
+}
+
+void CreateOnFaceSelect::calc_() {}
+
+bool CreateOnFaceSelect::isFailed() const {
+    if (mFlags.isOn(Flag::Failed))
+        return true;
+    return getCurrentChild()->isFailed();
+}
+
+bool CreateOnFaceSelect::isFinished() const {
+    return getCurrentChild()->isFinished();
 }
 
 void CreateOnFaceSelect::leave_() {
