@@ -150,6 +150,9 @@ public:
 
     Pane* GetParent() const { return mParent; }
 
+    const PaneList& GetChildList() const { return mChildList; }
+    PaneList& GetChildList() { return mChildList; }
+
 protected:
     virtual void LoadMtx(DrawInfo&);
     virtual Pane* FindPaneByNameRecursive(const char*);

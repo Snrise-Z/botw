@@ -17,7 +17,9 @@ struct SpatialCalcResult {
     f32 gain;            // 0x18
     f32 dist2D[2];       // 0x1c
     s32 angleIdx[2];     // 0x24
-    u8 _2c[0x6c];        // 0x2c
+    u8 _2c[0x60];        // 0x2c
+    f32 distance3D;      // 0x8c
+    u8 _90[0x8];         // 0x90
 };
 
 static_assert(sizeof(SpatialCalcResult) == 0x98, "aal::SpatialCalcResult size mismatch");

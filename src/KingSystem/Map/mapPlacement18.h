@@ -48,7 +48,10 @@ public:
     /// Returns a point of a rail route whose check point name contains @a name.
     RailPoint* findRailPointForCheckPointName(const sead::SafeString& name);
 
-    void nullsub_3771();
+    /// Hook called once all of the stage's maps have been loaded. The original has an empty body,
+    /// so it does nothing in the release build; the name is inferred from its call sites
+    /// (StagePreActorCache::loadMaps and PlacementMgr::initAndStartPlacementThread).
+    void onMapsLoaded();
 
     void x(sead::Heap* heap);
 
