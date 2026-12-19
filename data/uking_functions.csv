@@ -54902,11 +54902,11 @@ Address,Quality,Size,Name
 0x000000710091f4ec,U,001400,uking::ui::TipsMgr::updateTips
 0x000000710091fa64,U,000476,uking::ui::TipsMgr::collectAvailableTips
 0x000000710091fc40,U,000572,uking::ui::TipsMgr::b
-0x000000710091fe7c,U,000568,uking::ui::TipsMgr::c
-0x00000071009200b4,U,000332,uking::ui::TipsMgr::recordShownTipsMaybe
-0x0000007100920200,U,000052,uking::ui::TipsMgr::sleepTipsActorAndReset
-0x0000007100920234,U,000056,uking::ui::TipsMgr::initBeforeStageGen
-0x000000710092026c,U,002704,uking::ui::TipsMgr::buildEventFlow
+0x000000710091fe7c,M,000568,_ZN5uking2ui7TipsMgr19collectTipsForStageEPN4sead8PtrArrayINS1_3TipEEEi
+0x00000071009200b4,O,000332,_ZN5uking2ui7TipsMgr20recordShownTipsMaybeEv
+0x0000007100920200,O,000052,_ZN5uking2ui7TipsMgr22sleepTipsActorAndResetEv
+0x0000007100920234,O,000056,_ZN5uking2ui7TipsMgr18initBeforeStageGenEv
+0x000000710092026c,M,002704,_ZN5uking2ui7TipsMgr14buildEventFlowEPNS1_3TipE
 0x0000007100920cfc,m,000428,_ZN5uking2ui12getTipStringEj
 0x0000007100920ea8,O,000004,_ZN4sead15FixedSafeStringILi100EED0Ev
 0x0000007100920eac,O,000240,_ZN4sead15FixedSafeStringILi100EEaSERKNS_14SafeStringBaseIcEE
