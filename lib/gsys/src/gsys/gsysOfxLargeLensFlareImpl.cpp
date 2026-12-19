@@ -1,4 +1,5 @@
-#include "gsys/gsysOfxLensFlareRig.h"
+#include "gsys/gsysOfxLargeLensFlareImpl.h"
+#include "gsys/gsysOfxLargeLensFlareRig.h"
 
 #include <prim/seadRuntimeTypeInfo.h>
 
