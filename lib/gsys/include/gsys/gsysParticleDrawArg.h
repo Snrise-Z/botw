@@ -33,6 +33,7 @@ class ModelSceneContext;
 class ModelSceneFx;
 class ModelSceneShadow;
 class ParticleCS;
+class ParticleMgr;
 
 /// The view that the particles of a draw list are rendered for, together with the settings of the
 /// particle pass that is drawn.
@@ -59,6 +60,7 @@ public:
 
 private:
     friend class ParticleCS;
+    friend class ParticleMgr;
     friend class ModelSceneContext;
     friend class ModelScene;
 
@@ -131,8 +133,9 @@ private:
     PtclAOnlyPassType mAlphaTestPass;  // 0x628
 
     u8 _62c[0x630 - 0x62c];  // 0x62c
-    /// The draw context the particles are drawn with.
-    agl::DrawContext* mDrawContext;  // 0x630
+    /// The draw context the particles are drawn with. The particle manager records it through a
+    /// const draw argument, so the member is mutable.
+    mutable agl::DrawContext* mDrawContext;  // 0x630
 
     agl::TextureSampler mWaterPostSampler;  // 0x638
     agl::RenderTargetColor mWaterColor;     // 0x7a8
