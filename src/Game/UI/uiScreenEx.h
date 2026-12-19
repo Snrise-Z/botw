@@ -14,6 +14,7 @@ class Pane;
 
 namespace eui {
 class AnimButton;
+class ControlBase;
 class LayoutEx;
 class PartsEx;
 }  // namespace eui
@@ -28,6 +29,9 @@ class ScreenEx : public ksys::ui::ScreenBaseEx {
 public:
     ScreenEx();
     ~ScreenEx() override;
+
+    /// @return the control that was built from the given parts layout, or null.
+    eui::ControlBase* findControlByLayout(eui::LayoutEx* layout);
 
     // ScreenEx adds a large block of virtual functions on top of ScreenBaseEx. The names below
     // follow the ones that the decompiled screens override; the remaining ones are named after

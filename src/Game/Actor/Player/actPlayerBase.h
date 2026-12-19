@@ -89,6 +89,12 @@ public:
     /// Returns whether the player is riding the Master Cycle Zero.
     bool isRidingMotorcycle();
 
+    /// Returns how exhausted the player's stamina is: 2 when the stamina is used up, 1 when it is
+    /// below the tired threshold, and 0 otherwise. A negative @a threshold uses the current
+    /// maximum stamina to pick the threshold.
+    /// The body (0x710084acf0) has not been decompiled yet; only its signature is known.
+    s32 getStaminaTiredState(f32 threshold) const;
+
     /// Returns whether the player can use a remote bomb (round or square).
     bool checkCanUseRemoteBomb();
     /// Returns whether the player can use a rune such as Cryonis or Stasis.
@@ -282,7 +288,7 @@ public:
     virtual bool isInAirAfterLeavingMountMaybe();                                    // 0x6e8
     virtual void isInPlayerDeadAI();                                                 // 0x6f0
     virtual void getRiddenMotorcycleVec1178AndFlag();                                // 0x6f8
-    virtual void isDoingChargeAttack();                                              // 0x700
+    virtual bool isDoingChargeAttack();                                              // 0x700
     virtual void isPlayingWeaponEquipAS();                                           // 0x708
     virtual void isPlayingItemEquipOrBombReadyAS();                                  // 0x710
     virtual void isHoldingKatana();                                                  // 0x718
