@@ -150,6 +150,7 @@ target_sources(uking PRIVATE
   uiPartBase.h
   uiPatternAnimPart.cpp
   uiPatternAnimPart.h
+  uiPendingExtraEnergy.h
   uiPerCoreTextureData.cpp
   uiPerCoreTextureData.h
   uiPickUpWinIconResource.h

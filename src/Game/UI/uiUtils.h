@@ -686,16 +686,6 @@ KSYS_VISIBILITY_HIDDEN extern bool sStaminaGaugeDisplayFlag;
 /// Whether the extra stamina gauge is displayed. It is turned off while an event is playing.
 KSYS_VISIBILITY_HIDDEN extern bool sStaminaGaugeDisplayExFlag;
 
-/// Extra stamina that the next gauge update adds to the extra stamina gauge.
-struct PendingExtraEnergy {
-    bool mPending;  // 0x00
-    f32 mEnergy;    // 0x04
-};
-KSYS_CHECK_SIZE_NX150(PendingExtraEnergy, 8);
-
-/// Extra stamina requested with setPendingExtraEnergy() and not yet consumed by the gauge.
-KSYS_VISIBILITY_HIDDEN extern PendingExtraEnergy sPendingExtraEnergy;
-
 /// Sets the extra energy that will be displayed on the next gauge update.
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
 void setPendingExtraEnergy(f32 energy);

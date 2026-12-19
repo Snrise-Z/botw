@@ -9,6 +9,7 @@
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/RuneMgr.h"
 #include "Game/UI/uiManager.h"
+#include "Game/UI/uiPendingExtraEnergy.h"
 #include "Game/UI/uiScreenEx.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/System/UI/euiAnimator.h"
