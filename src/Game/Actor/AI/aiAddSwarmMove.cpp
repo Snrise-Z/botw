@@ -44,7 +44,7 @@ void AddSwarmMove::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     mSensorTimer.reset(0.0f, 1.0f);
-    nullsub_938(swarm, &mAnimName_s);
+    swarm->setMaterialAnim(mAnimName_s);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(*mTargetPos_d, "TargetPos", -1);

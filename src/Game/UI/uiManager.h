@@ -11,7 +11,10 @@
 #include <thread/seadAtomic.h>
 
 #include "Game/UI/uiDurationTimer.h"
+#include "Game/UI/uiKorokLocation.h"
 #include "Game/UI/uiLocationInfo.h"
+#include "Game/UI/uiLocationPointer.h"
+#include "Game/UI/uiMapMarkerData.h"
 #include "Game/UI/uiPadRepeatSetting.h"
 #include "Game/UI/uiPerCoreTextureData.h"
 #include "Game/UI/uiTouchController.h"
@@ -110,6 +113,12 @@ private:
 
         void pushBack(LocationInfo* info) { sead::ListImpl::pushBack(&info->mListNode); }
 
+        /// Returns the entry with the given index, or null if the index is out of range.
+        LocationInfo* get(s32 index) const {
+            sead::ListNode* node = nth(index);
+            return node ? toInfo(node) : nullptr;
+        }
+
         bool isFull() const { return mCount >= mCapacity; }
         s32 capacity() const { return mCapacity; }
 
@@ -169,6 +178,77 @@ private:
     KSYS_CHECK_SIZE_NX150(GuideTipNode, 0x30);
 
 public:
+    /// The list of map marker definitions that the UI manager parses from the game data.
+    class MapMarkerDataList : public sead::ListImpl {
+    public:
+        /// Returns the first entry of the list, or null if the list is empty.
+        MapMarkerData* front() const {
+            sead::ListNode* node = sead::ListImpl::front();
+            return node ? toEntry(node) : nullptr;
+        }
+
+        /// Returns the entry that follows @a entry, or null at the end of the list.
+        MapMarkerData* next(const MapMarkerData* entry) const {
+            sead::ListNode* node = entry->mListNode.next();
+            return node == &mStartEnd ? nullptr : toEntry(node);
+        }
+
+    private:
+        static MapMarkerData* toEntry(sead::ListNode* node) {
+            return reinterpret_cast<MapMarkerData*>(
+                sead::PtrUtil::addOffset(node, -offsetof(MapMarkerData, mListNode)));
+        }
+
+        MapMarkerData* mFreeList;  // 0x18
+        u8 _20[8];                 // 0x20
+        s32 mCapacity;             // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(MapMarkerDataList, 0x30);
+
+    /// The list of location pointers that the UI manager parses from the game data's
+    /// "LocationPointer" arrays.
+    class LocationPointerList : public sead::ListImpl {
+    public:
+        /// Returns the entry with the given index, or null if the index is out of range.
+        LocationPointer* get(s32 index) const {
+            sead::ListNode* node = nth(index);
+            return node ? toEntry(node) : nullptr;
+        }
+
+    private:
+        static LocationPointer* toEntry(sead::ListNode* node) {
+            return reinterpret_cast<LocationPointer*>(
+                sead::PtrUtil::addOffset(node, -offsetof(LocationPointer, mListNode)));
+        }
+
+        LocationPointer* mFreeList;  // 0x18
+        u8 _20[8];                   // 0x20
+        s32 mCapacity;               // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(LocationPointerList, 0x30);
+
+    /// The list of Korok locations that the UI manager parses from the game data's
+    /// "KorokLocation" array.
+    class KorokLocationList : public sead::ListImpl {
+    public:
+        /// Returns the entry with the given index, or null if the index is out of range.
+        KorokLocation* get(s32 index) const {
+            sead::ListNode* node = nth(index);
+            return node ? toEntry(node) : nullptr;
+        }
+
+    private:
+        static KorokLocation* toEntry(sead::ListNode* node) {
+            return reinterpret_cast<KorokLocation*>(
+                sead::PtrUtil::addOffset(node, -offsetof(KorokLocation, mListNode)));
+        }
+
+        KorokLocation* mFreeList;  // 0x18
+        u8 _20[8];                 // 0x20
+        s32 mCapacity;             // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(KorokLocationList, 0x30);
+
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x38 - 0x28];  // 0x28
 
@@ -186,12 +266,25 @@ public:
     u64 mMenuStateData0;  // 0xd8
     u64 mMenuStateData1;  // 0xe0
 
-    u8 _e8[0x32d98 - 0xe8];  // 0xe8
+    /// The map marker definitions parsed from the game data.
+    MapMarkerDataList mMapMarkerDataList;  // 0xe8
+
+    u8 _118[0x32d98 - 0x118];  // 0x118
 
     /// The location entries parsed from "Map/MainField/Location.mubin".
     LocationInfoList mLocationInfos;  // 0x32d98
 
-    u8 _32dc8[0x649f0 - 0x32dc8];  // 0x32dc8
+    u8 _32dc8[0x40888 - 0x32dc8];  // 0x32dc8
+
+    /// The location pointers parsed from the game data's "LocationPointer" arrays.
+    LocationPointerList mLocationPointers;  // 0x40888
+
+    u8 _408b8[0x54138 - 0x408b8];  // 0x408b8
+
+    /// The Korok locations parsed from the game data's "KorokLocation" array.
+    KorokLocationList mKorokLocations;  // 0x54138
+
+    u8 _54168[0x649f0 - 0x54168];  // 0x54168
 
     /// The controller pad repeat settings are applied to.
     sead::Controller* mController;  // 0x649f0
