@@ -177,7 +177,7 @@ void RadarMgr::setSearchTargetName(const sead::SafeString& name) {
 // it branches to the shared store instead of falling through, and uses the opposite conditional
 // when selecting the previous target object/actor. Every field, value and control-flow decision is
 // identical.
-void RadarMgr::calc2_0(bool moved) {
+void RadarMgr::updateTargetInfo(bool moved) {
     mTargetDistance = sead::Mathf::maxNumber();
     mTargetChanged = false;
 

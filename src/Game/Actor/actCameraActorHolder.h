@@ -22,16 +22,13 @@ public:
     Camera* getCameraActor();
 
     /// Acquires the current camera actor into @a accessor; does nothing if @a accessor is null.
-    void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
-
-    /// Acquires the current camera actor into @a accessor like acquireCameraActor_0().
     void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
 };
 
-/// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.
-void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
-
-/// Acquires the camera actor into @p accessor through the camera actor holder.
+/// Acquires the camera actor into @p accessor through the camera actor holder. Does nothing if
+/// there is no camera actor. The original binary contains two identical out-of-line copies of this
+/// function and of CameraActorHolder::acquireCameraActor(), one per translation unit that uses
+/// them; this declaration models both.
 void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act
