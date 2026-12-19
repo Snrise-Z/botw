@@ -166,13 +166,11 @@ public:
         if (!seqs)
             return nullptr;
 
-        const void* animation = seqs[b].mSkeletalAnm;
+        const AnimationAssetHeader* animation = seqs[b].mSkeletalAnm;
         if (!animation)
             return nullptr;
 
-        // The animation's AS name follows the animation header.
-        const auto* animation_bytes = static_cast<const u8*>(animation);
-        return reinterpret_cast<const sead::SafeString*>(animation_bytes + 0x18);
+        return &animation->mPlayingName;
     }
 
     /// Finds the sequence at (@a seq_set_idx, @a seq_idx) and invokes @a func on it.

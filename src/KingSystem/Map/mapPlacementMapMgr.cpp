@@ -303,14 +303,14 @@ void PlacementMapMgr::loadStaticMaps_() {
 
         bool found = false;
         if (mMapArray.mPlacement != nullptr) {
-            const auto* table = static_cast<const u8*>(mMapArray.mPlacement->mUnknown1);
-            const auto* entries = static_cast<const u8*>(mMapArray.mPlacement->mUnknown2);
-            const s32 num_entries = *reinterpret_cast<const s8*>(table + 8);
-            const s32 name_table_offset = *reinterpret_cast<const s32*>(table + 0xc);
+            const auto* table = mMapArray.mPlacement->mTable;
+            const auto* entries = mMapArray.mPlacement->mEntries;
+            const s32 num_entries = table->mNumEntries;
+            const s32 name_table_offset = table->mNameTableOffset;
             for (s32 j = 0; j < num_entries; ++j) {
-                const u32 name_offset = *reinterpret_cast<const u32*>(entries + j * 8 + 4);
+                const u32 name_offset = entries[j].mNameOffset;
                 const char* name =
-                    reinterpret_cast<const char*>(table + name_table_offset + name_offset);
+                    reinterpret_cast<const char*>(table) + name_table_offset + name_offset;
                 if (map.mMubinPath == sead::SafeString(name)) {
                     found = true;
                     break;
@@ -335,17 +335,17 @@ void PlacementMapMgr::parseStaticMaps_(sead::Heap* heap) {
 
         u8* data = nullptr;
         if (mMapArray.mPlacement != nullptr) {
-            const auto* table = static_cast<const u8*>(mMapArray.mPlacement->mUnknown1);
-            const auto* entries = static_cast<const u8*>(mMapArray.mPlacement->mUnknown2);
-            const s32 num_entries = *reinterpret_cast<const s8*>(table + 8);
-            const s32 name_table_offset = *reinterpret_cast<const s32*>(table + 0xc);
+            const auto* table = mMapArray.mPlacement->mTable;
+            const auto* entries = mMapArray.mPlacement->mEntries;
+            const s32 num_entries = table->mNumEntries;
+            const s32 name_table_offset = table->mNameTableOffset;
             for (s32 j = 0; j < num_entries; ++j) {
-                const u32 name_offset = *reinterpret_cast<const u32*>(entries + j * 8 + 4);
+                const u32 name_offset = entries[j].mNameOffset;
                 const char* name =
-                    reinterpret_cast<const char*>(table + name_table_offset + name_offset);
+                    reinterpret_cast<const char*>(table) + name_table_offset + name_offset;
                 if (map.mMubinPath == sead::SafeString(name)) {
-                    const u32 data_offset = *reinterpret_cast<const u32*>(entries + j * 8);
-                    data = const_cast<u8*>(table + data_offset);
+                    const u32 data_offset = entries[j].mDataOffset;
+                    data = const_cast<u8*>(reinterpret_cast<const u8*>(table) + data_offset);
                     break;
                 }
             }

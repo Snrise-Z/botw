@@ -34,6 +34,10 @@ class Animator;
 class LayoutEx;
 }  // namespace eui
 
+namespace nn::ui2d {
+class Pane;
+}  // namespace nn::ui2d
+
 namespace ksys::res {
 class EntryFactoryBase;
 }
@@ -338,6 +342,9 @@ bool isMainScreenHudVisible();
 /// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
 bool isMainScreenGaugeHidden();
 
+/// 0x7100aa8f50: returns whether a screen is currently in the app (map) camera mode.
+bool isAppCameraModeActiveMaybe();
+
 /// Returns whether an overlay screen (e.g. the pause menu) is currently open.
 bool isOverlayScreenOpenMaybe();
 
@@ -355,6 +362,10 @@ void setRenderLayerFlag(s32 flag, bool enabled);
 
 /// Allocates the pane table for @a table.
 void allocUiPaneTableMaybe(UiPaneTable* table, sead::Heap* heap);
+
+/// 0x7100aa9808: hides the pane and queues it with the UI manager so that it is not drawn.
+/// The body has not been decompiled yet; only its signature is known.
+void hidePaneAndQueueMaybe(nn::ui2d::Pane* pane);
 
 /// 0x7100aa94c4: shows or hides the pane of the given layout.
 /// @return whether the pane's visibility changed.
