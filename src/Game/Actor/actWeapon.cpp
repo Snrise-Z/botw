@@ -553,20 +553,15 @@ void Weapon::initAtkBodies(bool use_throw_body) {
     mAtkBody = nullptr;
 }
 
-// NON_MATCHING: the original tests the result of DamageInfoMgr::isTrueFormMasterSword() and
-// returns one or zero, while this build tail-calls it and returns its result directly.
 bool Weapon::isTrueFormMasterSword() {
     if (!isMasterSword())
         return false;
 
     auto* mgr = DamageInfoMgr::instance();
-    if (!mgr)
-        return false;
+    if (mgr && mgr->isTrueFormMasterSword())
+        return true;
 
-    if (!mgr->isTrueFormMasterSword())
-        return false;
-
-    return true;
+    return false;
 }
 
 bool Weapon::isArrowLoadingOrNocked() {
@@ -579,18 +574,19 @@ bool Weapon::isArrowLoadingOrNocked() {
     return getConnectedCalcChild() != nullptr;
 }
 
-// NON_MATCHING: the original compares the contact layer against a ContactLayer object, which
-// keeps the object in a stack slot and makes the frame slightly larger; this build compares the
-// layer value directly and folds the negated flag with a different instruction.
 void Weapon::doAttackMaybe() {
-    if (auto* chem = getChemicalStuff())
-        chem->setElementHitEnabledMaybe(!isEquippedWeaponDataUpdateActiveMaybe());
+    if (auto* chem = getChemicalStuff()) {
+        if (isEquippedWeaponDataUpdateActiveMaybe())
+            chem->setElementHitEnabledMaybe(false);
+        else
+            chem->setElementHitEnabledMaybe(true);
+    }
 
     if (mAtkBody) {
         doShockwaveAttackMaybe();
         applyPendingAtkParamsMaybe();
 
-        if (mAtkBody && mAtkBody->getContactLayer() != ksys::phys::ContactLayer::SensorNoHit)
+        if (mAtkBody && ksys::phys::ContactLayer::SensorNoHit != mAtkBody->getContactLayer())
             cutGrassOnAttack();
     }
 }
