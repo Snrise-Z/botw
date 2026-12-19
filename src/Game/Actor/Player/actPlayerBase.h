@@ -196,6 +196,9 @@ public:
     /// bow is being readied (1.0 if no player is referenced).
     static f32 getBowSlowRateDiam(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// @return whether the player is currently riding a motorcycle.
+    bool isRidingMotorcycle();
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots are declared here
     // (in vtable order) so that virtual calls through a PlayerBase land on the same slots as in the
     // original. The names up to and including updateWeaponsDamage are the DynamicActor/CombatActor
@@ -253,7 +256,7 @@ public:
     virtual void isKokkoGlideActive();                                               // 0x620
     virtual bool isCutShieldRide();                                                  // 0x628
     virtual void isNoShieldDamageFloor();                                            // 0x630
-    virtual void isSquatting();                                                      // 0x638
+    virtual bool isSquatting();                                                      // 0x638
     virtual void isInAir();                                                          // 0x640
     virtual void isCaught();                                                         // 0x648
     virtual void isSubjectiveView();                                                 // 0x650

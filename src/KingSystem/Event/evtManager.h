@@ -161,6 +161,11 @@ public:
     u32 getFlags() const { return mFlags; }
     u32 getFlags2() const { return mFlags2; }
 
+    /// Marks whether a player action is waiting for an event to start.
+    void setEventStartWaitActive(bool active) {
+        mFlags = (mFlags & ~1u) | static_cast<u32>(active);
+    }
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr,
                    void* user_data = nullptr);
     /// Starts the event described by @a metadata with @a actor as its starter. The original binary

@@ -130,6 +130,12 @@ public:
     /// Makes the equipped shield visible on the player's model.
     void drawShield();
 
+    /// @return whether the player has completely used up their stamina.
+    bool isStaminaExhaustedImpl();
+    /// Picks and plays the idle/wait animation for the player's current state (on foot, on a
+    /// horse, swimming, ...). Called every frame by the waiting actions.
+    void updateWaitAS();
+
     /// @return the weapon equipped in @a slot, or null if there is none.
     Weapon* getWeapon(s32 slot);
 
@@ -202,7 +208,14 @@ public:
     /// The command the "do command" screen shows for the player, or -1 if no command is shown.
     s32 mDoCommand;  // 0x1cb0
 
-    u8 _1cb4[0x1ffc - 0x1cb4];  // 0x1cb4
+    u8 _1cb4[0x1cd4 - 0x1cb4];  // 0x1cb4
+
+    /// Index of the character form used while the player is standing.
+    s32 mStandingFormIndex;  // 0x1cd4
+    /// Index of the character form used while the player is crouching.
+    s32 mCrouchingFormIndex;  // 0x1cd8
+
+    u8 _1cdc[0x1ffc - 0x1cdc];  // 0x1cdc
 
     /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
     s32 mExtraLife;  // 0x1ffc
