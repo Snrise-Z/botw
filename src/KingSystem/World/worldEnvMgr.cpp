@@ -4,6 +4,7 @@
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/Graphics.h"
+#include "KingSystem/Graphics/gfxSystem.h"
 #include "KingSystem/Sound/sndEventBgmRemainsElecBattle.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
 #include "KingSystem/System/UI/uiFade.h"
@@ -154,7 +155,8 @@ void EnvMgr::resetForStageUnload() {
 void EnvMgr::calcEntryJob() {
     doCalc(true);
 
-    auto* color_correction = Graphics::instance()->getModelScene()->getPfx().getColorCorrection();
+    auto* color_correction =
+        gfx::System::instance()->getModelScene()->getPfx().getColorCorrection();
     if (!color_correction || !color_correction->mEnable.ref() ||
         color_correction->mProgramSamplerNum == 0)
         return;

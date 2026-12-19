@@ -250,7 +250,8 @@ private:
     static constexpr int NumWeatherInfluences = 4;
     static constexpr int NumRemains = 7;
 
-    void doCalc(bool force);
+    // The meaning of the bool parameter is not established yet; it is passed as true here.
+    void doCalc(bool flag);
 
     void initEnvAttribute(int idx);
     void initEnvPalette(int idx);
