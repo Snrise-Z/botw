@@ -27,7 +27,6 @@
 #include "KingSystem/System/UI/euiTextBoxEx.h"
 #include "KingSystem/System/UI/euiWindowEx.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
-#include "KingSystem/System/UI/ui2dPaneView.h"
 #include "KingSystem/System/UI/ui2dResExtUserDataList.h"
 
 namespace eui {
@@ -190,11 +189,10 @@ const nn::ui2d::ResExtUserData* FindExtUserDataFromList(const nn::ui2d::ResExtUs
 }
 
 void IteratePaneForRequestCapture(nn::ui2d::Pane* pane) {
-    if (nn::ui2d::DynamicCastMaybe<CapturePane*>(pane) != nullptr)
-        reinterpret_cast<nn::ui2d::PaneView*>(pane)->mRequestCapture = 1;
+    if (auto* capture_pane = nn::ui2d::DynamicCastMaybe<CapturePane*>(pane))
+        capture_pane->RequestCapture();
 
-    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
-    for (nn::ui2d::Pane& child : view->mChildList)
+    for (nn::ui2d::Pane& child : pane->GetChildList())
         IteratePaneForRequestCapture(&child);
 }
 
@@ -204,8 +202,7 @@ void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
 
     SetupCapturePaneAfterBuild(pane, layout);
 
-    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
-    for (nn::ui2d::Pane& child : view->mChildList)
+    for (nn::ui2d::Pane& child : pane->GetChildList())
         IteratePaneForSetupPaneAfterBuild(&child, layout);
 }
 
@@ -344,8 +341,7 @@ nn::ui2d::Pane* ClonePaneTree(const nn::ui2d::Pane* pane, LayoutEx* layout, bool
         clone = pane_clone;
     }
 
-    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(src);
-    for (nn::ui2d::Pane& child : view->mChildList)
+    for (nn::ui2d::Pane& child : src->GetChildList())
         clone->AppendChild(ClonePaneTree(&child, layout, false));
 
     return clone;
