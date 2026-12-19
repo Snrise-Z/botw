@@ -26,9 +26,11 @@ T* OccludedEffectMgr::getOfx(int index) {
     return sead::DynamicCast<T>(obj);
 }
 
-// Only the large lens flare is instantiated here; the ordinary one is only used through a pointer
-// by the rig manager and its effect class is not modelled yet.
+// The other occluded lens flare effects are looked up through this template as well, so their
+// instantiations live next to the large lens flare's.
 template gsys::OfxLargeLensFlareImpl* OccludedEffectMgr::getOfx<gsys::OfxLargeLensFlareImpl>(int);
+template agl::fx::OfxLensFlare* OccludedEffectMgr::getOfx<agl::fx::OfxLensFlare>(int);
+template agl::fx::OfxLensFlareDynamic* OccludedEffectMgr::getOfx<agl::fx::OfxLensFlareDynamic>(int);
 
 }  // namespace agl::fx
 
