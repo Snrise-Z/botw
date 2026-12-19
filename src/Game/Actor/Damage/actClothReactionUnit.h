@@ -24,6 +24,10 @@ public:
     /// The body (0x71006f81f0) has not been decompiled yet.
     void unbindBoneHandles();
 
+    /// Recalculates the cloth reactions that are driven by the actor's ground contact.
+    /// The body (0x71006f8484) has not been decompiled yet; only its signature is known.
+    void calcGroundUnits();
+
 protected:
     /* 0x08 */ u8 _8[0x10];
 
