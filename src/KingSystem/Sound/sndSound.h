@@ -136,6 +136,12 @@ s64 getEnvTypeForXlink();
 /// 0x7100ffed80 (unnamed in the function list).
 bool isPlayingBattleBgm();
 
+/// Hook called by uking::action::AdvanceTime::enter_ right before the action applies the new time
+/// of day. It does nothing in release builds; the original name is unknown, so it is named after
+/// its only call site.
+/// 0x7100ffee10
+void onTimeOfDayChanged();
+
 }  // namespace ksys::snd
 
 namespace ksys::ui {
