@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiCapturedActorRoot.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
+
 namespace uking::ai {
 
 CapturedActorRoot::CapturedActorRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -28,8 +31,7 @@ void CapturedActorRoot::loadParams_() {
     getMapUnitParam(&mIsPlayerPut_m, "IsPlayerPut");
     getMapUnitParam(&mIsLocatorCreate_m, "IsLocatorCreate");
     getMapUnitParam(&mIsCreateDead_m, "IsCreateDead");
-    // FIXME: CALL _ZNK4ksys3act2ai6RootAi18getAITreeVariable2EPPbRKN4sead14SafeStringBaseIcEE @
-    // 0x7100d66968
+    mActor->getRootAi()->getAITreeVariable2(&mIsDrop_a, "IsDrop");
 }
 
 }  // namespace uking::ai
