@@ -98,7 +98,8 @@ public:
         TraverseResult0 = 1,
         /// Set while the actor data is part of the second traverse result set.
         TraverseResult1 = 2,
-        _3 = 3,
+        /// Set once the actor's model load has been requested by PlacementMgr::loadModel.
+        ModelLoadRequested = 3,
         /// Required, together with MassRendererModelReady, for MassRenderer to instance the actor.
         MassRendererReady = 4,
         /// Set while the actor data lies in the traverse area that is currently being processed.

@@ -270,8 +270,8 @@ void PlacementMapMgr::removeInnerData() {
     mNeedLoadDynMapPhysics = 0;
 }
 
-PlacementMap& PlacementMapMgr::getMap(s32 idx) {
-    return mMaps[idx];
+PlacementMap* PlacementMapMgr::getMap(s32 idx) {
+    return &mMaps[idx];
 }
 
 void PlacementMapMgr::initStaticMaps(sead::Heap* heap) {
