@@ -56248,7 +56248,7 @@ Address,Quality,Size,Name
 0x000000710095b530,U,000280,uking::ui::MapAppDataMgr::updateActivatedTowerMask
 0x000000710095b648,U,000580,uking::ui::MapAppDataMgr::initMapMarkerCounts
 0x000000710095b88c,U,002076,uking::ui::MapAppDataMgr::allocMapMarkerBuffers
-0x000000710095c0a8,U,008992,uking::ui::MapAppDataMgr::createMapMarkers
+0x000000710095c0a8,M,008992,_ZN5uking2ui13MapAppDataMgr16createMapMarkersEPN4sead4HeapE
 0x000000710095e3c8,U,001668,uking::ui::MapAppDataMgr::assignMapStateStrings
 0x000000710095ea4c,U,002688,uking::ui::MapAppDataMgr::buildMapDemoSequences
 0x000000710095f4cc,U,000184,uking::ui::MapAppDataMgr::resetIconsAndMapDemoStep
