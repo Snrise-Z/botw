@@ -40,4 +40,9 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(TgtSensor, 0x50);
 
+/// Adds @a callback's filter entry to @a actor's target sensor.
+void addTgtHitFilter(ksys::act::Actor* actor, TgtHitFilterCallback* callback);
+/// Removes @a callback's filter entry from @a actor's target sensor.
+void removeTgtHitFilter(ksys::act::Actor* actor, TgtHitFilterCallback* callback);
+
 }  // namespace uking::act

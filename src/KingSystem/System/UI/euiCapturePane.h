@@ -23,6 +23,10 @@ namespace nn::ui2d {
 class DrawInfo;
 }  // namespace nn::ui2d
 
+namespace uking::ui {
+class StaminaGaugePart;
+}  // namespace uking::ui
+
 namespace eui {
 
 class LayoutEx;
@@ -75,6 +79,8 @@ public:
     static void setupCaptureOriginalSize_(nn::ui2d::Pane* pane, sead::BitFlag<u8>* flags);
 
 private:
+    friend class uking::ui::StaminaGaugePart;
+
     /// Initializes the pane from its capture user data after the base class has been built.
     void setUpCaptureFromExtUserData(LayoutEx* layout);
     /// Allocates the capture texture described by the pane's "CaptureOn" user data.

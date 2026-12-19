@@ -37,11 +37,8 @@ const char* const cEffectNames[] = {"AttackBeam", "Thunder_Hit", "Thunder_Invali
 /// How long the beam stays at a position before it moves on.
 constexpr f32 cBeamMoveInterval = 5.0f;
 
-/// xlink2::EventELink::mDelayEmitParam is private and directly follows the Event base, so compute
-/// its address instead of accessing the member directly.
 xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
-    return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
-                                                                 sizeof(xlink2::Event));
+    return &static_cast<xlink2::EventELink*>(event)->getDelayEmitParam();
 }
 
 /// Whether `handle` points at an event that has not been destroyed yet.
@@ -64,11 +61,8 @@ void setEffectParams(xlink2::HandleELink& handle, const sead::Vector3f& pos, f32
 /// Writes the two components of the emitter's emission scale that flag bit 10 applies (the third
 /// component is left as-is).
 void setEmissionScale(xlink2::EventELink::DelayEmitParam* param, f32 scale_x, f32 scale_y) {
-    // xlink2 still groups the emission-scale vector into an unnamed byte block (right after
-    // emissionIntervalScale), so derive it from that field.
-    auto& emission_scale = *reinterpret_cast<sead::Vector3f*>(&param->emissionIntervalScale + 4);
-    emission_scale.x = scale_x;
-    emission_scale.y = scale_y;
+    param->emissionScale.x = scale_x;
+    param->emissionScale.y = scale_y;
     param->flag1.setBit(10);
 }
 

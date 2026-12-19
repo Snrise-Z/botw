@@ -97,7 +97,7 @@ void GuardianMoveToPosition::calc_() {
                             if (node)
                                 list.mFreeList = node->mNext;
                             node->mPos.set(pos);
-                            list.mCandidates.pushBack(node);
+                            list.mCandidates.pushBack(&node->mPos);
                         }
                     }
                 }
@@ -106,7 +106,7 @@ void GuardianMoveToPosition::calc_() {
             mTimer = 30.0f;
 
             if (!list.mCandidates.isEmpty()) {
-                auto* begin = reinterpret_cast<sead::Vector3f**>(list.mCandidates.data());
+                sead::Vector3f** const begin = list.mCandidates.data();
                 nav->setTargetPositions(begin, begin + list.mCandidates.size());
             }
         }

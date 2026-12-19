@@ -28,5 +28,6 @@ protected:
     // dynamic_param at offset 0xf48
     ksys::act::BaseProcLink* mHorse_d{};
 };
+KSYS_CHECK_SIZE_NX150(HorseReinsBindAction, 0xf50);
 
 }  // namespace uking::action

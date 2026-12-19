@@ -2,6 +2,8 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -15,8 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // dynamic_param at offset 0x20
     bool* mSetVisible_d{};
+    /// Shows or hides the player's weapons by messaging the weapon actors.
+    ksys::MessageTransceiverTxOnly mMessageTransceiver;  // 0x28
 };
+KSYS_CHECK_SIZE_NX150(PlayerSetVisibleWeapon, 0x78);
 
 }  // namespace uking::action
