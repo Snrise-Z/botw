@@ -39,8 +39,11 @@ void stubbedBool(bool);
 
 /// In release builds this helper only returns false.
 bool return_0__();
-// TODO: this helper is only referenced by ResourceUnit::load. Its purpose is unclear.
-void nullsub_4709(sead::SafeString& path, bool flag);
+
+/// Empty in release builds. ResourceUnit::load calls it only for resources read from a real file
+/// device, passing the path and whether it needs decompression, so it looks like a stubbed debug
+/// log of the file load.
+void stubbedLogFileLoad(const sead::SafeString& path, bool isCompressed);
 
 /// Clears the ResourceUnit caches. Requests are submitted to the resource manager's task queues.
 void clearAllCaches();
