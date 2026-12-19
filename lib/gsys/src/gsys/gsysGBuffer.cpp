@@ -346,14 +346,7 @@ void GBuffer::expand(agl::DrawContext* draw_context) {
     const agl::IndexStream& index_stream =
         agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
             agl::utl::PrimitiveShape::DrawType::Solid);
-    if (index_stream.getNumIndices() != 0) {
-        NVNcommandBuffer* command_buffer =
-            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
-        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
-                                     static_cast<NVNindexType>(index_stream.getFormat()),
-                                     index_stream.getNumIndices(),
-                                     nvnBufferGetAddress(index_stream.getBufferObj()));
-    }
+    index_stream.draw(draw_context);
 
     invalidateGPUWriteCache(draw_context, sead::SafeStringBase<char>::cEmptyString,
                             Resolution::Half);
