@@ -7,11 +7,26 @@ CountSelect::CountSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 CountSelect::~CountSelect() = default;
 
 bool CountSelect::init_(sead::Heap* heap) {
-    return ksys::act::ai::Ai::init_(heap);
+    mEntryCount = 0;
+    return true;
 }
 
 void CountSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    const s32 count = mEntryCount++;
+    if (count < *mCounter_s)
+        changeChild("以前", params);
+    else
+        changeChild("以後", params);
+}
+
+void CountSelect::calc_() {}
+
+bool CountSelect::isFailed() const {
+    return getCurrentChild()->isFailed();
+}
+
+bool CountSelect::isFinished() const {
+    return getCurrentChild()->isFinished();
 }
 
 void CountSelect::leave_() {
