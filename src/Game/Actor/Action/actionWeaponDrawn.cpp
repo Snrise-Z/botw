@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionWeaponDrawn.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+
 namespace uking::action {
 
 WeaponDrawn::WeaponDrawn(const InitArg& arg) : OnetimeStopASPlay(arg) {}
@@ -25,6 +28,9 @@ void WeaponDrawn::loadParams_() {
 
 void WeaponDrawn::calc_() {
     OnetimeStopASPlay::calc_();
+    if (mActor->getASList()->invokeSequenceCallback(0x53, nullptr, 0, 0,
+                                                    &ksys::as::startASCallback1, 0, true))
+        uking::ai::drawWeapon(mActor, *mWeaponIdx_s);
 }
 
 }  // namespace uking::action

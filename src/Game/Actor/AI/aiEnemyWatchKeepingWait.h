@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -16,8 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
-    // FIXME: remove this
-    u8 pad_0x38[0x8];
+    void calc_() override;
+
+    void changeToStandbyChild();
+    void changeToSpin();
+
+    // 0x38: counts down while the stand-by child is active; expires into changeToSpin()
+    f32 mSpinTimer{};
     // static_param at offset 0x40
     const int* mIdleCheckMin_s{};
     // static_param at offset 0x48
@@ -28,6 +34,23 @@ protected:
     const float* mRotAngle_m{};
     // map_unit_param at offset 0x60
     const float* mWaitTime_m{};
+    // 0x68: counts down while the stand-by child is active
+    f32 mIdleTimer{};
+    // 0x6c: duration of the next idle, in frames
+    s32 mIdleFrames{};
+    // 0x70: frames between idle checks, from mIdlePer_s
+    s32 mIdlePeriod{};
+    // 0x74: set when the random idle check passed and the idle should start
+    bool mStartIdle{};
+    // 0x78: counts down while the stand-by child is active; expires into the slacking child
+    f32 mIdleWaitTimer{};
+    // 0x7c: direction of the spin; negated every time the spin step counter wraps around
+    s8 mSpinDir{1};
+    // 0x7d: spin step counter
+    u8 mSpinStep{};
+    // 0x7e: set once the idle has started
+    bool mHasStartedIdle{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyWatchKeepingWait, 0x80);
 
 }  // namespace uking::ai
