@@ -118,9 +118,8 @@ private:
     mutable ModelShader mShader;  // 0x18
     /// The render state that was built from the material's render info.
     ModelRenderState mRenderState;  // 0x298
-    /// The material object (an nn::g3d::MaterialObj at 0x320) and the fields after it. It stays a
-    /// gap until the duplicate NintendoSDK placeholder of nn::g3d::MaterialObj is retired
-    /// (libfix:nn#forward-dup-placeholders), so that the nnware class can be embedded here.
+    /// The material object (an nn::g3d::MaterialObj at 0x320) and the fields after it; kept as a
+    /// raw gap because gsys reaches them through the model views.
     u8 _320[0x3b8 - 0x320];  // 0x320
     /// The uniform block that holds the material's shader parameters.
     agl::UniformBlock mUniformBlock;  // 0x3b8

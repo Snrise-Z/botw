@@ -26,14 +26,12 @@ SDKFoundation::InitializeArg::InitializeArg()
       mHeapOverride(nullptr), mArchivePath(nullptr), mSoundHeapBufferSize(0), mSoundPlayerCount(1),
       mSampleRate(32000), mWorkerCount(0x60), mStreamReadCacheSize(0x20000) {}
 
-// NON_MATCHING: the library headers for the embedded nn::atk members are laid out differently from
-// the game's, so the compiler emits different member offsets for the constructors and the
-// zero-initialised pointer block; the call sequence and every store are otherwise identical.
+// NON_MATCHING: the same sub-object constructors are called and the same members are stored with
+// the same values; the compiler only schedules the loads and the zero-initialising stores
+// differently, so the function comes out a few instructions shorter.
 SDKFoundation::SDKFoundation()
     : mSoundDataManager(), mFsSoundArchive(), mSoundArchivePlayer(), mSoundHeap() {}
 
-// NON_MATCHING: see the constructor; the member destructors are called at different offsets for
-// the same reason.
 SDKFoundation::~SDKFoundation() {
     finalize();
 }
