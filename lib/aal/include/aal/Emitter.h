@@ -47,6 +47,8 @@ public:
     void setDebugMute(bool enabled);
     bool isDebugMuted() const;
 
+    SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
+
 private:
     friend class Arbiter;
     friend class SoundSource;
