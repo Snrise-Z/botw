@@ -539,10 +539,6 @@ const char* getWeatherTypeEnumText(u32 weather_type);
 /// Finds the pane with the given name inside the layout.
 nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
 
-/// Hides @a pane and adds it to the UI manager's list of hidden panes.
-/// Does nothing if @a pane is null or already hidden.
-void hidePaneAndQueueMaybe(nn::ui2d::Pane* pane);
-
 /// Fills in the display info for the rune app with the given index.
 void getRuneAppDisplayInfo(s32 index, RuneAppDisplayInfo* info, s32 flag);
 
