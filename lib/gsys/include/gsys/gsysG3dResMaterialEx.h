@@ -118,11 +118,10 @@ private:
     mutable ModelShader mShader;  // 0x18
     /// The render state that was built from the material's render info.
     ModelRenderState mRenderState;  // 0x298
-    /// The material object and the fields around it. The decompiled sead::GraphicsContext of
-    /// mRenderState is four bytes longer than the original's, which moves the end of the render
-    /// state to 0x328, so the unnamed region is eight bytes shorter here than in the original
-    /// (where the material object sits at 0x320).
-    u8 _328[0x3b8 - 0x328];  // 0x328
+    /// The material object (an nn::g3d::MaterialObj at 0x320) and the fields after it. It stays a
+    /// gap until the duplicate NintendoSDK placeholder of nn::g3d::MaterialObj is retired
+    /// (libfix:nn#forward-dup-placeholders), so that the nnware class can be embedded here.
+    u8 _320[0x3b8 - 0x320];  // 0x320
     /// The uniform block that holds the material's shader parameters.
     agl::UniformBlock mUniformBlock;  // 0x3b8
     /// The index of the area environment the material is drawn with, or -1 if it uses none.
