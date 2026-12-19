@@ -110,8 +110,9 @@ public:
     void setMask(s32 reason);
 
     /// Refreshes the actions played on the actor's ELink and SLink user instances after the AI
-    /// changed the actor's current action.
-    void prepareAIChangeMaybe(const char* arg1, const char* arg2);
+    /// changed the actor's current action. @a name is the name of the action that the actor
+    /// entered and @a context is the name of the AI node that contains it.
+    void prepareAIChangeMaybe(const char* name, const char* context);
 
     /// Fills @a arg with the data xlink2 needs to create the actor's user instances.
     void initCreateArg(const ActorXLinkInstanceBuilder& builder,
