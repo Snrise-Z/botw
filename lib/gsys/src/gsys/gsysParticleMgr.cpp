@@ -4,6 +4,8 @@
 #include <mc/seadWorkerMgr.h>
 #include <nn/os.h>
 #include <nn/vfx/vfx_System.h>
+#include <nvn/nvn.h>
+#include <nvn/nvn_FuncPtrInline.h>
 #include <prim/seadTypedBitFlag.h>
 
 #include <cstring>
@@ -40,6 +42,8 @@ constexpr u8 cEmitterSetHighFlagMask = 0xc;
 }  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(ParticleMgr)
+
+ParticleMgr::~ParticleMgr() {}
 
 // NON_MATCHING: codegen only (748 vs 696 bytes). The core index is spilled to a different stack
 // slot, and this code counts the group loop down to a trip count instead of comparing the group
@@ -278,6 +282,20 @@ void ParticleMgr::BatchCalculationStreamOutEmitter(agl::DrawContext* draw_contex
     // The SDK takes the draw argument as an opaque pointer.
     mPtclSystem->BatchCalculationComputeShaderEmitter(draw_context->getCommandBuffer(),
                                                       const_cast<ParticleDrawArg*>(arg), param);
+}
+
+void ParticleMgr::setColorMask(agl::DrawContext* draw_context, u32 mask) {
+    NVNcommandBuffer* command_buffer =
+        draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+
+    NVNchannelMaskState state;
+    for (s32 i = 0; i < 8; ++i) {
+        const u32 channel_mask = mask >> (i * 4);
+        nvnChannelMaskStateSetChannelMask(&state, i, channel_mask & 1, (channel_mask >> 1) & 1,
+                                          (channel_mask >> 2) & 1, (channel_mask >> 3) & 1);
+    }
+
+    nvnCommandBufferBindChannelMaskState(command_buffer, &state);
 }
 
 // NON_MATCHING: codegen only (352 vs 372 bytes). The counter, the scene views and the view offset
