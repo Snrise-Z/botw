@@ -94,6 +94,14 @@ void calcRandomizedLaunchVelocityTowardTarget(sead::Vector3f* out_velocity,
                                               const sead::Vector3f* pitch_yaw_max, f32 speed,
                                               f32 gravity_y, f32 min_speed);
 
+/// Places the actor that @a handle references at @a pos with the rotation @a rot, sets its
+/// velocity from @a velocity and @a ang_vel and attaches it to @a carrier.
+void initCreatedActorTransformAndVelocity(ksys::act::BaseProcHandle* handle,
+                                          ksys::act::Actor* carrier, const sead::Vector3f* pos,
+                                          const sead::Matrix33f* rot,
+                                          const sead::Vector3f* velocity,
+                                          const sead::Vector3f* ang_vel);
+
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a grab_idx selects the grab
 /// point of the carrier that the actor is attached to (the helper at 0x71011db1e4 switches over
 /// the six grab point offsets).
