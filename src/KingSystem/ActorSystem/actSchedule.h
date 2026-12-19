@@ -50,6 +50,13 @@ public:
     sead::SafeString mDefaultTimelineName;      // 0x218
     sead::SafeString mNodeTimelineName;         // 0x228
     sead::SafeString mRainShelterTimelineName;  // 0x238
+
+    u8 _248[0xb0];  // 0x248..0x2f7
+
+    /// Schedule state flags; bit 1 is set while an animal timeline AI is driving the actor.
+    sead::BitFlag32 mFlags;  // 0x2f8
+    u8 _2fc[0x4];            // 0x2fc
 };
+KSYS_CHECK_SIZE_NX150(Schedule, 0x300);
 
 }  // namespace ksys::act

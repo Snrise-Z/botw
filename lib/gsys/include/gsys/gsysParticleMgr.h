@@ -17,7 +17,8 @@
 
 namespace agl {
 class DrawContext;
-}
+class TextureSampler;
+}  // namespace agl
 
 namespace sead {
 class Heap;
@@ -98,6 +99,11 @@ public:
     /// Runs the stream out calculation of the emitters of the given draw argument.
     void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
                                           const ParticleDrawArg* arg, u32 param);
+
+    /// Binds the texture and sampler of \a sampler to the descriptor slots of the vertex, pixel
+    /// and compute stages of the custom shader the particles are drawn with.
+    static void BindCustomShaderTexture(agl::DrawContext* draw_context, int index,
+                                        const agl::TextureSampler* sampler);
 
     /// Sets the channel write mask of the render targets the custom shader draws into:
     /// render target i writes the red, green, blue and alpha channels of the four bits at

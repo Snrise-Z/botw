@@ -18,6 +18,9 @@ public:
     bool search();
     void remove();
 
+    /// The name of the material or bone that was passed to search().
+    const sead::SafeString& getName() const { return mName; }
+
     static constexpr size_t getListNodeOffset() { return offsetof(IModelAccesssHandle, mListNode); }
 
 protected:
