@@ -82,4 +82,8 @@ s32 getNumSensorAttackInfo(ksys::act::Actor* actor);
 /// Returns @a actor's sensor attack info for the given @a index, or null if unavailable.
 SensorAttackInfo* getSensorAttackInfo(ksys::act::Actor* actor, s32 index);
 
+/// Returns the sensor attack info that dealt the most recent hit to @a actor, or null if there
+/// is none.
+SensorAttackInfo* getCurrentDamageAttackInfo(ksys::act::Actor* actor);
+
 }  // namespace uking::act
