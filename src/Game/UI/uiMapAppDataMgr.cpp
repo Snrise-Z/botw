@@ -198,7 +198,7 @@ void MapAppDataMgr::createMapMarkers(sead::Heap* heap) {
     if (!mMarkers.isEmpty()) {
         for (s32 i = 0; i < mMarkers.size(); ++i) {
             MapMarker* marker = mMarkers[i];
-            if (marker->mIconType > 0x11)
+            if (marker->mKind != 0x2b)
                 continue;
             if (auto* hero_dungeon_marker = sead::DynamicCast<MapMarkerHeroDungeon>(marker))
                 mHeroDungeonMarkers.pushBack(hero_dungeon_marker);
