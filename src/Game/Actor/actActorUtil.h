@@ -6,6 +6,7 @@
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actNoticedActorLinks.h"
+#include "Game/Actor/actOnGroundContact.h"
 #include "KingSystem/System/VFR.h"
 
 namespace sead {
@@ -193,12 +194,6 @@ s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& acce
 
 /// @return whether the horse accessed by @a accessor should be shown on the map.
 bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
-
-/// The world position and separating normal of one of an actor's ground contacts.
-struct OnGroundContact {
-    sead::Vector3f position;          // 0x00
-    sead::Vector3f separatingNormal;  // 0x0c
-};
 
 /// @return the ground contact with the given index of @a actor, or nullptr.
 OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
