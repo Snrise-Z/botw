@@ -2,6 +2,10 @@
 
 #include <basis/seadTypes.h>
 
+namespace ksys::xlink {
+class PropertyTable;
+}
+
 /// The game's XLink manager.
 /// Not decompiled yet; only the parts used by other decompiled code are declared here.
 class XLink {
@@ -17,4 +21,12 @@ private:
 public:
     /// SLink2 manager; the user instance resource list inside it is not modelled yet.
     void* mSlink2;  // 0x60
+
+private:
+    u8 _68[0xe8];  // 0x68
+
+public:
+    /// The per-actor-kind XLink property tables, indexed by the table index selected from the
+    /// actor's XLink setting.
+    ksys::xlink::PropertyTable** mPropertyTables;  // 0x150
 };

@@ -31,6 +31,10 @@ namespace uking::act {
 class PlayerBase;
 }
 
+namespace uking::ui {
+class StaminaGaugePart;
+}
+
 namespace uking {
 
 /// Restores the saved rune selection when the stage is unloaded.
@@ -172,6 +176,8 @@ public:
     KSYS_CHECK_SIZE_NX150(RemoteBombSlotsMaybe, 0x120);
 
 private:
+    friend class ui::StaminaGaugePart;
+
     int handleMessage(const ksys::Message& message) override;
 
     /// Bits of mStateFlags (0x90).

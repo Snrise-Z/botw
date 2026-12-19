@@ -124,6 +124,8 @@ target_sources(uking PRIVATE
   resOffsetReadFileDevice.h
   resPlacement.cpp
   resPlacement.h
+  resPlacementEntry.h
+  resPlacementTableHeader.h
   resResDerived.cpp
   resResDerived.h
   resResourceBinder.h
