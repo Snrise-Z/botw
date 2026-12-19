@@ -35,8 +35,7 @@ namespace uking::act {
 namespace {
 
 xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
-    return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
-                                                                 sizeof(xlink2::Event));
+    return &static_cast<xlink2::EventELink*>(event)->getDelayEmitParam();
 }
 
 bool isHandleValid(xlink2::Handle& handle) {
@@ -95,9 +94,8 @@ void setEffectMtx(xlink2::HandleELink& handle, const sead::Matrix34f& mtx) {
 /// Writes the two components of the emitter's emission scale that flag bit 10 applies (the third
 /// component is left as-is).
 void setEmissionScale(xlink2::EventELink::DelayEmitParam* param, f32 scale_x, f32 scale_y) {
-    auto& emissionScale = *reinterpret_cast<sead::Vector3f*>(&param->emissionIntervalScale + 4);
-    emissionScale.x = scale_x;
-    emissionScale.y = scale_y;
+    param->emissionScale.x = scale_x;
+    param->emissionScale.y = scale_y;
     param->flag1.setBit(10);
 }
 
@@ -345,12 +343,11 @@ void BeamBase::updateFromSource() {
     if (calcStartMtxFromSource(&mtx))
         mtx.getTranslation(mTailPos);
 
-    // The matrix is dead by now, so the original code reuses its storage for the start position.
-    auto* start = reinterpret_cast<sead::Vector3f*>(&mtx);
-    getStartPos(start);
+    sead::Vector3f start;
+    getStartPos(&start);
 
     sead::Vector3f tail = mTailPos;
-    updateTailEffect(*start, tail);
+    updateTailEffect(start, tail);
 }
 
 void BeamBase::updateStartPosFromSource() {
