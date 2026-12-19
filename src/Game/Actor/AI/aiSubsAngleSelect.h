@@ -15,7 +15,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mSubsAngle_s{};
     // static_param at offset 0x40
@@ -25,5 +31,6 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(SubsAngleSelect, 0x58);
 
 }  // namespace uking::ai
