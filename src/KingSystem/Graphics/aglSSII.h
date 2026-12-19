@@ -177,13 +177,11 @@ private:
 
     u32 mFlags;                       // 0x008
     sead::Buffer<Context> mContexts;  // 0x010
-    /// The graphics contexts the passes of the effect are drawn with. The original holds four of
-    /// them of 0x74 bytes each (at 0x20, 0x94, 0x108 and 0x17c); sead::GraphicsContext is 0x78
-    /// bytes in this tree, so the array ends 0x10 bytes later here.
-    sead::GraphicsContext mGraphicsContexts[4];  // 0x020
-    /// Padding up to the reduction level counts. In the original the contexts end at 0x1f0 and
-    /// the level values the passes of draw_() are drawn at sit between there and 0x208.
-    u8 _200[0x208 - 0x200];  // 0x200
+    /// The graphics contexts the passes of the effect are drawn with.
+    sead::GraphicsContext mGraphicsContexts[4];  // 0x020 (0x20, 0x94, 0x108, 0x17c)
+    /// Padding up to the reduction level counts; the level values the passes of draw_() are drawn
+    /// at sit here.
+    u8 _1f0[0x208 - 0x1f0];  // 0x1f0
     /// The number of reduction levels of the view and of the reflection reprojection.
     s32 mReduceLevelNum;  // 0x208
     s32 mRefLevelNum;     // 0x20c
