@@ -53,6 +53,7 @@ class PlacementMgr {
     PlacementMgr();
     virtual ~PlacementMgr();
 
+public:
     /// Objects collected by a traverse, grouped by the ActorFlag8 bit that is set on them (the
     /// first two groups are the pre-actors consumed by the mass renderer and the actors that are
     /// spawned directly).
@@ -160,8 +161,14 @@ public:
         TraverseInProgress = 0x4,
         /// Set while the placement thread is processing a message.
         ThreadBusy = 0x20,
+        /// Set once a traverse has collected pre-actors; read by threadTraverse to derive the
+        /// flags it passes to the placement tree traversal.
+        PreActorsCollected = 0x10,
         /// Set while maps are being streamed in; actor generation is held back until it clears.
         LoadingMaps = 0x200,
+        /// Set to keep the pre-actors of the previous traverse instead of clearing them before a
+        /// new traverse.
+        KeepPreActors = 0x2000,
         mDgnMerge = 0x1000,
         /// Set while the stage is being reset or torn down (stage unload, game over, player
         /// reset); placement actor generation is suppressed until it clears.
@@ -260,7 +267,12 @@ public:
     u8 _230[0x20];                  // 0x230
     /// One-byte marker allocated from the debug heap and only freed on teardown.
     void* mDebugHeapMarker;  // 0x250
-    u8 _258[0x20];           // 0x258
+    /// Set while a valid traverse point list is available for the next traverse.
+    u32 mTraversePointsValid;                 // 0x258
+    sead::Vector3f* mTraversePointPositions;  // 0x260
+    f32* mTraversePointDistances;             // 0x268
+    f32 mTraversePointMaxDistance;            // 0x270
+    s32 mNumTraversePoints;                   // 0x274
 
     /// Incremented by incrementCounter while a stage is unloaded.
     u32 mCounter;
@@ -279,11 +291,16 @@ public:
     sead::CriticalSection mCS{};
 
     u64 mStartTick;
-    u8 TEMP3[0x4c];
+    u8 TEMP3[0x38];  // 0x638
+    /// Y position used in place of the camera's Y when culling far models for a traverse point.
+    f32 mTraverseCullY;      // 0x670
+    bool mUseTraverseCullY;  // 0x674
+    u8 _675[0xf];            // 0x675
 
     sead::TypedBitFlag<MgrFlag, sead::Atomic<u32>> mFlags;
     bool mThreadStarted = false;
-    bool _689 = false;
+    /// Set while the far model cull manager must be used to cull traverse results.
+    bool mUseFarModelCullMgr = false;
     bool _68a = false;
     /// Bit 0: load StaticCompoundForAutoGenMU resources for dynamically loaded maps.
     u32 mAutoGenMUFlags;
@@ -292,7 +309,8 @@ public:
     u32 mJobType = 0;
     TraverseResults mTraverseResults[2];
     PlacementTree* mPlacementTree = nullptr;
-    u32 _7a8;
+    /// Placement tree cell index cached from the previous traverse.
+    u32 mCachedTraverseTreeIndex;  // 0x7a8
     gfx::MassRenderer* mMassRenderer = nullptr;
     act::ClusteredRenderer* mClusteredRenderer = nullptr;
     ksys::GameToolBase* mPlacementNavi = nullptr;

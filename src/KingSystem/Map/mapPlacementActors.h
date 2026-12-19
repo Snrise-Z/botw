@@ -94,12 +94,15 @@ public:
 
     enum class Flag {
         MapPassive = 0,
-        _1 = 1,
-        _2 = 2,
+        /// Set while the actor data is part of the first traverse result set.
+        TraverseResult0 = 1,
+        /// Set while the actor data is part of the second traverse result set.
+        TraverseResult1 = 2,
         _3 = 3,
         /// Required, together with MassRendererModelReady, for MassRenderer to instance the actor.
         MassRendererReady = 4,
-        _5 = 5,
+        /// Set while the actor data lies in the traverse area that is currently being processed.
+        InTraverseArea = 5,
         MassRendererModelReady = 6,
         _7 = 7,
         MapConstActive = 8,
@@ -173,8 +176,8 @@ public:
 
     sead::TypedLongBitFlag<64, Flag, sead::Atomic<u32>> mFlags;  // 0x00
     sead::TypedBitFlag<ActorFlag8, u8> mActorFlags8;             // 0x08
-    u8 _09 = 0;                                                  // 0x09
-    u8 _0a = 0xFF;                                               // 0x0a
+    u8 mSpawnState = 0;                                          // 0x09
+    u8 mModelState = 0xFF;                                       // 0x0a
     u8 mState = 0;                                               // 0x0b
     u8 _0c[4];                                                   // 0x0c
     ksys::res::Resource* mResource1 = nullptr;                   // 0x10
@@ -288,7 +291,7 @@ public:
     sead::OffsetList<PlacementActor> mActorModels;       // 0x2a8060
     sead::Mutex mEffectModelMutex;                       // 0x2a8078
     /// Placement objects of the three dragons, indexed by Dragon.
-    Object* mDragons[3];                                 // 0x2a80b8
+    Object* mDragons[3];  // 0x2a80b8
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 

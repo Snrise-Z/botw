@@ -8,8 +8,12 @@
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/ActorSystem/actVillagerMgr.h"
+#include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Graphics/gfxFarModelCullMgr.h"
 #include "KingSystem/Graphics/gfxMassRenderer.h"
+#include "KingSystem/Graphics/gfxSystem.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectGenGroup.h"
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementActors.h"
@@ -24,6 +28,22 @@ namespace ksys::map {
 
 /// No-op debug validation hook.
 void nullsub_3745(void* mgr, MapProperties* map_props);
+
+namespace {
+/// Splits a comma separated list of unit config names into tokens. The original inlines this at
+/// every call site, so force it to be inlined here as well.
+__attribute__((always_inline)) u8 parseNameList(sead::SafeArray<sead::FixedSafeString<64>, 32>& out,
+                                                const sead::SafeString& names) {
+    u8 count = 0;
+    const sead::SafeString delimiter(",");
+    const auto end = names.tokenEnd(delimiter);
+    for (auto it = names.tokenBegin(delimiter); it != end; ++it) {
+        it.get(&out[count]);
+        ++count;
+    }
+    return count;
+}
+}  // namespace
 
 /// Set by the stage code; only used to inform the debug manager about the new map properties.
 extern void* sSomeStageGlobal;
@@ -310,6 +330,370 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
     mMessage = 0;
     mJobType = 0;
     mFlags.reset(MgrFlag::ThreadBusy);
+}
+
+// NON_MATCHING: codegen-only differences throughout. This build keeps `this` and the loop
+// counters in different callee-saved registers, lays out the stack frame differently (0xb0 vs
+// 0x90), schedules the sead string tokenisation and the object loops differently and uses the
+// helpers on Object/PlacementTree/PtrArray where the original open-codes the equivalent. The set
+// of objects, flags, name lists and messages that are processed, and their order, is identical.
+void PlacementMgr::threadTraverse(s32 idx) {
+    mFlags.set(MgrFlag::TraverseInProgress);
+
+    // Clear the traverse markers of every actor data entry.
+    for (s32 i = 0; i < mPlacementActors->mActorDataMapSize; ++i) {
+        auto& data = mPlacementActors->mActorData[i];
+        data.mFlags.resetBit(static_cast<ActorData::Flag>(idx + 1));
+        data.mFlags.resetBit(ActorData::Flag::InTraverseArea);
+    }
+
+    const u32 mgr_flags = mFlags.getDirect();
+    u32 traverse_flags;
+    if ((mgr_flags & u32(MgrFlag::KeepPreActors)) == 0) {
+        traverse_flags = ((mgr_flags >> 4) & 1) ^ 0xff;
+        mTraverseResults[mTraverseResultIdx].pre_actors.clear();
+    } else {
+        traverse_flags = 0xfe;
+    }
+    traverse_flags ^= (mgr_flags >> 2) & 2;
+
+    auto& results = mTraverseResults[idx];
+    results.actors.clear();
+    results.undispCutOrPreActorXLinkOrChemicalObjects.clear();
+    results.flag1Objects.clear();
+    results.canGetPouchObjects.clear();
+    results.hasCreateOrDeleteLinkObjects.clear();
+    results.dragon_item_drop_targets.clear();
+    results.treeOrBushObjects.clear();
+
+    s32 num_points = 0;
+    sead::SafeArray<sead::Vector3f, 64> positions;
+    sead::SafeArray<f32, 64> distances;
+    {
+        const auto lock = sead::makeScopedLock(mCS);
+        num_points = mNumTraversePoints;
+        for (s32 i = 0; i < num_points; ++i) {
+            positions[i] = mTraversePointPositions[i];
+            distances[i] = mTraversePointDistances[i];
+        }
+    }
+
+    if (num_points < 1) {
+        // No traverse points: spawn around the camera instead.
+        sead::Vector3f cull_pos = mCameraPos;
+        if (mUseTraverseCullY)
+            cull_pos.y = mTraverseCullY;
+
+        sead::Buffer<int>* load_data = nullptr;
+        s32 far_field = 0;
+        if (mUseFarModelCullMgr) {
+            auto* cull = gfx::System::instance()->getFarModelCullMgr();
+            load_data = cull->callLoadData(cull_pos);
+            far_field = cull->getSortedCount();
+        }
+
+        mPlacementTree->checkSpawnStuff(1, &results, this, mCachedTraverseTreeIndex, traverse_flags,
+                                        &mCameraPos, load_data, 30.0f, far_field, -1);
+    } else {
+        const f32 max_distance = mTraversePointMaxDistance;
+        const s32 sort_disabled = static_cast<s32>(mStartTick);
+
+        // Find the last point that is already within the activation distance.
+        s32 start = 0;
+        for (s32 i = 0; i < num_points; ++i) {
+            if (max_distance <= distances[i])
+                break;
+            start = i;
+        }
+
+        for (s32 i = start; i < num_points; ++i) {
+            if (distances[i] < max_distance + 1000.0f) {
+                sead::Vector3f pos = positions[i];
+                pos.x = sead::Mathf::clamp(pos.x, -4999.0f, 4999.0f);
+                pos.z = sead::Mathf::clamp(pos.z, -3999.0f, 3999.0f);
+
+                const s32 tree_index =
+                    mPlacementTree->calcIndexFromPosition(pos, mPlacementTree->mBuffer.size() - 1);
+                auto* cull = gfx::System::instance()->getFarModelCullMgr();
+                auto* load_data = cull->callLoadData(pos);
+                mPlacementTree->checkSpawnStuff(1, &results, this, tree_index, traverse_flags, &pos,
+                                                load_data, 30.0f, cull->getSortedCount(), i);
+            }
+        }
+
+        if (sort_disabled == 0) {
+            const sead::Vector3f& origin = positions[start];
+            const s32 size = results.pre_actors.size();
+            for (s32 i = 0; i < size; ++i) {
+                for (s32 j = i + 1; j < size; ++j) {
+                    Object* a = results.pre_actors[i];
+                    Object* b = results.pre_actors[j];
+                    const sead::Vector3f& at = a->getTranslate();
+                    const sead::Vector3f& bt = b->getTranslate();
+                    const f32 a_dist = (at.x - origin.x) * (at.x - origin.x) +
+                                       (at.z - origin.z) * (at.z - origin.z);
+                    const f32 b_dist = (bt.x - origin.x) * (bt.x - origin.x) +
+                                       (bt.z - origin.z) * (bt.z - origin.z);
+                    if (b_dist < a_dist)
+                        results.pre_actors.swap(i, j);
+                }
+            }
+        }
+    }
+
+    // mStr1..mStr3 are comma separated unit config name lists read by the placement area manager.
+    // The first one selects pre-actors that must be kept in the first 3200 entries.
+    {
+        sead::FixedSafeString<256> names;
+        {
+            const auto lock = sead::makeScopedLock(mCS);
+            names = mStr3;
+        }
+        if (!names.isEmpty()) {
+            sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
+            const u8 count = parseNameList(tokens, names);
+            auto& pre_actors = results.pre_actors;
+            const s32 size = pre_actors.size();
+            if (size > 0xc80 && count != 0) {
+                s32 dst = 0xc80;
+                for (s32 i = 0xc80; i < size; ++i) {
+                    Object* obj = pre_actors[i];
+                    for (u8 t = 0; t < count; ++t) {
+                        if (sead::SafeString(obj->getUnitConfigName()).findIndex(tokens[t]) == -1)
+                            continue;
+                        if (dst < size && dst > 0) {
+                            --dst;
+                            pre_actors.swap(dst, i);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Register the objects that were marked as registered during the last frame.
+    for (s32 i = 0; i < mNumRegisteredObjects; ++i) {
+        Object* obj = mRegisteredObjects[i];
+        if (results.actors.indexOf(obj) == -1)
+            results.actors.pushBack(obj);
+    }
+
+    // Add the dragons and their LOD objects.
+    for (int d = 0; d < 3; ++d) {
+        Object* dragon = mPlacementActors->mDragons[d];
+        if (dragon == nullptr || dragon->getTranslate().y <= 0.0f)
+            continue;
+
+        results.actors.pushBack(dragon);
+        if (Object* lod = dragon->getPlacementLODLinkObj_0())
+            results.actors.pushBack(lod);
+    }
+
+    // The second name list brings the LOD objects linked from pre-actors to the front.
+    {
+        sead::FixedSafeString<256> names;
+        {
+            const auto lock = sead::makeScopedLock(mCS);
+            names = mStr2;
+        }
+        if (!names.isEmpty()) {
+            sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
+            const u8 count = parseNameList(tokens, names);
+            auto& pre_actors = results.pre_actors;
+            if (pre_actors.size() > 0) {
+                if (count != 0) {
+                    for (s32 i = 0; i < pre_actors.size(); ++i) {
+                        Object* lod = pre_actors[i]->findPlacementLODLinkObject_0(nullptr);
+                        if (lod == nullptr)
+                            continue;
+
+                        bool matched = false;
+                        for (u8 t = 0; t < count; ++t) {
+                            if (tokens[t].isEmpty())
+                                continue;
+                            if (sead::SafeString(lod->getUnitConfigName()).findIndex(tokens[t]) !=
+                                -1) {
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (!matched)
+                            continue;
+
+                        const s32 found = pre_actors.search(lod);
+                        if (found == -1) {
+                            lod->getFlags0().reset(Object::Flag0::LinkTagResolved);
+                            pre_actors.replace(i, lod);
+                        } else if (found > i) {
+                            pre_actors.swap(i, found);
+                        }
+                    }
+                } else {
+                    for (s32 i = 0; i < pre_actors.size(); ++i)
+                        pre_actors[i]->findPlacementLODLinkObject_0(nullptr);
+                }
+            }
+        }
+    }
+
+    // The third name list marks the matching pre-actors as link tag resolved.
+    {
+        sead::FixedSafeString<256> names;
+        {
+            const auto lock = sead::makeScopedLock(mCS);
+            names = mStr1;
+        }
+        if (!names.isEmpty()) {
+            sead::SafeArray<sead::FixedSafeString<64>, 32> tokens;
+            const u8 count = parseNameList(tokens, names);
+            auto& pre_actors = results.pre_actors;
+            const s32 size = pre_actors.size();
+            if (size > 0 && count != 0) {
+                for (s32 i = 0; i < size; ++i) {
+                    Object* obj = pre_actors[i];
+                    for (u8 t = 0; t < count; ++t) {
+                        if (sead::SafeString(obj->getUnitConfigName()).findIndex(tokens[t]) != -1) {
+                            obj->getFlags0().set(Object::Flag0::LinkTagResolved);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    const s16 next_id = mNextObjectId;
+    ++mNextObjectId;
+
+    // Update the generation groups of the actors.
+    {
+        auto& actors = results.actors;
+        for (s32 i = 0; i < actors.size(); ++i) {
+            Object* obj = actors[i];
+            if (obj->getHardModeFlags().isOff(Object::HardModeFlag::ActorCreated))
+                continue;
+
+            if (obj->hasGenGroup()) {
+                GenGroup* group = obj->getLinkData()->mGenGroup;
+                if (group != nullptr && group->hasNoObjectWithId(&next_id)) {
+                    const u32 flag = 0;
+                    group->changeHardModeFlag(flag, false);
+                }
+            } else if (obj->getId() != next_id) {
+                obj->getHardModeFlags().reset(Object::HardModeFlag::ActorCreated);
+            }
+        }
+    }
+
+    // Register every pre-actor and update its actor data.
+    {
+        auto& pre_actors = results.pre_actors;
+        for (s32 i = 0; i < pre_actors.size(); ++i) {
+            Object* obj = pre_actors[i];
+            auto& data = mPlacementActors->mActorData[obj->getActorDataIdx()];
+
+            if (data.mFlags.isOnBit(ActorData::Flag::IsGrassCut)) {
+                if (obj->getId() != next_id)
+                    obj->getFlags0().reset(Object::Flag0::PendingDelete);
+                const sead::Vector3f pos = obj->getTranslate();
+                if (obj->getFlags0().isOff(Object::Flag0::PendingDelete)) {
+                    if (isInWater(pos))
+                        obj->getFlags0().set(Object::Flag0::PendingDelete);
+                } else {
+                    if (!isUnderWater(pos))
+                        obj->getFlags0().reset(Object::Flag0::PendingDelete);
+                }
+            }
+
+            if (obj->getId() != next_id) {
+                obj->setFadeCounter(0);
+                if (obj->shouldRevive() &&
+                    obj->getFlags0().isOff(Object::Flag0::IgnoreStaticCompound)) {
+                    if (obj->getFlags0().isOff(Object::Flag0::StaticCompoundInstanceEnabled) &&
+                        obj->getStaticCompoundActorId() >= 0) {
+                        if (data.mFlags.isOnBit(ActorData::Flag::MapConstActive)) {
+                            auto& map = mPlacementMapMgr->getMap(obj->getIdx());
+                            map.setStaticCompoundInstanceEnabled(obj, true);
+                        }
+                    }
+                    auto4(obj, true);
+                }
+            }
+
+            data.mSpawnState = 0;
+            data.mModelState = 0xff;
+            if (idx + 1 < 0x40)
+                data.mFlags.setBit(static_cast<ActorData::Flag>(idx + 1));
+            obj->setId(mNextObjectId);
+        }
+    }
+
+    // Mark the remaining result arrays as seen in this traverse.
+    sead::PtrArray<Object>* lists[8] = {
+        &results.pre_actors,
+        &results.actors,
+        &results.undispCutOrPreActorXLinkOrChemicalObjects,
+        &results.flag1Objects,
+        &results.canGetPouchObjects,
+        &results.hasCreateOrDeleteLinkObjects,
+        &results.dragon_item_drop_targets,
+        &results.treeOrBushObjects,
+    };
+
+    for (s32 arr = 1; arr < 8; ++arr) {
+        auto& list = *lists[arr];
+        const s32 size = list.size();
+        if (size < 1)
+            continue;
+
+        const bool mark_actor_data = arr == 3 && idx + 1 < 0x40;
+        if (arr == 1) {
+            for (s32 i = 0; i < size; ++i) {
+                Object* obj = list[i];
+                auto& data = mPlacementActors->mActorData[obj->getActorDataIdx()];
+                if (data.mFlags.isOffBit(ActorData::Flag::IsGrassCut)) {
+                    obj->setId(mNextObjectId);
+                    continue;
+                }
+
+                if (obj->getId() != next_id)
+                    obj->getFlags0().reset(Object::Flag0::PendingDelete);
+                const sead::Vector3f pos = obj->getTranslate();
+                if (obj->getFlags0().isOff(Object::Flag0::PendingDelete)) {
+                    if (isInWater(pos))
+                        obj->getFlags0().set(Object::Flag0::PendingDelete);
+                } else {
+                    if (!isUnderWater(pos))
+                        obj->getFlags0().reset(Object::Flag0::PendingDelete);
+                }
+
+                obj->setId(mNextObjectId);
+                if (mark_actor_data)
+                    data.mFlags.setBit(static_cast<ActorData::Flag>(idx + 1));
+            }
+        } else {
+            for (s32 i = 0; i < size; ++i) {
+                Object* obj = list[i];
+                obj->setId(mNextObjectId);
+                if (mark_actor_data)
+                    mPlacementActors->mActorData[obj->getActorDataIdx()].mFlags.setBit(
+                        static_cast<ActorData::Flag>(idx + 1));
+            }
+        }
+    }
+
+    eco::Ecosystem::instance()->getLevelSensor()->calculatePoints();
+    mTraversePointsValid = 0;
+    mFlags.reset(MgrFlag::TraverseInProgress);
+
+    if (mStatus == Status::WaitingForFirstTraverse) {
+        mStatus = Status::WaitingForSecondTraverse;
+    } else if (mStatus == Status::WaitingForSecondTraverse) {
+        mStatus = Status::WaitingForUnload;
+    }
+
+    if (mLoadState == 2)
+        mLoadState = 3;
 }
 
 bool PlacementMgr::invoked1(void* arg) {
