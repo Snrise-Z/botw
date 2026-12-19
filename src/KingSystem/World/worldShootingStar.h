@@ -1,9 +1,9 @@
 #pragma once
 
-#include <codec/seadHashCRC32.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
+#include "KingSystem/World/worldShootingStarKey.h"
 
 namespace ksys::act {
 class InstParamPack;
@@ -45,19 +45,6 @@ public:
     bool mHasSpawnedActor;         // 0x89
 };
 KSYS_CHECK_SIZE_NX150(ShootingStar, 0x90);
-
-/// Identifies a shooting star entry by its ID string.
-struct ShootingStarKey {
-    /// Cached hash of @a mId, so that entries can be compared cheaply.
-    u32 mIdHash = 0;       // 0x00
-    sead::SafeString mId;  // 0x08
-
-    void setKey(const sead::SafeString& id) {
-        mId = id;
-        mIdHash = sead::HashCRC32::calcStringHash(id);
-    }
-};
-KSYS_CHECK_SIZE_NX150(ShootingStarKey, 0x18);
 
 /// Returns the shooting star entry whose ID matches @a key, or null if there is none.
 /// (0x71010d0464, not decompiled yet; only its signature is known.)
