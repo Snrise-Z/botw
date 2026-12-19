@@ -24,6 +24,7 @@ class GlareFilter;
 }  // namespace agl::pfx
 
 namespace agl::env {
+class CubeMapMgr;
 class EnvObjMgr;
 class EnvObjSetMgr;
 }  // namespace agl::env
@@ -131,6 +132,8 @@ public:
     void copyForSSIIReprojection(agl::DrawContext* draw_context, ModelSceneContext* context,
                                  const RenderBufferContext& buffer_context) const;
     bool isCubeMapReady() const;
+    /// The cube map manager of the scene, or nullptr when the scene has no cube maps.
+    agl::env::CubeMapMgr* getCubeMapMgr();
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);

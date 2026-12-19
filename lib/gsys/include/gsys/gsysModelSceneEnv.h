@@ -91,6 +91,7 @@ public:
         /// are taken from, indexed by the type indices above.
         const ksys::res::GParamListObject* mLabelParams[0x30];  // 0x10
     };
+    KSYS_CHECK_SIZE_NX150(AreaEnvGetter, 0x190);
 
     /// A set of environment parts. Parts sets that hold binary or string data are created as
     /// derived classes which override the processing steps below.

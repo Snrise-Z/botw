@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadPtrArray.h>
 #include <environment/aglEnvObjBuffer.h>
 #include <math/seadMatrix.h>
 
@@ -29,11 +30,7 @@ class LightMap {
 public:
     /// Returns the light map index the sub entry \a index maps to. Entry 0 is the light map
     /// itself, the higher entries address its sub light maps.
-    s32 getIndex(s32 index) const {
-        if (index == 0)
-            return mLightMapIndex;
-        return mSubLightMaps[index - 1]->mLightMapIndex;
-    }
+    s32 getIndex(s32 index) const;
 
     u8 _00[0xa8];
     /// The name of the light map.
@@ -48,13 +45,17 @@ public:
     u8 mFlags;                       // 0x428
     u8 mLightMapIndex;               // 0x429
     u8 _42a[0x7c8 - 0x42a];
-    /// The number of sub light maps of this light map.
-    s32 mSubLightMapNum;  // 0x7c8
     /// The sub light maps of this light map.
-    LightMap** mSubLightMaps;  // 0x7d0
+    sead::PtrArray<LightMap> mSubLightMaps;  // 0x7c8
     u8 _7d8[0xa30 - 0x7d8];
 };
 KSYS_CHECK_SIZE_NX150(LightMap, 0xa30);
+
+inline s32 LightMap::getIndex(s32 index) const {
+    if (index == 0)
+        return mLightMapIndex;
+    return mSubLightMaps[index - 1]->mLightMapIndex;
+}
 
 /// The light map manager. The real class lives in Nintendo's agl library, which is not part of
 /// this repository, so only the interface and the size the decompiled callers need are declared
