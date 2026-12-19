@@ -116,6 +116,9 @@ public:
     /// Returns the number of stamp places that are still free.
     s32 countFreeMarkers() const;
 
+    /// Returns the map pin with the given index, or null if the index is out of range.
+    MapMarker* getMapPinByIdx(s32 idx) const;
+
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x120 - 0x28];
