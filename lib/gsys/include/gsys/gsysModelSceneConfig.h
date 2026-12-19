@@ -155,6 +155,7 @@ public:
 
 private:
     friend class ModelSceneConfigList;
+    friend class ModelSceneFx;
 
     agl::utl::IParameterObj mInitOnlyParamObj;
     agl::env::EnvObjMgr::InitArg mEnvObjMgrInitArg;
