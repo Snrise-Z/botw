@@ -16,6 +16,10 @@ public:
         /* 0xb0 */ u32 mState{};
         /* 0xb4 */ bool mIsChemicalVanished{};
         /* 0xb5 */ u8 _b5[0x3]{};
+
+        /// Restores the part's chemical power and animation to their initial state.
+        /// The body (0x71007086ac) has not been decompiled yet; only its signature is known.
+        void reset();
     };
     KSYS_CHECK_SIZE_NX150(Part, 0xb8);
 
