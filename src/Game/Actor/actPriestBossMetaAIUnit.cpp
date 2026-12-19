@@ -216,14 +216,16 @@ void PriestBossMetaAIUnit::pushEntryIndexPair(s32 index_a, s32 index_b) {
     mEntryIndexPairs.pushBack({index_a, index_b});
 }
 
-// NON_MATCHING: the second comparison is materialised as a boolean value instead of being
-// branched on, and the required count is not reloaded; the returned value is identical.
+// NON_MATCHING: the comparison result is materialised with a conditional select instead of a
+// branch to the true case; the returned value is identical.
 bool PriestBossMetaAIUnit::isIronBallHitCountReachedMaybe() const {
     if (mIronBallHitCountRequired < 1)
         return false;
-    if (mIronBallHitCount < mIronBallHitCountRequired)
-        return false;
-    return true;
+
+    // The original reloads the threshold here; the volatile reference stops the compiler from
+    // reusing the value it read for the check above.
+    volatile const s32& required = mIronBallHitCountRequired;
+    return mIronBallHitCount >= required;
 }
 
 bool PriestBossMetaAIUnit::isAttackStartTimeMaybe() const {
