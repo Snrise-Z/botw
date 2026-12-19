@@ -124,7 +124,7 @@ private:
         // No data members.
     };
 
-    Listener* _28 = nullptr;                            // 0x28
+    Listener* mListener = nullptr;                      // 0x28
     u32 _30 = 0;                                        // 0x30
     Input mInput;                                       // 0x38
     InputFlags mInputFlags;                             // 0x90
@@ -152,5 +152,12 @@ KSYS_CHECK_SIZE_NX150(Controller, 0x140);
 
 /// Returns the sead controller that is currently accepting input, or nullptr if there is none.
 sead::Controller* getSeadController();
+
+/// Empty hooks that Controller::init() calls inside the controller's heap scope, immediately before
+/// it allocates the controller's listener object. They do nothing in release builds.
+/// The original functions are unnamed nullsubs (0x7101267114 and 0x7101267118), so the names are
+/// inferred from their only call site.
+void prepareControllerListener();
+void prepareControllerListener2();
 
 }  // namespace ksys::frm
