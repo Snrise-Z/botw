@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionAtOnWaitNoHitRope.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/physDefines.h"
+
 namespace uking::action {
 
 AtOnWaitNoHitRope::AtOnWaitNoHitRope(const InitArg& arg) : AtOnWait(arg) {}
@@ -11,6 +16,9 @@ bool AtOnWaitNoHitRope::init_(sead::Heap* heap) {
 }
 
 void AtOnWaitNoHitRope::enter_(ksys::act::ai::InlineParamPack* params) {
+    if (auto* body = getActor()->getRigidBodyByName(uking::act::getStr_Atk().cstr()))
+        body->enableContactLayer(ksys::phys::ContactLayer::SensorRope);
+
     AtOnWait::enter_(params);
 }
 

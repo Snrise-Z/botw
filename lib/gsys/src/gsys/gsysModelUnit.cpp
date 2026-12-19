@@ -17,12 +17,20 @@
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysModelUnitCallbackArg.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "gsys/gsysModelViewData.h"
 #include "gsys/gsysModelViewInfo.h"
 #include "gsys/gsysModelViewLodData.h"
 
 namespace gsys {
+
+/// Whether the draw object stream stores per-instance records instead of a list of draw object
+/// pointers; the stream is only ever opened with this enabled while the draw objects are not
+/// z-sorted.
+__attribute__((visibility("hidden"))) bool sStoreDrawObjRecords = true;
+/// Whether the draw objects that are queued into the stream are marked visible.
+__attribute__((visibility("hidden"))) bool sDrawObjStreamVisible = false;
 
 // NON_MATCHING: the member initialization is scheduled in a different order and the unit bound
 // vector is materialized differently; the logic is identical.
@@ -43,7 +51,8 @@ ModelUnit::ModelUnit() : mName("モデル") {
     mDrawArray = nullptr;
     mQueueData = nullptr;
     mOcclusionQuery = nullptr;
-    mUnitBound = sead::Vector4f::zero;
+    mUnitBound.mCenter = sead::Vector3f::zero;
+    mUnitBound.mRadius = 0.0f;
     mUnitBoundPtr = &mUnitBound;
     mViewMaterialInfo = nullptr;
     mViewData = nullptr;
@@ -571,7 +580,7 @@ bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
     }
 
     gatherVisibleModelRenderUnit();
-    mUnitBoundPtr->w = 1.0f;
+    mUnitBoundPtr->mRadius = 1.0f;
     mShapeNum = getShapeNum();
     return true;
 }
@@ -599,6 +608,24 @@ void ModelUnit::copyBoneWorldMatrixTo(ModelUnit* target) const {
         getBoneWorldMatrix(&matrix, i);
         target->setBoneWorldMatrix(matrix, i);
     }
+}
+
+void ModelUnit::setMaterialVisible(int, bool) {}
+
+bool ModelUnit::isMaterialVisible(int) const {
+    return true;
+}
+
+sead::SafeString ModelUnit::getName() const {
+    return sead::SafeString::cEmptyString;
+}
+
+void ModelUnit::setDebugTag(const sead::SafeStringBase<char>& tag) {
+    mName = tag;
+}
+
+int ModelUnit::getViewNum() const {
+    return 1;
 }
 
 void ModelUnit::setXluZPrePassID(int id) {
@@ -630,9 +657,13 @@ void ModelUnit::enableUserQueueFlag(int flag_index, bool enable) {
 }
 
 void ModelUnit::calcBoundAABB(sead::BoundBox3f* aabb, bool) const {
-    const float w = mUnitBoundPtr->w;
-    aabb->setMin(sead::Vector3f(mUnitBoundPtr->x - w, mUnitBoundPtr->y - w, mUnitBoundPtr->z - w));
-    aabb->setMax(sead::Vector3f(w + mUnitBoundPtr->x, w + mUnitBoundPtr->y, w + mUnitBoundPtr->z));
+    const float radius = mUnitBoundPtr->mRadius;
+    aabb->setMin(sead::Vector3f(mUnitBoundPtr->mCenter.x - radius,
+                                mUnitBoundPtr->mCenter.y - radius,
+                                mUnitBoundPtr->mCenter.z - radius));
+    aabb->setMax(sead::Vector3f(radius + mUnitBoundPtr->mCenter.x,
+                                radius + mUnitBoundPtr->mCenter.y,
+                                radius + mUnitBoundPtr->mCenter.z));
 }
 
 void ModelUnit::enableRenderOption(ModelEnum::RenderOption option, bool enable) {
@@ -807,7 +838,7 @@ template <bool B0, bool B1, bool B2, bool B3>
 u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult* result,
                             ModelScene* scene, u32 visibility_mask, u32 opt, int lod,
                             const BranchArg& arg) {
-    sead::Vector4f* bound = mUnitBoundPtr;
+    const sead::Sphere<sead::Vector3f>* bound = mUnitBoundPtr;
 
     u32 planar = 0;
     if (mQueueFlags & 1) {
@@ -855,28 +886,26 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                     culled = true;
             } else {
                 f32 lod_distance = sead::Mathf::maxNumber();
-                f32 z = culling->mViewMatrix.m[2][0] * bound->x +
-                        culling->mViewMatrix.m[2][1] * bound->y +
-                        culling->mViewMatrix.m[2][2] * bound->z + culling->mViewMatrix.m[2][3];
+                f32 z = culling->mViewMatrix.m[2][0] * bound->mCenter.x +
+                        culling->mViewMatrix.m[2][1] * bound->mCenter.y +
+                        culling->mViewMatrix.m[2][2] * bound->mCenter.z +
+                        culling->mViewMatrix.m[2][3];
                 view_info->mValue2 = z;
                 if (z < 0.0f)
-                    lod_distance = -(bound->w * culling->mLodDistanceScale) / z;
+                    lod_distance = -(bound->mRadius * culling->mLodDistanceScale) / z;
                 view_info->mValue = lod_distance;
 
                 if (B1) {
-                    if (!culling->isInsideExceptFar(reinterpret_cast<const sead::Vector3f&>(*bound),
-                                                    bound->w, z)) {
+                    if (!culling->isInsideExceptFar(bound->mCenter, bound->mRadius, z)) {
                         entry->mCullingFlags &= ~(1u << mFrustumCullingIndex);
                     }
                     if (planar) {
                         agl::cull::ViewFrustumCulling* extra = data.mFrustumCulling[1];
-                        f32 extra_z = extra->mViewMatrix.m[2][0] * bound->x +
-                                      extra->mViewMatrix.m[2][1] * bound->y +
-                                      extra->mViewMatrix.m[2][2] * bound->z +
+                        f32 extra_z = extra->mViewMatrix.m[2][0] * bound->mCenter.x +
+                                      extra->mViewMatrix.m[2][1] * bound->mCenter.y +
+                                      extra->mViewMatrix.m[2][2] * bound->mCenter.z +
                                       extra->mViewMatrix.m[2][3];
-                        if (!extra->isInsideExceptFar(
-                                reinterpret_cast<const sead::Vector3f&>(*bound), bound->w,
-                                extra_z)) {
+                        if (!extra->isInsideExceptFar(bound->mCenter, bound->mRadius, extra_z)) {
                             entry->mCullingFlags &= ~2u;
                         }
                     }
@@ -885,9 +914,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                 if (entry->mRenderFlags & 0x20) {
                     if (B2 && !B0) {
                         const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
-                            data.mViewIndex,
-                            reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound), lod,
-                            view_info->mValue, mDepthShadowCascade);
+                            data.mViewIndex, *bound, lod, view_info->mValue, mDepthShadowCascade);
                         entry->mCullingFlags =
                             (entry->mCullingFlags & ~0x78u) | (static_cast<u32>(cascade) << 3);
                         entry->mRenderFlags |= static_cast<u32>(cascade) & 0xf;
@@ -900,11 +927,9 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
                     entry->mCullingFlags = 0;
                     culled = true;
                 } else {
-                    view_info->calcLodLevel(
-                        lod_num, lod_data.mLod, *culling,
-                        reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound),
-                        data.mDistance);
-                    entry->mMinDepth = view_info->mValue2 + bound->w;
+                    view_info->calcLodLevel(lod_num, lod_data.mLod, *culling, *bound,
+                                            data.mDistance);
+                    entry->mMinDepth = view_info->mValue2 + bound->mRadius;
                     entry->mMaxDepth = view_info->mValue;
                     if (B3 && entry->mMinDepth < data.mDepthThreshold)
                         entry->mOcclusionFlags = 0x80000000;
@@ -986,6 +1011,185 @@ template u32 ModelUnit::calcCulling_<true, true, true, false>(ModelViewData*, in
 template u32 ModelUnit::calcCulling_<true, true, true, true>(ModelViewData*, int, ModelQueueResult*,
                                                              ModelScene*, u32, u32, int,
                                                              const BranchArg&);
+
+// NON_MATCHING: register allocation and instruction scheduling differ in every instantiation;
+// every branch, count and value written is identical.
+template <bool tFirst, bool tFrustum, bool tShadow, bool tOcclusionQuery>
+bool ModelUnit::calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 opt, int lod) {
+    ModelUnitDrawArray* draw_array = mDrawArray;
+    ModelDrawObj** draw_objs = static_cast<ModelDrawObj**>(draw_array->mDrawData);
+    ModelViewData* view_data = result->mUnit;
+    const u16 view_index = view_data->mViewIndex;
+    agl::cull::ViewFrustumCulling* frustum_culling =
+        view_data->mFrustumCulling[mFrustumCullingIndex];
+
+    u32 culling_flags = result->mCullingFlags;
+    result->mCullingFlags = 0;
+
+    const int lod_num = (opt & 4) != 0 ? mNumLods : 1;
+
+    ModelUnitDrawArray::DrawStream* draw_stream = draw_array->mNumDrawStreams > view_index ?
+                                                      &draw_array->mDrawStreams[view_index] :
+                                                      draw_array->mDrawStreams;
+    ModelDrawObjStream& stream = draw_stream->mStream;
+    stream.begin(sStoreDrawObjRecords & ~draw_array->isZSortEnabled(), sDrawObjStreamVisible, lod);
+
+    const bool has_callback = static_cast<bool>(mCallback);
+    ModelUnitCallbackArg arg;
+    if (tFirst) {
+        arg.mType = 1;
+        arg.mUnit = this;
+        arg.mDrawObj = nullptr;
+        arg.mUserData = nullptr;
+        arg.mViewIndex = -1;
+    }
+
+    sead::Vector3f bound_min;
+    sead::Vector3f bound_max;
+
+    const int count = draw_array->getSize();
+    for (int i = 0; i < count; ++i) {
+        ModelDrawObj* draw_obj = draw_objs[i];
+        const sead::Sphere<sead::Vector3f>& bound = draw_obj->mOcclusionQuery.mSphere;
+        const sead::Vector3f& center = bound.mCenter;
+        const float radius = bound.mRadius;
+
+        if (tFirst) {
+            if (has_callback && (draw_obj->mFlags & 4) != 0) {
+                arg.mDrawObj = draw_obj;
+                mCallback(arg);
+            }
+
+            if ((draw_obj->mFlags & 2) != 0 ||
+                draw_array->mFlags.isOn(ModelUnitDrawArray::Flag::LocalMatrixUpdate)) {
+                draw_obj->updateMtx(mUnitBoundPtr->mCenter, mUnitBoundPtr->mRadius,
+                                    draw_array->mMatrix);
+            }
+
+            const sead::Vector3f obj_min(center.x - radius, center.y - radius, center.z - radius);
+            const sead::Vector3f obj_max(center.x + radius, center.y + radius, center.z + radius);
+            if (i == 0) {
+                bound_min = obj_min;
+                bound_max = obj_max;
+            } else {
+                bound_min.x = obj_min.x < bound_min.x ? obj_min.x : bound_min.x;
+                bound_min.y = obj_min.y < bound_min.y ? obj_min.y : bound_min.y;
+                bound_min.z = obj_min.z < bound_min.z ? obj_min.z : bound_min.z;
+                bound_max.x = obj_max.x > bound_max.x ? obj_max.x : bound_max.x;
+                bound_max.y = obj_max.y > bound_max.y ? obj_max.y : bound_max.y;
+                bound_max.z = obj_max.z > bound_max.z ? obj_max.z : bound_max.z;
+            }
+
+            if (draw_obj->mDynamicEnvInfo != nullptr && (draw_obj->mFlags & 1) != 0 &&
+                draw_obj->mShapeIndex != 0) {
+                draw_obj->mDynamicEnvInfo->calcWorld(
+                    scene, center, (mQueueFlags & 4) != 0, (mQueueFlags & 8) != 0, nullptr,
+                    draw_obj->mUniformBlock->mGpuAddr +
+                        draw_obj->mUniformBlock->mStride *
+                            (draw_obj->mIndex * draw_obj->mNumRenderViews + draw_obj->mViewIndex));
+            }
+        }
+
+        ModelViewInfo* view_info = &draw_obj->mViewInfos[view_index];
+        view_info->mLevel = 0;
+
+        if ((draw_obj->mFlags & 1) == 0)
+            continue;
+        if ((draw_obj->mShapeIndex & (1 << (view_index & 0x1f))) == 0)
+            continue;
+
+        const float depth = frustum_culling->mViewMatrix.m[2][0] * center.x +
+                            frustum_culling->mViewMatrix.m[2][1] * center.y +
+                            frustum_culling->mViewMatrix.m[2][2] * center.z +
+                            frustum_culling->mViewMatrix.m[2][3];
+        view_info->mValue2 = depth;
+        float lod_distance = sead::Mathf::maxNumber();
+        if (depth < 0.0f)
+            lod_distance = -(radius * frustum_culling->mLodDistanceScale) / depth;
+        view_info->mValue = lod_distance;
+
+        if (!tFrustum || frustum_culling->isInsideExceptFar(center, radius, depth)) {
+            if (tOcclusionQuery) {
+                if (depth < view_data->mDepthThreshold) {
+                    draw_obj->mOcclusionQuery.mValidMask |= view_data->mVisibilityMask;
+                    result->mOcclusionFlags = 0x80000000;
+                }
+            }
+
+            result->mMinDepth = sead::Mathf::max(result->mMinDepth, radius + depth);
+            result->mMaxDepth = sead::Mathf::max(result->mMaxDepth, lod_distance);
+        } else {
+            culling_flags &= ~(1u << mFrustumCullingIndex);
+        }
+
+        if (tShadow) {
+            if ((result->mRenderFlags & 0x20) != 0) {
+                const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
+                    view_index, bound, lod, view_info->mValue, mDepthShadowCascade);
+                culling_flags = (culling_flags & ~0x78u) | (static_cast<u32>(cascade) << 3);
+            }
+        }
+
+        if (culling_flags != 0) {
+            view_info->calcLodLevel(lod_num, mViewData[view_index].mLod, *frustum_culling, bound,
+                                    view_data->mDistance);
+            view_info->mLevel = culling_flags;
+            result->mCullingFlags |= culling_flags;
+            stream.add(draw_obj, culling_flags, view_info->mFlag0);
+            if ((draw_obj->mFlags & 8) != 0)
+                result->mHasDrawObj = 1;
+        }
+    }
+
+    if (tFirst) {
+        draw_array->mBoundBox.setMin(bound_min);
+        draw_array->mBoundBox.setMax(bound_max);
+    }
+
+    stream.end(lod);
+
+    if ((result->mRenderFlags & 0x20) != 0)
+        result->mRenderFlags |= (result->mCullingFlags >> 3) & 0xf;
+
+    if (tFrustum && result->mCullingFlags == 0)
+        return false;
+
+    draw_array->sort(view_index);
+    return true;
+}
+
+template bool ModelUnit::calcDrawArray_<false, false, false, false>(ModelQueueResult*, ModelScene*,
+                                                                    u32, int);
+template bool ModelUnit::calcDrawArray_<false, false, false, true>(ModelQueueResult*, ModelScene*,
+                                                                   u32, int);
+template bool ModelUnit::calcDrawArray_<false, false, true, false>(ModelQueueResult*, ModelScene*,
+                                                                   u32, int);
+template bool ModelUnit::calcDrawArray_<false, false, true, true>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<false, true, false, false>(ModelQueueResult*, ModelScene*,
+                                                                   u32, int);
+template bool ModelUnit::calcDrawArray_<false, true, false, true>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<false, true, true, false>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<false, true, true, true>(ModelQueueResult*, ModelScene*,
+                                                                 u32, int);
+template bool ModelUnit::calcDrawArray_<true, false, false, false>(ModelQueueResult*, ModelScene*,
+                                                                   u32, int);
+template bool ModelUnit::calcDrawArray_<true, false, false, true>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<true, false, true, false>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<true, false, true, true>(ModelQueueResult*, ModelScene*,
+                                                                 u32, int);
+template bool ModelUnit::calcDrawArray_<true, true, false, false>(ModelQueueResult*, ModelScene*,
+                                                                  u32, int);
+template bool ModelUnit::calcDrawArray_<true, true, false, true>(ModelQueueResult*, ModelScene*,
+                                                                 u32, int);
+template bool ModelUnit::calcDrawArray_<true, true, true, false>(ModelQueueResult*, ModelScene*,
+                                                                 u32, int);
+template bool ModelUnit::calcDrawArray_<true, true, true, true>(ModelQueueResult*, ModelScene*, u32,
+                                                                int);
 
 // NON_MATCHING: register allocation and instruction scheduling differ in every instantiation;
 // every branch, queue index and value written is identical.
@@ -1111,5 +1315,7 @@ void ModelUnit::pushBackQueue_(ModelQueueResult* result, ModelScene* scene, int 
 
 template void ModelUnit::pushBackQueue_<false, false>(ModelQueueResult*, ModelScene*, int);
 template void ModelUnit::pushBackQueue_<false, true>(ModelQueueResult*, ModelScene*, int);
+template void ModelUnit::pushBackQueue_<true, false>(ModelQueueResult*, ModelScene*, int);
+template void ModelUnit::pushBackQueue_<true, true>(ModelQueueResult*, ModelScene*, int);
 
 }  // namespace gsys
