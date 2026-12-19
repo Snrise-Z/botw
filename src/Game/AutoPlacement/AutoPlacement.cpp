@@ -1,12 +1,17 @@
 #include "Game/AutoPlacement/AutoPlacement.h"
 #include <math/seadMathCalcCommon.h>
+#include <random/seadGlobalRandom.h>
+#include <thread/seadThread.h>
+#include <time/seadTickSpan.h>
 #include "Game/AutoPlacement/AutoPlacementFlowMgr.h"
 #include "Game/AutoPlacement/AutoPlacementMgr.h"
+#include "Game/AutoPlacement/AutoPlacementUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physRayCastForRequest.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
@@ -226,23 +231,25 @@ void AutoPlacement::incrementGroup() {
     mGroupIdx++;
 }
 
+// NON_MATCHING: the temporary spawn location argument is placed at a different stack slot; the
+// values and control flow are identical.
 s32 AutoPlacement::placeGroup(AutoPlacementFlowRes* res) {
     if (mGroupIdx < 0) {
         return -1;
     }
 
-    mThing2.mRaycast = mThing1.mRaycast;
+    mActiveThing = &mThing2;
     mWaitFrames = 0;
     mItemUse = 0xFF;
 
     auto& grp = mGroups[mGroupIdx];
-    if (grp.mRideList.isEmpty()) {
+    if (grp.mUnitName.isEmpty()) {
         return -1;
     }
 
     mCurrentName = sead::SafeString::cEmptyString;
-    int tmp = 0;
-    res->start(this, grp.mUnitName, &tmp);
+    u16 tmp = 0;
+    res->start(this, grp.mUnitName.cstr(), &tmp);
     if (!mbEntryMatched)
         return -1;
     mbEntryMatched = 0;
@@ -418,6 +425,321 @@ const char* PlacementThing::getCurrentWaterSubMat() const {
     } else {
         return mMask1.getSubMaterialName();
     }
+}
+
+bool AutoPlacement::hasNearbyPlacedActorWithNameInGroup(const sead::SafeString& name,
+                                                        const sead::Vector3f& pos, f32& distance) {
+    for (s32 i = 0; i < mNumGroups; ++i) {
+        PlacementGroup& grp = mGroups[i];
+        if (!grp.mActive)
+            continue;
+
+        if (name == grp.mUnitName) {
+            if (distance <= 0.0f) {
+                distance = grp.mTraverseDist * 2.0f + 1.0f;
+                if (grp.mFlags & 4)
+                    distance *= 0.5f;
+                distance *= distance;
+            }
+
+            const f32 dx = pos.x - grp.mPosition.x;
+            const f32 dz = pos.z - grp.mPosition.z;
+            if (dx * dx + dz * dz < distance)
+                return true;
+        }
+    }
+    return false;
+}
+
+// NON_MATCHING: the mimicry bit test is reduced to a bitfield extract plus compare instead of a
+// xor plus single-bit test, which shifts the layout of the following checks; the values and
+// control flow are identical.
+bool AutoPlacement::doesCurrentEntryMatchRequest(const sead::SafeString& name, s32 min_count,
+                                                 s32 max_count, s32 placement_type, bool mimicry) {
+    if (mGroupIdx < 0)
+        return false;
+
+    PlacementGroup& grp = mGroups[mGroupIdx];
+    if (!grp.mActive)
+        return false;
+    if (!(name == grp.mUnitName))
+        return false;
+    if (grp.mPlacementType != placement_type)
+        return false;
+    if ((((grp.mFlags & 2) >> 1) ^ static_cast<u32>(mimicry)) != 0)
+        return false;
+
+    if (mNearFlag > 0xFD)
+        return true;
+
+    const f32 dx = mActiveThing->getQueryVec().x - grp.mPosition.x;
+    const f32 dz = mActiveThing->getQueryVec().z - grp.mPosition.z;
+    if (dx * dx + dz * dz > grp.mGroupRadius * grp.mGroupRadius)
+        return false;
+
+    if (grp.mSpawnCount >= min_count && grp.mSpawnCount <= max_count)
+        return true;
+
+    if (grp.mSpawnType == 0xFF)
+        return false;
+    return true;
+}
+
+// NON_MATCHING: the round-robin cursor update is narrowed with the byte mask on the other operand
+// and register allocation and instruction scheduling differ; the values and control flow are
+// identical.
+bool AutoPlacement::stepRandomPosRaycast(const sead::Vector3f* pos) {
+    if (mThing1.mState == PlacementThing::State::Invalid) {
+        sead::Vector3f random_pos;
+        if (pos == nullptr) {
+            random_pos.x =
+                (static_cast<f32>(mCellX) + sead::GlobalRandom::instance()->getF32()) * 200.0f -
+                5000.0f;
+            random_pos.y = 0.0f;
+            random_pos.z =
+                (static_cast<f32>(mCellY) + sead::GlobalRandom::instance()->getF32()) * 200.0f -
+                4000.0f;
+            pos = &random_pos;
+        }
+
+        ActorSpawnInfo* info = getNextSpawnableEntry();
+        if (info != nullptr) {
+            if (!ksys::map::PlacementMgr::instance()->isStaticCompoundReady(pos, false))
+                return false;
+
+            if (!canSpawnEntry(info, *pos)) {
+                info->mNumAttempts++;
+                return false;
+            }
+
+            auto lock = sead::makeScopedLock(mThing1.mCS);
+            if (AutoPlacementMgr::instance()->auto9())
+                return false;
+
+            if (mThing1.mState == PlacementThing::State::Invalid) {
+                mThing1.mbHit = 0;
+                mThing1.mWaterQuery = -1.0f;
+                mThing1.mUnderwater = 0;
+                mThing1.mHitTree = 0;
+                mThing1.mHitAirWallHorse = 0;
+                mThing1.mState = PlacementThing::State::Uninitialized;
+                mThing1.mVec1 = *pos;
+                mThing1.mSweepStep = 0;
+            } else if (mThing1.mState != PlacementThing::State::PlacementDone) {
+                mThing1.mState = PlacementThing::State::PlacementDone;
+            }
+            return false;
+        }
+
+        mState = 2;
+        return false;
+    }
+
+    if (mThing1.mState == PlacementThing::State::RaycastDone) {
+        if (!mThing1.stepGroundAndWaterRay())
+            return false;
+        if (mThing1.mHitTree == 0)
+            return mThing1.mbHit != 0;
+
+        ActorSpawnInfo* info = getNextSpawnableEntry();
+        if (info != nullptr)
+            info->mNumAttempts++;
+        return false;
+    }
+
+    if (mThing1.mState == PlacementThing::State::Initialized)
+        mThing1.invoke();
+    return false;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ, and the compound "placement
+// type is 1 and the air wall horse flag is clear" test is short-circuited with a branch instead of
+// a conditional compare; the values and control flow are identical.
+void AutoPlacement::startFlowForNextEntry() {
+    ActorSpawnInfo* first = &mSpawnInfo[mSpawnInfoIdx];
+    mActiveThing = &mThing1;
+
+    if (first->flow->placement_type == 1 && mThing1.mHitAirWallHorse == 0) {
+        mSpawnLocatorIdx = 0xFFFF;
+        mSpawnUnitIdx = 0xFF;
+        mItemUse = 0xFF;
+
+        const u16 num_groups = mNumGroups;
+        first->flow->start(this, first->name.cstr(), &first->spawn_location.getStorage());
+        if (static_cast<u16>(mNumGroups) != num_groups) {
+            first->mNumSpawned++;
+            first->mNumAttempts++;
+            return;
+        }
+    }
+
+    for (s32 i = 0; i < mNumSpawnInfo; ++i) {
+        ActorSpawnInfo* info = getNextSpawnableEntry();
+        if (info == nullptr || info == first)
+            break;
+
+        info->mNumAttempts++;
+        if (!canSpawnEntry(info, mThing1.getQueryVec()))
+            continue;
+        if (mThing1.mHitAirWallHorse && info->flow->placement_type == 1)
+            continue;
+
+        mSpawnLocatorIdx = 0xFFFF;
+        mSpawnUnitIdx = 0xFF;
+        mItemUse = 0xFF;
+
+        const u16 num_groups = mNumGroups;
+        info->flow->start(this, info->name.cstr(), &info->spawn_location.getStorage());
+        if (static_cast<u16>(mNumGroups) != num_groups) {
+            info->mNumSpawned++;
+            break;
+        }
+    }
+
+    first->mNumAttempts++;
+}
+
+// NON_MATCHING: the identity matrix used when no locator transform was found is copied with a call
+// instead of being inlined as vector loads, and register allocation and instruction scheduling
+// differ; the values and control flow are identical.
+void AutoPlacement::addSpawnRequest(AutoPlacementFlowRes* res, s32 spawn_count,
+                                    s32 equip_weapon_count, const sead::SafeString& ride_list,
+                                    bool mimicry, f32 group_radius, f32 offset_pos_y) {
+    if (mNumGroups > 0xFF)
+        return;
+
+    const s32 res_idx = res->idx;
+    sead::Matrix34f matrix = sead::Matrix34f::ident;
+    s32 object_ref_idx = -1;
+
+    if (res->spawn_location & 1) {
+        {
+            auto lock = sead::makeScopedLock(mThing3.mCS);
+            if (AutoPlacementMgr::instance()->auto9())
+                return;
+            if (mThing3.mState != PlacementThing::State::Invalid) {
+                if (mThing3.mState != PlacementThing::State::PlacementDone)
+                    mThing3.mState = PlacementThing::State::PlacementDone;
+                return;
+            }
+
+            mThing3.mbHit = 0;
+            mThing3.mWaterQuery = -1.0f;
+            mThing3.mUnderwater = 0;
+            mThing3.mHitTree = 0;
+            mThing3.mHitAirWallHorse = 0;
+            mThing3.mVec1 = mActiveThing->getQueryVec();
+            mThing3.mState = PlacementThing::State::Uninitialized;
+            mThing3.mSweepStep = 0;
+        }
+
+        const sead::TickSpan sleep_span = sead::TickSpan::makeFromMilliSeconds(1);
+        while (mThing3.mState != PlacementThing::State::Invalid &&
+               mThing3.mState != PlacementThing::State::PlacementDone) {
+            if (mThing3.mState == PlacementThing::State::RaycastDone) {
+                if (mThing3.stepGroundAndWaterRay() && mThing3.mbHit && !mThing3.mHitTree)
+                    return;
+            } else if (mThing3.mState == PlacementThing::State::Initialized) {
+                mThing3.invoke();
+            }
+            sead::Thread::sleep(sleep_span);
+        }
+
+        if (mThing3.mbHit && !mThing3.mHitTree)
+            return;
+    }
+
+    s32 spawn_type;
+    bool found_transform = false;
+    if (res->spawn_location & 2) {
+        spawn_type = sead::GlobalRandom::instance()->getF32() < 0.5f ? 0 : 2;
+    } else if (res->spawn_location & 4) {
+        spawn_type = 0;
+    } else if (sead::GlobalRandom::instance()->getF32() < 0.5f && (res->spawn_location & 8)) {
+        spawn_type = 0;
+    } else if (res->spawn_location & 0x10) {
+        spawn_type = 1;
+    } else if (sead::GlobalRandom::instance()->getF32() < 0.5f && (res->spawn_location & 0x20)) {
+        spawn_type = 1;
+    } else if (res->spawn_location & 0x40) {
+        spawn_type = 3;
+    } else if (sead::GlobalRandom::instance()->getF32() < 0.5f && (res->spawn_location & 0x80)) {
+        spawn_type = 3;
+    } else {
+        spawn_type = -1;
+    }
+
+    if (spawn_type != -1) {
+        if (mNearFlag > 0xFD)
+            return;
+
+        if (!findLocatorSpawnTransform(res->unit_name, &matrix, &object_ref_idx, spawn_type,
+                                       res_idx))
+            return;
+        found_transform = true;
+    }
+
+    auto lock = sead::makeScopedLock(mCS);
+
+    PlacementGroup& grp = mGroups[mNumGroups];
+    mNumGroups++;
+    grp.mActive = 1;
+    grp.mUnitName = res->unit_name;
+    grp.mPosition = mActiveThing->getQueryVec();
+
+    if (found_transform) {
+        grp.mMatrix = matrix;
+        grp.mSpawnCount = std::max(spawn_count, 1);
+    } else {
+        grp.mMatrix.makeIdentity();
+        grp.mMatrix.setTranslation(grp.mPosition);
+        grp.mSpawnCount = spawn_count;
+    }
+
+    if (mNearFlag == 0xFE)
+        grp.mSpawnCount = std::max(spawn_count, 1);
+
+    grp.mSpawnLocatorIdx = mSpawnLocatorIdx;
+    grp.mSpawnUnitIdx = mSpawnUnitIdx;
+    grp.mPlacementType = static_cast<u8>(res_idx);
+    grp.mItemUseIdx = -1;
+
+    if (mNearFlag != 0xFF &&
+        AutoPlacementMgr::instance()->getFlowResourcePlacementType(res_idx, false) == 0) {
+        ksys::eco::AreaItemSet item_set;
+        ksys::eco::AreaItem* item = findEcoAreaItemAtPos(&item_set, grp.mPosition, res->unit_name);
+        grp.mItemUseIdx = pickRandomWeightedEntryByItemUse(item, mItemUse);
+    }
+
+    grp.mObjectRefIndex = static_cast<s16>(object_ref_idx);
+    grp.mGroupRadius = group_radius;
+    grp.mOffsetPosY = offset_pos_y;
+    grp.mRideList = ride_list;
+    grp.mSpawnType = static_cast<u8>(spawn_type);
+    grp.mFlags = 0;
+
+    f32 traverse_dist;
+    if (res->unit_name.isEmpty()) {
+        grp.mTraverseDistPlus100 = 0.0f;
+        traverse_dist = 0.0f;
+    } else {
+        grp.mTraverseDistPlus100 = ksys::map::getActorTraverseDistPlus100(res->unit_name, 1.0f);
+        traverse_dist = ksys::map::getActorTraverseDist(res->unit_name, 1.0f);
+    }
+    grp.mTraverseDist = traverse_dist;
+
+    if (mNearFlag == 0xFF && sead::GlobalRandom::instance()->getF32() < 0.5f)
+        grp.mFlags |= 1;
+    if (mimicry)
+        grp.mFlags |= 2;
+    if (res->spawn_location & 0x100)
+        grp.mFlags |= 4;
+
+    grp.mCellX = mCellX;
+    grp.mCellY = mCellY;
+    grp.mEquipWeaponActorCount = static_cast<u8>(equip_weapon_count);
+    grp.mNumDead = 0;
+    grp.mNumSpawned = 0;
 }
 
 }  // namespace uking

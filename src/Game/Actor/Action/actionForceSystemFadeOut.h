@@ -17,6 +17,12 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x1c: set when the fade screen was open and this action requested that it close, so that
+    // calc_ waits for the screen to finish closing instead of finishing immediately.
+    bool mIsWaitingForClose{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForceSystemFadeOut, 0x20);
 
 }  // namespace uking::action

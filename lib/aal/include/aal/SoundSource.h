@@ -140,6 +140,7 @@ public:
 
     friend class ActiveSoundLimiter;
     friend class GroupLimiter;
+    friend class GroupMgr;
     friend class Handle;
     friend class MarkerController;
     friend class SoundSourceUnifier;
