@@ -16,6 +16,7 @@
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLinkTag.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
+#include "KingSystem/Map/mapProperties.h"
 
 namespace ksys::act {
 
@@ -24,6 +25,10 @@ SEAD_SINGLETON_DISPOSER_IMPL(ActorDebug)
 const char* ActorDebug::getNullStr(HashUnused*) {
     return &sead::SafeString::cNullChar;
 }
+
+// Empty in the original; the name is inferred from the call sites that hand it the map
+// properties of the stage that is being loaded.
+void ActorDebug::setMapProperties(map::MapProperties* map_props) {}
 
 // NON_MATCHING: identical logic, call order and effects; the compiler allocates registers and
 // schedules the string comparisons, the profile selection and the distance computation
