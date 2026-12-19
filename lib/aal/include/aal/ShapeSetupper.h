@@ -5,6 +5,7 @@
 #include <prim/seadEndian.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "aal/ShapeSetupperHeader.h"
 
 namespace sead {
 class Heap;
