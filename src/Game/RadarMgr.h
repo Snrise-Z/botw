@@ -22,7 +22,7 @@ class Object;
 
 namespace uking {
 
-struct ActorSpawnInfo;
+struct PlacementGroup;
 
 /// Returns whether the radar search (the Sheikah Sensor) should skip @a object.
 bool radarMgrShouldSkipObject(ksys::map::Object* object, bool flag);
@@ -101,8 +101,8 @@ private:
     ksys::act::Actor* mTargetProcPtr = nullptr;           // 0xd0
     ksys::map::Object* mPrevTargetObject = nullptr;       // 0xd8
     ksys::map::Object* mPrevTargetActorObject = nullptr;  // 0xe0
-    ActorSpawnInfo* mPrevTargetEntry = nullptr;           // 0xe8
-    ActorSpawnInfo* mTargetEntry = nullptr;               // 0xf0
+    PlacementGroup* mPrevTargetEntry = nullptr;           // 0xe8
+    PlacementGroup* mTargetEntry = nullptr;               // 0xf0
     sead::Vector3f mTargetEntryPos{0, 0, 0};              // 0xf8
     u32 _104;                                             // 0x104
     sead::FixedSafeString<64> mSearchTargetName;          // 0x108

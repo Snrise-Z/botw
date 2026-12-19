@@ -2,10 +2,11 @@
 
 #include <basis/seadTypes.h>
 
+#include <nn/g3d/detail/g3d_BufferInfo.h>
+#include <nn/g3d/g3d_AnimFrameCtrl.h>
+#include <nn/g3d/g3d_ModelAnimObj.h>
+
 #include "KingSystem/Utils/Types.h"
-#include "nn/g3d/AnimFrameCtrl.h"
-#include "nn/g3d/AnimObjBufferInfo.h"
-#include "nn/g3d/ModelAnimObj.h"
 
 namespace sead {
 class Heap;
@@ -42,7 +43,7 @@ public:
         u8 _0f;                           // 0x0f
         u64 mMemorySize;                  // 0x10
         const ResSkeletalAnim* mResAnim;  // 0x18
-        AnimObjBufferInfo mBuffers[4];    // 0x20
+        detail::BufferInfo mBuffers[4];   // 0x20
     };
     KSYS_CHECK_SIZE_NX150(InitializeArgument, 0xa0);
 

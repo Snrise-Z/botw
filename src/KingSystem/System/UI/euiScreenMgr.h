@@ -106,6 +106,7 @@ public:
 
 private:
     friend class BoxCursorControl;
+    friend class Screen;
 
     s32 mNumScreens;      // 0x28
     Screen** mScreens;    // 0x30

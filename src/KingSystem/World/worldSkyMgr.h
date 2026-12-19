@@ -166,6 +166,9 @@ public:
     /// Returns the scale applied to the sun actor.
     f32 getSunScale() const { return mSunScale.ref(); }
 
+    /// Returns the blend weight applied to the oscillating sky/cloud parameters.
+    f32 getSkyAnimWeight() const { return mSkyAnimWeight; }
+
     void setSkyPaletteType(int type) {
         mSkyPaletteTypeTimer = 2;
         mSkyPaletteType = type;

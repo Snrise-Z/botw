@@ -1,6 +1,7 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include "KingSystem/Graphics/gfxEnvCubeMapCapture.h"
 
 namespace uking {
 class Screen;
@@ -31,6 +32,13 @@ public:
     uking::Screen* getRegisteredScreen();
     /// Unregisters @a screen if it is the head of the screen list.
     void unregisterScreen(uking::Screen* screen);
+
+    /// Returns the environment cube map capture, if it has been created.
+    gfx::EnvCubeMapCapture* getEnvCubeMapCapture() const { return mEnvCubeMapCapture; }
+
+private:
+    u8 _20[0xa98];                               // 0x020
+    gfx::EnvCubeMapCapture* mEnvCubeMapCapture;  // 0xab8
 };
 
 }  // namespace ksys
