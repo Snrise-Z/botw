@@ -105,11 +105,13 @@ target_sources(uking PRIVATE
   actMotorcycleWheel.h
   actMotorcycleWheelContactListener.h
   actMoveTrigger.h
+  actMoveTriggerArray.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
   actOffsetActorBind.h
+  actPartsVacuumHelper.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
@@ -121,8 +123,10 @@ target_sources(uking PRIVATE
   actRoot7.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
+  actSiteBoss.cpp
   actSiteBoss.h
   actSiteBossChildActors.h
+  actSiteBossTalkHint.h
   actSpeedTerrorEmitter.h
   actSwarm.h
   actSwarmUnitBase.h

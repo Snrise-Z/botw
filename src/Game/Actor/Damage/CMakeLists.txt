@@ -40,6 +40,7 @@ target_sources(uking PRIVATE
     actPillarCrackDamageCallback.h
     actPlayerDamageStatus.h
     actRegisteredEnemyList.h
+    actSiteBossDamageStatus.h
     actStruct20.h
     actThroughArrowDamageCallback.cpp
     actThroughArrowDamageCallback.h

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <cstddef>
 
 namespace gsys {
 
@@ -25,7 +26,13 @@ struct ParticleSystemCoreState {
     /// The view mask of the core, built by ParticleMgr::drawList as `1 << draw_arg->mViewIndex`.
     u32 mViewMask;  // 0x000
 
-    u8 _004[0x5f0 - 0x004];
+    u8 _004[4];  // 0x004
+
+    /// The particle passes each group has particles for, as a bit set; a pass bit is
+    /// `1 << ParticlePass`. ParticleMgr::isNeedDraw tests it per core.
+    u32 mGroupPassMask[0x40];  // 0x008
+
+    u8 _108[0x5f0 - 0x108];
 
     /// The texture ids the system reads the particle textures with, or -1 when no texture is
     /// registered for the slot.
@@ -38,6 +45,8 @@ struct ParticleSystemCoreState {
     u8 _700[0x830 - 0x700];
 };
 
+static_assert(offsetof(ParticleSystemCoreState, mGroupPassMask) == 0x008,
+              "ParticleSystemCoreState group pass mask offset mismatch");
 static_assert(sizeof(ParticleSystemCoreState) == 0x830, "ParticleSystemCoreState size mismatch");
 
 }  // namespace gsys
