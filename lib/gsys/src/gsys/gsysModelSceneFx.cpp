@@ -1,16 +1,24 @@
 #include <gsys/gsysModelSceneFx.h>
 
+#include <effect/aglFxCloud.h>
 #include <effect/aglFxDecalAoMgr.h>
+#include <effect/aglFxDecalDrawer.h>
+#include <effect/aglFxDecalSimple.h>
+#include <effect/aglFxDecalTrailMgr.h>
 #include <effect/aglFxNormalDrawer.h>
 #include <effect/aglFxRadialBlur.h>
+#include <effect/aglFxVolumeMask.h>
 #include <heap/seadHeap.h>
+#include <sdw/aglShadowPrePass.h>
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 #include "KingSystem/Graphics/aglFxOfxBase.h"
 #include "gsys/gsysModelRenderContext.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneContext.h"
+#include "gsys/gsysModelSceneShadow.h"
 #include "gsys/gsysOfxLensFlareRig.h"
+#include "gsys/gsysRenderBufferContext.h"
 
 namespace gsys {
 
@@ -184,6 +192,192 @@ void ModelSceneFx::drawRadialBlur2D(agl::DrawContext* draw_context, ModelSceneCo
 
 void ModelSceneFx::releaseWaterNormalModify(s32 view_index) const {
     mNormalDrawer->release(view_index);
+}
+
+void ModelSceneFx::calcDecal() {
+    if (mDecalDrawer != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal) &&
+        mDecalDrawer->isEnable())
+        mDecalSimple->calc();
+
+    if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        mDecalAoMgr->calc();
+
+    if (mDecalTrailMgr != nullptr && mConfig->mUseDecalTrail.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        mDecalTrailMgr->calc();
+
+    if (mNormalDrawer != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer))
+        mNormalDrawer->calc();
+}
+
+bool ModelSceneFx::isDecalEnabled() const {
+    if (mDecalDrawer == nullptr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        return false;
+    return mDecalDrawer->isEnable();
+}
+
+bool ModelSceneFx::isVolumeMaskEnabled() const {
+    if (mVolumeMask == nullptr ||
+        !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask))
+        return false;
+    return mVolumeMask->isEnable();
+}
+
+bool ModelSceneFx::isCloudDrawReduceBufffer() const {
+    if (mCloud == nullptr)
+        return false;
+    return mCloud->isDrawReduceBuffer();
+}
+
+bool ModelSceneFx::isCloudDrawAllocBufffer() const {
+    if (mCloud == nullptr)
+        return false;
+    return mCloud->isForceReduceBuffer();
+}
+
+// The decal buffer is drawn into the screen buffer of the resolution mode of the drawer: the
+// half resolution mode uses the half resolution buffer, every other mode the full resolution one.
+static s32 getDecalBufferIndex(const agl::fx::DecalDrawer* decal_drawer) {
+    return decal_drawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half ? 1 : 0;
+}
+
+void ModelSceneFx::drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext* context) const {
+    if (mDecalDrawer == nullptr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal) ||
+        !mDecalDrawer->isEnable())
+        return;
+
+    if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref())
+        mDecalAoMgr->updateDecal_draw(draw_context);
+}
+
+void ModelSceneFx::drawDecalTrail(agl::DrawContext* draw_context, s32 view_index,
+                                  const RenderBufferContext& buffer_context) const {
+    if (mDecalTrailMgr == nullptr || !mConfig->mUseDecalTrail.ref() ||
+        !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        return;
+
+    if (mDecalTrailMgr->hasFlag(agl::fx::DecalTrailMgr::Flag_Mirror1))
+        return;
+
+    for (s32 i = 0; i < mDecalTrailMgr->getVisibleTrails().size(); ++i) {
+        const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+        const RenderBufferContext::BufferData& buffer =
+            screen_buffer.mBufferData[getDecalBufferIndex(mDecalDrawer)];
+        mDecalDrawer->draw(draw_context, view_index, buffer.mDepth,
+                           &buffer.mSampler1.mTextureData, &buffer.mSampler2.mTextureData,
+                           mDecalTrailMgr->getVisibleTrails()[i]);
+    }
+}
+
+void ModelSceneFx::drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
+                                                    const RenderBufferContext& buffer_context,
+                                                    const agl::sdw::ShadowPrePass* shadow_pre_pass,
+                                                    const agl::TextureData* texture) const {
+    if (mDecalTrailMgr == nullptr || !mConfig->mUseDecalTrail.ref() ||
+        !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        return;
+
+    // The signed trails are the ones the shadow pre-pass draws at half resolution.
+    if (!mDecalTrailMgr->hasFlag(agl::fx::DecalTrailMgr::Flag_Mirror1))
+        return;
+
+    const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+    const RenderBufferContext::BufferData& buffer =
+        screen_buffer.mBufferData[shadow_pre_pass->getResolutionMode() == 1 ? 1 : 0];
+    mDecalDrawer->preDrawAo(draw_context, view_index, buffer.mDepth, texture);
+
+    for (s32 i = 0; i < mDecalTrailMgr->getVisibleTrails().size(); ++i)
+        mDecalDrawer->draw(draw_context, view_index, buffer.mDepth,
+                           &buffer.mSampler1.mTextureData, &buffer.mSampler2.mTextureData,
+                           mDecalTrailMgr->getVisibleTrails()[i]);
+
+    mDecalDrawer->postDrawAo(draw_context, view_index, texture);
+}
+
+void ModelSceneFx::drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
+                                        const RenderBufferContext& buffer_context) const {
+    if (mNormalDrawer != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer) &&
+        mNormalDrawer->isEnable()) {
+        const s32 view_index = context->mViewIndex;
+        const RenderBufferContext::Context& screen_buffer = buffer_context.getContext(view_index);
+        const RenderBufferContext::BufferData& buffer =
+            screen_buffer.mBufferData[mNormalDrawer->getResolutionMode() ==
+                                               agl::fx::NormalDrawer::cResolutionMode_Half ?
+                                           1 :
+                                           0];
+        mNormalDrawer->preDraw(draw_context, view_index, buffer.mDepth);
+        // 3 has no enumerator in ParticlePass yet.
+        context->drawParticle(draw_context, buffer_context, static_cast<ParticlePass>(3),
+                              ParticleShaderType::Normal, 0, nullptr);
+        mNormalDrawer->postDraw(draw_context, view_index, &buffer.mSampler2.mTextureData);
+        context->mPassTextures[22] = &mNormalDrawer->getContext(view_index).getNormalSampler();
+    }
+
+    context->bindDefaultFrameBuffer(draw_context, false);
+}
+
+void ModelSceneFx::drawCloud(agl::DrawContext* draw_context,
+                             const ModelSceneContext* context) const {
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) && mCloud->isEnable())
+        mCloud->draw(draw_context, context->mViewIndex, *context->mFrameBuffer, 0);
+
+    if (mCloud->isForceReduceBuffer()) {
+        mCloud->finishRenderTexture(draw_context, context->mViewIndex);
+        context->bindDefaultFrameBuffer(draw_context, false);
+    }
+}
+
+void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
+    const s32 view_index = context.mViewIndex;
+
+    if (mOfxMgr != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OccludedEffect))
+        mOfxMgr->updateViewGPU(view_index, *context.mFrameBuffer);
+
+    if (mRadialBlur != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::RadialBlur))
+        mRadialBlur->updateViewGPU(view_index);
+
+    if (mDecalDrawer != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal) &&
+        mDecalDrawer->isEnable()) {
+        mDecalDrawer->calcGPU(view_index);
+        const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
+        mDecalSimple->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+                              culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
+                              culling.mAspect);
+    }
+
+    if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal)) {
+        const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
+        mDecalAoMgr->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+                             culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
+                             culling.mAspect);
+    }
+
+    if (mDecalTrailMgr != nullptr && mConfig->mUseDecalTrail.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal)) {
+        const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
+        mDecalTrailMgr->calcGPU(view_index, culling.mViewMatrix, culling.mProjectionMatrix,
+                                culling.mNearDistance, culling.mFarDistance, culling.mTanHalfFovy,
+                                culling.mAspect);
+    }
+
+    if (mNormalDrawer != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::NormalDrawer)) {
+        const agl::cull::ViewFrustumCulling& culling = context.mViews[0].mCulling;
+        mNormalDrawer->calcGPU(view_index, culling.mViewMatrix, culling.mNearDistance,
+                               culling.mFarDistance, 1280.0f, 720.0f);
+    }
+
+    if (mCloud != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) &&
+        mCloud->isEnable()) {
+        const ModelRenderContext::View& view = context.mViews[context.mParticlePassIndex];
+        mCloud->updateViewGPU(view_index, view.mCulling.mViewMatrix,
+                              view.mCulling.mProjectionMatrix, view.mCulling.mNearDistance,
+                              view.mCulling.mFarDistance, !mCloud->isForceReduceBuffer(), 0);
+    }
 }
 
 template class ModelSceneFx::OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>;
