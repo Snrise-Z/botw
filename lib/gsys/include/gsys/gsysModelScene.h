@@ -49,6 +49,7 @@ class TextureData;
 
 namespace gsys {
 
+class Layer3D;
 class ParticleMgr;
 
 /// A scene that manages the models of the game world.
@@ -131,6 +132,7 @@ public:
     const ModelSceneShadow& getShadow() const { return mShadow; }
 
 private:
+    friend class Layer3D;
     friend class ModelDynamicEnvInfo;
     friend class ModelMgr;
     friend class ModelSceneEnv::AreaEnvGetter;
@@ -139,6 +141,12 @@ private:
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 
     void bindEnv_();
+
+    /// Binds \a layer to the first view it already renders or to the first free view, and returns
+    /// the index of that view (-1 if \a layer is bound to no view and none is free).
+    s32 add_(Layer3D* layer);
+    /// Unbinds \a layer from the view it renders.
+    void remove_(Layer3D* layer);
 
     void clearQueue_(bool param, bool flag);
     void calcModel_(sead::WorkerMgr* worker);

@@ -23,16 +23,19 @@ public:
 protected:
     void calc_() override;
 
-    /// Callback the clustered renderer invokes for each model unit of the actor; it marks the
-    /// actor as visible once the model unit is drawn.
+    /// Callback the clustered renderer invokes for each model unit of the actor. When the
+    /// argument's @a mIsVisible flag is set, it reports whether the actor has not been marked as
+    /// visible yet; otherwise it marks the actor as visible.
     bool checkVisible_(const gsys::ModelUnitCallbackArg& arg);
 
     // 0x38
     sead::Delegate1R<ClusterRenderCheckTag, const gsys::ModelUnitCallbackArg&, bool> mCallback;
-    /// Set by @a checkVisible_ when the actor's model was drawn by the clustered renderer.
+    /// Set by @a checkVisible_ when the clustered renderer reports one of the actor's model
+    /// units; @a calc_ switches to the on child once this is set.
     // 0x58
     bool mIsVisible{};
-    // 0x59: untouched by any decompiled function yet.
+    // 0x59: only cleared by the constructor (together with @a mIsVisible); no code in the binary
+    // reads it, so the original field cannot be named.
     bool _59{};
 };
 

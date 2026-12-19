@@ -13,6 +13,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: pure codegen difference. The compiler folds the zero-initialisation of the damage
+// callback's event id and its two flag bytes into a single eight-byte store, so this function is
+// one instruction shorter than the original.
 WeakPointRoot::WeakPointRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 WeakPointRoot::~WeakPointRoot() = default;
