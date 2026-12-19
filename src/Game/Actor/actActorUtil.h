@@ -195,6 +195,11 @@ bool isActorNameInEquipStandSlots(const sead::SafeString& name);
 /// The body (0x7100700a78) has not been decompiled yet; only its signature is known.
 bool isEquipStandSlotOccupied(s32 slot);
 
+/// Clears the in-use flags of the equipment stand slot @a slot so that another actor can be
+/// displayed there.
+/// The body (0x7100700f1c) has not been decompiled yet; only its signature is known.
+void clearEquipStandSlotFlags(s32 slot);
+
 /// @return whether @a proc is a weapon that can be displayed on the equipment stand in slot
 /// @a slot.
 /// The body (0x7100701774) has not been decompiled yet; only its signature is known.
@@ -521,9 +526,9 @@ void ensureInAirState(ksys::phys::CharacterController* cc);
 void ensureFreeMovingState(ksys::phys::CharacterController* cc);
 
 /// Computes the jump speed and jump time needed to reach @a height from @a pos towards
-/// @a target_pos under @a gravity.
+/// @a target_pos under @a gravity. Returns whether the calculation succeeded.
 /// The body (0x710072cd88) has not been decompiled yet; only its signature is known.
-void calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
+bool calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
                                    const sead::Vector3f* pos, const sead::Vector3f* target_pos,
                                    const sead::Vector3f* gravity);
 
@@ -661,6 +666,14 @@ void setPhysicsGroupHandlerFromProcLink(ksys::act::Actor* actor, ksys::act::Base
 /// called.
 /// The body (0x7100738dc8) has not been decompiled yet; only its signature is known.
 void restorePhysicsGroupHandler(ksys::act::Actor* actor);
+
+/// Points @a actor's physics group handler at the handler of @a other.
+/// The body (0x7100738c88) has not been decompiled yet; only its signature is known.
+void setPhysicsGroupHandlerFromActor(ksys::act::Actor* actor, ksys::act::Actor* other);
+
+/// @return whether the camera rune's viewfinder is currently active.
+/// The body (0x710084a6b8) has not been decompiled yet; only its signature is known.
+bool isCameraRuneViewfinderActiveMaybe(ksys::act::Actor* actor);
 
 /// @return the actor name of the Stal head part.
 /// The body (0x71007251d0) has not been decompiled yet; only its signature is known.

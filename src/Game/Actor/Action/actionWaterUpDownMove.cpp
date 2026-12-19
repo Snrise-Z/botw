@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionWaterUpDownMove.h"
 
+#include "KingSystem/ActorSystem/AS/ASEvent.h"
+
 namespace uking::action {
 
 WaterUpDownMove::WaterUpDownMove(const InitArg& arg) : WaterDepthMoveBase(arg) {}
@@ -12,6 +14,7 @@ bool WaterUpDownMove::init_(sead::Heap* heap) {
 
 void WaterUpDownMove::enter_(ksys::act::ai::InlineParamPack* params) {
     WaterDepthMoveBase::enter_(params);
+    mTargetDepth = *mStartDepth_s;
 }
 
 void WaterUpDownMove::leave_() {
@@ -22,6 +25,10 @@ void WaterUpDownMove::loadParams_() {
     WaterDepthMoveBase::loadParams_();
     getStaticParam(&mStartDepth_s, "StartDepth");
     getStaticParam(&mTargetDepth_s, "TargetDepth");
+}
+
+void WaterUpDownMove::startUpDownMove(ksys::as::ASEvent* event) {
+    calcUpDownMoveProfile(*mTargetDepth_s, event->mValue);
 }
 
 void WaterUpDownMove::calc_() {
