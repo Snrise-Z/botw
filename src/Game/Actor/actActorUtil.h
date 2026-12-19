@@ -662,6 +662,14 @@ void setPhysicsGroupHandlerFromProcLink(ksys::act::Actor* actor, ksys::act::Base
 /// The body (0x7100738dc8) has not been decompiled yet; only its signature is known.
 void restorePhysicsGroupHandler(ksys::act::Actor* actor);
 
+/// Points @a actor's physics group handler at the handler of @a other.
+/// The body (0x7100738c88) has not been decompiled yet; only its signature is known.
+void setPhysicsGroupHandlerFromActor(ksys::act::Actor* actor, ksys::act::Actor* other);
+
+/// @return whether the camera rune's viewfinder is currently active.
+/// The body (0x710084a6b8) has not been decompiled yet; only its signature is known.
+bool isCameraRuneViewfinderActiveMaybe(ksys::act::Actor* actor);
+
 /// @return the actor name of the Stal head part.
 /// The body (0x71007251d0) has not been decompiled yet; only its signature is known.
 const char* getStalHeadPartsActorName();
