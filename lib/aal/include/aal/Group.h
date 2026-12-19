@@ -77,6 +77,7 @@ public:
 private:
     friend class GroupDucker;
     friend class GroupLimiter;
+    friend class GroupMgr;
     friend class SoundGroup;
     friend class SoundSource;
     friend class SoundSourceUnifierTarget;
@@ -98,7 +99,7 @@ private:
     f32 mDuckingVolume;          // 0x130
     f32 mDuckingVolumeFloor;     // 0x134
     DuckingMode mDuckingMode;    // 0x138
-    s32 _13c;                    // 0x13c
+    s32 mAttribute;              // 0x13c (set from the group resource, not read back yet)
     bool mIsDefaultParamSet;     // 0x140
     GroupLimiter* mLimiter;      // 0x148
     s32 mActiveSoundNum;         // 0x150

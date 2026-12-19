@@ -23,9 +23,15 @@ class EnvObjMgr;
 }
 
 namespace agl::fx {
-class OccludedEffectMgr;
+class Cloud;
+class DecalAoMgr;
 class DecalDrawer;
+class DecalSimple;
+class DecalTrailMgr;
+class NormalDrawer;
+class OccludedEffectMgr;
 class RadialBlur;
+class VolumeMask;
 }  // namespace agl::fx
 
 namespace agl::sdw {
@@ -34,6 +40,7 @@ class ShadowPrePass;
 
 namespace gsys {
 
+class EffectModelDrawMgr;
 class ModelSceneContext;
 class ModelSceneShadow;
 class ParticleScene;
@@ -85,53 +92,78 @@ public:
     void calcView(const ModelSceneContext& scene_context);
     void calcViewOccludedEffect(const ModelSceneContext& scene_context);
     void calcGPU();
+    void calcViewGPU(const ModelSceneContext& context) override;
+    void attachHostIO(sead::hostio::Node* node) override;
     /// Draws the decals of the scene's background.
     void drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext* context) const;
+    /// Draws the decals of the scene.
+    void drawDecal(agl::DrawContext* draw_context, ModelSceneContext* context,
+                   const RenderBufferContext& buffer_context, const ModelSceneShadow* shadow) const;
+    /// Draws the decal trails into the shadow pre-pass alpha texture.
+    void drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
+                                          const RenderBufferContext& buffer_context,
+                                          const agl::sdw::ShadowPrePass* shadow_pre_pass,
+                                          const agl::TextureData* texture) const;
+    /// Draws the decal trails of the view with the given index.
+    void drawDecalTrail(agl::DrawContext* draw_context, s32 view_index,
+                        const RenderBufferContext& buffer_context) const;
+    /// Draws the normal modification of the water effect.
+    void drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
+                               const RenderBufferContext& buffer_context) const;
+    void releaseWaterNormalModify(s32 view_index) const;
+    /// Draws the volume mask of the scene.
+    void drawVolumeMask(agl::DrawContext* draw_context, ModelSceneContext* context,
+                        const RenderBufferContext& buffer_context,
+                        const ModelSceneShadow* shadow) const;
+    /// Releases the volume mask textures of the view with the given index.
+    void releaseVolumeMaskTexture(s32 view_index) const;
+    void drawOccludedEffect(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
+    void drawRadialBlur(agl::DrawContext* draw_context, ModelSceneContext* context,
+                        const agl::TextureData& texture) const;
+    void drawRadialBlur2D(agl::DrawContext* draw_context, ModelSceneContext* context,
+                          const agl::TextureData& texture0, const agl::TextureData& texture1) const;
+    void drawDebug(agl::DrawContext* draw_context, const ModelSceneContext& context) const override;
 
     /// True if the scene has a cloud effect to draw.
     bool isCloudEnabled() const;
     /// True if the scene has decals to draw.
     bool isDecalEnabled() const;
+    /// True if the scene has a volume mask to draw.
+    bool isVolumeMaskEnabled() const;
     /// True if the cloud effect is drawn into the reduced quarter buffer.
     bool isCloudDrawReduceBufffer() const;
     /// True if the cloud effect allocates the reduced quarter buffer itself.
     bool isCloudDrawAllocBufffer() const;
     void drawCloud(agl::DrawContext* draw_context, const ModelSceneContext* scene_context) const;
 
-    /// Draws the normal modification of the water effect.
-    void drawWaterNormalModify(agl::DrawContext* draw_context, ModelSceneContext* context,
-                               const RenderBufferContext& buffer_context) const;
-    void releaseWaterNormalModify(s32 view_index) const;
-    /// Draws the decal trails of the view with the given index.
-    void drawDecalTrail(agl::DrawContext* draw_context, s32 view_index,
-                        const RenderBufferContext& buffer_context) const;
-    /// Releases the volume mask textures of the view with the given index.
-    void releaseVolumeMaskTexture(s32 view_index) const;
-    /// Draws the volume mask of the scene.
-    void drawVolumeMask(agl::DrawContext* draw_context, ModelSceneContext* context,
-                        const RenderBufferContext& buffer_context,
-                        const ModelSceneShadow* shadow) const;
-    /// Draws the decals of the scene.
-    void drawDecal(agl::DrawContext* draw_context, ModelSceneContext* context,
-                   const RenderBufferContext& buffer_context, const ModelSceneShadow* shadow) const;
-    void drawDecalTrailShadowPrePassAlpha(agl::DrawContext* draw_context, s32 view_index,
-                                          const RenderBufferContext& buffer_context,
-                                          const agl::sdw::ShadowPrePass* shadow_pre_pass,
-                                          const agl::TextureData* texture) const;
-    void drawOccludedEffect(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
-    void drawRadialBlur(agl::DrawContext* draw_context, ModelSceneContext* context,
-                        const agl::TextureData& texture) const;
-    void drawRadialBlur2D(agl::DrawContext* draw_context, ModelSceneContext* context,
-                          const agl::TextureData& texture0, const agl::TextureData& texture1) const;
-
 private:
     friend class ModelScene;
 
-    u8 _280[0x10];  // 0x280
+    u8 _280[0x8];  // 0x280
+    /// The manager of the occluded effects of the scene.
+    agl::fx::OccludedEffectMgr* mOfxMgr;  // 0x288
     /// The radial blur effect of the scene.
     agl::fx::RadialBlur* mRadialBlur;  // 0x290
     /// The decal drawer of the scene.
     agl::fx::DecalDrawer* mDecalDrawer;  // 0x298
-    u8 _2a0[0x2e0 - 0x2a0];              // 0x2a0
+    /// The simple decals the decal drawer draws.
+    agl::fx::DecalSimple* mDecalSimple;  // 0x2a0
+    /// The decal trail manager of the scene.
+    agl::fx::DecalTrailMgr* mDecalTrailMgr;  // 0x2a8
+    /// The decal AO manager of the scene.
+    agl::fx::DecalAoMgr* mDecalAoMgr;  // 0x2b0
+    u8 _2b8[0x8];                      // 0x2b8
+    /// The drawer that turns the height texture of the water into a normal texture.
+    agl::fx::NormalDrawer* mNormalDrawer;  // 0x2c0
+    /// The cloud effect of the scene.
+    agl::fx::Cloud* mCloud;  // 0x2c8
+    /// The volume mask effect of the scene.
+    agl::fx::VolumeMask* mVolumeMask;  // 0x2d0
+    f32 _2d8;                          // 0x2d8
+    /// The manager that draws the effect models of the scene.
+    EffectModelDrawMgr* mEffectModelDrawMgr;  // 0x2e0
+    u8 _2e8[0x18];                            // 0x2e8
 };
+KSYS_CHECK_SIZE_NX150(ModelSceneFx, 0x300);
+
 }  // namespace gsys

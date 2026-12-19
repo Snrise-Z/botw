@@ -317,7 +317,7 @@ void AutoPlacementFlowMgr::loadEventFlows() {
     for (int i = 0; i < mFlowArray.size(); i++) {
         auto& flow = mFlowArray[i];
         flow.evfl_name = sFlowResNames[i];
-        flow.idx = 0xFF;
+        flow.idx = -1;
 
         sead::FixedSafeString<128> path;
         path.format("EventFlow/%s", flow.evfl_name.cstr());
@@ -330,7 +330,7 @@ void AutoPlacementFlowMgr::loadEventFlows() {
     for (int i = 0; i < mFlowNearArray.size(); i++) {
         auto& flow = mFlowNearArray[i];
         flow.evfl_name = sFlowResNames[i];
-        flow.idx = 0xFF;
+        flow.idx = -1;
 
         sead::FixedSafeString<128> path;
         path.format("EventFlow/%s", flow.evfl_name.cstr());

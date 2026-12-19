@@ -9,8 +9,6 @@ namespace eui {
 
 Animator::Animator() {
     mRate = 0;
-    mActiveListNode.mPrev = &mActiveListNode;
-    mActiveListNode.mNext = &mActiveListNode;
     mReserved = 0;
     mPlayType = PlayType::Once;
     mFlags = Flag_SoundLink;
@@ -175,7 +173,7 @@ void Animator::SetEnabled(bool enabled) {
     AnimTransform::SetEnabled(enabled);
 
     if (enabled) {
-        if (mActiveListNode.mNext == &mActiveListNode)
+        if (!mActiveListNode.IsLinked())
             mLayout->mScreen->setAnimatorActive(this);
     } else {
         mRate = 0;
@@ -186,7 +184,7 @@ void Animator::DisableAndEraseFromActiveList() {
     AnimTransform::SetEnabled(false);
     mRate = 0;
 
-    if (mActiveListNode.mNext != &mActiveListNode)
+    if (mActiveListNode.IsLinked())
         mLayout->mScreen->eraseAnimatorFromActiveList(this);
 }
 

@@ -17,6 +17,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool hasUpdateForPreDeleteCb() override;
+    bool updateForPreDelete() override;
+
 protected:
     void calc_() override;
 
@@ -50,5 +53,6 @@ protected:
     // 0x1a4: the wind capsule's current length.
     f32 mWindLength{1.0f};
 };
+KSYS_CHECK_SIZE_NX150(WindControl, 0x1a8);
 
 }  // namespace uking::action
