@@ -76,7 +76,7 @@ protected:
     bool mSkipCalcFlag = true;
     /// Position the beam currently aims at.
     // 0xac
-    sead::Vector3f mBeamTargetPos{};
+    sead::Vector3f mBeamTargetPos = sead::Vector3f::zero;
 };
 KSYS_CHECK_SIZE_NX150(PriestBossEyeBeam, 0xb8);
 
