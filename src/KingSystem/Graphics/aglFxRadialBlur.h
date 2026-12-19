@@ -4,6 +4,7 @@
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
 #include <common/aglTextureData.h>
+#include <hostio/seadHostIONode.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
@@ -12,9 +13,10 @@ namespace agl::fx {
 
 /// The radial blur post effect.
 ///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the fields and interface the decompiled callers need.
-class RadialBlur {
+/// The real class is defined by the agl library, but translation units outside it (such as the
+/// sead container code) cannot include the full header, so the fields and interface the decompiled
+/// callers need are declared here.
+class RadialBlur : public sead::hostio::Node {
 public:
     /// The parameters of one blur.
     struct BlurParameter {
