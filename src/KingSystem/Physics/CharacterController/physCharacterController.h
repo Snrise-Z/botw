@@ -10,6 +10,7 @@
 namespace ksys::phys {
 
 class RigidBody;
+class CollisionInfo;
 class ContactPointInfo;
 
 class CharacterController {
@@ -51,10 +52,17 @@ public:
     /// Returns the maximum impulse the controller's rigid body accepts.
     /// The body (0x7100f62ca0) has not been decompiled yet; only its signature is known.
     f32 getMaxImpulse() const;
+    /// Sets or clears the "ignore impulses" motion flag of the controller's rigid body and of its
+    /// linked character bodies. Unlike the rigid body setter, @a clear is passed through as is.
+    /// The body (0x7100f62ca8) has not been decompiled yet; only its signature is known.
+    void clearIgnoreImpulses(bool clear);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    /// Returns the collision info of the controller's rigid body, or null if it has none.
+    /// The body (0x7100f635f8) has not been decompiled yet; only its signature is known.
+    CollisionInfo* getCollisionInfo() const;
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
     void getLinearVelocity(sead::Vector3f* out) const;
