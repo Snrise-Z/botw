@@ -4,7 +4,6 @@
 #include <gfx/seadGraphicsContext.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "gsys/gsysGraphicsContextFields.h"
 
 namespace gsys {
 
