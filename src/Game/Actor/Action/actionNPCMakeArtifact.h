@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actNpcShopData.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +18,13 @@ public:
 
 protected:
     void calc_() override;
+
+    act::NpcShopData mShopData;  // 0x20
+    /// Whether the make-item list of the shop table was loaded successfully.
+    bool mHasMakeItemList{};  // 0x40
+    /// Set once the make-artifact screen has been opened.
+    bool mShopScreenOpen{};  // 0x41
 };
+KSYS_CHECK_SIZE_NX150(NPCMakeArtifact, 0x48);
 
 }  // namespace uking::action

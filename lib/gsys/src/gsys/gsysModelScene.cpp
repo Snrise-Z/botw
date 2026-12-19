@@ -3,6 +3,8 @@
 #include <common/aglDrawContext.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
+#include <effect/aglFxDecalDrawer.h>
+#include <effect/aglFxRadialBlur.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
 #include <prim/seadMemUtil.h>
@@ -172,6 +174,74 @@ void ModelScene::invokeCalcDrawBackGroundView_(s32 index, s32 view) {
         break;
     }
     }
+}
+
+// NON_MATCHING: only the register allocation and the inverted conditions of several conditional
+// selects differ; the operations are identical (504 vs 512 bytes).
+u32 ModelScene::calcRenderFlags_(const ModelSceneContext& context) const {
+    // The flags are assembled from the buffer options of the configuration and the render flags
+    // of the context's screen buffer.
+    u32 flags = mConfig->isNldEnable();
+    flags |= (context.mRenderFlags >> 7) & 2;
+    flags |= (context.mRenderFlags >> 6) & 0x10;
+    flags |= (context.mRenderFlags >> 7) & 4;
+    flags |= (context.mRenderFlags >> 7) & 0x20;
+    if (mConfig->isGBufferDepth())
+        flags |= 8;
+
+    u32 result = flags | ((context.mRenderFlags >> 19) & 1);
+
+    if (mGI.isLightPrePassEnabled()) {
+        if ((mGI.mLightPrePassFlags & ModelSceneGI::LightPrePassFlag_TextureHalf) == 0) {
+            result = flags | 5;
+        } else {
+            u32 gbuffer = 4;
+            if ((mFeatureFlags & 2) != 0 && !mConfig->isGBufferNormalDisableReduce())
+                gbuffer = 0x20000;
+            result = (result | gbuffer) | 0x1800;
+        }
+    }
+
+    if (mGI.isSSIIEnabled())
+        result |= 1;
+    if (mGI.isLocalReflectionEnabled())
+        result |= 0x800;
+
+    if (mShadow.mShadowMask != nullptr &&
+        mShadow.mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowMask)) {
+        const u32 mask_flags = mShadow.mShadowMask->getFlags();
+        if ((mask_flags & 1) != 0) {
+            const u32 bits = (mask_flags << 11) & 0x1000;
+            if ((mask_flags & 6) != 2)
+                result = result | bits | 1;
+            else
+                result = result | bits | 0x800;
+        }
+    }
+
+    if (mShadow.isShadowPrePassEnabled() && mShadow.mShadowPrePass->getResolutionMode() == 1)
+        result |= 0x1000;
+
+    if (mFx.isDecalEnabled()) {
+        if (mFx.mDecalDrawer->getResolutionMode() == agl::fx::DecalDrawer::cResolutionMode_Half)
+            result |= 0x1800;
+        else
+            result |= 1;
+    }
+
+    if (mShadow.isSSAOEnabled())
+        result |= 0x1800;
+    if (mConfig->isReducedBufferEdgeAdjustBake())
+        result |= mConfig->isReducedBufferBlurAdjustBake() ? 0x6800 : 0x2800;
+
+    if ((mOptionFlags & 1) != 0)
+        result |= 0x3f;
+    if ((mOptionFlags & 2) != 0)
+        result &= ~0x3e;
+    if ((mOptionFlags & 0x20000) != 0)
+        result |= 0x2800;
+
+    return result;
 }
 
 void ModelScene::calcViewGPU(s32 view) {
