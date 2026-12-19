@@ -46177,7 +46177,7 @@ Address,Quality,Size,Name
 0x000000710070aa30,U,000084,uking::action::MessageReceiverFollowRingCtrlMaybe::dtor
 0x000000710070aa84,U,000092,uking::action::MessageReceiverFollowRingCtrlMaybe::dtorDelete
 0x000000710070aae0,O,000144,_ZN5uking2ai27MessageReceiverDetonateBomb7receiveERKN4ksys7MessageE
-0x000000710070ab70,U,000036,uking::ai::MessageReceiverDetonateBomb::dtor
+0x000000710070ab70,O,000036,_ZN5uking2ai27MessageReceiverDetonateBombD1Ev
 0x000000710070ab94,O,000068,_ZN5uking2ai27MessageReceiverDetonateBombD0Ev
 0x000000710070abd8,U,000004,nullsub_2318
 0x000000710070abdc,m,000392,_ZN5uking2ai28MessageReceiverFortressDance7receiveERKN4ksys7MessageE
