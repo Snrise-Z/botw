@@ -1,5 +1,4 @@
-#include "gsys/gsysOfxLargeLensFlareImpl.h"
-#include "gsys/gsysOfxLargeLensFlareRig.h"
+#include "gsys/gsysOfxLensFlareRig.h"
 
 #include <prim/seadRuntimeTypeInfo.h>
 
@@ -9,7 +8,9 @@ namespace agl::env {
 
 template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareImpl>::createInstance(sead::Heap*);
 template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareImpl::Preset>::createInstance(sead::Heap*);
-template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareRig>::createInstance(sead::Heap*);
+// Postponed: gsys::OfxLargeLensFlareRig is still a placeholder in gsysOfxLensFlareRig.h; its own
+// task turns it into an OfxRig-derived class, at which point its createInstance can be instantiated
+// here. template EnvObj* EnvObj::TypeToID<gsys::OfxLargeLensFlareRig>::createInstance(sead::Heap*);
 
 }  // namespace agl::env
 

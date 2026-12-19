@@ -6,8 +6,6 @@
 #include <gsys/gsysModelUnit.h>
 
 #include "KingSystem/Graphics/aglFxOfxBase.h"
-#include "gsys/gsysOfxLargeLensFlareImpl.h"
-#include "gsys/gsysOfxLensFlareImpl.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 
 namespace gsys {

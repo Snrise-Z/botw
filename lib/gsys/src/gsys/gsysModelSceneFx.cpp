@@ -4,9 +4,6 @@
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 #include "KingSystem/Graphics/aglFxOfxBase.h"
-#include "gsys/gsysOfxLargeLensFlareImpl.h"
-#include "gsys/gsysOfxLargeLensFlareRig.h"
-#include "gsys/gsysOfxLensFlareImpl.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 
 namespace gsys {
