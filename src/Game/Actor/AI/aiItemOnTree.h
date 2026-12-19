@@ -49,7 +49,8 @@ protected:
     // static_param at offset 0x90
     sead::SafeString mAttOnGround_s{};
 
-    // 0xa0: untouched by any decompiled function; probably an 8-byte member.
+    /// 8 bytes no function in the game reads or writes; the constructor only zero-initialises them.
+    // 0xa0
     u64 _a0{};
     /// Power of the hit last reported to the item; it scales the odds of the item falling.
     // 0xa8
