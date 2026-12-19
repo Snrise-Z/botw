@@ -167,6 +167,7 @@ target_sources(uking PRIVATE
   actLastBossMgr.h
   actNoticedActorLinks.h
   actNpcShopData.h
+  actOnGroundContact.h
   actPickOutFromPorch.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
