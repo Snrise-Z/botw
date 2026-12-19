@@ -13,7 +13,6 @@
 #include <ptcl/seadPtclSystem.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "gsys/gsysParticleSystemLayout.h"
 
 namespace agl {
 class DrawContext;
@@ -58,15 +57,6 @@ class ParticleMgr : public sead::ptcl::IPtclModelEnumerator {
     SEAD_SINGLETON_DISPOSER(ParticleMgr)
 
 public:
-    /// A view over the option flags at the start of the SDK's nn::vfx::System, which its header
-    /// only models as opaque bytes.
-    struct VfxSystemFlags {
-        /// The unmodelled bytes that precede the flags this class reads.
-        u8 mUnmodelled[0x35];
-        /// Whether the emitters are calculated in batches with stream out.
-        bool mEnableBatchProcessStreamOut;
-    };
-
     /// The number of particle groups; group 0x3f holds the emitters of the model scene.
     static constexpr s32 cNumGroups = 0x40;
     /// The number of cores the particle manager accumulates the calculation times of.
@@ -86,7 +76,7 @@ public:
 
     /// True if the particle system calculates its emitters in batches with stream out.
     bool isBatchProcessStreamOutEnabled() const {
-        return reinterpret_cast<const VfxSystemFlags*>(mPtclSystem)->mEnableBatchProcessStreamOut;
+        return mPtclSystem->mEnableBatchProcessStreamOut;
     }
 
     /// True if the given particle groups have to be drawn for the given pass mask.
