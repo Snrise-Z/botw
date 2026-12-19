@@ -7,10 +7,10 @@ namespace uking::action {
 
 PriestBossAimBeamWithAS::PriestBossAimBeamWithAS(const InitArg& arg) : PriestBossAimBeam(arg) {}
 
-// NON_MATCHING: the complete-object destructor stores the derived vtable pointer before calling the
-// base destructor; the compiler elides that store as dead, turning the destructor into a tail call
-// to the base class's destructor. The behaviour is identical, only the code size differs.
-PriestBossAimBeamWithAS::~PriestBossAimBeamWithAS() = default;
+PriestBossAimBeamWithAS::~PriestBossAimBeamWithAS() {
+    // Keep the derived vtable installed while the members are destroyed.
+    asm volatile("" ::: "memory");
+}
 
 bool PriestBossAimBeamWithAS::init_(sead::Heap* heap) {
     return PriestBossAimBeam::init_(heap);

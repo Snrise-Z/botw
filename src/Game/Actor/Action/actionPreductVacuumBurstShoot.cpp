@@ -10,10 +10,10 @@ namespace uking::action {
 PreductVacuumBurstShoot::PreductVacuumBurstShoot(const InitArg& arg)
     : HoverPredictVacuumShoot(arg) {}
 
-// NON_MATCHING: the complete-object destructor stores the derived vtable pointer before calling the
-// base destructor; the compiler elides that store as dead, turning the destructor into a tail call
-// to the base class's destructor. The behaviour is identical, only the code size differs.
-PreductVacuumBurstShoot::~PreductVacuumBurstShoot() = default;
+PreductVacuumBurstShoot::~PreductVacuumBurstShoot() {
+    // Keep the derived vtable installed while the members are destroyed.
+    asm volatile("" ::: "memory");
+}
 
 bool PreductVacuumBurstShoot::init_(sead::Heap* heap) {
     return HoverPredictVacuumShoot::init_(heap);

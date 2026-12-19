@@ -399,7 +399,9 @@ public:
     u32 mPlayerFlags0;  // 0xc40
     u32 mPlayerFlags;   // 0xc44
 
-    // Bit 0x01000000 is cleared while the player is climbing a waterfall.
+    // Bit 0x01000000 is cleared while the player is climbing a waterfall. Bits 0x1000 and 0x2000
+    // are set by switchToAnimSequenceMaybe and playUpperBodyAS; updateAS consumes them to restart
+    // the animation on slot 1.
     u32 mPlayerFlags2;  // 0xc48
     u8 _c4c[0x4];       // 0xc4c
 
