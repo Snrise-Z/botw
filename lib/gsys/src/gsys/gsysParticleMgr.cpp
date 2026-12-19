@@ -29,7 +29,6 @@
 #include "gsys/gsysParticleEmitterProfilerArg.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysParticleSystemCoreState.h"
-#include "gsys/gsysParticleSystemLayout.h"
 
 namespace gsys {
 
@@ -120,7 +119,7 @@ SEAD_SINGLETON_DISPOSER_IMPL(ParticleMgr)
 
 ParticleMgr::~ParticleMgr() {}
 
-// NON_MATCHING: codegen only (748 vs 696 bytes). The core index is spilled to a different stack
+// NON_MATCHING: codegen only (740 vs 696 bytes). The core index is spilled to a different stack
 // slot, and this code counts the group loop down to a trip count instead of comparing the group
 // index as the original does. The original truncates the group index to a byte before it is
 // compared with group 0x3f and before it is passed to Calculate, while this code keeps the full
@@ -165,16 +164,13 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
             (mParticleGroupMask[word] & bit) != 0 &&
             (mPauseType != PauseType::PartiallyPaused || (mPausedGroupMask[word] & bit) == 0);
 
-        const ParticleSystemLayout* state =
-            reinterpret_cast<const ParticleSystemLayout*>(mPtclSystem);
-
         // Group 0x3f holds the emitters of the model scene. It is only calculated when the
         // particle system has its emitter set, and it is frozen while the model scene is.
         if (!is_advancing) {
             if (group != 0x3f) {
                 mPtclSystem->Calculate(group, 0.0f, static_cast<nn::vfx::BufferSwapMode>(0));
-            } else if (state->mModelEmitterSet != nullptr) {
-                if (state->mFreezeModelEmitterSet) {
+            } else if (mPtclSystem->mModelEmitterSet != nullptr) {
+                if (mPtclSystem->mFreezeModelEmitterSet) {
                     mPtclSystem->Calculate(group, 0.0f, static_cast<nn::vfx::BufferSwapMode>(0));
                 } else {
                     mPtclSystem->Calculate(group, 0.0f, static_cast<nn::vfx::BufferSwapMode>(1));
@@ -188,8 +184,8 @@ void ParticleMgr::preCalc(PauseType pause_type, bool param) {
             if (group != 0x3f) {
                 mPtclSystem->Calculate(group, scale,
                                        static_cast<nn::vfx::BufferSwapMode>(mSwapBuffer));
-            } else if (state->mModelEmitterSet != nullptr) {
-                if (state->mFreezeModelEmitterSet) {
+            } else if (mPtclSystem->mModelEmitterSet != nullptr) {
+                if (mPtclSystem->mFreezeModelEmitterSet) {
                     mPtclSystem->Calculate(group, 0.0f, static_cast<nn::vfx::BufferSwapMode>(0));
                 } else {
                     mPtclSystem->Calculate(group, scale, static_cast<nn::vfx::BufferSwapMode>(1));
