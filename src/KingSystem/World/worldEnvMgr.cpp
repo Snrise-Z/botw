@@ -1,7 +1,10 @@
 #include "KingSystem/World/worldEnvMgr.h"
+#include <gsys/gsysModelScene.h>
+#include <pfx/aglpfxColorCorrection.h>
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/Graphics.h"
+#include "KingSystem/Graphics/gfxSystem.h"
 #include "KingSystem/Sound/sndEventBgmRemainsElecBattle.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
 #include "KingSystem/System/UI/uiFade.h"
@@ -147,6 +150,30 @@ void EnvMgr::resetForStageUnload() {
     mBloodMoonProhibited = false;
     mForcedBloodMoonStatus = 0;
     mForcedBloodMoonTimer = 0.0f;
+}
+
+void EnvMgr::calcEntryJob() {
+    doCalc(true);
+
+    auto* color_correction =
+        gfx::System::instance()->getModelScene()->getPfx().getColorCorrection();
+    if (!color_correction || !color_correction->mEnable.ref() ||
+        color_correction->mProgramSamplerNum == 0)
+        return;
+
+    f32 brightness;
+    auto* mgr = Manager::instance();
+    // Unless the Dark Woods climate is active, the brightness is lerped towards the target that
+    // initForStageGen picked; in the Dark Woods it is forced to zero while the timer is running.
+    if (mgr->getCurrentClimate() != Climate::DarkWoodsClimat || mgr->getTempTimer() == 0) {
+        VFR::lerp(&mBrightness, mBrightnessTarget, 0.5f, 0.1f, 0.01f);
+        brightness = mBrightness;
+    } else {
+        mBrightness = 0.0f;
+        brightness = 0.0f;
+    }
+
+    color_correction->setBrightness(brightness);
 }
 
 void EnvMgr::initEnvAttribute(int idx) {
