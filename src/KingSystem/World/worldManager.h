@@ -194,6 +194,9 @@ public:
     sead::Vector3f getPlayerPos() const { return mPlayerPos; }
     int getTempTimer() const { return mTimer; }
 
+    float getRemainsElectricDist() const { return mRemainsElectricDist; }
+    u32 getRemainsElectricTimer() const { return mRemainsElectricTimer; }
+
     enum class TemperatureExtreme { None = -1, Hot = 1, Cold = 2 };
     TemperatureExtreme getTempExtreme() const { return mTempExtreme; }
 
