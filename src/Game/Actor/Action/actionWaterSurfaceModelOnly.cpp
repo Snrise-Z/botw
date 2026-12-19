@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionWaterSurfaceModelOnly.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 WaterSurfaceModelOnly::WaterSurfaceModelOnly(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +15,12 @@ bool WaterSurfaceModelOnly::init_(sead::Heap* heap) {
 }
 
 void WaterSurfaceModelOnly::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* as_list = mActor->getASList();
+    if (!as_list)
+        return;
+
+    as_list->startAnimationMaybe(-1.0f, -1.0f, "Flow", 0, 0, true);
+    as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setRate, *mFlowSpeedFactor_m);
 }
 
 void WaterSurfaceModelOnly::leave_() {

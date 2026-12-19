@@ -14,8 +14,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calcAvoidNearbyActorsOffset(sead::Vector3f* offset) override;
+
     // static_param at offset 0xe0
     const float* mAvoidSubAngle_s{};
 };
+KSYS_CHECK_SIZE_NX150(BattleCloseDangerAvoidRun, 0xe8);
 
 }  // namespace uking::action
