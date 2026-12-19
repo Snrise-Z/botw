@@ -1,11 +1,19 @@
 #include "KingSystem/ActorSystem/actActor.h"
+#include <cmath>
 #include <new>
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSourceHolder.h"
 #include "KingSystem/ActorSystem/actActorBoneControl.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actActorParamMgr.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actLodState.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Mii/miiHylianInfo.h"
@@ -13,13 +21,21 @@
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/Actor/resResourceLifeCondition.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGeneral.h"
+#include "KingSystem/Resource/resModelResourceTextureCache.h"
 #include "KingSystem/World/worldManager.h"
+#include "KingSystem/XLink/xlinkActorEffects.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
+#include "gsys/gsysModel.h"
 
 namespace ksys::act {
 
 namespace {
 BaseProcLink sDummyBaseProcLink;
 }  // namespace
+
+/// Heap creation flags; bit 4 suppresses the creation of a dual heap for the actor (set when the
+/// debug heap is not available).
+u8 sHeapFlags = 0;
 
 BaseProcLink& getDummyBaseProcLink() {
     return sDummyBaseProcLink;
@@ -43,7 +59,150 @@ Actor::Actor(const CreateArg& arg) : BaseProc(arg) {
 }
 
 Actor::~Actor() {
-    // FIXME
+    if (mCreator)
+        mCreator->eraseActor(this);
+
+    if (mPhysics) {
+        delete mPhysics;
+        mPhysics = nullptr;
+    }
+
+    if (mActorParam) {
+        ActorParamMgr::instance()->unloadParam(mActorParam);
+        mActorParam = nullptr;
+    }
+
+    while (mLinkedActorList) {
+        sead::ListNode* node = mLinkedActorList;
+        mLinkedActorList = node->next();
+        delete node;
+    }
+
+    if (mDualHeap2) {
+        mDualHeap2->destroy();
+        mDualHeap2 = nullptr;
+    }
+
+    if ((sHeapFlags & 0x10) == 0 && mDualHeap) {
+        mDualHeap->destroy();
+        mDualHeap = nullptr;
+    }
+
+    if (mMsgTransceiver.checkReceiverFlag())
+        mMsgTransceiver.isWaitingForAck();
+}
+
+void Actor::job1_2() {
+    if (mAwarenessSourceHolder) {
+        mAwarenessSourceHolder->calc(this);
+        nullsub_3798(mAwarenessSourceHolder, this);
+    }
+
+    if (!mActorFlags2.isOn(ActorFlag2::PlayerControl)) {
+        mActorFlags2Prev = mActorFlags2;
+
+        if (mState != State::Delete && !mStateFlags.isOn(StateFlags::RequestDelete) &&
+            (!mLodState || !mLodState->getFlags8().isOn(0x100))) {
+            if (mFadeInTimer > 0.0f) {
+                // Nothing to do while the model is still fading in.
+            } else if (mSpecialJobTypesMaskOverride.isOnBit(BaseProcMgr::getConstant1())) {
+                updateEffects();
+            }
+        }
+    }
+
+    actorHpStuff();
+}
+
+void Actor::job2_2() {
+    if (mActorFlags2.isOn(ActorFlag2::PlayerControl))
+        return;
+
+    if (BaseProcMgr::instance()->getMode() != BaseProcMgr::Mode::Normal)
+        return;
+
+    attentionStuff(this);
+}
+
+void Actor::job4() {
+    VFR::instance()->useBufferB();
+    xlinkAlwaysEffectStuff();
+
+    if (!mLodState || !mLodState->getFlags8().isOn(0x1000) || mXLink->isAnyUserInstanceActive() ||
+        !mXLink->areUserInstancesIdle()) {
+        refreshEffects();
+        mSpecialJobTypesMaskOverride.setBit(BaseProcMgr::getConstant4());
+    }
+
+    VFR::instance()->useBufferA();
+}
+
+void Actor::afterUpdateState_() {
+    BaseProc::afterUpdateState_();
+    mActorFlags2Prev = mActorFlags2;
+}
+
+// NON_MATCHING: the rotation matrix is built from a different set of common subexpressions, so the
+// temporary registers and the store order differ; the value written to every element of the bind
+// matrix is identical.
+bool Actor::initModelBind(sead::Heap* heap) {
+    mActorFlags.resetBit(ActorFlag::IsModelBindInfoLocked);
+
+    if (!mMapObject)
+        return true;
+
+    map::ObjectLinkData* link_data = mMapObject->getLinkData();
+    if (!link_data)
+        return true;
+
+    map::ObjectLink* link = link_data->findLinkWithType(map::MapLinkDefType::ModelBind);
+    if (!link)
+        return true;
+
+    auto* info = new (heap, 8) ModelBindInfo();
+    mModelBindInfo = info;
+    if (!info)
+        return false;
+
+    info->mSyncPhysicsMtx = true;
+    mActorFlags.setBit(ActorFlag::IsModelBindInfoLocked);
+
+    const char* bone_name = nullptr;
+    if (link->iter.tryGetParamStringByKey(&bone_name, "Node")) {
+        info->mBoneName = bone_name;
+        info->mKey.getKey().reset();
+    }
+
+    sead::Vector3f pos{0, 0, 0};
+    sead::Vector3f rot{0, 0, 0};
+    link->iter.tryGetFloatArrayByKey(&pos.x, "Pos");
+    link->iter.tryGetFloatArrayByKey(&rot.x, "Rot");
+
+    const f32 rot_x = sead::Mathf::deg2rad(rot.x);
+    const f32 rot_y = sead::Mathf::deg2rad(rot.y);
+    const f32 rot_z = sead::Mathf::deg2rad(rot.z);
+
+    const f32 sin_x = std::sin(rot_x);
+    const f32 sin_y = std::sin(rot_y);
+    const f32 sin_z = std::sin(rot_z);
+    const f32 cos_x = std::cos(rot_x);
+    const f32 cos_y = std::cos(rot_y);
+    const f32 cos_z = std::cos(rot_z);
+
+    info->mMtx(0, 0) = cos_y * cos_z;
+    info->mMtx(1, 0) = sin_z * cos_y;
+    info->mMtx(2, 0) = -sin_y;
+    info->mMtx(1, 1) = sin_x * sin_y * sin_z + cos_x * cos_z;
+    info->mMtx(2, 1) = sin_x * cos_y;
+    info->mMtx(0, 1) = sin_x * sin_y * cos_z - sin_z * cos_x;
+    info->mMtx(0, 2) = sin_x * sin_z + sin_y * cos_x * cos_z;
+    info->mMtx(1, 2) = sin_y * sin_z * cos_x - sin_x * cos_z;
+    info->mMtx(2, 2) = cos_x * cos_y;
+    info->mMtx(0, 3) = pos.x;
+    info->mMtx(1, 3) = pos.y;
+    info->mMtx(2, 3) = pos.z;
+
+    return true;
 }
 
 s32 Actor::getMiiColorIndex() const {

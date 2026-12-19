@@ -2,6 +2,7 @@
 
 #include <container/seadBuffer.h>
 #include <container/seadListImpl.h>
+#include <gsys/gsysModel.h>
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -11,6 +12,7 @@
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
 #include "Game/Actor/actRideable.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSourceHolder.h"
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
 #include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -19,6 +21,9 @@
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Map/mapMubinIter.h"
 #include "KingSystem/Map/mapObjectLink.h"
+#include "KingSystem/Resource/resModelResourceTextureCache.h"
+#include "KingSystem/Resource/resModelTextureBinding.h"
+#include "KingSystem/Resource/resResDerived.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
@@ -635,6 +640,16 @@ public:
     void preDelete1_() override;
     void onEnterDelete_() override;
     void onEnterSleep_() override;
+    void preDelete3_(const PreDeleteArg& arg) override;
+    void afterUpdateState_() override;
+
+    /// Creates the actor's model from @a resource and tags it as an actor model. Returns whether
+    /// the model was created.
+    bool createModel_(gsys::ModelResource* resource, const sead::SafeString& name,
+                      const gsys::Model::CreateArg& arg, sead::Heap* heap);
+    /// Creates and locks the actor's model bind info from its placement's ModelBind link.
+    /// Returns whether the bind info was set up (or was not needed).
+    bool initModelBind(sead::Heap* heap);
 
     /// Advances the actor's pre-delete preparation: detaches it from its physical AI, stops its
     /// effects and bone control and releases its links. Returns whether the actor is ready to be
@@ -826,6 +841,13 @@ protected:
     void job2_2();
     void job4();
 
+    /// Advances the actor's AI and everything else that runs at the beginning of the Calc2 job.
+    void job_common_calcAI_andMore();
+    /// Emits the signals and messages that go with a change of the actor's attention state.
+    void handleAttentionChange();
+    /// Advances the actor's XLink effects, emitting the effects that are always active.
+    void xlinkAlwaysEffectStuff();
+
     /* 0x190 */ sead::Atomic<phys::RigidBody*> mMainBody = nullptr;
     /* 0x198 */ sead::Atomic<phys::RigidBody*> mTgtBody = nullptr;
     /* 0x1a0 */ void* mAiInhibitor = nullptr;
@@ -884,7 +906,7 @@ protected:
     /* 0x4ec */ float mStartModelOpacity = 0.0;
     /* 0x4f0 */ float mModelOpacity = 1.0;
     /* 0x4f4 */ float mModelEffectAmount = 0.0;
-    /* 0x4f8 */ float _4f8 = 0.0;
+    /* 0x4f8 */ float mFadeInTimer = 0.0;
     /* 0x4fc */ float _4fc = 0.0;
     /* 0x500 */ sead::BoundBox3f mAabb{sead::Vector3f::zero, sead::Vector3f::zero};
 
@@ -906,7 +928,7 @@ protected:
     /* 0x598 */ LodState* mLodState = nullptr;
     /* 0x5a0 */ ActorBoneControl* mBoneControl = nullptr;
     /* 0x5a8 */ phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup = nullptr;
-    /* 0x5b0 */ void* _5b0 = nullptr;
+    /* 0x5b0 */ sead::ListNode* mLinkedActorList = nullptr;
     /* 0x5b8 */ sead::Heap* mDualHeap = nullptr;   // TODO: rename
     /* 0x5c0 */ sead::Heap* mDualHeap2 = nullptr;  // TODO: rename
     /* 0x5c8 */ sead::Heap* mHeap = nullptr;       // TODO: rename
@@ -918,11 +940,13 @@ protected:
     /* 0x640 */ u32 mHashId = 0;
     /* 0x648 */ map::MubinIter mMapObjIter;
 
-    /* 0x658 */ xlink2::Handle _658;
-    /* 0x668 */ xlink2::Handle _668;
-    /* 0x678 */ res::Handle* mModelResMaybe = nullptr;
-    /* 0x680 */ u8 _680 = 0;
-    /* 0x681 */ u8 _681 = 0;
+    /* 0x658 */ res::ModelResourceTextureCache* mModelResourceTextureCache = nullptr;
+    /* 0x660 */ sead::Buffer<res::ModelTextureBinding*> mModelTextureBindings;
+    /* 0x670 */ sead::Buffer<res::ResDerived> mModelResources;
+    /// The number of entries of mModelResources that have been loaded successfully.
+    /* 0x680 */ s8 mNumLoadedModelRes = 0;
+    /// The number of model files whose resources are to be loaded into mModelResources.
+    /* 0x681 */ s8 mNumModelRes = 0;
     /* 0x682 */ u8 _682 = 0;
     /* 0x683 */ u8 _683 = 0;
     /* 0x684 */ u8 mSkipJobPushTimer = 0;
