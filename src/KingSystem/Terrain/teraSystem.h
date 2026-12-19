@@ -7,6 +7,7 @@
 #include <container/seadTreeMap.h>
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeap.h>
+#include <math/seadVector.h>
 #include <nn/gfx/gfx_ResUserData.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -52,6 +53,11 @@ public:
     public:
         /// Enables or disables the grass and resets the state of every grass cell.
         void setEnabled(bool enabled);
+
+        /// Enqueues a reaction for the grass cells around @a pos; both floats are scaled by a
+        /// factor computed from the height of @a pos relative to the grass.
+        /// The body (0x7101150a7c) has not been decompiled yet; only its signature is known.
+        void requestReaction(const sead::Vector3f& pos, f32 scale, f32 strength);
     };
     class Model;
     class Tree;
