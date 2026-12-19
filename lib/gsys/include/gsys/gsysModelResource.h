@@ -8,8 +8,8 @@
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
-#include <nn/g3d/ResShaderArchive.h>
 #include <nn/g3d/g3d_ResFile.h>
+#include <nn/g3d/g3d_ResShaderArchive.h>
 #include <nn/gfx/gfx_MemoryPool.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>

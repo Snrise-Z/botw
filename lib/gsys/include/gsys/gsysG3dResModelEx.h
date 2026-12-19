@@ -7,9 +7,9 @@
 
 #include <common/aglGPUMemAddr.h>
 
+#include <nn/g3d/g3d_ResModelData.h>
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelAutoAnimation.h"
-#include "nn/g3d/ResModelData.h"
 
 namespace sead {
 class Heap;

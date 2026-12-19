@@ -3,7 +3,7 @@
 #include <heap/seadHeap.h>
 
 #include <nn/g3d/MaterialObj.h>
-#include <nn/g3d/SubMeshRange.h>
+#include <nn/g3d/g3d_SubMeshRange.h>
 
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelNW.h"

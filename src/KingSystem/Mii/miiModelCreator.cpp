@@ -2,7 +2,7 @@
 
 #include <cstring>
 #include <heap/seadHeap.h>
-#include <nn/g3d/ResShaderArchive.h>
+#include <nn/g3d/g3d_ResShaderArchive.h>
 #include <random/seadGlobalRandom.h>
 #include "KingSystem/Mii/miiNetfp.h"
 #include "KingSystem/Mii/miiUMii.h"
