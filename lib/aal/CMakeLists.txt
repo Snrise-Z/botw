@@ -200,12 +200,10 @@ add_library(aal OBJECT
   include/nn/atk/MixParameter.h
   include/nn/atk/SoundActor.h
   include/nn/atk/SoundArchive.h
-  include/nn/atk/SoundArchivePlayer.h
   include/nn/atk/SoundHandle.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
   include/nn/atk/SoundStartable.h
-  include/nn/atk/SoundSystem.h
   include/nn/atk/StreamSoundHandle.h
   include/nn/atk/WaveSoundHandle.h
   src/aal/ActiveSoundLimiter.cpp
