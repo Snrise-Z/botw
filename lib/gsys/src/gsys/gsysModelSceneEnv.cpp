@@ -102,8 +102,6 @@ s32 ModelSceneEnv::AreaEnvGetter::getIndividualNum(u32 type) const {
     }
 }
 
-// NON_MATCHING: our build keeps the scene GI reference in a different callee-saved register; the
-// lookup and the returned key are identical.
 s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, u32 index) const {
     if (type != 4)
         return static_cast<s32>(index);
@@ -111,11 +109,10 @@ s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, u32 index) const {
     gsys::ModelSceneGI& gi = mEnv->mModelScene->mGI;
     if (!gi.getCubeMapMgr())
         return static_cast<s32>(index);
-    return gi.getCubeMapMgr()->getUnitIndex(gi.getCubeMapMgr()->getUnit(index));
+    agl::env::CubeMapMgr::ReservedUnit* unit = gi.getCubeMapMgr()->getUnit(index);
+    return gi.getCubeMapMgr()->getUnitIndex(unit);
 }
 
-// NON_MATCHING: our build keeps the searched name and the scene GI reference in different
-// callee-saved registers; the lookups and the returned keys are identical.
 s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, const sead::SafeString& name) const {
     if (type == 0) {
         if (name.isEmpty())
@@ -135,25 +132,27 @@ s32 ModelSceneEnv::AreaEnvGetter::getIndividualKey(u32 type, const sead::SafeStr
         return -1;
     if (name.isEmpty())
         return -1;
-    const agl::env::CubeMapMgr* mgr = mEnv->mModelScene->mGI.getCubeMapMgr();
-    if (!mgr)
+    if (!mEnv->mModelScene->mGI.getCubeMapMgr())
         return -1;
-    return mgr->searchUnitIndex(name);
+    return mEnv->mModelScene->mGI.getCubeMapMgr()->searchUnitIndex(name);
 }
 
-// NON_MATCHING: our build narrows the environment object type id differently and keeps the scene
-// GI and the dynamically cast object in different callee-saved registers; the object lookup, the
-// RTTI check and the returned names are identical.
+// NON_MATCHING: our build sign-extends the environment object type id while indexing the type
+// range instead of loading it into a 32-bit register first; the object lookup, the RTTI check and
+// the returned names are identical.
 const char* ModelSceneEnv::AreaEnvGetter::getIndividualKeyToName(u32 type, u32 index) const {
     if (type == 0) {
-        agl::env::EnvObj* obj =
-            mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::BloomObj::sTypeInfo->id, index);
+        agl::env::EnvObj* obj = nullptr;
+        if (static_cast<s32>(index) >= 0)
+            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::BloomObj::sTypeInfo->id, index);
         return sead::DynamicCast<agl::pfx::BloomObj>(obj)->getEnvObjName().cstr();
     }
 
     if (type == 1) {
-        agl::env::EnvObj* obj = mEnv->mModelScene->mEnvObjMgr.getObject(
-            agl::pfx::DepthOfFieldObj::sTypeInfo->id, index);
+        agl::env::EnvObj* obj = nullptr;
+        if (static_cast<s32>(index) >= 0)
+            obj = mEnv->mModelScene->mEnvObjMgr.getObject(agl::pfx::DepthOfFieldObj::sTypeInfo->id,
+                                                          index);
         return sead::DynamicCast<agl::pfx::DepthOfFieldObj>(obj)->getEnvObjName().cstr();
     }
 
@@ -268,9 +267,6 @@ s32 ModelSceneEnv::AreaEnvGetter::getAccessoryKey(u32 type, u32 index, u32 sub_i
     }
 }
 
-// NON_MATCHING: the light map name members are sead::SafeStrings whose virtual termination
-// method sits in a different vtable slot in our build and one name load is folded differently;
-// the values and control flow are the same.
 s32 ModelSceneEnv::AreaEnvGetter::getAccessoryKey(u32 type, u32 index,
                                                   const sead::SafeString& name) const {
     switch (type) {
