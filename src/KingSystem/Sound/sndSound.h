@@ -110,6 +110,10 @@ public:
     AudioChannelType mAudioChannelType;
 };
 
+/// Returns the BGM manager, or nullptr if the sound manager has not been created yet.
+/// The body (0x7100ffd71c) has not been decompiled yet; only its behaviour is known.
+BgmMgr* getBgmMgr();
+
 /// Emits the SLink asset `asset_key_name` for `actor`, or returns an empty handle.
 /// 0x710105dd24
 xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asset_key_name,
