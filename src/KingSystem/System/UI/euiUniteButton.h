@@ -52,10 +52,12 @@ private:
     Animator* mAnimatorDrag;           // 0x70
     sead::Vector2f mDragStartPos;      // 0x78
     sead::Vector2f mDragStartPanePos;  // 0x80
-    u8 mButtonType;                    // 0x88
-    bool mChecked;                     // 0x89
-    bool mDragX;                       // 0x8a
-    bool mDragY;                       // 0x8b
+    friend class Screen;
+
+    u8 mButtonType;  // 0x88
+    bool mChecked;   // 0x89
+    bool mDragX;     // 0x8a
+    bool mDragY;     // 0x8b
 };
 KSYS_CHECK_SIZE_NX150(UniteButton, 0x90);
 

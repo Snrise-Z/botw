@@ -3,10 +3,10 @@
 #include <codec/seadHashCRC32.h>
 #include <prim/seadSafeString.h>
 
-#include <nn/g3d/AnimFrameCache.h>
 #include <nn/g3d/ResAnimCurve.h>
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResPerMaterialAnim.h>
+#include <nn/g3d/g3d_AnimFrameCache.h>
 
 namespace gsys {
 

@@ -8,7 +8,8 @@ class Heap;
 
 namespace eui {
 class Screen;
-}
+class DrawTarget;
+}  // namespace eui
 
 namespace uking::ui {
 
@@ -21,6 +22,8 @@ public:
     virtual eui::Screen* create(sead::Heap* heap, s32 id);
     virtual const char* getName(s32 id);
     virtual s32 getCount();
+    /// @return whether the given render type is drawn to the DRC (gamepad) target.
+    virtual eui::DrawTarget getDrawTarget(u8 render_type);
 };
 
 }  // namespace uking::ui

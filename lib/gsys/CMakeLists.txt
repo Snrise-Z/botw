@@ -1,13 +1,11 @@
 project(gsys CXX ASM)
 
 add_library(gsys OBJECT
-  include/gsys/gsysAmbientLightFields.h
   include/gsys/gsysAnimationAccessKey.h
   include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysCSUtil.h
   include/gsys/gsysDebugCtrl.h
-  include/gsys/gsysDirectionalLightFields.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
   include/gsys/gsysEffectLightData.h
@@ -17,8 +15,6 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
   include/gsys/gsysEffectRadialBlurData.h
   include/gsys/gsysEffectRadialBlurMgr.h
-  include/gsys/gsysEnvObjBufferFields.h
-  include/gsys/gsysEnvObjSetMgrFields.h
   include/gsys/gsysG3dResAnimationEx.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
@@ -28,7 +24,6 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGraphics.h
   include/gsys/gsysGraphicsContextFields.h
-  include/gsys/gsysHemisphereLightFields.h
   include/gsys/gsysIModelAnimationCallback.h
   include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h
@@ -154,14 +149,6 @@ add_library(gsys OBJECT
   include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
-  include/nn/g3d/AnimFrameCache.h
-  include/nn/g3d/AnimFrameCtrl.h
-  include/nn/g3d/AnimObj.h
-  include/nn/g3d/AnimObjBufferInfo.h
-  include/nn/g3d/BoneVisibilityAnimObj.h
-  include/nn/g3d/ICalculateBlendWeightCallback.h
-  include/nn/g3d/MaterialAnimObj.h
-  include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ModelObjView.h
   include/nn/g3d/ResAnimCurve.h
