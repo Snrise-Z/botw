@@ -61,8 +61,12 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
+    /// Updates the sound system for the frame.
     void calc();
-    void calc2();
+    /// Updates the audio output mode and settings and recalculates the sound managers that depend
+    /// on them. This is the sound work of the frame's invoker-4 job (ksys::frm::MCMgr::invoked4);
+    /// calc() runs it as well when that job has not done so already.
+    void updateAudioOutputSettings();
 
     /// Returns the sound effects manager, stored at offset 0x50.
     FxMgr* getFxMgr() const { return mFxMgr; }

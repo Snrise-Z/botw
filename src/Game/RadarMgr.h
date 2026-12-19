@@ -55,9 +55,12 @@ public:
     bool hasSearchTarget() const { return mHasSearchTarget; }
 
 private:
-    /// Searches the active actors for the closest one matching the target name.
-    void calc2();
-    void calc2_0(bool moved);
+    /// Searches the active actors for the closest one matching the target name and stores it as
+    /// the current search target.
+    void searchTargetActor();
+    /// Recomputes the direction and distance from the player to the current search target and,
+    /// when @a moved is set, whether that target differs from the previous one.
+    void updateTargetInfo(bool moved);
 
     f32 threadFnCmd1();
     void threadFnCmd2ReviveRandom();
@@ -76,7 +79,7 @@ private:
     bool mSearchQueued = true;  // 0x50
     /// Set while a search target is active.
     bool mSearching = false;  // 0x51
-    /// Set by calc2_0 when the current target differs from the previous one.
+    /// Set by updateTargetInfo when the current target differs from the previous one.
     bool mTargetChanged;  // 0x52
     /// Ids of the placement groups a spawnable target may be picked from.
     u8 mGroupId = 0xff;     // 0x53

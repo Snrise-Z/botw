@@ -26,7 +26,7 @@ protected:
         /// Set on enter so that the AS-finish check is skipped on the entry frame, while the
         /// animation the action requested is still starting up.
         ASRequested = 1,
-        /// Set once the eat animation has been started with startASCallback1.
+        /// Set once the eat animation has been started with getASEventForFirstSlot.
         ASStarted = 2,
     };
 
