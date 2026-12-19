@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/gfx/gfx_ResShader.h>
+#include <nn/gfx/gfx_Types.h>
 
 namespace nn::g3d {
 
@@ -24,6 +25,9 @@ public:
         return mResShaderVariation->GetResShaderProgram(nn::gfx::ShaderCodeType_Binary)
             ->GetShaderInfo();
     }
+
+    /// Binds the shader stages of the program to \a command_buffer.
+    void Load(nn::gfx::CommandBuffer* command_buffer) const;
 
     /* 0x00 */ const Location* mSamplerLocations;
     /* 0x08 */ const Location* mUniformBlockLocations;
