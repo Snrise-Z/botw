@@ -34,6 +34,10 @@ class Animator;
 class LayoutEx;
 }  // namespace eui
 
+namespace nn::ui2d {
+class Pane;
+}  // namespace nn::ui2d
+
 namespace ksys::res {
 class EntryFactoryBase;
 }
@@ -81,6 +85,10 @@ public:
     /// Stops the event demo. The original body is empty (0x7100a76420), so the demo is only
     /// affected by the state changes made before this call.
     void stopEventDemo();
+
+    /// Adds @a pane to the list of hidden panes; the body (0x7100a7fd64) has not been
+    /// decompiled yet. @a pane must not be null.
+    void queueHiddenPane(nn::ui2d::Pane* pane);
 
 private:
     void initControllerSettings();

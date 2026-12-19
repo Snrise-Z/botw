@@ -62087,7 +62087,7 @@ Address,Quality,Size,Name
 0x0000007100aa9678,U,000176,uking::ui::closeSystemWindowNoBtn
 0x0000007100aa9728,U,000032,
 0x0000007100aa9748,O,000192,_ZN5uking2ui23setOpTextScreenTextTypeEi
-0x0000007100aa9808,U,000048,uking::ui::hidePaneAndQueueMaybe
+0x0000007100aa9808,O,000048,_ZN5uking2ui21hidePaneAndQueueMaybeEPN2nn4ui2d4PaneE
 0x0000007100aa9838,O,000016,_ZN4ksys3res22ScopedCompactionPauserC1Ev
 0x0000007100aa9848,O,000016,_ZN4ksys3res22ScopedCompactionPauserD1Ev
 0x0000007100aa9858,U,000032,uking::ui::getHeapMaxAllocatableSize

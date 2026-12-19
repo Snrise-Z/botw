@@ -1,5 +1,6 @@
 #include "Game/UI/uiUtils.h"
 
+#include <nn/ui2d/ui2d_Pane.h>
 #include <prim/seadMemUtil.h>
 #include "Game/AOC/aocHardModeManager.h"
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
@@ -238,6 +239,14 @@ void setMenuStateData0(const u64* data) {
 
 void setMenuStateData1(const u64* data) {
     sead::MemUtil::copy(&Manager::instance()->mMenuStateData1, data, sizeof(u64));
+}
+
+void hidePaneAndQueueMaybe(nn::ui2d::Pane* pane) {
+    if (!pane || !pane->IsVisible())
+        return;
+
+    pane->Hide();
+    Manager::instance()->queueHiddenPane(pane);
 }
 
 }  // namespace uking::ui
