@@ -20,6 +20,9 @@ protected:
 
     // aitree_variable at offset 0x20
     bool* mIsAllowReactionLift_a{};
+    // 0x28: whether the "Grab" attention client was already enabled on enter
+    bool mWasGrabAttClientEnabled{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAllowReactionLift, 0x30);
 
 }  // namespace uking::action
