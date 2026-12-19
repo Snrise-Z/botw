@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionDRCAppNoUseTag.h"
 
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 DRCAppNoUseTag::DRCAppNoUseTag(const InitArg& arg) : BasicSignalForbidTag(arg) {}
@@ -25,6 +28,11 @@ void DRCAppNoUseTag::loadParams_() {
 
 void DRCAppNoUseTag::calc_() {
     BasicSignalForbidTag::calc_();
+}
+
+void DRCAppNoUseTag::applyForbid() {
+    ui::setDRCAppNoUseTag(*mDRCAppNoUseCause_m);
+    mActor->refreshState();
 }
 
 }  // namespace uking::action

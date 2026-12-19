@@ -109,6 +109,8 @@ public:
     void updateAttackTimer();
     /// Returns whether the actor behind @a accessor is the reflected iron ball the unit tracks.
     bool isReflectedIronBallMaybe(const ksys::act::ActorLinkConstDataAccess* accessor);
+    /// Returns the index of the entry actor that @a actor refers to, or -1 if there is none.
+    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
 
     /// Handles the boss part messages addressed to the unit.
     virtual bool handleReceivedMessages(const ksys::Message& message);
@@ -143,9 +145,6 @@ private:
         return static_cast<u32>(index) < static_cast<u32>(mNumEntries) ? &mEntries[index] :
                                                                          &mEntries[0];
     }
-
-    /// Returns the index of the entry actor that `actor` refers to, or -1 if there is none.
-    s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
 
     s32 mNumEntries = 0;                       // 0x08
     u8 _0c[0x10 - 0x0c];                       // 0x0c

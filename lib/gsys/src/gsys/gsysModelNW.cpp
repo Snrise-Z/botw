@@ -8,8 +8,8 @@
 #include <heap/seadHeapMgr.h>
 // The model and skeleton objects come from the NintendoWare repository, which declares the g3d
 // calculations that gsys drives and keeps nn::util::MathTypes consistent with them. The material
-// object is only declared by the NintendoSDK headers; gsys needs it for the size of the material
-// array of the model object.
+// object is included through its legacy NintendoSDK path, which forwards to the NintendoWare
+// definition; gsys needs it for the size of the material array of the model object.
 #include <nn/g3d/MaterialObj.h>
 #include <nn/g3d/MaterialObjData.h>
 #include <nn/g3d/g3d_Aabb.h>

@@ -290,18 +290,18 @@ target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
 target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
-# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
-# which only that repository provides. Appended after the existing include paths so the nnsdk
-# gfx headers still take precedence.
+# The gsys sources include the nn::g3d material object under its legacy NintendoSDK path, which
+# forwards to the nnware definition. Appended after the existing include paths so the nnsdk gfx
+# headers still take precedence.
 target_compile_options(gsys PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
 target_link_libraries(gsys PUBLIC sead)
-# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
-# and sead's delegate module includes it. Appended after sead's own include paths so that they
-# still take precedence for the nn/ headers they share.
+# sead includes the legacy nn::atk header paths, which forward to the nnware definitions.
+# Appended after sead's own include paths so that they still take precedence for the nn/ headers
+# they share.
 target_compile_options(sead PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET agl)
