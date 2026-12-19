@@ -99,6 +99,11 @@ public:
     void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
                                           const ParticleDrawArg* arg, u32 param);
 
+    /// Sets the channel write mask of the render targets the custom shader draws into:
+    /// render target i writes the red, green, blue and alpha channels of the four bits at
+    /// position i in \a mask.
+    static void setColorMask(agl::DrawContext* draw_context, u32 mask);
+
     /// The render flags of the particle system.
     enum class Flag : u32 {
         /// The emitter groups are calculated by the worker job that calcStep4() enqueues instead

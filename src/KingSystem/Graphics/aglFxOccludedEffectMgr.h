@@ -46,6 +46,37 @@ public:
         s32 mPresetNum[0x80];  // 0x74c
     };
 
+    /// One occluded effect texture: the texture itself, its name and the placement of the
+    /// texture on the effect's volume mesh.
+    class TextureInfo : public agl::utl::IParameterObj {
+    public:
+        /// The placement of one texture: the name of the texture it refers to and whether it is a
+        /// quarter-resolution texture.
+        class Placement {
+        public:
+            Placement(s32 index, TextureInfo* texture_info);
+
+        private:
+            /* 0x000 */ s32 mIndex;
+            /// The index of the referenced texture, or -1 while no texture is referenced.
+            /* 0x004 */ s32 mRefTexIndex;
+            /* 0x008 */ agl::utl::Parameter<sead::FixedSafeString<64>> mRefTexName;
+            /* 0x078 */ agl::utl::Parameter<bool> mIsQuarter;
+        };
+        KSYS_CHECK_SIZE_NX150(Placement, 0x98);
+
+        ~TextureInfo() override;
+
+    private:
+        /* 0x030 */ s32 mIndex;
+        /* 0x038 */ sead::FixedSafeString<256> mName;
+        /* 0x150 */ TextureSampler mSampler;
+        /// Whether the sampler refers to a valid texture.
+        /* 0x2c0 */ bool mIsValid;
+        /* 0x2c8 */ Placement mPlacement;
+    };
+    KSYS_CHECK_SIZE_NX150(TextureInfo, 0x360);
+
     /// One vertex of an occluded effect's volume mesh.
     struct Vtx {
         sead::Vector2f mPosition;  // 0x0

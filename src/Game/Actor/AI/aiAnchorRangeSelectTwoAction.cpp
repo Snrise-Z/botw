@@ -10,11 +10,12 @@ namespace uking::ai {
 AnchorRangeSelectTwoAction::AnchorRangeSelectTwoAction(const InitArg& arg)
     : RangeSelectTwoAction(arg) {}
 
-// NON_MATCHING: pure codegen difference. The compiler elides the store of the
-// AnchorRangeSelectTwoAction vtable pointer at the start of both destructors because it treats the
-// sead::SafeString member's defaulted virtual destructor as trivial; the base destructor call and
-// the member layout are identical.
-AnchorRangeSelectTwoAction::~AnchorRangeSelectTwoAction() = default;
+AnchorRangeSelectTwoAction::~AnchorRangeSelectTwoAction() {
+    // The explicit member destruction makes this destructor user-provided, which forces the
+    // compiler to emit the vtable pointer update that the original destructor performs; the
+    // member destruction itself is elided because sead::SafeString is trivial.
+    mAnchorName_s.~SafeStringBase();
+}
 
 bool AnchorRangeSelectTwoAction::init_(sead::Heap* heap) {
     return RangeSelectTwoAction::init_(heap);
