@@ -395,6 +395,15 @@ public:
     /// false.
     bool isUsingRuneMaybe();
 
+    /// Returns whether the ragdoll physics flags mark the player as ragdolling. Used by the death
+    /// and drowning actions to tell whether the ragdoll has already taken over the player.
+    /// The body (0x710084bce8) has not been decompiled yet; only its signature is known.
+    bool isRagdollActiveMaybe();
+
+    /// Applies the pending stamina delta to the player's maximum stamina.
+    /// The body (0x710084ae78) has not been decompiled yet; only its signature is known.
+    void addPendingStaminaDeltaMaxStamina();
+
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
 
@@ -530,7 +539,11 @@ public:
     /// Set once the wake board physics has been started.
     bool mIsWakeBoardStarted;  // 0x17f1
 
-    u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
+    u8 _17f2[0x1800 - 0x17f2];  // 0x17f2
+    /// Scale factor the player's actions apply to the animation-driven movement speed, e.g. the
+    /// distance a dive move still has to cover divided by the distance its animation drives.
+    f32 mAnimSpeedScale;        // 0x1800
+    u8 _1804[0x1844 - 0x1804];  // 0x1804
     /// Countdown timer used by the player's actions, started from their static time parameters.
     ksys::Timer mActionTimer;  // 0x1844
     /// Timer that measures how long the player has been pulling the Master Sword. It advances

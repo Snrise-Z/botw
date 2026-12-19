@@ -81,6 +81,12 @@ public:
     /// When @a force is false the sequence is only played if it is not already the current one.
     void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
 
+    /// Plays the face animation named @a name.
+    void playFaceAS(const char* name);
+
+    /// Sets the player's movement velocity from the root motion of the current animation.
+    void applyAnimDrivenVelocityToMove();
+
     /// Moves the player back to the position and orientation stored by setRestartBuf().
     void respawnAtRestartPos();
 
