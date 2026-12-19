@@ -17,6 +17,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    virtual void updateNearPlayerEffects();
+    virtual void createElementBall(const sead::Vector3f& pos);
+
     // static_param at offset 0xc0
     const int* mChemicalBulletRate_s{};
     // static_param at offset 0xc8
