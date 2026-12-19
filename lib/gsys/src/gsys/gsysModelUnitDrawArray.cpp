@@ -223,8 +223,7 @@ void ModelUnitDrawArray::flushUBO(int index) {
 
     ModelDrawObj* draw_obj = static_cast<ModelDrawObj**>(mDrawData)[index];
     for (int i = 0; i < draw_obj->mNumRenderViews; ++i) {
-        draw_obj->updateMtx(reinterpret_cast<const sead::Vector3f&>(*mUnit->mUnitBoundPtr),
-                            mUnit->mUnitBoundPtr->w, matrix);
+        draw_obj->updateMtx(mUnit->mUnitBoundPtr->mCenter, mUnit->mUnitBoundPtr->mRadius, matrix);
     }
 }
 
@@ -453,8 +452,8 @@ int ModelUnitDrawArray::drawEachNode_(ModelRenderCache* cache, const ModelRender
             continue;
         if ((draw_obj->mRenderFlags & lod) != 0)
             continue;
-        if (!culling->isInside(draw_obj->mOcclusionQuery.mCenter,
-                               draw_obj->mOcclusionQuery.mRadius))
+        if (!culling->isInside(draw_obj->mOcclusionQuery.mSphere.mCenter,
+                               draw_obj->mOcclusionQuery.mSphere.mRadius))
             continue;
 
         if (drawn == 0) {
