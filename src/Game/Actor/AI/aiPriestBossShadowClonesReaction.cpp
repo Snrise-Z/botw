@@ -38,10 +38,10 @@ void PriestBossShadowClonesReaction::loadParams_() {
     getAITreeVariable(&mPriestBossMetaAIUnit_a, "PriestBossMetaAIUnit");
 }
 
-// NON_MATCHING: pure codegen difference. The compiler spills the temporaries that hold the flag
-// indices to stack slots of its own choosing instead of reusing the slot of the child name
-// temporary, so the spell instructions use different frame offsets. Every call, branch and stored
-// value is identical.
+// NON_MATCHING: pure codegen difference. The compiler assigns the temporaries that hold the tested
+// flag indices to stack slots of its own choosing instead of reusing the slot of the child name
+// temporary, so the loads and stores of those temporaries use different frame offsets. Every call,
+// branch and stored value is identical.
 void PriestBossShadowClonesReaction::isInShockChildForDamage() {
     mIsInShockChildForDamage = false;
 

@@ -165,7 +165,7 @@ public:
     sead::BitFlag<u32> mFlags{};  // 0x78
 
 private:
-    u8 _7c[0x88 - 0x7c];          // 0x7c
+    u8 _7c[0x88 - 0x7c];  // 0x7c
     /// The search behaviour the unit is currently running.
     PriestBossSearchBase* mSearch = nullptr;  // 0x88
     u8 _90[0x1a0 - 0x90];                     // 0x90

@@ -16,6 +16,11 @@ bool PriestIronBallAttack::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+// NON_MATCHING: pure codegen differences. The compiler lays the locals of the launch computation
+// out in a different order inside the stack frame (it reuses the child name temporary's slot for
+// the launch origin instead of the launch direction), allocates the floating point registers of
+// the direction normalisation differently and schedules the independent loads differently. Every
+// call, branch and computed value is identical.
 void PriestIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(*mTargetPos_d, "TargetPos", -1);
@@ -26,7 +31,7 @@ void PriestIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
 
     // The iron ball is launched from the boss's position along its forward axis towards the
-    // target position, with the configured pitch range and a random yaw spread of a quarter turn.
+    // target position, with the configured pitch range and a random spread.
     const sead::Vector3f target = *mTargetPos_d;
     const sead::Vector3f from = mActor->getMtx().getTranslation();
 
@@ -37,18 +42,16 @@ void PriestIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     sead::Vector3f dir = mActor->getMtx().getBase(2);
     dir.normalize();
 
-    sead::Vector3f gravity;
-    uking::act::getActorGravity(&gravity, mActor);
-
     sead::Vector3f velocity;
+    uking::act::getActorGravity(&velocity, mActor);
+
     uking::ai::calcRandomizedLaunchVelocityTowardTarget(&velocity, &target, &from, &dir, &pitch_min,
                                                         &pitch_max, *mSpeed_s,
-                                                        gravity.y * 0.0011111111f, *mNoise_s);
+                                                        velocity.y * 0.0011111111f, *mNoise_s);
 
     // The launch velocity is expressed in physics ticks rather than per second, as are the
     // rigid body velocities.
-    velocity *= 30.0f;
-    body->setLinearVelocity(velocity);
+    body->setLinearVelocity(velocity * 30.0f);
 }
 
 void PriestIronBallAttack::calc_() {
