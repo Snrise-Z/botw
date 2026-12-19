@@ -65,7 +65,8 @@ void HorseKickBackAction::calc_() {
         }
     }
 
-    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0, true))
+    if (as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::getASEventForFirstSlot, 0,
+                                        true))
         setFinished();
 
     if (auto* cc = mActor->getCharacterController())

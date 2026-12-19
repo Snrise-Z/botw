@@ -51,7 +51,9 @@ protected:
     bool* mIsReflectAmongChild_d{};
     // dynamic_param at offset 0x340
     ksys::act::BaseProcLink* mTargetActor_d{};
-    /// Not referenced by any decompiled function.
+    /// A per-child-device array of procedure links. The constructor default-constructs it and the
+    /// destructor destroys it, but no code in the binary reads or writes it, so it is not known
+    /// what the AI stored here; it may well be a leftover.
     // 0x348
     sead::SafeArray<ksys::act::BaseProcLink, SiteBossChildActors::cNumChildDevices> _348;
     /// Whether the child device can no longer be picked. It is set on entry for the devices that
@@ -74,6 +76,8 @@ protected:
     /// The index of the child device the arrows are currently aimed at, or -1 if there is none.
     // 0x508
     s32 mTargetChildDeviceIndex{-1};
+    // The four bytes that remain up to the class size of 0x510 are tail padding; the derived
+    // class places its own members there.
 };
 KSYS_CHECK_SIZE_NX150(SiteBossReflectArrowRoot, 0x510);
 

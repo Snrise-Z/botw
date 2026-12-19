@@ -80,7 +80,7 @@ void AssassinBossIronBallAttack::calcTargetPos(sead::Vector3f* out) {
 // target-link address computation) differ while the computed values are identical.
 void AssassinBossIronBallAttack::calc_() {
     if (!mActor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0,
-                                                     &ksys::as::startASCallback1, 0, true))
+                                                     &ksys::as::getASEventForFirstSlot, 0, true))
         return;
 
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);

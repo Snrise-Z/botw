@@ -139,8 +139,8 @@ void PlayerSideStepLand::calc_() {
         return;
     }
 
-    if (mActor->getASList()->invokeSequenceCallback(2, nullptr, 0, 0, &ksys::as::startASCallback2,
-                                                    0, true)) {
+    if (mActor->getASList()->invokeSequenceCallback(2, nullptr, 0, 0,
+                                                    &ksys::as::getASEventForSecondSlot, 0, true)) {
         if (static_cast<uking::act::Player*>(mActor)->mPlayerFlags0 & 0x300) {
             setFailed();
             return;

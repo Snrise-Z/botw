@@ -56,8 +56,8 @@ void GolemRepairParts::calc_() {
     ActionWithAS::calc_();
 
     auto* as_list = getActor()->getASList();
-    if (as_list &&
-        as_list->invokeSequenceCallback(0x45, nullptr, 0, 0, &ksys::as::startASCallback1, 0, true))
+    if (as_list && as_list->invokeSequenceCallback(0x45, nullptr, 0, 0,
+                                                   &ksys::as::getASEventForFirstSlot, 0, true))
         resetPartRigidBodyAndChemical();
 
     if (isFinishedAS(0, 0))
