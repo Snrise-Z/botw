@@ -1,23 +1,39 @@
 #include "Game/Actor/actWeapon.h"
+#include <math/seadMathCalcCommon.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Damage/actClothReactionUnit.h"
+#include "Game/Actor/Damage/actDamageInfoMgr.h"
+#include "Game/Actor/Damage/actDamageMgr.h"
+#include "Game/Actor/MagneComponent.h"
+#include "Game/Actor/NPC/actNpc.h"
+#include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/actActorUtil.h"
+#include "Game/Actor/actCombatActor.h"
 #include "Game/Event/eventDemoCall.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
+#include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Event/evtOrderParam.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectNpcEquipment.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectWeaponCommon.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/XLink/xlinkActorEffects.h"
 
 namespace uking::act {
 
@@ -535,6 +551,187 @@ void Weapon::initAtkBodies(bool use_throw_body) {
         mAtkNPCBody = group->getRigidBody(npc_idx);
 
     mAtkBody = nullptr;
+}
+
+bool Weapon::isTrueFormMasterSword() {
+    if (!isMasterSword())
+        return false;
+
+    auto* mgr = DamageInfoMgr::instance();
+    if (mgr && mgr->isTrueFormMasterSword())
+        return true;
+
+    return false;
+}
+
+bool Weapon::isArrowLoadingOrNocked() {
+    if (mStateFlags.isOn(Flag::ArrowLoading))
+        return true;
+
+    if (!isBow())
+        return false;
+
+    return getConnectedCalcChild() != nullptr;
+}
+
+void Weapon::doAttackMaybe() {
+    if (auto* chem = getChemicalStuff()) {
+        if (isEquippedWeaponDataUpdateActiveMaybe())
+            chem->setElementHitEnabledMaybe(false);
+        else
+            chem->setElementHitEnabledMaybe(true);
+    }
+
+    if (mAtkBody) {
+        doShockwaveAttackMaybe();
+        applyPendingAtkParamsMaybe();
+
+        if (mAtkBody && ksys::phys::ContactLayer::SensorNoHit != mAtkBody->getContactLayer())
+            cutGrassOnAttack();
+    }
+}
+
+// NON_MATCHING: the original tests the two remaining actions with an or-and-compare bit test
+// while this build tests them with an and-and-compare bit test.
+void Weapon::postCalc() {
+    if (mHolderDeleted)
+        return;
+
+    WeaponBase::postCalc();
+
+    mStateFlags.change(Flag::IsHeld, isHeld());
+
+    switch (mAction) {
+    case 3:
+        mModelEffectState = 1;
+        break;
+    case 4:
+        mModelEffectState = 2;
+        break;
+    case 5:
+        mModelEffectState = 0;
+        break;
+    default:
+        if (mAction == 6 || mAction == 7)
+            mModelEffectState = 0;
+        break;
+    }
+
+    mHoldOffsetChangeFlags &= ~1;
+
+    if (mMagneComponent)
+        mMagneComponent->calcMagneGrab();
+
+    if (mClothReactionUnit) {
+        if (!static_cast<ksys::act::WeaponBase*>(this)->hasParentActor()) {
+            // The cloth reactions can be torn down while the parent actor is checked.
+            if (auto* unit = mClothReactionUnit)
+                unit->calcGroundUnits();
+        }
+    }
+
+    syncModelStateFromParent();
+    updateScaleForBoundNpcOrEnemy();
+}
+
+void Weapon::syncModelStateFromParent() {
+    // Weapon::hasParentActor(const ActorLinkConstDataAccess&) hides the inherited virtual method,
+    // so the parent actor checks have to go through a WeaponBase reference.
+    auto* const base = static_cast<ksys::act::WeaponBase*>(this);
+
+    if (!base->hasParentActor())
+        return;
+
+    if (isParentPlayer()) {
+        auto* parent = getParentActor();
+        if (!parent)
+            return;
+
+        if (auto* player = sead::DynamicCast<PlayerBase>(parent)) {
+            setModelColor(player->getDamageColor());
+            setModelOpacityWithArrow(parent->getModelOpacity());
+            setWarpEffectValueWithCalcChild(player->getWarpEffectValue());
+        }
+
+        auto* chem = parent->getChemicalStuff();
+        if (!chem)
+            return;
+
+        setModelIceRatio(chem->mIceRatio);
+
+        if (chem->mElementState == 1) {
+            if (auto* own_chem = getChemicalStuff()) {
+                if (own_chem->mElementState == 2)
+                    own_chem->resetElementState();
+                own_chem->setElementActiveMaybe(true);
+            }
+
+            if (mXLink)
+                mXLink->mFlags |= u32(ksys::xlink::ActorEffects::Flag::Frozen);
+        }
+        return;
+    }
+
+    if (isHeldByEnemy()) {
+        auto* parent = getParentActor();
+        if (!parent)
+            return;
+
+        setWarpEffectValueWithCalcChild(parent->getModelEffectAmount());
+
+        if (auto* chem = parent->getChemicalStuff()) {
+            setModelIceRatio(chem->mIceRatio);
+
+            if (chem->mElementState == 1) {
+                if (auto* own_chem = getChemicalStuff()) {
+                    if (own_chem->mElementState == 2)
+                        own_chem->resetElementState();
+                    own_chem->setElementActiveMaybe(true);
+                }
+
+                if (mXLink)
+                    mXLink->mFlags |= u32(ksys::xlink::ActorEffects::Flag::Frozen);
+            }
+        }
+
+        setModelOpacityWithArrow(parent->getModelOpacity());
+        return;
+    }
+
+    if (isParentNpc() && mOpacityFadeRequested)
+        applyOpacityFadeRequest();
+}
+
+// NON_MATCHING: the enemy equipment scale multiplications are scheduled differently before the
+// call that the race scale comes from.
+void Weapon::updateScaleForBoundNpcOrEnemy() {
+    if (static_cast<ksys::act::WeaponBase*>(this)->hasParentActor())
+        return;
+
+    // Only actors that are either placed in the map or bound to another actor through a model
+    // bind can be scaled from their holder's parameters.
+    if (!mAiInhibitor) {
+        if (!mMapObject || mMapObject->getFlags0().isOff(ksys::map::Object::Flag0::IsRegistered))
+            return;
+    }
+
+    if (!getModelBindInfo())
+        return;
+
+    auto* holder = getModelBindInfo()->getBoundActorMaybe(this);
+    if (!holder)
+        return;
+
+    if (ksys::act::isNPCProfile(holder)) {
+        const sead::Vector3f base_scale = mWeaponScale;
+        mScale = base_scale * getNpcEquipmentScale(holder, mNpcEquipSlotIndex);
+    } else if (ksys::act::isEnemyProfile(holder)) {
+        const auto* gparam = getParam()->getRes().mGParamList;
+        const f32 enemy_scale = gparam->getWeaponCommon()->mEnemyEqScale.ref();
+        const s32 weapon_type = mWeaponType;
+        const sead::Vector3f scale = mWeaponScale * enemy_scale;
+        mScale = scale * getEnemyRaceWeaponScaleByType(holder, &weapon_type);
+    }
 }
 
 }  // namespace uking::act

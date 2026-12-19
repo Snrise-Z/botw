@@ -52,6 +52,21 @@ public:
     /// decompiled yet; only its signature is known.
     void setElementPowerEnabled(bool enabled);
 
+    /// Sets or clears bit 4 of mElementFlags. Weapon::doAttackMaybe uses it to turn the element
+    /// effect of an equipped weapon on or off while attacking.
+    /// The body (0x7100d90e40) has not been decompiled yet; only its signature is known.
+    void setElementHitEnabledMaybe(bool enabled);
+
+    /// Sets or clears bit 0 of mElementFlags and resets the element state. Called before
+    /// setElementPowerEnabled by the chemical power helpers.
+    /// The body (0x7100d90c2c) has not been decompiled yet; only its signature is known.
+    void setElementActiveMaybe(bool active);
+
+    /// Sets or clears bit 7 of mFlags. CombatActor::preCalc and Weapon::preCalc use it to report
+    /// whether the element is currently used for guarding.
+    /// The body (0x7100d91158) has not been decompiled yet; only its signature is known.
+    void setGuardingMaybe(bool guarding);
+
     /// Sets or clears the flag that keeps the element from hitting other actors.
     /// The body (0x7100d90ff0) has not been decompiled yet; only its signature is known.
     void setElementNoHit(bool no_hit);
@@ -108,8 +123,12 @@ public:
     u32 mUiPlayerEnvGaugeValue;  // 0x170
     u8 _174[0x190 - 0x174];      // 0x174
     /// Scale of the chemical object; read by ChemicalEnemyRoot::calc_.
-    f32 mScale;              // 0x190
-    u8 _194[0x1b4 - 0x194];  // 0x194
+    f32 mScale;  // 0x190
+    u8 _194[8];  // 0x194
+    /// Ratio of the ice element; read by Weapon::syncModelStateFromParent and passed to
+    /// Weapon::setModelIceRatio.
+    f32 mIceRatio;           // 0x19c
+    u8 _1a0[0x1b4 - 0x1a0];  // 0x1a0
     /// Remaining energy of the chemical; drained by the electric switch AI actions.
     f32 mEnergy;  // 0x1b4
     /// Energy density (energy / volume); zero once the energy has been drained completely.
