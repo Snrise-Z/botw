@@ -6,6 +6,7 @@
 
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actYawIdx.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
@@ -24,16 +25,6 @@ extern const u32 cYawIdxMask;
 
 /// Returns the current camera yaw index.
 s32 getCameraYawIdx();
-
-/// A yaw index returned by the player's facing helpers. The original hands it back through a
-/// hidden return slot, so the copy constructor is user-provided to keep the type an aggregate.
-struct YawIdx {
-    YawIdx() = default;
-    YawIdx(const YawIdx& other) : value(other.value) {}
-    operator u32() const { return value; }
-
-    u32 value{};
-};
 
 /// @return whether the player is reloading, charging or shooting a bow.
 bool playerIsReloadingOrChargingOrShootingBow(ksys::act::Actor* player);
