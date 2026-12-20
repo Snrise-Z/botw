@@ -15,6 +15,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+
+    /// Changes to the child that plays the appearance sequence.
+    virtual void changeToAppear();
+    /// Returns whether this AI is currently playing its demo.
+    virtual bool isDemoPlaying();
+
 protected:
 };
 

@@ -33,6 +33,17 @@ public:
     /// Unregisters @a screen if it is the head of the screen list.
     void unregisterScreen(uking::Screen* screen);
 
+    /// The two functions below have not been decompiled yet, so only their signatures and
+    /// effects are known and the names are guesses; the function list calls them
+    /// Graphics::__auto11 and Graphics::__auto9.
+    /// @{
+    /// Toggles the rune scope state: a bit of the graphics flags and a flag of one of its
+    /// sub-objects are set or cleared.
+    void setRuneScopeState(bool active);
+    /// Sets the mode of the rune scope: 0 when no rune is being aimed, 1..5 for the aimed rune.
+    void setRuneScopeType(s32 mode);
+    /// @}
+
     /// Returns the environment cube map capture, if it has been created.
     gfx::EnvCubeMapCapture* getEnvCubeMapCapture() const { return mEnvCubeMapCapture; }
 
