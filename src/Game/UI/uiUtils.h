@@ -654,6 +654,12 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+/// @return whether the shop's armor processing screen is open.
+/// The body (0x7100a98498) has not been decompiled yet; only its signature is known.
+bool isShopArmorProcessing();
+/// Opens the shop's armor processing screen for the given rank.
+/// The body (0x7100a98474) has not been decompiled yet; only its signature is known.
+void openShopArmorProcessing(s32 rank);
 /// @return whether the shop's sale-collected-item screen is open.
 /// The body (0x7100a983b0) has not been decompiled yet; only its signature is known.
 bool isShopSaleCollectedItemOpen();
