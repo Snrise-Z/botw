@@ -3,20 +3,30 @@
 #include <controller/seadController.h>
 #include <mc/seadCoreInfo.h>
 
+#include "Game/MagneMgr.h"
+
+#include "Game/Actor/Damage/actDamageMgr.h"
+#include "Game/Actor/Damage/actDamageMgrPlayer.h"
 #include "Game/Actor/Player/actPlayer.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/Player/actPlayerRagdollPhysics.h"
 #include "Game/Actor/System/actMotorcycleMgr.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
+#include "Game/Event/EventMgr.h"
 #include "Game/RayCastHelper.h"
 #include "Game/RuneMgr.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Event/evtEvent.h"
 #include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectPlayer.h"
 #include "KingSystem/System/MaskController.h"
@@ -38,6 +48,13 @@ f32 cSlowTimeStaminaDeltaRate = 1.0f;
 const s32 cRuneRemoteBomb = 5;
 /// Number of frames the slow time requester stays active after a slow time was consumed.
 const f32 cSlowTimeRequesterDuration = 30.0f;
+/// Duration requestAlphaMaybe uses when the requested alpha is above the current model opacity.
+/// It is a plain global rather than a constant so that the compiler keeps the original's read
+/// from memory instead of folding it away.
+f32 cAlphaChangeDurationFast = 0.05f;
+/// Duration requestAlphaMaybe uses when the requested alpha is at or below the current model
+/// opacity.
+f32 cAlphaChangeDurationSlow = 0.1f;
 
 // NON_MATCHING: only codegen differences -- register allocation and branch layout; the
 // destructor of the accessor is emitted at a different point.
@@ -507,6 +524,463 @@ void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x
     }
 
     mPendingEquipChangeLock.unlock();
+}
+
+bool PlayerBase::isGroundForEvent() {
+    if (mPlayerStateFlags & 0x2)
+        return false;
+
+    auto* damage_mgr = sead::DynamicCast<DamageMgr>(getDamageMgr());
+    if (damage_mgr != nullptr && (damage_mgr->mCounterFlags & 0x4))
+        return false;
+
+    if (mPlayerFlags4 & 0x2)
+        return false;
+
+    if (mFlags & 0x20000)
+        return false;
+
+    if (getRagdollPhysicsConst()->mRagdollFlags & 0x40)
+        return false;
+
+    if (getRagdollPhysicsConst()->mRagdollFlags2 & 0x2)
+        return false;
+
+    if (mStateFlags & 0x80000000)
+        return false;
+
+    auto* controller = getCharacterController();
+    if (controller != nullptr && controller->isTouchingGround())
+        return false;
+
+    if (isRidingHorse()) {
+        auto* ride_info = getRideInfo();
+        if (!ride_info->mRiddenActorLink.isAccessingSpecifiedProcUnsafe(ride_info->mOwner)) {
+            auto* actor = sead::DynamicCast<ksys::act::Actor>(
+                ride_info->mRiddenActorLink.getProc(nullptr, ride_info->mOwner));
+            if (actor != nullptr)
+                return isActorOnGroundContact(actor, true);
+        }
+    }
+
+    if (mIsInAir & 1)
+        return true;
+
+    return isSwimming();
+}
+
+bool PlayerBase::isRagdollActiveMaybe() {
+    if (getRagdollPhysicsConst()->mRagdollFlags & 0x40)
+        return true;
+
+    return getRagdollPhysicsConst()->mRagdollFlags2 & 0x2;
+}
+
+// NON_MATCHING: the original branches on the out-of-world timer test; ours materialises the
+// comparison result directly.
+bool PlayerBase::isOutOfWorldMaybe() {
+    auto* damage_mgr = sead::DynamicCast<DamageMgrPlayer>(getDamageMgr());
+    if (damage_mgr == nullptr)
+        return false;
+
+    if (damage_mgr->mOutOfWorldTimer <= 0.0f)
+        return false;
+
+    return true;
+}
+
+bool PlayerBase::isEquipChangeBlocked() {
+    if (uking::event::eventMgrHasActiveEvent())
+        return false;
+
+    if (isSwimming())
+        return true;
+
+    if (isClimbing() && !(mStateFlags & 0x200))
+        return true;
+
+    if (mPlayerStateFlags & 0x2)
+        return true;
+
+    if (mStateFlags & 0x80002)
+        return true;
+
+    if (hasElementState(4))
+        return true;
+
+    return hasElementState(3);
+}
+
+// NON_MATCHING: the original branches to produce the final boolean; ours normalises the boolean
+// result of the root AI check instead.
+bool PlayerBase::isInHoldBlockingState() {
+    if (uking::event::eventMgrHasActiveEvent())
+        return false;
+
+    if (isSwimming())
+        return true;
+    if (isClimbing())
+        return true;
+    if (mPlayerFlags4 & 0x2)
+        return true;
+    if (isOnLadder())
+        return true;
+    if (mPlayerStateFlags & 0x2)
+        return true;
+    if (mStateFlags & 0x80000)
+        return true;
+    if (isRidingHorse())
+        return true;
+    if (isShieldRide_())
+        return true;
+    if (isInAir())
+        return true;
+    if (mStateFlags & 0x80000008)
+        return true;
+    if (mPlayerFlags & 0x200000)
+        return true;
+    if (hasElementState(4))
+        return true;
+    if (hasElementState(3))
+        return true;
+    if (mPlayerFlags4 & 0x10000000)
+        return true;
+
+    if (mRootAi == nullptr)
+        return false;
+
+    if (!mRootAi->isCurrentAction("ドアを押して開ける"))
+        return false;
+
+    return true;
+}
+
+// NON_MATCHING: getEquipmentTypeName is not defined in this translation unit yet, so it is called
+// instead of being inlined; the state flag byte test also loads the byte with sign extension.
+bool PlayerBase::checkCanUseRuneCommon() {
+    if (isInAir() && !(mPlayerFlags3Low & 0x8))
+        return false;
+
+    if (mStateFlags & 0x80000000)
+        return false;
+    if (mPlayerStateFlags2 & 0x2)
+        return false;
+
+    if (isDoingChargeAttack()) {
+        if (!getASList()->invokeSequenceCallback(0x2d, nullptr, 0, 0,
+                                                 &ksys::as::getASEventForFourthSlot, 0, true))
+            return false;
+    }
+
+    if (mPlayerStateFlags & 0x2)
+        return false;
+    if (isRidingHorse())
+        return false;
+    if (isSwimming())
+        return false;
+    if (isClimbing())
+        return false;
+    if (isOnLadder())
+        return false;
+    if (mStateFlags & 0x80000)
+        return false;
+    if (mPlayerFlags4 & 0x2)
+        return false;
+    if (isParagliderOut())
+        return false;
+    if (mPlayerStateFlags & 0x80)
+        return false;
+    if (uking::event::eventMgrHasActiveEvent())
+        return false;
+    if (isUnequipping())
+        return false;
+    if (isItemOrBombStartASPlaying())
+        return false;
+    if (mPlayerStateFlags2 & 0x40)
+        return false;
+    if (mPlayerFlags4 & 0x4)
+        return false;
+    if (mPlayerFlags & 0x200000)
+        return false;
+    if (isSquatting() && mPlayerFlags6.isOnBit(9))
+        return false;
+
+    return mHeldItemTypeName == getEquipmentTypeName(0) ||
+           mHeldItemTypeName == getEquipmentTypeName(6);
+}
+
+bool PlayerBase::checkCanUseMagnesis() {
+    if (MagneMgr::instance()->isMagneGrabbing())
+        return false;
+
+    if (isShieldRide_())
+        return false;
+
+    return checkCanUseRuneCommon();
+}
+
+// NON_MATCHING: getEquipmentTypeName is not defined in this translation unit yet, so it is called
+// instead of being inlined; the state flag byte test also loads the byte with sign extension.
+bool PlayerBase::checkCanUseRemoteBomb() {
+    RuneMgr* rune_mgr = RuneMgr::instance();
+
+    if (rune_mgr->isSelectedRune(0)) {
+        if (!rune_mgr->isRemoteBombAlive(0)) {
+            if (mHeldItemTypeName != getEquipmentTypeName(0) &&
+                mHeldItemTypeName != getEquipmentTypeName(7))
+                return false;
+        }
+    } else if (rune_mgr->isSelectedRune(1)) {
+        if (!rune_mgr->isRemoteBombAlive(1)) {
+            if (mHeldItemTypeName != getEquipmentTypeName(0) &&
+                mHeldItemTypeName != getEquipmentTypeName(7))
+                return false;
+        }
+    }
+
+    if (mStateFlags & 0x80001008)
+        return false;
+    if (mPlayerStateFlags2 & 0x2)
+        return false;
+
+    if (isDoingChargeAttack()) {
+        if (!getASList()->invokeSequenceCallback(0x2d, nullptr, 0, 0,
+                                                 &ksys::as::getASEventForFourthSlot, 0, true))
+            return false;
+    }
+
+    if (mPlayerStateFlags & 0x2)
+        return false;
+    if (isRidingHorse())
+        return false;
+    if (isSwimming())
+        return false;
+    if (isClimbing())
+        return false;
+    if (isOnLadder())
+        return false;
+    if (mStateFlags & 0x80000)
+        return false;
+    if (mPlayerFlags4 & 0x2)
+        return false;
+    if (mPlayerStateFlags & 0x80)
+        return false;
+    if (uking::event::eventMgrHasActiveEvent())
+        return false;
+    if (isItemStartASPlaying())
+        return false;
+
+    if (mPlayerStateFlags2 & 0x40) {
+        if (!getASList()->invokeSequenceCallback(2, nullptr, 0, 0,
+                                                 &ksys::as::getASEventForFourthSlot, 0, true))
+            return false;
+    }
+
+    return (mPlayerFlags4 & 0x4) == 0;
+}
+
+// NON_MATCHING: the state flag byte test loads the byte with sign extension instead of a plain
+// byte load.
+bool PlayerBase::checkCanUseCamera() {
+    if (isInAir())
+        return false;
+    if (mStateFlags & 0x80000000)
+        return false;
+    if (mPlayerStateFlags16 & 0x202)
+        return false;
+    if (isRidingHorse())
+        return false;
+    if (isShieldRide_())
+        return false;
+    if (isSwimming())
+        return false;
+    if (isClimbing())
+        return false;
+    if (isOnLadder())
+        return false;
+    if (mStateFlags & 0x80000)
+        return false;
+    if (isParagliderOut())
+        return false;
+    if (mPlayerStateFlags & 0x80)
+        return false;
+    if (uking::event::eventMgrHasActiveEvent())
+        return false;
+    if (isPlayingItemEquipOrBombReadyAS())
+        return false;
+    if (mPlayerFlags4 & 0x4)
+        return false;
+    if (mPlayerFlags & 0x200000)
+        return false;
+    if (mStateFlags & 0x20)
+        return false;
+
+    if (isSquatting())
+        return !mPlayerFlags6.isOnBit(9);
+
+    return true;
+}
+
+bool PlayerBase::checkCanUseMotorcycle() {
+    if (isShieldRide_())
+        return false;
+
+    return checkCanUseRuneCommon();
+}
+
+bool PlayerBase::checkCanUseAmiibo() {
+    if (isShieldRide_())
+        return false;
+
+    return checkCanUseRuneCommon();
+}
+
+bool PlayerBase::getRiddenMotorcycleVec1178AndFlag(sead::Vector3f* out) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&PlayerInfo::instance()->getHorseLink(), &accessor))
+        return false;
+
+    if (!isMotorcycleFromAccess(&accessor))
+        return false;
+
+    return getMotorcycleVec1178AndFlagFromAccessMaybe(&accessor, out);
+}
+
+bool PlayerBase::getRiddenMotorcycleVec1178AndFlagViaIPlayer(sead::Vector3f* out) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&PlayerInfo::instance()->getHorseLink(), &accessor))
+        return false;
+
+    if (!isMotorcycleFromAccess(&accessor))
+        return false;
+
+    return getMotorcycleVec1178AndFlagFromAccessMaybe(&accessor, out);
+}
+
+bool PlayerBase::isRidingHorse() {
+    auto* ride_info = getRideInfo();
+    if (!ride_info)
+        return false;
+
+    return ride_info->mRideState & 1;
+}
+
+// NON_MATCHING: the original is a member of the embedded IPlayer sub-object at +0xc38 and adjusts
+// its self pointer to reach the PlayerBase; ours is a PlayerBase member.
+bool PlayerBase::isRiding() {
+    auto* ride_info = getRideInfo();
+    if (!ride_info)
+        return false;
+
+    return ride_info->mRideState & 1;
+}
+
+bool PlayerBase::runeMgrCheckCanUseRoundBomb() {
+    return RuneMgr::instance()->checkIsSelectedRuneAndCanUse(0, this);
+}
+
+bool PlayerBase::runeMgrCheckCanUseSquareBomb() {
+    return RuneMgr::instance()->checkIsSelectedRuneAndCanUse(1, this);
+}
+
+bool PlayerBase::runeMgrCheckCanUseMagnesis() {
+    return RuneMgr::instance()->checkIsSelectedRuneAndCanUse(2, this);
+}
+
+bool PlayerBase::runeMgrCheckCanUseCryonis() {
+    return RuneMgr::instance()->checkIsSelectedRuneAndCanUse(4, this);
+}
+
+bool PlayerBase::runeMgrCheckCanUseCamera() {
+    return RuneMgr::instance()->checkIsSelectedRuneAndCanUse(5, this);
+}
+
+bool PlayerBase::runeMgrCheckIsCameraSelected() const {
+    RuneMgr* rune_mgr = RuneMgr::instance();
+    if (!rune_mgr->isScopeActive())
+        return false;
+
+    return rune_mgr->isSelectedRune(5);
+}
+
+sead::Vector3f& PlayerBase::getPlayerPosForPostCalc() {
+    return PlayerInfo::instance()->getPlayerPosForPostCalc();
+}
+
+sead::Vector3f& PlayerBase::getPlayerPosForPostCalcViaIPlayer() {
+    return PlayerInfo::instance()->getPlayerPosForPostCalc();
+}
+
+void PlayerBase::setAwarenessSourceDisabled(bool disabled) {
+    if (mAwarenessSourceHolder != nullptr)
+        mAwarenessSourceHolder->mIsFrozen = disabled;
+}
+
+f32 PlayerBase::getChemicalIceRatio() {
+    auto* chemical = getChemicalStuff();
+    if (!chemical)
+        return 0.0f;
+
+    return chemical->mIceRatio;
+}
+
+// NON_MATCHING: the original is a member of the embedded IPlayer sub-object at +0xc38 and adjusts
+// its self pointer to reach the PlayerBase; ours is a PlayerBase member.
+f32 PlayerBase::getChemicalIceRatioViaIPlayer() {
+    auto* chemical = getChemicalStuff();
+    if (!chemical)
+        return 0.0f;
+
+    return chemical->mIceRatio;
+}
+
+s32 PlayerBase::getFireResistantLevel() {
+    auto* chemical = getChemicalStuff();
+    if (!chemical)
+        return 0;
+
+    return chemical->mFireResistLevel;
+}
+
+void PlayerBase::onMaxPositionExceeded(ksys::phys::RigidBody* body) {
+    sead::Vector3f position;
+    body->getPosition(&position);
+}
+
+void PlayerBase::requestAlphaMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, f32 alpha,
+                                   f32 duration) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    player->mAlphaRequestLock.lock();
+    player->mRequestedAlpha = alpha;
+
+    if (duration == -1.0f) {
+        if (player->getModelOpacity() < alpha)
+            duration = cAlphaChangeDurationFast;
+        else
+            duration = cAlphaChangeDurationSlow;
+    }
+
+    player->mRequestedAlphaDuration = duration;
+    player->mAlphaRequestDirty = true;
+    player->mAlphaRequestLock.unlock();
+}
+
+PlayerBase* PlayerBase::getPlayerBaseMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    return sead::DynamicCast<PlayerBase>(accessor.getActor());
+}
+
+void PlayerBase::setLinkedEnemyMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                     ksys::act::BaseProc* enemy) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    player->mLinkedEnemyLock.lock();
+    player->mLinkedEnemyLink.acquire(enemy, false);
+    player->mLinkedEnemyLock.unlock();
 }
 
 }  // namespace uking::act

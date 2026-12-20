@@ -91,6 +91,7 @@ private:
     /// Releases the capture texture.
     void freeTextureData_();
 
+public:
     sead::BitFlag<u8> mCaptureFlags;  // 0xda
     /// Set while the pane has been asked to capture its content.
     u8 mCaptureRequested;  // 0xdb

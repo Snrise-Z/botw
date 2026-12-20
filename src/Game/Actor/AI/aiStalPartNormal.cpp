@@ -26,6 +26,9 @@ StalPartNormal::StalPartNormal(const InitArg& arg)
     : ksys::act::ai::Ai(arg), mTerritoryArea_s(nullptr), mCatchArea_s(nullptr),
       mWaitTimer_s(nullptr), mTgtOffset_s(nullptr), mRepairPartsSender(*getActor()) {}
 
+// NON_MATCHING: the original inlines MessageReceiverTargetNotice::~MessageReceiverTargetNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 StalPartNormal::~StalPartNormal() = default;
 
 bool StalPartNormal::init_(sead::Heap* heap) {

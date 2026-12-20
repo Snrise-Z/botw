@@ -19,6 +19,9 @@ constexpr u32 cMoveTriggerMessageType = 0x03000014;
 
 FixableLiftable::FixableLiftable(const InitArg& arg) : SimpleLiftable(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverLifted's destructor here (through
+// SimpleLiftable's inline destructor); that destructor is defined out of line, so this one
+// calls it instead. Codegen only.
 FixableLiftable::~FixableLiftable() = default;
 
 bool FixableLiftable::init_(sead::Heap* heap) {
