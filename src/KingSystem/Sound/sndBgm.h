@@ -117,4 +117,13 @@ Bgm* allocBgm(const BgmArg& arg);
 /// 0x7100ffdc80: returns the currently playing Bgm, if any.
 PrioritizedBgm* getBgm();
 
+/// 0x7100ffddf0: returns the currently playing lost-woods (MazeForest) Bgm, if any.
+/// The body has not been decompiled yet; only its signature is known.
+PrioritizedBgm* getMazeForestBgmMaybe();
+
+/// 0x7101013f70: fades the Bgm in when @a fade_in is set and out otherwise, updating the Bgm's
+/// fade state.
+/// The body has not been decompiled yet; only its signature is known.
+void fadeBgm(PrioritizedBgm* bgm, bool fade_in);
+
 }  // namespace ksys::snd
