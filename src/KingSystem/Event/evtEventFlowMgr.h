@@ -52,8 +52,18 @@ public:
     bool areAllEventFlowsUnloaded();
 
 private:
-    class EventFlowSet;
+    /// A pool of event flows that belong to a single event sequence.
+    class EventFlowSet {
+    public:
+        EventFlowSet();
 
+    private:
+        sead::FixedSafeString<64> mName;  // 0x00
+        u8 _58[0x190 - 0x58];             // 0x58
+    };
+    KSYS_CHECK_SIZE_NX150(EventFlowSet, 0x190);
+
+public:
     /// A slot that binds an event actor to an event flow.
     struct ActorSlot {
         ActorSlot();
@@ -69,22 +79,12 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(ActorSlot, 0x18);
 
-    /// A pool of event flows that belong to a single event sequence.
-    class EventFlowSet {
-    public:
-        EventFlowSet();
-
-    private:
-        sead::FixedSafeString<64> mName;  // 0x00
-        u8 _58[0x190 - 0x58];             // 0x58
-    };
-    KSYS_CHECK_SIZE_NX150(EventFlowSet, 0x190);
-
-    /// Updates the actor slots and event flow sets for the current frame.
-    void updateActorSlots();
-
     /// Finds and assigns a free actor slot for @a actor, or returns nullptr.
     ActorSlot* findFreeActorSlot(act::Actor* actor);
+
+private:
+    /// Updates the actor slots and event flow sets for the current frame.
+    void updateActorSlots();
 
     sead::Buffer<EventFlow> mEventFlows;          // 0x08
     sead::Heap* mHeap;                            // 0x18

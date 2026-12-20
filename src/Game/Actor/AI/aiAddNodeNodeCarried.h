@@ -16,6 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    ksys::act::ModelBindInfo* getModelBindInfo() override;
+    void initModelBindInfo() override;
+    void setModelBindOffsetMtx(const sead::Matrix34f& mtx) override;
+    bool shouldWaitForLiftOffset() const override;
+
 protected:
     // static_param at offset 0x138
     sead::SafeString mMyNode_s{};
