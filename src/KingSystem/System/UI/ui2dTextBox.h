@@ -5,6 +5,16 @@
 
 #pragma once
 
-// The text box is a NintendoWare class; the definition lives in the nnware library. This header
-// only forwards to it so that the game headers keep resolving.
 #include <nn/ui2d/ui2d_TextBox.h>
+#include "KingSystem/System/UI/nnFontWordWrapCallback.h"
+#include "KingSystem/System/UI/ui2dRect.h"
+
+namespace nn::ui2d {
+
+/// Callback used by the font word wrapping to find where a line has to be broken.
+class TextBox::WordWrapCallback : public nn::font::WordWrapCallback {
+public:
+    const uint16_t* GetLineBreakLimit(const uint16_t* str, const uint16_t* str_end) override = 0;
+};
+
+}  // namespace nn::ui2d

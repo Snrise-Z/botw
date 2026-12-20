@@ -88,7 +88,7 @@ void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
     if (GetPane() == nullptr)
         return;
 
-    nn::ui2d::Pane::CalculateContext context = {};
+    PaneCalculateContext context = {};
     context.Set(draw_info, this);
 
     draw_info.mLayout = this;

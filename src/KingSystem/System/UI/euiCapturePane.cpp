@@ -143,7 +143,8 @@ void CapturePane::Calculate(nn::ui2d::DrawInfo& draw_info,
 
     const bool force = context.mForceCalculate;
     context.mForceCalculate = false;
-    context.mCalculated = false;
+    PaneCalculateContext& pane_context = static_cast<PaneCalculateContext&>(context);
+    pane_context.mCalculated = false;
 
     const nn::util::neon::MatrixColumnMajor4x4fType saved_projection = draw_info.mProjectionMtx;
 
@@ -162,7 +163,7 @@ void CapturePane::Calculate(nn::ui2d::DrawInfo& draw_info,
     draw_info.SetProjectionMtx(saved_projection);
     context.mForceCalculate = force;
 
-    if (context.mCalculated)
+    if (pane_context.mCalculated)
         mCaptureFlags.set(Flag_CaptureRequested);
     else
         mCaptureFlags.reset(Flag_CaptureRequested);

@@ -1,9 +1,15 @@
-/**
- * @file Rect.h
- * @brief A rectangle measured in pane coordinates.
- */
-
 #pragma once
 
-// nn::ui2d::Rect is a NintendoWare type; the definition lives in the nnware library.
-#include <nn/ui2d/ui2d_Rect.h>
+#include <basis/seadTypes.h>
+
+namespace nn::ui2d {
+
+/// A rectangle measured in pane coordinates.
+struct Rect {
+    f32 left;    // 0x00
+    f32 top;     // 0x04
+    f32 right;   // 0x08
+    f32 bottom;  // 0x0c
+};
+
+}  // namespace nn::ui2d

@@ -1,9 +1,13 @@
-/**
- * @file WordWrapCallback.h
- * @brief Callback used by the word wrapping algorithm.
- */
-
 #pragma once
 
-// nn::font::WordWrapCallback is a NintendoWare type; the definition lives in the nnware library.
-#include <nn/font/font_WordWrapCallback.h>
+#include <basis/seadTypes.h>
+
+namespace nn::font {
+
+/// Callback used by the word wrapping algorithm to find line break positions.
+class WordWrapCallback {
+public:
+    virtual const u16* GetLineBreakLimit(const u16* begin, const u16* end) = 0;
+};
+
+}  // namespace nn::font
