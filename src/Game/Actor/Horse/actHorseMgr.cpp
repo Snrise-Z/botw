@@ -1179,4 +1179,198 @@ ksys::act::Actor* HorseMgr::getRiddenHorseActor() {
     return sead::DynamicCast<ksys::act::Actor>(proc);
 }
 
+bool HorseMgr::isAmiiboUsed(const sead::SafeString& name) const {
+    for (s32 i = 0; i < 10; ++i) {
+        const char* uid_hash = nullptr;
+        if (ksys::gdt::Manager::instance()->getParam().get().getStr64(
+                &uid_hash, "Horse_UsedAmiiboUidHash", i)) {
+            if (name == sead::SafeString(uid_hash))
+                return true;
+        }
+    }
+
+    return false;
+}
+
+// NON_MATCHING: the horse-link index is computed from a sign-extended 32-bit counter instead of a
+// direct shift, and the register allocation of the amiibo comparison differs; every call and
+// result matches.
+bool HorseMgr::isUnregisteredHorseAmiibo(const sead::SafeString& name) {
+    if (name.isEmpty())
+        return false;
+
+    for (s32 i = 0; i < 5; ++i) {
+        const char* uid_hash = nullptr;
+        if (ksys::gdt::Manager::instance()->getParam().get().getStr64(&uid_hash,
+                                                                      "Horse_AmiiboUidHash", i)) {
+            if (name == sead::SafeString(uid_hash))
+                return false;
+        }
+    }
+
+    for (s32 i = 0; i != 10; ++i) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (ksys::act::acquireActor(&mHorseLinks[i], &accessor) &&
+            HorseBase::getAmiiboUidHash(accessor) == name && !accessor.isStateSleep())
+            return false;
+    }
+
+    return true;
+}
+
+// NON_MATCHING: clang lowers the three loops differently (the exits are merged through a shared
+// result value and the horse-link counter is kept as a sign-extended value) and allocates the
+// stack slots at different offsets; every call, condition and written value matches.
+void HorseMgr::registerAmiiboMaybe(HorseBase* horse, const sead::SafeString& name) {
+    if (!horse || name.isEmpty())
+        return;
+
+    horse->mAmiiboUidHash.copy(name);
+
+    // Find a free slot for the new horse, replacing any entry that still refers to the same
+    // amiibo.
+    bool found = false;
+    for (s32 i = 0; i != 10; ++i) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (ksys::act::acquireActor(&mHorseLinks[i], &accessor)) {
+            if (HorseBase::getAmiiboUidHash(accessor) == name) {
+                // Make sure the horse is awake before it is deleted.
+                accessor.isStateSleep();
+                accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+                mHorseLinks[i].reset();
+            }
+        }
+
+        if (!found && !mHorseLinks[i].hasProc()) {
+            mHorseLinks[i].acquire(horse, false);
+            found = true;
+        }
+    }
+
+    if (!found)
+        mHorseLinks[0].acquire(horse, false);
+
+    // Remove the amiibo from the dead horse records; the record is freed as soon as it is
+    // removed, so the same index is re-checked after a removal.
+    for (s32 i = 0; i < 5;) {
+        const char* uid_hash = nullptr;
+        if (ksys::gdt::Manager::instance()->getParam().get1().getStr64(
+                &uid_hash, "DeadHorse_AmiiboUidHash", i) &&
+            name == sead::SafeString(uid_hash)) {
+            removeDeadHorseEntry(i);
+        } else {
+            ++i;
+        }
+    }
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (!mFlags.isOnBit(bit))
+        return;
+
+    // Store the amiibo uid hash in the first unused game data slot.
+    for (s32 i = 0; i != 10; ++i) {
+        const char* uid_hash = nullptr;
+        if (ksys::gdt::Manager::instance()->getParam().get().getStr64(
+                &uid_hash, "Horse_UsedAmiiboUidHash", i) &&
+            uid_hash[0] != sead::SafeString::cNullChar) {
+            if (name == sead::SafeString(uid_hash))
+                return;
+            continue;
+        }
+
+        if (ksys::gdt::Manager::instance()->setStr64(name.cstr(), "Horse_UsedAmiiboUidHash", i))
+            return;
+    }
+
+    // No slot was free; shift the entries down and put this amiibo in the last slot.
+    for (s32 i = 1; i < 10; ++i) {
+        const char* uid_hash = nullptr;
+        if (ksys::gdt::Manager::instance()->getParam().get().getStr64(&uid_hash,
+                                                                      "Horse_UsedAmiiboUidHash", i))
+            ksys::gdt::Manager::instance()->setStr64(uid_hash, "Horse_UsedAmiiboUidHash", i - 1);
+    }
+
+    ksys::gdt::Manager::instance()->setStr64(name.cstr(), "Horse_UsedAmiiboUidHash", 9);
+}
+
+// NON_MATCHING: clang folds away the two locals that only feed the assertion (the expected and the
+// horse's actual animal type) instead of materialising them on the stack; every call and accessor
+// operation matches.
+void HorseMgr::registerLargeHorse(HorseBase* horse) {
+    // Large horses are ridden animal type 6.
+    const s32 animal_type = 6;
+    const s32 ridden_animal_type = horse->getRiddenAnimalType();
+    SEAD_ASSERT(animal_type == ridden_animal_type);
+
+    if (mLargeHorseLink.hasProcById(horse))
+        return;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mLargeHorseLink, &accessor))
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+
+    mLargeHorseLink.acquire(horse, false);
+}
+
+// NON_MATCHING: same folded assertion locals as registerLargeHorse.
+void HorseMgr::registerZeldaHorse(HorseBase* horse) {
+    // Zelda's white horse is ridden animal type 3.
+    const s32 animal_type = 3;
+    const s32 ridden_animal_type = horse->getRiddenAnimalType();
+    SEAD_ASSERT(animal_type == ridden_animal_type);
+
+    if (mZeldaHorseLink.hasProcById(horse))
+        return;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mZeldaHorseLink, &accessor))
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+
+    mZeldaHorseLink.acquire(horse, false);
+}
+
+// NON_MATCHING: the operands of the flag-setting OR are swapped (a commutative operation).
+void HorseMgr::sleepHorsesForDeleteAllActors(s32 reset_type) {
+    if (reset_type != 2)
+        return;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+
+    if (mRiddenHorseLink != mOwnedHorseLink &&
+        ksys::act::acquireActor(&mRiddenHorseLink, &accessor))
+        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 4;
+    mFlags.setBit(bit);
+}
+
+void HorseMgr::clearHorsesSleptFlag() {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 4;
+    mFlags.resetBit(bit);
+}
+
+void HorseMgr::addHorseRideTimeSec(s32 add_sec, bool use_active_horse) {
+    s32 index;
+    if (use_active_horse) {
+        index = mOwnedHorseIndex;
+        if (index < 0)
+            return;
+    } else {
+        // The last ridden horse is stored in the sixth horse record.
+        index = 5;
+    }
+
+    s32 ride_time = 0;
+    if (!ksys::gdt::Manager::instance()->getParam().get().getS32(&ride_time, "Horse_RideTimeSec",
+                                                                 index))
+        return;
+
+    ksys::gdt::Manager::instance()->setS32(ride_time + add_sec, "Horse_RideTimeSec", index);
+}
+
 }  // namespace uking::act

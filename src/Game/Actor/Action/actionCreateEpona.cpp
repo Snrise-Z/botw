@@ -4,6 +4,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Horse/actHorseBase.h"
 #include "Game/Actor/Horse/actHorseMgr.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "Game/Amiibo/amiiboHistory.h"
@@ -120,9 +121,9 @@ void CreateEpona::calc_() {
     if (mHandle.isAllocatedOrFailed()) {
         if (mHandle.isProcReady()) {
             auto* proc = mHandle.getProc();
-            if (sead::IsDerivedFrom<ksys::act::Actor>(proc)) {
+            if (sead::IsDerivedFrom<uking::act::HorseBase>(proc)) {
                 if (auto* horse_mgr = uking::act::HorseMgr::instance())
-                    horse_mgr->registerAmiiboMaybe(static_cast<ksys::act::Actor*>(proc),
+                    horse_mgr->registerAmiiboMaybe(static_cast<uking::act::HorseBase*>(proc),
                                                    mHistory.getName());
                 mHandle.releaseAndWakeProc();
                 AmiiboMgr::instance()->registerAmiibo(&mHistory);
