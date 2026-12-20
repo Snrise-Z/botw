@@ -48,7 +48,10 @@ private:
 KSYS_CHECK_SIZE_NX150(StageBinder, 0x10);
 
 /// Creates and initialises the stage binder used for the title screen.
+/// `is_triggered_by_stage_select` is stored on the binder and reported by
+/// isTriggeredByStageSelect(); `show_logo` keeps the current fade type instead of setting the
+/// title-screen fade.
 /// The body (0x71007b8bec) has not been decompiled yet; only its signature is known.
-void createTitleStageBinder(s32 a1, bool a2);
+void createTitleStageBinder(s32 is_triggered_by_stage_select, bool show_logo);
 
 }  // namespace uking

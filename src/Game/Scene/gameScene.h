@@ -279,4 +279,10 @@ bool gameSceneIsNotNeedStageGenFinalStepInPreCalc();
 void requestChangeScene(const sead::SafeString& map_name, const sead::SafeString& pos_name,
                         s32 start_type, bool is_stage_select);
 
+/// Performs the scene change to @a map_name at @a pos_name, using the given start type. This is
+/// the function that requestChangeScene() forwards to through sChangeSceneImpl.
+/// The body (0x71007bbd98) has not been decompiled yet; only its signature is known.
+void changeSceneImpl(const sead::SafeString& map_name, const sead::SafeString& pos_name,
+                     s32 start_type, bool is_stage_select);
+
 }  // namespace uking

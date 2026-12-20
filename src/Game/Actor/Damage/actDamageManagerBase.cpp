@@ -364,21 +364,22 @@ bool DamageManagerBase::canTakeDamage() {
     return item.mReactions[damageTypeMaybe] & 0x1;
 }
 
-void DamageManagerBase::handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5, u32* a6) {
+void DamageManagerBase::handleDamageForPlayer(u32* damage, u32* impulse, u32* min_dmg,
+                                              u32* reaction_type, u32* damage_type) {
     Struct20* currentStruct = sead::DynamicCast<Struct20>(mStruct20_b);
     if (!currentStruct) {
         return;
     }
 
-    *a2 = currentStruct->mField_8;
-    *a3 = currentStruct->mField_C;
-    *a5 = currentStruct->mField_14;
-    *a6 = currentStruct->mField_18;
-    *a4 = currentStruct->mField_10;
+    *damage = currentStruct->mField_8;
+    *impulse = currentStruct->mField_C;
+    *reaction_type = currentStruct->mField_14;
+    *damage_type = currentStruct->mField_18;
+    *min_dmg = currentStruct->mField_10;
 }
 
-bool DamageManagerBase::addDamage(s64, s32 damage, s32 impulse, s32 minDmg, s32 reactionType,
-                                  s32 damageType, s32 damageCauseFlags) {
+bool DamageManagerBase::addDamage(s64 damage_cause, s32 damage, s32 impulse, s32 minDmg,
+                                  s32 reactionType, s32 damageType, s32 damageCauseFlags) {
     mDamage += damage;
     mImpulse += impulse;
     mMinDmg += minDmg;
@@ -412,14 +413,15 @@ void DamageManagerBase::clearCallbacks() {
     resetDamage();
 }
 
-void DamageManagerBase::callDamageCallbacks(u32 a2, u32* a3, s32* a4, u32* a5, u32* a6, u32* a7,
-                                            u64 a8) {
+void DamageManagerBase::callDamageCallbacks(u32 event_id, u32* damage, s32* impulse,
+                                            u32* min_damage, u32* reaction_type, u32* damage_type,
+                                            u64 damage_info) {
     if (!mCallbacks.isBufferReady())
         return;
 
-    for (ksys::act::DamageCallback* callback = mCallbacks[a2]; callback;
+    for (ksys::act::DamageCallback* callback = mCallbacks[event_id]; callback;
          callback = callback->mNext) {
-        callback->call(a3, a4, a5, a6, a7, a8);
+        callback->call(damage, impulse, min_damage, reaction_type, damage_type, damage_info);
     }
 }
 

@@ -30,11 +30,11 @@ void IceMakerBlock::loadParams_() {
     getStaticParam(&mSubRigidExOffset_s, "SubRigidExOffset");
 }
 
-void IceMakerBlock::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
-    // a1 holds the damage and a5 the damage type. A hit only shatters the block when it is a
-    // normal hit coming from an actor that may break ice-maker blocks; the damage type is then
-    // turned into the one that breaks the block (0x22).
-    if (*a5 != 1)
+void IceMakerBlock::DamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                         u32* reaction_type, u32* damage_type, u64 damage_info) {
+    // A hit only shatters the block when it is a normal hit coming from an actor that may break
+    // ice-maker blocks; the damage type is then turned into the one that breaks the block (0x22).
+    if (*damage_type != 1)
         return;
 
     auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
@@ -48,8 +48,8 @@ void IceMakerBlock::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32
         !accessor.hasTag(ksys::act::tags::AncientWeapon))
         return;
 
-    *a1 = 1;
-    *a5 = 0x22;
+    *damage = 1;
+    *damage_type = 0x22;
 }
 
 }  // namespace uking::ai

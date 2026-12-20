@@ -25,7 +25,7 @@ class StasisDamageRecord;
 bool isAttackSpHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, u32 flags);
 f32 getAttackSpHitDamageRatio(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 s32 getSpAffectDamage(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
-bool isOneHitObliteratorBaseProcLink(ksys::act::BaseProcLink* link, s32 a2);
+bool isOneHitObliteratorBaseProcLink(ksys::act::BaseProcLink* link, s32 check_active);
 bool isMotorcycleFromAccess(ksys::act::ActorLinkConstDataAccess* accessor);
 bool isSilentKillableLink(ksys::act::BaseProcLink* link, ksys::act::Actor* actor);
 bool canSilentKillFromLink(ksys::act::BaseProcLink* link, ksys::act::Actor* actor);
