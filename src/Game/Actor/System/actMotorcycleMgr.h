@@ -7,6 +7,7 @@
 #include <xlink2/xlink2HandleSLink.h>
 
 #include "Game/Actor/Player/actIPlayer.h"
+#include "Game/Actor/System/actMotorcycleEnergy.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"
@@ -27,14 +28,6 @@ class SystemGroupHandler;
 }  // namespace ksys::phys
 
 namespace uking {
-
-/// The five carried-item hashes that feed the motorcycle energy calculation together with the
-/// energy they produce.
-struct MotorcycleEnergy {
-    u32 item_hashes[5];  // 0x00
-    f32 energy = 0;      // 0x14
-};
-KSYS_CHECK_SIZE_NX150(MotorcycleEnergy, 0x18);
 
 class MotorcycleMgr {
     MotorcycleMgr() = default;

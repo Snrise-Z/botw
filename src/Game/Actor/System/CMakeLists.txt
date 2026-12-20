@@ -107,6 +107,7 @@ target_sources(uking PRIVATE
     actMessageReceiverUnsetParentActor.h
     actMessageReceiverWeaponHitNoDamage.cpp
     actMessageReceiverWeaponHitNoDamage.h
+    actMotorcycleEnergy.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
     actSpinLock.h
