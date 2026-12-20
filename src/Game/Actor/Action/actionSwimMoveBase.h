@@ -13,7 +13,7 @@ class SwimMoveBase : public WaterFloatBase {
     SEAD_RTTI_OVERRIDE(SwimMoveBase, WaterFloatBase)
 public:
     explicit SwimMoveBase(const InitArg& arg);
-    ~SwimMoveBase() override = default;
+    ~SwimMoveBase() override;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -52,5 +52,7 @@ protected:
     virtual void updateMoveSpeed(f32 targetSpeed, f32 speed, f32 maxSpeed, f32 floatDepth,
                                  f32 minSpeed);
 };
+
+inline SwimMoveBase::~SwimMoveBase() = default;
 
 }  // namespace uking::action

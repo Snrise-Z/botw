@@ -13,7 +13,7 @@ class CameraEventLookBase : public CameraEvent {
     SEAD_RTTI_OVERRIDE(CameraEventLookBase, CameraEvent)
 public:
     explicit CameraEventLookBase(const InitArg& arg);
-    ~CameraEventLookBase() override = default;
+    ~CameraEventLookBase() override;
 
 protected:
     void enterEventImpl_() override;
@@ -34,5 +34,7 @@ private:
     u8 mReviseMode;
 };
 KSYS_CHECK_SIZE_NX150(CameraEventLookBase, 0x120);
+
+inline CameraEventLookBase::~CameraEventLookBase() = default;
 
 }  // namespace uking::action

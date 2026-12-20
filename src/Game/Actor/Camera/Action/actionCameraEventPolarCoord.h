@@ -12,7 +12,7 @@ class CameraEventPolarCoord : public CameraEvent {
     SEAD_RTTI_OVERRIDE(CameraEventPolarCoord, CameraEvent)
 public:
     explicit CameraEventPolarCoord(const InitArg& arg);
-    ~CameraEventPolarCoord() override = default;
+    ~CameraEventPolarCoord() override;
 
 protected:
     /// Reads the parameters that control the polar coordinate camera.
@@ -50,5 +50,7 @@ protected:
     // player variants yet, so the whole region is left unnamed.
     u8 _4c[0x48];
 };
+
+inline CameraEventPolarCoord::~CameraEventPolarCoord() = default;
 
 }  // namespace uking::action
