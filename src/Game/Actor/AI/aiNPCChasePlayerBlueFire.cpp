@@ -68,7 +68,8 @@ void NPCChasePlayerBlueFire::calc_() {
     const f32 dy = target_pos.y - self_pos.y;
     const f32 dz = target_pos.z - self_pos.z;
 
-    if (chemical && chemical->mElementState == 2 && ((chemical->mFlags >> 20) & 1) && mgr &&
+    if (chemical && chemical->mElementState == ksys::act::ElementState::Burning &&
+        ((chemical->mFlags >> 20) & 1) && mgr &&
         mgr->isPosInNonAutoPlacementArea(target_pos, false) &&
         sead::Mathf::sqrt(dx * dx + dy * dy + dz * dz) < *mLostDist_s &&
         mgr->queryWaterDepth(target_pos) < 0.1f) {
@@ -152,7 +153,8 @@ bool NPCChasePlayerBlueFire::checkNearbyPlayerChaseConditions() {
     if (!weapon)
         return false;
     auto* chemical = weapon->getChemicalStuff();
-    if (!chemical || chemical->mElementState != 2 || !((chemical->mFlags >> 20) & 1))
+    if (!chemical || chemical->mElementState != ksys::act::ElementState::Burning ||
+        !((chemical->mFlags >> 20) & 1))
         return false;
 
     auto* mgr = AutoPlacementMgr::instance();

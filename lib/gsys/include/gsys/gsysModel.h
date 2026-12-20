@@ -40,12 +40,20 @@ struct BoneAccessKey;
 
 class ModelInfo {
 public:
+    /// Bits of mFlags.
+    enum Flag : u8 {
+        /// Set while the unit takes part in drawing: ModelJobQueue::invoke_ only adds units whose
+        /// flag is set to the draw queue, and new units are created with it set. Explode actions
+        /// clear it to hide the unit while an explosion effect plays.
+        Visible = 1 << 5,
+    };
+
     ModelUnit* mModelUnit;
     void* _8;
     void* _10;
     u32 _18;
     u16 mAccessIndex;
-    /// Bit 0x20 is toggled by Explode actions to hide/show the unit while an effect plays.
+    /// See Flag.
     u8 mFlags;
     void* _20;
     void* _28;

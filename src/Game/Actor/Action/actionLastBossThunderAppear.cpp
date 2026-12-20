@@ -34,12 +34,12 @@ void LastBossThunderAppear::enter_(ksys::act::ai::InlineParamPack* params) {
         chemical->setElementEnabled(true);
         chemical->setElementNoHit(false);
 
-        if (chemical->mElementState == 2) {
+        if (chemical->mElementState == ksys::act::ElementState::Burning) {
             attack_attr = 0x202;
         } else if (chemical->mMaterial->attribute.ref() & (1 << 15)) {
             attack_attr = 0x401;
         } else if (((chemical->mMaterial->attribute.ref() & 0x108) == 0x108 &&
-                    !(chemical->mElementFlags & 0x4)) ||
+                    !(chemical->mElementFlags & ksys::act::ElementFlag_EnergyDisabled)) ||
                    chemical->mEnergyDensity > 0.0f) {
             attack_attr = 0x80a;
             chemical->setElementPowerEnabled(true);

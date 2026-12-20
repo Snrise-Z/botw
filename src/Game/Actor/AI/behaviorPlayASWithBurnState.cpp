@@ -35,7 +35,7 @@ PlayASWithBurnState::State PlayASWithBurnState::calcNextState() {
     if (!chemical)
         return State::Off;
 
-    if (chemical->mElementState == 2) {
+    if (chemical->mElementState == ksys::act::ElementState::Burning) {
         switch (mState) {
         case State::Off:
             return State::TurningOn;
