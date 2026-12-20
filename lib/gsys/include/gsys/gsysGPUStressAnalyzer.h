@@ -97,6 +97,12 @@ public:
         return (mOptionFlags & 4) != 0 && mContexts[mCurrentIndex].mLPP.mEnabled;
     }
 
+    /// True if the FXAA adjustor is enabled.
+    bool isFxaaEnabled() const { return (mOptionFlags & 2) != 0; }
+
+    /// The FXAA adjustment factor the current FXAA adjustor drives.
+    f32 getFxaaValue() const { return mContexts[mCurrentIndex].mFXAA.mValue; }
+
 private:
     enum class State {
         Idle = 0,
