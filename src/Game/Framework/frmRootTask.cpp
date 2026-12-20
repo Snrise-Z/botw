@@ -26,6 +26,7 @@
 #include "Game/Root2.h"
 #include "Game/Save/SaveSystem.h"
 #include "Game/Scene/SceneMgr.h"
+#include "Game/Scene/gameScene.h"
 #include "Game/UI/uiScreenFactory.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/Camera/CameraMgr.h"
@@ -48,8 +49,8 @@ namespace uking {
 void initMapStaticResources(sead::Heap* heap);
 void initBehaviorFactories();
 
-void changeSceneImpl(void* map_name, void* pos_name, s32 start_type, s32 is_stage_select);
-void (*sChangeSceneImpl)(void* map_name, void* pos_name, s32 start_type, s32 is_stage_select);
+void (*sChangeSceneImpl)(const sead::SafeString& map_name, const sead::SafeString& pos_name,
+                         s32 start_type, bool is_stage_select);
 
 namespace act {
 bool checkActorHasTagCanGetPouchCb(void* actor);

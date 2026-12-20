@@ -1,7 +1,10 @@
+#define MESSAGE_RECEIVER_PRIEST_BOSS_PHASE_END_STATE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/System/actMessageReceiverPriestBossPhaseEndState.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::act {
+
+MessageReceiverPriestBossPhaseEndState::~MessageReceiverPriestBossPhaseEndState() = default;
 
 // TODO: give the message types proper names once the senders are decompiled.
 static constexpr u32 cMessageType = 0x080000dc;

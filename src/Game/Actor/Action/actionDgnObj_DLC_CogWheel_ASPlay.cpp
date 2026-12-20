@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionDgnObj_DLC_CogWheel_ASPlay.h"
 
+#include "Game/GearMgr.h"
+
 namespace uking::action {
 
 DgnObj_DLC_CogWheel_ASPlay::DgnObj_DLC_CogWheel_ASPlay(const InitArg& arg)
@@ -12,7 +14,7 @@ bool DgnObj_DLC_CogWheel_ASPlay::init_(sead::Heap* heap) {
 }
 
 void DgnObj_DLC_CogWheel_ASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mShouldPlayDirectionAS = true;
 }
 
 void DgnObj_DLC_CogWheel_ASPlay::leave_() {
@@ -22,7 +24,29 @@ void DgnObj_DLC_CogWheel_ASPlay::leave_() {
 void DgnObj_DLC_CogWheel_ASPlay::loadParams_() {}
 
 void DgnObj_DLC_CogWheel_ASPlay::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* mgr = GearMgr::instance();
+    if (!mgr)
+        return;
+
+    if (!mgr->requestUpdate())
+        return;
+
+    playGearDirectionAS();
+    mShouldPlayDirectionAS = false;
+}
+
+void DgnObj_DLC_CogWheel_ASPlay::playGearDirectionAS() {
+    auto* mgr = GearMgr::instance();
+    if (!mgr)
+        return;
+
+    if ((mgr->getGlobalFlags() & 1) == 0 && !mShouldPlayDirectionAS)
+        return;
+
+    if (mgr->getRequestFlags(mgr->getRequestedDirection() ^ 1) & 1)
+        playAS("Left", false, 0, 0, -1.0f);
+    else
+        playAS("Right", false, 0, 0, -1.0f);
 }
 
 }  // namespace uking::action

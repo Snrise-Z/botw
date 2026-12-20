@@ -15,7 +15,7 @@ namespace uking::ai {
 /// and carries a 3D vector, a float and a bool, all of which are copied into this receiver.
 class MessageReceiverBlowOffSpin : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBlowOffSpin() override = default;
+    ~MessageReceiverBlowOffSpin() override;
 
     bool receive(const ksys::Message& message) override;
     void resetPayload() override;
@@ -34,5 +34,13 @@ public:
     /* 0x48 */ uking::act::SpinLock mLock;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverBlowOffSpin, 0x50);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed the receiver (e.g. ~GuardianMiniBlownOff), like in the original. The
+// translation unit that owns the vtable expands it out of line so the standalone complete-object
+// destructor is still emitted.
+#ifndef MESSAGE_RECEIVER_BLOW_OFF_SPIN_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverBlowOffSpin::~MessageReceiverBlowOffSpin() = default;
+#endif
 
 }  // namespace uking::ai

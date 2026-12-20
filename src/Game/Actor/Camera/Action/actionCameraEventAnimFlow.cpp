@@ -1,9 +1,12 @@
+#define CAMERA_EVENT_ANIM_FLOW_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/Camera/Action/actionCameraEventAnimFlow.h"
 #include "KingSystem/Event/evtManager.h"
 
 namespace uking::action {
 
 CameraEventAnimFlow::CameraEventAnimFlow(const InitArg& arg) : CameraEventAnimFlowBase(arg) {}
+
+CameraEventAnimFlow::~CameraEventAnimFlow() = default;
 
 void CameraEventAnimFlow::loadEventParamsImpl_() {
     CameraEventAnimBase::loadEventParamsImpl_();

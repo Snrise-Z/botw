@@ -20,7 +20,7 @@ public:
     void incrementCounters();
 
     unsigned int mFrameCounter = 0;
-    int mFrameCounter2 = 0;
+    unsigned int mFrameCounter2 = 0;
     float mVfrTimer = 0;
     int mFrameCounterB = 0;
     float mVfrTimer2 = 0;
