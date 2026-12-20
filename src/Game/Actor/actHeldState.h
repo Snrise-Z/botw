@@ -44,7 +44,13 @@ public:
     /// "投擲" child as the "IsShootByPlayer" parameter.
     /* 0x128 */ bool mIsShootByPlayer{};
     // 0x129: not modelled yet.
-    u8 _129[0x1d0 - 0x129];
+    u8 _129[0x1c0 - 0x129];
+    /// The carried actor's mass without the actor scale applied. CarriedDataConstraint records it
+    /// the first time the actor is carried and reuses it afterwards, so that the scale is only
+    /// ever undone once.
+    /* 0x1c0 */ f32 mUnscaledMass{};
+    // 0x1c4: not modelled yet.
+    u8 _1c4[0x1d0 - 0x1c4];
     /// Flags used by the carried actor's contact point callback.
     /* 0x1d0 */ sead::TypedBitFlag<ContactPointFlag, u8> mContactPointFlags{};
     // 0x1d1: not modelled yet.
