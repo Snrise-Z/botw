@@ -54,6 +54,15 @@ public:
             static_cast<ButtonBase&>(*it).mFlags |= ButtonBase::Flag_DecisionButton;
     }
 
+    /// Marks every button of the group as a decision button and deactivates it.
+    void SetDecisionButtonsAndDeactivate() {
+        for (auto it = mButtons.begin(); it != mButtons.end(); ++it) {
+            auto& button = static_cast<ButtonBase&>(*it);
+            button.mFlags |= ButtonBase::Flag_DecisionButton;
+            button.SetActive(false);
+        }
+    }
+
     /// Links a button into the group. The button is linked through ControlBase::m_Link.
     void AddButton(ControlBase& button) { mButtons.push_back(button); }
 

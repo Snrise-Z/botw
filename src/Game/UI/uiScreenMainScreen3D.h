@@ -69,8 +69,8 @@ public:
     void updateMainStaminaGaugePos();
     /// Updates the pose and the alpha of the extra stamina wheel.
     void updateExtraStaminaGaugePos();
-    /// Updates the marker widgets. The body (0x7100a139d0) has not been decompiled yet; only its
-    /// signature is known.
+    /// Places the marker widgets over the markers that were requested this frame and updates
+    /// their panes and animations.
     void updateMarkerWidgets();
     /// Updates the enemy HP gauges. The body (0x7100a14578) has not been decompiled yet; only its
     /// signature is known, and it never reads its flag.

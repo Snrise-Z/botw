@@ -11,16 +11,20 @@
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
+#include "Game/RuneMgr.h"
 #include "Game/UI/UiShopMgr.h"
 #include "Game/UI/uiHeartGaugeState.h"
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiPartBase.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/Camera/CameraMgr.h"
+#include "KingSystem/Event/evtEvent.h"
+#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
+#include "nn/ui2d/ui2d_Pane.h"
 
 namespace uking::ui {
 
@@ -57,6 +61,51 @@ static sead::Vector2f getExtraStaminaGaugeHiddenPos() {
     if (const HeartGaugeState* state = HeartGaugeState::instance())
         index = state->mExtraHeartRows != 0;
     return sExtraStaminaGaugeHiddenPos[index];
+}
+
+/// Sorts the marker widgets from the farthest marker to the nearest one, so that a widget is
+/// placed before the widget it covers.
+static s32 compareMarkerWidgetDistance(const MarkerWidget* a, const MarkerWidget* b) {
+    return a->mDistance < b->mDistance ? 1 : 0;
+}
+
+/// @return whether the active event asks for the main screen's markers to be shown. Only the
+/// "FirstOhenro" event and the "StolenBook" event, at their own entry points, do.
+static bool isMarkerVisibleDuringEvent() {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager)
+        return false;
+
+    auto* event = manager->getActiveEvent();
+    if (!event)
+        return false;
+
+    if (event->getEventName() == "FirstOhenro")
+        return event->getEntryPointName() == "DiscoverPlayer_Npc_kokiri009";
+
+    if (event->getEventName() == "StolenBook")
+        return event->getEntryPointName() == "DiscoverPlayer_Npc_Kakariko007" ||
+               event->getEntryPointName() == "DiscoverPlayer_Npc_Kakariko008" ||
+               event->getEntryPointName() == "DiscoverPlayer_Npc_Kakariko016";
+
+    return false;
+}
+
+/// @return the child that follows @a pane in the child list of @a parent.
+static nn::ui2d::Pane* getNextChild(nn::ui2d::Pane* parent, nn::ui2d::Pane* pane) {
+    auto it = parent->GetChildList().iterator_to(*pane);
+    return &*++it;
+}
+
+/// Puts the widget back into the state it has while it does not display a marker.
+static void resetMarkerWidget(MarkerWidget& widget) {
+    widget.mPos = sead::Vector3f::zero;
+    widget.mDistance = std::numeric_limits<f32>::max();
+    widget.mPrevState = MarkerWidget::cStateNone;
+    widget.mState = MarkerWidget::cStateNone;
+    widget.mMarkerId = -1;
+    widget.mLayout->startAnimCloseImpl_(false, true);
+    setWidgetPaneVisible(widget.mLayout, false);
 }
 
 // NON_MATCHING: the compiler groups the default member initialisers into a longer aggregate
@@ -553,6 +602,181 @@ void ScreenMainScreen3D::updateExtraStaminaGaugePos() {
 
     if (!mMainStaminaGauge.isTimerActive())
         mExtraStaminaGauge.mSkipValueCheck = true;
+}
+
+// NON_MATCHING: the calls, the branches and the values stored match the original, and the control
+// flow has the same shape. Only the code generation differs: the registers that hold the widget,
+// marker and camera pointers and the floating-point temporaries are allocated differently, the
+// projection arithmetic is scheduled differently, the "state is 4 or 5" test is folded differently,
+// and the two stores of the widget's state fields are merged into one wider store where the
+// original stores them separately. The original also adds 0.0f to both projected screen
+// coordinates, which leaves the projected values unchanged.
+void ScreenMainScreen3D::updateMarkerWidgets() {
+    auto* camera = ksys::CameraMgr::instance()->getLookAtCamera();
+    if (!camera)
+        return;
+
+    // The widgets that are not handed a marker this frame end up in the "no marker" state.
+    for (auto& widget : mMarkerWidgets)
+        widget.mState = MarkerWidget::cStateNone;
+
+    mMarkerLock.lock();
+
+    const sead::Vector3f camera_pos = camera->getPos();
+    const sead::Vector3f forward = camera->getAt() - camera_pos;
+
+    // Hand the requested markers to the widgets that display them.
+    for (auto& marker : mPendingMarkers) {
+        // Use the widget that already shows the marker, or else the last unused one.
+        MarkerWidget* matched = nullptr;
+        MarkerWidget* unused = nullptr;
+        for (auto& w : mMarkerWidgets) {
+            if (w.mMarkerId == marker.mId) {
+                matched = &w;
+                break;
+            }
+            if (w.mMarkerId == -1)
+                unused = &w;
+        }
+        MarkerWidget* widget = matched ? matched : unused;
+        if (!widget)
+            continue;
+
+        widget->mMarkerId = marker.mId;
+        widget->mPos = marker.mPos;
+        widget->mFrameRatio = marker.mFrameRatio;
+        widget->mPrevState = widget->mState;
+        widget->mState = marker.mType;
+        widget->mDistance = forward.dot(marker.mPos - camera_pos);
+    }
+
+    mPendingMarkers.clear();
+    mMarkerLock.unlock();
+
+    mMarkerWidgets.sort(&compareMarkerWidgetDistance);
+
+    // The layouts of all the widgets are children of the same parent pane. Their panes are put in
+    // the order of the widget list: the cursor walks over the children of the parent together
+    // with the widget list, so a pane that already sits at the cursor is kept there and the
+    // cursor moves on, while any other pane is moved in front of the cursor. The parent is the
+    // same for every widget, so it is taken from the first widget.
+    nn::ui2d::Pane* parent = nullptr;
+    nn::ui2d::Pane* cursor = nullptr;
+    if (!mMarkerWidgets.isEmpty()) {
+        nn::ui2d::Pane* pane = mMarkerWidgets.begin()->mLayout->GetPane();
+        parent = pane->GetParent();
+        cursor = &*parent->GetChildList().begin();
+    }
+
+    for (auto& widget : mMarkerWidgets) {
+        if (!cursor || widget.mMarkerId == -1)
+            break;
+
+        nn::ui2d::Pane* pane = widget.mLayout->GetPane();
+        nn::ui2d::Pane* successor = getNextChild(parent, cursor);
+        if (pane == cursor) {
+            cursor = successor;
+            continue;
+        }
+
+        // The pane of a widget is one of the parent's children; find it in the sibling list.
+        nn::ui2d::Pane* child = successor;
+        while (child != pane)
+            child = getNextChild(parent, child);
+
+        parent->RemoveChild(pane);
+        parent->InsertChild(cursor, pane);
+    }
+
+    for (auto& widget : mMarkerWidgets) {
+        if (widget.mMarkerId == -1) {
+            if (widget.mLayout->mAnimState == 1 || widget.mLayout->mAnimState == 2)
+                resetMarkerWidget(widget);
+            continue;
+        }
+
+        const u32 state = widget.mState;
+
+        // The layout closes once the marker is no longer requested (state cStateNone), for the
+        // markers of type 4, and for the type 3 markers whose "Kasige" animation has played.
+        bool fully_closed;
+        if (state == 4 || state == MarkerWidget::cStateNone ||
+            (state == 3 && widget.mKasigeAnimator->mFrame ==
+                               static_cast<f32>(widget.mKasigeAnimator->GetFrameSize()))) {
+            if (widget.mLayout->mAnimState == 1 || widget.mLayout->mAnimState == 2)
+                widget.mLayout->startAnimCloseImpl_(false, false);
+            fully_closed = widget.mLayout->mAnimState == 0;
+        } else {
+            if (widget.mLayout->mAnimState == 3 || widget.mLayout->mAnimState == 0)
+                widget.mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0),
+                                                   true);
+            fully_closed = false;
+        }
+
+        // The markers are hidden while the camera rune's scope is open; otherwise they follow the
+        // visibility of the main screen's gauges.
+        bool visible;
+        RuneMgr* rune_mgr = RuneMgr::instance();
+        if (rune_mgr->isScopeActive() && rune_mgr->isSelectedRune(5)) {
+            visible = false;
+        } else if (!isMainScreenGaugeHidden()) {
+            visible = true;
+        } else {
+            visible = isMarkerVisibleDuringEvent();
+        }
+
+        setWidgetPaneVisible(widget.mLayout, visible);
+
+        if (nn::ui2d::Pane* pane = widget.mLayout->GetPane()) {
+            const sead::Matrix34f& mtx = mProjectionCamera->getMatrix();
+            const f32 depth = mtx.m[2][0] * widget.mPos.x + mtx.m[2][1] * widget.mPos.y +
+                              mtx.m[2][2] * widget.mPos.z + mtx.m[2][3];
+            const f32 scale = sead::Mathf::clamp(-8.0f / depth, 0.7f, 1.5f);
+            pane->SetScale(nn::util::Float2{{{scale, scale}}});
+
+            // The marker is drawn slightly above the position of its anchor.
+            const sead::Vector3f world_pos = widget.mPos + sead::Vector3f::ey * 0.2f;
+            sead::Vector3f camera_space_pos;
+            mProjectionCamera->worldPosToCameraPosByMatrix(&camera_space_pos, world_pos);
+
+            sead::Vector3f screen_pos;
+            mProjection.cameraPosToScreenPos(&screen_pos, camera_space_pos);
+
+            pane->SetPosition(nn::util::Float3{
+                {{screen_pos.x * mGaugeScreenScaleX, screen_pos.y * mGaugeScreenScaleY, 0.0f}}});
+        }
+
+        if (widget.mLayout->mAnimState == 1 || widget.mLayout->mAnimState == 2) {
+            switch (state) {
+            case 0:
+            case 1:
+                if (widget.mPrevState >= 2) {
+                    widget.mChangeAnimator->SetEnabled(false);
+                    widget.mKasigeAnimator->StopAtMin();
+                }
+                widget.mStateAnimator->Stop(
+                    widget.mFrameRatio * static_cast<f32>(widget.mStateAnimator->GetFrameSize()));
+                break;
+            case 2:
+                widget.mKasigeAnimator->StopAtMin();
+                widget.mStateAnimator->StopAtMax();
+                if (widget.mChangeAnimator->mRate == 0.0f)
+                    widget.mChangeAnimator->Play(eui::Animator::PlayType::Once, 1.0f);
+                break;
+            case 3:
+                widget.mChangeAnimator->SetEnabled(false);
+                widget.mStateAnimator->StopAtMin();
+                if (widget.mKasigeAnimator->mRate == 0.0f)
+                    widget.mKasigeAnimator->Play(eui::Animator::PlayType::Once, 1.0f);
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (fully_closed)
+            resetMarkerWidget(widget);
+    }
 }
 
 }  // namespace uking::ui
