@@ -35,8 +35,9 @@ public:
     bool isGivingUpOrLost() override;
     virtual bool isLinkInGroup(ksys::act::BaseProcLink* link);
 
-    bool findReachableNoticedTarget(IsPlayerPutWeaponOrRemoteBombSearchTargetFilter* filter,
-                                    TargetInfo* target);
+    /// Searches the actor's awareness sources for the first one accepted by @a filter that can be
+    /// reached, and fills @a target from it.
+    bool findReachableNoticedTarget(ksys::act::AwarenessFilter* filter, TargetInfo* target);
     bool canReachNoticedTarget(ksys::act::AwarenessSource* source);
 
 protected:

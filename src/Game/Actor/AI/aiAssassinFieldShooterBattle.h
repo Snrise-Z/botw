@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+    bool shouldStartAttack() override;
+
 protected:
 };
 

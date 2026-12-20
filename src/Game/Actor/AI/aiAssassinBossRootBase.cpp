@@ -3,6 +3,8 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "Game/Actor/Damage/actDamageMgr.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
@@ -11,6 +13,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actLifeRecoveryInfo.h"
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Thread/Message.h"
@@ -25,6 +28,13 @@ void resetMessageReceiver(uking::act::MessageReceiverLink& receiver) {
     receiver.mReceived = false;
     receiver.mLink.reset();
     receiver.resetPayload();
+}
+
+/// Returns the actor's current life, or 1 if the actor has no life value.
+s32 getLifeOrOne(ksys::act::Actor* actor) {
+    if (s32* life = actor->getLife())
+        return *life;
+    return 1;
 }
 
 }  // namespace
@@ -224,6 +234,61 @@ void AssassinBossRootBase::removeDamageCallback() {
 void AssassinBossRootBase::registerChangeModeHpCallback(s32 hp) {
     mDamageCallbackA.mChangeModeHp = hp;
     addDamageCallback(mActor, 4, &mDamageCallbackA);
+}
+
+void AssassinBossRootBase::DamageCallbackA::call(u32* damage, s32* impulse, u32* min_damage,
+                                                 u32* reaction_type, u32* damage_type,
+                                                 u64 damage_info) {
+    if (static_cast<s32>(*damage) < 1)
+        return;
+
+    auto* damage_mgr = sead::DynamicCast<uking::act::DamageMgr>(mDamageManager);
+    if (!damage_mgr)
+        return;
+
+    auto* enemy = sead::DynamicCast<uking::act::Enemy>(damage_mgr->mActor);
+    if (!enemy)
+        return;
+
+    if (enemy->mInterestTargetFlags.isOnBit(3))
+        return;
+
+    s32 life = getLifeOrOne(mDamageManager->mActor);
+
+    // The extra HP of the recovery info is part of the life the boss can lose before the
+    // change-mode life threshold is reached.
+    if (enemy->getLifeRecoverInfo()) {
+        auto* life_recovery_info = enemy->getLifeRecoverInfo();
+        life += life_recovery_info->mExtraHp;
+        life_recovery_info->onApplyDamage_0();
+    }
+
+    // Cap the damage so that the boss's remaining life does not drop below the change-mode life
+    // threshold.
+    if (life - static_cast<s32>(*damage) > mChangeModeHp)
+        return;
+
+    *damage = static_cast<u32>(sead::Mathi::max(life - 1 - mChangeModeHp, 0));
+}
+
+void AssassinBossRootBase::DamageCallbackB::call(u32* damage, s32* impulse, u32* min_damage,
+                                                 u32* reaction_type, u32* damage_type,
+                                                 u64 damage_info) {
+    if (static_cast<s32>(*damage) < 1)
+        return;
+
+    auto* damage_mgr = sead::DynamicCast<uking::act::DamageMgr>(mDamageManager);
+    if (!damage_mgr)
+        return;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(damage_mgr->getDamageSourceProcLink(), &accessor);
+
+    // The boss's own rock ball does not hurt the boss as much as its damage parameter says.
+    if (accessor.getName() == "AssassinRockBall") {
+        *damage = static_cast<u32>(mRockBallDamage);
+        *damage_type = 0x16;
+    }
 }
 
 }  // namespace uking::ai
