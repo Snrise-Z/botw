@@ -1,6 +1,5 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
-  aglDepthShadow.cpp
   aglDepthShadow.h
   aglDepthShadowUnit.h
   aglDrawMethod.h
@@ -14,6 +13,7 @@ target_sources(uking PRIVATE
   aglIndexStreamBlock.h
   aglLayer.h
   aglLightMapMgr.h
+  aglLightMatrix.h
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h

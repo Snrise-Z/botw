@@ -1,11 +1,8 @@
-#define TIMERED_AS_PLAY_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/Action/actionTimeredASPlay.h"
 
 namespace uking::action {
 
 TimeredASPlay::TimeredASPlay(const InitArg& arg) : WaitBase(arg) {}
-
-TimeredASPlay::~TimeredASPlay() = default;
 
 bool TimeredASPlay::init_(sead::Heap* heap) {
     return WaitBase::init_(heap);
