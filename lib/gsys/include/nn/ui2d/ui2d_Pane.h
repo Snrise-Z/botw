@@ -180,7 +180,7 @@ protected:
     }
     void setMaxPanelFlag(bool state) { detail::SetBit(&mFlags, PaneFlag_MaxPaneFlag, state); }
 
-private:
+public:
     void Initialize();
     const Pane& operator=(const Pane&);
     void CalculateScaleFromPartsRoot(util::Float2*, Pane*) const;

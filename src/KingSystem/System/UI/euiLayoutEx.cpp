@@ -16,6 +16,9 @@
 #include <nn/ui2d/ui2d_Material.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_ResExtUserDataList.h>
+#include <prim/seadSafeString.h>
+#include <utility/aglMultiFilter.h>
+#include <utility/aglResParameter.h>
 
 #include "KingSystem/System/UI/ArcResourceMgrEui.h"
 #include "KingSystem/System/UI/euiAlignPane.h"
@@ -29,6 +32,7 @@
 #include "KingSystem/System/UI/euiFrameHeapMembers.h"
 #include "KingSystem/System/UI/euiMassDrawPane.h"
 #include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
+#include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiMultiFilterPictureEx.h"
 #include "KingSystem/System/UI/euiMultiFilterWindowEx.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
@@ -39,6 +43,7 @@
 #include "KingSystem/System/UI/euiScalableFontTextBoxEx.h"
 #include "KingSystem/System/UI/euiScissorPane.h"
 #include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
 #include "KingSystem/System/UI/euiTagProcessor.h"
 #include "KingSystem/System/UI/euiTextBoxEx.h"
 #include "KingSystem/System/UI/euiTextSearcher.h"
@@ -514,6 +519,285 @@ void SetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
     AdjustPaneSizeToTextSize(pane, layout);
     CenteringPanePair(pane);
     ApplyDynamicCaptureUse(pane, layout);
+}
+
+// NON_MATCHING: codegen only. The base-position adjustment is compiled into branchless conditional
+// assignments instead of the original's branches, and the floating-point arithmetic is scheduled
+// in a different order.
+void CalcPaneBoundBox(sead::BoundBox2<f32>* box, const nn::ui2d::Pane& pane) {
+    const nn::util::MatrixT4x3fType& mtx = pane.GetMtx();
+    const nn::ui2d::Size& size = pane.GetSize();
+
+    const f32 half_width = sead::Mathf::abs(size.width * mtx.m[0][0]) * 0.5f;
+    const f32 half_height = sead::Mathf::abs(size.height * mtx.m[1][1]) * 0.5f;
+
+    f32 x = mtx.m[0][3];
+    if ((pane.mBasePosition & 0x3) == 2)
+        x -= half_width;
+    else if ((pane.mBasePosition & 0x3) == 1)
+        x += half_width;
+
+    f32 y = mtx.m[1][3];
+    if (((pane.mBasePosition >> 2) & 0x3) == 2)
+        y += half_height;
+    else if (((pane.mBasePosition >> 2) & 0x3) == 1)
+        y -= half_height;
+
+    box->set(sead::Vector2f(x - half_width, y - half_height),
+             sead::Vector2f(x + half_width, y + half_height));
+}
+
+// NON_MATCHING: codegen only. The floating-point arithmetic and the member loads are scheduled in a
+// different order and use different registers; the computed values are identical.
+void AdjustPaneSizeToTextSize(nn::ui2d::Pane* pane, LayoutEx* layout) {
+    const nn::ui2d::ResExtUserData* on_data = pane->FindExtUserDataByName("AdjustToTextOn");
+    if (on_data == nullptr)
+        return;
+
+    auto* text_box = nn::ui2d::DynamicCastMaybe<TextBoxEx*>(
+        layout->GetPane()->FindPaneByName(on_data->getData(), true));
+    if (text_box == nullptr)
+        return;
+
+    f32 margin_width = 0.0f;
+    f32 margin_height = 0.0f;
+    bool width_margin_only = false;
+    const nn::ui2d::ResExtUserData* margin_data = pane->FindExtUserDataByName("AdjustToTextMargin");
+    if (margin_data != nullptr) {
+        const f32* margin = reinterpret_cast<const f32*>(margin_data->getData());
+        margin_width = margin[0];
+        if (margin_data->dataLength >= 2)
+            margin_height = margin[1];
+        else
+            width_margin_only = true;
+    }
+
+    f32 frame_width = 0.0f;
+    f32 frame_height = 0.0f;
+    if (nn::ui2d::DynamicCastMaybe<WindowEx*>(pane) != nullptr) {
+        auto* window = static_cast<WindowEx*>(pane);
+        frame_width = window->mFrameLeft + window->mFrameRight;
+        if (window->mFrameType == 2)
+            frame_width = window->mFrameRight * 2.0f;
+        frame_height = window->mFrameTop + window->mFrameBottom;
+    }
+
+    const nn::ui2d::ResExtUserData* min_size_data =
+        pane->FindExtUserDataByName("AdjustToTextMinSize");
+    if (min_size_data != nullptr && min_size_data->dataLength != 0) {
+        const f32* min_size = reinterpret_cast<const f32*>(min_size_data->getData());
+        frame_width = sead::Mathf::max(frame_width, min_size[0]);
+        if (min_size_data->dataLength != 1)
+            frame_height = sead::Mathf::max(frame_height, min_size[1]);
+    }
+
+    const nn::ui2d::Rect rect = text_box->GetTextDrawRect();
+    const f32 width = sead::Mathf::max(margin_width * 2.0f + (rect.right - rect.left), frame_width);
+
+    f32 height;
+    if (width_margin_only) {
+        height = pane->GetSize().height;
+    } else {
+        height = sead::Mathf::max(margin_height * 2.0f + (rect.bottom - rect.top), frame_height);
+    }
+
+    pane->SetSize(nn::ui2d::Size{width, height});
+    layout->mFlags |= LayoutEx::Flag_PaneSizeAdjusted;
+}
+
+// NON_MATCHING: register allocation only. The same operations are emitted in the same order, but
+// the compiler assigns the pane pointers to different registers.
+void CenteringPanePair(nn::ui2d::Pane* pane) {
+    const nn::ui2d::ResExtUserData* left_data = pane->FindExtUserDataByName("CenteringPairLeft");
+    if (left_data == nullptr)
+        return;
+    const nn::ui2d::ResExtUserData* right_data = pane->FindExtUserDataByName("CenteringPairRight");
+    if (right_data == nullptr)
+        return;
+
+    nn::ui2d::Pane* left = pane->FindPaneByName(left_data->getData(), true);
+    nn::ui2d::Pane* right = pane->FindPaneByName(right_data->getData(), true);
+    if (left == nullptr || right == nullptr)
+        return;
+
+    TextBoxEx* aligned;
+    nn::ui2d::Pane* other;
+    f32 sign;
+    if (auto* right_box = nn::ui2d::DynamicCastMaybe<TextBoxEx*>(right)) {
+        if ((right_box->mTextAlignment & 0x3) != 1)
+            return;
+        aligned = right_box;
+        other = left;
+        sign = 1.0f;
+    } else if (auto* left_box = nn::ui2d::DynamicCastMaybe<TextBoxEx*>(left)) {
+        if ((left_box->mTextAlignment & 0x3) != 2)
+            return;
+        aligned = left_box;
+        other = right;
+        sign = -1.0f;
+    } else {
+        return;
+    }
+
+    const nn::ui2d::ResExtUserData* margin_data =
+        pane->FindExtUserDataByName("CenteringPairMargin");
+    const f32 margin =
+        margin_data != nullptr ? *reinterpret_cast<const f32*>(margin_data->getData()) : 0.0f;
+
+    const nn::ui2d::Rect rect = aligned->GetTextDrawRect();
+    const f32 text_width = rect.right - rect.left;
+    const f32 other_width = other->GetSize().width;
+    const f32 total = margin + other_width + text_width;
+
+    other->mPosition.x = sign * (other_width - total) * 0.5f;
+    other->mFlags |= 1 << nn::ui2d::PaneFlag_IsGlobalMatrixDirty;
+
+    aligned->mPosition.x = sign * ((total + aligned->GetSize().width) * 0.5f - text_width);
+    aligned->mFlags |= 1 << nn::ui2d::PaneFlag_IsGlobalMatrixDirty;
+}
+
+// NON_MATCHING: codegen only. The path is split with a hand-written scan rather than sead's string
+// temporaries, so fewer helper objects are built on the stack and the code is smaller; the
+// resulting pane is the same.
+nn::ui2d::Pane* FindPaneByPath(const char* path, LayoutEx* layout, LayoutEx** out_layout) {
+    if (*path == '/') {
+        while (layout->mParentLayout != nullptr)
+            layout = layout->mParentLayout;
+        ++path;
+    }
+    if (*path == '\0')
+        return nullptr;
+
+    sead::FixedSafeString<64> name;
+    const s32 length = static_cast<s32>(std::strlen(path));
+    s32 start = 0;
+    while (true) {
+        if (start <= length) {
+            name.clear();
+            char* buffer = name.getBuffer();
+            const s32 capacity = name.getBufferSize();
+            s32 i = start;
+            s32 n = 0;
+            while (path[i] != '\0' && path[i] != '/' && n < capacity) {
+                buffer[n] = path[i];
+                ++n;
+                ++i;
+            }
+            buffer[n] = '\0';
+            start = i + 1;
+        }
+
+        if (start == length + 1) {
+            if (out_layout != nullptr)
+                *out_layout = layout;
+            return layout->GetPane()->FindPaneByName(name.cstr(), true);
+        }
+
+        if (name == sead::SafeStringBase<char>("..")) {
+            layout = layout->mParentLayout;
+            if (layout == nullptr)
+                return nullptr;
+        } else {
+            layout = layout->findPartsLayout(name.cstr());
+            if (layout == nullptr)
+                return nullptr;
+        }
+    }
+}
+
+void ApplyCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout) {
+    if (nn::ui2d::DynamicCastMaybe<PictureEx*>(pane) == nullptr &&
+        nn::ui2d::DynamicCastMaybe<WindowEx*>(pane) == nullptr)
+        return;
+
+    const nn::ui2d::ResExtUserData* name_data = pane->FindExtUserDataByName("CaptureUseName");
+    if (name_data == nullptr)
+        return;
+    const nn::ui2d::ResExtUserData* index_data = pane->FindExtUserDataByName("CaptureUseIndex");
+    if (index_data == nullptr)
+        return;
+
+    auto* capture = nn::ui2d::DynamicCastMaybe<CapturePane*>(
+        FindPaneByPath(name_data->getData(), layout, nullptr));
+    if (capture == nullptr)
+        return;
+
+    const s32 material_index = *reinterpret_cast<const s32*>(index_data->getData());
+    const u8 material_count = static_cast<u8>(pane->GetMaterialCount());
+    for (u32 i = 0; i < material_count; ++i) {
+        auto* material = reinterpret_cast<MultiFilterMaterial*>(pane->GetMaterial(i));
+        if (static_cast<s32>(material->mTexMapCounts & 0x3) > material_index)
+            material->mTexMap[material_index].mTexture = &capture->mTextureInfo;
+    }
+}
+
+// NON_MATCHING: codegen only. The compiler merges the setup of the two tail calls into one path, so
+// the argument registers are prepared earlier and the frame is arranged differently.
+void ApplyDynamicCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout) {
+    auto* picture = nn::ui2d::DynamicCastMaybe<DynamicCaptureUsePictureEx*>(pane);
+    auto* window = nn::ui2d::DynamicCastMaybe<DynamicCaptureUseWindowEx*>(pane);
+    if (picture == nullptr && window == nullptr)
+        return;
+
+    const nn::ui2d::ResExtUserData* name_data =
+        pane->FindExtUserDataByName("DynamicCaptureUseName");
+    if (name_data == nullptr)
+        return;
+    const nn::ui2d::ResExtUserData* index_data =
+        pane->FindExtUserDataByName("DynamicCaptureUseIndex");
+    if (index_data == nullptr)
+        return;
+
+    auto* capture = nn::ui2d::DynamicCastMaybe<DynamicCapturePane*>(
+        FindPaneByPath(name_data->getData(), layout, nullptr));
+    if (capture == nullptr)
+        return;
+
+    const u8 material_index = static_cast<u8>(*reinterpret_cast<const u32*>(index_data->getData()));
+    if (picture != nullptr)
+        picture->setupDynamicCapture(capture, material_index);
+    else
+        window->setupDynamicCapture(capture, material_index);
+}
+
+// NON_MATCHING: register allocation only. The operations and their order match; the compiler
+// assigns the pane pointers to different registers.
+agl::utl::MultiFilter* InitializeMultiFilter(sead::Heap* heap, const nn::ui2d::Pane& pane,
+                                             LayoutEx* layout) {
+    const nn::ui2d::ResExtUserData* data = pane.FindExtUserDataByName("MultiFilterFile");
+    Screen* screen = layout->mScreen;
+
+    if (data == nullptr) {
+        if (screen == nullptr || screen->getViewerType() == 0)
+            return nullptr;
+    } else if (screen != nullptr && screen->getViewerType() == 0) {
+        for (auto& entry : screen->mMultiFilterList) {
+            if (entry.mName == data->getData())
+                return entry.mMultiFilter;
+        }
+    }
+
+    auto* filter = new (heap) agl::utl::MultiFilter();
+    filter->initialize(heap, heap);
+    filter->mIsInitialized = true;
+
+    if (data != nullptr && screen != nullptr) {
+        sead::FormatFixedSafeString<256> name("%s.baglmf", data->getData());
+        const void* param = screen->mScreenMgr->getMultiFilterParameterData(name);
+        if (param != nullptr) {
+            agl::utl::ResParameterArchive archive(param);
+            filter->applyResParameterArchive(archive);
+        }
+    }
+
+    if (data != nullptr && screen != nullptr) {
+        auto* entry = new (heap) ScreenMultiFilterEntry();
+        entry->mMultiFilter = filter;
+        entry->mName = data->getData();
+        screen->mMultiFilterList.pushFront(entry);
+    }
+
+    return filter;
 }
 
 void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMap& tex_map) {
