@@ -9,11 +9,11 @@
 #include <common/aglGPUMemBlock.h>
 #include <detail/aglPrivateResource.h>
 #include <g3d/aglNW4FToNN.h>
-#include <nn/g3d/g3d_ResBoneVisibilityAnimData.h>
-#include <nn/g3d/g3d_ResMaterialAnimData.h>
-#include <nn/g3d/g3d_ResModelData.h>
+#include <nn/g3d/ResBoneVisibilityAnimData.h>
+#include <nn/g3d/ResMaterialAnimData.h>
+#include <nn/g3d/ResModelData.h>
+#include <nn/g3d/ResSkeletalAnimData.h>
 #include <nn/g3d/g3d_ResSkeletalAnim.h>
-#include <nn/g3d/g3d_ResSkeletalAnimData.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysModelMgr.h"

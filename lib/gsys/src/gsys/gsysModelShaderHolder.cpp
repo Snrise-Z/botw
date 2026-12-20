@@ -3,9 +3,9 @@
 #include <basis/seadNew.h>
 #include <nn/g3d/g3d_ResFile.h>
 
-#include <nn/g3d/g3d_ResShadingModel.h>
 #include "gsys/gsysModelShaderArchive.h"
 #include "gsys/gsysORUtil.h"
+#include "nn/g3d/ResShadingModel.h"
 
 namespace gsys {
 

@@ -3,7 +3,7 @@
 #include <basis/seadTypes.h>
 #include <common/aglDrawContext.h>
 #include <common/aglShaderLocation.h>
-#include <nn/g3d/g3d_ResShaderProgram.h>
+#include <nn/g3d/ResShaderProgram.h>
 #include <nn/gfx/gfx_ResShaderData-api.nvn.h>
 #include <nn/util/util_BinTypes.h>
 

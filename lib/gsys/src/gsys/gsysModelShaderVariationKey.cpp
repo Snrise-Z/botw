@@ -1,11 +1,11 @@
 #include <gsys/gsysModelShaderVariationKey.h>
 
 #include <driver/aglGraphicsDriverMgr.h>
-#include <nn/g3d/g3d_ResShaderOption.h>
-#include <nn/g3d/g3d_ResShaderProgram.h>
-#include <nn/g3d/g3d_ResShadingModel.h>
-#include <nn/g3d/g3d_ShaderSelector.h>
-#include <nn/g3d/g3d_ShadingModelObj.h>
+#include <nn/g3d/ResShaderOption.h>
+#include <nn/g3d/ResShaderProgram.h>
+#include <nn/g3d/ResShadingModel.h>
+#include <nn/g3d/ShaderSelector.h>
+#include <nn/g3d/ShadingModelObj.h>
 #include <nn/util/util_ResDic.h>
 
 #include "gsys/gsysModelShaderArchive.h"

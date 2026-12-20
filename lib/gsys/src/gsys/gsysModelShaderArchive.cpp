@@ -6,14 +6,14 @@
 
 #include <detail/aglPrivateResource.h>
 #include <driver/aglGraphicsDriverMgr.h>
+#include <nn/g3d/ResShaderFile.h>
+#include <nn/g3d/ResShaderProgram.h>
+#include <nn/g3d/ResShadingModel.h>
 #include <nn/g3d/g3d_ResMaterial.h>
-#include <nn/g3d/g3d_ResShaderFile.h>
-#include <nn/g3d/g3d_ResShaderProgram.h>
-#include <nn/g3d/g3d_ResShadingModel.h>
 
-#include <nn/g3d/g3d_ResMaterialData.h>
 #include "gsys/gsysG3dResShaderProgramEx.h"
 #include "gsys/gsysORUtil.h"
+#include "nn/g3d/ResMaterialData.h"
 
 namespace gsys {
 

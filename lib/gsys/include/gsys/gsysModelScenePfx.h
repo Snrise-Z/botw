@@ -80,8 +80,6 @@ public:
     bool isHDRComposeEnabled() const;
     /// True if the scene grades its image with a colour correction.
     bool isColorCorrectionEnabled() const;
-    /// Returns the colour correction effect, if it has been created.
-    agl::pfx::ColorCorrection* getColorCorrection() const { return mColorCorrection; }
     /// True if the bloom effect is enabled for the view with the given index; -1 asks for all
     /// views.
     bool isBloomEnabled(s32 view_index) const;

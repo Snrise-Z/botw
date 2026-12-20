@@ -2,10 +2,10 @@
 
 #include <basis/seadTypes.h>
 
-#include <nn/g3d/g3d_SkeletalAnimObj.h>
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelAccessKey.h"
 #include "gsys/gsysModelAnimationDebugInfo.h"
+#include "nn/g3d/SkeletalAnimObj.h"
 
 namespace sead {
 class Heap;

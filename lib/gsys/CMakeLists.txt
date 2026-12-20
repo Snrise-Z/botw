@@ -128,6 +128,7 @@ add_library(gsys OBJECT
   include/gsys/gsysPartialSkeletalAnmBase.h
   include/gsys/gsysPartialSkeletalAnmEx.h
   include/gsys/gsysParticleSystemCoreState.h
+  include/gsys/gsysParticleSystemLayout.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysPointLightRig.h
   include/gsys/gsysProcessMeter.h
@@ -149,14 +150,27 @@ add_library(gsys OBJECT
   include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
+  include/nn/g3d/ResAnimCurve.h
+  include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResMaterialShaderKey.h
   include/nn/g3d/ResModelData.h
+  include/nn/g3d/ResPerMaterialAnim.h
+  include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShaderFile.h
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
+  include/nn/g3d/ResShape.h
   include/nn/g3d/ResShapeData.h
+  include/nn/g3d/ResShaderOption.h
+  include/nn/g3d/ShaderSelector.h
+  include/nn/g3d/ShadingModelObj.h
   include/nn/g3d/ResVertex.h
+  include/nn/g3d/ResSkeletalAnimData.h
+  include/nn/g3d/SkeletalAnimObj.h
+  include/nn/g3d/SkeletonData.h
+  include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysCSUtil.cpp

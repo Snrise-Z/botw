@@ -7,8 +7,8 @@
 
 // nn::g3d::ModelNW exposes the NintendoWare model object, so the skeleton resources it works with
 // have to come from the same headers.
+#include <nn/g3d/SkeletalAnimObj.h>
 #include <nn/g3d/g3d_ResSkeleton.h>
-#include <nn/g3d/g3d_SkeletalAnimObj.h>
 #include <nn/g3d/g3d_SkeletonObj.h>
 
 #include "gsys/gsysModel.h"

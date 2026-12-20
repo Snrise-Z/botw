@@ -17,10 +17,6 @@ namespace sead {
 class Heap;
 }
 
-namespace nn::nex {
-class DataStoreLogicServerClient;
-}
-
 namespace uking {
 
 /// Uploads the player's position history and save data to the NEX servers.
@@ -105,18 +101,17 @@ private:
 
     nn::nex::NgsFacade* mNgsFacade = nullptr;                      // 0xf8
     nn::nex::ProtocolCallContext* mProtocolCallContext = nullptr;  // 0x100
-    nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>* mDataStoreClient =
-        nullptr;                            // 0x108
-    u8 mIsPosTrackUploadAvailable = false;  // 0x110
-    u8 mIsSaveDataUploadAvailable = false;  // 0x111
-    u16 _112 = 0xffff;                      // 0x112
-    s16 _114 = -1;                          // 0x114
-    u16 mUploadOption = 0;                  // 0x116
+    nn::nex::DataStoreClient* mDataStoreClient = nullptr;          // 0x108
+    u8 mIsPosTrackUploadAvailable = false;                         // 0x110
+    u8 mIsSaveDataUploadAvailable = false;                         // 0x111
+    u16 _112 = 0xffff;                                             // 0x112
+    s16 _114 = -1;                                                 // 0x114
+    u16 _116 = 0;                                                  // 0x116
 
     s32 mUploadIntervalHours = -1;  // 0x118
 
-    u64 mPostedDataId = 0;  // 0x120
-    u64 mNexUniqueId = 0;   // 0x128
+    void* _120 = nullptr;  // 0x120
+    u64 mNexUniqueId = 0;  // 0x128
 };
 KSYS_CHECK_SIZE_NX150(PosTrackerUploader, 0x130);
 

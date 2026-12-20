@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadBuffer.h>
+#include <driver/aglNVNtexture.h>
 #include <math/seadBoundBox.h>
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
@@ -19,6 +20,17 @@ public:
     virtual ~LocationalLightDepthCube();
 
 private:
+    /// A view of the agl::TextureData allocated by the depth cube.
+    ///
+    /// lib/agl models the NVNtexture_ that agl::TextureData stores at 0x58 as untyped padding and
+    /// treats the class as trivially destructible, so the texture is declared here to let the
+    /// depth cube destroy it.
+    struct TextureDataView {
+        u8 _0[0x58];                        // 0x00
+        agl::driver::NVNtexture_ mTexture;  // 0x58
+    };
+    KSYS_CHECK_SIZE_NX150(TextureDataView, 0x120);
+
     bool mEnabled;                   // 0x08
     sead::Vector4f mParams;          // 0x0c (unused by the decompiled functions; default zero)
     u32 _1c;                         // 0x1c (padding)

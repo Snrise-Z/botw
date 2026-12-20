@@ -2,10 +2,10 @@
 
 #include <basis/seadTypes.h>
 
-#include <nn/g3d/g3d_SkeletalAnimObj.h>
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysAnimationAccessKey.h"
 #include "gsys/gsysSkeletalAnmType.h"
+#include "nn/g3d/SkeletalAnimObj.h"
 
 namespace gsys {
 

@@ -9,7 +9,7 @@
 #include <driver/aglNVNMgr.h>
 #include <g3d/aglNW4FToNN.h>
 #include <g3d/aglResMaterial.h>
-#include <nn/g3d/g3d_ResModelData.h>
+#include <nn/g3d/ResModelData.h>
 
 #include "gsys/gsysG3dResModelEx.h"
 #include "gsys/gsysModelMgr.h"

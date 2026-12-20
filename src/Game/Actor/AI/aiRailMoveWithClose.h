@@ -17,7 +17,6 @@ public:
     void loadParams_() override;
 
 protected:
-    void calc_() override;
     f32 calcRailMoveSpeed() override;
 
     // static_param at offset 0xa0
