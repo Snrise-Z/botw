@@ -38,7 +38,8 @@ protected:
     f32 mIdleTimer{};
     // 0x6c: duration of the next idle, in frames
     s32 mIdleFrames{};
-    // 0x70: frames between idle checks, from mIdlePer_s
+    // 0x70: delay before the next idle check, in frames; also the chance in percent that an
+    // idle starts when the check passes
     s32 mIdlePeriod{};
     // 0x74: set when the random idle check passed and the idle should start
     bool mStartIdle{};
@@ -46,7 +47,7 @@ protected:
     f32 mIdleWaitTimer{};
     // 0x7c: direction of the spin; negated every time the spin step counter wraps around
     s8 mSpinDir{1};
-    // 0x7d: spin step counter
+    // 0x7d: spin step counter; counts through one swing before it wraps around
     u8 mSpinStep{};
     // 0x7e: set once the idle has started
     bool mHasStartedIdle{};
