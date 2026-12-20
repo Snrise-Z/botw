@@ -96,15 +96,10 @@ public:
     /// Called at the end of unload() to release the resources that must outlive the stage.
     virtual void onGameOverMaybe();
 
-    /// Whether the field is currently running its own state. The open-world stage never is.
-    bool isFieldActive() const { return false; }
-    /// Hook called after an open-world field state has been left.
-    void onFieldCalcEnd() {}
-
     // Field state callbacks; passed to the "::StateID_Field" state.
     void fieldEnter();
-    void fieldRun() {}
-    void fieldLeave() {}
+    void fieldRun();
+    void fieldLeave();
     bool fieldReceiveMessage(const ksys::Message& message);
 
 private:
@@ -120,6 +115,7 @@ private:
     /* 0x1a0 */ sead::FixedSafeString<32> mMapType;
     /* 0x1d8 */ void* mLookAtCamera = nullptr;
     /* 0x1e0 */ s8 mFieldStateMaybe = -1;
+    /* 0x1e1 */ u8 _1e1 = 0;
     /* 0x1e8 */ ksys::frm::DebugStatus mDebugStatus;
     /* 0x2f8 */ ksys::StringBoard mStringBoard;
     /* 0x300 */ uking::DebugBoardBroker2TransceiverRef mDebugBoardBroker2Ref;

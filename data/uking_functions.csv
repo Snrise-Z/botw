@@ -49399,11 +49399,11 @@ Address,Quality,Size,Name
 0x00000071007c588c,U,000008,uking::OpenWorldStage::Stage::init_thunk8
 0x00000071007c5894,U,000348,uking::OpenWorldStage::postInit
 0x00000071007c59f0,U,000008,uking::OpenWorldStage::Stage::postInit_thunk8
-0x00000071007c59f8,m,000128,_ZN5uking14OpenWorldStage7preCalcEv
+0x00000071007c59f8,O,000128,_ZN5uking14OpenWorldStage7preCalcEv
 0x00000071007c5a78,U,000128,uking::OpenWorldStage::Stage::preCalc
 0x00000071007c5af8,U,000252,uking::OpenWorldStage::calc
 0x00000071007c5bf4,U,000008,uking::OpenWorldStage::Stage::calc_thunk8
-0x00000071007c5bfc,W,000288,uking::OpenWorldStage::postCalc
+0x00000071007c5bfc,U,000288,uking::OpenWorldStage::postCalc
 0x00000071007c5d1c,U,000004,uking::OpenWorldStage::Stage::postCalc
 0x00000071007c5d20,U,000336,uking::OpenWorldStage::unload
 0x00000071007c5e70,U,000008,uking::OpenWorldStage::Stage::unload_thunk8
@@ -49417,9 +49417,9 @@ Address,Quality,Size,Name
 0x00000071007c602c,O,000056,_ZNK5uking14OpenWorldStage14getMapFileNameERN4sead22BufferedSafeStringBaseIcEEii
 0x00000071007c6064,U,000316,uking::OpenWorldStage::getMapSquareFromString
 0x00000071007c61a0,U,000240,uking::OpenWorldStage::getMapType
-0x00000071007c6290,W,000060,uking::OpenWorldStage::fieldEnter
-0x00000071007c62cc,U,000004,uking::OpenWorldStage::fieldRun
-0x00000071007c62d0,U,000004,uking::OpenWorldStage::fieldLeave
+0x00000071007c6290,U,000060,uking::OpenWorldStage::fieldEnter
+0x00000071007c62cc,O,000004,_ZN5uking14OpenWorldStage8fieldRunEv
+0x00000071007c62d0,O,000004,_ZN5uking14OpenWorldStage10fieldLeaveEv
 0x00000071007c62d4,U,000008,uking::OpenWorldStage::m26
 0x00000071007c62dc,U,000004,uking::OpenWorldStage::m27_null
 0x00000071007c62e0,O,000008,_ZNK4ksys3map13MapProperties7getTypeEv

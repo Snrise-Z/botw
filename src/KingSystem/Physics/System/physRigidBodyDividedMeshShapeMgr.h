@@ -30,7 +30,6 @@ public:
     void loadTeraMeshRigidBody(TeraMeshRigidBodyHandle& handle);
 
     void setPosition(const sead::Vector3f& pos) { mPosition = pos; }
-    const sead::Vector3f& getPosition() const { return mPosition; }
 
 private:
     sead::FixedSafeString<256> mName;                 // 0x08

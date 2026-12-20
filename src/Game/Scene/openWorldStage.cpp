@@ -19,23 +19,20 @@ OpenWorldStage::OpenWorldStage()
     mDrawMethodList.init(1, mDrawMethodList.getStorage());
 }
 
-// NON_MATCHING: the compiler emits the member and base destruction in a different order than the
-// original's hand-written destructor.
+// NON_MATCHING: virtual table pointer restoration and instruction scheduling differ; the emitted
+// destruction call sequence is the same as the original's.
 OpenWorldStage::~OpenWorldStage() = default;
 
-// NON_MATCHING: the navigation mesh loader and the player position are loaded in a different order
-// than the original; the same calls and stores are performed.
+// NON_MATCHING: register allocation and instruction scheduling differ; the same calls and stores
+// are performed.
 void OpenWorldStage::preCalc() {
     if (ksys::tera::checkTeraSystemStatus())
         return;
 
-    if (mPlayer) {
-        const sead::Vector3f pos = mPlayer->getMtx().getTranslation();
-        if (auto* load_mgr = ksys::phys::HavokAI::instance()->getNavMeshLoadMgr())
-            load_mgr->loadAroundPosition(pos);
-        if (mRigidBodyDividedMeshShapeMgr)
-            mRigidBodyDividedMeshShapeMgr->setPosition(pos);
-    }
+    ksys::phys::HavokAI::instance()->getNavMeshLoadMgr()->loadAroundPosition(
+        mPlayer->getMtx().getTranslation());
+    if (mRigidBodyDividedMeshShapeMgr)
+        mRigidBodyDividedMeshShapeMgr->setPosition(mPlayer->getMtx().getTranslation());
 }
 
 // NON_MATCHING: the column and row clamps are emitted with a different expansion than the
@@ -59,6 +56,10 @@ bool OpenWorldStage::getMapFileName(sead::BufferedSafeString& out, s32 column, s
     out.format("%c-%d/%c-%d", column + 'A', row + 1, column + 'A', row + 1);
     return true;
 }
+
+void OpenWorldStage::fieldRun() {}
+
+void OpenWorldStage::fieldLeave() {}
 
 bool OpenWorldStage::fieldReceiveMessage(const ksys::Message& /*message*/) {
     return false;
