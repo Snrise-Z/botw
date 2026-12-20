@@ -73,6 +73,20 @@ public:
         setDirtyFlag(1);
     }
 
+    /// Drops the component selection of the sampler, so the channels of the texture it reads are
+    /// sampled directly again.
+    void setCompSelDefault() {
+        mCompSelDirty &= ~2;
+        setDirtyFlag(1);
+    }
+
+    /// Marks the texture view of the sampler dirty, so it is rebuilt with the component selection
+    /// of the sampler.
+    void markCompSelDirty() {
+        mCompSelDirty |= 2;
+        setDirtyFlag(1);
+    }
+
 private:
     /// Bit 5 of mCompSelDirty, see isCubeMapMode().
     static constexpr u8 cCompSelDirtyCubeMap = 0x20;
