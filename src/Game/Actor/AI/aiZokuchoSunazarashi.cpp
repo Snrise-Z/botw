@@ -210,6 +210,68 @@ void ZokuchoSunazarashi::calc_() {
     }
 }
 
+void ZokuchoSunazarashi::updateMoveToTargetMaybe(f32 dist, const sead::Vector3f& goal) {
+    auto* nav = mActor->getNavMeshCharacter();
+    if (!nav)
+        return;
+
+    const u8 state = nav->getState();
+
+    // Bits of NavMeshCharacter::mFlags that block the nav mesh movement.
+    static constexpr u32 cBlockingNavMeshFlags = 0x41000;
+
+    if (isCurrentChild("ナビメッシュ移動")) {
+        const sead::Vector3f result_pos = nav->getSearchResultPos();
+        if (state == 1) {
+            getCurrentChild()->setDynamicParam(result_pos, "TargetPos");
+        } else if (state == 2) {
+            ksys::act::ai::InlineParamPack pack;
+            pack.addVec3(goal, "TargetPos", -1);
+            changeChild("移動", &pack);
+            return;
+        }
+    } else if (isCurrentChild("移動")) {
+        if (state == 1) {
+            const sead::Vector3f result_pos = nav->getSearchResultPos();
+            ksys::act::ai::InlineParamPack pack;
+            pack.addVec3(result_pos, "TargetPos", -1);
+            changeChild("ナビメッシュ移動", &pack);
+            return;
+        }
+        getCurrentChild()->setDynamicParam(goal, "TargetPos");
+    } else {
+        if (!(dist > *mStopMoveDist_s * 1.5f))
+            return;
+
+        if (!(nav->mFlags & cBlockingNavMeshFlags)) {
+            if (auto* nav_now = mActor->getNavMeshCharacter())
+                nav_now->setGoalPos(goal);
+            mFollowTimer.reset(15.0f);
+        }
+
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(goal, "TargetPos", -1);
+        changeChild("移動", &pack);
+
+        if (mLeaderLink.hasProc()) {
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(&mLeaderLink, &accessor);
+            mMessageTransceiver.sendMessage(*accessor.getMessageTransceiverId(),
+                                            ksys::MessageType(0x800008f), nullptr, true);
+        }
+        return;
+    }
+
+    if (!(mFollowTimer.value <= sead::Mathf::epsilon())) {
+        mFollowTimer.update();
+        if (mFollowTimer.value <= sead::Mathf::epsilon()) {
+            if (auto* nav_now = mActor->getNavMeshCharacter())
+                nav_now->setGoalPos(goal);
+            mFollowTimer.reset(15.0f);
+        }
+    }
+}
+
 // NON_MATCHING: pure codegen difference. clang assigns the local vectors to different
 // floating-point registers, lays the following and not-following blocks out in the opposite order
 // and uses a sixteen byte smaller frame; the computations and control flow are identical.

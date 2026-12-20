@@ -20,8 +20,12 @@ public:
 
     /// Sets the actor that fired this bullet.
     void setAttackerMaybe(ksys::act::Actor* actor);
+    /// Copies @a link into the bullet's attacker link.
+    void setAttackerMaybe(const ksys::act::BaseProcLink& link);
     /// Sets the actor that owns this bullet.
     void setOwner(ksys::act::Actor* actor);
+    /// Copies @a link into the bullet's owner link.
+    void setOwner(const ksys::act::BaseProcLink& link);
 
     /* 0xb90 */ ksys::act::BaseProcLink mAttackerLink;
     /* 0xba0 */ ksys::act::BaseProcLink mOwnerLink;
