@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
   sndBgmArg.h
   sndBgmCtrlBehavior.h
   sndBgmEntryList.h
+  sndBgmGroup.h
   sndBgmMgr.cpp
   sndBgmMgr.h
   sndBgmPriorityList.h

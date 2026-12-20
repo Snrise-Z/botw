@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -20,6 +21,9 @@ protected:
 
     // static_param at offset 0x20
     const float* mSignTime_s{};
+    // 0x28: time left until the action finishes
+    ksys::Timer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(LastBossThunderSign, 0x38);
 
 }  // namespace uking::action
