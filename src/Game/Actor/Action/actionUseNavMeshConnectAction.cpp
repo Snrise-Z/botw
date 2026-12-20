@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionUseNavMeshConnectAction.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+
 namespace uking::action {
 
 UseNavMeshConnectAction::UseNavMeshConnectAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +15,17 @@ bool UseNavMeshConnectAction::init_(sead::Heap* heap) {
 }
 
 void UseNavMeshConnectAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* physics = mActor->getPhysics()) {
+        if (auto* body_group = physics->findBodyGroupByName("NavMeshConnect"))
+            body_group->addToWorld();
+    }
 }
 
 void UseNavMeshConnectAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* physics = mActor->getPhysics()) {
+        if (auto* body_group = physics->findBodyGroupByName("NavMeshConnect"))
+            body_group->removeFromWorld();
+    }
 }
 
 void UseNavMeshConnectAction::loadParams_() {}

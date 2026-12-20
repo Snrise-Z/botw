@@ -122,6 +122,13 @@ public:
     /// the character controller ignore all contacts.
     void disableAllContactLayers();
     void resetRigidBodyMotion();
+    /// Updates the motion type flags of every rigid body of the instance from the motion type the
+    /// bodies are configured with, so the change can be applied later by
+    /// triggerScheduledMotionTypeChange().
+    void updateMotionTypeRelatedFlags();
+    /// Applies the motion type changes scheduled by updateMotionTypeRelatedFlags() to every rigid
+    /// body of the instance.
+    void triggerScheduledMotionTypeChange();
     /// Removes every rigid body set and rigid body of the instance from the physics world.
     void removeFromWorld();
     void setSystemGroupHandler(SystemGroupHandler* handler);
