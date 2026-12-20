@@ -11,8 +11,8 @@
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <math/seadVector.h>
-#include <nn/vfx/Config.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <ptcl/seadPtclConfig.h>
 #include <utility/aglDevTools.h>
 
 #include "KingSystem/Graphics/aglRenderer.h"
@@ -69,7 +69,7 @@ void createGsysSystemTask(const SystemTaskParam& param, sead::Framework* framewo
 }
 
 /// The particle configuration the gsys system task is created with.
-nn::vfx::Config sVfxConfig;
+sead::ptcl::Config sVfxConfig;
 
 // NON_MATCHING: the guarded size static sits at a different offset in this unit's .bss than in the
 // original, so the address arithmetic differs slightly; the value and behaviour are the same.
