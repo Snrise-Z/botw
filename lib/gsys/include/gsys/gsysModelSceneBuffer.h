@@ -192,8 +192,9 @@ private:
 
     /// The render buffers and textures of the scene.
     RenderBufferContext* mRenderBufferContext;  // 0x250
-    /// The buffer that keeps copies of previously rendered frames around.
-    agl::fctr::FrameRateControlBuffer mFrameRateControlBuffer;  // 0x258
+    /// The buffer that keeps copies of previously rendered frames around. It is mutable because
+    /// the const calculation steps advance the buffer.
+    mutable agl::fctr::FrameRateControlBuffer mFrameRateControlBuffer;  // 0x258
     /// The scene's anti-alias filter.
     agl::pfx::FilterAA mFilterAA;  // 0x4b8
     /// The filter parameters that calc() saves while the GPU stress analyzer overrides them.

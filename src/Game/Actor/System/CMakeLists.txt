@@ -19,6 +19,10 @@ target_sources(uking PRIVATE
     actBodyHit.h
     actHitInfoBaseMaybe.h
     actLockedProcLink.h
+    actMessageReceiver8000033.cpp
+    actMessageReceiver8000033.h
+    actMessageReceiverArrowHitShield.cpp
+    actMessageReceiverArrowHitShield.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
     actMessageReceiverAttackHadNoEffect.cpp
