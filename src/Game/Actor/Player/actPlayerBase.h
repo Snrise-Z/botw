@@ -7,6 +7,7 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPlayerLink.h"
@@ -752,6 +753,10 @@ bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
 /// @a element_states.
 bool checkActorAnyElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
                                s32 element_states);
+
+/// Returns the attention action code of the actor the player's attention system currently points
+/// at, or AttActionCode::None when it has no target.
+ksys::act::AttActionCode getAttentionActionCode();
 
 /// Returns whether @a actor is touching the ground.
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);

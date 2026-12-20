@@ -150,6 +150,9 @@ public:
     /// @return the angle index of the direction the player is currently facing.
     s32 getFacingYawIdx() const;
 
+    /// Rotates the player's yaw matrix by the yaw index @a yaw with no pitch or roll.
+    void rotateYawMtxByYaw(const s32* yaw);
+
     /// Applies the pending weapon throw state to the weapon the player is holding.
     void updateWeaponThrow();
     /// Equips a bow if the player has one available; @a x is forwarded to the bow setup.
@@ -282,7 +285,13 @@ public:
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f
 
-    u8 _2080[0x20bc - 0x2080];  // 0x2080
+    u8 _2080[0x2098 - 0x2080];  // 0x2080
+
+    /// Stamina auto-recover rate applied while the player sits; driven by the SitWait action's
+    /// AutoRecoverRate parameter and reset to the default of 1.0 when the action leaves.
+    f32 mStaminaAutoRecoverRate;  // 0x2098
+
+    u8 _209c[0x20bc - 0x209c];  // 0x209c
 
     /// Speed the player climbs a waterfall at.
     ksys::VFRValue mWaterFallClimbSpeed;  // 0x20bc
