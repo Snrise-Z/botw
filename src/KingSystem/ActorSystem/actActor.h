@@ -849,8 +849,9 @@ public:
     /// original performed has been excluded from the build, leaving an empty function.
     void onInvalidState();
 
-    /// Deletes the actor if its placement object has been unlinked.
-    void deleteIfPlacementStuff();
+    /// Deletes the actor if its placement object has been unlinked. Returns whether the actor is
+    /// being deleted.
+    bool deleteIfPlacementStuff();
     /// Decrements the timer that delays job pushes.
     void decrementSkipJobPushTimer();
     /// Finalises pre-delete preparation; always reports that it is done.
