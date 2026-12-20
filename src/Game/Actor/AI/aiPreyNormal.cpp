@@ -54,6 +54,9 @@ PreyNormal::PreyNormal(const InitArg& arg)
     : ksys::act::ai::Ai(arg), mTargetNoticeSender(&getActor()->getMessageTransceiver()),
       mPreyDeadSender(*getActor()) {}
 
+// NON_MATCHING: the original inlines MessageReceiverTargetNotice::~MessageReceiverTargetNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 PreyNormal::~PreyNormal() = default;
 
 bool PreyNormal::init_(sead::Heap* heap) {

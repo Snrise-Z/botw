@@ -1,13 +1,17 @@
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 
 #include <common/aglDrawContext.h>
+#include <common/aglTextureData.h>
 #include <cstring>
+#include <g3d/aglTextureDataInitializerG3D.h>
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadGraphicsContext.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
 #include <lyr/aglRenderDisplay.h>
 #include <math/seadMatrix.h>
+#include <nn/font/font_Util.h>
+#include <nn/gfx/gfx_ResTexture.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
@@ -23,6 +27,18 @@
 #include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
+#include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
+
+// The type information object is created here because the header cannot include the font library;
+// the accessor in the header caches it and is inlined where it is used.
+namespace nn::ui2d {
+
+const nn::font::detail::RuntimeTypeInfo* TextureInfo::GetTypeInfo() {
+    static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(nullptr);
+    return &s_TypeInfo;
+}
+
+}  // namespace nn::ui2d
 
 namespace eui {
 
@@ -204,8 +220,8 @@ void DynamicCapturePane::applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* 
     }
 
     mTextureInfo.mTexture = reinterpret_cast<nn::ui2d::ResourceTextureInfo*>(-1);
-    mTextureInfo.mWidth = static_cast<u16>(width);
-    mTextureInfo.mHeight = static_cast<u16>(height);
+    mTextureInfo.mTextureInfoData.mWidth = static_cast<u16>(width);
+    mTextureInfo.mTextureInfoData.mHeight = static_cast<u16>(height);
 
     ApplyTextureInfoToMaterial(pane, mTextureInfo, material_index);
 }
@@ -218,6 +234,40 @@ void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInf
         if (material_index < static_cast<s32>(material->mTexMapCounts & 0x3))
             material->mTexMap[material_index].mTexture = const_cast<nn::ui2d::TextureInfo*>(&info);
     }
+}
+
+// NON_MATCHING: codegen only. The type information cache, the type walk and the arithmetic are
+// scheduled differently, and the original initialises one more type information node, so this
+// function is slightly smaller; the same values are stored.
+bool SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
+                                      const agl::TextureCompSel*) {
+    const auto& accessor = static_cast<const agl::TextureDataAccessor&>(texture);
+
+    const u16 width = accessor.mSurface.mWidth > 1 ? accessor.mSurface.mWidth : 1;
+    const s32 min_height = accessor.getMinHeight_();
+    const u16 height = min_height > accessor.mSurface.mHeight ? static_cast<u16>(min_height) :
+                                                                accessor.mSurface.mHeight;
+
+    if (nn::ui2d::DynamicCastMaybe<nn::ui2d::TextureInfo*>(info) != nullptr) {
+        info->mTextureInfoData.mWidth = width;
+        info->mTextureInfoData.mHeight = height;
+    }
+
+    accessor.mTexture.setReference_();
+    info->mTexture =
+        reinterpret_cast<nn::ui2d::ResourceTextureInfo*>(static_cast<u64>(accessor.mImageByteSize));
+    return true;
+}
+
+bool SetupAglTextureDataByTextureInfo(agl::TextureData* texture_data,
+                                      const nn::ui2d::TextureInfo& info) {
+    if (info.GetResTexture() == nullptr)
+        return false;
+
+    nn::gfx::ResTexture* res_texture = info.mTextureInfoData.mResTexture;
+    res_texture->ToData().userDescriptorSlot.value = reinterpret_cast<u64>(info.mTexture);
+    agl::g3d::TextureDataInitializerG3D::initialize(texture_data, *res_texture);
+    return true;
 }
 
 }  // namespace eui

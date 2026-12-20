@@ -6,6 +6,9 @@ namespace uking::ai {
 
 PlayASSwitch::PlayASSwitch(const InitArg& arg) : SimpleLiftable(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverLifted's destructor here (through
+// SimpleLiftable's inline destructor); that destructor is defined out of line, so this one
+// calls it instead. Codegen only.
 PlayASSwitch::~PlayASSwitch() = default;
 
 bool PlayASSwitch::init_(sead::Heap* heap) {
