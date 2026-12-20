@@ -347,7 +347,7 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     mRigidBody->setGravityFactor(0.0f);
     mCharacterRigidBody->setGravityFactor(0.0f);
 
-    const sead::Vector3f& dir = mCharacterController->mLinearVelocity;
+    const sead::Vector3f& dir = mCharacterController->mGravityDir;
     const f32 dot = character_velocity.dot(dir);
     const f32 clamped =
         sead::Mathf::clamp(dot, -sead::Mathf::maxNumber(), mCharacterController->mMaxSpeed);

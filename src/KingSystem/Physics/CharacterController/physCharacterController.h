@@ -45,6 +45,10 @@ public:
     /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
     void setGravityFactor(f32 gravity_factor);
 
+    /// Sets the gravity applied to the controller and its normalized direction.
+    /// The body (0x7100f5ee1c) has not been decompiled yet; only its signature is known.
+    void setGravity(const sead::Vector3f& gravity);
+
     /// Sets the maximum impulse the controller's rigid body accepts and refreshes the controller
     /// state that depends on it.
     /// The body (0x7100f62c14) has not been decompiled yet; only its signature is known.
@@ -121,6 +125,13 @@ public:
     /// Stores @a velocity in #mVelocity, the velocity the controller requests.
     /// The body (0x7100f5edbc) has not been decompiled yet; only its signature is known.
     void setRequestedVelocity(const sead::Vector3f& velocity);
+
+    /// Sets the up direction of the controller's character proxy.
+    /// The body (0x7100f5ede8) has not been decompiled yet; only its signature is known.
+    void setUpDirection(const sead::Vector3f& up);
+    /// Returns the up direction of the controller's character proxy.
+    /// The body (0x7100f5ee08) has not been decompiled yet; only its signature is known.
+    sead::Vector3f getUpDirection() const;
 
     /// Moves the controller to @a position by computing the linear velocity required to reach it.
     /// The body (0x7100f5fbe0) has not been decompiled yet; only its signature is known.
@@ -215,8 +226,8 @@ public:
     /* 0x70 */ sead::Vector3f mGravity;
 
 public:
-    /// Linear velocity of the controller's rigid body, in world space.
-    /* 0x7c */ sead::Vector3f mLinearVelocity{};
+    /// The normalized direction of #mGravity.
+    /* 0x7c */ sead::Vector3f mGravityDir{};
 
 private:
     u8 _88[0x18];  // 0x088
@@ -238,7 +249,7 @@ private:
 
 public:
     /// Upper bound for the component of the rigid body's velocity along
-    /// CharacterController::mLinearVelocity.
+    /// CharacterController::mGravityDir.
     /* 0x104 */ f32 mMaxSpeed{};
 
 private:

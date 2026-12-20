@@ -133,6 +133,8 @@ protected:
 
 public:
     int getBoneParentIndex(int bone_idx) const override;
+    int getMaterialNum() const override;
+    int getShapeNum() const override;
     void clearTexture(int material_idx) override;
     void setMaterialShaderAssignVariation(int material_idx, ModelEnum::ShaderAssignType assign_type,
                                           int value) override;
