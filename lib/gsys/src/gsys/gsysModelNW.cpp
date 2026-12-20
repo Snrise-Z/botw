@@ -80,10 +80,10 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
 /// row-vector layout that sead uses. Only the affine part is converted, so the last row of \a dst
 /// stays zero, exactly like in the original.
 void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4fType& src) {
-    const sead::Vector4f row0 = *reinterpret_cast<const sead::Vector4f*>(src.m[0]);
-    const sead::Vector4f row1 = *reinterpret_cast<const sead::Vector4f*>(src.m[1]);
-    const sead::Vector4f row2 = *reinterpret_cast<const sead::Vector4f*>(src.m[2]);
-    const sead::Vector4f row3 = *reinterpret_cast<const sead::Vector4f*>(src.m[3]);
+    const sead::Vector4f row0(src.m[0][0], src.m[0][1], src.m[0][2], src.m[0][3]);
+    const sead::Vector4f row1(src.m[1][0], src.m[1][1], src.m[1][2], src.m[1][3]);
+    const sead::Vector4f row2(src.m[2][0], src.m[2][1], src.m[2][2], src.m[2][3]);
+    const sead::Vector4f row3(src.m[3][0], src.m[3][1], src.m[3][2], src.m[3][3]);
 
     dst->m[0][0] = row0.x;
     dst->m[0][1] = row1.x;
