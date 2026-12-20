@@ -1,22 +1,60 @@
 #include "Game/Actor/Action/actionDgnObjDlcGondolaCreateTag.h"
 
+#include <prim/seadSafeString.h>
+#include "Game/Actor/AI/aiMoveAndFreeFallGondola.h"
+#include "Game/Actor/actActorInstParams.h"
+#include "Game/StasisMgrSecondaryBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorSystem.h"
+#include "KingSystem/ActorSystem/actBaseProcHeapMgr.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
+#include "KingSystem/System/VFR.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::action {
 
+namespace {
+
+/// Messages that the gondolas send to each other. The tag forwards both of them to every gondola.
+// TODO: give these message types proper names once their senders are decompiled.
+constexpr u32 cGondolaMessageType1 = 0x00020301;
+constexpr u32 cGondolaMessageType2 = 0x00020302;
+
+}  // namespace
+
+// NON_MATCHING: codegen only. The address of the second link pool's pointer array is derived from
+// the object itself instead of from the slot storage pointer the original already holds; every
+// member is initialised with the same value.
 DgnObjDlcGondolaCreateTag::DgnObjDlcGondolaCreateTag(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 
+// NON_MATCHING: codegen only. The address of the first proc handle is computed one destructor call
+// earlier than in the original; the members are destroyed in the same order and the same calls are
+// made.
 DgnObjDlcGondolaCreateTag::~DgnObjDlcGondolaCreateTag() = default;
 
 bool DgnObjDlcGondolaCreateTag::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    acquireReferenceLinks();
+
+    for (s32 i = 0; i < cNumGondolas; ++i)
+        requestCreateGondola(&mGondolaHandles[i], *mIntervalTime_m * static_cast<f32>(i + 1));
+
+    return true;
 }
 
 void DgnObjDlcGondolaCreateTag::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    acquireReferenceLinks();
+    requestCreateGondola(&mGondolaHandles[cNumGondolas], 0.0f);
+    mIntervalTimer = *mIntervalTime_m;
 }
 
 void DgnObjDlcGondolaCreateTag::leave_() {
-    ksys::act::ai::Action::leave_();
+    for (auto& handle : mGondolaHandles)
+        handle.deleteProc();
 }
 
 void DgnObjDlcGondolaCreateTag::loadParams_() {
@@ -25,8 +63,186 @@ void DgnObjDlcGondolaCreateTag::loadParams_() {
     getMapUnitParam(&mRailMoveSpeed_m, "RailMoveSpeed");
 }
 
+// NON_MATCHING: codegen only. The compiler drops the redundant range check of the link array access
+// (it can tell the index is in range from the loop condition) and names the loop counters
+// differently; the timer update and the removal of the dead links are identical.
 void DgnObjDlcGondolaCreateTag::calc_() {
-    ksys::act::ai::Action::calc_();
+    for (s32 i = 0; i < cNumGondolas; ++i) {
+        if (mGondolaHandles[i].isAllocatedOrFailed())
+            registerCreatedGondola(&mGondolaHandles[i]);
+    }
+
+    mIntervalTimer += ksys::VFR::instance()->getRawDeltaTime();
+    if (mIntervalTimer > *mIntervalTime_m) {
+        auto& handle = mGondolaHandles[cNumGondolas];
+        registerCreatedGondola(&handle);
+        if (!handle.isAllocatedOrFailed()) {
+            requestCreateGondola(&handle, 0.0f);
+            mIntervalTimer = 0.0f;
+        }
+    }
+
+    // Forget the gondolas that no longer exist.
+    s32 i = 0;
+    while (i < mCreatedGondolaLinks.size()) {
+        if (mCreatedGondolaLinks[i]->hasProc()) {
+            ++i;
+            continue;
+        }
+        mCreatedGondolaLinks.release(i, 1);
+        i = 0;
+    }
+}
+
+// NON_MATCHING: codegen only. The compiler rotates the first loop with a different induction
+// variable, schedules the actor accessor initialisation differently and drops the redundant range
+// check of the link array accesses; the messages handled and the calls made are identical.
+bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
+    if (mReceiver.receive(message)) {
+        // A gondola unregistered itself: drop the link to it.
+        for (u32 i = 0; i < mCreatedGondolaLinks.size(); ++i) {
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(mCreatedGondolaLinks[i], &accessor);
+            if (!accessor.hasProc())
+                continue;
+
+            const auto* dest = accessor.getMessageTransceiverId();
+            const auto& source = message.getSource();
+            if (dest->queue_id != source.queue_id || dest->id != source.id)
+                continue;
+
+            mCreatedGondolaLinks.release(i, 1);
+            break;
+        }
+        return false;
+    }
+
+    const u32 type = message.getType().value;
+    if (type != cGondolaMessageType1 && type != cGondolaMessageType2)
+        return false;
+
+    // Forward the message to every gondola except the one that sent it.
+    for (u32 i = 0; i < mReferencingGondolaLinks.size(); ++i)
+        forwardMessageToGondola(mReferencingGondolaLinks[i], message);
+
+    for (u32 i = 0; i < mCreatedGondolaLinks.size(); ++i)
+        forwardMessageToGondola(mCreatedGondolaLinks[i], message);
+
+    return false;
+}
+
+// NON_MATCHING: codegen only. The compiler turns the link array index into a running pointer and
+// allocates the loop counters differently; the filter, the allocation and the acquisition of the
+// links are identical.
+void DgnObjDlcGondolaCreateTag::acquireReferenceLinks() {
+    auto* map_object = mActor->getMapObject();
+    if (!map_object)
+        return;
+    auto* link_data = map_object->getLinkData();
+    if (!link_data)
+        return;
+
+    const auto& links = link_data->mLinksToSelf.links;
+    for (u32 i = 0; i < links.size(); ++i) {
+        const auto& link = links[i];
+        if (link.type != ksys::map::MapLinkDefType::Reference || !link.other_obj)
+            continue;
+
+        auto* proc_link = mReferencingGondolaLinks.alloc();
+        if (!proc_link)
+            continue;
+
+        mReferencingGondolaLinks.mLinks.pushBack(proc_link);
+        proc_link->acquire(link.other_obj->tryGetActor(false), false);
+    }
+}
+
+// NON_MATCHING: codegen only. This build calls the out-of-line BaseProcHeapMgr::getHeap()
+// accessor instead of reading the heap member directly like the original, and stores the creation
+// parameters in a different order; the requested actor, its parameters and the handle are
+// identical.
+void DgnObjDlcGondolaCreateTag::requestCreateGondola(ksys::act::BaseProcHandle* handle,
+                                                     f32 offset_time) {
+    if (mCreatedGondolaLinks.isFull())
+        return;
+    if (handle->isAllocatedOrFailed())
+        return;
+
+    uking::act::ActorInstParams params;
+    params->addPosition(mActor->getMtx().getTranslation());
+    params->add(*mRailMoveSpeed_m, "RailMoveSpeed");
+    params->add(offset_time, "GondolaRailOffsetTime");
+
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        mActorName_s.cstr(), ksys::act::BaseProcHeapMgr::instance()->getHeap(), handle, &params,
+        nullptr, 1);
+}
+
+// NON_MATCHING: codegen only. The capacity tests of the link array are compiled with the branches
+// laid out the other way round and the loop counters are assigned differently; the released proc,
+// the registered link and the AI setup are identical.
+void DgnObjDlcGondolaCreateTag::registerCreatedGondola(ksys::act::BaseProcHandle* handle) {
+    if (!handle->isProcReady()) {
+        auto& last_handle = mGondolaHandles[cNumGondolas];
+        if (last_handle.hasProcCreationFailed())
+            last_handle.deleteProcIfFailed();
+        return;
+    }
+
+    auto* proc = handle->releaseAndWakeProc();
+    if (!proc)
+        return;
+    if (!sead::DynamicCast<ksys::act::Actor>(proc))
+        return;
+
+    // The original does not check the result of alloc(); the pool has far more slots than the tag
+    // can ever hold gondolas, so the pool is never full here.
+    auto* link = mCreatedGondolaLinks.alloc();
+    mCreatedGondolaLinks.mLinks.pushBack(link);
+    link->acquire(proc, false);
+
+    auto* rail = mActor->getRail(0);
+    auto* gondola_ai =
+        findDescendantOfTypeRecursive(static_cast<ksys::act::Actor*>(proc)->getRootAi());
+    if (!gondola_ai)
+        return;
+
+    gondola_ai->setCreateTagLink(mActor);
+    gondola_ai->setRailAndOffsetTime(rail);
+}
+
+void DgnObjDlcGondolaCreateTag::forwardMessageToGondola(ksys::act::BaseProcLink* link,
+                                                        const ksys::Message& message) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    if (!accessor.hasProc())
+        return;
+
+    const auto& source = message.getSource();
+    const auto* dest = accessor.getMessageTransceiverId();
+    if (!source.isRegistered() || !dest->isRegistered())
+        return;
+    if (source.queue_id == dest->queue_id && source.id == dest->id)
+        return;
+
+    ksys::act::ActorSystem::instance()->getStasisMgr()->sendMessageToActor(
+        sead::DynamicCast<ksys::act::Actor>(link->getProc(nullptr, nullptr)),
+        static_cast<s32>(message.getType().value), true);
+}
+
+uking::ai::MoveAndFreeFallGondola*
+DgnObjDlcGondolaCreateTag::findDescendantOfTypeRecursive(ksys::act::ai::ActionBase* action) {
+    if (action->getNumChildren() != 0) {
+        u32 i = 0;
+        do {
+            auto* descendant = findDescendantOfTypeRecursive(action->getChild(i));
+            if (descendant)
+                return descendant;
+            ++i;
+        } while (i < action->getNumChildren());
+    }
+
+    return sead::DynamicCast<uking::ai::MoveAndFreeFallGondola>(action);
 }
 
 }  // namespace uking::action
