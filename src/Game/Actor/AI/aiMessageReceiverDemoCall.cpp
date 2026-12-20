@@ -1,3 +1,4 @@
+#define MESSAGE_RECEIVER_DEMO_CALL_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverDemoCall.h"
 
 #include "Game/Actor/System/actLockedProcLink.h"
@@ -5,6 +6,8 @@
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::ai {
+
+MessageReceiverDemoCall::~MessageReceiverDemoCall() = default;
 
 bool MessageReceiverDemoCall::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)

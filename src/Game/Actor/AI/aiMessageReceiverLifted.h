@@ -12,7 +12,7 @@ namespace uking::ai {
 /// link of the actor that was lifted, protected by a spin lock.
 class MessageReceiverLifted : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverLifted() override = default;
+    ~MessageReceiverLifted() override;
 
     // NON_MATCHING: the destination address for the link copy is materialised after the spin
     // lock's acquire loop instead of before it (pure instruction scheduling difference).
@@ -48,5 +48,12 @@ private:
     static constexpr u32 cMessageType = 0x05800000;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLifted, 0x48);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed the receiver (e.g. ~Lifted), like in the original. The translation unit that
+// owns the vtable expands it out of line so the standalone complete-object destructor is emitted.
+#ifndef MESSAGE_RECEIVER_LIFTED_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverLifted::~MessageReceiverLifted() = default;
+#endif
 
 }  // namespace uking::ai
