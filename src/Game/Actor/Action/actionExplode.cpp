@@ -56,15 +56,15 @@ void Explode::enter_(ksys::act::ai::InlineParamPack* params) {
     if (*mIsVanish_s) {
         // Hide the unit while the explosion effect plays.
         if (auto* model = actor->getModel())
-            model->getUnits()[0]->mFlags &= ~0x20;
+            model->getUnits()[0]->mFlags &= ~gsys::ModelInfo::Visible;
     }
 
     ksys::act::disableAllAttClients(actor);
     mTimer.reset(*mExplodeTime_s);
 
     if (auto* chemical = actor->getChemicalStuff()) {
-        // The element is already burning when it is in the ignited (4) state.
-        if (chemical->mElementState != 4)
+        // The element is already ignited when it is in the Ignited state.
+        if (chemical->mElementState != ksys::act::ElementState::Ignited)
             chemical->ignite();
     }
 }
