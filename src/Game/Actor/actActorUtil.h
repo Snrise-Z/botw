@@ -213,6 +213,19 @@ bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return the ground contact with the given index of @a actor, or nullptr.
 OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 
+/// @return how many of @a actor's contacts are on the ground.
+s32 getNumOnGroundContactsForActor(ksys::act::Actor* actor);
+
+/// @return the steep contact with the given index of @a actor, or nullptr.
+OnGroundContact* getSteepContact(ksys::act::Actor* actor, s32 index);
+
+/// @return how many of @a actor's contacts are on a steep surface.
+s32 getNumSteepContactsForActor(ksys::act::Actor* actor);
+
+/// @return whether @a actor's chemical is active for the chemical type @a type; -1 selects the
+/// actor's own type.
+bool isActorChemicalStateActiveForOwnTypeMaybe(ksys::act::Actor* actor, s32 type);
+
 /// Sets @a actor's forced drop position to @a src_pos; @a pos receives a copy of it.
 /// @return whether the drop position was applied.
 bool setActorForceDropPos(ksys::act::Actor* actor, sead::Vector3f* pos, sead::Vector3f* src_pos);
