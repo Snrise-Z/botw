@@ -110,7 +110,7 @@ public:
     /* 0x1560 */ uking::SiteBossChildActors mChildActors;
 
 private:
-    /* 0x1880 */ u8 _1880[0x2338 - 0x1880];
+    /* 0x2318 */ u8 _2318[0x2338 - 0x2318];
 
 public:
     /// ELink handle of the sword's electric effect.

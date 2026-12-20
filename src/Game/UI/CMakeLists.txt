@@ -71,7 +71,6 @@ target_sources(uking PRIVATE
   uiMainStaminaGaugePart.h
   uiManager.cpp
   uiManager.h
-  uiMarkerWidget.h
   uiMapAppDataMgr.cpp
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -122,6 +121,7 @@ target_sources(uking PRIVATE
   uiMapTileTextureResource.h
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
+  uiMarkerWidget.h
   uiMaterialTextureMap.h
   uiMessageGetGearPart.cpp
   uiMessageGetGearPart.h
@@ -198,6 +198,8 @@ target_sources(uking PRIVATE
   uiScreenMainScreen.h
   uiScreenMainScreen3D.cpp
   uiScreenMainScreen3D.h
+  uiScreenMainScreenHeartIchigekiDLC.cpp
+  uiScreenMainScreenHeartIchigekiDLC.h
   uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
