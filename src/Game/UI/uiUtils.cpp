@@ -17,6 +17,8 @@
 
 namespace uking::ui {
 
+const sead::SafeString sAlbumOpenName;
+
 void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
                    const sead::Color4f& color, const char* format, f32 scale, ...) {}
 
