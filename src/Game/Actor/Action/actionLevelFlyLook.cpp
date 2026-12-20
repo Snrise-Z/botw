@@ -32,4 +32,12 @@ void LevelFlyLook::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
+f32 LevelFlyLook::getTargetHeight() {
+    return mStartPos.y + *mHeight_s;
+}
+
+bool LevelFlyLook::isTargetHeightReached(f32 height) {
+    return false;
+}
+
 }  // namespace uking::action

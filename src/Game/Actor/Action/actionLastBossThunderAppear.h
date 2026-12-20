@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -28,6 +29,9 @@ protected:
     const int* mAttackPower_m{};
     // map_unit_param at offset 0x40
     const int* mAttackPowerForPlayer_m{};
+    // 0x48: time left until the action finishes
+    ksys::Timer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(LastBossThunderAppear, 0x58);
 
 }  // namespace uking::action

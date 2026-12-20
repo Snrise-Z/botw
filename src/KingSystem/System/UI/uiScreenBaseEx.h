@@ -36,6 +36,8 @@ public:
     enum Flags : u16 {
         /// Gates the screen's update: the update is skipped while this flag is clear.
         Flag_UpdateEnabled = 1 << 0,
+        /// Gates the marker widgets of the 3D screens. Set by default.
+        Flag_MarkerWidgetsEnabled = 1 << 1,
         /// Whether the screen may close itself once the box cursor is active.
         Flag_CanCloseByBoxCursor = 1 << 6,
     };

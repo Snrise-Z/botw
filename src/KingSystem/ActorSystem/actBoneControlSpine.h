@@ -14,6 +14,10 @@ class BoneControlSpine {
 public:
     explicit BoneControlSpine(Actor* actor);
 
+    /// Clears the spine's per-bone rotation state.
+    /// The body (0x7100d86bd8) has not been decompiled yet; only its signature is known.
+    void reset();
+
 private:
     /// One entry of mBoneHandles. The array is allocated with a 0x180-byte stride; every entry
     /// holds a bone handle, an additional access key for the node's base bone and the per-node
