@@ -38,6 +38,9 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossIronBallCtrl, 0x60);
 
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed or derive from this one, like in the original. The translation unit that owns
+// the vtable expands it out of line so the standalone complete-object destructor is still emitted.
 #ifndef MESSAGE_RECEIVER_PRIEST_BOSS_IRON_BALL_CTRL_EMIT_OUT_OF_LINE_DTOR
 inline MessageReceiverPriestBossIronBallCtrl::~MessageReceiverPriestBossIronBallCtrl() = default;
 #endif
