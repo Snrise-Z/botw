@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   uiHeartGauge.cpp
   uiHeartGauge.h
   uiHeartGaugePart.cpp
+  uiHeartGaugeState.cpp
   uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
@@ -255,6 +256,7 @@ target_sources(uking PRIVATE
   UiShopMgr.h
   uiShortCutListItem.cpp
   uiShortCutListItem.h
+  uiSlateAppState.cpp
   uiSlateAppState.h
   uiSlideObject.cpp
   uiSlideObject.h

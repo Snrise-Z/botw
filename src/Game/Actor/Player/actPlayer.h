@@ -12,6 +12,7 @@
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
 #include "KingSystem/Physics/Constraint/physConstraint.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/System/VFRValue.h"
 
 namespace uking::act {
@@ -196,6 +197,22 @@ public:
     /// Sets up the partial animation bones used while a weapon is held.
     void setWeaponPartialAnimBones();
 
+    /// Plays @a name as an animation on the upper body slot 2, blending in over @a blend.
+    void playSlot2AS(const char* name, f32 blend);
+
+    /// Unequips the equipment the player is currently holding, playing the matching "unequip"
+    /// animation. Used by actions that put the player into a pose the equipment conflicts with.
+    void startUnequipItem();
+
+    /// Cancels a bow charge, resetting the bow to its idle state.
+    void cancelBowCharge();
+    /// Resets the weapon throw state after a weapon was thrown or put away.
+    void resetWeaponThrowState();
+
+    /// Equips the weapon actor held by @a link in @a slot. The meaning of @a a and @a b is not
+    /// known yet; the pickup actions pass true for both.
+    void equipWeaponFromLink(s32 slot, ksys::act::BaseProcLink* link, bool a, bool b);
+
     /// Links the animations on slots 0 and 1 so that they share their frame ranges.
     void linkASSlots0And1();
     /// Synchronises the frames of the animations on slots 0 and 1.
@@ -270,7 +287,13 @@ public:
     /// Index of the character form used while the player is crouching.
     s32 mCrouchingFormIndex;  // 0x1cd8
 
-    u8 _1cdc[0x1d70 - 0x1cdc];  // 0x1cdc
+    u8 _1cdc[0x1d04 - 0x1cdc];  // 0x1cdc
+
+    /// Countdown timer that limits how often the player's equipment may change. drawWeapon and
+    /// the actions that re-equip the player reset it to 15 frames.
+    ksys::Timer mEquipmentChangeTimer;  // 0x1d04
+
+    u8 _1d10[0x1d70 - 0x1d10];  // 0x1d10
 
     /// Timer for the just-avoid window the dodge and parry actions grant. The actions set it to
     /// 9999.0f while the action is active and back to 0.0f when they leave.
@@ -336,7 +359,13 @@ public:
     /// and detaches them again when they get off.
     RideInfo mRideInfo;  // 0x26b0
 
-    u8 _29a8[0x2c28 - 0x29a8];  // 0x29a8
+    u8 _29a8[0x29b0 - 0x29a8];  // 0x29a8
+
+    /// Whether the player may currently act on the attention system's target. The attention
+    /// system polls this flag to decide whether to offer the target's action.
+    bool mTargetActionEnabled;  // 0x29b0
+
+    u8 _29b1[0x2c28 - 0x29b1];  // 0x29b1
 
     /// Link to the paraglider actor the player holds while gliding. The actions put it to sleep
     /// while the player is on the ground and wake it up again when the paraglider is needed.
@@ -360,6 +389,10 @@ KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 /// Returns the slot index of the player's equipped shield. The original implementation always
 /// returns 1.
 s32 getPlayerShieldSlotIndex(Player* player);
+
+/// Returns the slot index of the player's equipped sword. The original implementation always
+/// returns 0.
+s32 getPlayerSwordSlotIndex(Player* player);
 
 /// Empty hooks called at the end of a player action's calc_ and leave_ while the player is
 /// riding a horse (guarded by Player::isRidingHorse()). The original functions have no body, so

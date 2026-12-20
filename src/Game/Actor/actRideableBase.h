@@ -276,8 +276,10 @@ public:
     u8 _138[0x148 - 0x138];  // 0x138
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
-    // 0x154: fields that have not been decompiled yet.
-    u8 _154[0x164 - 0x154];  // 0x154
+    /// Scale applied to the animal unit's animation speeds; set by AI that drives the animal.
+    f32 mAnimalUnitRate;  // 0x154
+    // 0x158: fields that have not been decompiled yet.
+    u8 _158[0x164 - 0x158];  // 0x158
     /// Scale applied to the animation-driven speeds (the "BasePlayRate" animal unit parameter).
     f32 mBasePlayRate;  // 0x164
     /// The horse's maximum number of gear-top charges (spurs).

@@ -135,15 +135,15 @@ void Manager::init(sead::Heap* heap) {
 
     UiPaneTable::createInstance(heap);
     if (UiPaneTable::instance())
-        allocUiPaneTableMaybe(UiPaneTable::instance(), heap);
+        UiPaneTable::instance()->alloc(heap);
 
     PauseMenuDataMgr::createInstance(heap);
     if (PauseMenuDataMgr::instance())
         PauseMenuDataMgr::instance()->init(heap);
 
-    createSlateAppStateInstance(heap);
+    SlateAppState::createInstance(heap);
     if (SlateAppState::instance())
-        resetSlateAppStateMaybe();
+        SlateAppState::instance()->reset();
 
     MapAppDataMgr::createInstance(heap);
     SheikSensorGaugeState::createInstance(heap);

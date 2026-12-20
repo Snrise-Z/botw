@@ -250,9 +250,9 @@ void ModelSceneShadow::initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_
     }
 
     if (mConfig->shouldCreateFeature(ModelSceneConfig::Feature::StaticDepthShadow)) {
-        this->addObj(&mStaticDepthShadow.mParamObj, "static_depth_shadow_parameter");
-        mStaticDepthShadow.mLightName.init(sead::SafeString::cEmptyString, "light_name",
-                                           "light_name", &mStaticDepthShadow.mParamObj);
+        this->addObj(&mStaticDepthShadowParamObj, "static_depth_shadow_parameter");
+        mStaticDepthShadowLightName.init(sead::SafeString::cEmptyString, "light_name", "light_name",
+                                         &mStaticDepthShadowParamObj);
 
         agl::sdw::StaticDepthShadow::CreateArg arg;
         arg.mWidth = mConfig->getStaticSdwWidth();
