@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiFullSizeJpegTextureResource.h
+  uiGuideStatePart.h
   uiGuideTable.h
   uiHeartDisplayMgr.cpp
   uiHeartDisplayMgr.h
@@ -31,6 +32,7 @@ target_sources(uking PRIVATE
   uiHeroPathTrackLoader.h
   uiHeartGaugePart.h
   uiHeroSoulInfo.h
+  uiIconAnimPart.h
   uiInitTarget.h
   uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
@@ -136,6 +138,7 @@ target_sources(uking PRIVATE
   uiNumGhostPart.h
   uiPaAppPictureBookInfo.cpp
   uiPaAppPictureBookInfo.h
+  uiPage20_00PAScreen.h
   uiPageScrollPart.cpp
   uiPageScrollPart.h
   uiPaMapPart.h
@@ -164,6 +167,7 @@ target_sources(uking PRIVATE
   uiPaSensorPart.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiPauseQuest_00.h
   uiPartBase.cpp
   uiPartBase.h
   uiPatternAnimPart.cpp
@@ -212,6 +216,8 @@ target_sources(uking PRIVATE
   uiScreenMiniGame.cpp
   uiScreenMiniGame.h
   uiScreenOPtext.h
+  uiScreenPauseMenu.cpp
+  uiScreenPauseMenu.h
   uiScreenPauseMenuInfo.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
