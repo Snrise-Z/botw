@@ -11,6 +11,7 @@
 
 namespace ksys::phys {
 class CharacterController;
+class FixedCs;
 class RigidBody;
 }  // namespace ksys::phys
 
@@ -39,12 +40,37 @@ public:
     ksys::phys::RigidBody* calcClimbContactAndLedgeTop(sead::Matrix34f& mtx,
                                                        const sead::Vector3f& dir);
 
+    /// Writes the wall normal that the climb body should face to @a out and returns whether one
+    /// was found.
+    bool calcStartWallNormal(sead::Vector3f* out, const sead::Matrix34f& mtx,
+                             const sead::Vector3f& dir);
+
+    /// Moves #mClimbBody to the controller's transform and puts it in the climbing state.
+    /// @a use_wall_normal selects whether the wall normal should be probed, and @a use_dir
+    /// whether @a dir may be used as the wall normal when no probe result is available.
+    void start(ksys::phys::CharacterController* controller, const sead::Vector3f& dir,
+               bool use_wall_normal, bool use_dir);
+    /// Disables the climb constraint and removes #mClimbBody from the physics world.
+    void stop();
+
+    /// Probes the ground below #mClimbBody using the up axis of @a mtx and sets the ground flag
+    /// when a climbable surface is found at a shallow enough angle.
+    void checkGroundBelow(const sead::Matrix34f& mtx);
+
+    /// Casts the ledge probe shape along a tilted direction and records the climb ledge it
+    /// finds. @a use_small_body selects #mClimbEndCheckS instead of #mClimbEndCheck.
+    /// @a check_ledge and @a unused are not used by the original implementation.
+    bool shapeCastClimbLedge(bool use_small_body, const sead::Vector3f& pos,
+                             const sead::Vector3f& col0, const sead::Vector3f& col1,
+                             bool check_ledge, const sead::Vector3f& probe_pos,
+                             const sead::Vector3f& probe_dir, bool unused);
+
     // Implemented by the other parts of this class.
     void shapeCastClimbCheckBodies(sead::Vector3f* out, const sead::Matrix34f& mtx,
                                    const sead::Vector3f& dir);
     void checkClimbLedge(const sead::Vector3f& pos, const sead::Vector3f& col0,
                          const sead::Vector3f& col1, const sead::Vector3f& col2, bool check);
-    void findLowestClimbContact(const sead::Vector3f& pos, const sead::Vector3f& a,
+    void findLowestClimbContact(const sead::Vector3f& pos, const sead::Vector3f& col0,
                                 const sead::Vector3f& col1, const sead::Vector3f& col2);
 
 private:
@@ -52,7 +78,7 @@ private:
     // PlayerClimbPhysics instances (there is only ever one player).
     static WallContact sWallContacts[48];
 
-    void* _08;                                        // 0x08
+    ksys::phys::FixedCs* mFixedCs = nullptr;          // 0x08
     void* _10;                                        // 0x10
     ksys::phys::LayerMaskBuilder mLayerMaskBuilder;   // 0x18
     ksys::phys::LayerMaskBuilder mLayerMaskBuilder2;  // 0x30
@@ -72,9 +98,12 @@ private:
     sead::Vector3f _b4;                               // 0xb4
     ksys::phys::RigidBody* mGroundBody;               // 0xc0
     sead::Vector3f _c8;                               // 0xc8
-    float _d4;                                        // 0xd4
-    sead::Vector3f _d8;                               // 0xd8
-    sead::Vector3f _e4;                               // 0xe4
+    /// Angle in degrees between the wall normal and the negated ledge contact normal.
+    float mWallAngle;  // 0xd4
+    /// Position of the lowest climb contact found by the ledge probes.
+    sead::Vector3f mLowestContactPos;  // 0xd8
+    /// Negated normal of the lowest climb contact found by the ledge probes.
+    sead::Vector3f mLowestContactNormal;  // 0xe4
     /// Reference contact position used by the down-to-wall probes.
     sead::Vector3f mGroundDownContactPos;  // 0xf0
     /// Normal of the reference plane used to derive the down-to-wall search direction.
@@ -90,8 +119,9 @@ private:
     int mState;                         // 0x138
     float mRadiusScale;                 // 0x13c
     /// Position of the ledge top found by the previous ledge probe.
-    sead::Vector3f mLedgeTopPos;    // 0x140
-    sead::Vector3f _14c;            // 0x14c
+    sead::Vector3f mLedgeTopPos;  // 0x140
+    /// Horizontal direction from the expected ledge top to the found ledge top.
+    sead::Vector3f mLedgeDir;       // 0x14c
     ksys::act::BaseProcLink mLink;  // 0x158
     void* _168;                     // 0x168
     float mMaxFallAngle;            // 0x170

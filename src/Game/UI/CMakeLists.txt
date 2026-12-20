@@ -14,6 +14,9 @@ target_sources(uking PRIVATE
   uiDungeonMapState.cpp
   uiDungeonMapState.h
   uiDurationTimer.h
+  uiEnemyHpGauge.h
+  uiEnemyHpGaugeData.h
+  uiExtraStaminaGaugePart.h
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiFullSizeJpegTextureResource.h
@@ -51,6 +54,7 @@ target_sources(uking PRIVATE
   uiLocationPointer.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMainScreen3DMarker.h
   uiMainScreenAppGaugePart.cpp
   uiMainScreenAppGaugePart.h
   uiMainScreenArrowPart.cpp
@@ -64,8 +68,10 @@ target_sources(uking PRIVATE
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
+  uiMainStaminaGaugePart.h
   uiManager.cpp
   uiManager.h
+  uiMarkerWidget.h
   uiMapAppDataMgr.cpp
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -190,6 +196,8 @@ target_sources(uking PRIVATE
   uiScreenMainHorse.h
   uiScreenMainScreen.cpp
   uiScreenMainScreen.h
+  uiScreenMainScreen3D.cpp
+  uiScreenMainScreen3D.h
   uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h

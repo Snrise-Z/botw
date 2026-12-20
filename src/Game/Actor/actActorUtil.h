@@ -272,6 +272,16 @@ bool checkNavMeshLineOfSightFromPosToPos(f32 length, f32 angle, ksys::act::Actor
                                          const sead::Vector3f& from, const sead::Vector3f& to,
                                          sead::Vector3f* hit_pos, s32 flag);
 
+/// Checks whether there is a clear line of sight from @a pos along @a dir on @a actor's nav mesh
+/// within the given @a length and @a angle limits (negative values select the defaults). The hit
+/// position is written to @a hit_pos when it is not null.
+/// The body (0x710072fd0c) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromPosAlongDir2Maybe(f32 length, f32 angle, f32 angle2, f32 angle3,
+                                                  ksys::act::Actor* actor,
+                                                  const sead::Vector3f& pos,
+                                                  const sead::Vector3f& dir,
+                                                  sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
 /// @a out_pos is written when it is not null.
 /// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.

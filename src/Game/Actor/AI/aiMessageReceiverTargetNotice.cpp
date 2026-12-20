@@ -1,8 +1,11 @@
+#define MESSAGE_RECEIVER_TARGET_NOTICE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverTargetNotice.h"
 
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::ai {
+
+MessageReceiverTargetNotice::~MessageReceiverTargetNotice() = default;
 
 // Target notice message type.
 static constexpr u32 cMessageType = 0x08000007;
