@@ -21,11 +21,8 @@
 #include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLink.h"
-#include "KingSystem/Physics/CharacterController/physCharacterController.h"
-#include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectPlayer.h"
-#include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
 #include "KingSystem/XLink/xlinkSearchAndEmit.h"
@@ -185,8 +182,9 @@ void StasisMgr::emitLockedVectorEffectForRecord(ksys::act::Actor* actor,
     auto* hitProc = ksys::reaction::ReactionMgr::instance()->getHitProc();
     if (actor->getDamageMgr()) {
         auto* elink_user = hitProc->getXLink()->mELinkUserInstance;
+        const f32 ratio = actor->getDamageMgr()->getStasisBlowPowerRatio();
         if (elink_user)
-            elink_user->setPropertyValue(4, actor->getDamageMgr()->getStasisBlowPowerRatio());
+            elink_user->setPropertyValue(4, ratio);
     }
 
     auto& entry = mEntries[index];
@@ -200,7 +198,8 @@ void StasisMgr::emitLockedVectorEffectForRecord(ksys::act::Actor* actor,
 }
 
 // NON_MATCHING: codegen only; the float comparisons use different (equivalent) conditional
-// predicates, and register allocation and stack slot placement differ.
+// predicates, register allocation and stack slot placement differ, and the entry-tracking scan is
+// strength-reduced from recomputing index*0x318 to a running pointer.
 void StasisMgr::updateStasisTarget(uking::act::PlayerBase* player) {
     updateStasisCountdown();
     mWasActive = false;
@@ -218,12 +217,14 @@ void StasisMgr::updateStasisTarget(uking::act::PlayerBase* player) {
                         applied = true;
                     } else {
                         // Tell the previous target that stasis was removed.
-                        ksys::act::ActorLinkConstDataAccess accessor;
-                        ksys::act::acquireActor(&mStasisTargetLink, &accessor);
-                        mNotifiedStasisOffActors.clear();
-                        mTransceiver.sendMessage(*accessor.getMessageTransceiverId(),
-                                                 ksys::MessageType(0x3000006), nullptr, true);
-                        mStasisTargetLink.reset();
+                        {
+                            ksys::act::ActorLinkConstDataAccess accessor;
+                            ksys::act::acquireActor(&mStasisTargetLink, &accessor);
+                            mNotifiedStasisOffActors.clear();
+                            mTransceiver.sendMessage(*accessor.getMessageTransceiverId(),
+                                                     ksys::MessageType(0x3000006), nullptr, true);
+                            mStasisTargetLink.reset();
+                        }
 
                         bool already_tracked = false;
                         if (mIsActive) {
