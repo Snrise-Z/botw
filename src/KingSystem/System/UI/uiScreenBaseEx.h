@@ -40,6 +40,8 @@ public:
         Flag_MarkerWidgetsEnabled = 1 << 1,
         /// Whether the screen may close itself once the box cursor is active.
         Flag_CanCloseByBoxCursor = 1 << 6,
+        /// Set once every save slot picture loader has released its texture.
+        Flag_AllPictureLoadersReleased = 1 << 5,
     };
 
     /// Bits of mAnimFlags; the animation handlers set them as the transitions play.

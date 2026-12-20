@@ -24,6 +24,11 @@ class DisableAutoSavePausing;
 class RestartStageFromGameOver;
 }  // namespace action
 
+namespace ui {
+class ScreenSystemWindow01;
+bool updateSaveSlotButtons(ScreenSystemWindow01* screen);
+}  // namespace ui
+
 class SaveSystem {
     SEAD_SINGLETON_DISPOSER(SaveSystem)
 
@@ -191,6 +196,8 @@ public:
 private:
     friend class action::DisableAutoSavePausing;
     friend class action::RestartStageFromGameOver;
+    friend class ui::ScreenSystemWindow01;
+    friend bool ui::updateSaveSlotButtons(ui::ScreenSystemWindow01* screen);
 
     void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
     void callback(ksys::gdt::Manager::ResetEvent* event);

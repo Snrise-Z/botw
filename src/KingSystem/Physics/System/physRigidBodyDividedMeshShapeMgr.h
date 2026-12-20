@@ -29,6 +29,8 @@ public:
     /// Loads the TeraMesh rigid body resource for the given grid cell.
     void loadTeraMeshRigidBody(TeraMeshRigidBodyHandle& handle);
 
+    void setPosition(const sead::Vector3f& pos) { mPosition = pos; }
+
 private:
     sead::FixedSafeString<256> mName;                 // 0x08
     u32 mNumHandles = 0;                              // 0x120

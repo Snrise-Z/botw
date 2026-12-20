@@ -50,6 +50,7 @@ public:
     void releaseQuery(NavMeshQueryRequest* request);
 
     NavMeshQueryRequestPool* getQueryRequestPool() const { return mQueryRequestPool; }
+    NavMeshLoadMgr* getNavMeshLoadMgr() const { return mNavMeshLoadMgr; }
 
     /// Registers @a character with the nav mesh system so that it is processed.
     void registerCharacter(NavMeshCharacter* character);
