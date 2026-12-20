@@ -4,6 +4,9 @@ namespace uking::action {
 
 SwimMove::SwimMove(const InitArg& arg) : SwimMoveBase(arg) {}
 
+// NON_MATCHING: codegen only. SwimMoveBase's destructor is defined out of line, so this build
+// emits a call to it instead of inlining it as the original does; the destruction order is
+// identical.
 SwimMove::~SwimMove() {}
 
 bool SwimMove::init_(sead::Heap* heap) {
