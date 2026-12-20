@@ -1,8 +1,11 @@
+#define MESSAGE_RECEIVER_BLOW_OFF_SPIN_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverBlowOffSpin.h"
 
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::ai {
+
+MessageReceiverBlowOffSpin::~MessageReceiverBlowOffSpin() = default;
 
 // Blow off spin message type.
 static constexpr u32 cMessageType = 0x08000021;

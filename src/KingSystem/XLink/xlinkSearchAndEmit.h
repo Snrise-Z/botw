@@ -30,6 +30,11 @@ enum class SearchType {
 void xlinkSearchAndEmit(ksys::act::Actor* actor, const char* asset_key_name, SearchType type,
                         ::eft::Effect* effect);
 
+/// Kills the actor's ELink effects when @a type is ELink or Both and stops its SLink events when
+/// @a type is SLink or Both. Does nothing if the actor has no effects.
+/// The body (0x710124127c) has not been decompiled yet; only its signature is known.
+void killActorXLinks(ksys::act::Actor* actor, SearchType type);
+
 /// Searches the link asset `asset_key_name` directly on an actor's effect instance.
 void xlinkSearchAndEmit(ActorEffects* effects, const char* asset_key_name, SearchType type,
                         ::eft::Effect* effect);
