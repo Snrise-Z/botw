@@ -39,6 +39,7 @@ class Rideable;
 namespace uking {
 class AutoPlacementMgr;
 class MagneComponent;
+class StasisMgr;
 }  // namespace uking
 
 namespace gsys {
@@ -160,6 +161,8 @@ public:
     enum class ActorFlag {
         /// Set while the actor's model bind info is locked and may no longer be changed.
         IsModelBindInfoLocked = 0x5,
+        /// Set on actors that have been marked as a target of the stasis rune.
+        IsStasisTarget = 0x9,
         /// Set while the actor is alive (see isAlive()).
         IsAlive = 0xa,
         /// Set on actors that other actors can stand on (provisional: inferred from
@@ -821,6 +824,7 @@ protected:
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
     friend class uking::MagneComponent;
+    friend class uking::StasisMgr;
     friend class xlink::ActorEffects;
 
     struct ActorRef {
@@ -985,7 +989,7 @@ protected:
     /* 0x708 */ ImpulseBaseProcLink* mImpulseBaseProcLink = nullptr;
     /* 0x710 */ sead::TypedBitFlag<StasisFlag> mStasisFlags;  // TODO: probably need to rename this
     /* 0x714 */ float mLodLoadDistanceMultiplier = 1.0;
-    /* 0x718 */ float _718 = 0.0;
+    /* 0x718 */ float mStasisCancelDeleteWaitTime = 0.0;
     /* 0x71c */ sead::BitFlag32 mSignals;
     /// Non-zero when the actor uses the lower Magnesis velocity limit.
     /* 0x720 */ sead::BitFlag32 mMagneForceFlags;
