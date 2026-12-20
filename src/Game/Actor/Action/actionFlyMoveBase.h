@@ -22,6 +22,13 @@ public:
 protected:
     void calc_() override;
 
+    /// Writes the target position, with the target height offset added to its Y component, to
+    /// @a out.
+    virtual void getTargetPosWithHeightOffset(sead::Vector3f* out);
+    /// Writes the normalised direction from the actor to its target to @a dir and the distance to
+    /// the target to @a dist.
+    virtual void getDirAndDistToTarget(sead::Vector3f* dir, f32* dist);
+
     // static_param at offset 0x20
     const float* mSpeed_s{};
     // static_param at offset 0x28

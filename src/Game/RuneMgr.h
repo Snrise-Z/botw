@@ -83,6 +83,14 @@ public:
 
     /// Returns the actor currently targeted by the active rune, or null if there is none.
     ksys::act::Actor* getRuneTargetActor();
+    /// Restores the rune selection and the rune state from the game data.
+    void updateFromGameData();
+
+    /// Applies the scope (camera rune) screen state that matches @a item_type.
+    /// @param wants_scope   whether the scope screen should be opened
+    /// @param force_close   whether the scope and its graphics state must be closed
+    void applyScopeCameraScreenState(bool wants_scope, s32 item_type, bool force_close);
+
     /// Updates the delayed rune target selection.
     void updateDelayItemSelect();
 
@@ -111,6 +119,8 @@ public:
 
     /// Cancels the rune's active state and applies the resulting state change.
     void cancelRuneActiveState(uking::act::PlayerBase* player);
+    /// Handles the rune's state requests and the change of the selected rune.
+    void updateSelectedRune(uking::act::PlayerBase* player);
     /// Cancels the scope state and applies the resulting state change.
     void cancelRuneScopeState(uking::act::PlayerBase* player);
     /// Applies the rune state change caused by switching from @a old_item to @a new_item.
