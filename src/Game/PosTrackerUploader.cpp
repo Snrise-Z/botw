@@ -497,7 +497,8 @@ bool PosTrackerUploader::doUpload4() {
 // conversion is an inline byte swap instead of a call through the library's conversion table
 // (whose selected entry is the byte swap on this build), and PostObject uses the modelled vtable
 // slot of the SDK client.
-bool PosTrackerUploader::postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, bool a5) {
+bool PosTrackerUploader::postTrackBlock(void* payload, s32 data_type, u64 nex_unique_id,
+                                        s32 block_index, bool is_hard) {
     {
         const auto lock = sead::makeScopedLock(mCallbackCS);
         if (mCallback)
@@ -507,14 +508,14 @@ bool PosTrackerUploader::postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, b
     }
 
     nn::nex::DataStorePreparePostParam param;
-    param.mDataType = a2;
+    param.mDataType = data_type;
 
     nn::nex::String dataId;
-    dataId.Format("%016llx", a3);
+    dataId.Format("%016llx", nex_unique_id);
     param.mDataId = dataId;
-    param.mContentType = a5 ? 0x15 : 0x14;
+    param.mContentType = is_hard ? 0x15 : 0x14;
 
-    const u32 data = __builtin_bswap32(static_cast<u32>(a4));
+    const u32 data = __builtin_bswap32(static_cast<u32>(block_index));
     param.mMetaBinary.clear();
     param.mMetaBinary.push_back(reinterpret_cast<const u8*>(&data), sizeof(data));
 
@@ -536,7 +537,8 @@ bool PosTrackerUploader::postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, b
 
 // NON_MATCHING: the parameter's member construction is scheduled differently and PostObject uses
 // the modelled vtable slot of the SDK client.
-bool PosTrackerUploader::postSaveData(void* payload, s32 a2, u64 a3, bool a4) {
+bool PosTrackerUploader::postSaveData(void* payload, s32 data_type, u64 nex_unique_id,
+                                      bool is_hard_mode) {
     {
         const auto lock = sead::makeScopedLock(mCallbackCS);
         if (mCallback)
@@ -546,15 +548,15 @@ bool PosTrackerUploader::postSaveData(void* payload, s32 a2, u64 a3, bool a4) {
     }
 
     nn::nex::DataStorePreparePostParam param;
-    param.mDataType = a2;
+    param.mDataType = data_type;
 
     nn::nex::String dataId;
-    dataId.Format("%016llx", a3);
+    dataId.Format("%016llx", nex_unique_id);
     param.mDataId = dataId;
-    param.mContentType = a4 ? 0x1a : 0x19;
+    param.mContentType = is_hard_mode ? 0x1a : 0x19;
 
     nn::nex::_DDL_DataStorePersistenceInitParam persistence;
-    persistence.mDeleteLastObjectInterval = a4 ? 2 : 1;
+    persistence.mDeleteLastObjectInterval = is_hard_mode ? 2 : 1;
     persistence.mDeleteLastObject = true;
     param.mPersistenceInitParam = persistence;
 
