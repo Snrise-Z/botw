@@ -3,13 +3,17 @@
 #include <codec/seadHashCRC32.h>
 #include <container/seadBuffer.h>
 #include <math/seadMathCalcCommon.h>
+#include <xlink2/xlink2Event.h>
+#include <xlink2/xlink2Util.h>
 
 #include "Game/Actor/Camera/actCameraUtil.h"
 #include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Physics/NavMesh/physHavokAI.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshQueryRequestPool.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyCapsule.h"
@@ -18,9 +22,29 @@
 #include "KingSystem/Physics/System/physQueryContactPointInfo.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/System/physShapeCastWithInfo.h"
+#include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/World/worldManager.h"
 
 namespace uking {
+
+namespace {
+/// Energy added for a carried item that has no "motorcycleEnergy" parameter. The original reads
+/// this from a larger static parameter table.
+f32 cDefaultEnergyAdd = 66.666664f;
+
+/// Enables the layers that a spawn position search may hit: the world's ground and water as well
+/// as trees and air walls.
+void enableSpawnSearchLayers(ksys::phys::RayCastBodyQuery* cast) {
+    cast->enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityTree);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityWater);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityAirWall);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityGround);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+    cast->enableLayer(ksys::phys::ContactLayer::EntityGroundRough);
+}
+}  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(MotorcycleMgr)
 
@@ -146,7 +170,7 @@ void MotorcycleMgr::calcSpawnMtx(sead::Matrix34f* mtx) {
 bool MotorcycleMgr::spawnMotorcycle_x(sead::Vector3f* hit_pos, sead::Vector3f* hit_normal,
                                       ksys::phys::RayCastBodyQuery* cast) {
     auto* query = mQuery;
-    if (query->mKind == 0x17 && mSpawnPosOnGroundMaybe) {
+    if (query->mKind == 0x17 && mSpawnPosOnWaterMaybe) {
         cast->setStart(query->mPosition);
         cast->setEnd(query->mPosition + sead::Vector3f(0.0f, -1.0f, 0.0f));
     } else {
@@ -335,18 +359,287 @@ bool MotorcycleMgr::setPendingEnergyFromCarryBox(s32* num_items, s32* num_fairie
 
     carry_box_mgr->consumeCarriedBoxContents(nullptr, &names_buffer);
 
-    u32 hashes[6] = {};
+    MotorcycleEnergy energy{};
     for (s32 i = 0; i < names_buffer.size(); ++i) {
         const s32 index = i < 5 ? i : 0;
-        hashes[index] = sead::HashCRC32::calcStringHash(names_buffer[i].cstr());
+        energy.item_hashes[index] = sead::HashCRC32::calcStringHash(names_buffer[i].cstr());
     }
 
-    mPendingEnergy = calcMotorcycleEnergyFromItemHashes(hashes);
+    mPendingEnergy = calcMotorcycleEnergyFromItemHashes(&energy);
     if (mPendingEnergy > 0.0f)
         return true;
 
     carry_box_mgr->mFlags.reset(PlayerCarryBoxMgr::Flag::IsInactive);
     return false;
+}
+
+// NON_MATCHING: the compiler hoists the load of the static default energy out of the loop,
+// schedules the hash comparison differently and swaps the add and multiply accumulators between
+// registers; the computed energy is the same.
+f32 MotorcycleMgr::calcMotorcycleEnergyFromItemHashes(MotorcycleEnergy* energy) {
+    bool cached = true;
+    for (s32 i = 0; i < 5; ++i) {
+        if (energy->item_hashes[i] != mSavedEnergy.item_hashes[i]) {
+            cached = false;
+            break;
+        }
+    }
+
+    if (cached) {
+        energy->energy = mSavedEnergy.energy;
+        return energy->energy;
+    }
+
+    f32 add = 0.0f;
+    f32 multiply = 1.0f;
+    for (s32 i = 0; i < 5; ++i) {
+        const u32 hash = energy->item_hashes[i];
+        if (hash != 0) {
+            al::ByamlIter actor_iter;
+            al::ByamlIter energy_iter;
+            if (ksys::act::InfoData::instance()->getActorIter(&actor_iter, hash)) {
+                if (actor_iter.tryGetIterByKey(&energy_iter, "motorcycleEnergy")) {
+                    f32 value = 0;
+                    if (energy_iter.tryGetFloatByKey(&value, "add"))
+                        add += value;
+                    if (energy_iter.tryGetFloatByKey(&value, "multiply"))
+                        multiply *= value;
+                } else {
+                    add += cDefaultEnergyAdd;
+                }
+            }
+        }
+        mSavedEnergy.item_hashes[i] = energy->item_hashes[i];
+    }
+
+    energy->energy = multiply * add;
+    mSavedEnergy.energy = energy->energy;
+    return energy->energy;
+}
+
+void MotorcycleMgr::applyPendingEnergy() {
+    if (mPendingEnergy > 0.0f) {
+        auto* carry_box_mgr = PlayerCarryBoxMgr::instance();
+        if (carry_box_mgr) {
+            mEnergy = sead::Mathf::clampMax(mEnergy + mPendingEnergy, 1000.0f);
+            mPendingEnergy = 0;
+            carry_box_mgr->finishCarryBoxDemo();
+        }
+    }
+}
+
+f32 MotorcycleMgr::calcMotorcycleEnergyFromCarriedItems() {
+    auto* carry_box_mgr = PlayerCarryBoxMgr::instance();
+    if (!carry_box_mgr)
+        return 0.0f;
+
+    MotorcycleEnergy energy{};
+    for (s32 i = 0; i < 5; ++i) {
+        auto* link = carry_box_mgr->getBoxItemActorLink(i);
+        if (!link)
+            continue;
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (ksys::act::acquireActor(link, &accessor))
+            energy.item_hashes[i] = sead::HashCRC32::calcStringHash(accessor.getName().cstr());
+    }
+
+    return calcMotorcycleEnergyFromItemHashes(&energy);
+}
+
+// NON_MATCHING: the compiler schedules the energy zero-initialisation and the loop exit
+// differently, keeps the accessor fields in different registers and turns the index clamp into an
+// unsigned comparison; the resulting energy is the same.
+f32 MotorcycleMgr::calcMotorcycleEnergyWithExtraItem(const sead::SafeString& item) {
+    auto* carry_box_mgr = PlayerCarryBoxMgr::instance();
+
+    MotorcycleEnergy energy{};
+    s32 empty_index = -1;
+    if (carry_box_mgr) {
+        for (s32 i = 0; i < 5; ++i) {
+            auto* link = carry_box_mgr->getItemActorLink(i);
+            if (!link) {
+                if (empty_index == -1)
+                    empty_index = i;
+                continue;
+            }
+
+            ksys::act::ActorLinkConstDataAccess accessor;
+            if (!ksys::act::acquireActor(link, &accessor)) {
+                if (empty_index == -1)
+                    empty_index = i;
+                continue;
+            }
+
+            energy.item_hashes[i] = sead::HashCRC32::calcStringHash(accessor.getName().cstr());
+        }
+    } else {
+        empty_index = 0;
+    }
+
+    if (empty_index != -1 && !item.isEmpty()) {
+        const s32 index = empty_index < 5 ? empty_index : 0;
+        energy.item_hashes[index] = sead::HashCRC32::calcStringHash(item.cstr());
+    }
+
+    return calcMotorcycleEnergyFromItemHashes(&energy);
+}
+
+void MotorcycleMgr::forwardEventJoinRequestToMotorcycle(void* request) {
+    auto* actor = sead::DynamicCast<ksys::act::Actor>(mProcLink.getProc(nullptr, nullptr));
+    if (actor)
+        actor->forwardEventJoinRequestToConnectedActors(request);
+}
+
+void MotorcycleMgr::setMotorcycleExcludedFromEvents() {
+    auto* actor = sead::DynamicCast<ksys::act::Actor>(mProcLink.getProc(nullptr));
+    if (actor)
+        actor->setFlag(ksys::act::Actor::ActorFlag::IsExcludedFromEvents, true);
+}
+
+// NON_MATCHING: the compiler schedules the ray arithmetic differently, keeps the intermediate
+// vectors in different registers and uses a larger stack frame; the cast positions and the
+// returned value are the same.
+bool MotorcycleMgr::findSpawnPosInFrontOfPlayer(sead::Vector3f* out_pos,
+                                                sead::Vector3f* out_normal) {
+    mSpawnPosOnWaterMaybe = false;
+
+    sead::Vector3f player_pos = uking::act::getPlayerPosition();
+    player_pos.y += 1.5f;
+
+    sead::Vector3f camera_pos;
+    cam::getCameraPositionMaybe(&camera_pos);
+
+    sead::Vector3f dir = player_pos - camera_pos;
+    dir.y = 0.0f;
+    const f32 length = dir.length();
+    if (length > 0.0f) {
+        const f32 inv = 1.0f / length;
+        dir.x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+    }
+
+    const f32 search_distance = 8.0f;
+    const sead::Vector3f search_end =
+        player_pos + dir * search_distance -
+        sead::Vector3f::ey * (search_distance * sead::Mathf::tan(sead::Mathf::deg2rad(50.0f)));
+
+    ksys::phys::RayCastBodyQuery cast(nullptr, ksys::phys::GroundHit::HitAll);
+    enableSpawnSearchLayers(&cast);
+    cast.setStartAndDisplacementScaled(player_pos, dir, search_distance);
+    if (cast.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+        cast.getHitPosition(out_pos);
+        cast.getHitNormal(out_normal);
+        if (out_normal->y < sead::Mathf::cos(sead::Mathf::deg2rad(50.0f)))
+            return true;
+
+        auto* body = cast.getHitRigidBody();
+        mSpawnPosOnWaterMaybe =
+            body && body->getContactLayer() == ksys::phys::ContactLayer::EntityWater;
+        return false;
+    }
+
+    ksys::phys::RayCastBodyQuery cast_down(nullptr, ksys::phys::GroundHit::HitAll);
+    enableSpawnSearchLayers(&cast_down);
+    cast_down.setStartAndEnd(player_pos + dir * search_distance, search_end);
+    if (cast_down.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+        cast_down.getHitPosition(out_pos);
+        cast_down.getHitNormal(out_normal);
+        if (out_normal->y < sead::Mathf::cos(sead::Mathf::deg2rad(50.0f)))
+            return true;
+
+        auto* body = cast_down.getHitRigidBody();
+        mSpawnPosOnWaterMaybe =
+            body && body->getContactLayer() == ksys::phys::ContactLayer::EntityWater;
+        return false;
+    }
+
+    *out_pos = player_pos + dir * search_distance;
+    *out_normal = sead::Vector3f::ey;
+    return true;
+}
+
+// NON_MATCHING: the compiler tests the spawn usability state in the opposite order, keeps the
+// sound event in a different register and uses a larger stack frame; the played sounds and the
+// handle state are the same.
+void MotorcycleMgr::playAppearPointSounds() {
+    if (mSpawnUsabilityState == -1 || mSpawnUsabilityState == 1) {
+        auto* event = previewSLink().getEvent();
+        if (event && event->getCreateId() == u32(previewSLink().getCreateId())) {
+            auto* user = event->getUserInstance();
+            user->checkAndErrorCallInCalc(
+                "HandleSLink::fade(%s)",
+                xlink2::solveOffset<char>(event->getAssetCallTable()->keyNamePos));
+            user->printLogFadeOrKill(
+                previewSLink().getEvent(), "HandleSLink::fade(%s)",
+                xlink2::solveOffset<char>(
+                    previewSLink().getEvent()->getAssetCallTable()->keyNamePos));
+            event->fade(-1);
+            previewSLink().reset();
+        }
+    } else if (mSpawnUsabilityState == 0) {
+        auto* event = previewSLink().getEvent();
+        if (!event || event->getCreateId() != u32(previewSLink().getCreateId()))
+            ksys::ui::playSound("BikeAppearPointPreview", &previewSLink());
+    }
+
+    if (mAppearPointDecidePending) {
+        if (mAppearPointDecideSoundEnabled)
+            ksys::ui::playSound("BikeAppearPointDecide", nullptr);
+        mAppearPointDecidePending = false;
+    }
+}
+
+bool MotorcycleMgr::prepareNewSpawn(uking::act::IPlayer* player) {
+    if (mSpawnQueryState == SpawnQueryState::Querying)
+        return false;
+
+    findSpawnPosInFrontOfPlayer(&mSpawnPos, &mSpawnNormal);
+
+    if (!player)
+        player = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
+
+    if (player && player->isInNoMotorcycleIndoorArea())
+        return false;
+
+    if (auto* world_mgr = ksys::world::Manager::instance()) {
+        const u32 offset = static_cast<u32>(world_mgr->getClimate(mSpawnPos)) - 5;
+        if (offset <= 14 && ((0x3cfe >> (offset & 0x7fff)) & 1) == 0)
+            return false;
+    }
+
+    return true;
+}
+
+bool MotorcycleMgr::getMotorcyclePos(sead::Vector3f* out) {
+    if (!mProcLink.hasProc())
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(&mProcLink, &accessor);
+    const sead::Matrix34f& mtx = accessor.getActorMtx();
+    out->x = mtx.m[0][3];
+    out->y = mtx.m[1][3];
+    out->z = mtx.m[2][3];
+    return true;
+}
+
+bool MotorcycleMgr::getMotorcycleMainBodyMtx(sead::Matrix34f* mtx) {
+    if (!mProcLink.hasProc())
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(&mProcLink, &accessor);
+    accessor.getRigidBodyMtx(mtx);
+    return true;
+}
+
+bool MotorcycleMgr::isMotorcycle(ksys::act::Actor* actor) {
+    if (!actor)
+        return false;
+
+    return mProcLink.hasProcById(actor);
 }
 
 }  // namespace uking
