@@ -5,13 +5,14 @@
 
 namespace uking::act {
 
-void AcceptLSwordDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
+void AcceptLSwordDamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                      u32* reaction_type, u32* damage_type, u64 damage_info) {
     // Only attacks that deal damage (rather than, say, only an impulse) are accepted.
-    if (*a4 != 1)
+    if (*reaction_type != 1)
         return;
 
-    const s32 reaction_type = static_cast<s32>(*a5);
-    if (reaction_type != 5 && reaction_type != 2)
+    const s32 damage_type_value = static_cast<s32>(*damage_type);
+    if (damage_type_value != 5 && damage_type_value != 2)
         return;
 
     if (!mDamageManager)
@@ -22,7 +23,7 @@ void AcceptLSwordDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a
         return;
 
     if (as_list->invokeSequenceCallback(5, nullptr, 0, 0, &ksys::as::isEntryState, 0, true))
-        *a5 = 0xf;
+        *damage_type = 0xf;
 }
 
 }  // namespace uking::act
