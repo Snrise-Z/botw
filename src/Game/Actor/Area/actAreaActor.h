@@ -22,8 +22,9 @@ class ActorLinkConstDataAccess;
 }  // namespace ksys::act
 
 namespace uking::action {
+class DemoSweep;
 class SweepCollision;
-}
+}  // namespace uking::action
 
 namespace uking::act {
 
@@ -85,6 +86,7 @@ public:
     void reloadPlacementParamsForDebug();
 
     friend class uking::action::SweepCollision;
+    friend class uking::action::DemoSweep;
 
     /// Returns the area shape configured by the "Shape" map unit parameter.
     Shape getShape() const;

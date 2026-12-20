@@ -1,65 +1,109 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
 
+#include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglRenderBuffer.h"
+#include "common/aglRenderTarget.h"
+#include "utility/aglParameter.h"
+#include "utility/aglParameterObj.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace agl {
+class DrawContext;
+class TextureData;
+}  // namespace agl
 
 namespace agl::sdw {
 
-/// The shadow map textures of one depth shadow.
-///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the members and interface the decompiled callers need.
-class ShadowMap {
+/// The depth shadow map: the full, reduced and half resolution depth buffers the shadow depths are
+/// rendered into, together with the render targets and samplers they are read back through.
+class ShadowMap : public utl::IParameterObj, public sead::hostio::Node {
 public:
-    ShadowMap();
+    /// The settings a shadow map is created with. ShadowMap::initialize does not read them; the
+    /// depth shadow only copies the cascade count in.
+    class CreateArg {
+    public:
+        s32 mCascadeNum;  // 0x00
+    };
 
-    /// Releases the half resolution shadow map buffers.
+    ShadowMap();
+    virtual ~ShadowMap();
+
+    /// Sets up the shadow map samplers and the debug texture page.
+    void initialize(const CreateArg& arg, sead::Heap* heap);
+    /// Allocates the depth buffer the shadow is rendered into.
+    void allocDepthBuffer(DrawContext* draw_context, s32 cascade_num, s32 mip_level);
+
+    /// Releases every shadow map buffer.
+    void free();
+    /// Releases the full resolution shadow map buffers.
+    void freeFullOnly();
+    /// Releases the half resolution shadow map buffer.
     void freeHalf() const;
 
-    /// Sets the shadow map resolution; the sizes are rounded up to a multiple of eight.
+    /// Rounds the shadow map resolution up to a multiple of eight.
     void setSize(const sead::Vector2i& size);
 
-private:
-    u8 _00[0x50];
+    /// Binds and clears the depth buffer, then clears the scissor rectangle of the cascade.
+    void beginDepthBuffer(DrawContext* draw_context, s32 cascade_index,
+                          const sead::Vector2f& offset, const sead::Vector2f& size);
 
-public:
-    /// The shadow map style: 1 draws the variance shadow map, 0 the depth shadow map.
-    u32 mType;  // 0x50
+    // The depth shadow configures the parameters directly.
+    utl::Parameter<s32> mType;                   // 0x38
+    utl::Parameter<s32> mSizeW;                  // 0x58
+    utl::Parameter<s32> mSizeH;                  // 0x78
+    utl::Parameter<s32> mReduceType;             // 0x98
+    utl::Parameter<bool> mEnableHiZ;             // 0xb8
+    utl::Parameter<bool> mForceArray;            // 0xd8
+    utl::Parameter<bool> mUse16Unorm;            // 0xf8
+    utl::Parameter<bool> mAllocWithoutContext;   // 0x118
+    utl::Parameter<bool> mAllocFromMem1;         // 0x138
+    utl::Parameter<bool> mExpandToMem2;          // 0x158
+    utl::Parameter<bool> mExpandAllSlice;        // 0x178
+    utl::Parameter<bool> mScissor;               // 0x198
+    utl::Parameter<bool> mCreateHalf;            // 0x1b8
+    utl::Parameter<s32> mHalfSizeCascadeNum;     // 0x1d8
+    utl::Parameter<bool> mCreateQuarter;         // 0x1f8
+    utl::Parameter<s32> mQuarterSizeCascadeNum;  // 0x218
+    utl::Parameter<bool> mReduceMem1;            // 0x238
+    utl::Parameter<f32> mScissorMargin;          // 0x258
 
-private:
-    u8 _54[0xf0 - 0x54];
-
-public:
-    /// Mirrors the scene config's "force array" flag; it selects the allocator used for the depth
-    /// buffer.
-    bool mForceArray;  // 0xf0
-
-private:
-    u8 _f1[0x110 - 0xf1];
-
-public:
-    /// Selects the depth buffer format and allocation type that the shadow map uses.
-    bool mEnableHiZ;  // 0x110
-
-private:
-    u8 _111[0x1d0 - 0x111];
-
-public:
-    /// Whether a half resolution shadow map is created; mHalfSampler is only valid when it is.
-    bool mCreateHalf;  // 0x1d0
-
-private:
-    u8 _1d1[0x580 - 0x1d1];
-
-public:
-    /// The sampler of the half resolution shadow map.
-    agl::TextureSampler mHalfSampler;  // 0x580
-
-private:
-    u8 _6f0[0x10f0 - 0x6f0];
+    /// The sampler the current pass reads the shadow map through.
+    TextureSampler* mpCurrentSampler = nullptr;  // 0x278
+    /// The full resolution depth buffer.
+    TextureData* mDepthBuffer = nullptr;  // 0x280
+    /// The expanded HiZ buffer of the full resolution depth buffer.
+    TextureData* mExpandBuffer = nullptr;  // 0x288
+    TextureSampler mDepthSampler;          // 0x290
+    /// The variance shadow map buffer.
+    TextureData* mVsmBuffer = nullptr;  // 0x400
+    TextureSampler mVsmSampler;         // 0x408
+    /// The reduced depth buffer of the full resolution shadow map.
+    TextureData* mReduceBuffer = nullptr;  // 0x578
+    /// The half resolution sampler the scene reads the half shadow map through.
+    TextureSampler mHalfSampler;  // 0x580
+    /// The half resolution depth buffer.
+    mutable TextureData* mHalfBuffer = nullptr;  // 0x6f0
+    TextureSampler mReduceSampler;               // 0x6f8
+    /// The render target the depth buffer is rendered into.
+    RenderTargetDepth mDepthTarget;           // 0x868
+    RenderBuffer mRenderBuffer;               // 0x9e0
+    RenderTargetColor mColorTarget;           // 0xa48
+    RenderTargetDepth mReduceTarget;          // 0xbc0
+    TextureSampler mTempSampler;              // 0xd38
+    utl::DebugTexturePage mDebugTexturePage;  // 0xea8
+    /// Whether the depth buffer was allocated through a draw context.
+    bool mDepthBufferWithoutContext = false;  // 0x10e8
+    /// Set while the depth buffer has to be reallocated.
+    bool mDepthBufferDirty = false;  // 0x10e9
 };
 KSYS_CHECK_SIZE_NX150(ShadowMap, 0x10f0);
 
