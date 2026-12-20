@@ -9,9 +9,10 @@
 
 namespace uking::action {
 
-void BattleCloseExplosivesAvoidRunDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
-                                                       u64 a6) {
-    if (*a4 != 4)
+void BattleCloseExplosivesAvoidRunDamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                                       u32* reaction_type, u32* damage_type,
+                                                       u64 damage_info) {
+    if (*reaction_type != 4)
         return;
 
     auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
@@ -26,11 +27,11 @@ void BattleCloseExplosivesAvoidRunDamageCallback::call(u32* a1, s32* a2, u32* a3
     const sead::Vector3f source_pos = accessor.getActorMtx().getTranslation();
 
     if ((actor_pos - source_pos).length() >= *mAction->mDamageIgnoreDist_s) {
-        *a1 = 0;
-        *a2 = 0;
-        *a3 = 0;
-        *a4 = 0;
-        *a5 = 0;
+        *damage = 0;
+        *impulse = 0;
+        *min_damage = 0;
+        *reaction_type = 0;
+        *damage_type = 0;
     }
 }
 

@@ -2,17 +2,18 @@
 
 namespace uking::act {
 
-void UnderSelectedReactionNoActionDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
-                                                       u64 a6) {
-    const s32 reaction_type = static_cast<s32>(*a5);
+void UnderSelectedReactionNoActionDamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                                       u32* reaction_type, u32* damage_type,
+                                                       u64 damage_info) {
+    const s32 damage_type_value = static_cast<s32>(*damage_type);
 
-    // -1 means the reaction has already been cleared.
-    if (reaction_type == -1)
+    // -1 means the damage type has already been cleared.
+    if (damage_type_value == -1)
         return;
-    if (reaction_type >= mReactionId)
+    if (damage_type_value >= mReactionId)
         return;
 
-    *a5 = 2;
+    *damage_type = 2;
 }
 
 }  // namespace uking::act
