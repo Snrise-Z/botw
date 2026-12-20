@@ -384,7 +384,7 @@ void GBuffer::expandMaterialID_(agl::DrawContext* draw_context, Resolution resol
     // blue channels of the output, and the alpha channel is read as one.
     mExpandSampler.setCompSel(comp_sel, comp_sel, comp_sel,
                               agl::TextureCompSel::cTextureCompSel_One);
-    mExpandSampler.activate(draw_context, variation->getSamplerLocation(1), -1, false);
+    mExpandSampler.activate(draw_context, variation->getSamplerLocation(2), -1, false);
 
     sead::GraphicsContext graphics_context;
     graphics_context.setDepthTestEnable(true);
