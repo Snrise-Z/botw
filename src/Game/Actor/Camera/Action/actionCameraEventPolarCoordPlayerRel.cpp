@@ -10,11 +10,10 @@ namespace uking::action {
 CameraEventPolarCoordPlayerRel::CameraEventPolarCoordPlayerRel(const InitArg& arg)
     : CameraEventPolarCoordPlayer(arg) {}
 
-// NON_MATCHING: codegen only. CameraEventPolarCoord's destructor is defined out of line, so this
-// build emits a call to it instead of inlining it as the original does; for the secondary
-// (CameraAccessor) destructor the original also keeps the address of the last linked actor in a
-// callee-saved register, whereas this build recomputes it right before use. The destruction order
-// and vtable updates are the same.
+// NON_MATCHING: codegen only, for the secondary (CameraAccessor) destructor the compiler emits
+// for this class: the original keeps the address of the last linked actor in a callee-saved
+// register, whereas this build recomputes it right before use; the destruction order and vtable
+// updates are the same.
 CameraEventPolarCoordPlayerRel::~CameraEventPolarCoordPlayerRel() = default;
 
 void CameraEventPolarCoordPlayerRel::loadEventParamsImpl_() {

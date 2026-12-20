@@ -2,8 +2,6 @@
 
 namespace uking::action {
 
-SwimMoveBase::~SwimMoveBase() = default;
-
 // NON_MATCHING: the compiler emits the member zero-initializations in a different order.
 SwimMoveBase::SwimMoveBase(const InitArg& arg) : WaterFloatBase(arg) {}
 

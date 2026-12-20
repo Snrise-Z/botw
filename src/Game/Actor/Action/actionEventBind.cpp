@@ -6,9 +6,6 @@ namespace uking::action {
 
 EventBind::EventBind(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-// NON_MATCHING: codegen only. EventBindUnit's destructor is defined out of line, so this build
-// emits a call to it instead of inlining it as the original does; the destruction order is
-// identical.
 EventBind::~EventBind() = default;
 
 bool EventBind::init_(sead::Heap* heap) {

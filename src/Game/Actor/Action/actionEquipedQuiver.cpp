@@ -7,9 +7,6 @@ namespace uking::action {
 
 EquipedQuiver::EquipedQuiver(const InitArg& arg) : EquipedOptionalWeaponAction(arg) {}
 
-// NON_MATCHING: codegen only. EquipedOptionalWeaponAction's destructor is defined out of line, so
-// this build emits a call to it instead of inlining it as the original does; the destruction order
-// is identical.
 EquipedQuiver::~EquipedQuiver() = default;
 
 void EquipedQuiver::enter_(ksys::act::ai::InlineParamPack* params) {

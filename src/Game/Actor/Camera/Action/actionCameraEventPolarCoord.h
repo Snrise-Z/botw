@@ -12,7 +12,7 @@ class CameraEventPolarCoord : public CameraEvent {
     SEAD_RTTI_OVERRIDE(CameraEventPolarCoord, CameraEvent)
 public:
     explicit CameraEventPolarCoord(const InitArg& arg);
-    ~CameraEventPolarCoord() override;
+    ~CameraEventPolarCoord() override = default;
 
 protected:
     /// Reads the parameters that control the polar coordinate camera.

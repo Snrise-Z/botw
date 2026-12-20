@@ -2,8 +2,6 @@
 
 namespace uking::action {
 
-CameraEventPolarCoord::~CameraEventPolarCoord() = default;
-
 CameraEventPolarCoord::CameraEventPolarCoord(const InitArg& arg) : CameraEvent(arg) {}
 
 }  // namespace uking::action

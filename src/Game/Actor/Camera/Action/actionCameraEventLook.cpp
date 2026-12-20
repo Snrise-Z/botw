@@ -12,9 +12,6 @@ namespace uking::action {
 
 CameraEventLook::CameraEventLook(const InitArg& arg) : CameraEventLookBase(arg) {}
 
-// NON_MATCHING: codegen only. CameraEventLookBase's destructor is defined out of line, so this
-// build emits a call to it instead of inlining it as the original does; the destruction order is
-// identical.
 CameraEventLook::~CameraEventLook() = default;
 
 void CameraEventLook::loadEventParamsImpl_() {

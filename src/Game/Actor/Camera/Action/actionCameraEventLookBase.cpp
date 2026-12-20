@@ -4,8 +4,6 @@
 
 namespace uking::action {
 
-CameraEventLookBase::~CameraEventLookBase() = default;
-
 // NON_MATCHING: the compiler computes the address of the field at 0x119 after the zero-fill call
 // instead of before it, so a different register holds it; the operations are the same.
 CameraEventLookBase::CameraEventLookBase(const InitArg& arg) : CameraEvent(arg) {

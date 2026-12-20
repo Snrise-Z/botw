@@ -13,7 +13,7 @@ class SwimMoveBase : public WaterFloatBase {
     SEAD_RTTI_OVERRIDE(SwimMoveBase, WaterFloatBase)
 public:
     explicit SwimMoveBase(const InitArg& arg);
-    ~SwimMoveBase() override;
+    ~SwimMoveBase() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
