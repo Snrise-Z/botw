@@ -117,8 +117,9 @@ public:
     virtual void applyAttackInfoStateChangeDamage() {}
     virtual bool canTakeDamage();
     virtual void applyRequestedDamage() {}
-    virtual void handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5, u32* a6);
-    virtual bool addDamage(s64 a2, s32 damage, s32 impulse, s32 minDmg, s32 reactionType,
+    virtual void handleDamageForPlayer(u32* damage, u32* impulse, u32* min_dmg, u32* reaction_type,
+                                       u32* damage_type);
+    virtual bool addDamage(s64 damage_cause, s32 damage, s32 impulse, s32 minDmg, s32 reactionType,
                            s32 damageType, s32 damageCauseFlags);
     virtual void onApplyDamage() {}
 
