@@ -144,10 +144,8 @@ public:
 
     /// Bits of mFlags.
     enum class Flag : u32 {
-        /// Set once the renderer has map properties and has therefore been set up for the map.
-        HasMapProperties = 0x2,
         /// Set once the renderer is set up. requestDraw() only forwards the draw request to the
-        /// model while this bit and HasMapProperties are both set.
+        /// model while this bit is set.
         DrawRequestEnabled = 0x20,
     };
 

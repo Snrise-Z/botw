@@ -162,8 +162,6 @@ public:
     void stubbed();
 
     void threadFn(sead::Thread* thread, sead::MessageQueue::Element msg);
-    // 0x00000071011eb4dc
-    bool auto17(Object* obj);
 
     void threadLoadUnloadCheck(s32 x, s32 y);
     void threadTraverse(s32 idx);
