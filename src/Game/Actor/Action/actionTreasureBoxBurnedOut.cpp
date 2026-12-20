@@ -83,9 +83,10 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
         actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 
-    // Element state 3 means the chemical element has burned itself out; emit the burned-out
+    // A burned-out element means the chemical element has burned itself out; emit the burned-out
     // effect and sound instead of the generic disappearance effect.
-    if (actor->getChemicalStuff() && actor->getChemicalStuff()->mElementState == 3) {
+    if (actor->getChemicalStuff() &&
+        actor->getChemicalStuff()->mElementState == ksys::act::ElementState::BurnedOut) {
         eft::Effect effect;
         ksys::xlink::xlinkSearchAndEmit(actor, "Chemical_BurnedOut", ksys::xlink::SearchType::Both,
                                         &effect);
