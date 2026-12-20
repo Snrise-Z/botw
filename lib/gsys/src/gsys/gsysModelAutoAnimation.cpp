@@ -4,10 +4,10 @@
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
 
-#include <nn/g3d/SkeletalAnimObj.h>
 #include <nn/g3d/g3d_BoneVisibilityAnimObj.h>
 #include <nn/g3d/g3d_MaterialAnimObj.h>
 #include <nn/g3d/g3d_ResFile.h>
+#include <nn/g3d/g3d_SkeletalAnimObj.h>
 
 #include "gsys/gsysModelNW.h"
 

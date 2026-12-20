@@ -6,10 +6,10 @@
 #include <prim/seadSafeString.h>
 #include <prim/seadStringUtil.h>
 
-#include <nn/g3d/ResMaterialData.h>
-#include <nn/g3d/ResMaterialShaderKey.h>
-#include <nn/g3d/ResShaderProgram.h>
-#include <nn/g3d/ResShadingModel.h>
+#include <nn/g3d/g3d_ResMaterialData.h>
+#include <nn/g3d/g3d_ResMaterialShaderKey.h>
+#include <nn/g3d/g3d_ResShaderProgram.h>
+#include <nn/g3d/g3d_ResShadingModel.h>
 
 #include "gsys/gsysG3dResModelEx.h"
 #include "gsys/gsysG3dResShaderProgramEx.h"

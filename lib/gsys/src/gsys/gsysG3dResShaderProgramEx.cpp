@@ -4,8 +4,8 @@
 #include <cstring>
 
 #include <g3d/aglShaderUtilG3D.h>
-#include <nn/g3d/ResShaderProgram.h>
-#include <nn/g3d/ResShadingModel.h>
+#include <nn/g3d/g3d_ResShaderProgram.h>
+#include <nn/g3d/g3d_ResShadingModel.h>
 
 namespace gsys {
 
