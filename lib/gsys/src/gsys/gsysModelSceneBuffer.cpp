@@ -202,69 +202,6 @@ void ModelSceneBuffer::updateFrame() {
     mFrameRateControlBuffer.updateFrame();
 }
 
-// NON_MATCHING: identical operations and control flow; the compiler schedules the loads and
-// stores of the saved FXAA parameters in a different order and picks different registers for the
-// address of the filter flags.
-void ModelSceneBuffer::calc(bool stress, GPUStressAnalyzer* analyzer) {
-    if (stress) {
-        if ((mFilterAaFlags & FilterAaFlag_StressTestActive) == 0) {
-            mFxaaParamBackup.mDetectEdgeQuality = mFilterAA.mFxaaDetectEdgeQuality.ref();
-            mFxaaParamBackup.mFetchTextureQuality = mFilterAA.mFxaaFetchTextureQuality.ref();
-            mFxaaParamBackup.mSubpixParam = mFilterAA.mSubpixParam.ref();
-            mFxaaParamBackup.mMaxSpan = mFilterAA.mMaxSpan.ref();
-            mFxaaParamBackup.mSpanMultiply = mFilterAA.mSpanMultiply.ref();
-            mFxaaParamBackup.mSpanMinimum = mFilterAA.mSpanMinimum.ref();
-            mFxaaParamBackup.mReprojection = mFilterAA.mFxaaReprojection.ref();
-            mFxaaParamBackup.mReprojectionMoveLimit = mFilterAA.mFxaaReprojectionMoveLimit.ref();
-            mFxaaParamBackup.mDepthMaskFunc = mFilterAA.mDepthMaskFunc.ref();
-            mFxaaParamBackup.mDepthMaskReference = mFilterAA.mDepthMaskReference.ref();
-            mFilterAaFlags |= FilterAaFlag_StressTestActive;
-        }
-
-        // The stress test keeps the scene's FXAA parameters except for the two qualities it
-        // replaces with the values that stress the GPU the most.
-        mFilterAA.mFxaaDetectEdgeQuality = 2;
-        mFilterAA.mFxaaFetchTextureQuality = 6;
-        mFilterAA.mSubpixParam = mFxaaParamBackup.mSubpixParam;
-        mFilterAA.mMaxSpan = mFxaaParamBackup.mMaxSpan;
-        mFilterAA.mSpanMultiply = mFxaaParamBackup.mSpanMultiply;
-        mFilterAA.mSpanMinimum = mFxaaParamBackup.mSpanMinimum;
-        mFilterAA.mFxaaReprojection = mFxaaParamBackup.mReprojection;
-        mFilterAA.mFxaaReprojectionMoveLimit = mFxaaParamBackup.mReprojectionMoveLimit;
-        mFilterAA.mDepthMaskFunc = mFxaaParamBackup.mDepthMaskFunc;
-        mFilterAA.mDepthMaskReference = mFxaaParamBackup.mDepthMaskReference;
-    } else if ((mFilterAaFlags & FilterAaFlag_StressTestActive) != 0 ||
-               (analyzer != nullptr && (analyzer->getStatusFlags() & 1) != 0 &&
-                analyzer->isFxaaEnabled())) {
-        // The stress test is over, so the scene's FXAA parameters are restored. The stress
-        // analyzer keeps driving the FXAA strength while it still tests the anti-aliasing.
-        mFilterAaFlags &= ~FilterAaFlag_StressTestActive;
-        mFilterAA.mFxaaDetectEdgeQuality = mFxaaParamBackup.mDetectEdgeQuality;
-        mFilterAA.mFxaaFetchTextureQuality = mFxaaParamBackup.mFetchTextureQuality;
-        mFilterAA.mSubpixParam = mFxaaParamBackup.mSubpixParam;
-        mFilterAA.mMaxSpan = mFxaaParamBackup.mMaxSpan;
-        mFilterAA.mSpanMultiply = mFxaaParamBackup.mSpanMultiply;
-        mFilterAA.mSpanMinimum = mFxaaParamBackup.mSpanMinimum;
-        mFilterAA.mFxaaReprojection = mFxaaParamBackup.mReprojection;
-        mFilterAA.mFxaaReprojectionMoveLimit = mFxaaParamBackup.mReprojectionMoveLimit;
-        mFilterAA.mDepthMaskFunc = mFxaaParamBackup.mDepthMaskFunc;
-        mFilterAA.mDepthMaskReference = mFxaaParamBackup.mDepthMaskReference;
-
-        if (analyzer != nullptr && (analyzer->getStatusFlags() & 1) != 0 &&
-            analyzer->isFxaaEnabled()) {
-            mFilterAA.mFxaaStressValue = analyzer->getFxaaValue();
-            mFilterAaFlags |= FilterAaFlag_StressTestActive;
-        }
-    }
-
-    // Linear lighting without HDR needs the filter to convert to gamma space; the HDR pipeline
-    // does that itself.
-    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::HDR))
-        mFilterAA.mLinearLightingEnable = false;
-    else
-        mFilterAA.mLinearLightingEnable = mConfig->isLinearLightingEnable();
-}
-
 void ModelSceneBuffer::calcView(agl::DrawContext* draw_context, ModelSceneContext* scene_context,
                                 const agl::RenderBuffer& render_buffer, bool drc,
                                 bool debug_clear_color, bool flag,
@@ -289,7 +226,7 @@ void ModelSceneBuffer::calcView(agl::DrawContext* draw_context, ModelSceneContex
         // The DRC command buffer path drives the anti-aliasing, so the GPU stress test's FXAA
         // strength is not used.
     } else if (config->isFeatureEnabled(ModelSceneConfig::Feature::FilterAA) &&
-               mFilterAA.mEnable.ref() && mFilterAA.mFxaaStressValue > 0.0f) {
+               mFilterAA.mEnable.ref() && mFilterAA.mAlphaRatio > 0.0f) {
         stress_bits = 2;
     }
 
