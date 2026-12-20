@@ -119,6 +119,8 @@ public:
     void stopRecoverLoopAnim(f32 frame);
 
 private:
+    friend class ScreenMainScreen3D;
+
     /// Opens or closes the gauge's layout depending on whether the gauge should be shown.
     void updateLayoutVisibility();
 

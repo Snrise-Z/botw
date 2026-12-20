@@ -1,4 +1,3 @@
-#define MESSAGE_SENDER_PLAYER_AREA_IN_OUT_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/Action/actionPlayerAreaInOutSendMessage.h"
 
 #include "Game/Actor/Area/AreaLocationMgr.h"
@@ -99,8 +98,6 @@ bool PlayerAreaInOutSendMessage::isIgnoredActor(ksys::act::ActorLinkConstDataAcc
 void PlayerAreaInOutSendMessage::calc_() {
     AreaInOutSendMessage::calc_();
 }
-
-MessageSenderPlayerAreaInOut::~MessageSenderPlayerAreaInOut() = default;
 
 void* MessageSenderPlayerAreaInOut::getUserData() {
     return &mPayload;

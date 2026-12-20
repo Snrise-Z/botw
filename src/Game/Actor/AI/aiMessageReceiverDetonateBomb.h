@@ -15,7 +15,9 @@ public:
     // Declared before the destructor so that receive() remains the key function and the vtable is
     // emitted in this class's own translation unit only.
     bool receive(const ksys::Message& message) override;
-    ~MessageReceiverDetonateBomb() override;
+    // User-provided so that clang emits this class's own destructor instead of reusing the
+    // identical destructor of the base class; the body itself does nothing.
+    ~MessageReceiverDetonateBomb() override { (void)this; }
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverDetonateBomb, 0x38);
 
