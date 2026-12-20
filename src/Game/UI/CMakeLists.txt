@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
   uiCheckAnimPart.h
   uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
+  uiCountSoundLinkEventPairMaybe.h
   uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
@@ -223,6 +224,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenRupee.cpp
+  uiScreenRupee.h
   uiScreenShopBG.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h

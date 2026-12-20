@@ -13,6 +13,7 @@ public:
     virtual ~GameSceneStatus();
 
     void setIsTitleMonitoringOrDemo(bool value);
+    bool isTitleMonitoringOrDemo() const { return mIsTitleMonitoringOrDemo; }
     void setIsGameplayStage(bool value);
     bool getField2B() const;
     bool isPanicBloodMoon() const;

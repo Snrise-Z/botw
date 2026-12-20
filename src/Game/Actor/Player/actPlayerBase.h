@@ -177,6 +177,8 @@ public:
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player referenced by @a accessor is currently in the bow shoot state.
+    static bool isInBowShootState(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is charging an attack (0x710084f030).
     static bool isDoingChargeAttack(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player's spin attack is active (0x710084e8a8).
