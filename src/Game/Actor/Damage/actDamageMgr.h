@@ -14,6 +14,10 @@ namespace ksys::res {
 class DamageParam;
 }
 
+namespace gsys {
+class Model;
+}
+
 namespace uking::act {
 
 class SensorAttackInfo;
@@ -21,6 +25,13 @@ class SensorAttackInfo;
 /// The stasis rune's damage bookkeeping for a single actor.
 /// Its layout is not modelled yet; it is only ever used through a pointer.
 class StasisDamageRecord;
+
+/// Resets the stasis damage record @a record.
+/// The body (0x71006d99f4) has not been decompiled yet; only its signature is known.
+void resetStasisDamageRecord(StasisDamageRecord* record);
+/// Resets the stasis flash colour of @a model.
+/// The body (0x71006da8e4) has not been decompiled yet; only its signature is known.
+void resetStasisFlashColor(StasisDamageRecord* record, gsys::Model* model);
 
 bool isAttackSpHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, u32 flags);
 f32 getAttackSpHitDamageRatio(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);

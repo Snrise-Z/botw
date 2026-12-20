@@ -119,6 +119,9 @@ public:
     /// Whether the rune is active (aiming); bit 4 of the state flags.
     bool isScopeActive() const { return (mStateFlags & RuneActive) != 0; }
 
+    /// Whether the rune was put away; bit 2 of the event flags.
+    bool isRunePutAway() const { return (mEventFlags & RunePutAway) != 0; }
+
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
         RemoteBombSlotsMaybe();
