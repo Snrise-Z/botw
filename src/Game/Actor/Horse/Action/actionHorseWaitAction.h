@@ -30,6 +30,13 @@ protected:
     const bool* mIsCourbetteEnabled_s{};
     // static_param at offset 0x48
     const bool* mIsLight_s{};
+    // 0x50: frames over which the horse should stop smoothly; counts down while stopping.
+    f32 mStopTimer{};
+    // 0x54: reset when the action is entered; not read by the decompiled code yet.
+    u32 _54{};
+    // 0x58: set once the horse has finished stopping.
+    bool mIsStopped{};
 };
+KSYS_CHECK_SIZE_NX150(HorseWaitAction, 0x60);
 
 }  // namespace uking::action
