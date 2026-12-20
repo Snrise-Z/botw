@@ -129,30 +129,14 @@ class PlayerArmors;
 class Schedule;
 struct DieInfo;
 
-/// Callback object that an actor's model calls back into while its animation and world matrices
-/// are updated. Actor::createModel_ (0x71011c55a0) and Actor::createModel (0x71011d3f2c) store
-/// `&actor->mUMiiModelLink` into the model's callback field (gsys::Model+0xd8); gsys::Model then
-/// calls these virtuals with the model as the argument:
-///   - slot 0 (0x710035d9a0) before an animation is applied to the model
-///     (gsys::Model::applyAnimationTo / safeApplyAnimation / updateFromRequest_),
-///   - slot 1 (0x710035d9a4) before the model's world matrix is updated
-///     (gsys::Model::updateWorldMatrix / safeUpdateWorldMatrix / updateAnimationWorldMatrix),
-///   - slot 2 (0x7101255760) once the model's bone matrices were updated; FishRoot::ModelCallback
-///     overrides it with updateBoneMatrices (0x71003ce6a8).
-/// Slot 3 (0x71012556c8) is not a no-op in the original: it updates the actor's material animation,
-/// creates the actor's Mii model with the Mii model creator and marks the actor alive. It has not
-/// been decompiled yet, so it keeps the placeholder name.
 // FIXME: move this to a separate file and rename
 class UMiiModelLink {
 public:
     explicit UMiiModelLink(Actor* actor) : mActor(actor) {}
 
-    /// Called by the model before an animation is applied to it.
-    virtual void beforeApplyAnimation(gsys::Model* model) {}
-    /// Called by the model before its world matrix is updated.
-    virtual void beforeUpdateWorldMatrix(gsys::Model* model) {}
-    /// Called by the model once its bone matrices were updated.
-    virtual void updateBoneMatrices(gsys::Model* model) {}
+    virtual void nullsub_1074() {}
+    virtual void nullsub_1075() {}
+    virtual void nullsub_4724() {}
     virtual void nullsub_4725() {}
 
 private:
@@ -505,8 +489,7 @@ public:
     /// Forwards the job push to the second-stage job push callback.
     virtual void forwardJobPush();
     virtual bool isRideableAttached();
-    /// Writes the actor's bounding sphere center and radius. The base implementation is a no-op.
-    virtual void getBoundingSphere(sead::Vector3f* out, f32* radius);
+    virtual void nullsub_7100000870();
     virtual void releaseImpulseBaseProcLink();
     virtual void setupPhysicsUserTag();
     virtual f32 getGuardableAngle();
@@ -516,10 +499,8 @@ public:
     virtual phys::RigidBody* getActiveRigidBody();
     /// Writes the matrix the actor is positioned with into @a out.
     virtual void getPhysicsMtx(sead::Matrix34f* out);
-    /// Called after the actor's model matrix was set.
-    virtual void onSetMtx();
-    /// Puts the actor's rigid bodies into (or takes them out of) their fixed state.
-    virtual void setRigidBodiesFixed(bool fixed);
+    virtual void nullsub_710000088c();
+    virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
     /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
     virtual phys::NavMeshCharacter* getNavMeshCharacter();
@@ -539,10 +520,8 @@ public:
     virtual bool isGearMgrTarget();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
-    /// Called when the actor's fade-out sleep is cancelled, i.e. when it wakes back up.
-    virtual void onWakeUpFromFadeOutSleep();
-    /// Called after the actor's model opacity was applied.
-    virtual void onModelOpacityApplied(f32 opacity);
+    virtual void nullsub_71011c7ccc();
+    virtual void nullsub_7100000960();
     virtual bool shouldUnload(u32* out_reason);
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
@@ -598,8 +577,7 @@ public:
     /// Returns the actor's "parts" actor list, or null for actors that have no parts.
     virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
-    /// Destroys the actor's models and unloads the model resources they use.
-    virtual void destroyModels();
+    virtual void nullsub_71000009ec();
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
     /// Returns the update state that the actor system should put the actor in.
@@ -614,12 +592,9 @@ public:
     virtual void getCameraAlphaHideShallowInstant(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeep(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeepInstant(f32* alpha, s32* type);
-    /// Advances the actor's animation sequences.
-    virtual void updateAS(bool a, bool b);
-    /// Adjusts the actor's animation pose after its animation was advanced.
-    virtual void adjustAnimPose();
-    /// Updates the animation sequence keys used by the actor's animation sequences.
-    virtual void updateASKeys();
+    virtual void nullsub_7100000a00();
+    virtual void nullsub_7100000a04();
+    virtual void nullsub_7100000a08();
     virtual void forwardEventJoinRequest(void* request);
     /// Sets or clears the stasis flag and updates the actor's effects accordingly.
     virtual void setStasised(bool stasised);

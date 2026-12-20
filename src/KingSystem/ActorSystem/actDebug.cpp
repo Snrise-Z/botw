@@ -28,7 +28,7 @@ namespace ksys::act {
 SEAD_SINGLETON_DISPOSER_IMPL(ActorDebug)
 
 // NON_MATCHING: the same members are initialised with the same values, but the compiler schedules
-// the stores in a different order; the three unnamed progress handlers are stored as delegates of
+// the stores in a different order, and the delegates for the three empty handlers are built from
 // the only delegate signature that could be recovered (ActorTag*), so their tables differ too.
 ActorDebug::ActorDebug() {
     mFlags.set(Flag::Default);
@@ -37,9 +37,10 @@ ActorDebug::ActorDebug() {
     mTagName = sead::SafeString::cEmptyString;
 }
 
-// NON_MATCHING: the debug camera's layer and actor are looked up with the same calls in the same
-// order, but the compiler keeps the renderer and the two verified casts in different registers, so
-// the number of type checks and the position of the null checks differ slightly.
+// NON_MATCHING: the same calls, conditions and values are emitted, including the same type checks
+// and the same camera offset; the compiler only places the null check of the picked proc before
+// instead of after the one-time initialisation of the cast's type information, and assigns
+// different registers.
 void ActorDebug::postCalc() {
     if (auto* proc = mDebugCameraProcLink.getProc(nullptr, nullptr)) {
         if (sead::DynamicCast<Actor>(proc)) {
@@ -49,11 +50,10 @@ void ActorDebug::postCalc() {
             } else {
                 auto* actor =
                     sead::DynamicCast<Actor>(mDebugCameraProcLink.getProc(nullptr, nullptr));
-                auto* layer = renderer->getLayer(1);
-                if (layer != nullptr && sead::DynamicCast<gsys::Layer3D>(layer) != nullptr &&
-                    layer->isEnabled()) {
-                    const sead::Vector3f pos =
-                        actor->getMtx().getTranslation() + sead::Vector3f::ey * 1.3f;
+                auto* layer = agl::lyr::Renderer::instance()->getLayer(1);
+                if (sead::DynamicCast<gsys::Layer3D>(layer) != nullptr && layer->isEnabled()) {
+                    const sead::Vector3f offset{0.0f, 1.3f, 0.0f};
+                    const sead::Vector3f pos = actor->getMtx().getTranslation() + offset;
                     layer->setBoundDebugCameraAt(pos);
                 }
             }

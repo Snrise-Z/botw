@@ -24,7 +24,6 @@ class Object;
 
 namespace ksys::act {
 
-class Actor;
 class ActorDebugBoard;
 class BaseProc;
 class DebugModelMgr;
@@ -67,7 +66,8 @@ public:
         Default = 0x20000000 | 0x100000 | 0x80000 | 0x40000 | 0x20000 | 0x10000 | 0x8000,
     };
 
-    /// A request that is handled at the end of postCalc(); set from the debug menu.
+    /// A request that postCalc() handles. Only postCalc() reads mRequest; no decompiled function
+    /// writes it yet.
     enum class Request : s32 {
         None = 0,
         /// Clears the request without touching any actor.
@@ -105,101 +105,80 @@ private:
     /// Invoked through mMainDelegate for every actor tag: collects the debug information of the
     /// tag's actor and fills in the debug text board.
     void main(ActorTag* tag);
-    /// Callbacks handed to the debug text board. They do nothing; the board invokes them for
-    /// entries that were registered with a progress delegate.
+    /// Empty handlers that the board delegates are constructed with.
     void onActorTagA(ActorTag* tag) {}
     void onActorTagB(ActorTag* tag) {}
     void onActorTagC(ActorTag* tag) {}
 
 public:
-    /// The actor that was picked in the debug menu, or nullptr. Not read by any decompiled
-    /// function yet.
-    Actor* mPickedActor = nullptr;    // 0x28
-    sead::TypedBitFlag<Flag> mFlags;  // 0x30
-    /// Not read by any decompiled function yet.
-    u32 mUnused34 = 0;  // 0x34
-    /// Not read by any decompiled function yet.
-    sead::Vector2f mUnused38{sead::Vector2f::zero};  // 0x38
-    /// Not read by any decompiled function yet.
-    u32 mUnused40 = 0;  // 0x40
+    BaseProc* _28 = nullptr;                   // 0x28: written by main(), never read
+    sead::TypedBitFlag<Flag> mFlags;           // 0x30
+    u32 _34 = 0;                               // 0x34: never read
+    sead::Vector2f _38{sead::Vector2f::zero};  // 0x38: never read
+    u32 _40 = 0;                               // 0x40: never read
     /// Text buffer that the debug text of the picked actor is written to.
     sead::FixedSafeString<256> mText;  // 0x48
-    /// Not read by any decompiled function yet.
-    s32 mUnused160 = 0;  // 0x160
-    /// Not read by any decompiled function yet.
-    s32 mUnused164 = 0;  // 0x164
-    /// Heap that the debug board and the debug model manager are allocated on.
-    sead::Heap* mHeap = nullptr;  // 0x168
+    s32 _160 = 0;                      // 0x160: never read
+    s32 _164 = 0;                      // 0x164: never read
+    /// Heap that the debug board and the debug model manager are allocated on. Only written by
+    /// ActorDebug::init, so the constructor leaves it uninitialised.
+    sead::Heap* mHeap;  // 0x168
     /// Proc names are matched against this substring before any link tag text is drawn.
     sead::FixedSafeString<256> mNameFilter;  // 0x170
     /// Manages the models that the link tag debug text is drawn for.
     DebugModelMgr* mModelMgr = nullptr;  // 0x288
     /// Link to the actor that the debug information is shown for.
     BaseProcLink mPickedProcLink;  // 0x290
-    /// Map object that belongs to mPickedActor. Not read by any decompiled function yet.
+    /// Map object that belongs to the picked proc. Not read by any decompiled function yet.
     map::Object* mPickedObject = nullptr;  // 0x2a0
-    /// Not read by any decompiled function yet.
-    s32 mUnused2a8 = -1;  // 0x2a8
+    s32 _2a8 = -1;                         // 0x2a8: never read
     /// Minimum ratio of the camera distance to an object's bounding radius for it to be counted
     /// as a far model.
     f32 mFarModelDistanceRatio = 40.0f;  // 0x2ac
     /// Number of placement objects that are far enough to count as far models.
-    s32 mFarModelCount = 0;  // 0x2b0
-    /// Not read by any decompiled function yet.
-    sead::FixedSafeString<64> mUnused2b8;  // 0x2b8
-    f32 mDispDistanceMultiplier = 1.0f;    // 0x310
+    s32 mFarModelCount = 0;              // 0x2b0
+    sead::FixedSafeString<64> _2b8;      // 0x2b8: never read
+    f32 mDispDistanceMultiplier = 1.0f;  // 0x310
     /// Invoked for every actor tag.
     sead::Delegate1<ActorDebug, ActorTag*> mMainDelegate{this, &ActorDebug::main};  // 0x318
-    /// Progress delegates handed to the debug text board.
+    /// Delegates that are constructed with the empty handlers onActorTagA/B/C (at 0x7100d29a98,
+    /// 0x7100d29a9c and 0x7100d29aa0). Only mBoardDelegateA is known to be handed to
+    /// ksys::actorDebugAddBoard by main(); the roles of the other two are unknown.
     sead::Delegate1<ActorDebug, ActorTag*> mBoardDelegateA{this,
                                                            &ActorDebug::onActorTagA};  // 0x338
     sead::Delegate1<ActorDebug, ActorTag*> mBoardDelegateB{this,
                                                            &ActorDebug::onActorTagB};  // 0x358
     sead::Delegate1<ActorDebug, ActorTag*> mBoardDelegateC{this,
                                                            &ActorDebug::onActorTagC};  // 0x378
-    /// Not read by any decompiled function yet.
-    u32 mUnused398 = 0;  // 0x398
-    /// Not read by any decompiled function yet.
-    u64 mUnused3a0 = 0;  // 0x3a0
-    /// Not read by any decompiled function yet.
-    u32 mUnused3a8 = 0;  // 0x3a8
+    u32 _398 = 0;  // 0x398: never read
+    u64 _3a0 = 0;  // 0x3a0: never read
+    u32 _3a8 = 0;  // 0x3a8: never read
     /// Link to the actor that the debug camera is attached to.
     BaseProcLink mDebugCameraProcLink;  // 0x3b0
-    /// Not read by any decompiled function yet.
-    s32 mUnused3c0 = -1;  // 0x3c0
+    s32 _3c0 = -1;                      // 0x3c0: never read
     /// Profile selected for the filtered link tag debug text, or -1 when no profile is selected.
     s32 mProfileId = -1;  // 0x3c4
     /// Debug text board; not created by any decompiled function yet.
-    ActorDebugBoard* mBoard;  // 0x3c8
-    /// The actors of the actor tag that main() was last invoked for.
-    BaseProc* mTagProcA = nullptr;  // 0x3d0
-    /// The actors of the actor tag that main() was last invoked for.
-    BaseProc* mTagProcB = nullptr;  // 0x3d8
+    ActorDebugBoard* mBoard;      // 0x3c8
+    BaseProc* _3d0 = nullptr;     // 0x3d0: written by main(), never read
+    map::Object* _3d8 = nullptr;  // 0x3d8: set by main(), never read
     /// Reset to an empty string by main(). Not read by any decompiled function yet.
     sead::SafeString mTagName;  // 0x3e0
     /// Reset to the origin by main(). Not read by any decompiled function yet.
-    sead::Vector3f mTagPos;  // 0x3f0
-    /// Not read by any decompiled function yet.
-    u32 mUnused3fc = 0;  // 0x3fc
-    /// Not read by any decompiled function yet.
-    bool mUnused400 = true;  // 0x400
-    /// Not read by any decompiled function yet.
-    bool mUnused401 = false;  // 0x401
-    /// Not read by any decompiled function yet.
-    bool mUnused402 = false;  // 0x402
-    /// Not read by any decompiled function yet.
-    f32 mUnused404 = 0.004f;  // 0x404
-    /// Not read by any decompiled function yet.
-    s32 mUnused408 = 100;              // 0x408
+    sead::Vector3f mTagPos;            // 0x3f0
+    u32 _3fc = 0;                      // 0x3fc: never read
+    bool _400 = true;                  // 0x400: never read
+    bool _401 = false;                 // 0x401: never read
+    bool _402 = false;                 // 0x402: never read
+    f32 _404 = 0.004f;                 // 0x404: never read
+    s32 _408 = 100;                    // 0x408: never read
     Request mRequest = Request::None;  // 0x40c
     /// Bitmap of the profiles that are enabled; bit i of word i / 32 belongs to profile i.
     sead::SafeArray<u32, 4> mProfileBitmap{};  // 0x410
     /// Whether every profile is enabled, ignoring mProfileBitmap.
     bool mEnableAllProfiles = true;  // 0x420
-    /// Not read by any decompiled function yet.
-    s32 mUnused424 = 0;  // 0x424
-    /// Not read by any decompiled function yet.
-    u8 _428[8];  // 0x428
+    s32 _424 = 0;                    // 0x424: never read
+    u8 _428[8];                      // 0x428: never read
 };
 KSYS_CHECK_SIZE_NX150(ActorDebug, 0x430);
 

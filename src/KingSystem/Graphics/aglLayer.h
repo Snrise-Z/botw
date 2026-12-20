@@ -77,7 +77,7 @@ public:
 
     void setEnable(bool enable);
 
-    /// Whether the debug camera that is bound to this layer is placed at the given position.
+    /// Sets the position that the debug camera bound to this layer is placed at.
     void setBoundDebugCameraAt(const sead::Vector3f& pos);
 
     /// Whether the layer is enabled; see setEnable().
