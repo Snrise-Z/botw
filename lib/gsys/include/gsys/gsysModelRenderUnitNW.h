@@ -55,7 +55,7 @@ public:
 
     nn::g3d::MaterialObj* getMatObj() const;
     void setPolygonCtrl(u32 polygon_ctrl);
-    void calcDisplayList(int lod);
+    u8 calcDisplayList(int lod);
     void activateInstance(agl::DrawContext* context, const ModelShaderProgram& shader_program,
                           const agl::g3d::ModelShaderSampler* sampler, int mesh_index,
                           int lod) const;
