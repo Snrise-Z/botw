@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns whether the child that handles the battle state was changed.
+    virtual bool tryChangeChildInBattle();
+
 protected:
     // static_param at offset 0x38
     const int* mSurpriseAttackPer_s{};

@@ -6,6 +6,7 @@
 
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actYawIdx.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
@@ -148,7 +149,10 @@ public:
     void setFacingYawIdx(const u32* yaw_idx);
 
     /// @return the angle index of the direction the player is currently facing.
-    s32 getFacingYawIdx() const;
+    YawIdx getFacingYawIdx() const;
+
+    /// Rotates the player's yaw matrix by the yaw index @a yaw with no pitch or roll.
+    void rotateYawMtxByYaw(const s32* yaw);
 
     /// Applies the pending weapon throw state to the weapon the player is holding.
     void updateWeaponThrow();
@@ -282,7 +286,13 @@ public:
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f
 
-    u8 _2080[0x20bc - 0x2080];  // 0x2080
+    u8 _2080[0x2098 - 0x2080];  // 0x2080
+
+    /// Stamina auto-recover rate applied while the player sits; driven by the SitWait action's
+    /// AutoRecoverRate parameter and reset to the default of 1.0 when the action leaves.
+    f32 mStaminaAutoRecoverRate;  // 0x2098
+
+    u8 _209c[0x20bc - 0x209c];  // 0x209c
 
     /// Speed the player climbs a waterfall at.
     ksys::VFRValue mWaterFallClimbSpeed;  // 0x20bc

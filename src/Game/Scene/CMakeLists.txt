@@ -3,6 +3,8 @@ target_sources(uking PRIVATE
   ControllerCalcModeSelector.h
   MainFieldDungeonStageBinder.cpp
   MainFieldDungeonStageBinder.h
+  openWorldStage.cpp
+  openWorldStage.h
   Stage.h
   StageArg.h
   StageBase.h
