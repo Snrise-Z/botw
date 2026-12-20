@@ -48,8 +48,8 @@ namespace uking {
 void initMapStaticResources(sead::Heap* heap);
 void initBehaviorFactories();
 
-void changeSceneImpl(void* arg0, void* arg1, s32 arg2, s32 arg3);
-void (*sChangeSceneImpl)(void*, void*, s32, s32);
+void changeSceneImpl(void* map_name, void* pos_name, s32 start_type, s32 is_stage_select);
+void (*sChangeSceneImpl)(void* map_name, void* pos_name, s32 start_type, s32 is_stage_select);
 
 namespace act {
 bool checkActorHasTagCanGetPouchCb(void* actor);
