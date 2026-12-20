@@ -4,6 +4,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include <xlink2/xlink2HandleSLink.h>
 
 #include "Game/Actor/Player/actIPlayer.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
@@ -27,6 +28,14 @@ class SystemGroupHandler;
 
 namespace uking {
 
+/// The five carried-item hashes that feed the motorcycle energy calculation together with the
+/// energy they produce.
+struct MotorcycleEnergy {
+    u32 item_hashes[5];  // 0x00
+    f32 energy = 0;      // 0x14
+};
+KSYS_CHECK_SIZE_NX150(MotorcycleEnergy, 0x18);
+
 class MotorcycleMgr {
     MotorcycleMgr() = default;
     SEAD_SINGLETON_DISPOSER(MotorcycleMgr)
@@ -49,8 +58,9 @@ public:
     /// Returns the energy granted by the items currently carried by the player.
     f32 calcMotorcycleEnergyFromCarriedItems();
 
-    /// Returns the energy granted by the five item hashes, caching the result on the manager.
-    f32 calcMotorcycleEnergyFromItemHashes(u32* item_hashes);
+    /// Computes the energy granted by the five item hashes, caches the hashes and the result on
+    /// the manager and writes the energy to @a energy.
+    f32 calcMotorcycleEnergyFromItemHashes(MotorcycleEnergy* energy);
 
     /// @return whether @a actor is the player that is currently riding the motorcycle.
     bool checkIsActorRidingMotorcycle(ksys::act::Actor* actor);
@@ -77,6 +87,26 @@ public:
     /// Writes the motorcycle's main body matrix to @a mtx.
     /// @return whether the motorcycle exists.
     bool getMotorcycleMainBodyMtx(sead::Matrix34f* mtx);
+
+    /// Writes the motorcycle's position to @a out.
+    /// @return whether the motorcycle exists.
+    bool getMotorcyclePos(sead::Vector3f* out);
+
+    /// Plays the sound that announces the spawn position the player is currently looking at.
+    void playAppearPointSounds();
+
+    /// Searches for a spawn position in front of @a player and stores it on the manager.
+    /// @return whether the position may be used to spawn the motorcycle.
+    bool prepareNewSpawn(uking::act::IPlayer* player);
+
+    /// Sets ActorFlag::IsExcludedFromEvents on the motorcycle actor.
+    void setMotorcycleExcludedFromEvents();
+
+    /// Forwards the event join request @a request to the motorcycle actor.
+    void forwardEventJoinRequestToMotorcycle(void* request);
+
+    /// @return whether @a actor is the motorcycle actor referenced by the manager.
+    bool isMotorcycle(ksys::act::Actor* actor);
 
     /// @return whether gauge animation frames saved by the energy meter screen are available.
     bool hasSavedGaugeAnimFrames() const { return mHasSavedGaugeAnimFrames; }
@@ -136,6 +166,17 @@ private:
     bool spawnMotorcycle_x_6(const sead::Vector3f& pos, sead::Vector3f* dir,
                              ksys::phys::InstanceSet* instance_set);
 
+    /// Casts a ray in front of the player to find a spawn position. Writes the position to
+    /// @a out_pos and the ground normal to @a out_normal.
+    /// @return whether the spawn position is prohibited (a wall was hit or no ground was found).
+    bool findSpawnPosInFrontOfPlayer(sead::Vector3f* out_pos, sead::Vector3f* out_normal);
+
+    /// The handle of the spawn preview sound, which shares its storage with the last word of
+    /// mSpawnMarkerEffect and the spawn query word that follows it.
+    xlink2::HandleSLink& previewSLink() {
+        return reinterpret_cast<xlink2::HandleSLink&>(mSpawnMarkerEffect.words[4]);
+    }
+
     ksys::act::BaseProcLink mProcLink;  // 0x28
     f32 mEnergy = 1000.0f;              // 0x38
     u32 mEnergyFlags = -1;              // 0x3c
@@ -143,10 +184,10 @@ private:
     ksys::gdt::Manager::ReinitSignal::Slot mReinitSlot{
         this, &MotorcycleMgr::setMotorcycleEnergyIter};  // 0x40
 
-    u64 _b0 = 0;             // 0xb0
-    u64 _b8 = 0;             // 0xb8
-    u64 _c0 = 0;             // 0xc0
-    f32 mPendingEnergy = 0;  // 0xc8
+    /// The item hashes of the last energy calculation and its result, cached so that repeated
+    /// calculations with the same carried items do not look up the actor parameters again.
+    MotorcycleEnergy mSavedEnergy{};  // 0xb0
+    f32 mPendingEnergy = 0;           // 0xc8
 
     /// The motorcycle chassis rigid body, used for the spawn space casts.
     ksys::phys::CapsuleRigidBody* mBody = nullptr;  // 0xd0
@@ -165,8 +206,8 @@ private:
 
     u32 _144;  // 0x144
 
-    /// The spawn-marker effect (0x148) followed by one word used by the spawn query. The
-    /// constructor zeroes the whole region as words, so both views are exposed.
+    /// The spawn-marker effect and the preview sound event's handle. The constructor zeroes the
+    /// whole region as words, so the raw view is exposed as well.
     union SpawnMarkerEffect {
         eft::Effect effect;
         u64 words[5];
@@ -177,13 +218,16 @@ private:
     SpawnMarkerEffect mSpawnMarkerEffect;  // 0x148
     u32 _170 = 0;                          // 0x170
     u32 _174;                              // 0x174
-    u16 _178 = 0;                          // 0x178
-    u8 _17a = 1;                           // 0x17a
+    u8 _178 = 0;                           // 0x178
+    /// Set when a spawn position has been previewed and its sound still has to be played.
+    u8 mAppearPointDecidePending = 0;  // 0x179
+    /// Whether the "BikeAppearPointDecide" sound should be played.
+    u8 mAppearPointDecideSoundEnabled = 1;  // 0x17a
     /// Set while the Master Cycle Zero actor has been spawned.
     bool mIsMotorcycleActive = false;  // 0x17b
     u8 _17c = 0;                       // 0x17c
-    /// Set by findSpawnPosInFrontOfPlayer when the spawn position is on a ground contact layer.
-    bool mSpawnPosOnGroundMaybe = false;                       // 0x17d
+    /// Set by findSpawnPosInFrontOfPlayer when the spawn position is on a water contact layer.
+    bool mSpawnPosOnWaterMaybe = false;                        // 0x17d
     SpawnQueryState mSpawnQueryState = SpawnQueryState::Idle;  // 0x17e
     /// Whether the spawn position and area allow the motorcycle to be spawned.
     /// 0 means allowed, 1 means prohibited and -1 means no spawn position was found.
