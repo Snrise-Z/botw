@@ -41,6 +41,14 @@ public:
     };
 
     static FixedCs* make(const Param& param, sead::Heap* heap);
+    /// Creates a fixed constraint with no bodies and the default parameters
+    /// (0x7100f6d358).
+    static FixedCs* make(sead::Heap* heap);
+
+    /// Sets the transforms of the constraint's two bodies and of its attachment frame in world
+    /// space (0x7100f6d420).
+    void setInWorldSpace(const sead::Matrix34f& mtx_a, const sead::Matrix34f& mtx_b,
+                         const sead::Matrix34f& mtx_frame);
 
     /// Sets the transforms of the constraint's two bodies in body space (0x7100f6d6d8).
     void setInBodySpace(const sead::Matrix34f& mtxA, const sead::Matrix34f& mtxB);

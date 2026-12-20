@@ -4,6 +4,7 @@
 #include <common/aglRenderBuffer.h>
 
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
+#include "KingSystem/Graphics/gsysLayer3D.h"
 #include "gsys/gsysGBuffer.h"
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelRenderContext.h"
@@ -198,6 +199,56 @@ void ModelSceneBuffer::preCalcView(ModelSceneContext* context) {
 
 void ModelSceneBuffer::updateFrame() {
     mFrameRateControlBuffer.updateFrame();
+}
+
+void ModelSceneBuffer::calcView(agl::DrawContext* draw_context, ModelSceneContext* scene_context,
+                                const agl::RenderBuffer& render_buffer, bool drc,
+                                bool debug_clear_color, bool flag,
+                                const GPUStressAnalyzer* analyzer) const {
+    mFrameRateControlBuffer.update(draw_context, scene_context->mViewIndex, render_buffer,
+                                   *scene_context->ModelRenderContext::mViewport);
+
+    if (mFrameRateControlBuffer.getFrame(scene_context->mViewIndex).mState ==
+        agl::fctr::FrameRateControlBuffer::State::cState_UseBuffer)
+        return;
+
+    Layer3D* layer = scene_context->mLayer;
+    const ModelSceneConfig* config = mConfig;
+    const u32 hdr = config->isFeatureEnabled(ModelSceneConfig::Feature::HDR);
+    u8 display_type = layer->mForcedDisplayType;
+    if (display_type == 0xff)
+        display_type = layer->mDisplayType;
+
+    u32 stress_bits = 0;
+    if (display_type != 0 && (mRenderFlags & RenderFlag_Drc) != 0 &&
+        !config->isEnableDrcFilterAa()) {
+        // The DRC command buffer path drives the anti-aliasing, so the GPU stress test's FXAA
+        // strength is not used.
+    } else if (config->isFeatureEnabled(ModelSceneConfig::Feature::FilterAA) &&
+               mFilterAA.mEnable.ref() && mFilterAA.mAlphaRatio > 0.0f) {
+        stress_bits = 2;
+    }
+
+    u32 flags = (drc ? 4 : 0) | (debug_clear_color ? 8 : 0);
+    flags |= hdr;
+    flags |= stress_bits;
+
+    // A layer that renders into its own texture draws into that texture's render buffer instead
+    // of the scene's viewport.
+    const agl::cull::ViewFrustumCulling* culling = &scene_context->mViews[0].mCulling;
+    mRenderBufferContext->update(scene_context->mViewIndex, render_buffer,
+                                 layer->mHasOwnTexture != 0 ?
+                                     sead::Viewport(layer->mLayerTexture.getRenderBuffer()) :
+                                     *scene_context->ModelRenderContext::mViewport,
+                                 culling, flags, analyzer);
+
+    if (flag) {
+        scene_context->mFrameBuffer = &mRenderBufferContext->getContext(scene_context->mViewIndex)
+                                           .mBufferData[0]
+                                           .mRenderBuffer;
+        scene_context->ModelRenderContext::mViewport =
+            &mRenderBufferContext->getContext(scene_context->mViewIndex).mBufferData[0].mViewport;
+    }
 }
 
 void ModelSceneBuffer::drawGBufferParticle(agl::DrawContext* draw_context,

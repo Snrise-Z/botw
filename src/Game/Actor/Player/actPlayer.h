@@ -357,6 +357,10 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(Player, 0x2ec0);
 
+/// Returns the slot index of the player's equipped shield. The original implementation always
+/// returns 1.
+s32 getPlayerShieldSlotIndex(Player* player);
+
 /// Empty hooks called at the end of a player action's calc_ and leave_ while the player is
 /// riding a horse (guarded by Player::isRidingHorse()). The original functions have no body, so
 /// the names are inferred from their call sites.

@@ -44,6 +44,7 @@ target_sources(uking PRIVATE
   actCameraActorHolder.h
   actCarriedData.cpp
   actCarriedData.h
+  actCarriedDataConstraint.cpp
   actCarriedDataConstraint.h
   actCarriedUtils.h
   actChemicalElementObserver.cpp
@@ -103,8 +104,15 @@ target_sources(uking PRIVATE
   actLineBeam.cpp
   actLineBeam.h
   actLodNoCountTimer.h
+  actLynelMoveParam.cpp
+  actLynelMoveParam.h
   actMapConst.cpp
   actMapConst.h
+  actMapConstActive.cpp
+  actMapConstPassive.cpp
+  actMapConstPassiveBase.cpp
+  actMessage3DText.cpp
+  actMessage3DText.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h

@@ -102,6 +102,14 @@ getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLa
 /// The body (0x710072c1b4) has not been decompiled yet; only its signature is known.
 void setCharacterControllerFrontDir(ksys::phys::CharacterController* cc, const sead::Vector3f& dir);
 
+/// Sets the gravity factor of @a actor's character controller, or of its main rigid body when the
+/// actor has no character controller (0x710072dc9c).
+void setActorGravityFactor(ksys::act::Actor* actor, f32 gravity_factor);
+
+/// Applies @a impulse to @a actor's character controller if it has one, or to the actor's main
+/// rigid body otherwise (0x7100ee5aa8).
+void applyImpulseToActor(ksys::act::Actor* actor, const sead::Vector3f& impulse);
+
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
 bool isRuneAiming(const ksys::act::Actor* actor);
@@ -1071,6 +1079,11 @@ void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_pa
 /// actor's XLink effects when it is not hidden.
 /// The body (0x71002c65c8) has not been decompiled yet; only its signature is known.
 void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_parts);
+
+/// Returns the pointer stored in @a actor's AI tree variable @a key, or nullptr if the actor has
+/// no AI or the variable does not exist.
+/// The body (0x710073d4d4) has not been decompiled yet; only its signature is known.
+void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key);
 
 }  // namespace uking::act
 

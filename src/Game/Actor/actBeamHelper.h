@@ -67,4 +67,13 @@ void sendBeamStopMessage(BeamHelper* helper, bool on_processing_thread);
 /// The empty function at 0x71006f3a6c; the beam actions call it at the end of their calc step.
 void updateBeamActor(BeamHelper* helper);
 
+/// Requests a collision group sync for the beam actor created for @a helper. Not decompiled yet
+/// (0x71006f3b84).
+void requestLinkedBeamCollisionGroupSyncMaybe(BeamHelper* helper);
+
+/// Registers the beam actor created for @a helper in the sound shielding area that @a actor is
+/// in; the result is cached in the helper so it is only checked once. Not decompiled yet
+/// (0x71006f38a4).
+bool registerBeamActorInSoundShieldingArea(BeamHelper* helper, ksys::act::Actor* actor);
+
 }  // namespace uking::act
