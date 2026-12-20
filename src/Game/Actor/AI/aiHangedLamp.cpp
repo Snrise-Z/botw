@@ -43,9 +43,11 @@ void HangedLamp::loadParams_() {
     getStaticParam(&mDisableImpulseByArrow_s, "DisableImpulseByArrow");
 }
 
-void HangedLamp::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
-    // a1 is the damage, a5 the damage type and a6 the damage information object.
-    if (static_cast<s32>(*a1) < 1)
+void HangedLamp::DamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                      u32* reaction_type, u32* damage_type, u64 damage_info) {
+    // damage holds the damage amount, damage_type the damage type and damage_info the damage
+    // information object.
+    if (static_cast<s32>(*damage) < 1)
         return;
 
     auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
@@ -61,11 +63,11 @@ void HangedLamp::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a
         return;
 
     // Clear the damage and the damage type so that the hit is ignored.
-    *a1 = 0;
-    *a5 = -1;
+    *damage = 0;
+    *damage_type = -1;
 
-    auto* struct20 =
-        sead::DynamicCast<uking::act::Struct20>(reinterpret_cast<ksys::act::Struct20Base*>(a6));
+    auto* struct20 = sead::DynamicCast<uking::act::Struct20>(
+        reinterpret_cast<ksys::act::Struct20Base*>(damage_info));
     if (struct20)
         struct20->mField_8 = 0;
 }
