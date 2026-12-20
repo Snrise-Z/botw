@@ -15,8 +15,10 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
-protected:
+    bool shouldChangeToReaction() override;
 };
+KSYS_CHECK_SIZE_NX150(BeeSwarmRoot, 0x1e8);
 
 }  // namespace uking::ai

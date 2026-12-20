@@ -17,8 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToExplode() override;
+
     // aitree_variable at offset 0x58
     bool* mIsReflectThrownBullet_a{};
 };
+KSYS_CHECK_SIZE_NX150(BeamExplodeEitherHit, 0x60);
 
 }  // namespace uking::ai
