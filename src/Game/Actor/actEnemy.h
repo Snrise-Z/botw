@@ -21,6 +21,7 @@
 #include "Game/Actor/actEnemyAttackInterval.h"
 #include "Game/Actor/actEnemyEyeLidBones.h"
 #include "Game/Actor/actHorseRideInfo.h"
+#include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actTargetInfo.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
@@ -215,25 +216,17 @@ public:
     bool checkNecklaceFlag(s32 flag) const;
 
 private:
-    /// A link to another actor together with two flags.
-    struct ProcLinkSlot {
-        /* 0x00 */ ksys::act::BaseProcLink mLink;
-        /* 0x10 */ u16 mFlags = 0;
-        /* 0x12 */ u8 mFlag = 0;
-    };
-    KSYS_CHECK_SIZE_NX150(ProcLinkSlot, 0x18);
-
     /* 0x0c30 */ u8 _c30[0x08];
     /* 0x0c38 */ u32 mNumWeaponSlots{};
     /* 0x0c40 */ ksys::act::BaseProcLink* mWeaponSlots{};
     /* 0x0c48 */ TargetInfo mTargetInfo;
     /* 0x0ce8 */ u8 _ce8[0x88];
 
-    /// Back-pointer to this enemy.
-    /* 0x0d70 */ Enemy* mSelf = this;
-    /* 0x0d78 */ ProcLinkSlot mProcLinkSlots[6]{};
-
 public:
+    /// The actors the enemy has noticed, together with the flags they were noticed for. The
+    /// first eight bytes of the storage hold the enemy's back-pointer to itself.
+    /* 0x0d70 */ uking::act::NoticedActorLinks mNoticedActorLinks{};
+
     /// Link to the actor the enemy is currently interested in, used together with the target
     /// info to pick which actor to react to.
     /* 0x0e08 */ ksys::act::BaseProcLink mInterestTargetLink;

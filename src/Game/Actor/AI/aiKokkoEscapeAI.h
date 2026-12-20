@@ -17,6 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void addEscapeChildParams(ksys::act::ai::InlineParamPack* params) override;
+
+    /// Whether the escape child should be told that the Kokko jumps.
+    bool mIsJump{true};  // 0x151
 };
+KSYS_CHECK_SIZE_NX150(KokkoEscapeAI, 0x158);
 
 }  // namespace uking::ai

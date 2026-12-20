@@ -107,6 +107,14 @@ public:
         return type;
     }
 
+    /// Returns the value of the last nav mesh path search while holding the lock.
+    f32 getSearchResultValue() const {
+        mCS.lock();
+        const f32 value = mSearchResultValue;
+        mCS.unlock();
+        return value;
+    }
+
     /// The low 16 bits hold the id of the nav mesh data queried for the current ground.
     u32 getNavMeshInfo() const { return mNavMeshInfo; }
 
