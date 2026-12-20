@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionMultiVacuumRotScaleTimeByDist.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 MultiVacuumRotScaleTimeByDist::MultiVacuumRotScaleTimeByDist(const InitArg& arg)
@@ -13,6 +15,11 @@ bool MultiVacuumRotScaleTimeByDist::init_(sead::Heap* heap) {
 
 void MultiVacuumRotScaleTimeByDist::enter_(ksys::act::ai::InlineParamPack* params) {
     MultiVacuumRotBase::enter_(params);
+
+    const sead::Vector3f pos = mActor->getMtx().getTranslation();
+    const f32 dist = (pos - *mTargetPos_d).length();
+    if (dist < *mMaxTimeDist_s)
+        mTime = static_cast<s32>(dist * mTime / *mMaxTimeDist_s);
 }
 
 void MultiVacuumRotScaleTimeByDist::leave_() {

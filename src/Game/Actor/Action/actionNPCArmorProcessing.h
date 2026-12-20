@@ -20,6 +20,11 @@ protected:
 
     // dynamic_param at offset 0x20
     int* mArmorProcessingRank_d{};
+    // 0x28
+    u8 _28 = 0;
+    // 0x29: whether the shop armor processing screen has been opened already
+    bool mOpenedShopArmorProcessing = false;
 };
+KSYS_CHECK_SIZE_NX150(NPCArmorProcessing, 0x30);
 
 }  // namespace uking::action
