@@ -36,6 +36,10 @@ bool isDurationTimerFinished(DurationTimer* timer);
 /// Advances the timer and returns whether it has just finished.
 bool updateDurationTimerAndCheckEnded(DurationTimer* timer);
 
+/// Returns whether @a timer has run to the end of its duration, clearing its one-shot flag.
+/// The body (0x7100a82c68) has not been decompiled yet; only its signature is known.
+bool checkDurationTimerEnded(DurationTimer* timer);
+
 /// Returns how far the timer has progressed, from 0 to 1.
 f32 getDurationTimerProgressRate(const DurationTimer* timer);
 
