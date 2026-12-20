@@ -12,6 +12,7 @@ public:
     ~UnarmedLargeAttack() override;
 
 protected:
+    u32 getAttackType() override;
 };
 
 }  // namespace uking::action
