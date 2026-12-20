@@ -64,7 +64,7 @@ void ChuchuPreAttack::calc_() {
         }
 
         if (cc)
-            uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mLinearVelocity,
+            uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mGravityDir,
                                                                       *mPosReduceRatioByDamage_s);
     } else {
         GelJumpBase::calc_();
