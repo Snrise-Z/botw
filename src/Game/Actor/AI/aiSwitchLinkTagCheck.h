@@ -13,14 +13,22 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    bool isSignalOn() override;
+    bool shouldTurnOn() override;
+    bool shouldTurnOff() override;
+    bool isTurnOnFinished() override;
+    bool isTurnOffFinished() override;
+
     // static_param at offset 0x38
     const int* mSignalType_s{};
     // static_param at offset 0x40
     const int* mSetEnableJobTimerTiming_s{};
 };
+KSYS_CHECK_SIZE_NX150(SwitchLinkTagCheck, 0x48);
 
 }  // namespace uking::ai

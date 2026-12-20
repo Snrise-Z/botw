@@ -1,6 +1,6 @@
 #include "Game/Actor/System/actPriestBossCloneCtrl.h"
 
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Thread/Message.h"

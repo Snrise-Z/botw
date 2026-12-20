@@ -88,4 +88,11 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(NavMove, 0x68);
 
+/// Clears @a dst and copies the positions in @a src into it, keeping at most as many positions as
+/// @a dst has room for.
+/// The body (0x710038520c) is sead::ObjList's out-of-line copy routine, which is not declared in
+/// our sead headers yet; only its signature is known. This declaration is a stop-gap until the
+/// lib gap is fixed: calls should go to that sead routine directly once it is declared.
+void copyTargetPosList(NavMove::TargetPosList& dst, const NavMove::TargetPosList& src);
+
 }  // namespace uking::ai
