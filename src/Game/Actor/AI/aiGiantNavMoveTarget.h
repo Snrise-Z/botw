@@ -1,6 +1,11 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+
+namespace ksys::phys {
+class NavMeshCharacter;
+}
 
 namespace uking::ai {
 
@@ -16,6 +21,26 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    virtual void startMove();
+
+    void updateGoalPos();
+    void changeToGoStraight();
+    void changeToLookAroundChild();
+    void tryChangeToMove();
+
+    /// Delegate handed to the nav-mesh face search run by GiantNavMoveTarget::startMove.
+    /// Accepts a face when it passes the character's nav-mesh face filter and, when asked to,
+    /// writes the face's centroid to @a mOutPos.
+    class FaceCentroidCallback : public sead::IDelegate1R<void*, bool> {
+    public:
+        bool invoke(void* face) override;
+
+        sead::Vector3f* mOutPos = nullptr;           // 0x08
+        ksys::phys::NavMeshCharacter* mCharacter{};  // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(FaceCentroidCallback, 0x18);
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40

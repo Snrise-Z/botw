@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
+#include "Game/Actor/actVacuumShoot.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -19,6 +20,11 @@ public:
 protected:
     void calc_() override;
 
+    /// Fires the vacuumed item at its predicted target.
+    virtual void shootVacuumedItem();
+
+    // 0x48
+    uking::act::VacuumShoot mVacuumShoot;
     // static_param at offset 0xf0
     const bool* mIsReuseBullet_s{};
 };

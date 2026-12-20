@@ -45,7 +45,10 @@ public:
     sead::Matrix34f mViewMatrix;  // 0x278
     /// The projection matrix this cascade's shadow is drawn with.
     sead::Matrix44f mProjectionMatrix;  // 0x2a8
-    u8 _2e8[0x3e0 - 0x2e8];             // 0x2e8
+    /// The matrix the shadow map of this cascade is sampled through; it projects a world position
+    /// into the shadow map texture space.
+    sead::Matrix44f mShadowProjMatrix;  // 0x2e8
+    u8 _328[0x3e0 - 0x328];             // 0x328
 
     // 0x3e0: light-space bounding boxes, one per cascade.
     sead::SafeArray<sead::BoundBox3f, 3> mLightSpaceBounding;
