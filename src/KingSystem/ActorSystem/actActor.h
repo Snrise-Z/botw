@@ -356,7 +356,9 @@ public:
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Sets the motion type of the actor's rigid bodies and character controller.
-    void setMotionType(phys::MotionType motion_type, bool x);
+    /// @a enable_all_contacts selects how the character controller's contacts are handled when
+    /// @a motion_type is the keyframed motion type.
+    void setMotionType(phys::MotionType motion_type, bool enable_all_contacts);
     /// Sets the linear and angular velocity of the actor's main rigid body and character
     /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
     /// known.

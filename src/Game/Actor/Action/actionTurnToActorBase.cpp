@@ -98,6 +98,8 @@ void TurnToActorBase::calc_() {
         setFinished();
 }
 
+// The base implementation intentionally does nothing (the original body is an empty function);
+// subclasses apply their own animation-driven motion.
 void TurnToActorBase::applyAnimDrivenMotion(ksys::as::ASList* as_list, ksys::act::Actor* actor) {}
 
 }  // namespace uking::action
