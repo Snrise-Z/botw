@@ -1029,6 +1029,11 @@ void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_pa
 /// The body (0x71002c65c8) has not been decompiled yet; only its signature is known.
 void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_parts);
 
+/// Returns the pointer stored in @a actor's AI tree variable @a key, or nullptr if the actor has
+/// no AI or the variable does not exist.
+/// The body (0x710073d4d4) has not been decompiled yet; only its signature is known.
+void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key);
+
 }  // namespace uking::act
 
 namespace ksys::act {
