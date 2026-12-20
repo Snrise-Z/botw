@@ -221,6 +221,9 @@ public:
         Alive = 0x4000000,
         /// Set on actors while a sandstorm makes them emit the force-escape signal to nearby prey.
         IsInSandstorm = 0x8000000,
+        /// Set while the player, who is the actor's enemy target, is performing a large (spin)
+        /// attack, so that the actor should just-guard it.
+        IsPlayerLargeAttackJustGuard = 0x10000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
         /// Set on an actor while it is attached to (for example hanging from) another actor.
