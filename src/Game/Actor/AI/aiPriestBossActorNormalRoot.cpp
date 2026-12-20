@@ -4,7 +4,7 @@
 #include "Game/Actor/AI/aiPriestBoss.h"
 #include "Game/Actor/AI/aiPriestBossActorRoot.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actCombatActor.h"

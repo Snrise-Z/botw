@@ -67,7 +67,6 @@ target_sources(uking PRIVATE
     actMessageSenderWeaponHitNoDamage.h
     actPriestBossCloneCtrl.cpp
     actPriestBossCloneCtrl.h
-    actPriestBossMetaAIUnit.h
     actPriestBossSearchBase.cpp
     actPriestBossSearchBase.h
     actRearmingAttentionBinder.h
