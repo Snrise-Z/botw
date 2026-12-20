@@ -156,8 +156,13 @@ private:
     ksys::act::BaseProcLink mMainActorLink;    // 0x18
     ksys::act::BaseProcLink mTargetActorLink;  // 0x28
     u8 _38[0x3c - 0x38];                       // 0x38
-    /// Index of the Priest Boss phase that is currently active.
-    s32 mPhase = 0;       // 0x3c
+
+public:
+    /// Index of the Priest Boss phase that is currently active (0 = first, 3 = fourth). The boss
+    /// part AIs, such as PriestBossNormalMoveSelector, read it directly.
+    s32 mPhase = 0;  // 0x3c
+
+private:
     u8 _40[0x78 - 0x40];  // 0x40
 
 public:
