@@ -346,9 +346,14 @@ private:
     bool mUseEventWindB;
     bool mBloodMoonProhibited;
     bool mDeactivateForcedBloodMoon;
+
+public:
+    // Written by the warp mist AIs (WarpSafeTagRoot and WarpTagRoot).
     bool mEventWindAEnded;
     bool mEventWindBEnded;
     bool mEventWindActive;
+
+private:
     bool mBlockPaletteSetOverride;
     u32 _6b614;
 };
