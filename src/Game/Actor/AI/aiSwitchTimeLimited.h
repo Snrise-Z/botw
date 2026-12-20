@@ -12,12 +12,16 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
     // map_unit_param at offset 0x38
     const float* mWaitTime_m{};
+    // 0x40: time elapsed since the switch's signal turned off, chased towards mWaitTime_m.
+    f32 mWaitTimer{};
 };
+KSYS_CHECK_SIZE_NX150(SwitchTimeLimited, 0x48);
 
 }  // namespace uking::ai

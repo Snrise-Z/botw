@@ -12,6 +12,10 @@ class BoneControlEyeball {
 public:
     explicit BoneControlEyeball(Actor* actor);
 
+    /// Clears the eyeball's per-bone rotation state.
+    /// The body (0x7100d839a8) has not been decompiled yet; only its signature is known.
+    void reset();
+
 private:
     /* 0x00 */ Actor* mActor;
     /* 0x08 */ sead::Vector3f mVec = sead::Vector3f::zero;

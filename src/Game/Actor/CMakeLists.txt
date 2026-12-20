@@ -44,6 +44,7 @@ target_sources(uking PRIVATE
   actCameraActorHolder.h
   actCarriedData.cpp
   actCarriedData.h
+  actCarriedDataConstraint.h
   actCarriedUtils.h
   actChemicalElementObserver.cpp
   actChemicalElementObserver.h
@@ -136,6 +137,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.cpp
   actSiteBoss.h
+  actSiteBossChildActors.cpp
   actSiteBossChildActors.h
   actSiteBossTalkHint.h
   actSpeedTerrorEmitter.h
