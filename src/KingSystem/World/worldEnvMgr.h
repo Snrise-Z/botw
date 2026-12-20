@@ -348,8 +348,7 @@ private:
     bool mDeactivateForcedBloodMoon;
 
 public:
-    // Written by the warp mist AIs (WarpSafeTagRoot and WarpTagRoot); the sky manager clears them
-    // once the warp mist timer runs out.
+    // Written by the warp mist AIs (WarpSafeTagRoot and WarpTagRoot).
     bool mEventWindAEnded;
     bool mEventWindBEnded;
     bool mEventWindActive;

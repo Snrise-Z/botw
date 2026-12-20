@@ -27,7 +27,7 @@ protected:
     /// Set once the mist level reached 1 while the environment accepts the mist.
     bool mIsMistActive;  // 0x68
     /// 0 while no fog effect has been emitted, 1 once it has been emitted.
-    u8 mEffectState;  // 0x69
+    u8 mFogEffectState;  // 0x69
     /// Set while this AI has turned the environment's warp mist flag on.
     bool mHasSetEnvMistFlag;  // 0x6a
 };

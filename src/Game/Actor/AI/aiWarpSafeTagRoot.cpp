@@ -24,13 +24,15 @@ WarpSafeTagRoot::WarpSafeTagRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {
     mMistLevel.prev_value = 0.0f;
     mHasSetEnvMistFlag = false;
     mIsMistActive = false;
-    mEffectState = 0;
+    mFogEffectState = 0;
 }
 
 WarpSafeTagRoot::~WarpSafeTagRoot() {
-    // Without an optimization barrier the compiler folds this destructor into the base class's
-    // and drops the vtable pointer store; the original emits it.
+#ifdef MATCHING_HACK_NX_CLANG
+    // Keeps the destructor from being folded into the base class's, which would drop the store
+    // of this class's vtable pointer.
     asm("");
+#endif
 }
 
 bool WarpSafeTagRoot::init_(sead::Heap* heap) {
@@ -42,7 +44,7 @@ void WarpSafeTagRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     mMistLevel.value = 0.0f;
     mMistLevel.prev_value = 0.0f;
     mIsMistActive = false;
-    mEffectState = 0;
+    mFogEffectState = 0;
     mHasSetEnvMistFlag = false;
     mActor->refreshState();
 }
@@ -52,10 +54,12 @@ void WarpSafeTagRoot::leave_() {
 }
 
 // The warp mist is suppressed while the player is drowning (swimming with no stamina left).
-// NON_MATCHING: codegen only. The compiler merges the two adjacent zero stores of the mist
-// level into a single 8-byte store and consequently does not keep the mist level's address live
-// next to the player link, so the prologue/epilogue and the register allocation differ. The size
-// and the executed logic are identical.
+// NON_MATCHING: codegen only. At the `mFogEffectState = 0` site the compiler merges the two
+// adjacent zero stores of mMistLevel.value and mMistLevel.prev_value into one 8-byte store,
+// which makes the function 4 bytes shorter and frees a callee-saved register: the drowning flag
+// and the values that stay live across the effect state machine are assigned to different
+// registers, so the prologue and the epilogue save and restore one register less. The executed
+// logic is identical.
 void WarpSafeTagRoot::calc_() {
     mActor->refreshState();
 
@@ -101,7 +105,7 @@ void WarpSafeTagRoot::calc_() {
     if (!ksys::GameConfig::getInstance()->mEnableWarpMist) {
         auto* player_link = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
 
-        switch (mEffectState) {
+        switch (mFogEffectState) {
         case 0:
             if (mActor->checkBasicSig() && !is_drowning) {
                 if (player_link) {
@@ -110,20 +114,19 @@ void WarpSafeTagRoot::calc_() {
                     if (ksys::snd::getMazeForestBgmMaybe())
                         ksys::snd::fadeBgm(ksys::snd::getMazeForestBgmMaybe(), true);
                 }
-                ++mEffectState;
+                ++mFogEffectState;
             }
             break;
 
         case 1:
             if (!mActor->checkBasicSig() || is_drowning) {
-                mEffectState = 0;
+                mFogEffectState = 0;
                 mMistLevel.value = 0.0f;
                 mMistLevel.prev_value = 0.0f;
 
                 if (mIsMistActive) {
-                    if (player_link)
-                        ksys::xlink::killActorXLinks(player_link->getPlayer(),
-                                                     ksys::xlink::SearchType::Both);
+                    ksys::xlink::killActorXLinks(player_link->getPlayer(),
+                                                 ksys::xlink::SearchType::Both);
                     mIsMistActive = false;
                 } else {
                     mFogEffect.fadeXLink();
@@ -135,7 +138,7 @@ void WarpSafeTagRoot::calc_() {
         }
     }
 
-    if (mEffectState != 0 && !ksys::world::Manager::instance()->getEnvMgr()->mEventWindBEnded &&
+    if (mFogEffectState != 0 && !ksys::world::Manager::instance()->getEnvMgr()->mEventWindBEnded &&
         mHasSetEnvMistFlag)
         ksys::world::Manager::instance()->getEnvMgr()->setWarpMistIntensity(
             sead::Mathf::clampMax(mMistLevel.value, 1.0f));
