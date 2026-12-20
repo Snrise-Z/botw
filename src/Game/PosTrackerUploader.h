@@ -78,8 +78,9 @@ public:
     bool doUpload4();
     bool cleanUpNex();
     bool finalizeNex();
-    bool postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, bool a5);
-    bool postSaveData(void* payload, s32 a2, u64 a3, bool a4);
+    bool postTrackBlock(void* payload, s32 data_type, u64 nex_unique_id, s32 block_index,
+                        bool is_hard);
+    bool postSaveData(void* payload, s32 data_type, u64 nex_unique_id, bool is_hard_mode);
     void onPostObjectDone();
     bool acquireNexUniqueId();
     void onAcquireNexUniqueIdDone();
