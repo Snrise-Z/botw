@@ -331,17 +331,22 @@ bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed
 /// The body (0x71005d8a30) has not been decompiled yet; only its signature is known.
 bool equipWeaponActor(ksys::act::Actor* actor, ksys::act::Actor* weapon, s32 weapon_idx);
 
-/// Returns whether the AS trigger event with the given id fired for @a actor.
-bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
+/// Returns whether the AS trigger event with the given id fired for @a actor, queried on the
+/// sequence at (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 seq_set_idx,
+                         s32 seq_idx);
 
 /// Returns whether the AS hold event with the given id has started for @a actor, writing the
-/// event's name and duration to @a event.
-bool checkASHoldEventStart(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4,
-                           s32 a5);
+/// event's name and duration to @a event. The event is queried on the sequence at
+/// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASHoldEventStart(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event,
+                           s32 seq_set_idx, s32 seq_idx);
 
 /// Returns whether the AS hold event with the given id has ended for @a actor, writing the
-/// event's name and duration to @a event.
-bool checkASHoldEventEnd(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4, s32 a5);
+/// event's name and duration to @a event. The event is queried on the sequence at
+/// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASHoldEventEnd(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 seq_set_idx,
+                         s32 seq_idx);
 
 /// Returns the actor of the weapon equipped in slot @a weapon_idx, or nullptr if there is none.
 ksys::act::Actor* getEquippedWeaponByIdx(ksys::act::Actor* actor, s32 weapon_idx);
@@ -395,36 +400,45 @@ bool hasEnemyPendingDamageHitMaybe(ksys::act::Actor* actor);
 void notifyPlayerJustAvoidOnAttackAS(ksys::act::Actor* actor, s32 event_type, f32 side_dist,
                                      f32 back_dist, f32 angle);
 
-/// Returns whether the attack AS event identified by @a as_name has started for @a actor.
-bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
-                             s32 a4);
+/// Returns whether the attack AS event identified by @a as_name has started for @a actor. The
+/// event is looked up on the sequence at (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name,
+                             s32 seq_set_idx, s32 seq_idx);
 
-/// Returns whether the attack AS event identified by @a as_name is active for @a actor.
-bool checkASAttackEventActive(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
-                              s32 a4);
+/// Returns whether the attack AS event identified by @a as_name is active for @a actor. The
+/// event is looked up on the sequence at (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASAttackEventActive(ksys::act::Actor* actor, const sead::SafeString* as_name,
+                              s32 seq_set_idx, s32 seq_idx);
 
-/// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
-bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
-                           s32 a4);
+/// Returns whether the attack AS event identified by @a as_name has ended for @a actor. The
+/// event is looked up on the sequence at (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name,
+                           s32 seq_set_idx, s32 seq_idx);
 
-/// Returns whether any of the attack AS events identified by @a as_name is active for @a actor.
-bool checkASAttackEventActiveAny(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
-                                 s32 a4, bool a5);
+/// Returns whether any of the attack AS events identified by @a as_name is active for @a actor on
+/// the sequence at (@a seq_set_idx, @a seq_idx). @a only_active is forwarded to the AS event
+/// lookup; when it is set, sequences whose animation weight is zero are skipped.
+bool checkASAttackEventActiveAny(ksys::act::Actor* actor, const sead::SafeString* as_name,
+                                 s32 seq_set_idx, s32 seq_idx, bool only_active);
 
 /// Writes the first comma-separated token of @a in to @a out.
 /// @return whether a token was written.
 bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::SafeString& in);
 
-/// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
-/// attack state name on @a as_name.
-bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,
-                            bool a5);
+/// Returns whether the hold attack AS event @a event_id is active for @a actor and stores the
+/// active attack state name on @a as_name. The event is looked up on the sequence at
+/// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
+bool checkASHoldEventActive(ksys::act::Actor* actor, s32 event_id, sead::SafeString* as_name,
+                            bool seq_set_idx, bool seq_idx);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
-/// direction type parsed from @a as_name.
+/// direction type parsed from @a as_name. @a type is stored as the action argument of the
+/// weapon's pending data and @a flag, when it is not null, as its flag. @a attack_flag0 through
+/// @a attack_flag3, @a value and @a rate fill in the remaining fields of that pending data.
 void attackWithDirTypeString(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
-                             const sead::SafeString* as_name, const bool* flag, s32 a6, s32 a7,
-                             s32 a8, s32 a9, f32 value, f32 rate);
+                             const sead::SafeString* as_name, const bool* flag, s32 attack_flag0,
+                             s32 attack_flag1, s32 attack_flag2, s32 attack_flag3, f32 value,
+                             f32 rate);
 
 /// Queues the attack described by @a data on @a actor's equipped weapon in slot @a weapon_idx.
 void setEquippedWeaponPendingData(ksys::act::Actor* actor, s32 weapon_idx,
@@ -439,12 +453,12 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
 
 /// Drops every weapon held by @a actor, giving each one the velocity @a drop_velocity.
-/// @a a, @a b, @a c and @a d are forwarded verbatim to the weapon-specific drop routine (they
-/// control the extra drop behaviour); their exact meaning is not known yet.
+/// @a spins, @a from_hand, @a drop_params and @a flag are forwarded to the weapon's drop
+/// routine; they have the same meaning as the matching arguments of WeaponBase::requestDropAtPos.
 /// @return whether the actor was a CombatActor or NPC that the weapons could be dropped from.
 /// The body (0x71005d8748) has not been decompiled yet; only its signature is known.
-bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity, bool a, bool b,
-                    void* c, bool d);
+bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity, bool spins,
+                    bool from_hand, void* drop_params, bool flag);
 
 /// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
 /// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
@@ -494,23 +508,26 @@ bool handleGetItemMessage(const ksys::Message& message, uking::act::RearmingAtte
 
 /// Starts physics-driven throwing for @a actor using the given damage and reaction level.
 /// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
-/// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
-/// known yet; they are always false at the only call site.
+/// @a thrown_flag_bit3 and @a thrown_flag_bit4 are stored in bits 3 and 4 of the thrown flag
+/// byte of the actor's physics user tag; what those two bits stand for is not known yet (only
+/// WillBallAttack sets bit 3, every other caller passes false for both).
 void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level, bool is_guardable,
-                        bool is_guarantee, bool a6, bool a7);
+                        bool is_guarantee, bool thrown_flag_bit3, bool thrown_flag_bit4);
 
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
 
 /// Draws the debug text @a format (formatted using the remaining arguments) at @a pos, in
 /// @a color and with the given @a scale.
-/// The body (0x71003c7ad8) is an empty stub in the original binary; only its signature is known.
+/// The body (0x71003c7ad8) is an empty stub in the original binary; only its signature is known,
+/// and none of the parameters is read by it.
 /// @param draw_flags pointer to a 4-byte value that the original passes through unchanged; it
 ///        points to a zero u32 at the call site in EquipStand::calc_() and to a stack u32 holding
 ///        0x400000 in MapFieldTiles::drawMapFieldDebug(), so its meaning is not known yet
-/// @param a4 unknown; 90 at one call site and 1 at another
+/// The fourth argument is not known either (90 at the EquipStand::calc_() call sites and 1 in
+/// MapFieldTiles::drawMapFieldDebug()), so it is left unnamed.
 void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
-                        const sead::Color4f& color, s32 a4, const char* format, f32 scale, ...);
+                        const sead::Color4f& color, s32, const char* format, f32 scale, ...);
 
 /// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
 /// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or
@@ -578,9 +595,11 @@ void updateDragonChallengeEffects(DragonFireRoot* ai);
 void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
 
 /// Searches for an awareness source near @a actor within @a dist, in a cone of @a angle opening
-/// at @a speed, and returns its link. When @a x is false the source's actor is checked further.
+/// at @a speed, and returns its link. Sources whose actor is attached to a calc parent (actor
+/// flag 2, bit 0x1e) or is in water are always skipped; when @a require_not_ignited is set,
+/// sources whose actor's chemical element is ignited (element state 4) are skipped as well.
 ksys::act::BaseProcLink* findNearbyAwareTarget(f32 dist, f32 speed, f32 angle,
-                                               ksys::act::Actor* actor, bool x);
+                                               ksys::act::Actor* actor, bool require_not_ignited);
 
 /// Writes the target actor's link, transformation and position to @a target.
 void setTargetFromActorLink(TargetInfo* target, ksys::act::BaseProcLink* link);

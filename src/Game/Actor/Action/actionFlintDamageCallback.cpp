@@ -6,9 +6,10 @@
 
 namespace uking::action {
 
-void FlintDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
+void FlintDamageCallback::call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type,
+                               u32* damage_type, u64 damage_info) {
     // No damage type was calculated for this attack.
-    if (static_cast<s32>(*a5) == -1)
+    if (static_cast<s32>(*damage_type) == -1)
         return;
 
     auto* mgr = uking::act::getDamageMgrDerived(mOwner->getActor());
@@ -24,7 +25,7 @@ void FlintDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 
         return;
 
     if (static_cast<s32>(mask->getMaterial()) != static_cast<s32>(ksys::phys::Material::Metal))
-        *a1 = 0;
+        *damage = 0;
 }
 
 }  // namespace uking::action

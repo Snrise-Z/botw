@@ -7,15 +7,16 @@
 
 namespace uking::act {
 
-/// Damage callback that turns reactions below the configured ReactionID into a plain "no action"
-/// reaction.
+/// Damage callback that turns damage types below the configured ReactionID into a plain
+/// "no action" damage type.
 class UnderSelectedReactionNoActionDamageCallback : public ksys::act::DamageCallback {
     SEAD_RTTI_OVERRIDE(UnderSelectedReactionNoActionDamageCallback, ksys::act::DamageCallback)
 
 public:
-    void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+    void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+              u64 damage_info) override;
 
-    /// Reaction types below this value are replaced by reaction 2 (no action).
+    /// Damage types below this value are replaced by damage type 2 (no action).
     /* 0x24 */ s32 mReactionId;
 };
 KSYS_CHECK_SIZE_NX150(UnderSelectedReactionNoActionDamageCallback, 0x28);

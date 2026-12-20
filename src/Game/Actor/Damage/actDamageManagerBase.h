@@ -137,7 +137,8 @@ public:
     bool checkDamageFlag4AtCurrentLevel();
     bool checkDamageFlag16AtCurrentLevel();
     bool checkDamageFlag16AtLevel(s32 level);
-    void callDamageCallbacks(u32 a2, u32* a3, s32* a4, u32* a5, u32* a6, u32* a7, u64 a8);
+    void callDamageCallbacks(u32 event_id, u32* damage, s32* impulse, u32* min_damage,
+                             u32* reaction_type, u32* damage_type, u64 damage_info);
     s64 calcMaybe();
 
     inline void tryBuffDamage(s32& damage);
