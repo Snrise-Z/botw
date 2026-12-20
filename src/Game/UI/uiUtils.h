@@ -558,6 +558,9 @@ void setHeartGaugeMoveCenter();
 /// The body (0x7100a9b468) has not been decompiled yet; only its signature is known.
 void updateLifeAndMaxLife(s32 life, s32 max_life);
 
+/// @return the maximum life cached by the UI manager, in quarter hearts.
+s32 getUiMaxLife();
+
 /// @return the given life value (in quarter hearts) as a heart count.
 f32 lifeToHeartCount(s32 life);
 
@@ -569,6 +572,17 @@ void playHeartGaugePinchAnim(HeartGauge* gauge);
 
 /// Clears the preview flags of @a state unless the gauge is highlighted.
 void clearHeartGaugePreviewFlagsMaybe(HeartGaugeState* state);
+
+/// Syncs @a state with the live life values if a preview is active.
+/// @return whether a preview was active.
+bool syncHeartGaugeIfPreviewActiveMaybe(HeartGaugeState* state);
+
+/// Computes the previewed life gain (@a life_gain) and extra-life gain (@a extra_life_gain) of
+/// @a state and stores them in its preview fields.
+void calcLifeGainPreview(HeartGaugeState* state, s32 life_gain, u32 extra_life_gain);
+
+/// Clamps @a life_gain so that the extra life of @a state does not exceed 30 hearts.
+s32 clampExtraLifeGain(HeartGaugeState* state, u32 life_gain);
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
@@ -700,6 +714,33 @@ void npcSellItemImpl();
 /// Manufactures the item shown in the shop's placed-item state.
 /// The body (0x7100a98408) has not been decompiled yet; only its signature is known.
 void npcManufactItem(const sead::SafeString& item_name);
+/// @return whether the dye shop screen is open.
+/// The body (0x7100a98514) has not been decompiled yet; only its signature is known.
+bool isDyeShopOpen();
+/// Opens the dye shop screen for the given shop data.
+/// The body (0x7100a984f0) has not been decompiled yet; only its signature is known.
+void openDyeShop(uking::act::NpcShopData* shop_data);
+/// @return whether the dye shop's material selection screen is open.
+/// The body (0x7100a98558) has not been decompiled yet; only its signature is known.
+bool isDyeShopSelectMaterialOpen();
+/// Opens the dye shop's material selection screen.
+/// The body (0x7100a9853c) has not been decompiled yet; only its signature is known.
+void openDyeShopSelectMaterial();
+/// Closes the dye shop's material selection screen.
+/// The body (0x7100a98598) has not been decompiled yet; only its signature is known.
+void closeDyeShopSelectMaterial();
+/// @return whether the horse customisation shop screen is open.
+/// The body (0x7100a990bc) has not been decompiled yet; only its signature is known.
+bool isHorseCustomShopOpen();
+/// Closes the horse customisation shop screen.
+/// The body (0x7100a99104) has not been decompiled yet; only its signature is known.
+void closeHorseCustomShop();
+/// @return whether the shop's horse screen is open.
+/// The body (0x7100a98fa8) has not been decompiled yet; only its signature is known.
+bool isShopHorseScreenOpen();
+/// Closes the shop's horse screen.
+/// The body (0x7100a98ee4) has not been decompiled yet; only its signature is known.
+void closeShopHorseScreen();
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
@@ -751,6 +792,18 @@ void countObtainedMemoryPhotos(s32 count);
 /// Selects the picture book entry with the given name.
 /// The body (0x71009f70b0) has not been decompiled yet; only its signature is known.
 void selectPictureBookEntryByName(const sead::SafeString& name);
+
+/// Sets the open mode of the picture book screen.
+/// The body (0x71009f8420) has not been decompiled yet; only its signature is known.
+void setPictureBookOpenMode(s32 mode);
+
+/// The album name that the album open mode resets to.
+/// The object lives at 0x71024beda8 in the original binary.
+extern const sead::SafeString sAlbumOpenName;
+
+/// Sets the open mode of the album screen with the given selection index and name.
+/// The body (0x71009d3fb0) has not been decompiled yet; only its signature is known.
+void setAlbumOpenMode(s32 mode, s32 index, const sead::SafeString& name);
 
 /// Records that the guide with the given flag name has been seen and requests the pause menu to
 /// focus the guide tab.

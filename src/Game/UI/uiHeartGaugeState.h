@@ -87,6 +87,16 @@ public:
     /// Sets the display flags the heart gauge starts the game with.
     void setInitialDisplayFlags();
 
+    /// Updates the gauge's life, maximum life and extra life from the current values.
+    void syncLifeValues();
+
+    /// The preview flags. In addition to the flag named here, the bits 0..3 are used by the
+    /// change previews.
+    enum PreviewFlag : u8 {
+        /// Set once the preview values have been synced into the gauge.
+        PreviewFlag_Synced = 1 << 4,
+    };
+
     /// The number of heart rows the gauge shows above the first one; the faces are laid out
     /// 15 per row, so this is 0 while the player has at most 15 hearts.
     u32 mExtraHeartRows;  // 0x28
@@ -105,10 +115,40 @@ public:
     s32 mSubState;  // 0x40
     u32 _44;        // 0x44
     /// Set by the gauge part once the gauge has finished its pending animation.
-    u8 mAnimFinished;     // 0x48
-    u8 _49;               // 0x49
-    u8 _4a[0x78 - 0x4a];  // 0x4a
+    u8 mAnimFinished;  // 0x48
+    u8 _49;            // 0x49
+    /// Set while the gauge shows the snapshot values instead of the live ones.
+    bool mSnapshotActive;  // 0x4a
+    u8 _4b;                // 0x4b
+    /// The life values stored when the snapshot was taken (in quarter hearts).
+    s32 mSnapshotLife;       // 0x4c
+    s32 mSnapshotMaxLife;    // 0x50
+    s32 mSnapshotExtraLife;  // 0x54
+    /// The life that the preview adds on top of the snapshot (in quarter hearts).
+    s32 mLifeGainPreview;       // 0x58
+    s32 mExtraLifeGainPreview;  // 0x5c
+    /// Set while a previewed life gain has not been committed yet.
+    bool mLifeGainPreviewChanged;  // 0x60
+    /// Preview flags; see @a PreviewFlag.
+    u8 mPreviewFlags;  // 0x61
+    u8 _62;            // 0x62
+    /// Display flags set by setInitialDisplayFlags.
+    u8 mDispFlags;  // 0x63
+    u8 _64[0x04];   // 0x64
+    /// The Wolf Link gauge's life values (in quarter hearts).
+    s32 mWolfLinkLife;     // 0x68
+    s32 mWolfLinkMaxLife;  // 0x6c
+    u16 mWolfLinkFlags;    // 0x70
+    /// Whether the Wolf Link gauge has been created and is following the Wolf Link life.
+    bool mWolfLinkGaugeActive;  // 0x72
+    u8 _73[0x05];               // 0x73
 };
 KSYS_CHECK_SIZE_NX150(HeartGaugeState, 0x78);
+
+/// Updates the Wolf Link heart gauge state of @a state.
+void updateWolfLinkHeartGaugeState(HeartGaugeState* state);
+
+/// Stops the heart-up sounds of all heart gauges.
+void stopAllHeartUpSounds();
 
 }  // namespace uking::ui
