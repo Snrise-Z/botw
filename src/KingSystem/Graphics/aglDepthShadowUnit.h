@@ -2,45 +2,80 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadPlane3.h>
 #include <math/seadSphere.h>
+#include <math/seadVector.h>
 #include <type_traits>
+
+#include "KingSystem/Utils/Types.h"
+#include "utility/aglParameter.h"
+#include "utility/aglParameterObj.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace agl {
+class DrawContext;
+}
 
 namespace agl::sdw {
 
-/// One shadow-map cascade unit. Holds the clip planes and light-space bounds of a cascade along
-/// with the function used to convert a bounding volume into light space.
-class DepthShadowUnit {
+class LightMatrix;
+
+/// One cascade of a depth shadow: the bounding boxes and clip planes of the cascade along with the
+/// shadow matrices that are built from them.
+class DepthShadowUnit : public agl::utl::IParameterObj, public sead::hostio::Node {
 public:
     static constexpr s32 cMaxClipPlaneNum = 24;
+
+    DepthShadowUnit();
+    ~DepthShadowUnit() override;
+
+    void initialize(sead::Heap* heap);
+    void updatePlaneClipInfo();
+    /// Clips the cascade's bounding volume by the plane.
+    void clipByPlane(const sead::Plane3f& plane);
+    /// Builds the cascade's shadow matrices from the light matrices and the cascade's depth range.
+    void updateSceneMatrix(const LightMatrix& light_matrix, const sead::Matrix34f& cam_view,
+                           const sead::Matrix44f& cam_proj, f32 depth_near, f32 depth_far,
+                           f32 same_point_epsilon);
+    /// Fits the cascade's shadow map into the shadow map texture.
+    void updateShadowMatrix(s32 shadow_map_width, s32 shadow_map_height, f32 offset_near,
+                            f32 offset_far);
+    void drawDebug(agl::DrawContext* draw_context, const LightMatrix& light_matrix,
+                   const sead::Matrix34f& cam_view, const sead::Matrix44f& cam_proj) const;
 
     /// Converts a bounding volume into a light-space bounding box.
     void convBoundingToLightSpaceDirectional_(sead::BoundBox3f* box,
                                               const sead::Sphere<sead::Vector3f>& bounding) const;
     void convBoundingToLightSpaceDirectional_(sead::BoundBox3f* box,
                                               const sead::BoundBox3f& bounding) const;
+    /// Converts a sphere into the bounding box that contains it.
+    void convBoundingSphereToBox(sead::BoundBox3f* box,
+                                 const sead::Sphere<sead::Vector3f>& bounding) const;
 
     /// Checks whether the bounding volume is inside all of the unit's clip planes.
     template <typename T>
     bool isInsideClipPlanes_(const T& bounding) const;
 
-    // 0x00: polymorphic base subobject (parameter object) that is not needed yet.
-    u8 _00[0x30];
-    // 0x30: polymorphic base subobject that owns the conversion function pointers.
-    u8 _30[0x38 - 0x30];
     // 0x38: converts a Sphere volume into light space.
     void (DepthShadowUnit::*mpConvBoundingSphere)(sead::BoundBox3f*,
                                                   const sead::Sphere<sead::Vector3f>&) const;
     // 0x48: converts a box volume into light space.
     void (DepthShadowUnit::*mpConvBoundingBox)(sead::BoundBox3f*, const sead::BoundBox3f&) const;
 
-    // 0x58: parameter and frustum data that is not needed by the bounding checks yet.
-    u8 _58[0x70 - 0x58];
-    /// True if the cascade is drawn with a uniform matrix instead of a per-draw one.
-    u32 mUseUniformMtx;  // 0x70
-    u8 _74[0x278 - 0x74];
+    /// Which calculation is used for the cascade's shadow view-projection matrix; the model scene
+    /// shadow stores the use-uniform-matrix setting of the depth shadow parameter in it.
+    utl::Parameter<s32> mMatrixCalcType;  // 0x58
+    /// Whether the cascade draws debug geometry; set by DepthShadow::drawDebug.
+    mutable bool mDebugEnable;  // 0x78
+    // 0x79: the shadow frustum and the matrices of the light space.
+    u8 _79[0x278 - 0x79];
+
     /// The view matrix this cascade's shadow is drawn with.
     sead::Matrix34f mViewMatrix;  // 0x278
     /// The projection matrix this cascade's shadow is drawn with.
@@ -48,21 +83,29 @@ public:
     /// The matrix the shadow map of this cascade is sampled through; it projects a world position
     /// into the shadow map texture space.
     sead::Matrix44f mShadowProjMatrix;  // 0x2e8
-    u8 _328[0x3e0 - 0x328];             // 0x328
+    // 0x328: the shadow matrices of the cascade and of the mesh it is cast by.
+    u8 _328[0x398 - 0x328];
 
-    // 0x3e0: light-space bounding boxes, one per cascade.
-    sead::SafeArray<sead::BoundBox3f, 3> mLightSpaceBounding;
-    // 0x428
-    sead::BoundBox3f _428;
+    /// The world-space bounding box of every cascade.
+    sead::SafeArray<sead::BoundBox3f, 3> mWorldBounding;  // 0x398
+    /// The light-space bounding box of every cascade.
+    sead::SafeArray<sead::BoundBox3f, 3> mLightSpaceBounding;  // 0x3e0
+    /// The light-space bounding box that contains every cascade.
+    sead::BoundBox3f mCombinedBounding;  // 0x428
 
-    // 0x440
-    s32 mClipPlaneNum = 0;
-    // 0x444
-    sead::SafeArray<sead::Plane3f, cMaxClipPlaneNum> mClipPlanes;
+    /// The number of clip planes of the cascade.
+    s32 mClipPlaneNum = 0;  // 0x440
+    /// The clip planes the cascade's bounding volume is clipped by.
+    sead::SafeArray<sead::Plane3f, cMaxClipPlaneNum> mClipPlanes;  // 0x444
 
-    // 0x5c4
-    u8 _5c4[0x5d8 - 0x5c4];
+    /// True when the light matrix of the cascade was built from a light direction.
+    bool mIsDirectional;  // 0x5c4
+    /// The offset of the area the cascade is drawn into, in shadow map texture coordinates.
+    sead::Vector2f mShadowMapOffset;  // 0x5c8
+    /// The size of the area the cascade is drawn into, in shadow map texture coordinates.
+    sead::Vector2f mShadowMapSize;  // 0x5d0
 };
+KSYS_CHECK_SIZE_NX150(DepthShadowUnit, 0x5d8);
 
 template <typename T>
 bool DepthShadowUnit::isInsideClipPlanes_(const T& bounding) const {
