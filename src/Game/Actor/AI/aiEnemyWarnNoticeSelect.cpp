@@ -42,9 +42,9 @@ void modifyEnemyNoticeDurationForHardMode(f32* value) {
 
 EnemyWarnNoticeSelect::EnemyWarnNoticeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the target link's
-// address for the second reset instead of keeping it in a callee-saved register (pure register
-// allocation difference).
+// NON_MATCHING: the original inlines MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 EnemyWarnNoticeSelect::~EnemyWarnNoticeSelect() = default;
 
 bool EnemyWarnNoticeSelect::isFailed() const {

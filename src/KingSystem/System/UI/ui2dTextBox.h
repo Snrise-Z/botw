@@ -101,7 +101,7 @@ public:
     /// @return the rectangle the text is currently drawn in, relative to the pane.
     Rect GetTextDrawRect() const;
 
-protected:
+public:
     const char16_t* mString;                         // 0xe0
     const void* mResTextInfo;                        // 0xe8
     u32 _f0;                                         // 0xf0
@@ -115,20 +115,22 @@ protected:
     u16 mStringLength;                               // 0x11a
     u8 mTextFlags;                                   // 0x11c
     u8 _11d;                                         // 0x11d
-    u8 _11e;                                         // 0x11e
-    u8 _11f;                                         // 0x11f
-    u32 _120;                                        // 0x120
-    u32 _124;                                        // 0x124
-    u32 _128;                                        // 0x128
-    u32 _12c;                                        // 0x12c
-    u32 _130;                                        // 0x130
-    u32 _134;                                        // 0x134
-    u32 _138;                                        // 0x138
-    u32 _13c;                                        // 0x13c
-    void* _140;                                      // 0x140
-    Material* mMaterial;                             // 0x148
-    void* _150;                                      // 0x150
-    void* _158;                                      // 0x158
+    /// Horizontal text alignment in the low two bits (1 = centred, 2 = right); the upper bits
+    /// hold the vertical alignment.
+    u8 mTextAlignment;    // 0x11e
+    u8 _11f;              // 0x11f
+    u32 _120;             // 0x120
+    u32 _124;             // 0x124
+    u32 _128;             // 0x128
+    u32 _12c;             // 0x12c
+    u32 _130;             // 0x130
+    u32 _134;             // 0x134
+    u32 _138;             // 0x138
+    u32 _13c;             // 0x13c
+    void* _140;           // 0x140
+    Material* mMaterial;  // 0x148
+    void* _150;           // 0x150
+    void* _158;           // 0x158
 };
 KSYS_CHECK_SIZE_NX150(TextBox, 0x160);
 

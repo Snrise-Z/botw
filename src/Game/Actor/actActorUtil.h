@@ -989,6 +989,11 @@ f32 getEnemyRaceWeaponScaleByType(ksys::act::Actor* actor, const s32* weapon_typ
 /// The body (0x7100731000) has not been decompiled yet; only its signature is known.
 bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 
+/// Writes to @a out a position offset from @a actor perpendicular to the direction from the actor
+/// to its home position.
+/// The body (0x71002c64a0) has not been decompiled yet; only its signature is known.
+void calcPosOffsetPerpToHomeDir(sead::Vector3f* out, ksys::act::Actor* actor);
+
 }  // namespace uking::act
 
 namespace uking::act {
@@ -1002,6 +1007,23 @@ void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::V
 /// frame rate. The body (0x710002fac8) has not been decompiled yet; only its signature is known.
 bool approachVec3FrameRateAdjusted(sead::Vector3f* out, const sead::Vector3f& target, f32 rate,
                                    f32 max_step, f32 min_step);
+
+/// Sets the warp effect value of @a actor's model effect and applies it to the actors linked to
+/// @a actor as well when @a apply_to_linked is set. The body (0x71002c67e8) has not been
+/// decompiled yet; only its signature is known.
+void setWarpEffectValueWithLinkedEnemies(ksys::act::Actor* actor, f32 value, bool apply_to_linked);
+
+/// Sets the activation state of the site boss parts actors linked to @a actor: @a hide hides the
+/// actor, @a hide_parts picks which message the parts actors are sent, and
+/// @a enable_xlink_effects sets the effects flag of the actor's XLink handle.
+/// The body (0x71002c65dc) has not been decompiled yet; only its signature is known.
+void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_parts,
+                                bool enable_xlink_effects);
+
+/// Sets the activation state of the site boss parts actors linked to @a actor, enabling the
+/// actor's XLink effects when it is not hidden.
+/// The body (0x71002c65c8) has not been decompiled yet; only its signature is known.
+void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_parts);
 
 }  // namespace uking::act
 

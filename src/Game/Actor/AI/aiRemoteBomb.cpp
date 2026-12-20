@@ -21,11 +21,9 @@ static constexpr s32 cThrownRootAiIdx = 2;
 
 RemoteBomb::RemoteBomb(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// An inline copy of the receiver's destructor so that its destruction is inlined into this
-// action's destructor, as it is in the original. The out-of-line copy lives in the receiver's own
-// translation unit.
-inline MessageReceiverDetonateBomb::~MessageReceiverDetonateBomb() = default;
-
+// NON_MATCHING: the original inlines the destructors of its message receivers
+// (MessageReceiverCancelBomb, MessageReceiverBombRegisterMaybe and MessageReceiverLifted) here;
+// those destructors are defined out of line, so this one calls them instead. Codegen only.
 RemoteBomb::~RemoteBomb() = default;
 
 bool RemoteBomb::init_(sead::Heap* heap) {
