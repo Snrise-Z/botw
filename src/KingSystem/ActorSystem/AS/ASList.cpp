@@ -109,18 +109,19 @@ bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
     return (sequence->mFlags & 1) != 0;
 }
 
-const sead::SafeString& ASList::getCurrentASName(s32 a, s32 b) const {
-    if (mSequenceSets.size() <= a)
+const sead::SafeString& ASList::getCurrentASName(s32 set_idx, s32 seq_idx) const {
+    if (mSequenceSets.size() <= set_idx)
         return sead::SafeString::cEmptyString;
 
-    const SequenceSet& set = mSequenceSets[a];
-    if (set.mSequences.size() <= b)
+    const SequenceSet& set = mSequenceSets[set_idx];
+    if (set.mSequences.size() <= seq_idx)
         return sead::SafeString::cEmptyString;
 
     // The index is clamped to the buffer base, so a negative index selects the first slot rather
     // than reading before the buffer.
-    const Sequence* sequence =
-        u32(b) < u32(set.mSequences.size()) ? &set.mSequences[b] : set.mSequences.getBufferPtr();
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
     if (sequence == nullptr)
         return sead::SafeString::cEmptyString;
 
