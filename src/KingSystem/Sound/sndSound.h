@@ -19,6 +19,7 @@ class BgmCtrl;
 
 namespace ksys::snd {
 
+class BgmGroup;
 class BgmMgr;
 class ExpressionSoundCtrl;
 class FxMgr;
@@ -117,6 +118,10 @@ public:
 /// Returns the BGM manager, or nullptr if the sound manager has not been created yet.
 /// The body (0x7100ffd71c) has not been decompiled yet; only its behaviour is known.
 BgmMgr* getBgmMgr();
+
+/// Returns the currently selected BGM group, or nullptr if there is none.
+/// The body (0x7100ffd7cc) has not been decompiled yet; only its behaviour is known.
+BgmGroup* getBgmGroup();
 
 /// Emits the SLink asset `asset_key_name` for `actor`, or returns an empty handle.
 /// 0x710105dd24
