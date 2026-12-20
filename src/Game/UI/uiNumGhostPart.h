@@ -31,6 +31,9 @@ public:
 
     eui::Animator* getFlashAnimator() const { return mFlashAnimator; }
 
+    /// @return whether the ghost count is positive, i.e. the count is going up.
+    bool isPlus() const { return mIsPlus; }
+
 private:
     eui::LayoutEx* mLayout = nullptr;            // 0x08
     nn::ui2d::TextBox* mCountTextBox = nullptr;  // 0x10

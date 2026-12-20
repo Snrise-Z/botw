@@ -157,6 +157,8 @@ public:
     bool isReducedBufferEdgeAdjustBake() const { return mReducedBufferEdgeAdjustBake.ref(); }
     /// Returns true if the reduced buffers are drawn with baked bloom adjustments.
     bool isReducedBufferBlurAdjustBake() const { return mReducedBufferBlurAdjustBake.ref(); }
+    /// Returns true if the DRC command buffer path also drives the anti-alias filter.
+    bool isEnableDrcFilterAa() const { return mEnableDrcFilterAa.ref(); }
     /// Returns true if the light pre-pass textures are half resolution.
     bool isLightPrepassTextureHalf() const { return mLightPrepassTextureHalf.ref(); }
     /// Returns true if linear lighting is enabled for the scene.

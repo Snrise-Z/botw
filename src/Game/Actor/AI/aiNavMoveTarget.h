@@ -1,6 +1,11 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
+
+namespace uking::act {
+class NavSearchControl;
+}
 
 namespace uking::ai {
 
@@ -17,12 +22,28 @@ public:
 
     virtual sead::Vector3f* getTargetPos();
     virtual void copyTargetPos(sead::Vector3f* out);
+    /// Returns whether there is an unobstructed nav mesh line of sight from the actor to the
+    /// target position.
+    virtual bool isTargetReachable();
+    /// Returns whether there is a nav mesh line of sight from the actor to the target position
+    /// when the actor's search radius is taken into account.
+    virtual bool canReachTargetOnNavMeshMaybe();
 
 protected:
     void calc_() override;
 
-    // FIXME: remove this
-    u8 pad_0x38[0x8];
+    void resetVibrateCheckers();
+    void updateVibrateChecker();
+    bool isVibrateDetected();
+    /// Returns whether the actor is close enough to the target position to attack it.
+    bool isTargetWithinReach();
+    bool isTargetStillValid();
+    void trySetGoalToClosestNavMeshPos();
+    void changeToLookAround();
+    void selectMoveChild();
+    void changeToJumpChild();
+
+    u8 _38[0x8];
     // aitree_variable at offset 0x40
     void* mRefPosVibrateCheckerForAI_a{};
     // aitree_variable at offset 0x48
@@ -47,8 +68,13 @@ protected:
     const bool* mIsLastLineReachCheck_s{};
     // dynamic_param at offset 0x360
     sead::Vector3f* mTargetPos_d{};
-    // 0x368..0x37f, fields only used by NavMoveTarget (not decompiled yet)
-    u8 _368[0x18];
+    // 0x368
+    uking::act::NavSearchControl* mSearchControl{};
+    /// Counts down the time until the path is searched again.
+    // 0x370
+    ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
 };
+
+KSYS_CHECK_SIZE_NX150(NavMoveTarget, 0x380);
 
 }  // namespace uking::ai

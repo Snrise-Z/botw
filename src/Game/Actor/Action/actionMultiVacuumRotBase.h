@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionMultiVacuumBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -25,6 +26,11 @@ protected:
     const float* mPosReduceRatio_s{};
     // dynamic_param at offset 0x1d0
     sead::Vector3f* mTargetPos_d{};
+    // 0x1d8: the actor's rotation matrix, refreshed by getActorRotationMatrix()
+    sead::Matrix33f mRotationMtx;
+    // 0x1fc: the current rotation angle, chased towards *mRotSpd_s
+    f32 mRotation = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(MultiVacuumRotBase, 0x200);
 
 }  // namespace uking::action
