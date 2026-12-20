@@ -159,20 +159,26 @@ private:
     /// The player position when the spawn query was started, used as the cast origin.
     sead::Vector3f mPlayerPos = sead::Vector3f::zero;  // 0x120
     /// The spawn position the motorcycle is spawned at.
-    sead::Vector3f mSpawnPos{};  // 0x12c
+    sead::Vector3f mSpawnPos{0.0f, 0.0f, 0.0f};  // 0x12c
     /// The ground normal at the spawn position.
-    sead::Vector3f mSpawnNormal{};  // 0x138
+    sead::Vector3f mSpawnNormal{0.0f, 0.0f, 0.0f};  // 0x138
 
     u32 _144;  // 0x144
 
-    /// The effect that marks the spawn position.
-    eft::Effect mSpawnMarkerEffect;  // 0x148
+    /// The spawn-marker effect (0x148) followed by one word used by the spawn query. The
+    /// constructor zeroes the whole region as words, so both views are exposed.
+    union SpawnMarkerEffect {
+        eft::Effect effect;
+        u64 words[5];
 
-    u64 _168 = 0;  // 0x168
-    u32 _170 = 0;  // 0x170
-    u32 _174;      // 0x174
-    u16 _178 = 0;  // 0x178
-    u8 _17a = 1;   // 0x17a
+        SpawnMarkerEffect() : words{} {}
+        ~SpawnMarkerEffect() {}
+    };
+    SpawnMarkerEffect mSpawnMarkerEffect;  // 0x148
+    u32 _170 = 0;                          // 0x170
+    u32 _174;                              // 0x174
+    u16 _178 = 0;                          // 0x178
+    u8 _17a = 1;                           // 0x17a
     /// Set while the Master Cycle Zero actor has been spawned.
     bool mIsMotorcycleActive = false;  // 0x17b
     u8 _17c = 0;                       // 0x17c

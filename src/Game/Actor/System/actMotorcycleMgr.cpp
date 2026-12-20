@@ -22,8 +22,6 @@
 
 namespace uking {
 
-// NON_MATCHING: createInstance's inlined constructor zero-initialises the spawn fields and the
-// spawn-marker effect with a different store grouping and instruction order.
 SEAD_SINGLETON_DISPOSER_IMPL(MotorcycleMgr)
 
 bool MotorcycleMgr::hasMotorcycle() const {
@@ -31,8 +29,8 @@ bool MotorcycleMgr::hasMotorcycle() const {
 }
 
 void MotorcycleMgr::effectFadeXLink() {
-    if (mSpawnMarkerEffect.isValid())
-        mSpawnMarkerEffect.fadeXLink();
+    if (mSpawnMarkerEffect.effect.isValid())
+        mSpawnMarkerEffect.effect.fadeXLink();
 }
 
 bool MotorcycleMgr::checkIsActorRidingMotorcycle(ksys::act::Actor* actor) {
