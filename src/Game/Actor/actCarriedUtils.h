@@ -26,4 +26,9 @@ void registerCarriedContactPointCallbackMaybe(HeldState* state);
 /// registerCarriedContactPointCallbackMaybe.
 void unregisterCarriedContactPointCallbackMaybe(HeldState* state);
 
+/// Returns the delta time of the frame, scaled by the time factor of the carrier that carries the
+/// actor of @a state, or 1.0 if the actor has no carrier
+/// (0x7100e4e3cc).
+f32 getCarrierScaledDeltaTimeMaybe(HeldState* state);
+
 }  // namespace uking::act

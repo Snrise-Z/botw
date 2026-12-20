@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiKorokRailMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::ai {
 
@@ -17,6 +18,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void calcOffsetFromPos(sead::Vector3f* offset, sead::Vector3f* pos) override;
+
+    // 0xc0
+    eft::Effect mSignEffect{};
 };
+KSYS_CHECK_SIZE_NX150(InvisibleKorokRailMove, 0xe0);
 
 }  // namespace uking::ai

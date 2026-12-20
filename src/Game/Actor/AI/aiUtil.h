@@ -197,6 +197,12 @@ ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or an empty link if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLinkOrEmpty(ksys::act::Actor* actor);
 
+/// Returns whether the player that @a actor is currently targeting is aiming at it. @a angle is
+/// the angle around the actor that the aim direction has to fall into; @a is_guard_end selects
+/// the narrower set of player states that count as aiming when checking whether a guard ends.
+/// The body (0x71005e0aac) has not been decompiled yet; only its signature is known.
+bool isTargetPlayerAimingAtEnemyMaybe(ksys::act::Actor* actor, f32 angle, bool is_guard_end);
+
 /// The empty link returned by the "or empty" target-link accessors when there is no target.
 extern ksys::act::BaseProcLink sEmptyTargetLink;
 
