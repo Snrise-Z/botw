@@ -185,6 +185,204 @@ void ModelScene::invokeCalcDrawBackGroundView_(s32 index, s32 view) {
     }
 }
 
+// NON_MATCHING: only block placement and the duplicated tail sequences differ: the original lays
+// the GPU stress analyzer check out at the end of the function, duplicates the load and the test
+// of the light pre-pass flags on the path that leaves them unchanged and sets the arguments of the
+// post effect calculation up in both branches of the linear lighting test, while this build places
+// the analyzer check inline, shares the flag load and sets the arguments up once (540 vs 588
+// bytes). The conditions, the calls and the values that are stored are the same.
+void ModelScene::invokeCalcWorld_(s32 index) {
+    switch (index) {
+    case 0:
+        mEnvObjMgr.update();
+        mFx.calcOccludedEffect(mParticleScene);
+        break;
+    case 1:
+        mFx.calcDecal();
+        break;
+    case 2:
+        mFx.calc(mParticleScene);
+        break;
+    case 3:
+        mGI.calcLightPrePass(mParticleScene);
+        break;
+    case 4: {
+        if (mGI.isLightPrePassEnabled()) {
+            // The light pre-pass textures are half resolution when the scene configuration asks
+            // for it or while the GPU stress analyzer stresses the light pre-pass of the scene.
+            bool half = mConfig->isLightPrepassTextureHalf();
+            if (mGPUStressAnalyzer != nullptr && (mGPUStressAnalyzer->getStatusFlags() & 1) != 0 &&
+                mConfig->isGpuStressAnalyzerEnabled()) {
+                if (!mGI.isCubeMapReady() &&
+                    (mDebug == nullptr || mDebug->getVisualizeMask() == 0)) {
+                    // The analyzer only switches the light pre-pass to half resolution while it
+                    // is still running.
+                    if ((mGPUStressAnalyzer->getStatusFlags() & 1) != 0 &&
+                        (half || mGPUStressAnalyzer->isLppEnabled()))
+                        half = true;
+                }
+            }
+
+            if (half)
+                mGI.mLightPrePassFlags |= ModelSceneGI::LightPrePassFlag_TextureHalf;
+            else
+                mGI.mLightPrePassFlags &= ~ModelSceneGI::LightPrePassFlag_TextureHalf;
+        }
+
+        mGI.calcWorld();
+        break;
+    }
+    case 5:
+        // The particles are linearised when linear lighting is on, unless the buffers are
+        // recalculated, or once the scene has flagged them as linearised.
+        mPfx.calc(mGI, mFadeValue,
+                  (mConfig->isLinearLightingEnable() && (mRenderFlags & 0x10) == 0) ||
+                      (mStateFlags & 0x10) != 0);
+        break;
+    case 6:
+        if (mOcclusionQueryDrawer != nullptr &&
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery))
+            mOcclusionQueryDrawer->calc();
+        break;
+    }
+}
+
+void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
+    ModelSceneContext& context = mViews[view];
+
+    switch (index) {
+    case 0:
+        mEnvObjMgr.updateView(context.mViews[0].mViewMatrix,
+                              context.mViews[0].mCulling.mProjectionMatrix, context.mViewIndex);
+        mFx.calcViewOccludedEffect(context);
+        break;
+    case 1:
+        mShadow.calcView(&context);
+        break;
+    case 2:
+        mShadow.calcViewMaskedLightShadow(&context);
+        mGI.calcViewLightPrePass(context);
+        break;
+    case 3: {
+        ParticleMgr* const particle_mgr = ParticleMgr::instance();
+        const s32* const groups = context.mParticleDrawArg->mParticleGroupList;
+        const s32 count = context.mParticleDrawArg->mParticleGroupCount;
+
+        // The reduced buffer pass draws particles when the scene has particles for its depth or
+        // quarter resolution pass, a translucent queue entry or a cloud.
+        bool draw_reduced_buffer = false;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ReducedBuffer)) {
+            draw_reduced_buffer =
+                particle_mgr->isNeedDraw(groups, count,
+                                         1u << static_cast<s32>(ParticlePass::OpaDepth)) ||
+                particle_mgr->isNeedDraw(groups, count,
+                                         1u << static_cast<s32>(ParticlePass::ReducedQuarter)) ||
+                context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu,
+                                         sead::BitFlag<u32>(4)) ||
+                mFx.isCloudEnabled();
+        }
+
+        // The indirect pass draws a local reflection, the radial blur, the particles or the
+        // queued models of the scene.
+        bool draw_indirect = false;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluIndirect)) {
+            draw_indirect =
+                mGI.isLocalReflectionEnabled() ||
+                (mFx.mRadialBlur != nullptr &&
+                 (mFx.mRadialBlur->mSharedData.mUsedNum > 0 ||
+                  ((1u << view) & mFx.mRadialBlur->mSharedData.mFlags) != 0)) ||
+                particle_mgr->isEnableDrawInfo(groups, count, ParticleDrawInfo_Particles) ||
+                context.isQueueMaskValid(ModelSceneContext::QueueType::Opa,
+                                         sead::BitFlag<u32>(8)) ||
+                context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu, sead::BitFlag<u32>(1));
+        }
+
+        // The quarter resolution buffer pass has nothing to draw unless the scene's reduced
+        // buffer is enabled and has particles for that pass.
+        const bool no_reduced_quarter_particles =
+            !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ReducedBuffer) ||
+            !particle_mgr->isNeedDraw(groups, count,
+                                      1u << static_cast<s32>(ParticlePass::ReducedQuarter));
+
+        // The water pass draws particles or the queued models of the water queues.
+        bool draw_water = false;
+        if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluWater)) {
+            // 3 has no enumerator in ParticlePass yet.
+            const auto normal_modify_pass = static_cast<ParticlePass>(3);
+            draw_water = particle_mgr->isNeedDraw(groups, count,
+                                                  1u << static_cast<s32>(normal_modify_pass)) ||
+                         particle_mgr->isNeedDraw(groups, count,
+                                                  1u << static_cast<s32>(ParticlePass::Water)) ||
+                         context.isQueueMaskValid(ModelSceneContext::QueueType::Opa,
+                                                  sead::BitFlag<u32>(0x100)) ||
+                         context.isQueueMaskValid(ModelSceneContext::QueueType::Xlu,
+                                                  sead::BitFlag<u32>(0x400));
+        }
+
+        // The option flags of the scene force the per-view render flags of the passes on (the
+        // first bit of a pair) or off (the second one).
+        const u32 indirect_flag =
+            ((mOptionFlags & 4) != 0 || (draw_indirect && (mOptionFlags & 8) == 0)) ?
+                RenderBufferContext::Context::RenderFlag_Indirect :
+                0;
+        // Bit 12 of the screen buffer's render flags has no enumerator yet.
+        const u32 reduced_buffer_flag =
+            ((mOptionFlags & 0x40) != 0 || (draw_reduced_buffer && (mOptionFlags & 0x80) == 0)) ?
+                RenderBufferContext::Context::RenderFlag_ReducedBuffer | (1u << 12) :
+                0;
+        const u32 reduced_quarter_flag =
+            ((mOptionFlags & 0x100) != 0 ||
+             (!no_reduced_quarter_particles && (mOptionFlags & 0x200) == 0)) ?
+                RenderBufferContext::Context::RenderFlag_ReducedQuarter :
+                0;
+        const u32 water_flag =
+            ((mOptionFlags & 0x10) != 0 || (draw_water && (mOptionFlags & 0x20) == 0)) ?
+                RenderBufferContext::Context::RenderFlag_Water :
+                0;
+
+        const u32 pass_texture_bit =
+            mJobQueue.mergePassTextureBit(context.mRenderViewIndex) | mPassTextureBit;
+        context.mRenderFlags = (mOptionFlags & 0x8000) == 0 ? pass_texture_bit : ~0u;
+
+        mBuffer.mRenderBufferContext->getContext(context.mViewIndex).mRenderFlags =
+            calcRenderFlags_(context) | indirect_flag | reduced_buffer_flag | reduced_quarter_flag |
+            water_flag;
+
+        if (mPassCallback != nullptr)
+            mPassCallback->calcModelSceneCalcRenderView(1, this, &context);
+        break;
+    }
+    case 4:
+        setParticleDrawArg_(context.mViewIndex);
+        break;
+    case 5:
+        if (mOcclusionQueryDrawer != nullptr &&
+            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery))
+            mOcclusionQueryDrawer->calcView(context.mViewIndex, context.mViews[0].mViewMatrix,
+                                            context.mViews[0].mCulling.mProjectionMatrix);
+        break;
+    case 6:
+        mFx.calcView(context);
+        break;
+    case 7:
+        mGI.calcView(context);
+        break;
+    case 8:
+        mGI.calcViewLightProbe(context);
+        mGI.calcViewSSII(context);
+        break;
+    case 9:
+        calcCameraAreaEnv_(&context);
+        break;
+    case 10:
+        mGI.calcViewLocalReflection(&context);
+        break;
+    case 11:
+        mPfx.calcView(context, isBoundLayer());
+        break;
+    }
+}
+
 // NON_MATCHING: only the register allocation and the inverted conditions of several conditional
 // selects differ; the operations are identical (504 vs 512 bytes).
 u32 ModelScene::calcRenderFlags_(const ModelSceneContext& context) const {
