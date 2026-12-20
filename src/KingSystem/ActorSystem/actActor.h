@@ -577,7 +577,7 @@ public:
     virtual int getCalcTiming();
     virtual bool isCalcActive();
     virtual void updateMtxFromPhysics();
-    virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
+    virtual void setMtx(const sead::Matrix34f& mtx, bool warp, bool update_cloth);
     virtual bool isVisible();
     virtual s32* getLife();
     virtual void updateAttention();
@@ -590,7 +590,7 @@ public:
     virtual void requestNoticeUIState(s32 state, f32 duration);
     /// Returns the notice UI state that is currently applied.
     virtual s32 getNoticeUIState() const;
-    virtual s32 selectValue(s32 a1, s32 a2);
+    virtual s32 selectValue(s32 key, s32 value);
     /// Writes the attention check info used by the attention system.
     virtual void getAttCheckInfo();
     virtual Chemical* getChemicalStuff();

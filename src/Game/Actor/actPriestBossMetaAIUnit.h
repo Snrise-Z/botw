@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadRingBuffer.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadEnum.h>
@@ -78,6 +79,15 @@ public:
     /// The body (0x71007194cc) has not been decompiled yet; only its signature is known.
     bool acquireActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
+    /// Warps the entry actor with the given index to @a pos.
+    void warpSleepingEntryActorToPos(s32 index, const sead::Vector3f& pos);
+
+    /// Warps the entry actor with the given index to @a mtx.
+    void warpSleepingEntryActorToMtx(s32 index, const sead::Matrix34f& mtx);
+
+    /// Returns the index of the entry actor that @a link refers to, or -1 if there is none.
+    s32 findEntryIndexByLink(const ksys::act::BaseProcLink& link) const;
+
     /// Returns whether @a actor is one of the two entry actors of the unit's current attack.
     bool isPairedEntryActorInCalc(ksys::act::Actor* actor) const;
 
@@ -103,6 +113,8 @@ public:
     s32 findEntryIndexByActor(ksys::act::Actor* actor) const;
     /// Records a pair of entry actor indices for the unit's current attack.
     void pushEntryIndexPair(s32 index_a, s32 index_b);
+    /// Resets the entry actors' state.
+    void resetEntryState();
     /// Returns whether the iron ball has been hit often enough.
     bool isIronBallHitCountReachedMaybe() const;
     /// Returns whether the iron ball's wait-thunder time has elapsed.
@@ -181,9 +193,13 @@ private:
     /// The search behaviour the unit is currently running.
     PriestBossSearchBase* mSearch = nullptr;  // 0x88
     u8 _90[0x1a0 - 0x90];                     // 0x90
+
+public:
     /// Transceiver id of the actor that runs the boss battle room, i.e. the destination of the
     /// "rotate the room" messages the boss parts send.
-    ksys::MesTransceiverId mBossBattleRoomTransceiverId;                // 0x1a0
+    ksys::MesTransceiverId mBossBattleRoomTransceiverId;  // 0x1a0
+
+private:
     MessageReceiverBossBattleRoomRotate mBossBattleRoomRotateReceiver;  // 0x1b8
     /// The rotation of the running boss battle room rotation.
     MessageReceiverBossBattleRoomRotate::Rotation mBossBattleRoomRotation;  // 0x200
@@ -217,8 +233,12 @@ private:
     /// Counts down the remaining time the reflected iron ball is tracked.
     ksys::Timer mReflectedIronBallTimer;  // 0x3e0
     u8 _3ec[0x3f0 - 0x3ec];               // 0x3ec
+
+public:
     /// Ring buffer of pairs of entry actor indices (see pushEntryIndexPair).
     sead::RingBuffer<EntryIndexPair> mEntryIndexPairs;  // 0x3f0
+
+private:
     /// Backing array of mEntryIndexPairs. In the original it directly follows the 0x14-byte ring
     /// buffer at 0x404; sead's ring buffer has four bytes of tail padding, so it lands here.
     u64 mEntryIndexPairBuffer[6];       // 0x408
@@ -233,5 +253,10 @@ public:
     bool mIsEyeBeamAttackRequested = false;  // 0x444
 };
 KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
+
+/// The battle area's center lowered by 4 units, i.e. the ground the boss and its weapons are
+/// placed on. The boss's weapons are spawned and dropped at this position. Updated by
+/// PriestBossMetaAIUnit::setBattleArea.
+extern sead::Vector3f sBattleAreaGroundPos;
 
 }  // namespace uking::act
