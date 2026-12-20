@@ -9,6 +9,10 @@ target_sources(uking PRIVATE
     actHitHistory16.h
     actHitHistory16Entry.h
     actHitInfoBaseMaybe.cpp
+    actMessageReceiver8000033.cpp
+    actMessageReceiver8000033.h
+    actMessageReceiverArrowHitShield.cpp
+    actMessageReceiverArrowHitShield.h
     actObjBoardWoodTriangleUserTag.h
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
