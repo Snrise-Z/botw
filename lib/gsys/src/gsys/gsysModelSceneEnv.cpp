@@ -461,11 +461,11 @@ s32 ModelSceneEnv::AreaEnvGetter::getAccessoryKey(u32 type, u32 index,
         if (light_map->mSubLightMaps.size() < 1)
             return -1;
 
-        if (light_map->mName == name)
+        if (light_map->getName() == name)
             return 0;
 
         for (s32 i = 0; i < light_map->mSubLightMaps.size(); ++i) {
-            if (light_map->mSubLightMaps[i]->mName == name)
+            if (light_map->mSubLightMaps[i]->getName() == name)
                 return i + 1;
         }
         return -1;
@@ -640,7 +640,7 @@ const char* ModelSceneEnv::AreaEnvGetter::getPrincipalKeyToName(u32 type, u32 in
         const agl::lght::LightMap* light_map = nullptr;
         if (index != static_cast<u32>(-1))
             light_map = &mgr->mLightMaps[index];
-        name = &light_map->mName;
+        name = &light_map->mName.ref();
         break;
     }
     case 2: {
@@ -686,7 +686,7 @@ const char* ModelSceneEnv::AreaEnvGetter::getAccessoryKeyToName(u32 type, u32 in
             else
                 light_map = nullptr;
         }
-        name = &light_map->mName;
+        name = &light_map->mName.ref();
         break;
     }
     case 2: {
