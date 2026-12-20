@@ -7,6 +7,7 @@
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actOnGroundContact.h"
+#include "Game/Actor/actRagdollBody.h"
 #include "KingSystem/System/VFR.h"
 
 namespace sead {
@@ -38,12 +39,17 @@ class Object;
 
 namespace uking::ai {
 class MessageSenderPreyDead;
+
+/// Enables or disables every constraint of @a actor's ragdoll.
+/// The body (0x71005e1b7c) has not been decompiled yet; only its signature is known.
+void setRagdollConstraintsEnabled(ksys::act::Actor* actor, bool enabled);
 }  // namespace uking::ai
 
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
 class CharacterController;
+class MaterialMask;
 class RigidBody;
 class RayCast;
 enum class ContactLayerType;
@@ -132,6 +138,10 @@ void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
 
 /// Returns how many of the boss's remains have already been cleared (0 for the final boss).
 s32 getNumberOfClearedRemains();
+
+/// Returns how many of the Divine Beasts (wind, water, fire and electric) have been freed.
+/// The body (0x71002d02ac) has not been decompiled yet; only its signature is known.
+s32 getNumberOfDeadBlights();
 
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
@@ -506,6 +516,15 @@ void setAtIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// query-only.
 /// The body (0x710072bb28) has not been decompiled yet; only its signature is known.
 void disableAttClientsAndTgtBodyContact(ksys::act::Actor* actor);
+
+/// Enables or disables the contact of @a body's ragdoll bone depending on whether the shape with
+/// the body's material is currently visible on the actor's model.
+/// The body (0x71007282f8) has not been decompiled yet; only its signature is known.
+void setRagdollBoneContactByShapeVisibility(ksys::act::Actor* actor, const RagdollBody& body);
+
+/// Returns whether @a actor's ragdoll has been added to the physics world.
+/// The body (0x71011cea90) has not been decompiled yet; only its signature is known.
+bool isRagdollAddedToWorld(ksys::act::Actor* actor);
 
 /// Restores @a actor's target body contact layer.
 /// The body (0x71007a3800) has not been decompiled yet; only its signature is known.
@@ -993,6 +1012,10 @@ bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 /// to its home position.
 /// The body (0x71002c64a0) has not been decompiled yet; only its signature is known.
 void calcPosOffsetPerpToHomeDir(sead::Vector3f* out, ksys::act::Actor* actor);
+
+/// Returns whether @a mask is a soil, sand or heavy sand material.
+/// The body (0x71006f1e70) has not been decompiled yet; only its signature is known.
+bool isMaterialSoilSandOrHeavySand(const ksys::phys::MaterialMask& mask);
 
 }  // namespace uking::act
 

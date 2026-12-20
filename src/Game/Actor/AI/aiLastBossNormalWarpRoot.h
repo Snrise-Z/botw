@@ -45,7 +45,7 @@ protected:
     bool* mIsPartsWarpEffectSync_d{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
-    // 0x78
+    // 0x78 (unused: the constructor only zero-initialises it; no function in the binary reads it)
     bool _78 = false;
 };
 KSYS_CHECK_SIZE_NX150(LastBossNormalWarpRoot, 0x80);
