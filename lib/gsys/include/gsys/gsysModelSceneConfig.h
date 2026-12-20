@@ -159,6 +159,17 @@ public:
     bool isReducedBufferBlurAdjustBake() const { return mReducedBufferBlurAdjustBake.ref(); }
     /// Returns true if the light pre-pass textures are half resolution.
     bool isLightPrepassTextureHalf() const { return mLightPrepassTextureHalf.ref(); }
+    /// Returns the size the sphere light maps are allocated with.
+    s32 getLightMapSizeSphere() const { return mLightMapSizeSphere.ref(); }
+    /// Returns the size the cube light maps are allocated with.
+    s32 getLightMapCube() const { return mLightMapCube.ref(); }
+    /// Returns the maximum number of light maps of the given kind; the kinds are the entries of
+    /// mLmMax. See Config::mLmMax.
+    s32 getLmMax(s32 index) const { return mLmMax[index].ref(); }
+    /// Returns the allocation argument of the environment object buffer of the scene.
+    const agl::env::EnvObjBuffer::AllocateArg& getEnvObjBufferAllocateArg() const {
+        return mEnvObjBufferAllocateArg;
+    }
     /// Returns true if linear lighting is enabled for the scene.
     bool isLinearLightingEnable() const { return mLinearLightingEnable.ref(); }
 

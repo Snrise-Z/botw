@@ -170,6 +170,15 @@ public:
     void setUserLightMgr(s32 index,
                          agl::lght::LightPrePassLightMgrBase<Context, CallbackArg>* light_mgr);
 
+    /// Binds the callback that runs after the light managers drew their lights. The delegate is
+    /// constructed inside the pass so the owner must outlive it.
+    template <typename T>
+    void setAfterDrawCallback(const T* instance, void (T::*method)(const CallbackArg&) const) {
+        mAfterDrawCallback =
+            new (mAfterDrawCallbackStorage) sead::Delegate1<const T, const CallbackArg&>(
+                instance, reinterpret_cast<void (T::*)(const CallbackArg&)>(method));
+    }
+
     /// Updates the GPU data of the built-in light managers and of every user light manager.
     void updateGPU() const;
 
@@ -251,8 +260,9 @@ public:
     /* 0x880 */ sead::IDelegate1<const CallbackArg&>* mBeforeDrawCallback = nullptr;
     /// Called with the draw callback argument after the light managers drew their lights.
     /* 0x888 */ sead::IDelegate1<const CallbackArg&>* mAfterDrawCallback = nullptr;
-    /// Not modelled yet: holds the delegates the user of the pass registers.
-    /* 0x890 */ u8 _890[0x40];
+    /// Storage of the delegates the draw callbacks are constructed in.
+    /* 0x890 */ u8 mBeforeDrawCallbackStorage[0x20];
+    /* 0x8b0 */ u8 mAfterDrawCallbackStorage[0x20];
     /// Set to 1 by the constructor and by initialize(); no decompiled code reads it yet.
     /* 0x8d0 */ u8 mEnableSpecularPowerTex = 1;
     /* 0x8d1 */ u8 _8d1[0x03];
