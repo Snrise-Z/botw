@@ -15,7 +15,8 @@ public:
     /// Damage callback that drops the damage dealt by the boss's own iron ball.
     class DamageCallbackB : public ksys::act::DamageCallback {
     public:
-        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
 
     private:
         /// Checks whether the damage source recorded by the damage manager is the boss's iron
