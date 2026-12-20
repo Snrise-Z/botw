@@ -28,4 +28,12 @@ KSYS_CHECK_SIZE_NX150(WeaponLinkTimers, 0x328);
 /// gone, have a parent actor, or whose timer has run out.
 void updateWeaponLinkTimers(WeaponLinkTimers* timers);
 
+/// Registers @a link in the group @a group of @a timers with @a time seconds left on its timer.
+/// Returns false if the link, or a link whose weapon is within the weapon pickup allow distance of
+/// the linked actor, is already registered; the link is not registered in that case. A full group
+/// is not an error either: the link is simply not registered, and the function still returns true.
+/// The body (0x71006685c4) has not been decompiled yet; only its signature is known.
+bool addWeaponLinkTimer(WeaponLinkTimers* timers, s32 group, const ksys::act::BaseProcLink& link,
+                        f32 time);
+
 }  // namespace uking
