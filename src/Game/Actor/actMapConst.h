@@ -37,4 +37,60 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(MapConst, 0x850);
 
+/// Base class for the active "map constant" actors. It keeps the placement object's static
+/// compound instance and its physics bodies in sync with the actor's awake state.
+class MapConstActiveBase : public MapConst {
+    SEAD_RTTI_OVERRIDE(MapConstActiveBase, MapConst)
+
+public:
+    explicit MapConstActiveBase(const ksys::act::BaseProc::CreateArg& arg);
+    ~MapConstActiveBase() override;
+
+    bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+    void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
+    void onDeleteRequested_(ksys::act::BaseProc::DeleteReason reason) override;
+    void enterCalcSetup() override;
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    void postCalc() override;
+    bool canWakeUp_() override;
+};
+KSYS_CHECK_SIZE_NX150(MapConstActiveBase, 0x850);
+
+/// Base class for the passive "map constant" actors. Like MapConstActiveBase, it decides at calc
+/// setup whether the placement object should be part of a static compound or have its physics
+/// bodies simulated.
+class MapConstPassiveBase : public MapConst {
+    SEAD_RTTI_OVERRIDE(MapConstPassiveBase, MapConst)
+
+public:
+    explicit MapConstPassiveBase(const ksys::act::BaseProc::CreateArg& arg);
+
+    bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+    void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
+    void onDeleteRequested_(ksys::act::BaseProc::DeleteReason reason) override;
+    void enterCalcSetup() override;
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    void postCalc() override;
+};
+KSYS_CHECK_SIZE_NX150(MapConstPassiveBase, 0x850);
+
+/// A passive "map constant" actor: a placement object without physics or AI that is normally
+/// merged into a static compound instance.
+class MapConstPassive : public MapConstPassiveBase {
+    SEAD_RTTI_OVERRIDE(MapConstPassive, MapConstPassiveBase)
+
+public:
+    explicit MapConstPassive(const ksys::act::BaseProc::CreateArg& arg)
+        : MapConstPassiveBase(arg) {}
+    ~MapConstPassive() override;
+
+    static MapConstPassive* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
+
+    void enterCalcSetup() override;
+    void onEnterCalcInit() override;
+};
+KSYS_CHECK_SIZE_NX150(MapConstPassive, 0x850);
+
 }  // namespace uking::act
