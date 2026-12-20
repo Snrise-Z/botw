@@ -173,6 +173,15 @@ public:
     /// Mass of the controller's rigid body.
     float getMass() const;
 
+    /// Sets the mass of the controller's rigid body.
+    /// The body (0x7100f60368) has not been decompiled yet; only its signature is known.
+    void setMass(f32 mass);
+
+    /// Returns the velocity that gravity applied to the controller during its last update.
+    /// A negative Y component means the character is falling.
+    /// The body (0x7100f62b80) has not been decompiled yet; only its signature is known.
+    const sead::Vector3f& getGravityVelocity() const;
+
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
@@ -274,8 +283,12 @@ public:
     /// Jump height requested from the controller by the jump actions.
     /* 0x11c */ f32 mJumpHeight{};
 
+public:
+    /// Velocity that gravity applied to the controller during its last update.
+    /* 0x120 */ sead::Vector3f mGravityVelocity{};
+
 private:
-    u8 _120[0x150 - 0x120];  // 0x120
+    u8 _12c[0x150 - 0x12c];  // 0x12c
 
 public:
     /// Motion type; saved and cleared while the player climbs a waterfall.
