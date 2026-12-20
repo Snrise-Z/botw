@@ -38,6 +38,8 @@ target_sources(uking PRIVATE
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
   actBoneLookAtTracker.h
+  actBoneOffsetActorBind.cpp
+  actBoneOffsetActorBind.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h

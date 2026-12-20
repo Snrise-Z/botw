@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionBackWalkBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -18,6 +19,12 @@ public:
 
 protected:
     void calc_() override;
+    void updateMoveWhileTurning(ksys::phys::CharacterController* cc) override;
+    void updateMove(ksys::phys::CharacterController* cc) override;
+
+    /// Movement speed that is ramped towards the speed parameter every frame.
+    /* 0xb0 */ ksys::VFRValue mSpeedVFR;
 };
+KSYS_CHECK_SIZE_NX150(NormalBackWalk, 0xc0);
 
 }  // namespace uking::action
