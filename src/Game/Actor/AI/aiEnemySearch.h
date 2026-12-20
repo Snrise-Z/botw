@@ -52,7 +52,7 @@ protected:
     /// The body (0x71003b884c) has not been decompiled yet; only its signature is known.
     bool collectWeaponCandidates();
 
-    friend void collectFilteredWeaponCandidates(EnemySearch* search);
+    friend bool collectFilteredWeaponCandidates(EnemySearch* search);
 
     /// Looks for a weapon to pick up among the weapons the enemy is aware of, and makes the AI
     /// move towards the best one that can be reached.
@@ -91,7 +91,8 @@ KSYS_CHECK_SIZE_NX150(EnemySearch, 0x6e8);
 
 /// Collects the weapons the enemy is aware of that the search criteria based on the enemy's
 /// equipment filters let through into the candidate list of @a search.
+/// @return whether any candidate was collected.
 /// The body (0x71003b8b64) has not been decompiled yet; only its signature is known.
-void collectFilteredWeaponCandidates(EnemySearch* search);
+bool collectFilteredWeaponCandidates(EnemySearch* search);
 
 }  // namespace uking::ai
