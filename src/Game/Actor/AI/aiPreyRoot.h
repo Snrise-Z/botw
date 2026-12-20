@@ -15,6 +15,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// @return whether any of @a flags is set in the root AI's state flags.
+    bool testStateFlags(u32 flags) const;
+    /// Sets or clears @a flags in the root AI's state flags.
+    void setStateFlags(u32 flags, bool enable);
+
 protected:
     void calc_() override;
 
