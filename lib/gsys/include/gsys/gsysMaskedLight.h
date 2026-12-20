@@ -69,8 +69,13 @@ public:
                       const sead::Matrix44f& mtx) const;
     void assignModelSceneShadow(bool enable) const;
 
+    /// Sets the light pre-pass the masked light uploads its data to.
+    void setLightPrePass(agl::lght::LightPrePass* pre_pass) { mLightPrePass = pre_pass; }
+
 protected:
-    u8 _110[0x18];  // 0x110
+    /// The light pre-pass the masked light uploads its data to; set by the scene.
+    agl::lght::LightPrePass* mLightPrePass;  // 0x110
+    u8 _118[0x10];                           // 0x118
 
 public:
     agl::utl::Parameter<bool> mIsEnableShadow;             // 0x128

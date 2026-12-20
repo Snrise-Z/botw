@@ -12,6 +12,7 @@ public:
     ~ForkASTrgDeleteChild() override;
 
 protected:
+    void deleteTarget() override;
 };
 
 }  // namespace uking::action
