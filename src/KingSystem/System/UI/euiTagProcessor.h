@@ -29,6 +29,8 @@ public:
     TagProcessor(MessageMgr* msgMgr, FontMgr* fontMgr);
     ~TagProcessor() override = default;
 
+    FontMgr* getFontMgr() const { return mFontMgr; }
+
     void Process(u32 code, PrintContext* context) override;
     void CalculateRect(nn::font::Rectangle* rect, PrintContext* context, u32 code) override;
     void BeginPrint(PrintContext* context) override;

@@ -174,6 +174,11 @@ public:
     /// The body (0x7100d1443c) has not been decompiled yet; only its signature is known.
     s32 getRideGearMaybe() const;
 
+    /// Returns the animal type of the accessed rideable (e.g. 11 for the motorcycle), or 1 if it
+    /// has no rideable animal type.
+    /// The body (0x7100d14598) has not been decompiled yet; only its signature is known.
+    s32 getRiddenAnimalTypeMaybe() const;
+
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;
     const sead::SafeString& getAttackWeakHitTag() const;

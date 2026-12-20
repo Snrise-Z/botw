@@ -13,6 +13,10 @@ class DebugModelMgr {
 public:
     virtual ~DebugModelMgr();
 
+    /// Updates the debug models: refreshes the links to the actors and objects that the models
+    /// are bound to.
+    void update();
+
     /// Recomputes the frustum visibility of every debug model.
     void updateFrustumCulling();
 };
