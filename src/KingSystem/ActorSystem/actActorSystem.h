@@ -10,6 +10,7 @@ class IPlayer;
 
 namespace uking {
 class RadarMgr;
+class StasisMgrSecondaryBase;
 }  // namespace uking
 
 namespace ksys::act {
@@ -40,6 +41,8 @@ public:
     sead::Heap* getEmergencyHeap() const { return mEmergencyHeap; }
     const sead::Vector3f& getPlayerPos() const { return mPlayerPos; }
     uking::act::IPlayer* getPlayerIPlayer() const { return mPlayer; }
+    /// Returns the stasis manager's secondary interface, which is registered by StasisMgr.
+    uking::StasisMgrSecondaryBase* getStasisMgr() const { return mStasis; }
 
     u8& getEventFlags() { return mEventFlags; }
 
@@ -73,7 +76,8 @@ public:
 private:
     u8 temp_0x20[0xa0];              // 0x20
     ::uking::act::IPlayer* mPlayer;  // 0xc0
-    u8 _c8[0x8];                     // 0xc8
+
+    ::uking::StasisMgrSecondaryBase* mStasis;  // 0xc8
     sead::Heap* mEmergencyHeap;
     sead::Vector3f mPlayerPos;
     u8 _e4[0x13a - 0xe4];  // 0xe4

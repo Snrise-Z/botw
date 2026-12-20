@@ -81,12 +81,12 @@ void ModelSceneShadow::DepthShadowInfo::initialize(
 
         for (s32 j = 0; j < depth_shadow_cascade_num; ++j) {
             agl::sdw::DepthShadowUnit& unit = depth_shadow.getUnit(j);
-            unit.mUseUniformMtx = config->getDepthShadowParam(0).use_uniform_mtx.ref();
-            depth_shadow.mCascadeDepthRanges[j] = config->getDepthShadowParam(0).near[j].ref();
-            depth_shadow.mCascadeNearFarMargins[j] = config->getDepthShadowNearFarMargin();
+            unit.mMatrixCalcType = config->getDepthShadowParam(0).use_uniform_mtx.ref();
+            depth_shadow.mCascadeNear.ref()[j] = config->getDepthShadowParam(0).near[j].ref();
+            depth_shadow.mNearFarMarginArray.ref()[j] = config->getDepthShadowNearFarMargin();
         }
 
-        depth_shadow.mCascadeDepthRanges[depth_shadow.mCascadeNum] =
+        depth_shadow.mCascadeNear.ref()[depth_shadow.mCascadeNum.ref()] =
             config->getDepthShadowParam(0).far.ref();
     }
 }

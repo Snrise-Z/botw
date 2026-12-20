@@ -422,10 +422,10 @@ void ModelSceneFx::drawVolumeMask(agl::DrawContext* draw_context, ModelSceneCont
     // The ray march reads one projection and one depth range per shadow cascade.
     sead::SafeArray<sead::Matrix44f, 4> projections;
     sead::SafeArray<f32, 4> amps;
-    const s32 cascade_num = depth_shadow.mCascadeNum;
+    const s32 cascade_num = depth_shadow.mCascadeNum.ref();
     for (s32 i = 0; i < cascade_num; ++i) {
         projections[i] = depth_shadow.getUnit(i).mShadowProjMatrix;
-        amps[i] = depth_shadow.mCascadeDepthRanges[i];
+        amps[i] = depth_shadow.mCascadeNear.ref()[i];
     }
 
     const agl::TextureData& color_target =

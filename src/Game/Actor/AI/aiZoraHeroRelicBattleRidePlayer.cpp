@@ -21,6 +21,9 @@ constexpr u32 cJumpRequestMessageType = 0x1800006a;
 
 ZoraHeroRelicBattleRidePlayer::ZoraHeroRelicBattleRidePlayer(const InitArg& arg) : Ai(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverTargetNotice::~MessageReceiverTargetNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 ZoraHeroRelicBattleRidePlayer::~ZoraHeroRelicBattleRidePlayer() = default;
 
 bool ZoraHeroRelicBattleRidePlayer::init_(sead::Heap* heap) {

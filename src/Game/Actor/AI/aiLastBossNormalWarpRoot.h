@@ -15,18 +15,22 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    /// Changes to the "ワープ前" (pre-warp) child.
+    bool isChangeable() const override;
+
+    /// Changes to the "ワープ前行動" (pre-warp) child.
     virtual void changeToPreWarpAction();
+    /// Adds the warp parameters to the pack passed to a warp child.
+    virtual void addWarpParams(ksys::act::ai::InlineParamPack* pack);
     /// Changes to the "ワープ" (warp) child.
     virtual void changeToWarp();
-    /// Changes to the "ワープ後" (post-warp) child.
+    /// Changes to the "ワープ後行動" (post-warp) child.
     virtual void changeToPostWarpAction();
     /// Restores the actor's state after the warp.
     virtual void restoreAfterWarp();
-    /// Adds the warp parameters to the pack passed to a warp child.
-    virtual void addWarpParams(ksys::act::ai::InlineParamPack* pack);
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsKeepDisableDraw_s{};
     // static_param at offset 0x40

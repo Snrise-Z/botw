@@ -21,6 +21,9 @@ static constexpr s32 cThrownRootAiIdx = 2;
 
 RemoteBomb::RemoteBomb(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// NON_MATCHING: the original inlines the destructors of its message receivers
+// (MessageReceiverCancelBomb, MessageReceiverBombRegisterMaybe and MessageReceiverLifted) here;
+// those destructors are defined out of line, so this one calls them instead. Codegen only.
 RemoteBomb::~RemoteBomb() = default;
 
 bool RemoteBomb::init_(sead::Heap* heap) {
