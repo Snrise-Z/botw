@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
@@ -61,6 +62,13 @@ public:
 
     /// Draws the half and quarter resolution copies of the depth buffer the reduce chain reads.
     void drawReduce(DrawContext* draw_context) const;
+    /// Builds the variance shadow map from the depth buffer.
+    void drawVariance(DrawContext* draw_context) const;
+
+    /// Draws the depth buffer of the cascade as a texture visualized into the scene.
+    void drawDebug(DrawContext* draw_context, s32 cascade_index,
+                   const sead::Matrix44f& shadow_projection, const sead::Matrix34f& cam_view,
+                   const sead::Matrix44f& cam_proj);
 
     // The depth shadow configures the parameters directly.
     utl::Parameter<s32> mType;                   // 0x38
