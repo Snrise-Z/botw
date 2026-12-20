@@ -149,14 +149,6 @@ add_library(gsys OBJECT
   include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
-  include/nn/g3d/ResMaterialAnimData.h
-  include/nn/g3d/ResMaterialData.h
-  include/nn/g3d/ResMaterialShaderKey.h
-  include/nn/g3d/ResModelData.h
-  include/nn/g3d/ResShaderProgram.h
-  include/nn/g3d/ResShadingModel.h
-  include/nn/g3d/ResShapeData.h
-  include/nn/g3d/ResVertex.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysCSUtil.cpp
