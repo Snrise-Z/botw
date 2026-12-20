@@ -1,3 +1,4 @@
+#define NEAREST_ACTOR_SEARCH_EMIT_OUT_OF_LINE_DTOR
 #include "KingSystem/ActorSystem/actNearestActorSearch.h"
 
 #include "KingSystem/ActorSystem/actActor.h"
@@ -26,6 +27,8 @@ NearestActorSearch::NearestActorSearch(const char* name, Actor* self, BaseProc**
 
     mDistance = sead::Mathf::maxNumber();
 }
+
+NearestActorSearch::~NearestActorSearch() = default;
 
 NearestActorByUniqueNameSearch::NearestActorByUniqueNameSearch(const sead::Vector3f& pos,
                                                                const sead::SafeString& name)

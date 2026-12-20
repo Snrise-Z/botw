@@ -81,6 +81,9 @@ target_sources(uking PRIVATE
   seadXmlUtil.h
   StasisMgr.cpp
   StasisMgr.h
+  StasisMgrPrimaryBase.h
+  StasisMgrSecondaryBase.h
+  StasisMgrTertiaryBase.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

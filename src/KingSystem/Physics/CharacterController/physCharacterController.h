@@ -126,6 +126,11 @@ public:
     /// The body (0x7100f5fbe0) has not been decompiled yet; only its signature is known.
     void setPosition(const sead::Vector3f& position);
 
+    /// Runs the controller's per-frame update: it refreshes the character context, queries the
+    /// ground below the rigid body and reports the result as a bool.
+    /// The body (0x7100f60e98) has not been decompiled yet; only its signature is known.
+    bool update();
+
     /// Sets the angular velocity of the controller's rigid bodies.
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
@@ -223,6 +228,8 @@ public:
 
     /// Writes the center of mass of the controller's rigid body, in local space, to @a out.
     void getRigidBodyCenterOfMassInLocal(sead::Vector3f* out) const;
+    /// Sets the center of mass of the controller's rigid body, in local space (0x7100f62e64).
+    void setRigidBodyCenterOfMassInLocal(const sead::Vector3f& center);
     /// Writes the transform of the controller's rigid body to @a out.
     void getRigidBodyTransform(sead::Matrix34f* out) const;
 

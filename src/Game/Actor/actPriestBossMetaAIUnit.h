@@ -163,7 +163,8 @@ public:
     /// The phase index the unit's phase state was last initialised to; 4 (the phase that ends
     /// the fight) means that the state has not been initialised yet.
     s32 mStatePhase = 4;  // 0x38
-    /// Index of the Priest Boss phase that is currently active.
+    /// Index of the Priest Boss phase that is currently active (0 = first, 3 = fourth). The boss
+    /// part AIs, such as PriestBossNormalMoveSelector, read it directly.
     s32 mPhase = 0;  // 0x3c
     /// Remaining life ratio of the active phase.
     f32 mLifeRatio = 0;  // 0x40
