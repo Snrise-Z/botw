@@ -1,6 +1,7 @@
 #include "Game/Actor/actSiteBossChildActors.h"
 
 #include <math/seadMatrix.h>
+#include <random/seadGlobalRandom.h>
 
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -39,6 +40,23 @@ void deleteLaterLinkedActor(ksys::act::BaseProcLink& link) {
     access.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
+/// Wraps @a index around the range of child device slots.
+s32 wrapChildDeviceIndex(s32 index) {
+    if (index < 0)
+        return SiteBossChildActors::cNumChildDevices - 1;
+    if (index < SiteBossChildActors::cNumChildDevices)
+        return index;
+    return 0;
+}
+
+/// Returns the child device index that follows @a index, wrapping around the slot range.
+s32 nextChildDeviceIndex(s32 index) {
+    const s32 next = index + 1;
+    if (next == SiteBossChildActors::cNumChildDevices)
+        return 0;
+    return next;
+}
+
 }  // namespace
 
 void SiteBossChildActors::sendMsg800005C(int value) {
@@ -65,6 +83,131 @@ void SiteBossChildActors::setChildDevice(ksys::act::Actor* actor, s32 index) {
 
     link.acquire(actor, false);
     mChildDeviceTransceiverIds[index] = *actor->getMessageTransceiver().getId();
+}
+
+void SiteBossChildActors::setNormalArrow(ksys::act::Actor* actor, s32 index) {
+    if (actor != nullptr && !mNormalArrowLinks[index].hasProc()) {
+        mNormalArrowLinks[index].acquire(actor, false);
+        return;
+    }
+
+    auto& link = mNormalArrowLinks[index];
+    if (!link.hasProc())
+        return;
+
+    ksys::act::ActorLinkConstDataAccess access;
+    ksys::act::acquireActor(&link, &access);
+    access.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    link.acquire(actor, false);
+}
+
+void SiteBossChildActors::setPierceBullet(ksys::act::Actor* actor) {
+    if (actor != nullptr && !mPierceBulletLink.hasProc()) {
+        mPierceBulletLink.acquire(actor, false);
+        return;
+    }
+
+    if (!mPierceBulletLink.hasProc())
+        return;
+
+    ksys::act::ActorLinkConstDataAccess access;
+    ksys::act::acquireActor(&mPierceBulletLink, &access);
+    access.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    mPierceBulletLink.acquire(actor, false);
+}
+
+void SiteBossChildActors::setReflectArrow(ksys::act::Actor* actor, s32 index) {
+    if (actor != nullptr && !mReflectArrowLinks[index].hasProc()) {
+        mReflectArrowLinks[index].acquire(actor, false);
+        return;
+    }
+
+    auto& link = mReflectArrowLinks[index];
+    if (!link.hasProc())
+        return;
+
+    ksys::act::ActorLinkConstDataAccess access;
+    ksys::act::acquireActor(&link, &access);
+    access.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    link.acquire(actor, false);
+}
+
+void SiteBossChildActors::setArrowRainChild(ksys::act::Actor* actor, s32 index) {
+    if (actor != nullptr && !mArrowRainChildLinks[index].hasProc()) {
+        mArrowRainChildLinks[index].acquire(actor, false);
+        return;
+    }
+
+    auto& link = mArrowRainChildLinks[index];
+    if (!link.hasProc())
+        return;
+
+    ksys::act::ActorLinkConstDataAccess access;
+    ksys::act::acquireActor(&link, &access);
+    access.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    link.acquire(actor, false);
+}
+
+ksys::act::BaseProcLink* SiteBossChildActors::getNormalArrowLink(s32 index) {
+    return &mNormalArrowLinks[index];
+}
+
+ksys::act::BaseProcLink* SiteBossChildActors::getPierceBulletLink() {
+    return &mPierceBulletLink;
+}
+
+ksys::act::BaseProcLink* SiteBossChildActors::getReflectArrowLink(s32 index) {
+    return &mReflectArrowLinks[index];
+}
+
+ksys::act::BaseProcLink* SiteBossChildActors::getArrowRainChildLink(s32 index) {
+    return &mArrowRainChildLinks[index];
+}
+
+// NON_MATCHING: pure codegen difference. The fallback search loop counts in the opposite direction
+// and the wrapped next index is forwarded through an extra, equivalent comparison; the candidates
+// that are visited, the live device checks and the returned link are identical.
+ksys::act::BaseProcLink* SiteBossChildActors::getRandomOtherChildLink(s32 index) {
+    u32 live_mask = 0;
+    for (s32 i = 0; i < cNumChildDevices; ++i) {
+        if (mChildDeviceLinks[i].hasProc() && i != index)
+            live_mask |= 1 << i;
+    }
+
+    s32 r = sead::GlobalRandom::instance()->getU32(cNumChildDevices);
+    if (!(live_mask & (1 << r))) {
+        for (s32 i = 0; i < cNumChildDevices; ++i) {
+            r = nextChildDeviceIndex(r);
+            if (r == index)
+                r = nextChildDeviceIndex(index);
+            if (live_mask & (1 << r))
+                break;
+        }
+    }
+
+    return &mChildDeviceLinks[r];
+}
+
+// NON_MATCHING: pure codegen difference. The index wrap and the search loop were compiled with
+// the upper-bound test and the loop counter in a different order; the indices that are visited,
+// the links that are checked for being live and the returned index are identical.
+s32 SiteBossChildActors::findNextLiveChildDeviceIdx(s32 start, s32 step, s32 skip) {
+    s32 index = wrapChildDeviceIndex(start + step);
+    if (index == skip)
+        index = wrapChildDeviceIndex(skip + step);
+
+    if (mChildDeviceLinks[index].hasProc())
+        return index;
+
+    for (s32 i = 0; i < cNumChildDevices; ++i) {
+        index = wrapChildDeviceIndex(index + step);
+        if (index == skip)
+            index = wrapChildDeviceIndex(skip + step);
+        if (mChildDeviceLinks[index].hasProc())
+            break;
+    }
+
+    return index;
 }
 
 // NON_MATCHING: pure codegen difference. The compiler merges two stores when copying the actor's
