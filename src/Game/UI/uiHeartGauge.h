@@ -56,6 +56,8 @@ public:
 
     void setTargetValue(f32 value);
     void setDisplayedValue(f32 value);
+    /// Sets the maximum rate of the gauge's ambient animation; negative values are ignored.
+    void setRateMax(f32 value);
 
     /// @return the heart count that the gauge is animating towards.
     f32 getTargetValue() const { return mTargetValue; }

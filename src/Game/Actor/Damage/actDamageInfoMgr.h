@@ -72,6 +72,9 @@ public:
     EnemyNoticeLimitList& getEnemyNoticeLimitList() { return mEnemyNoticeLimitList; }
     const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
 
+    WeaponLinkTimers& getWeaponLinkTimers() { return mWeaponLinkTimers; }
+    const WeaponLinkTimers& getWeaponLinkTimers() const { return mWeaponLinkTimers; }
+
 private:
     /* 0x0028 */ u8 TEMP_8[0x4f8 - 0x28];
     /* 0x04f8 */ EnemyNoticeLimitList mEnemyNoticeLimitList;
