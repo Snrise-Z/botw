@@ -400,6 +400,7 @@ KSYS_ACT_DEFINE_TAG(ZukanSozai);
 KSYS_ACT_DEFINE_TAG(ZukanWeapon);
 
 KSYS_ACT_DEFINE_TAG_UNK(0x4F4E1426);
+KSYS_ACT_DEFINE_TAG_UNK(0x4abb738e);
 
 }  // namespace tags
 

@@ -403,14 +403,6 @@ void MapMarker::setVisibleFlag(bool visible) {
 }
 
 // clang-format off
-// NON_MATCHING: same resets as the original, with the inlined base destructor scheduled
-// differently.
-MapMarkerWithLocation::~MapMarkerWithLocation() {
-    mLocationIconEntry = nullptr;
-    mData = nullptr;
-    mAreaVisibility = 0;
-}
-
 // NON_MATCHING: same resets as the original, but the default positions are loaded through the
 // GOT and the inlined base destructor is scheduled differently.
 MapMarkerStartPoint::~MapMarkerStartPoint() {

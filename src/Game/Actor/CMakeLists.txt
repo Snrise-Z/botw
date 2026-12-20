@@ -146,6 +146,7 @@ target_sources(uking PRIVATE
   actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
+  actVacuumShoot.cpp
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h
