@@ -96,6 +96,11 @@ public:
     /// Whether the controller's character context reports ground contact.
     bool isTouchingGround() const;
 
+    /// Writes the normal of the ground the controller is standing on to @a out.
+    /// Returns false and leaves @a out untouched if no ground normal is available.
+    /// The body (0x7100f5f234) has not been decompiled yet; only its signature is known.
+    bool getGroundNormalMaybe(sead::Vector3f* out) const;
+
     /// Sets the movement speed forwarded to the controller's character states.
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
     void setSpeed(f32 speed);
@@ -176,6 +181,15 @@ public:
 
     /// Mass of the controller's rigid body.
     float getMass() const;
+
+    /// Sets the mass of the controller's rigid body.
+    /// The body (0x7100f60368) has not been decompiled yet; only its signature is known.
+    void setMass(f32 mass);
+
+    /// Returns the velocity that gravity applied to the controller during its last update.
+    /// A negative Y component means the character is falling.
+    /// The body (0x7100f62b80) has not been decompiled yet; only its signature is known.
+    const sead::Vector3f& getGravityVelocity() const;
 
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
@@ -278,8 +292,12 @@ public:
     /// Jump height requested from the controller by the jump actions.
     /* 0x11c */ f32 mJumpHeight{};
 
+public:
+    /// Velocity that gravity applied to the controller during its last update.
+    /* 0x120 */ sead::Vector3f mGravityVelocity{};
+
 private:
-    u8 _120[0x150 - 0x120];  // 0x120
+    u8 _12c[0x150 - 0x12c];  // 0x12c
 
 public:
     /// Motion type; saved and cleared while the player climbs a waterfall.
