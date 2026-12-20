@@ -11,7 +11,8 @@ public:
     /// Cancels the damage of hits that are not already being ignored.
     class DamageCallbackA : public ksys::act::DamageCallback {
     public:
-        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
 
         // 0x28
         LumberjackFallenTree* mOwner{};
@@ -21,7 +22,8 @@ public:
     /// Records where the trunk was hit and cancels the damage unless the hit has damage flag 4.
     class DamageCallbackB : public ksys::act::DamageCallback {
     public:
-        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
 
         // 0x28
         LumberjackFallenTree* mOwner{};
