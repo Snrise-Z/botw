@@ -23,12 +23,14 @@
 #include <nn/g3d/g3d_ResModelData.h>
 #include <nn/g3d/g3d_ResVertex.h>
 #include <nn/g3d/g3d_SkeletonData.h>
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
 #include "gsys/gsysModelUnitDrawArray.h"
+#include "gsys/gsysModelViewData.h"
 
 namespace gsys {
 
@@ -424,6 +426,57 @@ void ModelNW::forceCalcDrawSetup() {
 void ModelNW::calcGPUSkinning_() {
     mModelObj.CalculateSkeleton(getLodLevel());
     mModelObj.CalculateShape(getLodLevel());
+}
+
+// NON_MATCHING: the compiler copies the frustum's view matrix into the transposed layout the
+// skeleton expects as scalar loads and stores instead of the vector shuffles and interleaved
+// stores of the original, and it loads the dirty mask before the lod level; the matrix passed to
+// CalculateView and the dirty masks are identical.
+void ModelNW::calcBeforeDraw(ModelScene* scene, const ModelViewData* model_view_data, int num) {
+    // The lod level of the draw is only defined for a model that a view selected.
+    mDrawLodLevel = mCullResult != 0 ? static_cast<u8>(getLodLevel()) : 0xff;
+
+    if (mDrawArray == nullptr) {
+        if (mModelObj.m_ShapeBufferSplit) {
+            // A model whose shape buffers are split per view calculates its shapes for every view
+            // that selected it.
+            for (int i = 0; i < num; ++i) {
+                const ModelViewData& view_data = model_view_data[i];
+                if ((view_data.mVisibilityMask & mCullResult) == 0)
+                    continue;
+
+                const agl::cull::ViewFrustumCulling* culling =
+                    view_data.mFrustumCulling[mFrustumCullingIndex];
+                nn::util::neon::MatrixRowMajor4x3fType view_mtx;
+                copyMtxToNn(&view_mtx, culling->mViewMatrix);
+                mModelObj.CalculateView(view_data.mViewIndex, view_mtx, getLodLevel());
+            }
+        }
+
+        calcGPUSkinning_();
+
+        if (mDynamicEnvInfo != nullptr) {
+            mDynamicEnvInfo->calcWorld(scene, mUnitBoundPtr->getCenter(), (mQueueFlags & 4) != 0,
+                                       (mQueueFlags & 8) != 0, this, nullptr);
+        }
+    }
+
+    // A buffer whose display list is dirty has to be rebuilt before the model is drawn.
+    if (mDisplayListDirtyMask & (1 << getLodLevel())) {
+        mDisplayListDirtyMask &= 0xf0;
+        const int shape_num = getShapeNum();
+        for (int i = 0; i < shape_num; ++i)
+            mDisplayListDirtyMask |= mRenderUnits[i]->calcDisplayList(getLodLevel());
+    }
+
+    // The high nibble of the mask marks the lod levels whose materials are dirty; their parameters
+    // have to be converted for the lod level again.
+    if (mDisplayListDirtyMask & (1 << (getLodLevel() + 4))) {
+        mDisplayListDirtyMask &= ~(1 << (getLodLevel() + 4));
+        const int material_num = getMaterialNum();
+        for (int i = 0; i < material_num; ++i)
+            mModelObj.GetMaterials()[i].CalculateMaterial(getLodLevel());
+    }
 }
 
 // NON_MATCHING: the compiler keeps the minimum and maximum of the bounds in vector registers and

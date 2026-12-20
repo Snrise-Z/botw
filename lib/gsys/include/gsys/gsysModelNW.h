@@ -143,6 +143,7 @@ public:
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
     void calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const override;
     void calcBounding() override;
+    void calcBeforeDraw(ModelScene* scene, const ModelViewData* model_view_data, int num) override;
     void forceCalcDrawSetup() override;
     bool isDefaultRenderOptionEnabled(int material_idx,
                                       ModelEnum::RenderOption option) const override;
@@ -194,7 +195,8 @@ private:
     u8 mDisplayListDirtyMask = 0;  // 0x171
     u8 mBufferNum = 2;             // 0x172
     u8 _173 = 0;                   // 0x173
-    u8 _174 = 0xff;                // 0x174
+    /// The lod level the model is drawn at; 0xff while the model is visible in no view.
+    u8 mDrawLodLevel = 0xff;  // 0x174
     /// The flags the model's debug detail text reports; the bits are grouped by the LOD, world,
     /// bound and material state of the model.
     u32 mDetailFlags = 0;                                                     // 0x178
