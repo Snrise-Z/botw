@@ -73,6 +73,9 @@ public:
     void findLowestClimbContact(const sead::Vector3f& pos, const sead::Vector3f& col0,
                                 const sead::Vector3f& col1, const sead::Vector3f& col2);
 
+    /// The actor the climb body is attached to (the wall or actor being climbed), if any.
+    ksys::act::BaseProcLink& getAttachedActorLink() { return mLink; }
+
 private:
     // The wall contacts are stored in a per-class scratch pool that is shared by all
     // PlayerClimbPhysics instances (there is only ever one player).
