@@ -28298,7 +28298,7 @@ Address,Quality,Size,Name
 0x000000710046d064,W,000088,_ZN5uking2ai25LandHumEnemyUnarmedBattleD0Ev
 0x000000710046d0bc,W,000164,_ZN5uking2ai25LandHumEnemyUnarmedBattle6enter_EPN4ksys3act2ai15InlineParamPackE
 0x000000710046d160,U,001464,_ZN5uking2ai25LandHumEnemyUnarmedBattle5calc_Ev
-0x000000710046d718,U,003684,uking::ai::LandHumEnemyUnarmedBattle::updateWeaponPickupTarget
+0x000000710046d718,m,003684,_ZN5uking2ai25LandHumEnemyUnarmedBattle24updateWeaponPickupTargetEv
 0x000000710046e57c,U,001736,uking::ai::LandHumEnemyUnarmedBattle::updateGrabPickupTarget
 0x000000710046ec44,U,000300,uking::ai::LandHumEnemyUnarmedBattle::changeToBattleAtNoticePos
 0x000000710046ed70,U,000828,uking::ai::LandHumEnemyUnarmedBattle::changeToAngerChild
