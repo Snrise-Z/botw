@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void updateMoveWhileTurning(ksys::phys::CharacterController* cc) override;
+    void updateMove(ksys::phys::CharacterController* cc) override;
 
     // static_param at offset 0xb0
     const float* mAccRatio_s{};
