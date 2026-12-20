@@ -24,7 +24,13 @@ public:
     /* 0xb8 */ ShieldSurfingPhysics* mShieldSurfingPhysics = nullptr;
     /* 0xc0 */ WakeBoardPhysics* mWakeBoardPhysics = nullptr;
     /* 0xc8 */ PlayerSurfaceProbe* mSurfaceProbe = nullptr;
-    /* 0xd0 */ u8 _d0[0x2b8 - 0xd0];
+    /* 0xd0 */ u8 _d0[0x110 - 0xd0];
+    /// Ragdoll flags; bit 6 is set while the player is ragdolling and is checked by
+    /// PlayerBase::isRagdollActiveMaybe.
+    /* 0x110 */ u8 mRagdollFlags;
+    /// More ragdoll flags; bit 1 is also checked by PlayerBase::isRagdollActiveMaybe.
+    /* 0x111 */ u8 mRagdollFlags2;
+    /* 0x112 */ u8 _112[0x2b8 - 0x112];
 };
 KSYS_CHECK_SIZE_NX150(PlayerRagdollPhysics, 0x2b8);
 

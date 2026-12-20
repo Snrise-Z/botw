@@ -46,6 +46,10 @@ void PriestBossSearchBase::rebuildSlotPool() {
     }
 }
 
+// NON_MATCHING: the original inlines
+// MessageReceiverPriestBossSearchSlotState::~MessageReceiverPriestBossSearchSlotState() into
+// this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 PriestBossSearchBase::~PriestBossSearchBase() = default;
 
 // NON_MATCHING: the actor link access and the search point computation are scheduled in a

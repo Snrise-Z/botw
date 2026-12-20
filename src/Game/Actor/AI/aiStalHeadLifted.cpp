@@ -9,6 +9,9 @@ namespace uking::ai {
 
 StalHeadLifted::StalHeadLifted(const InitArg& arg) : Lifted(arg) {}
 
+// NON_MATCHING: the original inlines Lifted's destructor (and with it
+// MessageReceiverLifted's) here; Lifted's destructor is defined out of line, so this one calls
+// it instead. Codegen only.
 StalHeadLifted::~StalHeadLifted() = default;
 
 bool StalHeadLifted::init_(sead::Heap* heap) {

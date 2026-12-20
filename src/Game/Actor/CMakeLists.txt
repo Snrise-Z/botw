@@ -103,6 +103,8 @@ target_sources(uking PRIVATE
   actLineBeam.cpp
   actLineBeam.h
   actLodNoCountTimer.h
+  actMapConst.cpp
+  actMapConst.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
