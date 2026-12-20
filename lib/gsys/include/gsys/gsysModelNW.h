@@ -43,10 +43,12 @@ public:
     friend class ModelRenderUnitNW;
 
     struct BoneCallbackArg {
-        u32 mFlags;                // 0x00
+        /// The index of the bone the callback is invoked for; the callback can change it to keep
+        /// the world calculation going with another bone.
+        u32 mBoneIndex;            // 0x00
         u8 _04[0x4];               // 0x04
-        sead::Matrix44f* mMatrix;  // 0x08
-        u64 mValue;                // 0x10
+        sead::Matrix34f* mMatrix;  // 0x08
+        nn::util::Float3* mScale;  // 0x10
     };
 
     /// Argument used to (re)create a model unit.
@@ -171,6 +173,22 @@ private:
 
     u8 mLodLevelNum = 4;          // 0x0d8
     nn::g3d::ModelObj mModelObj;  // 0x0e0
+
+    /// Flags of mFlags.
+    enum Flag : u8 {
+        /// The set of render units the model draws changed, so its bounds have to be recalculated.
+        Flag_BoundsDirty = 1 << 1,
+        /// A caller asked for a bone's world matrix through getBoneWorldMatrixPtr().
+        Flag_WorldMtxRequested = 1 << 2,
+        /// The bone callback the skeleton invokes for the selected bone is installed.
+        Flag_CalcWorldCallback = 1 << 4,
+        /// The local matrices of the bones have to be updated.
+        Flag_LocalMatrixUpdate = 1 << 5,
+        /// A skeletal animation has been applied to the skeleton.
+        Flag_SkeletalAnimation = 1 << 6,
+        /// The model was edited, so its materials and shapes have to be re-created.
+        Flag_Edited = 1 << 7,
+    };
 
     mutable u8 mFlags = 0;         // 0x170
     u8 mDisplayListDirtyMask = 0;  // 0x171
