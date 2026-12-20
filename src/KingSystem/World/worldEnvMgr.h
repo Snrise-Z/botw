@@ -346,9 +346,15 @@ private:
     bool mUseEventWindB;
     bool mBloodMoonProhibited;
     bool mDeactivateForcedBloodMoon;
+
+public:
+    // Written by the warp mist AIs (WarpSafeTagRoot and WarpTagRoot); the sky manager clears them
+    // once the warp mist timer runs out.
     bool mEventWindAEnded;
     bool mEventWindBEnded;
     bool mEventWindActive;
+
+private:
     bool mBlockPaletteSetOverride;
     u32 _6b614;
 };
