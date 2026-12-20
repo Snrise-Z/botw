@@ -12,9 +12,13 @@ namespace ksys::phys {
 class RigidBody;
 class CollisionInfo;
 class ContactPointInfo;
+class MaterialMask;
 
 class CharacterController {
 public:
+    /// Returns the material mask of the controller's collision info.
+    /// The body (0x7100f609cc) has not been decompiled yet; only its signature is known.
+    const MaterialMask* getMaterialMask() const;
     /// Adds the controller's rigid body to the physics world.
     /// The body (0x7100f5ec30) has not been decompiled yet; only its signature is known.
     void addToWorld();
