@@ -19,12 +19,13 @@ bool DemoKokkoAngry::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the compiler combines the two adjacent 32-bit stores that write the timer rate
-// and the following field into a single 64-bit store; the original keeps them separate. The same
-// values are written either way.
+// NON_MATCHING: codegen only. The same calls, constants, branches and field updates are used, but
+// this build combines the adjacent stores that write the timer rate and the unused trailing field
+// into a single wider store, whereas the original keeps them separate.
 void DemoKokkoAngry::enter_(ksys::act::ai::InlineParamPack* params) {
     playAS("Angry", false, 0, 0, -1.0f);
 
+    // Hold the Kokko in place while the demo plays.
     if (auto* controller = getActor()->getCharacterController()) {
         controller->setSpeed(0.0f);
         controller->setAngularVelocity(sead::Vector3f::zero);
@@ -32,14 +33,17 @@ void DemoKokkoAngry::enter_(ksys::act::ai::InlineParamPack* params) {
         body->setLinearVelocity(sead::Vector3f::zero);
     }
 
+    // The Kokko is an enemy: set bit 6 of its interest target flags.
     if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(getActor()))
         enemy->mInterestTargetFlags.setBit(6);
 
+    // Tell the rest of the game that the Kokko event is running.
     ksys::gdt::setBoolByKey(true, "Kokko_Event_Running", false);
 
     mTimer.reset(*mWaitTime_s, -1.0f);
     _34 = 0.0f;
 
+    // Bring the Kokko background music back in.
     if (auto* bgm_group = ksys::snd::getBgmGroup())
         bgm_group->setBgmEnabled(true);
 }
@@ -54,6 +58,7 @@ void DemoKokkoAngry::loadParams_() {
 
 void DemoKokkoAngry::calc_() {
     mTimer.update();
+    // Finish as soon as the wait time is over and the angry animation has ended.
     if (mTimer.value <= sead::Mathf::epsilon()) {
         if (isFinishedAS(0, 0))
             setFinished();
