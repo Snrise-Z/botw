@@ -224,6 +224,8 @@ target_sources(uking PRIVATE
   uiScreenShopInfo.h
   uiScreenSystemWindow00.cpp
   uiScreenSystemWindow00.h
+  uiScreenSystemWindow01.cpp
+  uiScreenSystemWindow01.h
   uiScreenWolfLinkHeartGauge.cpp
   uiScreenWolfLinkHeartGauge.h
   uiSheikSensorGaugeState.cpp

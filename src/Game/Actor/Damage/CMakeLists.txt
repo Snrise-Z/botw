@@ -44,6 +44,7 @@ target_sources(uking PRIVATE
     actRegisteredEnemyList.h
     actSiteBossDamageStatus.h
     actStruct20.h
+    actSwarmDamageStatus.h
     actThroughArrowDamageCallback.cpp
     actThroughArrowDamageCallback.h
     actUnderSelectedReactionNoActionDamageCallback.cpp
