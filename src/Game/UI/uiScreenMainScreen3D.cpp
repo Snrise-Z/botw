@@ -838,10 +838,14 @@ void ScreenMainScreen3D::updateEnemyHpGauges(bool) {
         if (frame > max_frame)
             frame = max_frame;
         gauge_animator->Stop(frame);
-        gauge->mFlag1c |= frame != frame_size;
+        const bool gauge_changed = frame != frame_size;
         mEnemyGaugeHardModeAnimators[i]->Stop(gauge->mFlag20 ? 1.0f : 0.0f);
 
-        const bool show = gauge->mFlag1c || gauge->mFlag1e;
+        // The gauge's own flag and whether its fill changed this frame decide the pane visibility
+        // and the open animation. The flag is only read here; it is not written back (only
+        // addEnemyHpGaugeEntry and the per-frame reset below change it).
+        const bool highlight = gauge->mFlag1c || gauge_changed;
+        const bool show = gauge->mFlag1e || highlight;
         nn::ui2d::Pane* gauge_pane = mEnemyGaugeLayouts[i]->GetPane();
         if (nn::ui2d::Pane* child = gauge_pane->FindPaneByName("N_Gauge_00", true)) {
             if (show)
@@ -862,9 +866,11 @@ void ScreenMainScreen3D::updateEnemyHpGauges(bool) {
         const s32 anim_state = gauge_layout->mAnimState;
         if (anim_state == 0 || anim_state == 3) {
             if (show) {
-                gauge_layout->startAnimOpenImpl_(
-                    false, gauge->mFlag1c ? eui::LayoutEx::OpenAnim(1) : eui::LayoutEx::OpenAnim(0),
-                    true);
+                gauge_layout->startAnimOpenImpl_(false,
+                                                 (highlight || gauge->mFlag1e == 0) ?
+                                                     eui::LayoutEx::OpenAnim(1) :
+                                                     eui::LayoutEx::OpenAnim(0),
+                                                 true);
             }
         } else if (!show) {
             gauge_layout->startAnimCloseImpl_(false, false);
