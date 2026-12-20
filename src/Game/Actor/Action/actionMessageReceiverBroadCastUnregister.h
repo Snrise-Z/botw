@@ -10,7 +10,8 @@ namespace uking::action {
 /// Receives a broadcast message from an actor that wants to unregister itself from an AI.
 class MessageReceiverBroadCastUnregister : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBroadCastUnregister() override = default;
+    /// Defined in actionDgnObjDlcGondolaCreateTag.cpp so that the create tag can inline it.
+    ~MessageReceiverBroadCastUnregister() override;
 
     bool receive(const ksys::Message& message) override {
         if (message.getType().value != cUnregisterMessageType)

@@ -26,6 +26,12 @@ constexpr u32 cGondolaMessageType2 = 0x00020302;
 
 }  // namespace
 
+// The receiver's destructor is defined in this translation unit (instead of in
+// actionMessageReceiverBroadCastUnregister.cpp) so that the create tag's destructor and message
+// handler can inline it, which is what the original does. Everything else about the receiver is in
+// its own files.
+MessageReceiverBroadCastUnregister::~MessageReceiverBroadCastUnregister() = default;
+
 // NON_MATCHING: codegen only. The address of the second link pool's pointer array is derived from
 // the object itself instead of from the slot storage pointer the original already holds; every
 // member is initialised with the same value.
@@ -63,9 +69,6 @@ void DgnObjDlcGondolaCreateTag::loadParams_() {
     getMapUnitParam(&mRailMoveSpeed_m, "RailMoveSpeed");
 }
 
-// NON_MATCHING: codegen only. The compiler drops the redundant range check of the link array access
-// (it can tell the index is in range from the loop condition) and names the loop counters
-// differently; the timer update and the removal of the dead links are identical.
 void DgnObjDlcGondolaCreateTag::calc_() {
     for (s32 i = 0; i < cNumGondolas; ++i) {
         if (mGondolaHandles[i].isAllocatedOrFailed())
@@ -83,36 +86,41 @@ void DgnObjDlcGondolaCreateTag::calc_() {
     }
 
     // Forget the gondolas that no longer exist.
-    s32 i = 0;
-    while (i < mCreatedGondolaLinks.size()) {
-        if (mCreatedGondolaLinks[i]->hasProc()) {
-            ++i;
-            continue;
-        }
-        mCreatedGondolaLinks.release(i, 1);
-        i = 0;
+    if (mCreatedGondolaLinks.size() != 0) {
+        u32 i = 0;
+        do {
+            if (!mCreatedGondolaLinks[i]->hasProc()) {
+                mCreatedGondolaLinks.release(i, 1);
+                i = 0;
+            } else {
+                ++i;
+            }
+        } while (i < mCreatedGondolaLinks.size());
     }
 }
 
-// NON_MATCHING: codegen only. The compiler rotates the first loop with a different induction
-// variable, schedules the actor accessor initialisation differently and drops the redundant range
-// check of the link array accesses; the messages handled and the calls made are identical.
+// NON_MATCHING: codegen only. The compiler carries an already incremented copy of the loop counter
+// around and schedules the initialisation of the actor accessor before the branch that collects the
+// link; the message types accepted, the links released and the gondolas the message is forwarded to
+// are identical.
 bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
     if (mReceiver.receive(message)) {
         // A gondola unregistered itself: drop the link to it.
-        for (u32 i = 0; i < mCreatedGondolaLinks.size(); ++i) {
-            ksys::act::ActorLinkConstDataAccess accessor;
-            ksys::act::acquireActor(mCreatedGondolaLinks[i], &accessor);
-            if (!accessor.hasProc())
-                continue;
-
-            const auto* dest = accessor.getMessageTransceiverId();
-            const auto& source = message.getSource();
-            if (dest->queue_id != source.queue_id || dest->id != source.id)
-                continue;
-
-            mCreatedGondolaLinks.release(i, 1);
-            break;
+        if (mCreatedGondolaLinks.size() != 0) {
+            u32 i = 0;
+            do {
+                ksys::act::ActorLinkConstDataAccess accessor;
+                ksys::act::acquireActor(mCreatedGondolaLinks[i], &accessor);
+                if (accessor.hasProc()) {
+                    const auto* dest = accessor.getMessageTransceiverId();
+                    const auto& source = message.getSource();
+                    if (dest->queue_id == source.queue_id && dest->id == source.id) {
+                        mCreatedGondolaLinks.release(i, 1);
+                        break;
+                    }
+                }
+                ++i;
+            } while (i < mCreatedGondolaLinks.size());
         }
         return false;
     }
@@ -122,11 +130,21 @@ bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
         return false;
 
     // Forward the message to every gondola except the one that sent it.
-    for (u32 i = 0; i < mReferencingGondolaLinks.size(); ++i)
-        forwardMessageToGondola(mReferencingGondolaLinks[i], message);
+    if (mReferencingGondolaLinks.size() != 0) {
+        u32 i = 0;
+        do {
+            forwardMessageToGondola(mReferencingGondolaLinks[i], message);
+            ++i;
+        } while (i < mReferencingGondolaLinks.size());
+    }
 
-    for (u32 i = 0; i < mCreatedGondolaLinks.size(); ++i)
-        forwardMessageToGondola(mCreatedGondolaLinks[i], message);
+    if (mCreatedGondolaLinks.size() != 0) {
+        u32 i = 0;
+        do {
+            forwardMessageToGondola(mCreatedGondolaLinks[i], message);
+            ++i;
+        } while (i < mCreatedGondolaLinks.size());
+    }
 
     return false;
 }
@@ -157,10 +175,10 @@ void DgnObjDlcGondolaCreateTag::acquireReferenceLinks() {
     }
 }
 
-// NON_MATCHING: codegen only. This build calls the out-of-line BaseProcHeapMgr::getHeap()
-// accessor instead of reading the heap member directly like the original, and stores the creation
-// parameters in a different order; the requested actor, its parameters and the handle are
-// identical.
+// NON_MATCHING: codegen only. The heap accessor BaseProcHeapMgr::getHeap() is not inlined in this
+// build because its definition lives in another translation unit, so the heap pointer is fetched
+// through a call, and the creation parameters are stored in a different order; the requested actor,
+// its parameters and the handle are identical.
 void DgnObjDlcGondolaCreateTag::requestCreateGondola(ksys::act::BaseProcHandle* handle,
                                                      f32 offset_time) {
     if (mCreatedGondolaLinks.isFull())

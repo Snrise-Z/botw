@@ -59,7 +59,7 @@ private:
             mLinks.setBuffer(N, mSlotPtrs);
         }
 
-        u32 size() const { return mLinks.size(); }
+        s32 size() const { return mLinks.size(); }
         bool isFull() const { return mLinks.isFull(); }
 
         ksys::act::BaseProcLink* operator[](s32 index) const { return mLinks[index]; }
