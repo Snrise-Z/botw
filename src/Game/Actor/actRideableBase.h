@@ -276,8 +276,10 @@ public:
     u8 _138[0x148 - 0x138];  // 0x138
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
-    // 0x154: fields that have not been decompiled yet.
-    u8 _154[0x164 - 0x154];  // 0x154
+    /// Scale applied to the animal unit's animation speeds; set by AI that drives the animal.
+    f32 mAnimalUnitRate;  // 0x154
+    // 0x158: fields that have not been decompiled yet.
+    u8 _158[0x164 - 0x158];  // 0x158
     /// Scale applied to the animation-driven speeds (the "BasePlayRate" animal unit parameter).
     f32 mBasePlayRate;  // 0x164
     /// The horse's maximum number of gear-top charges (spurs).
@@ -300,6 +302,11 @@ void playASByName(RideableBase::ASController* controller, const sead::SafeString
 /// Applies the animation-driven motion of @a as_list to @a cc using @a rideable's parameters.
 void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
                               ksys::phys::CharacterController* cc);
+
+/// Syncs the frame of @a as_list to the gear animation on slot @a slot of the rideable accessed by
+/// @a actor. A negative @a gear keeps the gear that is currently playing.
+void syncASFrameToRideableGearSlot(ksys::as::ASList* as_list, ksys::act::Actor* actor, s32 slot,
+                                   s32 seq_bank, s32 gear);
 
 /// Requests the AS the horse should play while the rodeo is being made to stop, and updates the
 /// rideable's ride state flags accordingly. @a force_wait_as skips the check that the wait AS is

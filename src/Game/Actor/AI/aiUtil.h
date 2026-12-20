@@ -225,6 +225,10 @@ const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 /// The body (0x71005d98d8) has not been decompiled yet; only its signature is known.
 const sead::Vector3f* getEnemyNoticePos(ksys::act::Actor* actor);
 
+/// Returns whether the player is farther than 100 units from @a actor.
+/// The body (0x71005e0384) has not been decompiled yet; only its signature is known.
+bool isPlayerFartherThan100(ksys::act::Actor* actor);
+
 /// Returns the transformation matrix of the actor's current enemy target.
 const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
 

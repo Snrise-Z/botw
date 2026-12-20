@@ -453,9 +453,6 @@ bool isEquipChangedFlagSet(s32 flag);
 /// Sets the render layer flag identified by @a flag.
 void setRenderLayerFlag(s32 flag, bool enabled);
 
-/// Allocates the pane table for @a table.
-void allocUiPaneTableMaybe(UiPaneTable* table, sead::Heap* heap);
-
 /// 0x7100aa9808: hides the pane and queues it with the UI manager so that it is not drawn.
 /// The body has not been decompiled yet; only its signature is known.
 void hidePaneAndQueueMaybe(nn::ui2d::Pane* pane);

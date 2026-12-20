@@ -23,6 +23,7 @@ namespace gsys {
 
 class ModelRenderContext;
 class ModelRenderQueue;
+class ModelSceneEnv;
 class SnapshotTexture;
 
 /// The manager that owns the scene's snapshot textures.
@@ -55,6 +56,8 @@ public:
     void drawTexture(agl::DrawContext* draw_context, ModelRenderContext* render_context);
 
 private:
+    friend class ModelSceneEnv;
+
     void setUpViewInfo(const SnapshotTexture* texture);
 
     SnapshotTextureList mTextureList;  // 0x008
