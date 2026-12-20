@@ -17,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void getViewTargetPos(sead::Vector3f* pos) const override;
 };
+KSYS_CHECK_SIZE_NX150(AddViewTargetPos, 0x38);
 
 }  // namespace uking::ai
