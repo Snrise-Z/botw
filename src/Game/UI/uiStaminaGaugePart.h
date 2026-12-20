@@ -67,6 +67,8 @@ public:
     void update();
     /// Follows the player's stamina value, which is the gauge's regular state.
     void stateTrackValue();
+    /// Gauge state that plays the extra energy recovery animation.
+    bool stateExtraEnergyUp();
     /// Stops tracing if the tracing value has reached the value it was chasing.
     void finishTracingWhenReached();
     /// Ends the demo state that the gauge is showing, if any, and returns to tracking the value.

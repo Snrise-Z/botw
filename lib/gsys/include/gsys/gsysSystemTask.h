@@ -63,7 +63,7 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
         u64 mDynamicTextureAllocSize;        // 0x48
         u64 mDynamicTextureHeapSize;         // 0x50
         u64 mDynamicUniformBlockHeapSize;    // 0x58
-        u64 _60;                             // 0x60
+        u64 mModelHeapSize;                  // 0x60
         u64 _68;                             // 0x68
         u64 mMinBlockSize;                   // 0x70
         bool mCreateModelSystem;             // 0x78
@@ -71,7 +71,7 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
         bool mEnableGammaCorrect;            // 0x7a
         bool mCreateScreenShotSystem;        // 0x7b
         bool _7c;                            // 0x7c
-        bool _7d;                            // 0x7d
+        bool mEnableDebugHeap;               // 0x7d
         void* mParticleWork;                 // 0x80
         bool mEnableParticleLinearDepth;     // 0x88
         u32 _8c;                             // 0x8c
@@ -158,6 +158,8 @@ public:
     static void setInstance(SystemTask* instance);
 
     void setMCMgr(ksys::frm::MCMgr* mgr) { mMCMgr = mgr; }
+    void setFrameWorkerMgr(sead::WorkerMgr* mgr) { mFrameWorkerMgr = mgr; }
+    void setController(sead::Controller* controller) { mController = controller; }
 
     SystemTask(const CreateArg& arg, const sead::TaskConstructArg& task_arg);
     ~SystemTask() override;
