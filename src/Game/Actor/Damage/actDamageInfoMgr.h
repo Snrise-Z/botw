@@ -41,6 +41,12 @@ public:
 
     bool isTrueFormMasterSword() const;
 
+    /// Whether the weather just changed to rain. Used by the weather reaction AIs to start their
+    /// reaction delay.
+    bool hasRainJustStarted();
+    /// Whether the weather just changed to snow.
+    bool hasSnowJustStarted();
+
     sead::Buffer<DamageReactionTable::Reaction>& getDamagesArray() {
         return mReactionTable.mBuffer;
     }
