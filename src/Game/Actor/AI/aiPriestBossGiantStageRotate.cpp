@@ -1,7 +1,7 @@
 #include "Game/Actor/AI/aiPriestBossGiantStageRotate.h"
 
 #include "Game/Actor/AI/aiUtil.h"
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
