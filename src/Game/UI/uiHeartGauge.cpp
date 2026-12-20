@@ -11,6 +11,14 @@
 
 namespace uking::ui {
 
+f32 lifeToHeartCount(s32 life) {
+    return life * 0.25f;
+}
+
+s32 calcHeartCountFromQuarterLife(u32 quarter_life) {
+    return sead::Mathf::ceil(quarter_life * 0.25f);
+}
+
 HeartGauge::HeartGauge() {
     mLayout = nullptr;
 
