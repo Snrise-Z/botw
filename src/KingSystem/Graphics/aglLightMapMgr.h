@@ -78,7 +78,7 @@ public:
     class CreateArg {
     public:
         CreateArg();
-        virtual ~CreateArg() = default;
+        virtual ~CreateArg();
 
         u32 mNumViews;            // 0x08
         u32 mLightMapSizeSphere;  // 0x0c

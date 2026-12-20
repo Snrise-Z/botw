@@ -29,7 +29,9 @@ ModelSceneGI::CreateArg::CreateArg()
 // configuration loops and the create arguments is scheduled differently and the loop bounds are
 // widened, the light pre-pass create argument keeps its constructor values in a different order,
 // and the buffer of the subsurface scattering contexts is allocated without the zero fill that the
-// original sead::Buffer performs.
+// original sead::Buffer performs. The out-of-line destructor of agl::lght::LightMapMgr::CreateArg
+// in the agl library also makes this build call it once, while the original inlines the empty
+// destructor.
 void ModelSceneGI::initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2) {
     mEnvObjMgr = arg.mEnvObjMgr;
     mSnapshotObjMgr = arg.mSnapshotObjMgr;

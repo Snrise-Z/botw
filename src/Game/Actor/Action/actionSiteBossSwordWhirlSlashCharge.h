@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void noop() override {}
 };
 
 }  // namespace uking::action
