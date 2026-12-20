@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
@@ -89,6 +90,11 @@ public:
     sead::Atomic<u32> mHorseFlags;  // 0xb70
     // 0xb74
     u16 mFlags;
+    // 0xb76: fields that have not been decompiled yet.
+    u8 _b76[0x1e];
+    /// Damage colour of the horse, copied to the equipment actors attached to it.
+    // 0xb94
+    sead::Color4u8 mDamageColor;
 };
 
 }  // namespace uking::act

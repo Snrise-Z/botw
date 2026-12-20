@@ -61,6 +61,8 @@ class Chemical {
 public:
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getStuff(s32 index);
+    /// Returns the total number of chemical objects the actor has.
+    s32 getNumStuff() const { return mNumStuff + mNumExtraStuff; }
     /// Returns the chemical object with the given name, or null if there is no such object.
     /// The body (0x7100e381dc) has not been decompiled yet; only its signature is known.
     chm::Object* getStuff(const sead::SafeString& name);
@@ -132,14 +134,21 @@ public:
     /// element reacts with other elements.
     chm::SystemConfig::Material* mMaterial;  // 0x20
     u8 _28[0x58 - 0x28];                     // 0x28
-    /// Volume of the chemical object; the electric switch actions use it to turn the object's
-    /// energy into the volume-based rates they work with.
-    f32 mVolume;          // 0x58
+    union {
+        /// Volume of the chemical object; the electric switch actions use it to turn the object's
+        /// energy into the volume-based rates they work with.
+        f32 mVolume;  // 0x58
+        /// Number of chemical objects of the first pool (ActorChemicals).
+        s32 mNumStuff;
+    };
     u8 _5c[0x60 - 0x5c];  // 0x5c
     /// The chemical world the object belongs to.
     chm::World* mWorld;   // 0x60
     u32 mElementType;     // 0x68
-    u8 _6c[0xb8 - 0x6c];  // 0x6c
+    u8 _6c[0x80 - 0x6c];  // 0x6c
+    /// Number of chemical objects of the second pool (ActorChemicals).
+    s32 mNumExtraStuff;   // 0x80
+    u8 _84[0xb8 - 0x84];  // 0x84
     /// Chemical status flags. Bit 2 is read by ChemicalStayObjectRoot, bit 4 (0x10) is set while
     /// an element status effect is active; read by hasActiveChemicalStatusEffect and
     /// uking::ai::ExplodeCheck.

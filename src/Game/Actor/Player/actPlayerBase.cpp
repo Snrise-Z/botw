@@ -8,11 +8,13 @@
 #include "Game/Actor/Damage/actDamageMgr.h"
 #include "Game/Actor/Damage/actDamageMgrPlayer.h"
 #include "Game/Actor/Player/actPlayer.h"
+#include "Game/Actor/Player/actPlayerClimbPhysics.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/Player/actPlayerRagdollPhysics.h"
 #include "Game/Actor/System/actMotorcycleMgr.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
+#include "Game/Actor/actWeapon.h"
 #include "Game/Event/EventMgr.h"
 #include "Game/RayCastHelper.h"
 #include "Game/RuneMgr.h"
@@ -20,6 +22,7 @@
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
@@ -981,6 +984,574 @@ void PlayerBase::setLinkedEnemyMaybe(const ksys::act::ActorLinkConstDataAccess& 
     player->mLinkedEnemyLock.lock();
     player->mLinkedEnemyLink.acquire(enemy, false);
     player->mLinkedEnemyLock.unlock();
+}
+
+bool PlayerBase::reserveParashawlStart(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    player->mParashawlStartLock.lock();
+    player->mParashawlStartReserved = true;
+    player->mParashawlStartLock.unlock();
+    return true;
+}
+
+void PlayerBase::requestJustAvoidMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                       bool slow_time_requested, void* token,
+                                       ksys::act::BaseProc* attacker) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    player->mSlowTimeRequesterLock.lock();
+    player->mSlowTimeRequested = slow_time_requested;
+    player->mAttentionTargetLink.acquire(attacker, false);
+    player->mSlowTimeRequesterName.copy(*static_cast<const sead::SafeString*>(token));
+    player->mSlowTimeRequesterLock.unlock();
+}
+
+void PlayerBase::setExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor, f32 energy) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    player->mItemStatusEffectLock.lock();
+    player->mExtraEnergy = energy;
+    player->mExtraEnergyTime = 0.0f;
+    player->mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor, f32 life) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    const s32 extra_life = static_cast<s32>(life);
+    player->mItemStatusEffectLock.lock();
+    player->mExtraLife = extra_life;
+    player->mExtraLifeTime = 0.0f;
+    player->mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setMtx(const ksys::act::ActorLinkConstDataAccess& accessor,
+                        const sead::Matrix34f& mtx) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return;
+
+    player->mNewPlayerMtxLock.lock();
+    player->mNewPlayerMtx = mtx;
+    player->mStateLock.lock();
+    player->mStateFlags2 |= 0x80;
+    player->mStateLock.unlock();
+    player->mNewPlayerMtxLock.unlock();
+}
+
+bool PlayerBase::clearStatusEffectsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    player->clearStatusEffects();
+    return true;
+}
+
+bool PlayerBase::refillStaminaIfEventActiveMaybe(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+    if (!uking::event::eventMgrHasActiveEvent())
+        return false;
+
+    PlayerInfo::instance()->setStaminaCurrentMax(PlayerInfo::instance()->getMaxStamina());
+    return true;
+}
+
+bool PlayerBase::refillLifeIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+    if (!uking::event::eventMgrHasActiveEvent())
+        return false;
+
+    PlayerInfo::instance()->setLifeForPlayerActor(
+        PlayerInfo::instance()->getMaxLifeFromPlayerActor());
+    return true;
+}
+
+bool PlayerBase::getAttachedTargetActor(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                        ksys::act::BaseProcAccessor* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(0, "getAttachedTargetActor");
+
+    if (!out)
+        return false;
+
+    auto* ragdoll = player->getRagdollPhysicsConst();
+    if (!ragdoll)
+        return false;
+
+    auto* climb = ragdoll->mClimbPhysics;
+    if (!climb)
+        return false;
+
+    acquireActor(&climb->getAttachedActorLink(),
+                 static_cast<ksys::act::ActorLinkConstDataAccess*>(out));
+    return climb->getAttachedActorLink().hasProc();
+}
+
+bool PlayerBase::getLastDamageAttacker(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                       sead::BufferedSafeString* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(0, "getLastDamageAttacker");
+    *out = player->mLastDamageAttackerName;
+    return true;
+}
+
+bool PlayerBase::setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
+                               f32 angle) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "setRestartBuf");
+
+    player->mRestartBufLock.lock();
+    player->mRestartBufPos = *static_cast<const sead::Vector3f*>(pos);
+    player->mRestartBufAngle = angle;
+    player->mRestartBufSet = true;
+    player->mRestartBufLock.unlock();
+    return true;
+}
+
+bool PlayerBase::isRidingThisSandSeal(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                      ksys::act::Actor* actor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->mSandSealLink.hasProcById(actor);
+}
+
+bool PlayerBase::getSandSealActor(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                  ksys::act::BaseProcAccessor* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    if (!player->mSandSealLink.hasProcInCalcState())
+        return false;
+
+    return acquireActor(&player->mSandSealLink,
+                        static_cast<ksys::act::ActorLinkConstDataAccess*>(out));
+}
+
+bool PlayerBase::isArmorSeriesInSlotMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                          u32 slot, void* series_type) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isArmorSeriesInSlotMaybe(slot, series_type);
+}
+
+bool PlayerBase::isMainWeaponHitEnemy(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(2, "isMainWeaponHitEnemy");
+
+    ksys::act::ActorLinkConstDataAccess weapon_accessor;
+    auto* link = &player->getWeapons()->getProcLink(0);
+    if (link->hasProc())
+        acquireActor(link, &weapon_accessor);
+
+    return Weapon::isHitEnemy(weapon_accessor);
+}
+
+const sead::Vector3f&
+PlayerBase::getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return sead::Vector3f::zero;
+
+    return player->getAimBasePos();
+}
+
+const sead::Vector3f&
+PlayerBase::getPosCopyMagnesis2(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return sead::Vector3f::zero;
+
+    return player->getAimDir();
+}
+
+void PlayerBase::getMaskType(const ksys::act::ActorLinkConstDataAccess& accessor,
+                             sead::SafeStringBase<char>* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player) {
+        *out = sead::SafeStringBase<char>::cEmptyString;
+        return;
+    }
+
+    player->getMaskType(out);
+}
+
+void PlayerBase::getArmorSeriesType(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                    sead::SafeStringBase<char>* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player) {
+        *out = sead::SafeStringBase<char>::cEmptyString;
+        return;
+    }
+
+    player->getArmorSeriesType(out);
+}
+
+void PlayerBase::getEnemyTeam(const ksys::act::ActorLinkConstDataAccess& accessor,
+                              sead::SafeStringBase<char>* out) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player) {
+        *out = sead::SafeStringBase<char>::cEmptyString;
+        return;
+    }
+
+    player->getEnemyTeamMaybe(out);
+}
+
+bool PlayerBase::isFullArmorSeriesSetMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isFullArmorSeriesSet();
+}
+
+bool PlayerBase::isEquipedDyedArmor(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isEquippedDyedArmor();
+}
+
+s32 PlayerBase::getNumEquippedDyeableArmorsMaybe(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 0;
+
+    return player->getNumEquippedDyeableArmors();
+}
+
+bool PlayerBase::isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isAnyArmorSlotEmpty();
+}
+
+bool PlayerBase::isFireHeroActive(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isFireHeroActive();
+}
+
+bool PlayerBase::isRideJumpingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->mPlayerFlags3 >> 31;
+}
+
+bool PlayerBase::isGettingOffHorseMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mStateFlags >> 21) & 1;
+}
+
+bool PlayerBase::isGuidedMoveActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mStateFlags >> 22) & 1;
+}
+
+bool PlayerBase::isHorseGetOffPastThresholdMaybe(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mStateFlags >> 23) & 1;
+}
+
+// NON_MATCHING: only codegen differences -- the original loads the flag byte unsigned and
+// tests its top bit, ours widens the byte with sign extension and tests its sign.
+bool PlayerBase::isShieldOrBoardSurfingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mPlayerStateFlags >> 7) & 1;
+}
+
+bool PlayerBase::isClimbingStep(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    auto* root_ai = player->mRootAi;
+    if (!root_ai)
+        return false;
+
+    return root_ai->isCurrentAction("段差登り");
+}
+
+bool PlayerBase::isCameraChaseBlocked(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isCameraChaseBlocked();
+}
+
+bool PlayerBase::isDiveMoveActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return player->isDiveMoveActive();
+}
+
+bool PlayerBase::isSubjectViewActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mPlayerStateFlags >> 3) & 1;
+}
+
+bool PlayerBase::isRuneScopeActive(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return RuneMgr::instance()->isTelescopeActive();
+}
+
+bool PlayerBase::hasFallenOutOfWorld(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    return (player->mPlayerFlags2 >> 19) & 1;
+}
+
+f32 PlayerBase::getStopTimerReloadTime(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 0.0f;
+
+    return player->getParam()->getRes().mGParamList->getPlayer()->mStopTimerReloadTime.ref();
+}
+
+f32 PlayerBase::getStopTimerBlowAngle(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 0.0f;
+
+    return player->getParam()->getRes().mGParamList->getPlayer()->mStopTimerBlowAngle.ref();
+}
+
+f32 PlayerBase::getStopTimerBlowSpeedLimit(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 0.0f;
+
+    return player->getParam()->getRes().mGParamList->getPlayer()->mStopTimerBlowSpeedLimit.ref();
+}
+
+s32 PlayerBase::getStopTimerImpulseMaxCountSmallSword(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 1;
+
+    return player->getParam()
+        ->getRes()
+        .mGParamList->getPlayer()
+        ->mStopTimerImpluseMaxCountSmallSword.ref();
+}
+
+s32 PlayerBase::getStopTimerImpulseMaxCountLargeSword(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 1;
+
+    return player->getParam()
+        ->getRes()
+        .mGParamList->getPlayer()
+        ->mStopTimerImpluseMaxCountLargeSword.ref();
+}
+
+s32 PlayerBase::getStopTimerImpulseMaxCountSpear(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 1;
+
+    return player->getParam()
+        ->getRes()
+        .mGParamList->getPlayer()
+        ->mStopTimerImpluseMaxCountSpear.ref();
+}
+
+f32 PlayerBase::getAncientAttackRate(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return 1.0f;
+
+    return player->getAncientAttackRate();
+}
+
+bool PlayerBase::checkAttachedTargetActorFlagsMaybe(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    if (player->getRagdollPhysicsConst()->mRagdollFlags & 0x40)
+        return true;
+
+    return player->getRagdollPhysicsConst()->mRagdollFlags2 & 0x2;
+}
+
+bool PlayerBase::setPlayerStateToUnequipAndWait(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(0, "method");
+    player->setPlayerStateToUnequipAndWait();
+    return true;
+}
+
+bool PlayerBase::isNoStandSquat(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(0, "isNoStandSquat");
+    return player->mPlayerFlags6.isOnBit(9);
+}
+
+bool PlayerBase::forbidComebackMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "method");
+    player->mStateLock.lock();
+    player->mStateFlags2 |= 0x8;
+    player->mStateLock.unlock();
+    return true;
+}
+
+bool PlayerBase::setGuardianTargetingPlayerMaybe(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "method");
+    player->mStateLock.lock();
+    player->mStateFlags2 |= 0x20;
+    player->mStateLock.unlock();
+    return true;
+}
+
+bool PlayerBase::isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isBgCrossFoot");
+    return player->mIsInAir & 0x1;
+}
+
+bool PlayerBase::isBgCrossSlideFoot(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isBgCrossSlideFoot");
+    return player->mIsInAir & 0x4;
+}
+
+bool PlayerBase::isGroundForEvent(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isGroundForEvent");
+    return player->isGroundForEvent();
+}
+
+// NON_MATCHING: only codegen differences -- the original loads the flag byte unsigned and
+// tests its top bit, ours widens the byte with sign extension and tests its sign.
+bool PlayerBase::isHitRoof(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isHitRoof");
+    return player->mIsInAir >> 7;
+}
+
+// NON_MATCHING: only codegen differences -- the original loads the flag byte unsigned and
+// tests its top bit, ours widens the byte with sign extension and tests its sign.
+bool PlayerBase::isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isShieldRideOnGround");
+
+    if (!(player->mPlayerStateFlags & 0x80))
+        return false;
+    if (player->mStateFlags & 0x20000)
+        return false;
+
+    return player->mIsInAir & 0x1;
+}
+
+bool PlayerBase::isNoShieldDamageFloor(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* player = getPlayerBaseMaybe(accessor);
+    if (!player)
+        return false;
+
+    accessor.debugLog(1, "isNoShieldDamageFloor");
+    return player->isNoShieldDamageFloor();
 }
 
 }  // namespace uking::act

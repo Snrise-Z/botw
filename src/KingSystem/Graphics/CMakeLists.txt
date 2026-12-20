@@ -17,6 +17,7 @@ target_sources(uking PRIVATE
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
+  aglOcclusionQueryCylinder.h
   aglOcclusionQuerySphere3f.h
   aglPlanarReflection.h
   aglProjectionShadow.cpp

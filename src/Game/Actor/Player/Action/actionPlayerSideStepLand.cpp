@@ -25,8 +25,7 @@ constexpr f32 cJustAvoidWindowOpenTime = 9999.0f;
 
 PlayerSideStepLand::PlayerSideStepLand(const InitArg& arg) : PlayerAction(arg) {}
 
-// NON_MATCHING: Player::getFacingYawIdx hands its result back through a hidden return slot in
-// the original, while the declaration this file uses returns a plain s32; the rest matches.
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerSideStepLand::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 
@@ -76,9 +75,7 @@ bool PlayerSideStepLand::isChangeable() const {
     return mIsASHoldEvent;
 }
 
-// NON_MATCHING: Player::getFacingYawIdx hands its result back through a hidden return slot in
-// the original, while the declaration this file uses returns a plain s32, which also changes how
-// the angle index is masked; the remaining difference is register allocation.
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerSideStepLand::calc_() {
     if (static_cast<uking::act::Player*>(mActor)->mPlayerFlags0 & 0x200) {
         static_cast<uking::act::Player*>(mActor)->mDoCommand = cStepLandDoCommand;

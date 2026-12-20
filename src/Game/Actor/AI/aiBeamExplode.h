@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void onPreImpactEnd() override;
+    /// Changes to the child that runs the explosion effect.
+    virtual void changeToExplode();
 };
+KSYS_CHECK_SIZE_NX150(BeamExplode, 0x58);
 
 }  // namespace uking::ai
