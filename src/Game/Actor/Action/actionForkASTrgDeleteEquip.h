@@ -14,6 +14,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void deleteTarget() override;
+
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
 };

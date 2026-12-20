@@ -18,9 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    void calcTurnAxisAndAngle(sead::Vector3f* axis, f32* angle) override;
 
     // static_param at offset 0x60
     const int* mDir_s{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForkASTrgForceDirAerialTurn, 0x68);
 
 }  // namespace uking::action
