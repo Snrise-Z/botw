@@ -45,6 +45,10 @@ public:
     /// ActorWeapons::dropWeapon. The body (0x7100007870) has not been decompiled yet.
     void dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
 
+    /// Requests that the weapon in @a slot is dropped onto the porch at @a pos.
+    /// The type of @a a and the body (0x7100007adc) are not known yet; only the signature is.
+    bool requestPorchDrop(s32 slot, const sead::Vector3f& pos, void* a);
+
     /// Recomputes the links of the actors held by this actor's weapons.
     void fixupLinkedActorArray(sead::Buffer<ksys::act::Actor*>& actors) override;
 
