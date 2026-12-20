@@ -62,6 +62,15 @@ constexpr f32 cLedgeTopUpOffset = 1.4f;
 constexpr f32 cGroundBelowMinTiltDeg = 30.0f;
 /// Distance below the climb body that the ground check reaches.
 constexpr f32 cGroundBelowReach = 0.2f;
+/// Factor applied to the body's up axis to offset the two probes that look for the wall normal
+/// at the start of a climb.
+constexpr f32 cStartWallProbeUpStep = 0.3f;
+/// Smallest angle, in degrees, between a contact normal and the up axis for the contact to count
+/// as a wall rather than a floor.
+constexpr f32 cStartWallMinAngleDeg = 20.0f;
+/// Largest alignment, after negation, between the wall normal found by the second probe and the
+/// probing direction.
+constexpr f32 cStartWallNormalDot = 0.5f;
 
 }  // namespace
 
@@ -895,6 +904,86 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
     }
 
     return climb_body;
+}
+
+// NON_MATCHING: codegen-only differences. Clang hoists the body's up axis and both probe offsets
+// out of the probe loop here, while the original reloads the up axis and computes the offsets
+// (including the doubling for the first probe) inside the loop. The contact normals are also
+// accumulated with paired loads instead of separate ones, and the probe offsets are selected
+// branchlessly. The control flow, call sequence, constants and field updates are identical.
+bool PlayerClimbPhysics::calcStartWallNormal(sead::Vector3f* out, const sead::Matrix34f& mtx,
+                                             const sead::Vector3f& dir) {
+    bool found = false;
+    *out = dir;
+
+    const sead::Vector3f col1{mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]};
+
+    for (int i = 0; i < 2; ++i) {
+        ksys::phys::SphereCast cast(
+            ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, cSphereRadius,
+            sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+        cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
+
+        // The first probe starts higher and reaches twice as far as the second one.
+        sead::Vector3f start = mtx.getTranslation();
+        f32 scale = 1.0f;
+        if (i == 0) {
+            start += col1 * cStartWallProbeUpStep * 2.0f;
+            scale = 2.0f;
+        } else {
+            start += col1 * cStartWallProbeUpStep;
+        }
+
+        sead::Vector3f disp{mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]};
+        if (dir.x != 0.0f || dir.y != 0.0f || dir.z != 0.0f)
+            disp = -dir;
+        disp.y = 0.0f;
+        disp.normalize();
+
+        cast.setStartAndDisplacementScaled(start, disp, scale);
+        ksys::phys::ShapeCast& shape_cast = cast;
+        if (!shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes))
+            continue;
+
+        // The recorded contact normals point the same way as the wall, so sum and negate them to
+        // obtain the outward wall normal.
+        sead::Vector3f normal = sead::Vector3f::zero;
+        auto* info = cast.getContactPointInfo();
+        const auto end = info->end();
+        for (auto it = info->begin(); it != end; ++it)
+            normal -= it.getPoint()->separating_normal;
+
+        const f32 length = normal.normalize();
+        if (length == 0.0f)
+            continue;
+
+        // Reject surfaces that are almost horizontal (a floor or a ceiling) rather than a wall.
+        sead::Vector3f cross;
+        cross.setCross(normal, sead::Vector3f::ey);
+        const f32 angle =
+            sead::Mathf::atan2(cross.length(), normal.dot(sead::Vector3f::ey)) * cRadToDeg;
+        if (angle <= cStartWallMinAngleDeg)
+            continue;
+
+        sead::Vector3f wall_normal{normal.x, 0.0f, normal.z};
+        const f32 horizontal_length = wall_normal.normalize();
+        if (horizontal_length == 0.0f)
+            continue;
+
+        // The second probe is rejected when its wall normal points back along the direction the
+        // probe was cast in, i.e. when the wall is behind the player.
+        const f32 dot = wall_normal.dot(disp);
+        if (i != 0 && -dot >= cStartWallNormalDot)
+            continue;
+
+        *out = wall_normal;
+        mRadiusScale = scale;
+        found = true;
+        break;
+    }
+
+    return found;
 }
 
 void PlayerClimbPhysics::stop() {

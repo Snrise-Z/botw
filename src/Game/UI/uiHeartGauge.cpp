@@ -369,6 +369,11 @@ void HeartGauge::setDisplayedValue(f32 value) {
     mDisplayedValue = value;
 }
 
+void HeartGauge::setRateMax(f32 value) {
+    if (value >= 0.0f)
+        mRateMax = value;
+}
+
 // NON_MATCHING: codegen only. The common tail of the three cases is laid out directly after the
 // non-animated case instead of after the decreasing case, so one branch is merged away and a
 // couple of stores are ordered differently; the stores and values are identical.
