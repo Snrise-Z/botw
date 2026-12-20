@@ -26,6 +26,7 @@
 #include "KingSystem/System/UI/euiDynamicCaptureUsePictureEx.h"
 #include "KingSystem/System/UI/euiDynamicCaptureUseWindowEx.h"
 #include "KingSystem/System/UI/euiFontMgr.h"
+#include "KingSystem/System/UI/euiFrameHeapMembers.h"
 #include "KingSystem/System/UI/euiMassDrawPane.h"
 #include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
 #include "KingSystem/System/UI/euiMultiFilterPictureEx.h"
