@@ -1,7 +1,6 @@
 #include "gsys/gsysModelNW.h"
 
 #include <detail/aglPrivateResource.h>
-#include <driver/aglGraphicsDriverMgr.h>
 #include <g3d/aglMaterialObj.h>
 #include <g3d/aglModelShaderAttribute.h>
 #include <g3d/aglVertexFormatInfo.h>
@@ -20,7 +19,6 @@
 #include <nn/g3d/g3d_Sphere.h>
 #include <prim/seadSafeString.h>
 
-#include <nn/g3d/g3d_ResMaterial.h>
 #include <nn/g3d/g3d_ResMaterialData.h>
 #include <nn/g3d/g3d_ResModelData.h>
 #include <nn/g3d/g3d_ResVertex.h>
@@ -28,10 +26,8 @@
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
-#include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
-#include "gsys/gsysModelSharedResource.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 
 namespace gsys {
@@ -77,8 +73,9 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
 }
 
 /// Copies the row-major matrix \a src into the sead matrix \a dst, transposing it into the
-/// row-vector layout that sead uses. Only the affine part is converted, so the last row of \a dst
-/// stays zero, exactly like in the original.
+/// row-vector layout that sead uses. Only the affine part is converted: the original never writes
+/// the last row of its temporary (its frame slot is reused for saved registers) and hardcodes the
+/// zeros of the last column in the write-back, so that row is zeroed here to match it.
 void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4fType& src) {
     const sead::Vector4f row0(src.m[0][0], src.m[0][1], src.m[0][2], src.m[0][3]);
     const sead::Vector4f row1(src.m[1][0], src.m[1][1], src.m[1][2], src.m[1][3]);
@@ -103,8 +100,10 @@ void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4
     dst->m[3][3] = 0.0f;
 }
 
-/// Copies the sead matrix \a src back into the row-major matrix \a dst, transposing it back. The
-/// whole sead matrix is converted, including its zeroed last row.
+/// Copies the sead matrix \a src back into the row-major matrix \a dst, transposing it back. All
+/// four sead rows are written out, so the last column of \a dst comes from the last row of \a src;
+/// the original hardcodes zeros there instead, which is the same because copyMtxFromNn() zeroed
+/// that row.
 void copyMtxToNn(nn::util::neon::MatrixRowMajor4x4fType* dst, const sead::Matrix44f& src) {
     const sead::Vector4f row0 = src.getRow(0);
     const sead::Vector4f row1 = src.getRow(1);
@@ -155,35 +154,6 @@ ModelNW::ModelNW() {
 
     mAttributeFlags.set(Attribute::ViewFrustrumCulling);
     mAttributeFlags.set(Attribute::LodCalculation);
-}
-
-// NON_MATCHING: the compiler emits a call to the empty nn::g3d::ICalculateWorldCallback destructor,
-// which the library declares without a definition, and allocates the vtable pointers to different
-// registers; the destroyed objects and the order of the calls are the same.
-ModelNW::~ModelNW() {
-    if (IModelMgrCallback* callback = ModelMgr::instance()->getCallback())
-        callback->onRemoveModelUnitNW(this);
-
-    const int shape_num = mModelObj.GetNumShapes();
-    for (int i = 0; i < shape_num; ++i) {
-        delete mRenderUnits[i];
-    }
-
-    delete mDynamicEnvInfo;
-
-    // The animation object is shared with the other models that play it back, so it is only
-    // released when it still belongs to this model.
-    if (mAutoAnimation != nullptr && mAutoAnimation->mModel == this)
-        delete mAutoAnimation;
-
-    if (mBlockBuffer.isValid()) {
-        mModelObj.CleanupBlockBuffer(agl::driver::GraphicsDriverMgr::instance()->getDevice());
-        mBlockBuffer.deleteGPUMemBlock();
-    }
-
-    // The model object was set up in the buffer the allocator of initialize() provided.
-    if (mModelObj.m_Buffer != nullptr)
-        operator delete(mModelObj.m_Buffer);
 }
 
 bool ModelNW::initialize(nn::g3d::ResModel* res_model, int lod_level_num, sead::Heap* heap) {
