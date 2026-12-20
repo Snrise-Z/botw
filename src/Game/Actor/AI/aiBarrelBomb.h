@@ -10,6 +10,11 @@ class BarrelBomb : public SimpleLiftable {
 public:
     explicit BarrelBomb(const InitArg& arg);
 
+    // NON_MATCHING: the original inlines MessageReceiverLifted's destructor here (through
+    // SimpleLiftable's inline destructor); that destructor is defined out of line, so this one
+    // calls it instead. Codegen only.
+    ~BarrelBomb() override = default;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;

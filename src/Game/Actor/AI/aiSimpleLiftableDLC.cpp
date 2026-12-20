@@ -20,6 +20,8 @@ static const u32 sZeroParam = 0;
 
 SimpleLiftableDLC::SimpleLiftableDLC(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverLifted::~MessageReceiverLifted() into this
+// destructor; that destructor is defined out of line, so this one calls it instead. Codegen only.
 SimpleLiftableDLC::~SimpleLiftableDLC() = default;
 
 bool SimpleLiftableDLC::init_(sead::Heap* heap) {

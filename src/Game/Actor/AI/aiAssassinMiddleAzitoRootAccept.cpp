@@ -11,6 +11,9 @@ namespace uking::ai {
 AssassinMiddleAzitoRootAccept::AssassinMiddleAzitoRootAccept(const InitArg& arg)
     : AssassinMiddleRoot(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverDemoCall::~MessageReceiverDemoCall() into
+// this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 AssassinMiddleAzitoRootAccept::~AssassinMiddleAzitoRootAccept() = default;
 
 bool AssassinMiddleAzitoRootAccept::init_(sead::Heap* heap) {

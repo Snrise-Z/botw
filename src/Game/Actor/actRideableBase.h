@@ -227,6 +227,15 @@ public:
     /// Resets the animation state machine and the motion of this rideable when an action ends.
     void resetASAndMotion();
 
+    /// Makes the rideable look at @a pos. @a reference is the position the look-at direction is
+    /// resolved against, or null to use the rideable's own position. @a flags selects the
+    /// interpolation mode.
+    void setLookAtPos(const sead::Vector3f& pos, const sead::Vector3f* reference, u32 flags);
+
+    /// Clears the pending AS when its name is one of the NULL-terminated names that follow
+    /// @a name. Forwards to the AS controller.
+    void clearPendingASIfNamedMaybe(const char* name, ...);
+
     virtual ~RideableBase();
 
     virtual void init();
@@ -301,6 +310,9 @@ void updateHorseStopAS(ksys::act::Actor* actor, bool force_wait_as, bool is_gear
 /// Triggers the rumble effects attached to the AS events of @a as_list.
 void triggerRumbleFromASEvents(ksys::as::ASList* as_list);
 
+/// @return whether the hold event of the animation on slot 0 of @a as_list is currently active.
+bool isASHoldEventActiveOnSlot0(ksys::as::ASList* as_list);
+
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
 /// AS name requested when a rideable starts a gear-top ramp.
@@ -325,6 +337,8 @@ extern const sead::SafeString cASNameRideableSprainGear1;
 extern const sead::SafeString cASNameRideableWait;
 /// AS name played while the rideable is waiting for a light.
 extern const sead::SafeString cASNameRideableWaitLight;
+/// AS name played while the rideable searches for something to look at.
+extern const sead::SafeString cASNameRideableWaitSearch;
 
 /// AS names of the gear animations, indexed by animal move type and gear.
 extern sead::FixedSafeString<32> sAnimalGearASNames[6][5];
