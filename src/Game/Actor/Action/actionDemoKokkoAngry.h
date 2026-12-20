@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -20,6 +21,12 @@ protected:
 
     // static_param at offset 0x20
     const float* mWaitTime_s{};
+
+    // 0x28
+    ksys::Timer mTimer;
+    // 0x34
+    f32 _34{};  ///< Cleared in the constructor and enter_; not read yet.
 };
+KSYS_CHECK_SIZE_NX150(DemoKokkoAngry, 0x38);
 
 }  // namespace uking::action
