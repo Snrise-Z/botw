@@ -277,10 +277,10 @@ bool ModelSceneEnv::checkMissingParts(const DataSet* data_set, const sead::SafeS
     return false;
 }
 
-// NON_MATCHING: our build drops the null test of the parts array and the null selection of the
-// parameter object begin() helper because the preceding tests already show they cannot be null,
-// and the compiler adds register copies for the iterator of the parts array scan and schedules
-// the loops differently; the parameters read and the parts built are identical.
+// NON_MATCHING: the compiler folds the parts array null test and the parameter object begin()
+// null selection into the preceding emptiness tests, which already show those pointers non-null,
+// adds register copies for the iterator of the parts array scan and schedules the loops
+// differently; the parameters read and the parts built are identical.
 void ModelSceneEnv::buildConvertPartsSet(DataSet* data_set,
                                          const agl::utl::ResParameterArchive& archive) {
     const agl::utl::ResParameterList root = archive.getRootList();
