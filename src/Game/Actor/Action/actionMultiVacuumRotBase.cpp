@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: pure codegen; the stores that initialise the members are scheduled in a different
+// order. All initialised values are identical.
 MultiVacuumRotBase::MultiVacuumRotBase(const InitArg& arg) : MultiVacuumBase(arg) {}
 
 MultiVacuumRotBase::~MultiVacuumRotBase() = default;
