@@ -67,9 +67,9 @@ void SiteBossChildActors::setChildDevice(ksys::act::Actor* actor, s32 index) {
     mChildDeviceTransceiverIds[index] = *actor->getMessageTransceiver().getId();
 }
 
-// NON_MATCHING: pure codegen difference. The copies of the actor's position and rotation and the
-// stores of the velocity are scheduled differently, and the incoming arguments are kept in
-// different registers.
+// NON_MATCHING: pure codegen difference. The compiler merges two stores when copying the actor's
+// position into the velocity calculation (244 instead of 245 instructions); the values, the
+// conditions and the order of the calls are identical.
 void SiteBossChildActors::setChildDeviceTransformAndVelocity(const sead::Vector3f* pos, s32 index,
                                                              f32 speed, f32 scale) {
     auto& handle = mChildDeviceHandles[index];
@@ -115,7 +115,8 @@ void SiteBossChildActors::setChildDeviceTransformAndVelocity(const sead::Vector3
 }
 
 // NON_MATCHING: pure codegen difference. The incoming arguments are kept in different registers and
-// the transform built from @a mtx is constructed in a different order.
+// the transform built from @a mtx is constructed in a different order; the same values are stored
+// and the same functions are called in the same order.
 void SiteBossChildActors::setupChildDeviceAtMtx(ksys::act::Actor* owner, const sead::Matrix34f* mtx,
                                                 s32 index, const AfterImagePayload& payload) {
     auto& handle = mChildDeviceHandles[index];
@@ -140,7 +141,8 @@ void SiteBossChildActors::setupChildDeviceAtMtx(ksys::act::Actor* owner, const s
             access.setProperties(*mtx, nullptr, nullptr, nullptr, false, 0, -1);
     }
 
-    if (owner != nullptr && mChildDeviceLinks[index].hasProc()) {
+    const bool has_link = mChildDeviceLinks[index].hasProc();
+    if (owner != nullptr && has_link) {
         auto& after_image = mAfterImagePayloads[index];
         after_image.mOwnerActor = owner;
         after_image.mPos = payload.mPos;
@@ -191,10 +193,9 @@ void SiteBossChildActors::updateChildDeviceCreation(s32 index) {
 
 // NON_MATCHING: pure codegen difference. The invalid transceiver ID is copied from a global whose
 // offset in the data segment differs because the original shares the translation unit with another
-// static that has not been decompiled; the child device count is also compared as an unsigned
-// value because the loop index is unsigned in the original.
+// static that has not been decompiled; the values, conditions and calls are otherwise identical.
 void SiteBossChildActors::calcChildDeviceSpawn(f32 delta) {
-    for (s32 i = 0; i < cNumChildDevices; ++i) {
+    for (u32 i = 0; i < cNumChildDevices; ++i) {
         if (!mChildDeviceLinks[i].hasProc())
             mChildDeviceTransceiverIds[i] = sInvalidTransceiverId;
 
@@ -231,9 +232,10 @@ void SiteBossChildActors::calcChildDeviceSpawn(f32 delta) {
                 params->add(i, "Count");
                 params->add(i, "PatternID");
 
+                const char* name = mChildDeviceActorName.cstr();
                 mChildDeviceUpdateEnabled = true;
                 act::requestCreateActorOrCheckReady(
-                    mChildDeviceActorName.cstr(), &handle, &params,
+                    name, &handle, &params,
                     ksys::act::ActorHeapUtil::instance()->getBaseProcHeap());
             }
         }
