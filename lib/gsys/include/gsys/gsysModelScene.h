@@ -139,6 +139,7 @@ private:
     friend class Layer3D;
     friend class ModelDynamicEnvInfo;
     friend class ModelMgr;
+    friend class ModelSceneEnv;
     friend class ModelSceneEnv::AreaEnvGetter;
     friend class ParticleMgr;
 
