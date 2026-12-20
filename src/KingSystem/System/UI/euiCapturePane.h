@@ -31,15 +31,6 @@ namespace eui {
 
 class LayoutEx;
 
-/// The pane calculation context as the game uses it. The original game was built with a
-/// nn::ui2d::Pane::CalculateContext that carries the mCalculated flag the capture panes read back
-/// after Pane::Calculate; the copy the NintendoWare library itself was built with predates that
-/// flag, so it is modelled here instead.
-struct PaneCalculateContext : nn::ui2d::Pane::CalculateContext {
-    bool mCalculated;  // 0x28
-};
-KSYS_CHECK_SIZE_NX150(PaneCalculateContext, 0x30);
-
 /// A pane that captures its content into a dynamic texture.
 class CapturePane : public nn::ui2d::Pane {
 public:
