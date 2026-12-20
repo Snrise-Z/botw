@@ -41,15 +41,16 @@ MultiArcResourceAccessor::~MultiArcResourceAccessor() {
     }
 }
 
-// NON_MATCHING: nn::util::IntrusiveList::push_front is only declared in this repository's SDK
-// headers, so linking the node is a call instead of the inlined link stores.
+// NON_MATCHING: the node is linked into the list through insert(), which emits the link stores in
+// a different order than the original's push_front (nn::util::IntrusiveList::push_front is only
+// declared in this repository's SDK headers); the resulting list is the same.
 void MultiArcResourceAccessor::attachArchive(void* data, nn::gfx::ResTextureFile* file) {
     void* memory = allocateLayoutMemory(sizeof(ArchiveLink), 4);
     auto* link = static_cast<ArchiveLink*>(memory);
     if (memory != nullptr)
         link = new (memory) ArchiveLink(data);
     link->mResTextureFile = file;
-    mArchives.push_front(*link);
+    mArchives.insert(mArchives.begin(), *link);
 }
 
 // NON_MATCHING: the loop is rotated: the node advance is emitted at the bottom of the loop and
@@ -96,8 +97,9 @@ nn::font::FontBase* MultiArcResourceAccessor::AcquireFont(nn::gfx::Device* devic
     return const_cast<nn::font::FontBase*>(mFontMgr->tryGetFont(name));
 }
 
-// NON_MATCHING: nn::util::IntrusiveList::push_front is only declared in this repository's SDK
-// headers, so linking the node is a call instead of the inlined link stores.
+// NON_MATCHING: the node is linked into the list through insert(), which emits the link stores in
+// a different order than the original's push_front (nn::util::IntrusiveList::push_front is only
+// declared in this repository's SDK headers); the resulting list is the same.
 nn::ui2d::ResourceTextureInfo* MultiArcResourceAccessor::AcquireTexture(nn::gfx::Device* device,
                                                                         const char* name) {
     for (TextureLink& link : mTextureLinks) {
@@ -119,7 +121,7 @@ nn::ui2d::ResourceTextureInfo* MultiArcResourceAccessor::AcquireTexture(nn::gfx:
     auto* link = static_cast<TextureLink*>(memory);
     if (memory != nullptr)
         link = new (memory) TextureLink(name);
-    mTextureLinks.push_front(*link);
+    mTextureLinks.insert(mTextureLinks.begin(), *link);
     LoadTexture(&link->mTextureInfo, device, name);
     return &link->mTextureInfo;
 }
