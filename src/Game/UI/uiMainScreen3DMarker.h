@@ -12,7 +12,8 @@ namespace uking::ui {
 struct MainScreen3DMarker {
     sead::Vector3f mPos;  // 0x00
     u32 mType = 0;        // 0x0c
-    u32 _10 = 0;          // 0x10
+    /// The frame of the marker's "State" animation, as a fraction of its frame size.
+    f32 mFrameRatio = 0;  // 0x10
     s32 mId = -1;         // 0x14
 };
 KSYS_CHECK_SIZE_NX150(MainScreen3DMarker, 0x18);
