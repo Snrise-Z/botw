@@ -9,7 +9,7 @@ class TimeredASPlay : public WaitBase {
     SEAD_RTTI_OVERRIDE(TimeredASPlay, WaitBase)
 public:
     explicit TimeredASPlay(const InitArg& arg);
-    ~TimeredASPlay() override {}
+    ~TimeredASPlay() override;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -22,5 +22,13 @@ protected:
     // static_param at offset 0x50
     sead::SafeString mASName_s{};
 };
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that derive from this one (e.g. ~Vanish), like in the original. The translation unit that
+// owns the vtable expands it out of line so the standalone complete-object destructor is still
+// emitted.
+#ifndef TIMERED_AS_PLAY_EMIT_OUT_OF_LINE_DTOR
+inline TimeredASPlay::~TimeredASPlay() = default;
+#endif
 
 }  // namespace uking::action
