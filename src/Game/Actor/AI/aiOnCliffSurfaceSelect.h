@@ -29,6 +29,9 @@ protected:
     /// Clears the "IsCliffFreeze" tree variable and hands control to the "解凍後" child, which
     /// runs after the frozen actor was thawed.
     void changeToAfterThawChild();
+    /// Hands control to the "通常" child, first rebuilding the home matrix upright if the actor's
+    /// recorded home orientation is tilted (its up axis differs from the world up axis).
+    void changeToNormalChild();
 
     // map_unit_param at offset 0x38
     const bool* mOnCliff_m{};
