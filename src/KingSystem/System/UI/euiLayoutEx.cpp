@@ -33,6 +33,7 @@
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiPartsEx.h"
 #include "KingSystem/System/UI/euiPictureEx.h"
+#include "KingSystem/System/UI/euiPictureMaterial.h"
 #include "KingSystem/System/UI/euiRootPane.h"
 #include "KingSystem/System/UI/euiScalableFontTextBoxEx.h"
 #include "KingSystem/System/UI/euiScissorPane.h"
@@ -222,7 +223,8 @@ nn::ui2d::Pane* LayoutEx::BuildPaneObj(nn::ui2d::BuildResultInformation* info,
 
                 material_count = static_cast<u8>(old->GetMaterialCount());
                 for (size_t i = 0; i < material_count; ++i)
-                    saved_materials[i] = old->GetMaterial(i)->mResMaterial;
+                    saved_materials[i] =
+                        reinterpret_cast<PictureMaterial*>(old->GetMaterial(i))->mResMaterial;
 
                 old->Finalize(device);
                 parent->RemoveChild(old);
@@ -231,8 +233,11 @@ nn::ui2d::Pane* LayoutEx::BuildPaneObj(nn::ui2d::BuildResultInformation* info,
                 auto* frame_heap = sead::DynamicCast<sead::FrameHeap>(GetNwAllocatorHeap());
                 const bool is_viewer = mScreen != nullptr && mScreen->getViewerType() != 0;
                 if (frame_heap != nullptr && !is_viewer && !is_picture_or_window) {
-                    sead::FrameHeap::State state = frame_heap->mState;
-                    if (frame_heap->mDirection == sead::Heap::cHeapDirection_Forward)
+                    auto* heap_members = reinterpret_cast<FrameHeapMembers*>(frame_heap);
+                    sead::FrameHeap::State state;
+                    state.mHeadPtr = heap_members->mHeadPtr;
+                    state.mTailPtr = heap_members->mTailPtr;
+                    if (heap_members->mDirection == sead::Heap::cHeapDirection_Forward)
                         state.mHeadPtr = old;
                     else
                         state.mTailPtr = old;
@@ -246,7 +251,8 @@ nn::ui2d::Pane* LayoutEx::BuildPaneObj(nn::ui2d::BuildResultInformation* info,
     if (localize_on != nullptr) {
         pane->SetName(localize_on->getData());
         for (size_t i = 0; i < material_count; ++i)
-            pane->GetMaterial(i)->mResMaterial = saved_materials[i];
+            reinterpret_cast<PictureMaterial*>(pane->GetMaterial(i))->mResMaterial =
+                saved_materials[i];
     }
 
     afterBuildPane_(pane, args);
