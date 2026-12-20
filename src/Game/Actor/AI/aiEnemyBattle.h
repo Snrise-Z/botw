@@ -16,7 +16,7 @@ public:
 
     virtual void changeToInitialState(ksys::act::ai::InlineParamPack* params);
     virtual ksys::act::BaseProcLink* getTargetLink();
-    virtual bool getTargetPos(sead::Vector3f* pos);
+    virtual void getTargetPos(sead::Vector3f* pos);
     virtual void changeToBattlePrepare();
     virtual void changeToBattleAttack();
     virtual bool canAttack();

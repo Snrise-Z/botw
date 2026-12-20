@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 namespace ksys::map {
@@ -13,6 +14,7 @@ class MapProperties {
 public:
     // getType must precede getMapType so the latter keeps its virtual table slot.
     virtual s32 getType() const;
+    // The RTTI machinery is declared after the map virtuals so that the latter keep their slots.
     virtual void getMapType(sead::BufferedSafeString& map_type) const = 0;
     virtual bool getMapFileNameForPlayerPos(sead::BufferedSafeString& out) const = 0;
     virtual bool getMapFileName(sead::BufferedSafeString& out, s32 column, s32 row) const = 0;
@@ -27,6 +29,8 @@ public:
     virtual void getSomeMatrix(sead::Matrix34f& out, s32 idx) const;
     /// @return whether the static mubin of the dynamic map @a idx must not be loaded.
     virtual bool shouldSkipLoadStaticMap(s32 idx) const;
+
+    SEAD_RTTI_BASE(MapProperties)
 };
 
 namespace placement {

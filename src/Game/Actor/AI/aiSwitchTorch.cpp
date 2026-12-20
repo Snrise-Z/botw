@@ -67,13 +67,13 @@ void SwitchTorch::calc_() {
         // The element counts as burning when it is ignited; torches that use the second element
         // state also require the corresponding flag to be set.
         if (chemical->mMaterial->attribute.ref() & cSecondElementStateAttr) {
-            is_on =
-                chemical->mElementState == 2 && (chemical->mFlags & cSecondElementStateFlag) != 0;
+            is_on = chemical->mElementState == ksys::act::ElementState::Burning &&
+                    (chemical->mFlags & cSecondElementStateFlag) != 0;
             // Switch type 2 is kept burning: the element is turned back on when it is not lit.
             if (!is_on && *mSwitchTorchSpType_m == 2)
                 chemical->setElementState(1, 2, false, true, false);
         } else {
-            is_on = chemical->mElementState == 2;
+            is_on = chemical->mElementState == ksys::act::ElementState::Burning;
             if (!is_on && *mSwitchTorchSpType_m == 2)
                 chemical->setElementState(0, 2, false, true, false);
         }
