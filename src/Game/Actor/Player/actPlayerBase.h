@@ -544,6 +544,9 @@ public:
                                   f32 duration);
     /// Returns the PlayerBase referenced by @a accessor, or null if it does not reference one.
     static PlayerBase* getPlayerBaseMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player referenced by @a accessor is indoors.
+    /// The body (0x710084ee64) has not been decompiled yet; only its signature is known.
+    static bool isIndoorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Links @a enemy to the player referenced by @a accessor as its linked enemy.
     static void setLinkedEnemyMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
                                     ksys::act::BaseProc* enemy);

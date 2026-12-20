@@ -41,8 +41,14 @@ class ShadowPrePass;
 namespace gsys {
 
 class EffectModelDrawMgr;
+class Model;
+class ModelRenderContext;
 class ModelSceneContext;
 class ModelSceneShadow;
+class OfxLensFlareImpl;
+class OfxLensFlareRig;
+class OfxLargeLensFlareImpl;
+class OfxLargeLensFlareRig;
 class ParticleScene;
 class RenderBufferContext;
 
@@ -65,6 +71,8 @@ public:
         void initialize(int num_objs, int num_hooks, agl::env::EnvObjMgr* env_obj_mgr,
                         agl::fx::OccludedEffectMgr* ofx_mgr, sead::Heap* heap);
         void update();
+        /// Releases the hooks of the rig that are bound to the given unit of the model.
+        void release(OfxRig<Impl>* rig, Model* model, s32 index);
 
     private:
         using Obj = typename OfxRig<Impl>::OfxObj;
@@ -81,6 +89,8 @@ public:
     ModelSceneFx();
     ~ModelSceneFx();
 
+    void bind(Model* model) override;
+    void unbind(Model* model) override;
     void initialize(const CreateArg& arg, agl::env::EnvObjMgr* env_obj_mgr, sead::Heap* heap,
                     sead::Heap* heap2);
     /// Updates the occluded effects of the scene.
@@ -139,30 +149,39 @@ public:
 private:
     friend class ModelScene;
 
-    u8 _280[0x8];  // 0x280
+    /// The environment object manager the scene's effects are taken from.
+    agl::env::EnvObjMgr* mEnvObjMgr = nullptr;  // 0x280
     /// The manager of the occluded effects of the scene.
-    agl::fx::OccludedEffectMgr* mOfxMgr;  // 0x288
+    agl::fx::OccludedEffectMgr* mOfxMgr = nullptr;  // 0x288
     /// The radial blur effect of the scene.
-    agl::fx::RadialBlur* mRadialBlur;  // 0x290
+    agl::fx::RadialBlur* mRadialBlur = nullptr;  // 0x290
     /// The decal drawer of the scene.
-    agl::fx::DecalDrawer* mDecalDrawer;  // 0x298
+    agl::fx::DecalDrawer* mDecalDrawer = nullptr;  // 0x298
     /// The simple decals the decal drawer draws.
-    agl::fx::DecalSimple* mDecalSimple;  // 0x2a0
+    agl::fx::DecalSimple* mDecalSimple = nullptr;  // 0x2a0
     /// The decal trail manager of the scene.
-    agl::fx::DecalTrailMgr* mDecalTrailMgr;  // 0x2a8
+    agl::fx::DecalTrailMgr* mDecalTrailMgr = nullptr;  // 0x2a8
     /// The decal AO manager of the scene.
-    agl::fx::DecalAoMgr* mDecalAoMgr;  // 0x2b0
-    u8 _2b8[0x8];                      // 0x2b8
+    agl::fx::DecalAoMgr* mDecalAoMgr = nullptr;  // 0x2b0
+    /// The render contexts of the decal AO textures.
+    ModelRenderContext** mDecalAoRenderContexts = nullptr;  // 0x2b8
     /// The drawer that turns the height texture of the water into a normal texture.
-    agl::fx::NormalDrawer* mNormalDrawer;  // 0x2c0
+    agl::fx::NormalDrawer* mNormalDrawer = nullptr;  // 0x2c0
     /// The cloud effect of the scene.
-    agl::fx::Cloud* mCloud;  // 0x2c8
+    agl::fx::Cloud* mCloud = nullptr;  // 0x2c8
     /// The volume mask effect of the scene.
-    agl::fx::VolumeMask* mVolumeMask;  // 0x2d0
-    f32 _2d8;                          // 0x2d8
+    agl::fx::VolumeMask* mVolumeMask = nullptr;  // 0x2d0
+    /// The scale applied to the cloud dome's texture coordinates.
+    f32 mCloudTexScale = 1.0f;  // 0x2d8
     /// The manager that draws the effect models of the scene.
-    EffectModelDrawMgr* mEffectModelDrawMgr;  // 0x2e0
-    u8 _2e8[0x18];                            // 0x2e8
+    EffectModelDrawMgr* mEffectModelDrawMgr = nullptr;  // 0x2e0
+    /// Not used by the decompiled code.
+    u8 _2e8[8] = {};  // 0x2e8
+    /// The occluded effect resources of the lens flare rigs.
+    OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>* mOfxLensFlareResMgr = nullptr;  // 0x2f0
+    /// The occluded effect resources of the large lens flare rigs.
+    OfxResMgr<OfxLargeLensFlareRig, OfxLargeLensFlareImpl>* mOfxLargeLensFlareResMgr =
+        nullptr;  // 0x2f8
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneFx, 0x300);
 

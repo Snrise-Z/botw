@@ -96,6 +96,11 @@ public:
     /// Whether the controller's character context reports ground contact.
     bool isTouchingGround() const;
 
+    /// Writes the normal of the ground the controller is standing on to @a out.
+    /// Returns false and leaves @a out untouched if no ground normal is available.
+    /// The body (0x7100f5f234) has not been decompiled yet; only its signature is known.
+    bool getGroundNormalMaybe(sead::Vector3f* out) const;
+
     /// Sets the movement speed forwarded to the controller's character states.
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
     void setSpeed(f32 speed);
