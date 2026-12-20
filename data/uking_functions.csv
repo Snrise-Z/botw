@@ -47028,7 +47028,7 @@ Address,Quality,Size,Name
 0x000000710073ebcc,O,000008,_ZN5uking3act19MessageSenderLifted11getUserDataEv
 0x000000710073ebd4,U,000232,uking::act::constructVacuumShootHelper
 0x000000710073ecbc,O,000004,_ZN5uking3act11VacuumShootD1Ev
-0x000000710073ecc0,U,000096,
+0x000000710073ecc0,U,000096,uking::act::initVacuumShootHelper
 0x000000710073ed20,U,000452,uking::act::loadVacuumShootParams
 0x000000710073eee4,U,000108,uking::act::loadVacuumShootTargetVelParam
 0x000000710073ef50,U,000240,uking::act::enterVacuumShootHelper
