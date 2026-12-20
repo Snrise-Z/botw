@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -23,8 +24,12 @@ namespace ksys::snd {
 /// An actor that acts as a sound proxy: it owns a shape and emits XLink sound events for it.
 class SoundProxy : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(SoundProxy, ksys::act::Actor)
+
 public:
+    explicit SoundProxy(const CreateArg& arg) : Actor(arg) {}
     ~SoundProxy() override;
+
+    static SoundProxy* construct(const CreateArg& arg, sead::Heap* heap);
 
     aal::Shape* getShape() const { return mShape; }
     void setShape(aal::Shape* shape);
@@ -42,14 +47,21 @@ public:
     /// Stops the event referenced by `handle`.
     void stopSLink(xlink2::HandleSLink* handle, s32 arg);
 
+protected:
+    /// Whether the actor should be initialised; sound proxies always are.
+    bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
+
 private:
-    aal::Shape* mShape = nullptr;       // 0x840
-    sead::Vector3f _848{};              // 0x848
-    sead::Vector3f _854{};              // 0x854
-    sead::Vector3f _860{};              // 0x860
-    map::Object* mMapObject = nullptr;  // 0x870
-    sead::CriticalSection mCS;          // 0x878
-    u8 _8b8[0x18];                      // 0x8b8
+    aal::Shape* mShape = nullptr;                // 0x840
+    sead::Vector3f _848 = sead::Vector3f::zero;  // 0x848
+    sead::Vector3f _854 = sead::Vector3f::zero;  // 0x854
+    sead::Vector3f _860 = sead::Vector3f::zero;  // 0x860
+    map::Object* mMapObject = nullptr;           // 0x870
+    sead::CriticalSection mCS;                   // 0x878
+    bool mIsFadingOut = false;                   // 0x8b8
+    s32 mFadeOutTimer = 0;                       // 0x8bc
+    /// Node used by SoundProxyMgr to link registered proxies.
+    sead::ListNode mListNode;  // 0x8c0
 };
 KSYS_CHECK_SIZE_NX150(SoundProxy, 0x8d0);
 
