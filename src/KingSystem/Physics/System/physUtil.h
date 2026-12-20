@@ -13,6 +13,7 @@ class Object;
 
 namespace ksys::phys {
 
+class RigidBody;
 class StaticCompoundRigidBodyGroup;
 struct RigidBodyCollisionMasks;
 enum class MotionType;
@@ -37,5 +38,10 @@ void getBodyGroupAndObjectFromSCShape(StaticCompoundRigidBodyGroup** p_body_grou
 u32 getCollisionFilterInfoFromCollidable(RigidBodyCollisionMasks* p_masks,
                                          u32* p_collision_filter_info,
                                          const hkpCollidable& collidable, const u32* shape_key);
+
+/// Writes the world-space position of the shape identified by @a shape_key on @a body to @a out
+/// and returns whether that shape was found.
+// 0x0000007100fd0a2c
+bool getShapeWorldPosition(sead::Vector3f* out, RigidBody* body, u32 shape_key);
 
 }  // namespace ksys::phys

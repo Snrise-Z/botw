@@ -1,8 +1,11 @@
+#define MESSAGE_RECEIVER_BOMB_REGISTER_MAYBE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverBombRegisterMaybe.h"
 
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::ai {
+
+MessageReceiverBombRegisterMaybe::~MessageReceiverBombRegisterMaybe() = default;
 
 bool MessageReceiverBombRegisterMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)

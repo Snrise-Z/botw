@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionDgnObj_DLC_CWRotDirSwitchOff.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 DgnObj_DLC_CWRotDirSwitchOff::DgnObj_DLC_CWRotDirSwitchOff(const InitArg& arg)
@@ -12,7 +14,8 @@ bool DgnObj_DLC_CWRotDirSwitchOff::init_(sead::Heap* heap) {
 }
 
 void DgnObj_DLC_CWRotDirSwitchOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* actor = getActor())
+        actor->emitBasicSigOff();
 }
 
 void DgnObj_DLC_CWRotDirSwitchOff::leave_() {

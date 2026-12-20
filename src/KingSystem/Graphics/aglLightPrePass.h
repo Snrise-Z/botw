@@ -1,12 +1,14 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <common/aglGPUMemAddr.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
 #include <common/aglTextureData.h>
 #include <container/seadBuffer.h>
 #include <detail/aglUniformBlock.h>
 #include <gfx/seadColor.h>
+#include <gfx/seadGraphicsContext.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
@@ -14,7 +16,9 @@
 #include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include <utility/aglParameter.h>
 
+#include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
@@ -38,6 +42,7 @@ class LightPrePass : public sead::hostio::Node {
 public:
     class Context;
     class CallbackArg;
+    class CreateArg;
     class LightInfo;
     class PointLight;
     class SpotLight;
@@ -117,6 +122,19 @@ public:
     protected:
         LightPrePass* mLightPrePass = nullptr;  // 0x08
     };
+
+    LightPrePass();
+    virtual ~LightPrePass();
+
+    /// Allocates the per-view state and the light managers from the create argument.
+    void initialize(const CreateArg& arg, sead::Heap* heap);
+
+    /// Switches the light buffer and the uniform block of every view to the other buffer.
+    void calc();
+
+    /// Updates the view frustum of the given view and recalculates its light data.
+    void calcContext(s32 view_index, const sead::Matrix34f& view, const sead::Matrix44f& proj,
+                     f32 near, f32 far, f32 fovy, f32 aspect, const sead::Vector2f& offset);
 
     void setSpotLight(s32 index, const sead::Vector3f& position, const sead::Vector3f& direction,
                       f32 angle, f32 length, const sead::Color4f& diffuse, f32 distDamp,
@@ -206,31 +224,54 @@ public:
     /// The shader gets the reciprocal of this value, or zero while it is not positive.
     /* 0x50 */ f32 mSpecularPowerScale = 1.0f;
     /* 0x54 */ u32 _54 = 1;
-    /// The pass owns four sead::GraphicsContext members here (at 0x58, 0xcc, 0x140 and 0x1b4, 0x74
-    /// bytes apart). sead::GraphicsContext now has its original size, so they can be modelled as
-    /// soon as the code that uses them is decompiled.
-    /* 0x58 */ u8 _58[0x1d0];
-    /// Not modelled yet: the debug texture page, the light buffer texture data and the parameter
-    /// curves of the specular power texture.
-    /* 0x228 */ u8 _228[0x5b8 - 0x228];
+    /// The graphics contexts of the four ways the lights are drawn: without and with depth testing,
+    /// then the same two for the second light buffer.
+    /* 0x58 */ sead::GraphicsContext mGraphicsContext0;
+    /* 0xcc */ sead::GraphicsContext mGraphicsContext1;
+    /* 0x140 */ sead::GraphicsContext mGraphicsContext2;
+    /* 0x1b4 */ sead::GraphicsContext mGraphicsContext3;
+    /// The pages of the debug textures of the views.
+    /* 0x228 */ utl::DebugTexturePage mDebugTexturePage;
+    /// The width of the specular power texture, which is sampled by roughness.
+    /* 0x468 */ u32 mSpecularPowerTexWidth = 0;
+    /// The CPU access to the storage of the specular power texture.
+    /* 0x470 */ GPUMemAddrBase mSpecularPowerTexMem;
+    /// Not modelled yet: the constructor clears this member, which no decompiled code reads.
+    /* 0x488 */ u8 _488[0x08] = {};
+    /// The specular power texture the light shaders read.
+    /* 0x490 */ TextureData mSpecularPowerTextureData;
     /// The sampler of the specular power texture that the light shaders read.
     /* 0x5b8 */ TextureSampler mSpecularPowerSampler;
-    /// Not modelled yet: the parameter objects and the delegate that gsys stores for the pass.
-    /* 0x728 */ u8 _728[0x880 - 0x728];
+    /// The curves that map the roughness to the specular power and to its intensity.
+    /* 0x728 */ utl::ParameterCurve<2> mSpecularPowerCurve;
+    /// The scale and bias the curves of the specular power texture are applied with.
+    /* 0x870 */ sead::Vector2f mSpecularPowerCurveParam0 = {0.0f, 0.0f};
+    /* 0x878 */ sead::Vector2f mSpecularPowerCurveParam1 = {0.0f, 0.0f};
     /// Called with the draw callback argument before the light managers draw their lights.
     /* 0x880 */ sead::IDelegate1<const CallbackArg&>* mBeforeDrawCallback = nullptr;
     /// Called with the draw callback argument after the light managers drew their lights.
     /* 0x888 */ sead::IDelegate1<const CallbackArg&>* mAfterDrawCallback = nullptr;
-    /* 0x890 */ u8 _890[0x8d0 - 0x890];
-    /* 0x8d0 */ u8 _8d0[0x04];
+    /// Not modelled yet: holds the delegates the user of the pass registers.
+    /* 0x890 */ u8 _890[0x40];
+    /// Set to 1 by the constructor and by initialize(); no decompiled code reads it yet.
+    /* 0x8d0 */ u8 mEnableSpecularPowerTex = 1;
+    /* 0x8d1 */ u8 _8d1[0x03];
     /// The index of the view buffer the light managers write in calcView() and updateViewGPU().
-    /* 0x8d4 */ u8 mBufferIndex = 0;
-    /* 0x8d5 */ u8 _8d5[0x03];
+    /* 0x8d4 */ u32 mBufferIndex = 0;
     /// The tile size the driver tiled cache is set up with while the lights of the view are drawn.
     /* 0x8d8 */ u32 mTiledCachingWidth = 0x40;
     /* 0x8dc */ u32 mTiledCachingHeight = 0x40;
 
 private:
+    /// Fills in the table that maps the shader variations to their programs.
+    static void InitializeShaderVariationTable_();
+
+    /// Recalculates the uniform block data and the light data of the given view.
+    void calcContext_(s32 view_index);
+
+    /// Updates the specular power texture from the curves and applies it to its sampler.
+    void updateSpecPowTex_();
+
     /// Records that a light buffer of the pass changed while the change tracking is enabled.
     void markLightBufferChanged_() const {
         if (mLightBufferState & 1)
@@ -246,6 +287,18 @@ private:
     }
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass, 0x8e0);
+
+/// The create argument of a light pre-pass: the number of lights of each type, of views and of
+/// user light managers.
+class LightPrePass::CreateArg {
+public:
+    /* 0x00 */ s32 mPointLightNum;
+    /* 0x04 */ s32 mSpotLightNum;
+    /* 0x08 */ s32 mProjLightNum;
+    /* 0x0c */ s32 mViewNum;
+    /* 0x10 */ s32 mUserLightMgrNum;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::CreateArg, 0x14);
 
 /// The state of the light pre-pass for one view: the view frustum, the uniform block and the
 /// textures the lights of the view are drawn with.
@@ -273,7 +326,7 @@ public:
     /// sampler.
     /* 0x590 */ TextureSampler mInputSampler1;
     /// The light buffer texture of the view, owned by the dynamic texture allocator.
-    /* 0x700 */ mutable TextureData* mLightBufferTextureData = nullptr;
+    /* 0x700 */ mutable TextureData* mLightBufferTextureData;
     /// The render buffer the light buffer is rendered and cleared with.
     /* 0x708 */ RenderBuffer mRenderBuffer;
     /// The light buffer of the view and, with Flag_SecondBuffer, the buffer of the second light
@@ -282,16 +335,16 @@ public:
     /* 0x8e8 */ RenderTargetColor mColorTarget1;
     /// The depth target the lights are tested against with Flag_DepthTest.
     /* 0xa60 */ RenderTargetDepth mDepthTarget;
-    /// The graphics context of the view (0x74 bytes). It stays a gap until the code that uses it
-    /// is decompiled (see LightPrePass::_58).
-    /* 0xbd8 */ u8 _bd8[0x74];
-    /* 0xc4c */ u8 _c4c[0x04];
+    /// The graphics context of the view; initialize() sets it up for the light shader.
+    /* 0xbd8 */ sead::GraphicsContext mGraphicsContext;
+    /// Bit 0 is set while no light of the view is drawn.
+    /* 0xc4c */ u32 mDrawFlags = 0;
     /// The state of the light buffer; see State.
     /* 0xc50 */ mutable u32 mState = 0;
     /// The inputs (a depth target was given, depth only) of the graphics context the light shader
     /// was last applied with.
-    /* 0xc54 */ mutable u8 mHasDepthTarget = 0;
-    /* 0xc55 */ mutable u8 mDepthOnly = 0;
+    /* 0xc54 */ mutable u8 mHasDepthTarget;
+    /* 0xc55 */ mutable u8 mDepthOnly;
     /* 0xc56 */ u8 _c56[0x02];
     /// The view matrix the light data of the view was last updated with.
     /* 0xc58 */ sead::Matrix34f mLastViewMatrix;
@@ -299,14 +352,14 @@ public:
     /* 0xc88 */ sead::Matrix44f mViewProjMatrix;
     /// The terms of the view's projection the light shaders reconstruct the view-space position
     /// with; calcContext_() derives them from the view frustum.
-    /* 0xcc8 */ f32 mProjOffsetX = 0.0f;
-    /* 0xccc */ f32 mProjOffsetY = 0.0f;
-    /* 0xcd0 */ f32 mDepthScale = 0.0f;
-    /* 0xcd4 */ f32 mDepthLength = 0.0f;
-    /* 0xcd8 */ f32 mInvDepthLength = 0.0f;
-    /* 0xcdc */ f32 mFovyAspect = 0.0f;
+    /* 0xcc8 */ f32 mProjOffsetX;
+    /* 0xccc */ f32 mProjOffsetY;
+    /* 0xcd0 */ f32 mDepthScale;
+    /* 0xcd4 */ f32 mDepthLength;
+    /* 0xcd8 */ f32 mInvDepthLength;
+    /* 0xcdc */ f32 mFovyAspect;
     /// The sign the light shaders multiply the tangent of half the field of view with.
-    /* 0xce0 */ f32 mDepthSign = -1.0f;
+    /* 0xce0 */ f32 mDepthSign;
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass::Context, 0xce8);
 
