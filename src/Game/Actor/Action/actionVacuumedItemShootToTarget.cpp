@@ -2,9 +2,10 @@
 
 namespace uking::action {
 
-// NON_MATCHING: the compiler additionally emits the default construction of the sead::SafeString
-// inside mVacuumShoot, which constructVacuumShootHelper() re-initialises immediately afterwards;
-// only those extra stores differ, every call and stored value is the same.
+// NON_MATCHING: the compiler emits a call to VacuumShoot's out-of-line default constructor
+// (which initialises the sead::SafeString that constructVacuumShootHelper() re-initialises right
+// after) instead of inlining those stores; the only difference is that extra call, every other
+// call and stored value is the same.
 VacuumedItemShootToTarget::VacuumedItemShootToTarget(const InitArg& arg) : OnetimeStopASPlay(arg) {
     uking::act::constructVacuumShootHelper(&mVacuumShoot, mActor);
 }

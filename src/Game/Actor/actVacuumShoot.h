@@ -31,6 +31,9 @@ public:
     bool mIsReuseBullet;
     u8 _a1[0x7];
 
+    /// Kept out of line so that the actions that own a VacuumShoot construct it through a call
+    /// (the original compiler does not inline the construction into the action's constructor).
+    VacuumShoot();
     /// Declared out of line so that the actions that own a VacuumShoot emit a call to it, like
     /// the original does; its body is otherwise empty.
     ~VacuumShoot();
