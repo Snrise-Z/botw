@@ -13,6 +13,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
     void calc_() override;
@@ -20,5 +21,6 @@ protected:
     // static_param at offset 0x20
     const float* mForceSlowTime_s{};
 };
+KSYS_CHECK_SIZE_NX150(PlayerGuardJust, 0x28);
 
 }  // namespace uking::action
