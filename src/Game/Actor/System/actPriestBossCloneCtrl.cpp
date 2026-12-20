@@ -13,6 +13,9 @@ using UnitFlag = PriestBossMetaAIUnit::Flag;
 
 PriestBossCloneCtrl::PriestBossCloneCtrl() = default;
 
+// NON_MATCHING: the original inlines
+// MessageReceiverPriestBossCloneCtrl::~MessageReceiverPriestBossCloneCtrl() into this destructor;
+// that destructor is defined out of line, so this one calls it instead. Codegen only.
 PriestBossCloneCtrl::~PriestBossCloneCtrl() = default;
 
 void PriestBossCloneCtrl::start(const StartArg& arg) {

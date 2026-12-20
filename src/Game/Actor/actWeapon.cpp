@@ -659,9 +659,9 @@ void Weapon::syncModelStateFromParent() {
 
         setModelIceRatio(chem->mIceRatio);
 
-        if (chem->mElementState == 1) {
+        if (chem->mElementState == ksys::act::ElementState::Default) {
             if (auto* own_chem = getChemicalStuff()) {
-                if (own_chem->mElementState == 2)
+                if (own_chem->mElementState == ksys::act::ElementState::Burning)
                     own_chem->resetElementState();
                 own_chem->setElementActiveMaybe(true);
             }
@@ -682,9 +682,9 @@ void Weapon::syncModelStateFromParent() {
         if (auto* chem = parent->getChemicalStuff()) {
             setModelIceRatio(chem->mIceRatio);
 
-            if (chem->mElementState == 1) {
+            if (chem->mElementState == ksys::act::ElementState::Default) {
                 if (auto* own_chem = getChemicalStuff()) {
-                    if (own_chem->mElementState == 2)
+                    if (own_chem->mElementState == ksys::act::ElementState::Burning)
                         own_chem->resetElementState();
                     own_chem->setElementActiveMaybe(true);
                 }

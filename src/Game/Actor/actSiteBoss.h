@@ -77,6 +77,12 @@ public:
     /// Stops the electric shock effect currently playing on the boss's damage status. Not
     /// decompiled yet; its body (0x71002d28bc) is laid out between the other SiteBoss methods.
     void stopElectricShockEffect();
+    /// Disables further electric shock damage on the boss's damage status.
+    /// The body (0x71002d3944) has not been decompiled yet; only its signature is known.
+    void disableElectricShockDamage();
+    /// Enables electric shock damage on the boss's damage status again.
+    /// The body (0x71002d39d8) has not been decompiled yet; only its signature is known.
+    void enableElectricShockDamage();
 
 private:
     /// The remaining members of the class are not modelled yet.
@@ -89,9 +95,25 @@ public:
     /* 0x14f8 */ sead::BitFlag16 mStateFlags;
 
 private:
-    /* 0x14fa */ u8 _14fa[0x1538 - 0x14fa];
+    /* 0x14fa */ u8 _14fa[0x1518 - 0x14fa];
 
 public:
+    /// The number of hits the boss has taken at its weak points since the last blow-off; it is
+    /// reset to 0 when the boss recovers from being blown off and when it finishes a warp. The
+    /// name is inferred from the surrounding weak point parameters.
+    /* 0x1518 */ u32 mWeakPointHitCount{};
+
+private:
+    /* 0x151c */ u8 _151c[0x1534 - 0x151c];
+
+public:
+    /// How the strength of the boss is scaled. If the value (ignoring the two lowest bits) is 4
+    /// or 8, the HP and attack power scaling count 3 or 4 defeated Divine Beasts respectively;
+    /// for any other value the scaling uses the number returned by
+    /// uking::act::getNumberOfDeadBlights(). What the two lowest bits and the other values mean
+    /// is not known yet.
+    /* 0x1534 */ u32 mStrengthScaleType{};
+
     /// The life value the HP demo was last played at, or the maximum life if it has not been
     /// played yet.
     /* 0x1538 */ s32 mLastHpDemoLife{};
@@ -122,8 +144,28 @@ public:
     /// SLink handle of the sword's electric effect.
     /* 0x2368 */ xlink2::HandleSLink mElecSwordSLink;
 
+    /// State shared between the spear AIs and actions of the spear-wielding site boss.
+    struct SpearState {
+        /// Bits of mFlags.
+        enum class Flag : u8 {
+            /// Set while the boss is throwing or swinging its spear.
+            IsSpearInUse = 1,
+        };
+
+        /// Whether mSavedFlags holds a backup of mFlags.
+        /* 0x00 */ bool mAreFlagsSaved{};
+        /// Whether the spear values that follow hold a backup of the current values.
+        /* 0x01 */ bool mAreValuesSaved{};
+        /// Flags shared by the spear AIs and actions of the boss.
+        /* 0x02 */ u8 mFlags{};
+        /// Backup of mFlags, taken by the first AI or action that sets a flag and restored when
+        /// that AI or action leaves.
+        /* 0x03 */ u8 mSavedFlags{};
+    };
+    /* 0x2378 */ SpearState mSpearState{};
+
 private:
-    /* 0x2378 */ u8 _2378[0x2390 - 0x2378];
+    /* 0x237c */ u8 _237c[0x2390 - 0x237c];
 
 public:
     /// The talk hint balloon shown while the player is near the boss.

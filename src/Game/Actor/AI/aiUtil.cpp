@@ -414,9 +414,9 @@ void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai) {
 
     auto* parent = weapon->getParentActor();
     if (parent) {
-        // Hide the charge effect while the parent actor is burning.
+        // Hide the charge effect while the parent actor's element is not burning.
         if (auto* chemical = parent->getChemicalStuff()) {
-            if (chemical->mElementState == 1) {
+            if (chemical->mElementState == ksys::act::ElementState::Default) {
                 as_list->invokeSequenceFunction(0, 1, &ksys::as::Sequence::setModelEffectAmount,
                                                 0.0f);
                 return;

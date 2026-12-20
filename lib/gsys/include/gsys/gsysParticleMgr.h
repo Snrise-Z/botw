@@ -192,6 +192,7 @@ public:
 
 private:
     friend class ParticleCS;
+    friend class ModelScene;
     friend class ModelSceneContext;
     friend class ParticleDrawArg;
 
