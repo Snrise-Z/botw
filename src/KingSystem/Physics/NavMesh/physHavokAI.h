@@ -20,7 +20,6 @@ namespace ksys::phys {
 class HavokAINavMeshChangeTracker;
 class NavMeshBodyObstacleGenerator;
 class NavMeshCharacter;
-class NavMeshGoalQuery;
 class NavMeshLoadMgr;
 class NavMeshQueryRequest;
 class NavMeshQueryRequestPool;
@@ -47,8 +46,6 @@ public:
     void step(f32 dt);
 
     bool submitQuery(NavMeshQueryRequest* request);
-    /// Submits a goal query, which is processed by the same pool as a regular query request.
-    bool submitQuery(NavMeshGoalQuery* request);
     void destroyQuery(NavMeshQueryRequest* request);
     void releaseQuery(NavMeshQueryRequest* request);
 

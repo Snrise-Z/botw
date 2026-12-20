@@ -99,7 +99,8 @@ bool MotorcycleMgr::startSpawnNavMeshQuery(const sead::Vector3f& spawn_pos,
     mQuery->mMaxDistance = 2.0f;
     mQuery->mRadius = 2.0f;
     mQuery->mCharacterType = 1;
-    ksys::phys::HavokAI::instance()->submitQuery(mQuery);
+    ksys::phys::HavokAI::instance()->submitQuery(
+        reinterpret_cast<ksys::phys::NavMeshQueryRequest*>(mQuery));
 
     mSpawnMtx.setTranslation(spawn_pos);
 
@@ -285,7 +286,7 @@ bool MotorcycleMgr::isSpawnSpaceClear(const sead::Vector3f& pos, sead::Vector3f*
 }
 
 // NON_MATCHING: the compiler devirtualises executeQuery and orders the cast setup and the contact
-// iteration differently; the checked condition is the same.
+// iteration differently.
 bool MotorcycleMgr::spawnMotorcycle_x_6(const sead::Vector3f& pos, sead::Vector3f* dir,
                                         ksys::phys::InstanceSet* instance_set) {
     ksys::phys::SystemGroupHandler* group_handler = nullptr;
@@ -305,13 +306,13 @@ bool MotorcycleMgr::spawnMotorcycle_x_6(const sead::Vector3f& pos, sead::Vector3
     const sead::Vector3f start = pos + *dir * radius;
     cast.setStartAndEnd(start, start);
 
-    if (!cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes))
-        return false;
-
-    // Every recorded contact must be on a face whose material mask has bit 22 set.
-    for (auto it = info->begin(); it != info->end(); ++it) {
-        if (((*it)->material_mask_b.getRawData() & 0x400000) == 0)
-            return false;
+    // If the cast hit something, every recorded contact must be on a face whose material mask has
+    // bit 22 set; a cast that hit nothing means the space is clear.
+    if (cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+        for (auto it = info->begin(); it != info->end(); ++it) {
+            if (((*it)->material_mask_b.getRawData() & 0x400000) == 0)
+                return false;
+        }
     }
 
     return true;
