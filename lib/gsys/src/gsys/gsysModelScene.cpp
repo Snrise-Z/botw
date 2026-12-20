@@ -247,10 +247,6 @@ void ModelScene::invokeCalcWorld_(s32 index) {
     }
 }
 
-// NON_MATCHING: the form of one conditional select differs: the original negates the pass texture
-// bitset when the option flag is clear, while this build expresses that same select with the
-// inverted condition and its operands swapped. Every other operation, the control flow and the
-// function size are identical.
 void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
     ModelSceneContext& context = mViews[view];
 
@@ -346,8 +342,7 @@ void ModelScene::invokeCalcRenderView_(s32 index, s32 view) {
 
         const u32 pass_texture_bit =
             mJobQueue.mergePassTextureBit(context.mRenderViewIndex) | mPassTextureBit;
-        // The option inverts the pass texture selection into an empty one.
-        context.mRenderFlags = (mOptionFlags & 0x8000) == 0 ? ~pass_texture_bit : 0;
+        context.mRenderFlags = (mOptionFlags & 0x8000) == 0 ? pass_texture_bit : ~0u;
 
         mBuffer.mRenderBufferContext->getContext(context.mViewIndex).mRenderFlags =
             calcRenderFlags_(context) | indirect_flag | reduced_buffer_flag | reduced_quarter_flag |
