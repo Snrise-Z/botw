@@ -23,6 +23,7 @@ public:
     void SetSoundArchive(const SoundArchive* archive);
     bool IsAvailable() const;
     bool LoadData(u32 id, SoundMemoryAllocatable* heap, u32 flags, u64 offset);
+    bool LoadData(const char* name, SoundMemoryAllocatable* heap, u32 flags, u64 offset);
     bool LoadSequenceSound(u32 id, SoundMemoryAllocatable* heap, u32 flags, u64 offset);
 
 private:
