@@ -59512,10 +59512,10 @@ Address,Quality,Size,Name
 0x0000007100a11ed0,U,000004,nullsub_3006
 0x0000007100a11ed4,O,000016,_ZN5uking2ui18ScreenMainScreen3D13onStageChangeEv
 0x0000007100a11ee4,U,003064,uking::ui::ScreenMainScreen3D::initializeImpl
-0x0000007100a12adc,U,001548,uking::ui::ScreenMainScreen3D::onUpdate
+0x0000007100a12adc,m,001548,_ZN5uking2ui18ScreenMainScreen3D8onUpdateEv
 0x0000007100a130e8,U,000464,
-0x0000007100a132b8,U,000364,uking::ui::ScreenMainScreen3D::updateMainStaminaGaugePos
-0x0000007100a13424,U,001452,uking::ui::ScreenMainScreen3D::updateExtraStaminaGaugePos
+0x0000007100a132b8,m,000364,_ZN5uking2ui18ScreenMainScreen3D25updateMainStaminaGaugePosEv
+0x0000007100a13424,m,001452,_ZN5uking2ui18ScreenMainScreen3D26updateExtraStaminaGaugePosEv
 0x0000007100a139d0,U,002984,uking::ui::ScreenMainScreen3D::updateMarkerWidgets
 0x0000007100a14578,U,002124,uking::ui::ScreenMainScreen3D::updateEnemyHpGauges
 0x0000007100a14dc4,U,002764,uking::ui::ScreenMainScreen3D::updateAttentionCursorAndNpcName
