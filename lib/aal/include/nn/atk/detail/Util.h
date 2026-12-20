@@ -13,19 +13,6 @@ public:
     public:
         static T* GetInstance();
     };
-
-    /// Buffers the warnings the audio library raises and prints them once per frame.
-    class WarningLogger {
-    public:
-        /// Appends a warning to the current buffer.
-        void Log(int, int, int);
-
-        /// Exchanges the current buffer with the one Print() reads.
-        void SwapBuffer();
-
-        /// Reports the warnings in the buffer that SwapBuffer() switched out.
-        void Print();
-    };
 };
 
 }  // namespace detail
