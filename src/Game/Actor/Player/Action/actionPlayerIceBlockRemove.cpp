@@ -12,8 +12,9 @@ PlayerIceBlockRemove::PlayerIceBlockRemove(const InitArg& arg) : PlayerAction(ar
 PlayerIceBlockRemove::~PlayerIceBlockRemove() = default;
 
 // NON_MATCHING: pure codegen. The compiler merges the two consecutive mStateFlags ORs into one OR
-// with the combined mask, so the prologue is two instructions shorter; the calls and the loop over
-// the actors are identical.
+// with the combined mask, replacing the original's two load/OR/store sequences with a single one,
+// so the prologue is three instructions shorter; the calls and the loop over the actors are
+// identical.
 void PlayerIceBlockRemove::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 

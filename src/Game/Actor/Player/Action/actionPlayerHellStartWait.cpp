@@ -12,7 +12,7 @@ PlayerHellStartWait::PlayerHellStartWait(const InitArg& arg) : PlayerAction(arg)
 
 PlayerHellStartWait::~PlayerHellStartWait() = default;
 
-// NON_MATCHING: pure codegen. The compiler keeps the player pointer in an extra callee-saved
+// NON_MATCHING: pure codegen. The compiler caches the actor pointer in an extra callee-saved
 // register instead of reloading it from the action, so the frame is 16 bytes larger; the
 // conditions, the stored hell type, the flags and the control flow are identical.
 void PlayerHellStartWait::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -30,10 +30,9 @@ void PlayerHellStartWait::enter_(ksys::act::ai::InlineParamPack* params) {
 
     PlayerAction::enter_(params);
 
-    if (static_cast<uking::act::Player*>(mActor)->mHellType == 1) {
+    if (static_cast<uking::act::Player*>(mActor)->mHellType == 1)
         static_cast<uking::act::Player*>(mActor)->mStateFlags |= 0x400;
-        static_cast<uking::act::Player*>(mActor)->mPlayerFlags2 |= 0x400000;
-    }
+    static_cast<uking::act::Player*>(mActor)->mPlayerFlags2 |= 0x400000;
 }
 
 void PlayerHellStartWait::leave_() {

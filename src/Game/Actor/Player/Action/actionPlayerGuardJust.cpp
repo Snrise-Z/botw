@@ -51,7 +51,7 @@ void PlayerGuardJust::loadParams_() {
 }
 
 // NON_MATCHING: pure codegen. The compiler keeps the player pointer and the temporary SafeString in
-// different registers than the original, so the frame is 16 bytes smaller; the calls, the values
+// different registers than the original, so the frame is 32 bytes smaller; the calls, the values
 // and the control flow are identical.
 void PlayerGuardJust::calc_() {
     static_cast<uking::act::Player*>(mActor)->applyAnimDrivenVelocityToMove();
