@@ -700,6 +700,33 @@ void npcSellItemImpl();
 /// Manufactures the item shown in the shop's placed-item state.
 /// The body (0x7100a98408) has not been decompiled yet; only its signature is known.
 void npcManufactItem(const sead::SafeString& item_name);
+/// @return whether the dye shop screen is open.
+/// The body (0x7100a98514) has not been decompiled yet; only its signature is known.
+bool isDyeShopOpen();
+/// Opens the dye shop screen for the given shop data.
+/// The body (0x7100a984f0) has not been decompiled yet; only its signature is known.
+void openDyeShop(uking::act::NpcShopData* shop_data);
+/// @return whether the dye shop's material selection screen is open.
+/// The body (0x7100a98558) has not been decompiled yet; only its signature is known.
+bool isDyeShopSelectMaterialOpen();
+/// Opens the dye shop's material selection screen.
+/// The body (0x7100a9853c) has not been decompiled yet; only its signature is known.
+void openDyeShopSelectMaterial();
+/// Closes the dye shop's material selection screen.
+/// The body (0x7100a98598) has not been decompiled yet; only its signature is known.
+void closeDyeShopSelectMaterial();
+/// @return whether the horse customisation shop screen is open.
+/// The body (0x7100a990bc) has not been decompiled yet; only its signature is known.
+bool isHorseCustomShopOpen();
+/// Closes the horse customisation shop screen.
+/// The body (0x7100a99104) has not been decompiled yet; only its signature is known.
+void closeHorseCustomShop();
+/// @return whether the shop's horse screen is open.
+/// The body (0x7100a98fa8) has not been decompiled yet; only its signature is known.
+bool isShopHorseScreenOpen();
+/// Closes the shop's horse screen.
+/// The body (0x7100a98ee4) has not been decompiled yet; only its signature is known.
+void closeShopHorseScreen();
 
 /// Toggles the display of the heart gauge and its extra-heart/demo variants.
 /// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
