@@ -4,6 +4,7 @@
 #include <container/seadBuffer.h>
 #include <container/seadPtrArray.h>
 #include <environment/aglEnvObjBuffer.h>
+#include <environment/aglEnvObjSet.h>
 #include <math/seadMatrix.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
@@ -32,6 +33,12 @@ public:
     /// itself, the higher entries address its sub light maps.
     s32 getIndex(s32 index) const;
 
+    /// Adds \a obj to the environment objects whose light is baked into the light map. A light
+    /// map is an environment object set, which the class does not model as a base yet.
+    bool pushBack(agl::env::EnvObj* obj) {
+        return reinterpret_cast<agl::env::EnvObjSet*>(this)->pushBack(obj);
+    }
+
     u8 _00[0xa8];
     /// The name of the light map.
     sead::SafeString mName;  // 0xa8
@@ -47,7 +54,13 @@ public:
     u8 _42a[0x7c8 - 0x42a];
     /// The sub light maps of this light map.
     sead::PtrArray<LightMap> mSubLightMaps;  // 0x7c8
-    u8 _7d8[0xa30 - 0x7d8];
+    u8 _7d8[0x828 - 0x7d8];                  // 0x7d8
+    /// Set once the light map has been configured.
+    bool mIsValid;           // 0x828
+    u8 _829[0x968 - 0x829];  // 0x829
+    /// The kind of the light map: 0 front only, 1 front and back, 2 cube map.
+    u32 mType;               // 0x968
+    u8 _96c[0xa30 - 0x96c];  // 0x96c
 };
 KSYS_CHECK_SIZE_NX150(LightMap, 0xa30);
 
@@ -67,7 +80,6 @@ public:
         CreateArg();
         virtual ~CreateArg();
 
-    private:
         u32 mNumViews;            // 0x08
         u32 mLightMapSizeSphere;  // 0x0c
         u32 mLightMapCube;        // 0x10
