@@ -649,22 +649,28 @@ void ScreenMainScreen3D::updateMarkerWidgets() {
 
     mMarkerWidgets.sort(&compareMarkerWidgetDistance);
 
-    // Move the panes of the shown markers in front of the other children of their parent, so
-    // that they are drawn in the order of the widget list.
+    // Re-order the panes of the shown markers in the child list of the parent pane that all the
+    // widget layouts share, so that they are drawn in the order of the widget list. Each pane is
+    // removed and inserted again relative to the parent's first child; the parent and that child
+    // are the same for every widget, so they are taken from the first widget.
+    nn::ui2d::Pane* parent = nullptr;
+    nn::ui2d::Pane* first_child = nullptr;
+    if (!mMarkerWidgets.isEmpty()) {
+        nn::ui2d::Pane* pane = mMarkerWidgets.begin()->mLayout->GetPane();
+        parent = pane->GetParent();
+        first_child = &*parent->GetChildList().begin();
+    }
+
     for (auto& widget : mMarkerWidgets) {
-        if (widget.mMarkerId == -1)
+        if (!first_child || widget.mMarkerId == -1)
             break;
 
         nn::ui2d::Pane* pane = widget.mLayout->GetPane();
-        nn::ui2d::Pane* parent = pane->GetParent();
-        auto& children = parent->GetChildList();
-
-        nn::ui2d::Pane* first_child = &*children.begin();
-        if (first_child == pane)
+        if (pane == first_child)
             continue;
 
-        // The pane of the widget is one of the parent's children; find it in the sibling list.
-        auto it = children.begin();
+        // The pane of a widget is one of the parent's children; find it in the sibling list.
+        auto it = parent->GetChildList().begin();
         while (&*it != pane)
             ++it;
 

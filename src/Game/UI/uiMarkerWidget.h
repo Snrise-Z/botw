@@ -19,13 +19,13 @@ struct MarkerWidget {
     /// The state of a widget that was not handed a marker.
     static constexpr u32 cStateNone = 5;
 
-    /// The parts layout of the widget; the widgets' layouts are named "Kasige%02d".
+    /// The parts layout of the marker widget.
     eui::LayoutEx* mLayout = nullptr;  // 0x00
-    /// The animator of the parts layout's "Change" animation.
+    /// The animators of the parts layout's "Change", "State" and "Kasige" animations.
+    /// ScreenMainScreen3D::initializeImpl (0x7100a11ee4) creates them with
+    /// eui::LayoutEx::tryCreateAnimatorAuto() and stores them at widget+0x08, +0x10 and +0x18.
     eui::Animator* mChangeAnimator = nullptr;  // 0x08
-    /// The animator of the parts layout's "State" animation.
-    eui::Animator* mStateAnimator = nullptr;  // 0x10
-    /// The animator of the parts layout's "Kasige" animation.
+    eui::Animator* mStateAnimator = nullptr;   // 0x10
     eui::Animator* mKasigeAnimator = nullptr;  // 0x18
     sead::Vector3f mPos;                       // 0x20
     /// The distance of the marker along the camera's view direction.
