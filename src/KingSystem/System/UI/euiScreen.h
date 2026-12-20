@@ -94,7 +94,7 @@ public:
     virtual void adjstBoxCursor(sead::BoundBox2f* box, const BoxCursorNode* node) const;
     virtual BoxCursorNode* createBoxCursorNode(sead::Heap* heap);
     virtual void initialize(ScreenMgr* mgr, sead::Heap* heap, const char* name, s32 screen_id,
-                            s8 arg5, bool arg6);
+                            s8 render_type, bool button_update_enabled);
     virtual void update();
     virtual void draw(const DrawInfoEx::RenderBufferInfo* info);
     virtual const char* replacePartsLayoutName(const char* name, PartsEx* parts, LayoutEx* layout);
@@ -157,11 +157,12 @@ public:
     virtual void updateAnimator_();
     virtual void registerController_();
     virtual void unregisterController_();
-    virtual void setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* arg);
+    virtual void setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout,
+                                      u32* num_effect_link_panes);
     /// Frees the capture texture of every capture pane below @a pane.
     void iteratePaneForAdjustPaneSizeToTextSize_(nn::ui2d::Pane* pane, LayoutEx* layout);
-    virtual void countEffectLinkPane_(nn::ui2d::Pane* pane, u32* arg);
-    virtual void createEffectLinkUser_(sead::Heap* heap, u32 arg);
+    virtual void countEffectLinkPane_(nn::ui2d::Pane* pane, u32* num_effect_link_panes);
+    virtual void createEffectLinkUser_(sead::Heap* heap, u32 num_effect_link_panes);
     virtual void createSoundLink2User_(sead::Heap* heap);
     virtual void invokeSoundLink2Event_(const char* name);
     virtual void invokeSoundLink2ButtonEvent_(AnimButton* button, const char* name);

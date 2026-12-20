@@ -73,7 +73,7 @@ public:
     void updateScreenAll();
     void draw(s8 type, const DrawInfoEx::RenderBufferInfo* info);
 
-    Screen* loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
+    Screen* loadScreenImpl_(sead::Heap* heap, s32 id, s8 render_type, bool button_update_enabled,
                             sead::FrameHeap* frame_heap);
     void unloadScreen(s32 id);
     void resetScreenId(s32 id);
