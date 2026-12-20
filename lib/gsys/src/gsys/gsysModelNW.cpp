@@ -1,6 +1,7 @@
 #include "gsys/gsysModelNW.h"
 
 #include <detail/aglPrivateResource.h>
+#include <driver/aglGraphicsDriverMgr.h>
 #include <g3d/aglMaterialObj.h>
 #include <g3d/aglModelShaderAttribute.h>
 #include <g3d/aglVertexFormatInfo.h>
@@ -19,6 +20,7 @@
 #include <nn/g3d/g3d_Sphere.h>
 #include <prim/seadSafeString.h>
 
+#include <nn/g3d/g3d_ResMaterial.h>
 #include <nn/g3d/g3d_ResMaterialData.h>
 #include <nn/g3d/g3d_ResModelData.h>
 #include <nn/g3d/g3d_ResVertex.h>
@@ -26,8 +28,10 @@
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
+#include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
+#include "gsys/gsysModelSharedResource.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 
 namespace gsys {
@@ -72,6 +76,59 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
     max.z = sead::Mathf::max(point.z, max.z);
 }
 
+/// Copies the row-major matrix \a src into the sead matrix \a dst, transposing it into the
+/// row-vector layout that sead uses. Only the affine part is converted, so the last row of \a dst
+/// stays zero, exactly like in the original.
+void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4fType& src) {
+    const sead::Vector4f row0 = *reinterpret_cast<const sead::Vector4f*>(src.m[0]);
+    const sead::Vector4f row1 = *reinterpret_cast<const sead::Vector4f*>(src.m[1]);
+    const sead::Vector4f row2 = *reinterpret_cast<const sead::Vector4f*>(src.m[2]);
+    const sead::Vector4f row3 = *reinterpret_cast<const sead::Vector4f*>(src.m[3]);
+
+    dst->m[0][0] = row0.x;
+    dst->m[0][1] = row1.x;
+    dst->m[0][2] = row2.x;
+    dst->m[0][3] = row3.x;
+    dst->m[1][0] = row0.y;
+    dst->m[1][1] = row1.y;
+    dst->m[1][2] = row2.y;
+    dst->m[1][3] = row3.y;
+    dst->m[2][0] = row0.z;
+    dst->m[2][1] = row1.z;
+    dst->m[2][2] = row2.z;
+    dst->m[2][3] = row3.z;
+    dst->m[3][0] = 0.0f;
+    dst->m[3][1] = 0.0f;
+    dst->m[3][2] = 0.0f;
+    dst->m[3][3] = 0.0f;
+}
+
+/// Copies the sead matrix \a src back into the row-major matrix \a dst, transposing it back. The
+/// whole sead matrix is converted, including its zeroed last row.
+void copyMtxToNn(nn::util::neon::MatrixRowMajor4x4fType* dst, const sead::Matrix44f& src) {
+    const sead::Vector4f row0 = src.getRow(0);
+    const sead::Vector4f row1 = src.getRow(1);
+    const sead::Vector4f row2 = src.getRow(2);
+    const sead::Vector4f row3 = src.getRow(3);
+
+    dst->m[0][0] = row0.x;
+    dst->m[1][0] = row0.y;
+    dst->m[2][0] = row0.z;
+    dst->m[3][0] = row0.w;
+    dst->m[0][1] = row1.x;
+    dst->m[1][1] = row1.y;
+    dst->m[2][1] = row1.z;
+    dst->m[3][1] = row1.w;
+    dst->m[0][2] = row2.x;
+    dst->m[1][2] = row2.y;
+    dst->m[2][2] = row2.z;
+    dst->m[3][2] = row2.w;
+    dst->m[0][3] = row3.x;
+    dst->m[1][3] = row3.y;
+    dst->m[2][3] = row3.z;
+    dst->m[3][3] = row3.w;
+}
+
 }  // namespace
 
 ModelNW::CreateArg::CreateArg() {
@@ -81,6 +138,52 @@ ModelNW::CreateArg::CreateArg() {
     mAutoAnimation = nullptr;
     mCreateLocalLightMap = true;
     mCreateDynamicEnvInfo = true;
+}
+
+// NON_MATCHING: the compiler stores the cleared fields of the model object after the memory pool
+// constructor instead of interleaving them with the stores of the other members; the stored
+// values are identical.
+ModelNW::ModelNW() {
+    // The model object is set up by initialize(), so until then only the members the destructor
+    // and the visibility callbacks test are cleared here.
+    mModelObj.m_ResModel = nullptr;
+    mModelObj.mEnableShapeUpdate = false;
+    mModelObj.m_UserData = nullptr;
+    mModelObj.m_Buffer = nullptr;
+    mModelObj.mBoneVisibilityCallback = nullptr;
+    mModelObj.mMaterialVisibilityCallback = nullptr;
+
+    mAttributeFlags.set(Attribute::ViewFrustrumCulling);
+    mAttributeFlags.set(Attribute::LodCalculation);
+}
+
+// NON_MATCHING: the compiler emits a call to the empty nn::g3d::ICalculateWorldCallback destructor,
+// which the library declares without a definition, and allocates the vtable pointers to different
+// registers; the destroyed objects and the order of the calls are the same.
+ModelNW::~ModelNW() {
+    if (IModelMgrCallback* callback = ModelMgr::instance()->getCallback())
+        callback->onRemoveModelUnitNW(this);
+
+    const int shape_num = mModelObj.GetNumShapes();
+    for (int i = 0; i < shape_num; ++i) {
+        delete mRenderUnits[i];
+    }
+
+    delete mDynamicEnvInfo;
+
+    // The animation object is shared with the other models that play it back, so it is only
+    // released when it still belongs to this model.
+    if (mAutoAnimation != nullptr && mAutoAnimation->mModel == this)
+        delete mAutoAnimation;
+
+    if (mBlockBuffer.isValid()) {
+        mModelObj.CleanupBlockBuffer(agl::driver::GraphicsDriverMgr::instance()->getDevice());
+        mBlockBuffer.deleteGPUMemBlock();
+    }
+
+    // The model object was set up in the buffer the allocator of initialize() provided.
+    if (mModelObj.m_Buffer != nullptr)
+        operator delete(mModelObj.m_Buffer);
 }
 
 bool ModelNW::initialize(nn::g3d::ResModel* res_model, int lod_level_num, sead::Heap* heap) {
@@ -143,6 +246,75 @@ void ModelNW::getMaterialUserData(ModelNW** model, u16* index, const void* user_
         *model = data->mModel;
     if (index)
         *index = data->mMaterialIndex;
+}
+
+// NON_MATCHING: the compiler materialises the address of mFlags before updating it and folds the
+// cleared bit into a different immediate; the flags end up holding the same values.
+void ModelNW::setCallbackBoneIndex(int bone_index) {
+    nn::g3d::SkeletonObj* skeleton = mModelObj.GetSkeleton();
+
+    if (bone_index != -1 && mBoneCallback) {
+        skeleton->mCalcWorldCallback = this;
+        mFlags |= 0x50;
+    } else {
+        skeleton->mCalcWorldCallback = nullptr;
+        mFlags &= ~0x10;
+    }
+
+    // The bone visibility animation is only played for a bone the skeleton actually has.
+    skeleton->mBoneVisibilityAnimIndex = bone_index >= 0 && bone_index < skeleton->mBoneNum ?
+                                             static_cast<u16>(bone_index) :
+                                             static_cast<u16>(nn::g3d::ResBone::InvalidBoneIndex);
+}
+
+// NON_MATCHING: the compiler emits the two matrix transposes as scalar loads and stores instead of
+// the vector shuffles and interleaved stores of the original; the transposed values are the same.
+void ModelNW::Exec(nn::g3d::ICalculateWorldCallback::CallbackArg& arg,
+                   nn::g3d::WorldMtxManip& world_mtx_manip) {
+    *world_mtx_manip.mFlags &= 0x33ffffff;
+
+    sead::Matrix44f matrix;
+    copyMtxFromNn(&matrix, *world_mtx_manip.mMatrix);
+
+    BoneCallbackArg bone_arg;
+    bone_arg.mFlags = *arg.mBoneIndex;
+    bone_arg.mMatrix = &matrix;
+    bone_arg.mValue = world_mtx_manip.mValue;
+
+    mBoneCallback(&bone_arg);
+
+    copyMtxToNn(world_mtx_manip.mMatrix, matrix);
+
+    arg.mTargetBoneIndex = bone_arg.mFlags;
+    mFlags |= 0x40;
+}
+
+void ModelNW::BoneVisibilityCallback(nn::g3d::ModelObj* obj, int bone_index) {
+    ModelNW* model = static_cast<ModelNW*>(obj->m_UserData);
+    model->gatherVisibleModelRenderUnit();
+    // The visible set changed, so calcBounding() has to recalculate the bounds of the model.
+    model->mFlags |= 2;
+}
+
+void ModelNW::MaterialVisibilityCallback(nn::g3d::ModelObj* obj, int material_index) {
+    ModelNW* model = static_cast<ModelNW*>(obj->m_UserData);
+    model->gatherVisibleModelRenderUnit();
+    // The visible set changed, so calcBounding() has to recalculate the bounds of the model.
+    model->mFlags |= 2;
+}
+
+void ModelNW::TextureChangeCallback(nn::g3d::MaterialObj* material, int material_index) {
+    const auto* user_data = static_cast<const MaterialUserData*>(material->GetUserData());
+    ModelNW* model = user_data->mModel;
+
+    const int shape_num = model->getShapeNum();
+    for (int i = 0; i < shape_num; ++i) {
+        if (model->mRenderUnits[i]->mMaterialIndex != user_data->mMaterialIndex)
+            continue;
+
+        model->mDisplayListDirtyMask = model->calcDisplayListDirtyMask();
+        model->mRenderUnits[i]->setDisplayListDirty();
+    }
 }
 
 ModelUnitDrawArray* ModelNW::createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
