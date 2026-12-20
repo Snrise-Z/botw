@@ -4,6 +4,7 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class Actor;
@@ -46,6 +47,12 @@ protected:
     virtual bool isIgnoreSame();
     /// Returns the name of the animation the action plays.
     virtual const sead::SafeString& getASName();
+
+    /// Set by enter_ when the actor has the transform that TurnToActor::getRootMtxMaybe() builds
+    /// the root matrix from; calc_ then applies the animation-driven motion relative to that
+    /// matrix instead of calling applyAnimDrivenMotion().
+    /* 0x1c */ bool mHasRootMtx = false;
 };
+KSYS_CHECK_SIZE_NX150(TurnToActorBase, 0x20);
 
 }  // namespace uking::action
