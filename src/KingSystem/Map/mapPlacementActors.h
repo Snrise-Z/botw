@@ -264,6 +264,10 @@ public:
     void deleteActorData(ActorData* data);
     s32 initActorDataEntry(ActorData* data, const char* name);
 
+    /// Records @a obj as an object whose actor was removed; the recorded objects are consumed by
+    /// updateDeletedActorObjects on the next frame.
+    void addDeletedActorObject(Object* obj);
+
     void removeInnerData1();
     bool removeInnerData2();
     void clearActorDataAndObjects();

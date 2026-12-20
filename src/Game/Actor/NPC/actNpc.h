@@ -167,7 +167,13 @@ private:
     /* 0x1098 */ u32 _1098;
     /* 0x109c */ u32 _109c;
     /* 0x10a0 */ u32 _10a0;
-    /* 0x10a4 */ u32 _10a4 = 0;
+
+public:
+    /// Y position that postCalc uses as a height reference; the warp actions store the warp
+    /// destination's Y here.
+    /* 0x10a4 */ f32 mWarpDestY = 0;
+
+private:
     /* 0x10a8 */ u64 _10a8;
     /* 0x10b0 */ s32 mNumCurveSpeedParams = 0;
     /* 0x10b4 */ u32 _10b4;

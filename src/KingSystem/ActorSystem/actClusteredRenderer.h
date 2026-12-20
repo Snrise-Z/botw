@@ -32,7 +32,8 @@ class ModelScene;
 
 namespace ksys::map {
 class MapProperties;
-}
+class PlacementMgr;
+}  // namespace ksys::map
 
 namespace ksys::act {
 
@@ -141,6 +142,13 @@ public:
     ClusteredRenderer();
     ~ClusteredRenderer() override;
 
+    /// Bits of mFlags.
+    enum class Flag : u32 {
+        /// Set once the renderer is set up. requestDraw() only forwards the draw request to the
+        /// model while this bit is set.
+        DrawRequestEnabled = 0x20,
+    };
+
     void init(const InitArg& arg);
     void startThread();
     void stopThread();
@@ -153,6 +161,7 @@ public:
 
 private:
     void loadThreadStep(sead::Thread* thread, sead::MessageQueue::Element msg);
+    friend class map::PlacementMgr;
     /// The renderer's runtime clusters and their resources.
     struct ClusterData {
         Cluster* clusters[4];     // 0x00
