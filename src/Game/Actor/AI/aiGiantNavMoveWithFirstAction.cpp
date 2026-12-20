@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiGiantNavMoveWithFirstAction.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 GiantNavMoveWithFirstAction::GiantNavMoveWithFirstAction(const InitArg& arg)
@@ -21,6 +23,27 @@ void GiantNavMoveWithFirstAction::leave_() {
 
 void GiantNavMoveWithFirstAction::loadParams_() {
     GiantNavMoveTarget::loadParams_();
+}
+
+void GiantNavMoveWithFirstAction::startMove() {
+    updateGoalPos();
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+    changeChild("先行動", &pack);
+}
+
+void GiantNavMoveWithFirstAction::calc_() {
+    GiantNavMoveTarget::calc_();
+
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("先行動"))
+            changeToLookAroundChild();
+    } else if (child->isChangeable()) {
+        if (isCurrentChild("先行動"))
+            tryChangeToMove();
+    }
 }
 
 }  // namespace uking::ai
