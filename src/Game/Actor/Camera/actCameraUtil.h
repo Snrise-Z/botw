@@ -2,6 +2,8 @@
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegate.h>
+#include <prim/seadSafeString.h>
 
 namespace sead {
 class LookAtCamera;
@@ -11,7 +13,12 @@ class Viewport;
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 }  // namespace ksys::act
+
+namespace ksys::map {
+class Object;
+}  // namespace ksys::map
 
 namespace uking::act {
 
@@ -57,6 +64,19 @@ f32 clampFovyRad(f32 fovy);
 /// Writes the world matrix of @a actor for the camera and returns whether it could be computed.
 /// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
 bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
+
+/// Writes the polar coordinates (distance, latitude, longitude) of @a vec to @a out.
+/// The body (at 0x71009228b0) has not been decompiled yet; only its signature is known.
+void setPolarCoordFromVector(sead::Vector3f* out, const sead::Vector3f& vec);
+
+/// Finds the actor or pre-placed map object with the given @a name and @a unique_name that is
+/// nearest to the camera of @a actor. If an actor is found, @a actor_delegate is called with an
+/// accessor to it; otherwise @a object_delegate is called with the map object.
+/// The body (at 0x71009248d4) has not been decompiled yet; only its signature is known.
+void findActorOrPreActorByNameNearCamera(
+    ksys::act::Actor* actor, const sead::SafeString& name, const sead::SafeString& unique_name,
+    sead::IDelegate1<ksys::act::ActorLinkConstDataAccess*>* actor_delegate,
+    sead::IDelegate1<ksys::map::Object*>* object_delegate);
 
 /// Returns whether @a idx refers to an existing camera save point.
 /// The body (at 0x710079be9c) has not been decompiled yet; only its signature is known.
