@@ -2,9 +2,12 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 
 namespace agl::lyr {
+
+class RenderInfo;
 
 /// A draw method that can be registered with a layer.
 ///
@@ -26,9 +29,15 @@ public:
     s32 mPriority;           // 0x34
     s32 mFlags;              // 0x38
 
-    /// The callback that is run when this draw method is executed: a sead::Delegate1<Owner, s32>
-    /// that the owner of the method creates here. It is only four-byte aligned in the original.
+    /// The callback that is run when this draw method is executed: a sead::Delegate1<Owner,
+    /// const RenderInfo&> that the owner of the method creates here. It is only four-byte aligned
+    /// in the original.
     u8 mCallback[0x20];  // 0x3c
+
+    /// The callback as the delegate object it was created as.
+    sead::IDelegate1<const RenderInfo&>& getCallback() {
+        return *reinterpret_cast<sead::IDelegate1<const RenderInfo&>*>(mCallback);
+    }
 };
 
 }  // namespace agl::lyr
