@@ -42,7 +42,7 @@ public:
     const sead::Vector3f& getPlayerPos() const { return mPlayerPos; }
     uking::act::IPlayer* getPlayerIPlayer() const { return mPlayer; }
     /// Returns the stasis manager's secondary interface, which is registered by StasisMgr.
-    uking::StasisMgrSecondaryBase* getStasisMgr() const { return mStasisMgr; }
+    uking::StasisMgrSecondaryBase* getStasisMgr() const { return mStasis; }
 
     u8& getEventFlags() { return mEventFlags; }
 
@@ -74,9 +74,10 @@ public:
     void setMassRendererEnabled(bool enabled) { mMassRendererEnabled = enabled; }
 
 private:
-    u8 temp_0x20[0xa0];                                     // 0x20
-    ::uking::act::IPlayer* mPlayer;                         // 0xc0
-    ::uking::StasisMgrSecondaryBase* mStasisMgr = nullptr;  // 0xc8
+    u8 temp_0x20[0xa0];              // 0x20
+    ::uking::act::IPlayer* mPlayer;  // 0xc0
+
+    ::uking::StasisMgrSecondaryBase* mStasis;  // 0xc8
     sead::Heap* mEmergencyHeap;
     sead::Vector3f mPlayerPos;
     u8 _e4[0x13a - 0xe4];  // 0xe4

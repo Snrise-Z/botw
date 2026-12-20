@@ -19,17 +19,17 @@ namespace uking::action {
 
 namespace {
 
-/// Messages that the gondolas send to each other. The tag forwards both of them to every gondola.
-// TODO: give these message types proper names once their senders are decompiled.
-constexpr u32 cGondolaMessageType1 = 0x00020301;
-constexpr u32 cGondolaMessageType2 = 0x00020302;
+/// The stasis messages that StasisMgr sends to an actor whose stasis state changed (see
+/// StasisMgr::toggleStasisOnActor). The tag forwards them to every gondola it manages.
+// TODO: give these message types proper names once their receivers are decompiled.
+constexpr u32 cStasisOnMessageType = 0x03000003;
+constexpr u32 cStasisOffMessageType = 0x03000004;
 
 }  // namespace
 
-// The receiver's destructor is defined in this translation unit (instead of in
-// actionMessageReceiverBroadCastUnregister.cpp) so that the create tag's destructor and message
-// handler can inline it, which is what the original does. Everything else about the receiver is in
-// its own files.
+// The receiver's destructor is defined in this translation unit (rather than in the receiver's own
+// files, which only hold its inline definitions) so that the create tag's destructor and message
+// handler can inline it, which is what the original does.
 MessageReceiverBroadCastUnregister::~MessageReceiverBroadCastUnregister() = default;
 
 // NON_MATCHING: codegen only. The address of the second link pool's pointer array is derived from
@@ -101,8 +101,7 @@ void DgnObjDlcGondolaCreateTag::calc_() {
 
 // NON_MATCHING: codegen only. The compiler carries an already incremented copy of the loop counter
 // around and schedules the initialisation of the actor accessor before the branch that collects the
-// link; the message types accepted, the links released and the gondolas the message is forwarded to
-// are identical.
+// link, which is where the two versions differ.
 bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
     if (mReceiver.receive(message)) {
         // A gondola unregistered itself: drop the link to it.
@@ -126,7 +125,7 @@ bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
     }
 
     const u32 type = message.getType().value;
-    if (type != cGondolaMessageType1 && type != cGondolaMessageType2)
+    if (type != cStasisOnMessageType && type != cStasisOffMessageType)
         return false;
 
     // Forward the message to every gondola except the one that sent it.
@@ -149,9 +148,9 @@ bool DgnObjDlcGondolaCreateTag::handleMessage_(const ksys::Message& message) {
     return false;
 }
 
-// NON_MATCHING: codegen only. The compiler turns the link array index into a running pointer and
-// allocates the loop counters differently; the filter, the allocation and the acquisition of the
-// links are identical.
+// NON_MATCHING: codegen only. The compiler reuses the address it has already computed for the link
+// that it looks at instead of computing it a second time, and assigns other registers to the loop
+// counters; the filtered links, the allocations and the acquisitions are identical.
 void DgnObjDlcGondolaCreateTag::acquireReferenceLinks() {
     auto* map_object = mActor->getMapObject();
     if (!map_object)
@@ -168,7 +167,7 @@ void DgnObjDlcGondolaCreateTag::acquireReferenceLinks() {
 
         auto* proc_link = mReferencingGondolaLinks.alloc();
         if (!proc_link)
-            continue;
+            return;
 
         mReferencingGondolaLinks.mLinks.pushBack(proc_link);
         proc_link->acquire(link.other_obj->tryGetActor(false), false);
@@ -210,7 +209,8 @@ void DgnObjDlcGondolaCreateTag::registerCreatedGondola(ksys::act::BaseProcHandle
     auto* proc = handle->releaseAndWakeProc();
     if (!proc)
         return;
-    if (!sead::DynamicCast<ksys::act::Actor>(proc))
+    auto* actor = sead::DynamicCast<ksys::act::Actor>(proc);
+    if (!actor)
         return;
 
     // The original does not check the result of alloc(); the pool has far more slots than the tag
@@ -220,8 +220,7 @@ void DgnObjDlcGondolaCreateTag::registerCreatedGondola(ksys::act::BaseProcHandle
     link->acquire(proc, false);
 
     auto* rail = mActor->getRail(0);
-    auto* gondola_ai =
-        findDescendantOfTypeRecursive(static_cast<ksys::act::Actor*>(proc)->getRootAi());
+    auto* gondola_ai = findDescendantOfTypeRecursive(actor->getRootAi());
     if (!gondola_ai)
         return;
 
