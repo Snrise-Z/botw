@@ -189,7 +189,7 @@ void DamageMgrShield::calcDamage() {
     }
 
     auto* chemical = mActor->getChemicalStuff();
-    if (chemical && chemical->mElementState == 3) {
+    if (chemical && chemical->mElementState == ksys::act::ElementState::BurnedOut) {
         s32* life = mActor->getLife();
         damage = life ? *life : 1;
         impulse = 0;

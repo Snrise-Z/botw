@@ -104,9 +104,16 @@ public:
     /* 0x1518 */ u32 mWeakPointHitCount{};
 
 private:
-    /* 0x151c */ u8 _151c[0x1538 - 0x151c];
+    /* 0x151c */ u8 _151c[0x1534 - 0x151c];
 
 public:
+    /// How the strength of the boss is scaled. If the value (ignoring the two lowest bits) is 4
+    /// or 8, the HP and attack power scaling count 3 or 4 defeated Divine Beasts respectively;
+    /// for any other value the scaling uses the number returned by
+    /// uking::act::getNumberOfDeadBlights(). What the two lowest bits and the other values mean
+    /// is not known yet.
+    /* 0x1534 */ u32 mStrengthScaleType{};
+
     /// The life value the HP demo was last played at, or the maximum life if it has not been
     /// played yet.
     /* 0x1538 */ s32 mLastHpDemoLife{};
@@ -137,8 +144,28 @@ public:
     /// SLink handle of the sword's electric effect.
     /* 0x2368 */ xlink2::HandleSLink mElecSwordSLink;
 
+    /// State shared between the spear AIs and actions of the spear-wielding site boss.
+    struct SpearState {
+        /// Bits of mFlags.
+        enum class Flag : u8 {
+            /// Set while the boss is throwing or swinging its spear.
+            IsSpearInUse = 1,
+        };
+
+        /// Whether mSavedFlags holds a backup of mFlags.
+        /* 0x00 */ bool mAreFlagsSaved{};
+        /// Whether the spear values that follow hold a backup of the current values.
+        /* 0x01 */ bool mAreValuesSaved{};
+        /// Flags shared by the spear AIs and actions of the boss.
+        /* 0x02 */ u8 mFlags{};
+        /// Backup of mFlags, taken by the first AI or action that sets a flag and restored when
+        /// that AI or action leaves.
+        /* 0x03 */ u8 mSavedFlags{};
+    };
+    /* 0x2378 */ SpearState mSpearState{};
+
 private:
-    /* 0x2378 */ u8 _2378[0x2390 - 0x2378];
+    /* 0x237c */ u8 _237c[0x2390 - 0x237c];
 
 public:
     /// The talk hint balloon shown while the player is near the boss.

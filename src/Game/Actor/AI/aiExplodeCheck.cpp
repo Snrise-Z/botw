@@ -16,7 +16,8 @@ bool ExplodeCheck::init_(sead::Heap* heap) {
 void ExplodeCheck::enter_(ksys::act::ai::InlineParamPack* params) {
     if (auto* life = getActor()->getLife(); !life || *life > 0) {
         if (auto* chemical = getActor()->getChemicalStuff()) {
-            if (chemical->mElementState == 4 || (chemical->mStatusFlags & 0x10) != 0)
+            if (chemical->mElementState == ksys::act::ElementState::Ignited ||
+                (chemical->mStatusFlags & 0x10) != 0)
                 return changeChild("爆発", params);
         }
         changeChild("通常", params);
@@ -32,7 +33,8 @@ void ExplodeCheck::calc_() {
 
     if (auto* life = getActor()->getLife(); !life || *life > 0) {
         if (auto* chemical = getActor()->getChemicalStuff()) {
-            if (chemical->mElementState == 4 || (chemical->mStatusFlags & 0x10) != 0)
+            if (chemical->mElementState == ksys::act::ElementState::Ignited ||
+                (chemical->mStatusFlags & 0x10) != 0)
                 changeChild("爆発");
         }
         return;
