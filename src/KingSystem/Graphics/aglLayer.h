@@ -77,6 +77,12 @@ public:
 
     void setEnable(bool enable);
 
+    /// Whether the debug camera that is bound to this layer is placed at the given position.
+    void setBoundDebugCameraAt(const sead::Vector3f& pos);
+
+    /// Whether the layer is enabled; see setEnable().
+    bool isEnabled() const { return (mFlags & 1) != 0; }
+
     void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
     void postCalcCommand_();
     bool isRenderingEnabled() const;

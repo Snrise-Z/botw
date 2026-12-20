@@ -26,6 +26,7 @@ target_sources(uking PRIVATE
     actClusterFileEntry.h
     actClusterFileHeader.h
     actClusterFileInstance.h
+    actDebugBoard.h
     actDieInfo.h
     actDropHandleList.cpp
     actDropHandleList.h
