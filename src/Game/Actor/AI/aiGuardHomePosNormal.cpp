@@ -120,8 +120,8 @@ bool GuardHomePosNormal::canReachNoticedTarget(ksys::act::AwarenessSource* sourc
                                                                     tolerance, 2.0f);
 }
 
-bool GuardHomePosNormal::findReachableNoticedTarget(
-    IsPlayerPutWeaponOrRemoteBombSearchTargetFilter* filter, TargetInfo* target) {
+bool GuardHomePosNormal::findReachableNoticedTarget(ksys::act::AwarenessFilter* filter,
+                                                    TargetInfo* target) {
     auto* actor = getActor();
     if (!actor)
         return false;

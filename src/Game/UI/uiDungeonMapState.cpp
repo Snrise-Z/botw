@@ -17,6 +17,11 @@ SEAD_SINGLETON_DISPOSER_IMPL(DungeonMapState)
 // destruction order and all calls are identical.
 DungeonMapState::~DungeonMapState() = default;
 
+// NON_MATCHING: codegen only. The compiler groups the assigned-actor pair (-1, -1) and the
+// following zeroed field into one store pair in the original, but emits them as separate stores
+// here (one extra store per entry). The set of stored values and the dead stores are identical.
+DungeonMapState::FloorEntryArray::FloorEntryArray() = default;
+
 DungeonMapState::FloorEntryArray::~FloorEntryArray() = default;
 
 // NON_MATCHING: codegen only. The constant 1 used by the floor number and gear direction stores
@@ -92,6 +97,128 @@ DungeonMapState::FloorEntry* DungeonMapState::getFloorEntry(s32 floor, s32 entry
     floor = static_cast<u32>(floor) < 3 ? floor : 0;
     entry = static_cast<u32>(entry) < 10 ? entry : 0;
     return &mFloorEntries[floor].mEntries[entry];
+}
+
+// NON_MATCHING: codegen only. The compiler canonicalises the unsigned "selected floor < 2" test to
+// a comparison against 1 and lays the early-return block out before the rest of the body, and it
+// computes the actor-link index in 64 bits instead of 32. All calls and stored values match.
+void DungeonMapState::handleRotationMsg(const RotationMsg& msg) {
+    if (static_cast<u32>(mSelectedFloor) < 2u) {
+        instance()->mFloorRotation = msg.mRotation;
+    } else {
+        if (mSelectedFloor != 3)
+            return;
+
+        const s32 index = msg.mType - 0x193;
+        if (static_cast<u32>(index) > 2u)
+            return;
+
+        ActorLink& link = instance()->mActorLinks[msg.mType - 0x193];
+        link.mRotation = msg.mRotation;
+        link.mAngleX = msg.mAngleX;
+        link.mAngleY = msg.mAngleY;
+        link.mAngleZ = msg.mAngleZ;
+        link.mIsActive = true;
+    }
+}
+
+bool DungeonMapState::areFloorsReady() const {
+    if (mFloorCount < 1)
+        return true;
+
+    for (s64 i = 0; i < mFloorCount; ++i) {
+        const s64 index = static_cast<u64>(i) < 10 ? i : 0;
+        const FloorEntry& entry = mFloorEntries[0].mEntries[index];
+        if (entry.mType < 2 || entry.mType > 4)
+            return false;
+        if (entry.mAssignedType == -1)
+            return false;
+        if (!entry.mIsReady)
+            return false;
+    }
+
+    return true;
+}
+
+// NON_MATCHING: codegen only. The compiler shares one "return true" block between the two
+// short-circuited comparisons of case 3 in the original but emits a separate block for each
+// here; the compared fields and the results are identical.
+bool DungeonMapState::isSelectedFloorChanged() const {
+    const s32* floor;
+    switch (mSelectedFloor) {
+    case 0:
+        floor = &mFloorNumber0;
+        break;
+    case 1:
+        floor = &mFloorNumber2;
+        break;
+    case 2:
+        floor = &mFloorNumber4;
+        break;
+    case 3:
+        return mSelectedFloorRotation[0] != mAngleValues1[0] ||
+               mSelectedFloorRotation[1] != mAngleValues1[1] ||
+               mSelectedFloorRotation[2] != mAngleValues1[2];
+    case 4:
+        floor = &mGearDirection;
+        break;
+    default:
+        return false;
+    }
+
+    return mSelectedFloorRotation[0] != *floor;
+}
+
+bool DungeonMapState::isCameraMode0() const {
+    return mCamera.mMode == 0;
+}
+
+bool DungeonMapState::isCameraMode1() const {
+    return mCamera.mMode == 1;
+}
+
+void DungeonMapState::setCameraMode(s32 mode) {
+    mCamera.mMode = mode;
+}
+
+f32 DungeonMapState::getFloorRotation(s32 index) const {
+    return mCamera.mFloorRotations[static_cast<u32>(index) < 10 ? index : 0];
+}
+
+void DungeonMapState::resetFloorValues() {
+    for (s32 i = 0; i < 10; ++i)
+        mCamera.mFloorRotations[i] = 0.0f;
+}
+
+void DungeonMapState::setRotation(f32 rotation) {
+    mCamera.mRotation = rotation;
+}
+
+f32 DungeonMapState::getRotation() const {
+    return mCamera.mRotation;
+}
+
+s32 DungeonMapState::getCurrentFloorForStage() const {
+    switch (Manager::instance()->mState) {
+    case 0:
+        return mFloorNumber0 + 1;
+    case 1:
+        return mFloorNumber2;
+    case 2:
+        return mFloorNumber4;
+    case 4:
+        return mGearDirection;
+    default:
+        return -1;
+    }
+}
+
+bool DungeonMapState::isStickInputActive() const {
+    return mCamera.mStickInputActive;
+}
+
+void DungeonMapState::setStickInputActive(bool active) {
+    mCamera.mStickInputActive = active;
 }
 
 void DungeonMapState::FieldBodyGroupActor::assign(const ActorInfo& info) {

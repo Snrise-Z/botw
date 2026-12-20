@@ -7,6 +7,10 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace uking::ai {
+class AssassinBossFirstBattle;
+}
+
 namespace uking::action {
 
 /// Sends a message to actors that can pick up and throw an operated iron ball.
@@ -23,6 +27,7 @@ public:
 
     friend class AssassinBossIronBallAttack;
     friend class AssassinBossIronMagicChargeShot;
+    friend class uking::ai::AssassinBossFirstBattle;
 
 private:
     static constexpr u32 cMessageType = 0x08000037;

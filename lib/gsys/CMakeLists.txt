@@ -114,6 +114,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelUnitDrawArray.h
   include/gsys/gsysModelUnitGroup.h
   include/gsys/gsysModelWorkBuffer.h
+  include/gsys/gsysOfxLargeLensFlareRig.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
