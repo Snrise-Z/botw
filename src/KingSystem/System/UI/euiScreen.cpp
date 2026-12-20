@@ -197,7 +197,8 @@ void Screen::unregisterController_() {
     mUIController->setIdle();
 }
 
-void Screen::setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* arg) {
+void Screen::setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout,
+                                  u32* num_effect_link_panes) {
     SetupPaneAfterBuild(pane, layout);
     HoverButton::CreateHoverButton(pane, layout, mButtonGroup);
     TapButton::CreateTapButton(pane, layout, mButtonGroup);
@@ -205,7 +206,7 @@ void Screen::setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* a
     if (auto* text_box = nn::ui2d::DynamicCast<TextBoxEx*, nn::ui2d::Pane>(pane))
         text_box->createLetterAnimControl_(&mControlList, layout);
 
-    countEffectLinkPane_(pane, arg);
+    countEffectLinkPane_(pane, num_effect_link_panes);
 }
 
 void Screen::setPropertyDefinitionCallbackStatic_(void* ctx, xlink2::UserInstanceSLink* instance) {

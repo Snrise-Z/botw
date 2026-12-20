@@ -156,8 +156,8 @@ void ScreenMgr::draw(s8 type, const DrawInfoEx::RenderBufferInfo* info) {
 // NON_MATCHING: the compiler schedules the heap null check before the frame heap type guard; the
 // frame heap creation, screen creation/initialisation, the returned screen and the final store are
 // identical.
-Screen* ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
-                                   sead::FrameHeap* frame_heap) {
+Screen* ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 render_type,
+                                   bool button_update_enabled, sead::FrameHeap* frame_heap) {
     const char* name = mScreenFactory->getName(id);
 
     if (!frame_heap) {
@@ -171,7 +171,7 @@ Screen* ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
     }
 
     Screen* screen = mScreenFactory->create(frame_heap, id);
-    screen->initialize(this, frame_heap, name, id, arg, arg2);
+    screen->initialize(this, frame_heap, name, id, render_type, button_update_enabled);
 
     if (frame_heap == heap) {
         screen->setOwnInitializeHeap(false);
