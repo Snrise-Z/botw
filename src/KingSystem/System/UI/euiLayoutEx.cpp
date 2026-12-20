@@ -198,11 +198,9 @@ bool LayoutEx::isScalableFontTextBox_(const nn::ui2d::ResTextBox* res,
         build_res_set = args.mPartsBuildResSet;
     }
 
-    // Resolve the font name the text box resource refers to from the build resource set's font
-    // name offset table.
-    const u8* base = static_cast<const u8*>(build_res_set->mFontNames) + 0xc;
-    const u32 name_offset = *reinterpret_cast<const u32*>(base + text_box_res->mFontIndex * 4);
-    const char* name = reinterpret_cast<const char*>(base + name_offset);
+    // Resolve the name of the font the text box resource refers to from the build resource set's
+    // font name table.
+    const char* name = build_res_set->mFontNames->getName(text_box_res->mFontIndex);
 
     nn::font::FontBase* font =
         mResourceAccessor->AcquireFont(sead::GraphicsNvn::instance()->getDevice(), name);
