@@ -29,18 +29,17 @@ void InvincibleNearTarget::enter_(ksys::act::ai::InlineParamPack* params) {
     InvincibleNearTargetBase::enter_(params);
 }
 
-// NON_MATCHING: codegen only. This compiler calls getDistanceToTarget before loading the
-// shouldEndGuard slot from the vtable and rematerialises the address of mGuardTimer for each use,
-// whereas the original loads the slot first and keeps the timer address in a callee-saved
-// register. The calls made, the values computed and the branches taken are identical.
 void InvincibleNearTarget::calc_() {
-    const f32 distance = getDistanceToTarget();
+    f32& timer = mGuardTimer;
 
-    if (shouldEndGuard(distance)) {
-        ksys::Timer::update(&mGuardTimer, -1.0f);
-    } else if (mGuardTimeMin != mGuardTimeMax) {
-        mGuardTimer = static_cast<f32>(
-            sead::GlobalRandom::instance()->getS32Range(mGuardTimeMin, mGuardTimeMax));
+    if (shouldEndGuard(getDistanceToTarget())) {
+        ksys::Timer::update(&timer, -1.0f);
+    } else {
+        const s32 min = mGuardTimeMin;
+        const s32 max = mGuardTimeMax;
+        timer = max != min ?
+                    static_cast<f32>(sead::GlobalRandom::instance()->getS32Range(min, max)) :
+                    static_cast<f32>(min);
     }
 
     InvincibleNearTargetBase::calc_();
