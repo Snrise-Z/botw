@@ -41,6 +41,12 @@ public:
     /// @return whether @a actor is the player that is currently riding the motorcycle.
     bool checkIsActorRidingMotorcycle(ksys::act::Actor* actor);
 
+    /// @return whether the Master Cycle Zero actor currently exists.
+    bool hasMotorcycle() const;
+
+    /// @return whether the Master Cycle Zero actor has been spawned.
+    bool isMotorcycleActive() const { return mIsMotorcycleActive; }
+
     /// Writes the motorcycle's main body matrix to @a mtx.
     /// @return whether the motorcycle exists.
     bool getMotorcycleMainBodyMtx(sead::Matrix34f* mtx);
@@ -87,20 +93,21 @@ private:
     u32 _144;      // 0x144
 
     // 0x148: an eft::Effect (two xlink handles), zeroed as whole words by the constructor.
-    u64 _148 = 0;    // 0x148
-    u64 _150 = 0;    // 0x150
-    u64 _158 = 0;    // 0x158
-    u64 _160 = 0;    // 0x160
-    u64 _168 = 0;    // 0x168
-    u32 _170 = 0;    // 0x170
-    u32 _174;        // 0x174
-    u16 _178 = 0;    // 0x178
-    u8 _17a = 1;     // 0x17a
-    u8 _17b = 0;     // 0x17b
-    u8 _17c = 0;     // 0x17c
-    u8 _17d = 0;     // 0x17d
-    u8 _17e = 0;     // 0x17e
-    u8 _17f = 0xff;  // 0x17f
+    u64 _148 = 0;  // 0x148
+    u64 _150 = 0;  // 0x150
+    u64 _158 = 0;  // 0x158
+    u64 _160 = 0;  // 0x160
+    u64 _168 = 0;  // 0x168
+    u32 _170 = 0;  // 0x170
+    u32 _174;      // 0x174
+    u16 _178 = 0;  // 0x178
+    u8 _17a = 1;   // 0x17a
+    /// Set while the Master Cycle Zero actor has been spawned.
+    bool mIsMotorcycleActive = false;  // 0x17b
+    u8 _17c = 0;                       // 0x17c
+    u8 _17d = 0;                       // 0x17d
+    u8 _17e = 0;                       // 0x17e
+    u8 _17f = 0xff;                    // 0x17f
     /// Set while the gauge animation frames below hold values saved by the energy meter screen.
     bool mHasSavedGaugeAnimFrames = false;  // 0x180
     /// Gauge "meter" frame saved by the energy meter screen.

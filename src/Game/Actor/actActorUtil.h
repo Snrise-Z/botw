@@ -20,6 +20,7 @@ class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
 class Chemical;
+class InstParamPack;
 }  // namespace ksys::act
 
 namespace ksys::map {
@@ -271,6 +272,16 @@ bool checkNavMeshLineOfSightFromPosToPos(f32 length, f32 angle, ksys::act::Actor
                                          const sead::Vector3f& from, const sead::Vector3f& to,
                                          sead::Vector3f* hit_pos, s32 flag);
 
+/// Checks whether there is a clear line of sight from @a pos along @a dir on @a actor's nav mesh
+/// within the given @a length and @a angle limits (negative values select the defaults). The hit
+/// position is written to @a hit_pos when it is not null.
+/// The body (0x710072fd0c) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromPosAlongDir2Maybe(f32 length, f32 angle, f32 angle2, f32 angle3,
+                                                  ksys::act::Actor* actor,
+                                                  const sead::Vector3f& pos,
+                                                  const sead::Vector3f& dir,
+                                                  sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
 /// @a out_pos is written when it is not null.
 /// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
@@ -317,6 +328,16 @@ bool checkNavMeshLineOfSightToTarget(ksys::act::Actor* actor, const sead::Vector
 bool checkNavMeshLineOfSightFromActorToTarget(ksys::act::Actor* actor,
                                               const sead::Vector3f* target_pos,
                                               sead::Vector3f* out_pos, f32 radius);
+
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos on its nav mesh,
+/// requiring the position that was reached to be within @a tolerance of the target and allowing
+/// a height difference of up to @a height_diff. The position that was reached is written to
+/// @a out_pos when it is not null.
+/// The body (0x710072f944) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToTargetWithRadius(ksys::act::Actor* actor,
+                                                        const sead::Vector3f* target_pos,
+                                                        sead::Vector3f* out_pos, f32 tolerance,
+                                                        f32 height_diff);
 
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -747,6 +768,14 @@ const char* getStalLeftArmPartsActorName();
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
 s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
+/// Requests the creation of an actor named @a name using @a handle and @a heap, or checks whether
+/// the actor in @a handle is ready. If the actor in @a handle failed to be created, it is deleted
+/// and its creation is requested again.
+/// @return whether the actor in @a handle is ready.
+/// The body (0x710073db94) has not been decompiled yet; only its signature is known.
+bool requestCreateActorOrCheckReady(const char* name, ksys::act::BaseProcHandle* handle,
+                                    ksys::act::InstParamPack* params, sead::Heap* heap);
 
 /// Requests the creation of an actor that a treasure chest drops. If @a modifier is non-null its
 /// weapon modifiers are applied to the created weapon.

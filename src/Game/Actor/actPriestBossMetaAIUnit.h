@@ -136,9 +136,12 @@ private:
 
     /// Per-phase bookkeeping for the boss's phase end state messages.
     struct PhaseStateCount {
-        u8 initialized = 0;  // 0x00
-        u8 count = 0;        // 0x01
-        u8 _02;              // 0x02
+        /// Set once the phase's life threshold has been reached and the phase was notified.
+        u8 life_threshold_reached = 0;  // 0x00
+        /// Set once a phase end state message for the phase was received.
+        u8 message_received = 0;  // 0x01
+        /// Net number of phase end state messages received for the phase.
+        u8 message_count = 0;  // 0x02
     };
     KSYS_CHECK_SIZE_NX150(PhaseStateCount, 0x03);
 
@@ -150,20 +153,24 @@ private:
                                                                          &mEntries[0];
     }
 
-    s32 mNumEntries = 0;                       // 0x08
-    u8 _0c[0x10 - 0x0c];                       // 0x0c
-    EntryActor* mEntries = nullptr;            // 0x10
-    ksys::act::BaseProcLink mMainActorLink;    // 0x18
-    ksys::act::BaseProcLink mTargetActorLink;  // 0x28
-    u8 _38[0x3c - 0x38];                       // 0x38
+    s32 mNumEntries = 0;                     // 0x08
+    u8 _0c[0x10 - 0x0c];                     // 0x0c
+    EntryActor* mEntries = nullptr;          // 0x10
+    ksys::act::BaseProcLink mMainActorLink;  // 0x18
 
 public:
+    ksys::act::BaseProcLink mTargetActorLink;  // 0x28
+    /// The phase index the unit's phase state was last initialised to; 4 (the phase that ends
+    /// the fight) means that the state has not been initialised yet.
+    s32 mStatePhase = 4;  // 0x38
     /// Index of the Priest Boss phase that is currently active (0 = first, 3 = fourth). The boss
     /// part AIs, such as PriestBossNormalMoveSelector, read it directly.
     s32 mPhase = 0;  // 0x3c
+    /// Remaining life ratio of the active phase.
+    f32 mLifeRatio = 0;  // 0x40
 
 private:
-    u8 _40[0x78 - 0x40];  // 0x40
+    u8 _44[0x78 - 0x44];  // 0x44
 
 public:
     /// Flags controlling the unit's state. The boss part AIs read and write this word directly.
@@ -181,10 +188,14 @@ private:
     /// The rotation of the running boss battle room rotation.
     MessageReceiverBossBattleRoomRotate::Rotation mBossBattleRoomRotation;  // 0x200
     MessageReceiverPriestBossBananaMode mBananaModeReceiver;                // 0x208
-    u8 _248;                                                                // 0x248
-    PhaseStateCount mPhaseStateCounts[5];                                   // 0x249
-    MessageReceiverPriestBossPhaseEndState mPhaseEndStateReceiver;          // 0x258
-    u8 _2a8[0x2b0 - 0x2a8];                                                 // 0x2a8
+
+public:
+    /// Per-phase bookkeeping for the boss's phase end state.
+    PhaseStateCount mPhaseEndState[5];  // 0x248
+
+private:
+    MessageReceiverPriestBossPhaseEndState mPhaseEndStateReceiver;  // 0x258
+    u8 _2a8[0x2b0 - 0x2a8];                                         // 0x2a8
 
 public:
     sead::FixedSafeString<128> mArrowName;  // 0x2b0
