@@ -17,6 +17,12 @@ class Controller;
 class Heap;
 }  // namespace sead
 
+namespace ksys {
+namespace phys {
+class RigidBody;
+}
+}  // namespace ksys
+
 namespace ksys::act {
 class ActorLinkConstDataAccess;
 class BaseProc;
@@ -301,7 +307,7 @@ public:
     virtual bool isCutShieldRide();                                                  // 0x628
     virtual void isNoShieldDamageFloor();                                            // 0x630
     virtual bool isSquatting();                                                      // 0x638
-    virtual void isInAir();                                                          // 0x640
+    virtual bool isInAir();                                                          // 0x640
     virtual void isCaught();                                                         // 0x648
     virtual void isSubjectiveView();                                                 // 0x650
     virtual void isGrabPouchUpperASActive();                                         // 0x658
@@ -324,10 +330,10 @@ public:
     virtual bool isRestartPosUpdatedThisFrame();                                     // 0x6e0
     virtual bool isInAirAfterLeavingMountMaybe();                                    // 0x6e8
     virtual void isInPlayerDeadAI();                                                 // 0x6f0
-    virtual void getRiddenMotorcycleVec1178AndFlag();                                // 0x6f8
+    virtual bool getRiddenMotorcycleVec1178AndFlag(sead::Vector3f* out);             // 0x6f8
     virtual bool isDoingChargeAttack();                                              // 0x700
     virtual void isPlayingWeaponEquipAS();                                           // 0x708
-    virtual void isPlayingItemEquipOrBombReadyAS();                                  // 0x710
+    virtual bool isPlayingItemEquipOrBombReadyAS();                                  // 0x710
     virtual bool isHoldingKatana();                                                  // 0x718
     virtual void releaseCarriedObject(bool x);                                       // 0x720
     virtual void stopSlowTime();                                                     // 0x728
@@ -357,13 +363,13 @@ public:
     virtual sead::Vector3f& getPosCopy6();                                           // 0x7e8
     virtual bool isPosCopy3ValidMaybe();                                             // 0x7f0
     virtual sead::Vector3f& getPosCopy7();                                           // 0x7f8
-    virtual void isItemOrBombStartASPlaying();                                       // 0x800
-    virtual void isItemStartASPlaying();                                             // 0x808
+    virtual bool isItemOrBombStartASPlaying();                                       // 0x800
+    virtual bool isItemStartASPlaying();                                             // 0x808
     virtual void getClimbMoveAngle();                                                // 0x810
     virtual void setPosCopy2ValidMaybe();                                            // 0x818
     virtual bool isAlwaysFalseMaybe();                                               // 0x820
     virtual void getLadderMoveAngle();                                               // 0x828
-    virtual void isGroundForEvent();                                                 // 0x830
+    virtual bool isGroundForEvent();                                                 // 0x830
     virtual PlayerRagdollPhysics* getRagdollPhysics();                               // 0x838
     virtual PlayerRagdollPhysics* getRagdollPhysicsConst();                          // 0x840
     virtual sead::Vector3f& getPosCopy8();                                           // 0x848
@@ -418,7 +424,7 @@ public:
     virtual sead::Color4f& getDamageColor();                                         // 0x9d0
     virtual void getModelOpacityForEquipmentMaybe();                                 // 0x9d8
     virtual f32 getWarpEffectValue();                                                // 0x9e0
-    virtual void getChemicalIceRatio();                                              // 0x9e8
+    virtual f32 getChemicalIceRatio();                                               // 0x9e8
     virtual void getBoneAttachedObjectMaybe();                                       // 0x9f0
     virtual void getNoiseRate();                                                     // 0x9f8
     virtual void getStatusEffectSpeed();                                             // 0xa00
@@ -432,12 +438,47 @@ public:
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the Magnesis rune may be used by this player.
     bool runeMgrCheckCanUseMagnesis();
+    /// Returns whether the round remote bomb may be used by this player.
+    bool runeMgrCheckCanUseRoundBomb();
+    /// Returns whether the square remote bomb may be used by this player.
+    bool runeMgrCheckCanUseSquareBomb();
+    /// Returns whether the Cryonis rune may be used by this player.
+    bool runeMgrCheckCanUseCryonis();
+    /// Returns whether the camera rune may be used by this player.
+    bool runeMgrCheckCanUseCamera();
     /// Returns whether the camera rune is currently selected.
     bool runeMgrCheckIsCameraSelected() const;
     /// Returns whether changing equipment is currently blocked.
     bool isEquipChangeBlocked();
     /// Returns whether the player is in a state that blocks the item commands.
     bool isInHoldBlockingState();
+    /// Returns whether the player is riding a mount such as a horse or the Master Cycle.
+    bool isRiding();
+    /// Returns whether the player is outside the world's usable area.
+    bool isOutOfWorldMaybe();
+
+    /// Returns the position stored in the motorcycle the player is riding and whether it is set.
+    bool getRiddenMotorcycleVec1178AndFlagViaIPlayer(sead::Vector3f* out);
+    /// Returns the player position used as the origin for the Magnesis rune.
+    sead::Vector3f& getPlayerPosForPostCalc();
+    sead::Vector3f& getPlayerPosForPostCalcViaIPlayer();
+    /// Returns the ice ratio of the player's chemical.
+    f32 getChemicalIceRatioViaIPlayer();
+    /// Disables (or re-enables) the player's awareness source.
+    void setAwarenessSourceDisabled(bool disabled);
+    /// Stores the position of a rigid body that exceeded its maximum position.
+    void onMaxPositionExceeded(ksys::phys::RigidBody* body);
+
+    /// Requests that the player's model alpha be set to @a alpha for @a duration seconds. A
+    /// negative @a duration selects the duration from how the alpha compares to the current
+    /// model opacity.
+    static void requestAlphaMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, f32 alpha,
+                                  f32 duration);
+    /// Returns the PlayerBase referenced by @a accessor, or null if it does not reference one.
+    static PlayerBase* getPlayerBaseMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Links @a enemy to the player referenced by @a accessor as its linked enemy.
+    static void setLinkedEnemyMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                    ksys::act::BaseProc* enemy);
     /// Returns whether the player is using a rune. The original implementation always returns
     /// false.
     bool isUsingRuneMaybe();
@@ -504,10 +545,23 @@ public:
         /// Additional player state flags. Bit 23 is set while the player is on the wake board.
         u32 mPlayerFlags3;  // 0xcf0
         struct {
-            u8 _cf0[2];
-            /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
-            u8 mPlayerStateFlags;  // 0xcf2
-            u8 _cf3;
+            /// Low byte of mPlayerFlags3; bit 3 is set while the player is in the air after
+            /// leaving a mount.
+            u8 mPlayerFlags3Low;  // 0xcf0
+            u8 _cf1;              // 0xcf1
+            union {
+                /// The two player state flag bytes below, read as a halfword by the camera
+                /// rune check.
+                u16 mPlayerStateFlags16;  // 0xcf2
+                struct {
+                    /// Player state flags. Bit 6 is set while the Magnesis rune is holding an
+                    /// object.
+                    u8 mPlayerStateFlags;  // 0xcf2
+                    /// More player state flags; bit 1 blocks the runes and bit 6 blocks the
+                    /// item/bomb equip animations.
+                    u8 mPlayerStateFlags2;  // 0xcf3
+                };
+            };
         };
     };
 
@@ -556,7 +610,9 @@ public:
     /// against the names returned by getEquipmentTypeName().
     sead::FixedSafeString<32> mEquipmentTypeName;  // 0xd30
 
-    u8 _d68[0x38];  // 0xd68
+    /// The equipment type name of the item the player is currently holding, e.g. "None" or
+    /// "ShiekahStone". The rune checks compare it against getEquipmentTypeName() values.
+    sead::FixedSafeString<32> mHeldItemTypeName;  // 0xd68
 
     // Name of the actor that last dealt damage to the player.
     sead::SafeString mLastDamageAttackerName;  // 0xda0
@@ -667,7 +723,14 @@ public:
     /// Cooldown of the slow time requester.
     ksys::Timer mSlowTimeRequesterCooldownTimer;  // 0x14d0
 
-    u8 _14dc[0x1610 - 0x14dc];  // 0x14dc
+    u8 _14dc[0x1530 - 0x14dc];  // 0x14dc
+
+    /// Guards mLinkedEnemyLink.
+    sead::CriticalSection mLinkedEnemyLock;  // 0x1530
+    /// Link to the enemy the player has currently linked (e.g. via the Magnesis rune).
+    ksys::act::BaseProcLink mLinkedEnemyLink;  // 0x1570
+
+    u8 _1580[0x1610 - 0x1580];  // 0x1580
 
     /// Guards mWarpEffectValueDirty and mWarpEffectValue.
     sead::CriticalSection mWarpEffectValueLock;  // 0x1610
@@ -676,7 +739,18 @@ public:
     /// Warp effect value requested by the warp rune.
     f32 mWarpEffectValue;  // 0x1654
 
-    u8 _1658[0x1700 - 0x1658];  // 0x1658
+    u8 _1658[0x16b0 - 0x1658];  // 0x1658
+
+    /// Guards the model alpha request fields below.
+    sead::CriticalSection mAlphaRequestLock;  // 0x16b0
+    /// Set when a new alpha request is pending.
+    bool mAlphaRequestDirty;  // 0x16f0
+    /// Alpha requested for the player's model.
+    f32 mRequestedAlpha;  // 0x16f4
+    /// How long the requested alpha should take to apply.
+    f32 mRequestedAlphaDuration;  // 0x16f8
+
+    u8 _16fc[0x1700 - 0x16fc];  // 0x16fc
 
     /// Guards mNewPlayerMtx.
     sead::CriticalSection mNewPlayerMtxLock;  // 0x1700

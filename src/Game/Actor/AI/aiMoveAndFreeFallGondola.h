@@ -3,6 +3,14 @@
 #include "Game/Actor/AI/aiBezierRailMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace ksys::act {
+class BaseProc;
+}  // namespace ksys::act
+
+namespace ksys::map {
+class Rail;
+}  // namespace ksys::map
+
 namespace uking::ai {
 
 class MoveAndFreeFallGondola : public BezierRailMove {
@@ -15,6 +23,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Links the gondola to the create tag that created it.
+    void setCreateTagLink(ksys::act::BaseProc* create_tag);
+    /// Makes the gondola follow @a rail, starting at the gondola rail offset time.
+    void setRailAndOffsetTime(ksys::map::Rail* rail);
 
 protected:
     f32 calcRailMoveSpeed() override;
