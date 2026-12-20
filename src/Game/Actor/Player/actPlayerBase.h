@@ -59,10 +59,11 @@ public:
 
     /// Clears the player's status effects and refills their stamina/life if the corresponding
     /// event is active.
-    static void clearStatusEffectsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
-    static void
+    /// @return whether the player was found and the event was active.
+    static bool clearStatusEffectsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool
     refillStaminaIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
-    static void refillLifeIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool refillLifeIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// The actor for the equipment (weapon, bow or shield) the player is currently holding,
     /// or null if there is none.
@@ -142,6 +143,11 @@ public:
     /// Writes the player's armor series type to @a out.
     static void getArmorSeriesType(const ksys::act::ActorLinkConstDataAccess& accessor,
                                    sead::SafeStringBase<char>* out);
+    /// Writes the player's mask type to @a out.
+    static void getMaskType(const ksys::act::ActorLinkConstDataAccess& accessor,
+                            sead::SafeStringBase<char>* out);
+    /// Returns the player's ancient attack rate (1.0 if there is no player).
+    static f32 getAncientAttackRate(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can cross.
     static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can slide across.
@@ -236,7 +242,7 @@ public:
     static bool setPlayerStateToUnequipAndWait(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Stores the restart position and Y angle used when the player is restarted.
-    static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
+    static bool setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
                               f32 angle);
 
     /// Prevents the player referenced by the accessor from being revived for a while.
@@ -249,6 +255,55 @@ public:
     /// Returns the slow rate applied to the bow of the player referenced by the accessor while the
     /// bow is being readied (1.0 if no player is referenced).
     static f32 getBowSlowRateDiam(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// The actor attached to the player's climb physics, or null if there is none.
+    static bool getAttachedTargetActor(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                       ksys::act::BaseProcAccessor* out);
+    /// Writes the name of the actor that last dealt damage to the player to @a out.
+    static bool getLastDamageAttacker(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                      sead::BufferedSafeString* out);
+    /// Returns whether @a actor is the sand seal the player is riding.
+    static bool isRidingThisSandSeal(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                     ksys::act::Actor* actor);
+    /// Returns whether the weapon the player is holding hit an enemy.
+    static bool isMainWeaponHitEnemy(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is touching a "RemainsFire" actor.
+    static bool isTouchingRemainsFireMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Writes the player's enemy team name to @a out.
+    static void getEnemyTeam(const ksys::act::ActorLinkConstDataAccess& accessor,
+                             sead::SafeStringBase<char>* out);
+    /// Returns whether the player's bow aim camera is active.
+    static bool isBowAimCameraActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isFireHeroActive(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isRideJumpingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isGettingOffHorseMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isGuidedMoveActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool
+    isHorseGetOffPastThresholdMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isShieldOrBoardSurfingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is in the ladder-like step-climbing AI action.
+    static bool isClimbingStep(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isCameraChaseBlocked(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isDiveMoveActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSubjectViewActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the telescope rune scope is active.
+    static bool isRuneScopeActive(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isNoStandSquat(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool
+    setGuardianTargetingPlayerMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isHitRoof(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    // Stop timer parameters read from the player's GParamList. They return 0 (or 1 for the
+    // impulse count limits) when there is no player.
+    static f32 getStopTimerReloadTime(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static f32 getStopTimerBlowAngle(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static f32 getStopTimerBlowSpeedLimit(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static s32
+    getStopTimerImpulseMaxCountSmallSword(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static s32
+    getStopTimerImpulseMaxCountLargeSword(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static s32
+    getStopTimerImpulseMaxCountSpear(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots are declared here
     // (in vtable order) so that virtual calls through a PlayerBase land on the same slots as in the
@@ -298,7 +353,7 @@ public:
     virtual bool isOnLadder();                                                       // 0x5d8
     virtual bool isSwimming();                                                       // 0x5e0
     virtual void isSwimDashActive();                                                 // 0x5e8
-    virtual void isDiveMoveActive();                                                 // 0x5f0
+    virtual bool isDiveMoveActive();                                                 // 0x5f0
     virtual void isWaterFallActive();                                                // 0x5f8
     virtual f32 getWaterFallTargetY();                                               // 0x600
     virtual bool isShieldRide_();                                                    // 0x608
@@ -306,7 +361,7 @@ public:
     virtual void isParagliderLanding();                                              // 0x618
     virtual void isKokkoGlideActive();                                               // 0x620
     virtual bool isCutShieldRide();                                                  // 0x628
-    virtual void isNoShieldDamageFloor();                                            // 0x630
+    virtual bool isNoShieldDamageFloor();                                            // 0x630
     virtual bool isSquatting();                                                      // 0x638
     virtual bool isInAir();                                                          // 0x640
     virtual void isCaught();                                                         // 0x648
@@ -320,7 +375,7 @@ public:
     virtual bool isIndoor();                                                         // 0x688
     virtual bool isInIndoorPaletteArea();                                            // 0x690
     virtual bool isInNoMotorcycleIndoorArea();                                       // 0x698
-    virtual void isCameraChaseBlocked();                                             // 0x6a0
+    virtual bool isCameraChaseBlocked();                                             // 0x6a0
     virtual void isMasterSwordEquipped();                                            // 0x6a8
     virtual bool isGroundContactState6Maybe();                                       // 0x6b0
     virtual bool isInWaterFallZoneMaybe();                                           // 0x6b8
@@ -340,7 +395,7 @@ public:
     virtual void stopSlowTime();                                                     // 0x728
     virtual bool isLifeOrStaminaBelowMaybe();                                        // 0x730
     virtual void getWeaponBonusRate();                                               // 0x738
-    virtual void getAncientAttackRate();                                             // 0x740
+    virtual f32 getAncientAttackRate();                                              // 0x740
     virtual void getWeaponBrakeRate();                                               // 0x748
     virtual void getUpperUseMantleType();                                            // 0x750
     virtual void getTemperature();                                                   // 0x758
@@ -352,9 +407,9 @@ public:
     virtual bool isAlwaysActiveMaybe();                                              // 0x788
     virtual bool isChargingBowMaybe();                                               // 0x790
     virtual void isReloadingOrChargingBow();                                         // 0x798
-    virtual void getAimDir();                                                        // 0x7a0
+    virtual const sead::Vector3f& getAimDir();                                       // 0x7a0
     virtual void getPosCopyMagnesis3Maybe();                                         // 0x7a8
-    virtual void getAimBasePos();                                                    // 0x7b0
+    virtual const sead::Vector3f& getAimBasePos();                                   // 0x7b0
     virtual sead::Vector3f& getPosCopy2();                                           // 0x7b8
     virtual void getEquippedBowLength();                                             // 0x7c0
     virtual bool isPosCopy2ValidMaybe();                                             // 0x7c8
@@ -387,14 +442,14 @@ public:
     virtual void getArmorActor();                                                    // 0x8a0
     virtual void acquireArmorActor();                                                // 0x8a8
     virtual u32 getArmorDyeColorMaybe(s32 slot);                                     // 0x8b0
-    virtual void getNumEquippedDyeableArmors();                                      // 0x8b8
+    virtual s32 getNumEquippedDyeableArmors();                                       // 0x8b8
     virtual bool isAnyArmorSlotEmpty();                                              // 0x8c0
     virtual bool isEquippedDyedArmor();                                              // 0x8c8
-    virtual void getArmorSeriesType();                                               // 0x8d0
-    virtual void getEnemyTeamMaybe();                                                // 0x8d8
+    virtual void getArmorSeriesType(sead::SafeStringBase<char>* out);                // 0x8d0
+    virtual void getEnemyTeamMaybe(sead::SafeStringBase<char>* out);                 // 0x8d8
     virtual bool isFullArmorSeriesSet();                                             // 0x8e0
-    virtual bool isArmorSeriesInSlotMaybe();                                         // 0x8e8
-    virtual void getMaskType();                                                      // 0x8f0
+    virtual bool isArmorSeriesInSlotMaybe(u32 slot, void* series_type);              // 0x8e8
+    virtual void getMaskType(sead::SafeStringBase<char>* out);                       // 0x8f0
     virtual bool isUnequipping();                                                    // 0x8f8
     virtual s32 getRiddenHorseGear();                                                // 0x900
     virtual void getRiddenMountEffectiveGear();                                      // 0x908
@@ -434,9 +489,19 @@ public:
     virtual void clearStatusEffects();                                               // 0xa18
     virtual void setExtraLife(s32 extra_life);                                       // 0xa20
     virtual void setExtraEnergy(f32 extra_energy);                                   // 0xa28
+    virtual f32 getResistHotVal();                                                   // 0xa30
+    virtual f32 getResistColdVal();                                                  // 0xa38
+    virtual bool isFireHeroActive();                                                 // 0xa40
 
     /// Returns the player position used as the origin for the Magnesis rune.
-    static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static const sead::Vector3f&
+    getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the player aim direction used by the Magnesis rune; the zero vector if there is no
+    /// player.
+    static const sead::Vector3f&
+    getPosCopyMagnesis2(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player referenced by @a accessor has fallen out of the world.
+    static bool hasFallenOutOfWorld(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the Magnesis rune may be used by this player.
     bool runeMgrCheckCanUseMagnesis();
     /// Returns whether the round remote bomb may be used by this player.
@@ -705,7 +770,14 @@ public:
     /// Name of the animation the flurry rush requested by the just-avoid action should use.
     sead::FixedSafeString<32> mSlowTimeRequesterName;  // 0x1290
 
-    u8 _12c8[0x1478 - 0x12c8];  // 0x12c8
+    u8 _12c8[0x1358 - 0x12c8];  // 0x12c8
+
+    /// Guards mParashawlStartReserved.
+    sead::CriticalSection mParashawlStartLock;  // 0x1358
+    /// Set while the player has reserved a paraglider start.
+    bool mParashawlStartReserved;  // 0x1398
+
+    u8 _1399[0x1478 - 0x1399];  // 0x1399
 
     /// Guards mModelOpacityDirty.
     sead::CriticalSection mModelOpacityLock;  // 0x1478
@@ -740,7 +812,14 @@ public:
     /// Warp effect value requested by the warp rune.
     f32 mWarpEffectValue;  // 0x1654
 
-    u8 _1658[0x16b0 - 0x1658];  // 0x1658
+    /// Guards the restart buffer below.
+    sead::CriticalSection mRestartBufLock;  // 0x1658
+    /// Set once a restart position and angle have been stored.
+    bool mRestartBufSet;  // 0x1698
+    /// Position stored by setRestartBuf; used when the player is restarted.
+    sead::Vector3f mRestartBufPos;  // 0x169c
+    /// Y angle stored by setRestartBuf; used when the player is restarted.
+    f32 mRestartBufAngle;  // 0x16a8
 
     /// Guards the model alpha request fields below.
     sead::CriticalSection mAlphaRequestLock;  // 0x16b0

@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
   uiCheckAnimPart.h
   uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
+  uiCountSoundLinkEventPairMaybe.h
   uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
@@ -217,6 +218,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenRupee.cpp
+  uiScreenRupee.h
   uiScreenShopBG.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h
@@ -224,6 +227,8 @@ target_sources(uking PRIVATE
   uiScreenShopInfo.h
   uiScreenSystemWindow00.cpp
   uiScreenSystemWindow00.h
+  uiScreenSystemWindow01.cpp
+  uiScreenSystemWindow01.h
   uiScreenWolfLinkHeartGauge.cpp
   uiScreenWolfLinkHeartGauge.h
   uiSheikSensorGaugeState.cpp
