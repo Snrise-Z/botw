@@ -6,6 +6,7 @@
 #include <environment/aglEnvObjBuffer.h>
 #include <environment/aglEnvObjSet.h>
 #include <math/seadMatrix.h>
+#include <utility/aglParameterIO.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
@@ -30,7 +31,7 @@ namespace lght {
 /// The light map manager. The real class lives in Nintendo's agl library, which is not part of
 /// this repository, so only the interface and the fields the decompiled callers need are declared
 /// here.
-class LightMapMgr {
+class LightMapMgr : public agl::utl::IParameterIO {
 public:
     class CreateArg {
     public:
@@ -70,7 +71,8 @@ public:
     /// Returns the light map index of the light map named \a name, or -1 when there is none.
     s32 searchIndex(const sead::SafeString& name) const;
 
-    u8 _0[0x1d8];
+    /// The first 8 bytes of the manager's own fields, which the decompiled callers do not use.
+    u8 _1d0[0x1d8 - 0x1d0];
     /// The light maps the manager owns.
     sead::Buffer<LightMap> mLightMaps;  // 0x1d8
     u8 _1e8[0x8c8 - 0x1e8];
