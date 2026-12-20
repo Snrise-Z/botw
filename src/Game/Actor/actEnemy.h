@@ -265,14 +265,16 @@ private:
     /// The enemy's damage status, which tracks its element states.
     /* 0x0e78 */ DamageStatus* mDamageStatus{};
 
+public:
     /// Returns the link to the weapon in slot @a slot, or the link to slot 0 if the enemy has no
-    /// such slot.
+    /// such slot. Used by the weapon-changing actions.
     ksys::act::BaseProcLink& getWeaponSlotLink(s32 slot) {
         if (static_cast<u32>(slot) < mNumWeaponSlots)
             return mWeaponSlots[slot];
         return mWeaponSlots[0];
     }
 
+private:
     /// Slots whose weapon has been equipped.
     /* 0x0e80 */ sead::BitFlag8 mEquippedWeaponMask;
     /// Slots whose weapon actor has been created by createInitialWeapons.

@@ -1,4 +1,3 @@
-#define LIFTED_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiLifted.h"
 
 #include <prim/seadSafeString.h>
@@ -20,6 +19,9 @@ static constexpr u32 cReleasedMessageType = 0x08000002;
 
 Lifted::Lifted(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverLifted::~MessageReceiverLifted() into this
+// destructor; the receiver's destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 Lifted::~Lifted() = default;
 
 void Lifted::enter_(ksys::act::ai::InlineParamPack* params) {

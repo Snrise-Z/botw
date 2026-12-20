@@ -38,6 +38,11 @@ f32 getAttackSpHitDamageRatio(ksys::act::Actor* actor, ksys::act::BaseProcLink* 
 s32 getSpAffectDamage(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 bool isOneHitObliteratorBaseProcLink(ksys::act::BaseProcLink* link, s32 check_active);
 bool isMotorcycleFromAccess(ksys::act::ActorLinkConstDataAccess* accessor);
+/// Writes the position stored in the motorcycle accessed by @a accessor to @a out and returns
+/// whether the motorcycle's flag is set. The body (0x71002c8330) has not been decompiled yet;
+/// only its signature is known.
+bool getMotorcycleVec1178AndFlagFromAccessMaybe(ksys::act::ActorLinkConstDataAccess* accessor,
+                                                sead::Vector3f* out);
 bool isSilentKillableLink(ksys::act::BaseProcLink* link, ksys::act::Actor* actor);
 bool canSilentKillFromLink(ksys::act::BaseProcLink* link, ksys::act::Actor* actor);
 bool accIsBulletDamageScaleEnabled(ksys::act::ActorLinkConstDataAccess* accessor);
