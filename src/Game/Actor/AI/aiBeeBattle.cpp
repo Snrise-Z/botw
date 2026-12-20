@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiBeeBattle.h"
 
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::ai {
 
 BeeBattle::BeeBattle(const InitArg& arg) : EnemyBattle(arg) {}
@@ -14,12 +16,22 @@ void BeeBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     EnemyBattle::enter_(params);
 }
 
+void BeeBattle::calc_() {
+    EnemyBattle::calc_();
+}
+
 void BeeBattle::leave_() {
     EnemyBattle::leave_();
 }
 
 void BeeBattle::loadParams_() {
     EnemyBattle::loadParams_();
+}
+
+void BeeBattle::getTargetPos(sead::Vector3f* pos) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(getTargetLink(), &accessor);
+    *pos = ksys::act::acc::getField44C_Vec3(accessor);
 }
 
 }  // namespace uking::ai
