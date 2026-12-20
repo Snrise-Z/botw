@@ -955,7 +955,7 @@ void ModelSceneEnv::buildEnvSet(DataSet* data_set, const agl::utl::ResParameterA
             Parts* fallback = allocateParts(data_set);
             fallback->mName = file;
             fallback->mSecondName = second_name;
-            fallback->mFlags |= Parts::Flag_Convert;
+            fallback->mFlags |= Parts::Flag_EnvSetReference;
 
             PartsNode* node = mFreePartsNodes;
             if (node != nullptr)
@@ -998,8 +998,9 @@ void ModelSceneEnv::updateReferenceInfo() {
 }
 
 // NON_MATCHING: the sead resource factory objects and the create argument are materialised in a
-// different order, so the function is not instruction-for-instruction identical; the archive
-// created, the parts built and the resources released are the same.
+// different order and the stack slots and the call scheduling differ, so the function is not
+// instruction-for-instruction identical; the archive created, the parts built and the resources
+// released are the same.
 void ModelSceneEnv::loadBinaryImpl(DataSet* data_set, const void* data, u64 size,
                                    sead::Heap* heap) {
     sead::ResourceMgr::CreateArg arg;
@@ -1024,7 +1025,8 @@ void ModelSceneEnv::loadBinaryImpl(DataSet* data_set, const void* data, u64 size
         buildEnvSet(data_set, parameter_archive);
     }
 
-    sead::ResourceMgr::instance()->unload(env_archive);
+    if (sead::ResourceMgr* mgr = sead::ResourceMgr::instance())
+        mgr->unload(env_archive);
 
     for (s32 i = 0; i < cPartsSetTypeNum; ++i) {
         Parts* parts = mAppliedParts[i];

@@ -169,6 +169,8 @@ public:
             Flag_Loaded = 1 << 1,
             /// The parts were created as a fallback for a file that is not in the archive.
             Flag_Fallback = 1 << 2,
+            /// The parts were created for an environment-set reference that has no parts file.
+            Flag_EnvSetReference = 1 << 3,
             /// The parts were built from the converted parts array of the environment parameter
             /// archive and their name has an extension.
             Flag_Convert = 1 << 4,
