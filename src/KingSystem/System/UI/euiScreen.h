@@ -20,6 +20,10 @@ template <typename T>
 class SafeStringBase;
 }  // namespace sead
 
+namespace agl::utl {
+class MultiFilter;
+}  // namespace agl::utl
+
 namespace nn::ui2d {
 class DrawInfo;
 class Layout;
@@ -50,6 +54,14 @@ class ScreenMgr;
 class SoundUser;
 class TagProcessor;
 class UIController;
+
+/// A multi filter that a screen created for one of its panes. Panes that name the same filter
+/// file share the entry so that the filter and its parameters are built only once.
+struct ScreenMultiFilterEntry {
+    sead::ListNode mListNode;             // 0x00
+    agl::utl::MultiFilter* mMultiFilter;  // 0x10
+    sead::SafeStringBase<char> mName;     // 0x18
+};
 
 /// Base class of every UI screen.
 class Screen : public sead::IDisposer, public sead::hostio::Node {
@@ -244,7 +256,7 @@ public:
     friend class BoxCursorControl;
     friend class BoxCursorMgr;
 
-protected:
+public:
     ScreenMgr* mScreenMgr;         // 0x28
     LayoutEx* mLayout;             // 0x30
     ButtonGroup* mButtonGroup;     // 0x38
@@ -257,10 +269,11 @@ protected:
     AnimatorList mActiveAnimators;  // 0x78
     /// The box cursor nodes that belong to this screen.
     sead::OffsetList<BoxCursorNode> mBoxCursorNodes;  // 0x88
-    u8 _a0[0xb8 - 0xa0];                              // 0xa0
-    sead::Heap* mInitializeHeap;                      // 0xb8
-    s32 mScreenId;                                    // 0xc0
-    u8 _c4[0xd8 - 0xc4];                              // 0xc4
+    /// The multi filters created for this screen's panes.
+    sead::OffsetList<ScreenMultiFilterEntry> mMultiFilterList;  // 0xa0
+    sead::Heap* mInitializeHeap;                                // 0xb8
+    s32 mScreenId;                                              // 0xc0
+    u8 _c4[0xd8 - 0xc4];                                        // 0xc4
     /// The box cursor node reserved by another screen, to be activated on a move.
     BoxCursorNode* mReservedBoxCursorNode;  // 0xd8
     /// The box cursor node that is currently active on this screen, if any.

@@ -3,6 +3,7 @@
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -14,6 +15,16 @@ namespace ksys::act {
 class MultiBoneActorBindEntry {
 public:
     MultiBoneActorBindEntry();
+
+    /// Binds the entry to the bone named @a bone_a_name of @a actor_a's model and to the bone
+    /// named @a bone_b_name of @a actor_b's model. The bodies have not been decompiled yet;
+    /// only their signatures are known. (0x71012557ac)
+    bool bind(Actor* actor_a, const sead::SafeString& bone_a_name, Actor* actor_b,
+              const sead::SafeString& bone_b_name, const sead::Matrix34f& mtx, bool bound);
+
+    /// Returns whether the entry's bones are ready to be bound. The body (0x7101255920) has not
+    /// been decompiled yet; only its signature is known.
+    bool isReady(Actor* actor);
 
     enum class Flag : u8 {
         /// Set once the two bone keys have been searched for and the link acquired.
@@ -38,6 +49,18 @@ class MultiBoneActorBind : public ActorBind {
 public:
     MultiBoneActorBind(s32 numEntries, MultiBoneActorBindEntry* entries);
     virtual ~MultiBoneActorBind();
+
+    /// Releases every entry's link and bone handles. The body (0x7101256354) has not been
+    /// decompiled yet; only its signature is known.
+    void reset();
+
+    /// Binds the entries starting at @a first_entry to the bones of @a actor_b's model.
+    /// The body (0x71012561e8) has not been decompiled yet; only its signature is known.
+    void update(Actor* actor_a, Actor* actor_b, s32 first_entry, MultiBoneActorBindEntry* entries,
+                bool bound);
+
+    s32 getCount() const { return mCount; }
+    MultiBoneActorBindEntry* getEntries() { return mEntries; }
 
 protected:
     /* 0x28 */ s32 mCount = 0;

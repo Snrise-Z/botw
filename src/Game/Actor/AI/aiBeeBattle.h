@@ -15,8 +15,10 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
-protected:
+    void getTargetPos(sead::Vector3f* pos) override;
 };
+KSYS_CHECK_SIZE_NX150(BeeBattle, 0x90);
 
 }  // namespace uking::ai

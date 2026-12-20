@@ -1,4 +1,3 @@
-#define MESSAGE_RECEIVER_BLOW_OFF_SPIN_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverBlowOffSpin.h"
 
 #include "KingSystem/Utils/Thread/Message.h"

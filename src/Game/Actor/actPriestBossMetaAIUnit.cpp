@@ -30,6 +30,9 @@ const char* sActorNames[] = {
 
 ksys::MesTransceiverId sMainActorTransceiverId;
 
+// NON_MATCHING: the original inlines the destructors of mPhaseEndStateReceiver and
+// mIronBallCtrlReceiver here; those destructors are defined out of line, so this one calls them
+// instead. Codegen only.
 PriestBossMetaAIUnit::~PriestBossMetaAIUnit() {
     if (mEntries) {
         delete[] mEntries;

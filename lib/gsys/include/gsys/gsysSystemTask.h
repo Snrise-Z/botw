@@ -52,7 +52,7 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
     /// managers are configured from these settings. A copy of this is kept inside SystemTask.
     struct CreateArg {
         CreateArg();
-        virtual ~CreateArg();
+        virtual ~CreateArg() {}
 
         s32 _08;                             // 0x08
         sead::Heap* mHeap;                   // 0x10

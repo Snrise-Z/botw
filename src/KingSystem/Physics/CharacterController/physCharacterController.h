@@ -152,6 +152,10 @@ public:
     /// The body (0x7100f6059c) has not been decompiled yet; only its signature is known.
     void resetPlayerStateMaybe();
 
+    /// Resets the controller's cached movement state: its velocity, gravity and motion flags.
+    /// The body (0x7100f60ae0) has not been decompiled yet; only its signature is known.
+    void resetMovementState();
+
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
     void getVelocity(sead::Vector3f* out) const;
