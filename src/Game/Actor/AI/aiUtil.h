@@ -228,6 +228,12 @@ const sead::Vector3f* getEnemyNoticePos(ksys::act::Actor* actor);
 /// Returns the transformation matrix of the actor's current enemy target.
 const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
 
+/// Writes to @a pos the point at @a dist along the horizontal direction from the anchor object
+/// named @a anchor_name towards @a actor, or the actor's home position if no such anchor exists.
+/// The body (0x71005df270) has not been decompiled yet; only its signature is known.
+void calcAnchorOffsetTargetPos(sead::Vector3f* pos, ksys::act::Actor* actor,
+                               const sead::SafeString& anchor_name, f32 dist);
+
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
