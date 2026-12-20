@@ -352,6 +352,12 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the actor's velocity and angular velocity.
+    /// Nothing is set if the actor is already being calculated. Either argument may be null.
+    void setVelocity(const sead::Vector3f* velocity, const sead::Vector3f* ang_vel);
+    /// Sets @a index as the index of the actor's root AI, unless the actor is already being
+    /// calculated (0x71011c8ba4).
+    void setRootAiIndexBeforeCalc(u32 index);
     /// Sets the linear and angular velocity of the actor's main rigid body and character
     /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
     /// known.
@@ -571,7 +577,7 @@ public:
     virtual int getCalcTiming();
     virtual bool isCalcActive();
     virtual void updateMtxFromPhysics();
-    virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
+    virtual void setMtx(const sead::Matrix34f& mtx, bool warp, bool update_cloth);
     virtual bool isVisible();
     virtual s32* getLife();
     virtual void updateAttention();
@@ -584,7 +590,7 @@ public:
     virtual void requestNoticeUIState(s32 state, f32 duration);
     /// Returns the notice UI state that is currently applied.
     virtual s32 getNoticeUIState() const;
-    virtual s32 selectValue(s32 a1, s32 a2);
+    virtual s32 selectValue(s32 key, s32 value);
     /// Writes the attention check info used by the attention system.
     virtual void getAttCheckInfo();
     virtual Chemical* getChemicalStuff();
