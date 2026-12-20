@@ -150,8 +150,8 @@ void ScreenMainScreen3D::addEnemyHpGaugeEntry(const EnemyHpGaugeData& entry) {
 
     EnemyHpGauge* gauge = mEnemyHpGauges[insert];
     gauge->mPos = entry.mPos;
-    gauge->_0c = entry._0c;
-    gauge->_10 = entry._10;
+    gauge->mCurrentLife = entry.mCurrentLife;
+    gauge->mMaxLife = entry.mMaxLife;
     gauge->mId = entry.mId;
     gauge->mDistance = distance2;
     gauge->mFlag1c = entry.mFlag18;
