@@ -294,6 +294,10 @@ public:
     bool getBoneWorldMatrix(sead::Matrix34f* mtx, const sead::SafeString& node_name) const;
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
+    /// Sets the actor's home matrix. Actors that belong to a static compound rigid body group
+    /// store the matrix in the group's local space, so @a mtx is converted to it first.
+    /// The body (0x71011c8b04) has not been decompiled yet; only its signature is known.
+    void setHomeMtx(const sead::Matrix34f& mtx);
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool getWorldPos(sead::Vector3f* pos) const;
