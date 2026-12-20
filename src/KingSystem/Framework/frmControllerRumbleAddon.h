@@ -13,7 +13,7 @@ class ControllerRumbleAddon : public sead::ControllerRumbleAddon {
 
 public:
     ControllerRumbleAddon(sead::Controller* controller, u16 value);
-    ~ControllerRumbleAddon() override = default;
+    ~ControllerRumbleAddon() override;
 
     bool calc() override;
     void startRumbleImpl_() override;
@@ -28,5 +28,12 @@ private:
     u8 _54[0x58 - 0x54];  // 0x54: tail padding
 };
 KSYS_CHECK_SIZE_NX150(ControllerRumbleAddon, 0x58);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed or derive from this one, like in the original. The translation unit that owns
+// the vtable expands it out of line so the standalone complete-object destructor is still emitted.
+#ifndef CONTROLLER_RUMBLE_ADDON_EMIT_OUT_OF_LINE_DTOR
+inline ControllerRumbleAddon::~ControllerRumbleAddon() = default;
+#endif
 
 }  // namespace ksys::frm
