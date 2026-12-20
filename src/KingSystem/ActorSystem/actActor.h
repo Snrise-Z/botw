@@ -352,6 +352,12 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the actor's velocity and angular velocity.
+    /// Nothing is set if the actor is already being calculated. Either argument may be null.
+    void setVelocity(const sead::Vector3f* velocity, const sead::Vector3f* ang_vel);
+    /// Sets @a index as the index of the actor's root AI, unless the actor is already being
+    /// calculated (0x71011c8ba4).
+    void setRootAiIndexBeforeCalc(u32 index);
     /// Sets the linear and angular velocity of the actor's main rigid body and character
     /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
     /// known.
