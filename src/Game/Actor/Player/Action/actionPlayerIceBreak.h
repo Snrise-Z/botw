@@ -12,9 +12,11 @@ public:
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    bool isChangeable() const override;
 
 protected:
     void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(PlayerIceBreak, 0x20);
 
 }  // namespace uking::action
