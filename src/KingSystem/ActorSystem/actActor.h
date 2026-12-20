@@ -129,14 +129,22 @@ class Schedule;
 struct DieInfo;
 
 // FIXME: move this to a separate file and rename
+/// Model callback that the actor registers for its model. The four hooks are shared with the
+/// model callbacks of other classes (e.g. uking::ai::FishRoot, whose callback overrides
+/// updateBoneMatrices to update the bone matrices of the model from its own data).
 class UMiiModelLink {
 public:
     explicit UMiiModelLink(Actor* actor) : mActor(actor) {}
 
-    virtual void nullsub_1074() {}
-    virtual void nullsub_1075() {}
-    virtual void nullsub_4724() {}
-    virtual void nullsub_4725() {}
+    /// Empty and never overridden anywhere in the game; the name only describes the hook.
+    virtual void preUpdateBoneMatrices(gsys::Model* model) {}
+    /// Empty and never overridden anywhere in the game; the name only describes the hook.
+    virtual void postUpdateBoneMatrices(gsys::Model* model) {}
+    /// Empty here; overridden by callbacks that drive the bone matrices of the model themselves.
+    virtual void updateBoneMatrices(gsys::Model* model) {}
+    /// Creates the actor's Mii model for @a model and marks the actor as having one. The original
+    /// implementation is a real (out-of-line) function, so declare it without a body.
+    virtual void onModelCreated(gsys::Model* model);
 
 private:
     Actor* mActor = nullptr;
@@ -468,7 +476,7 @@ public:
                        bool is_life_infinite, int i, int life) const;
 
     void setMtxAndScale(const u32& hash_id, const sead::Matrix34f& mtx, const sead::Vector3f& scale,
-                        phys::StaticCompoundRigidBodyGroup* const& field_body_group);
+                        phys::StaticCompoundRigidBodyGroup* const& body_group);
     bool postCreateInit(const ActorInitArg& arg, sead::Heap* heap, s32 reason);
 
     // FIXME: figure out return types, parameters and names
@@ -482,7 +490,8 @@ public:
     /// Forwards the job push to the second-stage job push callback.
     virtual void forwardJobPush();
     virtual bool isRideableAttached();
-    virtual void nullsub_7100000870();
+    /// Writes the world-space center and the radius of the actor's bounding sphere.
+    virtual void getBoundingSphere(sead::Vector3f* out_center, f32* out_radius) {}
     virtual void releaseImpulseBaseProcLink();
     virtual void setupPhysicsUserTag();
     virtual f32 getGuardableAngle();
@@ -492,8 +501,12 @@ public:
     virtual phys::RigidBody* getActiveRigidBody();
     /// Writes the matrix the actor is positioned with into @a out.
     virtual void getPhysicsMtx(sead::Matrix34f* out);
-    virtual void nullsub_710000088c();
-    virtual void nullsub_7100000890();
+    /// Called at the end of setMtx with the matrix the actor was just positioned with.
+    virtual void onSetMtx(const sead::Matrix34f& mtx) {}
+    /// Called when the velocity control state of the actor changed (see
+    /// setVelocityControlEnabled). Overridden by RopeBase, which fixes or unfixes its rigid
+    /// bodies.
+    virtual void onVelocityControlChanged(bool enabled) {}
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
     /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
     virtual phys::NavMeshCharacter* getNavMeshCharacter();
@@ -513,8 +526,11 @@ public:
     virtual bool isGearMgrTarget();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
-    virtual void nullsub_71011c7ccc();
-    virtual void nullsub_7100000960();
+    /// Called when one of the actor's fade-out-sleep reasons is cleared while that reason was
+    /// still set, i.e. when the fade-out sleep ends. Counterpart of onFadeOutSleep.
+    virtual void onFadeOutSleepEnded() {}
+    /// Called after a new model opacity was applied to the actor's model.
+    virtual void onModelOpacityApplied(f32 /* opacity */) {}
     virtual bool shouldUnload(u32* out_reason);
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
@@ -570,7 +586,9 @@ public:
     /// Returns the actor's "parts" actor list, or null for actors that have no parts.
     virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
-    virtual void nullsub_71000009ec();
+    /// Destroys the models owned by the actor. Swarm is the only class that overrides it, to
+    /// destroy the models of its model actors.
+    virtual void destroyModels() {}
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
     /// Returns the update state that the actor system should put the actor in.
@@ -585,9 +603,16 @@ public:
     virtual void getCameraAlphaHideShallowInstant(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeep(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeepInstant(f32* alpha, s32* type);
-    virtual void nullsub_7100000a00();
-    virtual void nullsub_7100000a04();
-    virtual void nullsub_7100000a08();
+    /// Updates the actor's action script list. Overridden by the enemies, horses, NPCs, the
+    /// player and the pause menu player.
+    /// The two flags come from the caller: the first one is forwarded (inverted) to the update of
+    /// the physics instance set, the second one takes the model update path and keeps the
+    /// actor's "no system delete" flag in sync.
+    virtual void updateAS(bool, bool) {}
+    /// Overridden by the player and Dragon; adjusts the pose that the animation applies.
+    virtual void adjustAnimPose() {}
+    /// Updates the actor's action script keys. Overridden by the combat actors and the player.
+    virtual void updateASKeys() {}
     virtual void forwardEventJoinRequest(void* request);
     /// Sets or clears the stasis flag and updates the actor's effects accordingly.
     virtual void setStasised(bool stasised);
