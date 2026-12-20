@@ -20,6 +20,12 @@ public:
     /// Lets the control move the actor's spine and eyeballs again.
     /// The body (0x7100d857b0) has not been decompiled yet; only its signature is known.
     void resume();
+    /// Resets both the spine and eyeball control state.
+    /// The body (0x7100d85644) has not been decompiled yet; only its signature is known.
+    void reset();
+
+    BoneControlSpine& getSpine() { return mSpine; }
+    BoneControlEyeball& getEyeball() { return mEyeball; }
 
 private:
     /* 0x00 */ Actor* mActor;
