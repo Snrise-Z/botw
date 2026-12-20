@@ -285,11 +285,12 @@ bool ScreenMainScreen3D::hasMarker(s32 id) {
     return false;
 }
 
-// NON_MATCHING: the calls, branches, stores and constants all match the original; the differences
-// are codegen only. Our build drops the out-of-range null check of sead::PtrArray::at() in the two
-// gauge loops (the original stores through the pointer that the check may have set to null, which
-// is undefined behaviour in both) and interleaves the three player position loads and stores
-// differently.
+// NON_MATCHING: the calls, branches, stores and constants all match the original. Our compiler
+// treats storing through the null that sead::PtrArray::at() may return as unreachable and folds
+// the check away, while the original keeps the check and stores through the possibly null pointer,
+// so the check is kept here as an explicit guard that skips the out-of-range gauge (the behaviour
+// is identical for every index inside the array); the three player position loads and stores are
+// also interleaved differently.
 void ScreenMainScreen3D::onUpdate() {
     mEnemyHpGaugeAnchor.x = 0.0f;
     mEnemyHpGaugeAnchor.y = 0.0f;
@@ -354,6 +355,8 @@ void ScreenMainScreen3D::onUpdate() {
         mEnemyHpGaugeLock.lock();
         for (s32 i = 0; i < 10; ++i) {
             EnemyHpGauge* gauge = mEnemyHpGauges.at(i);
+            if (!gauge)
+                continue;
             gauge->mDistance = std::numeric_limits<f32>::max();
             gauge->mPos.x = 0.0f;
             gauge->mPos.y = 0.0f;
@@ -386,6 +389,8 @@ void ScreenMainScreen3D::onUpdate() {
         mEnemyHpGaugeLock.lock();
         for (s32 i = 0; i < 10; ++i) {
             EnemyHpGauge* gauge = mEnemyHpGauges.at(i);
+            if (!gauge)
+                continue;
             gauge->mDistance = std::numeric_limits<f32>::max();
             gauge->mPos.x = 0.0f;
             gauge->mPos.y = 0.0f;
