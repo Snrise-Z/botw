@@ -26,6 +26,19 @@ public:
     /// The number of arrows that the action launches one after another during a rain.
     static constexpr s32 cNumRainArrows = 5;
 
+    /// The payload of the "Reflect" message that is sent to an arrow rain child actor.
+    struct ChildArrowShotInfo {
+        /// Whether the child arrow that the message is sent to was found.
+        /* 0x00 */ bool mIsChildAlive{};
+        /// Position of the child arrow.
+        /* 0x04 */ sead::Vector3f mChildPos;
+        /// Position the child arrow should be launched from.
+        /* 0x10 */ sead::Vector3f mLaunchPos;
+        /// Position the child arrow should be aimed at.
+        /* 0x1c */ sead::Vector3f mTargetPos;
+    };
+    KSYS_CHECK_SIZE_NX150(ChildArrowShotInfo, 0x28);
+
 protected:
     /// How far the action has progressed.
     enum class State : s32 {
@@ -45,19 +58,6 @@ protected:
         /// Whether the child arrow was approaching on the previous frame.
         /* 0x01 */ bool mIsApproaching{};
     };
-
-    /// The payload of the "Reflect" message that is sent to an arrow rain child actor.
-    struct ChildArrowShotInfo {
-        /// Whether the child arrow that the message is sent to was found.
-        /* 0x00 */ bool mIsChildAlive{};
-        /// Position of the child arrow.
-        /* 0x04 */ sead::Vector3f mChildPos;
-        /// Position the child arrow should be launched from.
-        /* 0x10 */ sead::Vector3f mLaunchPos;
-        /// Position the child arrow should be aimed at.
-        /* 0x1c */ sead::Vector3f mTargetPos;
-    };
-    KSYS_CHECK_SIZE_NX150(ChildArrowShotInfo, 0x28);
 
     void calc_() override;
 
