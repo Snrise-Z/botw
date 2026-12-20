@@ -16,6 +16,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Value of the actor's basic signal when it was last checked.
+    // 0x38
+    bool mLastBasicSig{};
 };
+KSYS_CHECK_SIZE_NX150(BattleBgmRequestFinishTag, 0x40);
 
 }  // namespace uking::ai
