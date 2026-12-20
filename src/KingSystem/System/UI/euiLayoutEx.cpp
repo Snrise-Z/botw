@@ -2,13 +2,18 @@
 
 #include <cstring>
 #include <devenv/seadEnvUtil.h>
+#include <gfx/nin/seadGraphicsNvn.h>
+#include <gfx/seadGraphics.h>
 #include <math/seadMathCalcCommon.h>
 #include <new>
+#include <nn/font/font_ScalableFont.h>
+#include <nn/font/font_Util.h>
 #include <nn/ui2d/ui2d_Group.h>
 #include <nn/ui2d/ui2d_Layout.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_ResExtUserDataList.h>
 
+#include "KingSystem/System/UI/ArcResourceMgrEui.h"
 #include "KingSystem/System/UI/euiAlignPane.h"
 #include "KingSystem/System/UI/euiBoundingEx.h"
 #include "KingSystem/System/UI/euiBoxCursorNode.h"
@@ -16,7 +21,9 @@
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 #include "KingSystem/System/UI/euiDynamicCaptureUsePictureEx.h"
 #include "KingSystem/System/UI/euiDynamicCaptureUseWindowEx.h"
+#include "KingSystem/System/UI/euiFontMgr.h"
 #include "KingSystem/System/UI/euiMassDrawPane.h"
+#include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
 #include "KingSystem/System/UI/euiMultiFilterPictureEx.h"
 #include "KingSystem/System/UI/euiMultiFilterWindowEx.h"
 #include "KingSystem/System/UI/euiPartsEx.h"
@@ -25,9 +32,14 @@
 #include "KingSystem/System/UI/euiScalableFontTextBoxEx.h"
 #include "KingSystem/System/UI/euiScissorPane.h"
 #include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiTagProcessor.h"
 #include "KingSystem/System/UI/euiTextBoxEx.h"
+#include "KingSystem/System/UI/euiTextSearcher.h"
 #include "KingSystem/System/UI/euiWindowEx.h"
+#include "KingSystem/System/UI/ui2dBuildArgSet.h"
+#include "KingSystem/System/UI/ui2dBuildResSet.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
+#include "KingSystem/System/UI/ui2dResTextBox.h"
 
 namespace eui {
 
@@ -38,6 +50,20 @@ namespace {
 [[gnu::noinline]] BoundingEx* castToBoundingEx(nn::ui2d::Pane* pane) {
     return nn::ui2d::DynamicCastMaybe<BoundingEx*>(pane);
 }
+
+/// Packs four characters into the little-endian type tag nn::ui2d resources carry.
+constexpr u32 makePaneType(char a, char b, char c, char d) {
+    return static_cast<u32>(a) | (static_cast<u32>(b) << 8) | (static_cast<u32>(c) << 16) |
+           (static_cast<u32>(d) << 24);
+}
+
+// The four-character type tags of the nn::ui2d pane resources a layout can be built from.
+constexpr u32 kPaneTypePan1 = makePaneType('p', 'a', 'n', '1');
+constexpr u32 kPaneTypePic1 = makePaneType('p', 'i', 'c', '1');
+constexpr u32 kPaneTypeWnd1 = makePaneType('w', 'n', 'd', '1');
+constexpr u32 kPaneTypeTxt1 = makePaneType('t', 'x', 't', '1');
+constexpr u32 kPaneTypeBnd1 = makePaneType('b', 'n', 'd', '1');
+constexpr u32 kPaneTypePrt1 = makePaneType('p', 'r', 't', '1');
 
 }  // namespace
 
@@ -154,6 +180,201 @@ void LayoutEx::doInitializeDefalutAnimator_() {
     }
 }
 
+// NON_MATCHING: the compiler schedules the build resource set selection, the font name lookup and
+// the font acquisition in a different order and lays the basic blocks out differently; the same
+// fields are read, the same font name is resolved and the same runtime type information lookup is
+// performed.
+bool LayoutEx::isScalableFontTextBox_(const nn::ui2d::ResTextBox* res,
+                                      const nn::ui2d::ResTextBox* res2,
+                                      const nn::ui2d::BuildArgSet& args) {
+    const auto* searcher = static_cast<const eui::TextSearcher*>(args.mTextSearcher);
+    if (searcher->getTagProcessor()->getFontMgr()->getScalableFontMgr() == nullptr)
+        return false;
+
+    const nn::ui2d::ResTextBox* text_box_res = res;
+    const nn::ui2d::BuildResSet* build_res_set = args.mBuildResSet;
+    if (res2 != nullptr && (args.mFlags & 1) == 0) {
+        text_box_res = res2;
+        build_res_set = args.mPartsBuildResSet;
+    }
+
+    // Resolve the name of the font the text box resource refers to from the build resource set's
+    // font name table.
+    const char* name = build_res_set->mFontNames->getName(text_box_res->mFontIndex);
+
+    nn::font::FontBase* font =
+        mResourceAccessor->AcquireFont(sead::GraphicsNvn::instance()->getDevice(), name);
+    // The original inlines the runtime type information walk; nn::font::IsDerivedFrom is kept out
+    // of line, so the inline ui2d cast is used to reproduce it.
+    return nn::ui2d::DynamicCastMaybe<nn::font::ScalableFont*>(font) != nullptr;
+}
+
+// NON_MATCHING: register allocation only. The compiler materialises the build argument set's
+// user-data list into a callee-saved register before the string address and moves it into the
+// argument register, so one extra move precedes each FindExtUserDataFromList call; the branches,
+// the allocations, the constructor calls and the stored values are identical.
+nn::ui2d::Pane* LayoutEx::buildPaneObjImpl_(nn::ui2d::BuildResultInformation* info, u32 type,
+                                            const void* res, const void* res2,
+                                            const nn::ui2d::BuildArgSet& args) {
+    nn::ui2d::Pane* pane = nullptr;
+
+    switch (type) {
+    case kPaneTypePan1:
+        if (FindExtUserDataFromList(args.mExtUserDataList, "CaptureOn") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x2f0, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) CapturePane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "DynamicCaptureOn") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x310, 0x10);
+            if (memory != nullptr)
+                pane = new (memory)
+                    DynamicCapturePane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "ScissorOn") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0xe0, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) ScissorPane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "AlignOn") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0xf0, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) AlignPane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        } else if (args.mParentPane != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0xe0, 0x10);
+            if (memory != nullptr)
+                pane =
+                    new (memory) nn::ui2d::Pane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        } else {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0xf0, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) RootPane(static_cast<const nn::ui2d::ResPane*>(res), args);
+        }
+        break;
+    case kPaneTypePic1:
+        if (FindExtUserDataFromList(args.mExtUserDataList, "FrameBufferUse") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x130, 0x10);
+            if (memory != nullptr)
+                pane = new (memory)
+                    MultiFilterPictureEx(static_cast<const nn::ui2d::ResPicture*>(res),
+                                         static_cast<const nn::ui2d::ResPicture*>(res2), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "DynamicCaptureUseName") !=
+                   nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x120, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) DynamicCaptureUsePictureEx(
+                    static_cast<const nn::ui2d::ResPicture*>(res),
+                    static_cast<const nn::ui2d::ResPicture*>(res2), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "MassDrawOn") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x270, 0x10);
+            if (memory != nullptr)
+                pane =
+                    new (memory) MassDrawPane(static_cast<const nn::ui2d::ResPicture*>(res),
+                                              static_cast<const nn::ui2d::ResPicture*>(res2), args);
+        } else {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x110, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) PictureEx(static_cast<const nn::ui2d::ResPicture*>(res),
+                                              static_cast<const nn::ui2d::ResPicture*>(res2), args);
+        }
+        break;
+    case kPaneTypeWnd1:
+        if (FindExtUserDataFromList(args.mExtUserDataList, "FrameBufferUse") != nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x160, 0x10);
+            if (memory != nullptr)
+                pane = new (memory)
+                    MultiFilterWindowEx(static_cast<const nn::ui2d::ResWindow*>(res),
+                                        static_cast<const nn::ui2d::ResWindow*>(res2), args);
+        } else if (FindExtUserDataFromList(args.mExtUserDataList, "DynamicCaptureUseName") !=
+                   nullptr) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x150, 0x10);
+            if (memory != nullptr)
+                pane = new (memory)
+                    DynamicCaptureUseWindowEx(static_cast<const nn::ui2d::ResWindow*>(res),
+                                              static_cast<const nn::ui2d::ResWindow*>(res2), args);
+        } else {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x140, 0x10);
+            if (memory != nullptr)
+                pane = new (memory) WindowEx(static_cast<const nn::ui2d::ResWindow*>(res),
+                                             static_cast<const nn::ui2d::ResWindow*>(res2), args);
+        }
+        break;
+    case kPaneTypeBnd1: {
+        auto* memory = nn::ui2d::Layout::AllocateMemory(0xe0, 0x10);
+        if (memory != nullptr)
+            pane = new (memory) BoundingEx(static_cast<const nn::ui2d::ResBounding*>(res),
+                                           static_cast<const nn::ui2d::ResBounding*>(res2), args);
+        break;
+    }
+    case kPaneTypePrt1: {
+        auto* memory = nn::ui2d::Layout::AllocateMemory(0x100, 0x10);
+        if (memory != nullptr)
+            pane = new (memory) PartsEx(static_cast<const nn::ui2d::ResParts*>(res),
+                                        static_cast<const nn::ui2d::ResParts*>(res2), args);
+        break;
+    }
+    case kPaneTypeTxt1: {
+        const auto* text_box_res = static_cast<const nn::ui2d::ResTextBox*>(res);
+        const auto* text_box_res2 = static_cast<const nn::ui2d::ResTextBox*>(res2);
+        nn::ui2d::TextBox::InitializeStringParam param;
+        nn::ui2d::TextBox* text_box = nullptr;
+        if (isScalableFontTextBox_(text_box_res, text_box_res2, args)) {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x170, 0x10);
+            if (memory != nullptr)
+                text_box =
+                    new (memory) ScalableFontTextBoxEx(text_box_res, text_box_res2, args, &param);
+        } else {
+            auto* memory = nn::ui2d::Layout::AllocateMemory(0x160, 0x10);
+            if (memory != nullptr)
+                text_box = new (memory) TextBoxEx(text_box_res, text_box_res2, args, &param);
+        }
+        if (mScreen != nullptr)
+            mScreen->adjustScalableFontTextBoxSize_(text_box, this, args);
+        text_box->InitializeString(info, sead::GraphicsNvn::instance()->getDevice(), args, param);
+        pane = text_box;
+        break;
+    }
+    default:
+        break;
+    }
+
+    return pane;
+}
+
+LayoutEx* LayoutEx::BuildPartsLayout(nn::ui2d::BuildResultInformation* info,
+                                     nn::gfx::Device* device, const char* name,
+                                     const nn::ui2d::Layout::PartsBuildDataSet& data_set,
+                                     const nn::ui2d::BuildArgSet& args) {
+    auto* layout = static_cast<LayoutEx*>(args.mLayout);
+    if (layout->mScreen != nullptr)
+        name = layout->mScreen->replacePartsLayoutName(
+            name, static_cast<PartsEx*>(data_set.mPartsPane), layout);
+
+    attachPartsLayoutArchive_(sead::SafeStringBase<char>(name));
+
+    const void* res = GetLayoutResourceData(name);
+    LayoutEx* parts_layout = doCreatePartsLayout_(name, data_set, args);
+    parts_layout->mParentLayout = this;
+    parts_layout->BuildImpl(info, device, res, mResourceAccessor, args, &data_set);
+    return parts_layout;
+}
+
+// NON_MATCHING: the modelled ArcResourceMgr::findArcResource carries an extra defaulted parameter,
+// so the compiler sets that argument before the call; the call and its result are identical.
+bool LayoutEx::attachPartsLayoutArchive_(const sead::SafeStringBase<char>& name) {
+    auto* multi_accessor = nn::ui2d::DynamicCastMaybe<MultiArcResourceAccessor*>(mResourceAccessor);
+    if (multi_accessor == nullptr)
+        return true;
+
+    const auto* archive = multi_accessor->mArcResourceMgr->findArcResource(name);
+    if (archive == nullptr)
+        return false;
+
+    if (multi_accessor->isArchiveAttached(archive->mData))
+        return true;
+
+    multi_accessor->attachArchive(archive->mData,
+                                  reinterpret_cast<nn::gfx::ResTextureFile*>(archive->mFile));
+    return true;
+}
+
 // NON_MATCHING: the compiler scales the table index into the load instead of computing it
 // separately; the angle that is returned is identical.
 f32 GetRadAngleOfDirection(Direction direction) {
@@ -169,8 +390,8 @@ f32 GetRadAngleOfDirection(Direction direction) {
     }
 }
 
-const nn::ui2d::ResExtUserData* FindExtUserDataFromList(const nn::ui2d::ResExtUserDataList* list,
-                                                        const char* name) {
+[[gnu::noinline]] const nn::ui2d::ResExtUserData*
+FindExtUserDataFromList(const nn::ui2d::ResExtUserDataList* list, const char* name) {
     if (list == nullptr || list->mCount == 0)
         return nullptr;
 

@@ -361,9 +361,9 @@ bool PriestBossMetaAIUnit::handleReceivedMessages(const ksys::Message& message) 
             return true;
         }
 
-        PhaseStateCount& state = mPhaseStateCounts[phase];
-        state.count = static_cast<u8>(state.count + delta);
-        state.initialized = 1;
+        PhaseStateCount& state = mPhaseEndState[phase];
+        state.message_count = static_cast<u8>(state.message_count + delta);
+        state.message_received = 1;
         return true;
     }
 

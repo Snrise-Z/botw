@@ -47,6 +47,8 @@ public:
                     const sead::Buffer<const char*>& font_names,
                     ScalableFontMgr* scalable_font_mgr);
 
+    ScalableFontMgr* getScalableFontMgr() const { return mScalableFontMgr; }
+
     const nn::font::FontBase* tryGetFont(const sead::SafeString& name) const;
     const nn::font::FontBase* getFontByMessageIndex(u32 index);
     const nn::font::FontBase* getFontByMessageIndex(u32 index) const;
