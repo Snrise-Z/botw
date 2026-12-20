@@ -15,6 +15,7 @@
 #include "Game/UI/uiMainStaminaGaugePart.h"
 #include "Game/UI/uiMarkerWidget.h"
 #include "Game/UI/uiScreenEx.h"
+#include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -34,6 +35,8 @@ class ResourceAccessor;
 
 namespace uking::ui {
 
+class PartBase;
+
 /// The 3D main screen: the version of the HUD that places the enemy HP gauges and the markers in
 /// the world instead of on the screen.
 class ScreenMainScreen3D : public ScreenEx {
@@ -49,6 +52,7 @@ public:
     void doBuildLayout_(const sead::SafeStringBase<char>& name,
                         nn::ui2d::ResourceAccessor* accessor) override;
     void onStageChange() override;
+    void onUpdate() override;
 
     /// Adds one enemy to the list of enemy HP gauges if it is visible to the camera.
     void addEnemyHpGaugeEntry(const EnemyHpGaugeData& entry);
@@ -58,19 +62,41 @@ public:
     /// @return whether a marker with the given id is currently shown.
     bool hasMarker(s32 id);
 
+    /// Updates the size ramp and the display flags of the extra stamina gauge. The body
+    /// (0x7100a130e8) has not been decompiled yet; only its signature is known.
+    void updateExtraStaminaGauge();
+    /// Updates the pose of the main stamina wheel.
+    void updateMainStaminaGaugePos();
+    /// Updates the pose and the alpha of the extra stamina wheel.
+    void updateExtraStaminaGaugePos();
+    /// Updates the marker widgets. The body (0x7100a139d0) has not been decompiled yet; only its
+    /// signature is known.
+    void updateMarkerWidgets();
+    /// Updates the enemy HP gauges. The body (0x7100a14578) has not been decompiled yet; only its
+    /// signature is known, and it never reads its flag.
+    void updateEnemyHpGauges(bool);
+    /// Updates the attention cursor and the name of the actor it points at. The body
+    /// (0x7100a14dc4) has not been decompiled yet; only its signature is known.
+    void updateAttentionCursorAndNpcName();
+    /// @return the world position the stamina wheels are anchored at. The body (0x7100a1631c)
+    /// has not been decompiled yet; only its signature is known.
+    sead::Vector3f getStaminaGaugeAnchorWorldPos();
+
 private:
     /// Guards mEnemyHpGauges and the gauge id tables.
     sead::CriticalSection mEnemyHpGaugeLock;  // 0x3610
 
     /// The gauges that are currently shown, sorted by distance from the camera.
-    sead::PtrArray<EnemyHpGauge> mEnemyHpGauges;              // 0x3650
-    sead::PtrArray<StaminaGaugePart> mMainStaminaGaugeParts;  // 0x3660
-    u32 _3670 = 0;                                            // 0x3670
-    u32 _3674 = 0;                                            // 0x3674
-    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts1;     // 0x3678
-    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts2;     // 0x3688
-    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts3;     // 0x3698
-    EnemyHpGaugeData mEnemyHpGaugeData[10];                   // 0x36a8
+    sead::PtrArray<EnemyHpGauge> mEnemyHpGauges;  // 0x3650
+    /// The layouts of the gauge parts that are closed while the gauges are hidden.
+    sead::PtrArray<eui::LayoutEx> mMainStaminaGaugeParts;  // 0x3660
+    /// The gauge parts whose layouts were closed because the gauges are hidden.
+    u32 mClosedGaugePartMask = 0;                          // 0x3670
+    u32 _3674 = 0;                                         // 0x3674
+    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts1;  // 0x3678
+    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts2;  // 0x3688
+    sead::PtrArray<StaminaGaugePart> mStaminaGaugeParts3;  // 0x3698
+    EnemyHpGaugeData mEnemyHpGaugeData[10];                // 0x36a8
     /// The possibly visible enemy gauge ids; the first free entry is -1.
     s32 mEnemyHpGaugeIds[50];  // 0x37c0
     /// The ids of the enemy gauges that were shown this frame.
@@ -88,37 +114,41 @@ private:
     /// The marker widgets; only issued markers get one of these.
     sead::FixedObjList<MarkerWidget, 10> mMarkerWidgets;  // 0x3b70
 
-    /// The pose of the main stamina wheel: its layout and animators plus the range it can be
-    /// translated over.
-    eui::LayoutEx* mStaminaGaugePosLayout = nullptr;     // 0x3ec0
-    eui::Animator* mStaminaGaugePosAnimator = nullptr;   // 0x3ec8
-    eui::Animator* mStaminaGaugePosAnimator2 = nullptr;  // 0x3ed0
-    eui::LayoutEx* mStaminaGaugeLayout = nullptr;        // 0x3ed8
-    eui::Animator* mStaminaGaugeAnimator = nullptr;      // 0x3ee0
-    eui::Animator* mStaminaGaugeAnimator2 = nullptr;     // 0x3ee8
-    eui::Animator* mStaminaGaugeAnimator3 = nullptr;     // 0x3ef0
-    s32 mStaminaGaugeId = -1;                            // 0x3ef8
-    u32 _3efc = 0;                                       // 0x3efc
-    void* _3f00 = nullptr;                               // 0x3f00
-    void* _3f08 = nullptr;                               // 0x3f08
-    u32 _3f10 = 0;                                       // 0x3f10
-    u32 _3f14 = 0;                                       // 0x3f14
-    void* _3f18 = nullptr;                               // 0x3f18
-    void* _3f20 = nullptr;                               // 0x3f20
-    void* _3f28 = nullptr;                               // 0x3f28
-    s32 mExtraStaminaGaugeId = -1;                       // 0x3f30
-    s32 mExtraStaminaGaugeId2 = -1;                      // 0x3f34
-    u16 _3f38 = 0;                                       // 0x3f38
-    u16 _3f3a = 0;                                       // 0x3f3a
-    f32 mMainGaugeTranslateMinX = 0;                     // 0x3f3c
-    f32 mMainGaugeTranslateMaxX = 0;                     // 0x3f40
-    f32 mMainGaugeTranslateMaxY = 0;                     // 0x3f44
-    f32 mMainGaugeTranslateMinY = 0;                     // 0x3f48
-    u32 _3f4c = 0;                                       // 0x3f4c
-    u32 _3f50 = 0;                                       // 0x3f50
-    u32 _3f54 = 0;                                       // 0x3f54
-    u32 _3f58 = 0;                                       // 0x3f58
-    u32 _3f5c = 0;                                       // 0x3f5c
+    /// The part that shows the gauge of the enemy the player is locked onto and the range it can
+    /// be translated over.
+    PartBase* mEnemyHpGaugePart = nullptr;      // 0x3ec0
+    eui::Animator* mLockOnAnimator = nullptr;   // 0x3ec8
+    eui::Animator* mLockOffAnimator = nullptr;  // 0x3ed0
+    /// The lock animation that is currently playing, if any.
+    eui::Animator* mActiveLockAnimator = nullptr;  // 0x3ed8
+    eui::Animator* _3ee0 = nullptr;                // 0x3ee0
+    eui::Animator* _3ee8 = nullptr;                // 0x3ee8
+    eui::Animator* _3ef0 = nullptr;                // 0x3ef0
+    /// The id of the actor whose name the gauge currently shows, or -1.
+    s32 mNameActorId = -1;  // 0x3ef8
+    u32 _3efc = 0;          // 0x3efc
+    void* _3f00 = nullptr;  // 0x3f00
+    void* _3f08 = nullptr;  // 0x3f08
+    u32 _3f10 = 0;          // 0x3f10
+    u32 _3f14 = 0;          // 0x3f14
+    /// The part that shows the name of the actor the screen is interested in.
+    PartBase* mNpcNamePart = nullptr;  // 0x3f18
+    eui::Animator* _3f20 = nullptr;    // 0x3f20
+    eui::Animator* _3f28 = nullptr;    // 0x3f28
+    /// The id of the actor whose gauge is currently shown, or -1.
+    s32 mTargetActorId = -1;         // 0x3f30
+    s32 mExtraStaminaGaugeId2 = -1;  // 0x3f34
+    u16 _3f38 = 0;                   // 0x3f38
+    u16 _3f3a = 0;                   // 0x3f3a
+    f32 mGaugeTranslateMinX = 0;     // 0x3f3c
+    f32 mGaugeTranslateMaxX = 0;     // 0x3f40
+    f32 mGaugeTranslateMaxY = 0;     // 0x3f44
+    f32 mGaugeTranslateMinY = 0;     // 0x3f48
+    u32 _3f4c = 0;                   // 0x3f4c
+    u32 _3f50 = 0;                   // 0x3f50
+    u32 _3f54 = 0;                   // 0x3f54
+    u32 _3f58 = 0;                   // 0x3f58
+    u32 _3f5c = 0;                   // 0x3f5c
 
     MainStaminaGaugePart mMainStaminaGauge;    // 0x3f60
     ExtraStaminaGaugePart mExtraStaminaGauge;  // 0x4090

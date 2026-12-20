@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadDelegate.h>
 
 #include "Game/UI/uiStaminaGaugePart.h"
@@ -31,12 +32,18 @@ public:
     bool shouldShow() const override;
 
 private:
+    friend class ScreenMainScreen3D;
+
     u64 _b8 = 0;  // 0xb8
     /// Steps the extra energy recovery animation.
     sead::DelegateR<StaminaGaugePart, bool> mExtraEnergyDelegate{
         this, &StaminaGaugePart::stateExtraEnergyUp};  // 0xc0
-    u64 _e0 = 0;                                       // 0xe0
-    u64 _e8 = 0;                                       // 0xe8
+    /// The position of the gauge's root pane, which the screen interpolates every frame.
+    sead::Vector2f mPanePos = sead::Vector2f::zero;  // 0xe0
+    /// How far the pane may still travel before the gauge has faded in completely.
+    f32 mFadeDistance = 0;  // 0xe8
+    /// Timer of the fade that plays while the main stamina gauge closes.
+    f32 mFadeTimer = 0;  // 0xec
     /// The radius the wheel is drawn at, in screen units.
     f32 mGaugeRadius = 0;  // 0xf0
     u32 _f4 = 0;           // 0xf4
