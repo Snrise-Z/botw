@@ -71,7 +71,6 @@ public:
     bool queueCleanUp();
     bool doCleanUp(void*);
 
-    // TODO: implemented together with the rest of the class.
     bool initNexThread();
     bool doUpload1();
     bool doUpload2(const nn::account::NetworkServiceAccountId& id, const char* token);
@@ -98,10 +97,10 @@ private:
 
     void (PosTrackerUploader::*mCallback)() = nullptr;  // 0xe0
 
-    s32 mStatus = 0;           // 0xf0
-    u8 _f4 = 0;                // 0xf4
-    bool mUploadDone = false;  // 0xf5
-    u8 mUploadEnabled = 1;     // 0xf6
+    s32 mStatus = 0;                 // 0xf0
+    u8 mIsNetworkAvailable = false;  // 0xf4
+    bool mUploadDone = false;        // 0xf5
+    u8 mUploadEnabled = 1;           // 0xf6
 
     nn::nex::NgsFacade* mNgsFacade = nullptr;                      // 0xf8
     nn::nex::ProtocolCallContext* mProtocolCallContext = nullptr;  // 0x100
@@ -109,8 +108,8 @@ private:
         nullptr;                            // 0x108
     u8 mIsPosTrackUploadAvailable = false;  // 0x110
     u8 mIsSaveDataUploadAvailable = false;  // 0x111
-    u16 _112 = 0xffff;                      // 0x112
-    s16 _114 = -1;                          // 0x114
+    s16 mPosTrackUploadIntervalHours = -1;  // 0x112
+    s16 mSaveDataUploadIntervalHours = -1;  // 0x114
     u16 mUploadOption = 0;                  // 0x116
 
     s32 mUploadIntervalHours = -1;  // 0x118
