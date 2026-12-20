@@ -47,10 +47,10 @@ void ChemicalEnemyRoot::calc_() {
     if (!chemical)
         return;
 
-    if (chemical->mElementState == 1) {
-        if (!(chemical->mElementPowerFlags & 1))
+    if (chemical->mElementState == ksys::act::ElementState::Default) {
+        if (!(chemical->mElementPowerFlags & ksys::act::ElementPowerFlag_PowerOff))
             chemical->setElementPowerEnabled(false);
-    } else if (chemical->mElementPowerFlags & 1) {
+    } else if (chemical->mElementPowerFlags & ksys::act::ElementPowerFlag_PowerOff) {
         chemical->setElementPowerEnabled(true);
     }
 
@@ -73,7 +73,7 @@ bool ChemicalEnemyRoot::isColorASDepleted() const {
     if ((chemical->mMaterial->attribute.ref() & 0x108) != 0x108)
         return false;
 
-    if (chemical->mElementFlags & 0x4)
+    if (chemical->mElementFlags & ksys::act::ElementFlag_EnergyDisabled)
         return false;
 
     // The energy density has to be zero; the original negates it before checking that it lies
