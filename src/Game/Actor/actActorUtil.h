@@ -20,6 +20,7 @@ class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
 class Chemical;
+class InstParamPack;
 }  // namespace ksys::act
 
 namespace ksys::map {
@@ -747,6 +748,14 @@ const char* getStalLeftArmPartsActorName();
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
 s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
+/// Requests the creation of an actor named @a name using @a handle and @a heap, or checks whether
+/// the actor in @a handle is ready. If the actor in @a handle failed to be created, it is deleted
+/// and its creation is requested again.
+/// @return whether the actor in @a handle is ready.
+/// The body (0x710073db94) has not been decompiled yet; only its signature is known.
+bool requestCreateActorOrCheckReady(const char* name, ksys::act::BaseProcHandle* handle,
+                                    ksys::act::InstParamPack* params, sead::Heap* heap);
 
 /// Requests the creation of an actor that a treasure chest drops. If @a modifier is non-null its
 /// weapon modifiers are applied to the created weapon.
