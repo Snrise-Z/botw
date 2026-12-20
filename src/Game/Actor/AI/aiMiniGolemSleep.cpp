@@ -25,9 +25,9 @@ void resetMessageReceiver(uking::act::MessageReceiverLink& receiver) {
 
 MiniGolemSleep::MiniGolemSleep(const InitArg& arg) : SleepNormal(arg) {}
 
-// NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the target link's
-// address for the second reset instead of keeping it in a callee-saved register (pure register
-// allocation difference).
+// NON_MATCHING: the original inlines MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 MiniGolemSleep::~MiniGolemSleep() = default;
 
 bool MiniGolemSleep::init_(sead::Heap* heap) {

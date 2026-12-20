@@ -1,4 +1,3 @@
-#define MESSAGE_RECEIVER_PRIEST_BOSS_IRON_BALL_CTRL_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/System/actMessageReceiverPriestBossIronBallCtrl.h"
 #include "KingSystem/Utils/Thread/Message.h"
 

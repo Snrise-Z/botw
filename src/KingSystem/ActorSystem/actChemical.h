@@ -165,7 +165,10 @@ public:
     u8 _150[0x170 - 0x150];        // 0x150
     /// Gauge value that the UI player's environment gauge is set to.
     u32 mUiPlayerEnvGaugeValue;  // 0x170
-    u8 _174[0x190 - 0x174];      // 0x174
+    u8 _174[0x180 - 0x174];      // 0x174
+    /// Fire resistance level of the element; read by PlayerBase::getFireResistantLevel.
+    u8 mFireResistLevel;     // 0x180
+    u8 _181[0x190 - 0x181];  // 0x181
     /// Scale of the chemical object; read by ChemicalEnemyRoot::calc_.
     f32 mScale;  // 0x190
     u8 _194[8];  // 0x194

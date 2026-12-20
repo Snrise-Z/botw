@@ -1,4 +1,3 @@
-#define MESSAGE_RECEIVER_BOMB_REGISTER_MAYBE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverBombRegisterMaybe.h"
 
 #include "KingSystem/Utils/Thread/Message.h"

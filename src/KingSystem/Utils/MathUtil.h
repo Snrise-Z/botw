@@ -115,4 +115,8 @@ void makeDirMtx(sead::Matrix33f& mtx, const sead::Vector3f& dir, const sead::Vec
 void getMtxRotationVec(sead::Vector3f* out, const sead::Matrix33f& from, const sead::Matrix33f& to,
                        const sead::Vector3f& fallback_axis);
 
+/// Returns whether every element of @a a is within @a epsilon of the corresponding element of
+/// @a b. The body (0x7100700428) has not been decompiled yet; only its signature is known.
+bool isMtx34Equal(const sead::Matrix34f& a, const sead::Matrix34f& b, f32 epsilon);
+
 }  // namespace ksys::util
