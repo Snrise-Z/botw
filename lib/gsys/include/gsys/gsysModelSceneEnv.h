@@ -272,7 +272,11 @@ private:
     bool checkMissingParts(const DataSet* data_set, const sead::SafeString& name,
                            const sead::SafeString& second_name) const;
 
-    u8 _258[0x508 - 0x258];  // 0x258
+    u8 _258[0x8];  // 0x258
+    /// The texture sampler of the environment map the scene is drawn with; setEnvMap selects
+    /// the sampler of the view's environment map or a default sampler.
+    const agl::TextureSampler* mEnvMapSampler;  // 0x260
+    u8 _268[0x508 - 0x268];                     // 0x268
     /// The texture sampler that the snapshot pass of the background is drawn with.
     const agl::TextureSampler* mSnapshotTextureSampler;  // 0x508
     u8 _510[0xb80 - 0x510];                              // 0x510
