@@ -68,9 +68,10 @@ void finalizeASWorkTable(WorkEntry* entry);
 /// Walks the list of objects pointed to by @a list and deletes them.
 void destroyObjectList(void** list);
 
-/// Links the animation of the sequence at (@a set_a, @a seq_a) in @a a to the frame range of the
-/// sequence at (@a set_b, @a seq_b) in @a b.
-void linkSequences(ASList* a, ASList* b, s32 set_a, s32 set_b, s32 seq_a, s32 seq_b);
+/// Links the animation of the sequence at (@a anim_set_idx, @a anim_seq_idx) in @a anim_list to
+/// the frame range of the sequence at (@a range_set_idx, @a range_seq_idx) in @a range_list.
+void linkSequences(ASList* anim_list, ASList* range_list, s32 anim_set_idx, s32 range_set_idx,
+                   s32 anim_seq_idx, s32 range_seq_idx);
 
 /// Constructs the names of the eight slots stored at @a names.
 void initSlotNames(void* names);
@@ -147,7 +148,7 @@ public:
 
     /// Returns the name of the AS currently assigned to the sequence at the given indices, or an
     /// empty string if there is no such sequence.
-    const sead::SafeString& getCurrentASName(s32 a, s32 b) const;
+    const sead::SafeString& getCurrentASName(s32 set_idx, s32 seq_idx) const;
 
     /// Returns the string currently stored on the object registered under @a object_id, or an
     /// empty string if no such object exists. The original implementation ignores @a flags.
@@ -168,16 +169,16 @@ public:
 
     /// Returns the name of the animation currently playing on the sequence at the given indices,
     /// or nullptr if the sequence does not exist or has no animation loaded.
-    const sead::SafeString* getPlayingASName(s32 a, s32 b) const {
+    const sead::SafeString* getPlayingASName(s32 set_idx, s32 seq_idx) const {
         const SequenceSet* sets = mSequenceSets.getBufferPtr();
         if (!sets)
             return nullptr;
 
-        const Sequence* seqs = sets[a].mSequences.getBufferPtr();
+        const Sequence* seqs = sets[set_idx].mSequences.getBufferPtr();
         if (!seqs)
             return nullptr;
 
-        const AnimationAssetHeader* animation = seqs[b].mSkeletalAnm;
+        const AnimationAssetHeader* animation = seqs[seq_idx].mSkeletalAnm;
         if (!animation)
             return nullptr;
 
@@ -192,9 +193,9 @@ public:
     /// No such sequence also counts as finished.
     bool isASFinished(s32 set_idx, s32 seq_idx) const;
 
-    /// Returns whether the state flag @a b is set on the object registered under the actor's state
-    /// index. @a a is unused by the original implementation.
-    bool isObjectState(s32 a, s32 b) const;
+    /// Returns whether the state flag @a flag is set on the object registered under the actor's
+    /// state index. The state key is unused by the original implementation.
+    bool isObjectState(s32 /*state*/, s32 flag) const;
 
     /// Finds the sequence at (@a seq_set_idx, @a seq_idx) and invokes @a func on it.
     /// @a id, @a arg and @a only_active are forwarded to @a func, which operates on one AS entry
@@ -288,9 +289,9 @@ public:
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
 
-    /// Links the animation of the sequence at (@a set_a, @a seq_a) to the frame range of the
-    /// sequence at (@a set_b, @a seq_b) of this list.
-    void linkSequences(s32 set_a, s32 set_b, s32 seq_a, s32 seq_b);
+    /// Links the animation of the sequence at (@a anim_set_idx, @a anim_seq_idx) to the frame
+    /// range of the sequence at (@a range_set_idx, @a range_seq_idx) of this list.
+    void linkSequences(s32 anim_set_idx, s32 range_set_idx, s32 anim_seq_idx, s32 range_seq_idx);
 
     /// Sets the weight of the animation of the sequence at (@a set_idx, @a seq_idx). When the
     /// sequence set is bound to the bone pair of this list, the pending partial animation update
@@ -302,8 +303,11 @@ public:
     /// being out of range.
     bool isFrameInRange(s32 set_idx, s32 seq_idx, f32 frame) const;
 
-    void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
-                             bool a7);
+    /// Starts the animation @a animation on the sequence at (@a set_idx, @a seq_idx), starting at
+    /// @a start_frame with blend weight @a blend. When @a save_pose is set, the current pose is
+    /// saved before the sequence is reset so the new animation can blend from it.
+    void startAnimationMaybe(f32 start_frame, f32 blend, const sead::SafeString& animation,
+                             int set_idx, int seq_idx, bool save_pose);
 
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
@@ -312,7 +316,8 @@ public:
     /// Plays the animation @a name on the sequence that contains it, starting at @a start_frame.
     /// Returns the index of the sequence that was started, or 0 if none matched.
     s32 playAS(const sead::SafeString& name, f32 start_frame);
-    bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);
+    /// Sets @a value on the object registered under @a object_id.
+    bool goLimpFromHeadShotMaybe(u32 object_id, const sead::SafeString& value, u32 /*unused*/);
 
     /// Returns whether an animation with the given name exists in the animation list.
     bool hasAS(const sead::SafeString& name);
@@ -321,8 +326,9 @@ public:
     bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool flag);
 
     /// Turns the state flag @a flag on or off on the object registered for the actor's AS state.
-    /// Returns whether the object exists. The original implementation ignores @a state and @a a4.
-    bool setObjectStateFlag(s32 state, s32 flag, bool on, s32 a4);
+    /// Returns whether the object exists. The original implementation ignores the state key and
+    /// the trailing argument.
+    bool setObjectStateFlag(s32 /*state*/, s32 flag, bool on, s32 /*unused*/);
 
     /// A group of animation sequences belonging to one model.
     class SequenceSet {

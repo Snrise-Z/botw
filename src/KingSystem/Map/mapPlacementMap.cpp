@@ -94,7 +94,7 @@ bool PlacementMap::isPositionInStaticCompoundRange(int idx, f32 x, f32 z) {
 }
 
 void PlacementMap::updateObjectCollisionAndId(int index, Object* obj) {
-    if (PlacementMgr::instance()->auto17(obj)) {
+    if (PlacementMgr::instance()->isStaticCompoundRegistrationSkipped(obj)) {
         return;
     }
     if (getStaticCompoundIdFromPosition(*obj) != index) {

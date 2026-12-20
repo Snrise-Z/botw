@@ -19,6 +19,14 @@ public:
 protected:
     void calc_() override;
 
+    void applyAnimDrivenMotion(ksys::as::ASList* as_list, ksys::act::Actor* actor) override;
+    sead::Matrix34f getRootMtxMaybe() override;
+    f32 getASFrame() override;
+    s32 getASSlot() override;
+    s32 getSequenceBank() override;
+    bool isIgnoreSame() override;
+    const sead::SafeString& getASName() override;
+
     // dynamic_param at offset 0x20
     int* mASSlot_d{};
     // dynamic_param at offset 0x28

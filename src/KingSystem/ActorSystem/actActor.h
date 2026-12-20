@@ -39,6 +39,7 @@ class Rideable;
 namespace uking {
 class AutoPlacementMgr;
 class MagneComponent;
+class StasisMgr;
 }  // namespace uking
 
 namespace gsys {
@@ -176,6 +177,8 @@ public:
     enum class ActorFlag {
         /// Set while the actor's model bind info is locked and may no longer be changed.
         IsModelBindInfoLocked = 0x5,
+        /// Set on actors that have been marked as a target of the stasis rune.
+        IsStasisTarget = 0x9,
         /// Set while the actor is alive (see isAlive()).
         IsAlive = 0xa,
         /// Set on actors that other actors can stand on (provisional: inferred from
@@ -307,6 +310,10 @@ public:
     bool getBoneWorldMatrix(sead::Matrix34f* mtx, const sead::SafeString& node_name) const;
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
+    /// Sets the actor's home matrix. Actors that belong to a static compound rigid body group
+    /// store the matrix in the group's local space, so @a mtx is converted to it first.
+    /// The body (0x71011c8b04) has not been decompiled yet; only its signature is known.
+    void setHomeMtx(const sead::Matrix34f& mtx);
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool getWorldPos(sead::Vector3f* pos) const;
@@ -846,6 +853,7 @@ protected:
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
     friend class uking::MagneComponent;
+    friend class uking::StasisMgr;
     friend class xlink::ActorEffects;
 
     struct ActorRef {
@@ -1010,7 +1018,7 @@ protected:
     /* 0x708 */ ImpulseBaseProcLink* mImpulseBaseProcLink = nullptr;
     /* 0x710 */ sead::TypedBitFlag<StasisFlag> mStasisFlags;  // TODO: probably need to rename this
     /* 0x714 */ float mLodLoadDistanceMultiplier = 1.0;
-    /* 0x718 */ float _718 = 0.0;
+    /* 0x718 */ float mStasisCancelDeleteWaitTime = 0.0;
     /* 0x71c */ sead::BitFlag32 mSignals;
     /// Non-zero when the actor uses the lower Magnesis velocity limit.
     /* 0x720 */ sead::BitFlag32 mMagneForceFlags;
