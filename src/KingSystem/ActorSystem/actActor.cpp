@@ -397,7 +397,7 @@ phys::RigidBody* Actor::getCharacterRigidBody() {
     return nullptr;
 }
 
-s32 Actor::selectValue(s32, s32 value) {
+s32 Actor::selectValue(s32 key, s32 value) {
     return value;
 }
 
