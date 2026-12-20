@@ -23,8 +23,6 @@
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneGI.h"
 
-namespace gsys {
-
 namespace {
 
 /// A parameter name of the environment parameter archive, with its length and hash.
@@ -70,6 +68,8 @@ KSYS_CHECK_SIZE_NX150(EnvParamNames, 0xd8);
 const EnvParamNames sEnvParamNames;
 
 }  // namespace
+
+namespace gsys {
 
 // NON_MATCHING: register allocation, stack slot layout, instruction scheduling and basic block
 // layout differ, so the function does not match instruction-for-instruction.
