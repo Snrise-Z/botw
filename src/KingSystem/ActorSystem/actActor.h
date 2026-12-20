@@ -130,22 +130,29 @@ class Schedule;
 struct DieInfo;
 
 // FIXME: move this to a separate file and rename
-/// Model callback that the actor registers for its model. The four hooks are shared with the
-/// model callbacks of other classes (e.g. uking::ai::FishRoot, whose callback overrides
-/// updateBoneMatrices to update the bone matrices of the model from its own data).
+/// Callback object that the actor registers with its model (the model keeps a pointer to it next
+/// to the animation). Its hooks are the ones gsys::Model calls around applying the animation,
+/// updating the world matrices and clearing the material parameter overrides.
 class UMiiModelLink {
 public:
     explicit UMiiModelLink(Actor* actor) : mActor(actor) {}
 
-    /// Empty and never overridden anywhere in the game; the name only describes the hook.
+    /// Called right before the model's animation is applied to it (before
+    /// ModelAnimation::applySkeletalAnm and ModelAnimation::applyMaterialAnm). Empty here; no
+    /// override is known.
+    virtual void preApplyAnimation(gsys::Model* model) {}
+    /// Called right before the world matrices of the model units are updated (before the
+    /// updateWorldMatrixModelUnit_ loop). Empty here; no override is known.
     virtual void preUpdateBoneMatrices(gsys::Model* model) {}
-    /// Empty and never overridden anywhere in the game; the name only describes the hook.
-    virtual void postUpdateBoneMatrices(gsys::Model* model) {}
-    /// Empty here; overridden by callbacks that drive the bone matrices of the model themselves.
+    /// Called right after the world matrices of the model units were updated. Empty here; the
+    /// model callback of uking::ai::FishRoot overrides it to update the bone matrices of the
+    /// model from its own data.
     virtual void updateBoneMatrices(gsys::Model* model) {}
-    /// Creates the actor's Mii model for @a model and marks the actor as having one. The original
-    /// implementation is a real (out-of-line) function, so declare it without a body.
-    virtual void onModelCreated(gsys::Model* model);
+    /// Called after the material parameter overrides of the model were cleared. The original
+    /// implementation (a real out-of-line function) applies the actor's Mii model to @a model
+    /// through ksys::mii::ModelCreator, using Actor::mUMii and Actor::mUMiiHylianInfo, and sets
+    /// bit 0x400000 in Actor::mActorFlags2; declare it without a body.
+    virtual void onMaterialParameterCleared(gsys::Model* model);
 
 private:
     Actor* mActor = nullptr;
@@ -536,8 +543,9 @@ public:
     /// Called when one of the actor's fade-out-sleep reasons is cleared while that reason was
     /// still set, i.e. when the fade-out sleep ends. Counterpart of onFadeOutSleep.
     virtual void onFadeOutSleepEnded() {}
-    /// Called after a new model opacity was applied to the actor's model.
-    virtual void onModelOpacityApplied(f32 /* opacity */) {}
+    /// Called after a new model opacity was applied to the actor's model. Overridden by
+    /// NPC::onModelOpacityApplied and Swarm::onModelOpacityApplied.
+    virtual void onModelOpacityApplied(f32) {}
     virtual bool shouldUnload(u32* out_reason);
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
@@ -612,10 +620,14 @@ public:
     virtual void getCameraAlphaHideDeepInstant(f32* alpha, s32* type);
     /// Updates the actor's action script list. Overridden by the enemies, horses, NPCs, the
     /// player and the pause menu player.
-    /// The two flags come from the caller: the first one is forwarded (inverted) to the update of
-    /// the physics instance set, the second one takes the model update path and keeps the
-    /// actor's "no system delete" flag in sync.
-    virtual void updateAS(bool, bool) {}
+    /// @param skip_physics_update  also forwarded, inverted, to the update of the physics
+    ///                             instance set and selects the mode of the animation apply
+    /// @param update_model         takes the model update path and keeps the actor's
+    ///                             "no system delete" flag in sync
+    virtual void updateAS(bool skip_physics_update, bool update_model) {
+        (void)skip_physics_update;
+        (void)update_model;
+    }
     /// Overridden by the player and Dragon; adjusts the pose that the animation applies.
     virtual void adjustAnimPose() {}
     /// Updates the actor's action script keys. Overridden by the combat actors and the player.
