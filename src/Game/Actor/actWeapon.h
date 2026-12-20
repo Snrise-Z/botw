@@ -50,6 +50,10 @@ f32 getWeaponAttackRange(ksys::act::Actor* actor, s32 weapon_idx);
 /// weapon profile.
 s32 getWeaponTypeId(const sead::SafeString& profile);
 
+/// Returns the equipment slot the weapon held by @a accessor is equipped in: 0 for swords and
+/// other right-hand weapons, 1 for shields and 2 for bows.
+s32 getEquipSlotFromWeaponAcc(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 enum class WeaponModifier : u32 {
     None = 0,
     /// Attack Up (swords and bows)
