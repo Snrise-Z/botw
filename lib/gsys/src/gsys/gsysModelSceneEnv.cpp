@@ -1,18 +1,198 @@
 #include <gsys/gsysModelSceneEnv.h>
 
 #include <codec/seadHashCRC32.h>
+#include <detail/aglGPUMemBlockMgr.h>
 #include <environment/aglCubeMapMgr.h>
 #include <environment/aglEnvObjSetMgr.h>
+#include <filedevice/seadArchiveFileDevice.h>
+#include <filedevice/seadFileDevice.h>
+#include <g3d/aglNW4FToNN.h>
+#include <g3d/aglTextureDataInitializerG3D.h>
+#include <nn/g3d/g3d_ResFile.h>
 #include <postfx/aglBloom.h>
 #include <postfx/aglDepthOfField.h>
 #include <prim/seadMemUtil.h>
+#include <resource/seadArchiveRes.h>
 
 #include "KingSystem/Graphics/aglLightMapMgr.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObject.h"
+#include "gsys/gsysModelResource.h"
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneGI.h"
 
 namespace gsys {
+
+// NON_MATCHING: register allocation, stack slots, instruction scheduling and basic block layout
+// differ; the same calls are made in the same order and the same values are stored.
+void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, sead::Heap* heap) {
+    sead::ArchiveFileDevice device(archive);
+    sead::DirectoryHandle handle;
+    device.tryOpenDirectory(&handle, "");
+
+    const u32 bgenv_hash = sead::HashCRC32::calcStringHash("bgenv");
+
+    // Release the parts that were previously built for this data set.
+    for (s32 type = 0; type < 0x30; ++type) {
+        Parts* parts = mAppliedParts[type];
+        if (parts != nullptr && parts->mDataSet == data_set) {
+            PartsSetBase* set = data_set->mPartsSetsByType[type];
+            if (set != nullptr) {
+                set->releaseBinary();
+                set->mBinary->mData = nullptr;
+                set->mBinary->mSize = 0;
+                mAppliedParts[type] = nullptr;
+            }
+        }
+    }
+
+    while (true) {
+        u32 entries_read = 0;
+        sead::DirectoryEntry entry;
+        const bool read_ok = device.tryReadDirectory(&entries_read, &handle, &entry, 1);
+        if (entries_read == 0 || !read_ok)
+            break;
+        if (entry.is_directory)
+            continue;
+
+        const sead::SafeString extension = entry.name.getPart(entry.name.rfindIndex(".") + 1);
+        const u32 extension_hash = sead::HashCRC32::calcStringHash(extension.cstr());
+        if (extension_hash == bgenv_hash && extension == "bgenv")
+            continue;
+
+        const sead::SafeString filename = entry.name.getPart(entry.name.rfindIndex("/") + 1);
+
+        sead::ArchiveRes::FileInfo file_info{};
+        const void* file_data = archive->getFile(entry.name, &file_info);
+
+        Parts* parts_by_type[5][0x40] = {};
+        for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
+            PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
+            const bool matches = set->getPartsType() == 0 ?
+                                     set->checkFile(filename, extension, extension_hash) :
+                                     set->checkPartsFile(filename, extension, extension_hash);
+            if (!matches)
+                continue;
+
+            const s32 parts_type = set->getPartsType();
+            const s32 buffer_size = set->getBufferSize();
+            const s32 alignment = set->getBufferSize();
+            if (buffer_size < 0)
+                agl::detail::GPUMemBlockMgr::calcGPUMemoryAlignment(-alignment);
+
+            set->mScene = mModelScene;
+            if (set->mBinary->mData != file_data || set->mBinary->mSize != file_info.mLength) {
+                set->mBinary->mData = file_data;
+                set->mBinary->mSize = file_info.mLength;
+                set->prepareBinary();
+            }
+
+            const s32 parts_num = set->getPartsNum();
+            Parts** cache = parts_by_type[parts_type];
+            bool created = false;
+            if (cache[0] == nullptr) {
+                if (parts_num != 0) {
+                    u8 flags = Parts::Flag_Loaded;
+                    if (set->getPartsType() == 0)
+                        flags |= Parts::Flag_First;
+                    for (s32 j = 0; j < parts_num; ++j) {
+                        Parts* parts = allocateParts(data_set);
+                        parts->mName = entry.name;
+                        parts->mData = file_data;
+                        parts->mDataSize = file_info.mLength;
+                        parts->mIndex = j;
+                        parts->mFlags |= flags;
+                        set->makePartName(&parts->mSecondName, j);
+                        flags = Parts::Flag_Loaded;
+                        cache[j] = parts;
+                    }
+                }
+                created = true;
+            }
+
+            for (s32 j = 0; j < parts_num; ++j) {
+                PartsNode* node = mFreePartsNodes;
+                if (node != nullptr)
+                    mFreePartsNodes = static_cast<PartsNode*>(node->prev());
+                node->init_();
+                node->mParts = cache[j];
+                ++mPartsNodeCount;
+                set->mParts.pushBack(node);
+            }
+
+            if (!created)
+                continue;
+
+            if (parts_type == 3) {
+                nn::g3d::ResFile* res_file =
+                    nn::g3d::ResFile::ResCast(const_cast<void*>(file_data));
+                if (data_set->mModelResource == nullptr) {
+                    ModelResource::CreateArg arg(res_file);
+                    data_set->mModelResource = ModelResource::create_(arg, heap).mResource;
+                }
+            } else if (parts_type == 2) {
+                nn::g3d::ResFile* res_file =
+                    nn::g3d::ResFile::ResCast(const_cast<void*>(file_data));
+                if (data_set->mModelResource == nullptr) {
+                    ModelResource::CreateArg arg(res_file);
+                    data_set->mModelResource = ModelResource::create_(arg, heap).mResource;
+                }
+                for (s32 j = 0; j < agl::g3d::ResFile::GetTextureCount(res_file); ++j) {
+                    nn::gfx::ResTexture& res_texture = agl::g3d::ResFile::GetTexture(res_file, j);
+                    agl::TextureData texture_data;
+                    agl::g3d::TextureDataInitializerG3D::initialize(&texture_data, res_texture);
+                    sead::SafeString texture_name(agl::g3d::ResFile::GetTextureName(res_file, j));
+                    data_set->mTextureNames[j] = texture_name;
+                    data_set->mTextureSamplers[j].applyTextureData(texture_data);
+                }
+                data_set->mTextureCount = agl::g3d::ResFile::GetTextureCount(res_file);
+            }
+        }
+    }
+
+    // Only the first entry of each row is the sentinel that tells whether the row is in use.
+    Parts* default_parts[0x30][0x10];
+    for (s32 i = 0; i < 0x30; ++i)
+        default_parts[i][0] = nullptr;
+    for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
+        PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
+        const s32 parts_type = set->mType;
+        for (s32 j = 0; j < i; ++j) {
+            PartsSetBase* other = data_set->mPartsSets.unsafeAt(j);
+            if (sead::SafeString(set->getExtension()) == sead::SafeString(other->getExtension())) {
+                memcpy(default_parts[parts_type], default_parts[other->mType],
+                       sizeof(default_parts[parts_type]));
+                break;
+            }
+        }
+        Parts** cache = default_parts[parts_type];
+        if (set->getDefaultPartsNum() != 0 && cache[0] == nullptr) {
+            const s32 default_parts_num = set->getDefaultPartsNum();
+            for (s32 j = 0; j < default_parts_num; ++j) {
+                Parts* parts = allocateParts(data_set);
+                parts->mName.format("***.%s", set->getExtension());
+                parts->mFlags |= Parts::Flag_Loaded | Parts::Flag_Fallback;
+                parts->mData = nullptr;
+                parts->mDataSize = 0;
+                parts->mIndex = -1 - j;
+                set->makeDefaultPartName(&parts->mSecondName, j);
+                cache[j] = parts;
+            }
+            cache[set->getDefaultPartsNum()] = nullptr;
+        }
+        for (Parts** p = cache; *p != nullptr; ++p) {
+            PartsNode* node = mFreePartsNodes;
+            if (node != nullptr)
+                mFreePartsNodes = static_cast<PartsNode*>(node->prev());
+            node->init_();
+            node->mParts = *p;
+            ++mPartsNodeCount;
+            set->mParts.pushBack(node);
+        }
+    }
+
+    device.tryCloseDirectory(&handle);
+}
 
 // NON_MATCHING: the label object's virtual name getter is in vtable slot 3 in the original but in
 // slot 1 in our build, whose sead::hostio base declares two fewer virtuals; the rest of the

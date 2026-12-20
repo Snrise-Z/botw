@@ -1,13 +1,17 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <container/seadOffsetList.h>
+#include <container/seadPtrArray.h>
 #include <prim/seadSafeString.h>
 
 #include "gsys/gsysModelSceneComponent.h"
 
 namespace sead {
+class ArchiveRes;
 class Heap;
-}
+}  // namespace sead
 
 namespace ksys::res {
 class GParamListObject;
@@ -19,12 +23,161 @@ class TextureSampler;
 
 namespace gsys {
 
+class ModelResource;
 class ModelScene;
 
 /// The component that owns the scene's environment.
 class ModelSceneEnv : public ModelSceneComponent {
 public:
     class Parts;
+    struct DataSet;
+
+    /// One node of the list of parts a parts set owns.
+    struct PartsNode : sead::ListNode {
+        Parts* mParts;  // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(PartsNode, 0x18);
+
+    /// The binary of a parts set, loaded from the environment archive.
+    struct PartsBinary {
+        const void* mData;  // 0x00
+        u32 mSize;          // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(PartsBinary, 0x10);
+
+    /// The common interface of the parts sets of a data set.
+    class PartsSetBase {
+    public:
+        /// The category of the parts set, which selects how its files are processed.
+        virtual s32 getPartsType() const = 0;
+        /// The name used for the parts of this set when no parts file is found.
+        virtual const char* getDefaultPartsName() const = 0;
+        /// The size of the data this parts set needs.
+        virtual s32 getBufferSize() const = 0;
+
+        virtual const char* getPartsSetName() const = 0;
+        virtual const char* getPartsSetPath() const = 0;
+        virtual const char* getModelName() const = 0;
+
+        /// The extension of the parts files of this set.
+        virtual const char* getExtension() const = 0;
+
+        /// True if \a filename with the extension \a extension matches this set.
+        virtual bool checkFile(const sead::SafeString& filename, const sead::SafeString& extension,
+                               u32 extension_hash) const = 0;
+        /// True if \a filename with the extension \a extension matches this set.
+        virtual bool checkPartsFile(const sead::SafeString& filename,
+                                    const sead::SafeString& extension,
+                                    u32 extension_hash) const = 0;
+
+        /// The number of parts this set creates for a matching parts file.
+        virtual s32 getPartsNum() const = 0;
+        /// Fills the second name of the \a index-th part loaded from a parts file.
+        virtual void makePartName(sead::BufferedSafeString* out, s32 index) const = 0;
+        /// The number of parts this set creates when no parts file is found.
+        virtual s32 getDefaultPartsNum() const = 0;
+        /// Fills the second name of the \a index-th default part.
+        virtual void makeDefaultPartName(sead::BufferedSafeString* out, s32 index) const = 0;
+
+        virtual void interpolate(const Parts* a, const Parts* b, f32 t) const = 0;
+        virtual void preprocess() const = 0;
+        virtual void postprocess() const = 0;
+        virtual void prepareBinary() const = 0;
+        virtual void releaseBinary() const = 0;
+        virtual void setup(const Parts* parts, const sead::SafeString& name) const = 0;
+        virtual bool save(sead::BufferedSafeString* dst, const Parts* parts,
+                          const sead::SafeString& name) const = 0;
+        virtual ~PartsSetBase() = default;
+
+    protected:
+        friend class ModelSceneEnv;
+
+        ModelSceneEnv* mEnv;                 // 0x08
+        s32 mType;                           // 0x10
+        PartsBinary* mBinary;                // 0x18
+        sead::OffsetList<PartsNode> mParts;  // 0x20
+        ModelScene* mScene;                  // 0x38
+    };
+    KSYS_CHECK_SIZE_NX150(PartsSetBase, 0x40);
+
+    /// A set of environment parts. Parts sets that hold binary or string data are created as
+    /// derived classes which override the processing steps below.
+    class PartsSet : public PartsSetBase {
+    public:
+        void interpolate(const Parts* a, const Parts* b, f32 t) const override;
+        void preprocess() const override;
+        void postprocess() const override;
+        void prepareBinary() const override;
+        void releaseBinary() const override;
+        void setup(const Parts* parts, const sead::SafeString& name) const override;
+        bool save(sead::BufferedSafeString* dst, const Parts* parts,
+                  const sead::SafeString& name) const override;
+        ~PartsSet() override;
+
+    protected:
+        sead::FixedSafeString<64> mName;  // 0x40
+    };
+    KSYS_CHECK_SIZE_NX150(PartsSet, 0x98);
+
+    /// A parts set that is loaded from a binary file.
+    class PartsSetUserBin : public PartsSet {
+    public:
+        ~PartsSetUserBin();
+
+        void setExtension(const sead::SafeString& extension);
+
+    private:
+        sead::FixedSafeString<64> mExtension;  // 0x98
+        u32 mExtensionHash;                    // 0xf0
+        sead::FixedSafeString<64> mBinName;    // 0xf8
+        u32 mBinNameHash;                      // 0x150
+    };
+
+    /// A parts set that is loaded from a string.
+    class PartsSetUserStr : public PartsSet {
+    public:
+        ~PartsSetUserStr();
+    };
+
+    /// One part of an environment parts set.
+    struct Parts {
+        enum Flag : u8 {
+            /// The first part of parts type 0.
+            Flag_First = 1 << 0,
+            /// The parts were built from the environment archive.
+            Flag_Loaded = 1 << 1,
+            /// The parts were created as a fallback for a file that is not in the archive.
+            Flag_Fallback = 1 << 2,
+            /// The parts were created from an environment set.
+            Flag_User = 1 << 3,
+        };
+
+        DataSet* mDataSet;                      // 0x00
+        sead::FixedSafeString<128> mName;       // 0x08
+        sead::FixedSafeString<64> mSecondName;  // 0xa0
+        u8 mFlags;                              // 0xf8
+        bool mIsReferenced;                     // 0xf9
+        u8 _fa[6];                              // 0xfa
+        const void* mData;                      // 0x100
+        u32 mDataSize;                          // 0x108
+        s32 mIndex;                             // 0x10c
+    };
+    KSYS_CHECK_SIZE_NX150(Parts, 0x110);
+
+    /// The data set of a single environment archive.
+    struct DataSet {
+        u8 _00[0x98];                                        // 0x00
+        sead::PtrArray<PartsSetBase> mPartsSets;             // 0x98
+        u8 _a8[0x288 - 0xa8];                                // 0xa8
+        PartsSetBase* mPartsSetsByType[0x30];                // 0x288
+        ModelResource* mModelResource;                       // 0x408
+        sead::Buffer<sead::SafeString> mTextureNames;        // 0x410
+        sead::Buffer<agl::TextureSampler> mTextureSamplers;  // 0x420
+        s32 mTextureCount;                                   // 0x430
+        u8 _434[0x5f0 - 0x434];                              // 0x434
+    };
+    KSYS_CHECK_SIZE_NX150(DataSet, 0x5f0);
+
     struct InitializeArg;
     struct ApplyCallbackArg;
 
@@ -93,44 +246,6 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(AreaEnvGetter, 0x190);
 
-    /// A set of environment parts. Parts sets that hold binary or string data are created as
-    /// derived classes which override the processing steps below.
-    class PartsSet {
-    public:
-        virtual void interpolate(const Parts* a, const Parts* b, f32 t) const;
-        virtual void preprocess() const;
-        virtual void postprocess() const;
-        virtual void prepareBinary() const;
-        virtual void releaseBinary() const;
-        virtual void setup(const Parts* parts, const sead::SafeString& name) const;
-        virtual bool save(sead::BufferedSafeString* dst, const Parts* parts,
-                          const sead::SafeString& name) const;
-        virtual ~PartsSet();
-
-    protected:
-        u8 _08[0x98 - 0x08];  // 0x08
-    };
-
-    /// A parts set that is loaded from a binary file.
-    class PartsSetUserBin : public PartsSet {
-    public:
-        ~PartsSetUserBin();
-
-        void setExtension(const sead::SafeString& extension);
-
-    private:
-        sead::FixedSafeString<64> mExtension;  // 0x98
-        u32 mExtensionHash;                    // 0xf0
-        sead::FixedSafeString<64> mBinName;    // 0xf8
-        u32 mBinNameHash;                      // 0x150
-    };
-
-    /// A parts set that is loaded from a string.
-    class PartsSetUserStr : public PartsSet {
-    public:
-        ~PartsSetUserStr();
-    };
-
     ModelSceneEnv();
     ~ModelSceneEnv();
 
@@ -146,10 +261,24 @@ public:
 private:
     friend class ModelScene;
 
+    /// Builds the parts of the data set from the files in \a archive.
+    void buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, sead::Heap* heap);
+    /// Allocates a part of the data set from the parts pool.
+    Parts* allocateParts(DataSet* data_set);
+
     u8 _258[0x508 - 0x258];  // 0x258
     /// The texture sampler that the snapshot pass of the background is drawn with.
     const agl::TextureSampler* mSnapshotTextureSampler;  // 0x508
-    u8 _510[0x1158 - 0x510];                             // 0x510
+    u8 _510[0xb80 - 0x510];                              // 0x510
+    /// The head of the free list of the parts nodes.
+    PartsNode* mFreePartsNodes;  // 0xb80
+    u8 _b88[0xb90 - 0xb88];      // 0xb88
+    /// The number of parts nodes that are currently in use.
+    s32 mPartsNodeCount;     // 0xb90
+    u8 _b94[0xbb8 - 0xb94];  // 0xb94
+    /// The parts that are currently applied for each parts set type.
+    Parts* mAppliedParts[0x30];  // 0xbb8
+    u8 _d38[0x1158 - 0xd38];     // 0xd38
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneEnv, 0x1158);
 
