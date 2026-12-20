@@ -4,12 +4,9 @@
 #include <common/aglGPUMemAddr.h>
 #include <common/aglGPUMemBlock.h>
 #include <common/aglTextureData.h>
+#include <nn/image.h>
 #include <utility/aglTextureDataInitializerRAW.h>
 #include <utility/aglTextureTileConverter.h>
-
-// nnsdk ships an older nn/image.h that shadows the NintendoSDK one on the include path, so pull
-// the NintendoSDK header in by path. It declares the full 0x50-byte JpegDecoder layout.
-#include "../../../lib/NintendoSDK/include/nn/image.h"
 
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
