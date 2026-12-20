@@ -29,8 +29,6 @@ target_sources(uking PRIVATE
   aglSSAO.h
   aglSSII.h
   aglSSSSS.h
-  aglStaticDepthShadow.cpp
-  aglStaticDepthShadow.h
   aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h
