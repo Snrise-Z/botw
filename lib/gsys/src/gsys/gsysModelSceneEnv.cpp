@@ -36,7 +36,7 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
     for (s32 type = 0; type < cPartsSetTypeNum; ++type) {
         Parts* parts = mAppliedParts[type];
         if (parts != nullptr && parts->mDataSet == data_set) {
-            PartsSetBase* set = data_set->mPartsSetsByType[type];
+            PartsSet* set = data_set->mPartsSetsByType[type];
             if (set != nullptr) {
                 set->releaseBinary();
                 set->mBinary->mData = nullptr;
@@ -67,7 +67,7 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
 
         Parts* parts_by_type[cPartsTypeNum][cMaxPartsPerType] = {};
         for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
-            PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
+            PartsSet* set = data_set->mPartsSets.unsafeAt(i);
             const bool matches = set->getPartsType() == 0 ?
                                      set->checkFile(filename, extension, extension_hash) :
                                      set->checkPartsFile(filename, extension, extension_hash);
@@ -75,12 +75,8 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
                 continue;
 
             const s32 parts_type = set->getPartsType();
-            // The original queries the buffer size twice and only negates the second result into
-            // calcGPUMemoryAlignment when the first result is negative.
-            const s32 buffer_size = set->getBufferSize();
-            const s32 alignment = set->getBufferSize();
-            if (buffer_size < 0)
-                agl::detail::GPUMemBlockMgr::calcGPUMemoryAlignment(-alignment);
+            if (set->getBufferSize() < 0)
+                agl::detail::GPUMemBlockMgr::calcGPUMemoryAlignment(-set->getBufferSize());
 
             set->mScene = mModelScene;
             if (set->mBinary->mData != file_data || set->mBinary->mSize != file_info.mLength) {
@@ -157,10 +153,10 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
     for (s32 i = 0; i < cPartsSetTypeNum; ++i)
         default_parts[i][0] = nullptr;
     for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
-        PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
+        PartsSet* set = data_set->mPartsSets.unsafeAt(i);
         const s32 parts_type = set->mType;
         for (s32 j = 0; j < i; ++j) {
-            PartsSetBase* other = data_set->mPartsSets.unsafeAt(j);
+            PartsSet* other = data_set->mPartsSets.unsafeAt(j);
             if (sead::SafeString(set->getExtension()) == sead::SafeString(other->getExtension())) {
                 memcpy(default_parts[parts_type], default_parts[other->mType],
                        sizeof(default_parts[parts_type]));

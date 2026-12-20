@@ -50,8 +50,9 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(PartsBinary, 0x10);
 
-    /// The common interface of the parts sets of a data set.
-    class PartsSetBase {
+    /// A set of environment parts. Parts sets that hold binary or string data are created as
+    /// derived classes which override the processing steps below.
+    class PartsSet {
     public:
         /// The category of the parts set, which selects how its files are processed.
         virtual s32 getPartsType() const = 0;
@@ -84,43 +85,25 @@ public:
         /// Fills the second name of the \a index-th default part.
         virtual void makeDefaultPartName(sead::BufferedSafeString* out, s32 index) const = 0;
 
-        virtual void interpolate(const Parts* a, const Parts* b, f32 t) const = 0;
-        virtual void preprocess() const = 0;
-        virtual void postprocess() const = 0;
-        virtual void prepareBinary() const = 0;
-        virtual void releaseBinary() const = 0;
-        virtual void setup(const Parts* parts, const sead::SafeString& name) const = 0;
+        virtual void interpolate(const Parts* a, const Parts* b, f32 t) const;
+        virtual void preprocess() const;
+        virtual void postprocess() const;
+        virtual void prepareBinary() const;
+        virtual void releaseBinary() const;
+        virtual void setup(const Parts* parts, const sead::SafeString& name) const;
         virtual bool save(sead::BufferedSafeString* dst, const Parts* parts,
-                          const sead::SafeString& name) const = 0;
-        virtual ~PartsSetBase() = default;
+                          const sead::SafeString& name) const;
+        virtual ~PartsSet();
 
     protected:
         friend class ModelSceneEnv;
 
-        ModelSceneEnv* mEnv;                 // 0x08
+        u8 _08[8];                           // 0x08
         s32 mType;                           // 0x10
         PartsBinary* mBinary;                // 0x18
         sead::OffsetList<PartsNode> mParts;  // 0x20
         ModelScene* mScene;                  // 0x38
-    };
-    KSYS_CHECK_SIZE_NX150(PartsSetBase, 0x40);
-
-    /// A set of environment parts. Parts sets that hold binary or string data are created as
-    /// derived classes which override the processing steps below.
-    class PartsSet : public PartsSetBase {
-    public:
-        void interpolate(const Parts* a, const Parts* b, f32 t) const override;
-        void preprocess() const override;
-        void postprocess() const override;
-        void prepareBinary() const override;
-        void releaseBinary() const override;
-        void setup(const Parts* parts, const sead::SafeString& name) const override;
-        bool save(sead::BufferedSafeString* dst, const Parts* parts,
-                  const sead::SafeString& name) const override;
-        ~PartsSet() override;
-
-    protected:
-        sead::FixedSafeString<64> mName;  // 0x40
+        u8 _40[0x98 - 0x40];                 // 0x40
     };
     KSYS_CHECK_SIZE_NX150(PartsSet, 0x98);
 
@@ -169,9 +152,9 @@ public:
     /// The data set of a single environment archive.
     struct DataSet {
         u8 _00[0x98];                                        // 0x00
-        sead::PtrArray<PartsSetBase> mPartsSets;             // 0x98
+        sead::PtrArray<PartsSet> mPartsSets;                 // 0x98
         u8 _a8[0x288 - 0xa8];                                // 0xa8
-        PartsSetBase* mPartsSetsByType[cPartsSetTypeNum];    // 0x288
+        PartsSet* mPartsSetsByType[cPartsSetTypeNum];        // 0x288
         ModelResource* mModelResource;                       // 0x408
         sead::Buffer<sead::SafeString> mTextureNames;        // 0x410
         sead::Buffer<agl::TextureSampler> mTextureSamplers;  // 0x420
