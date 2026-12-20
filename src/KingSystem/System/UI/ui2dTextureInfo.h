@@ -7,7 +7,8 @@
 // that a material samples and has the same virtual interface as the resource texture info.
 //
 // The header is kept free of NintendoWare includes because the sead module instantiates a
-// StrTreeMap with a TextureInfo pointer; only forward declarations are needed for that.
+// StrTreeMap with a TextureInfo pointer; only forward declarations are needed for that. The type
+// information accessor is defined out of line instead so it can be inlined where it is used.
 
 namespace nn::font::detail {
 class RuntimeTypeInfo;

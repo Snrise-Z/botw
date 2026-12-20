@@ -656,9 +656,8 @@ void CenteringPanePair(nn::ui2d::Pane* pane) {
     aligned->mFlags |= 1 << nn::ui2d::PaneFlag_IsGlobalMatrixDirty;
 }
 
-// NON_MATCHING: codegen only. The path is split with a hand-written scan rather than sead's string
-// temporaries, so fewer helper objects are built on the stack and the code is smaller; the
-// resulting pane is the same.
+// NON_MATCHING: codegen only. The sead string temporaries and the token search are built in a
+// different order and use different registers; the same path is resolved.
 nn::ui2d::Pane* FindPaneByPath(const char* path, LayoutEx* layout, LayoutEx** out_layout) {
     if (*path == '/') {
         while (layout->mParentLayout != nullptr)
@@ -668,23 +667,28 @@ nn::ui2d::Pane* FindPaneByPath(const char* path, LayoutEx* layout, LayoutEx** ou
     if (*path == '\0')
         return nullptr;
 
+    const sead::SafeStringBase<char> path_str(path);
+    const sead::SafeStringBase<char> delimiter("/");
+    const sead::SafeStringBase<char> parent_name("..");
     sead::FixedSafeString<64> name;
-    const s32 length = static_cast<s32>(std::strlen(path));
+
     s32 start = 0;
     while (true) {
+        const s32 length = path_str.calcLength();
         if (start <= length) {
             name.clear();
             char* buffer = name.getBuffer();
             const s32 capacity = name.getBufferSize();
-            s32 i = start;
+            const sead::SafeStringBase<char> rest = path_str.getPart(start);
+            const s32 end = rest.findIndex(delimiter);
+            const s32 token_length = end < 0 ? rest.calcLength() : end;
             s32 n = 0;
-            while (path[i] != '\0' && path[i] != '/' && n < capacity) {
-                buffer[n] = path[i];
+            while (n < capacity && n < token_length) {
+                buffer[n] = rest.cstr()[n];
                 ++n;
-                ++i;
             }
             buffer[n] = '\0';
-            start = i + 1;
+            start += token_length + 1;
         }
 
         if (start == length + 1) {
@@ -693,7 +697,7 @@ nn::ui2d::Pane* FindPaneByPath(const char* path, LayoutEx* layout, LayoutEx** ou
             return layout->GetPane()->FindPaneByName(name.cstr(), true);
         }
 
-        if (name == sead::SafeStringBase<char>("..")) {
+        if (name == parent_name) {
             layout = layout->mParentLayout;
             if (layout == nullptr)
                 return nullptr;

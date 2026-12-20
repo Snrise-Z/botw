@@ -10,6 +10,7 @@
 #include <gfx/seadViewport.h>
 #include <lyr/aglRenderDisplay.h>
 #include <math/seadMatrix.h>
+#include <nn/font/font_Util.h>
 #include <nn/gfx/gfx_ResTexture.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
@@ -27,6 +28,18 @@
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
+
+// Defined in the translation unit that queries it so that the guarded initialisation of the type
+// information object is emitted here, as in the original.
+namespace nn::ui2d {
+
+const nn::font::detail::RuntimeTypeInfo* TextureInfo::GetRuntimeTypeInfoStatic() {
+    static const nn::font::detail::RuntimeTypeInfo s_ParentTypeInfo(nullptr);
+    static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(&s_ParentTypeInfo);
+    return &s_TypeInfo;
+}
+
+}  // namespace nn::ui2d
 
 namespace eui {
 
@@ -224,9 +237,8 @@ void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInf
     }
 }
 
-// NON_MATCHING: codegen only. The texture type query goes through an out-of-line library helper, so
-// the guarded static initialisation the original inlines is missing from this function and it is
-// smaller; the width, the height and the texture reference are stored the same way.
+// NON_MATCHING: codegen only. The guarded type-information initialisation and the arithmetic are
+// scheduled differently and use different addressing; the same values are stored.
 bool SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
                                       const agl::TextureCompSel*) {
     const auto& accessor = static_cast<const agl::TextureDataAccessor&>(texture);
