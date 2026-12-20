@@ -20,6 +20,11 @@ public:
     /// Restarts the field reaction countdown (0x7100ebbd04).
     void startFieldReaction();
 
+    /// Sets the rail state that the unit forwards to the actor's XLink user instance as
+    /// property 24 while it is updated. Only used by rail-following AIs (TrolleyOnRail).
+    /// The body (0x7100ebbce4) has not been decompiled yet; only its signature is known.
+    void setOnRail(bool is_on_rail);
+
 private:
     /* 0x14 */ f32 mLastReactionTime = 0.0f;
     /* 0x18 */ f32 mLastContactTime = 0.0f;
