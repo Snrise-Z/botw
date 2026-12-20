@@ -12,6 +12,14 @@ void SwitchHitOnce::enter_(ksys::act::ai::InlineParamPack* params) {
     SwitchHit::enter_(params);
 }
 
+void SwitchHitOnce::calc_() {
+    // The hit-based state machine is not driven while the switch is waiting to turn on.
+    if (isCurrentChild("オン待機"))
+        return;
+
+    SwitchHit::calc_();
+}
+
 void SwitchHitOnce::leave_() {
     SwitchHit::leave_();
 }
