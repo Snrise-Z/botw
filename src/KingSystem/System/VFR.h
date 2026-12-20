@@ -67,6 +67,9 @@ public:
     void resetTimeMultipliers();
     bool hasCustomTimeMultiplier() const;
 
+    /// @return whether slow motion is currently active (the slow time multiplier is below 1.0).
+    bool isSlowTimeActive() const { return mTimeSpeedMultipliers.front().value < 1.0f; }
+
     void setSlowTime(f32 value, u32 type);
     void endSlowTime(u32 type);
     // TODO: requires ksys::Sound
