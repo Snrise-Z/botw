@@ -39,7 +39,7 @@ public:
     bool calc() override;
     void updateStatus() override;
     const char* getStatusStr() override;
-    void init(void* arg1, void* arg2) override;
+    void init(void* meta_data_pack, void* link) override;
 
 private:
     ksys::evt::Event* mEvent = nullptr;  // 0x08
