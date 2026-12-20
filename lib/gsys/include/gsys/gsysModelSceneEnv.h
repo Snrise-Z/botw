@@ -19,7 +19,11 @@ class GParamListObject;
 
 namespace agl {
 class TextureSampler;
-}
+
+namespace utl {
+struct ResParameterArchive;
+}  // namespace utl
+}  // namespace agl
 
 namespace gsys {
 
@@ -136,6 +140,9 @@ public:
             Flag_Loaded = 1 << 1,
             /// The parts were created as a fallback for a file that is not in the archive.
             Flag_Fallback = 1 << 2,
+            /// The parts were built from the converted parts array of the environment parameter
+            /// archive and their name has an extension.
+            Flag_Convert = 1 << 4,
         };
 
         DataSet* mDataSet;                      // 0x00
@@ -159,7 +166,10 @@ public:
         sead::Buffer<sead::SafeString> mTextureNames;        // 0x410
         sead::Buffer<agl::TextureSampler> mTextureSamplers;  // 0x420
         s32 mTextureCount;                                   // 0x430
-        u8 _434[0x5f0 - 0x434];                              // 0x434
+        u8 _434[0x478 - 0x434];                              // 0x434
+        /// The parts that were built from the environment parameter archive.
+        sead::OffsetList<PartsNode> mEnvSetParts;  // 0x478
+        u8 _490[0x5f0 - 0x490];                    // 0x490
     };
     KSYS_CHECK_SIZE_NX150(DataSet, 0x5f0);
 
@@ -248,8 +258,19 @@ private:
 
     /// Builds the parts of the data set from the files in \a archive.
     void buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, sead::Heap* heap);
+    /// Builds the parts of the data set from the converted parts array of the environment
+    /// parameter archive.
+    void buildConvertPartsSet(DataSet* data_set, const agl::utl::ResParameterArchive& archive);
     /// Allocates a part of the data set from the parts pool.
     Parts* allocateParts(DataSet* data_set);
+    /// Looks up the parts set and the parts that have the given names, considering only the parts
+    /// sets whose type is at least \a index.
+    bool getParts(PartsSet** out_set, Parts** out_parts, DataSet* data_set,
+                  const sead::SafeString& name, const sead::SafeString& second_name,
+                  const sead::SafeString& default_parts_name, u32 index) const;
+    /// True if the data set has parts that match the given names.
+    bool checkMissingParts(const DataSet* data_set, const sead::SafeString& name,
+                           const sead::SafeString& second_name) const;
 
     u8 _258[0x508 - 0x258];  // 0x258
     /// The texture sampler that the snapshot pass of the background is drawn with.
