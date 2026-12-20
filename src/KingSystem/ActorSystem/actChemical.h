@@ -28,8 +28,11 @@ public:
     /// The body (0x7100d909a4) has not been decompiled yet; only its signature is known.
     void ignite();
 
-    /// Turns the element on with the given state; the remaining arguments configure the change.
-    void setElementState(s32 state, s32 a1, bool a2, bool a3, bool a4);
+    /// Turns the element on with the given state. The remaining flags record the ignition source
+    /// in mFlags: blue_fire corresponds to bit 20 (read by aiNPCChasePlayerBlueFire), fire to
+    /// bit 21 and arrow_fire to bit 22 (read by queryIsIgnitionByArrowFire); make_element
+    /// generates the chemical element.
+    void setElementState(s32 blue_fire, s32 state, bool fire, bool make_element, bool arrow_fire);
     /// Turns the element off again.
     void resetElementState();
 
