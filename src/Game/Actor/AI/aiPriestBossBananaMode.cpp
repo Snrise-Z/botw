@@ -2,7 +2,7 @@
 
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadRuntimeTypeInfo.h>
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
