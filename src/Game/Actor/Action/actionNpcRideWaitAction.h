@@ -21,6 +21,9 @@ protected:
 
     // dynamic_param at offset 0x38
     float* mGearSpeed_d{};
+    /// Gear speed that is forwarded to the actor's AS list.
+    /* 0x40 */ f32 mGearSpeed{};
 };
+KSYS_CHECK_SIZE_NX150(NpcRideWaitAction, 0x48);
 
 }  // namespace uking::action
