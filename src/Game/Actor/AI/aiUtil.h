@@ -596,6 +596,11 @@ void calcVelocityPlusImpulse(sead::Vector3f* out, ksys::act::Actor* actor,
 bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
                                      f32 scale);
 
+/// Applies the mimic material @a material to @a actor's model and equipped weapons, faded in by
+/// @a ratio.
+/// The body (0x71005dd27c) has not been decompiled yet; only its signature is known.
+void applyMimicMaterialToModelAndWeapons(ksys::act::Actor* actor, s32 material, f32 ratio);
+
 /// Returns whether the remote bomb @a actor can be destroyed: true when the actor has sensor
 /// attack information with the 0x1000 attack type or the 0xc55b3d2f tag, or when
 /// `getChemicalStuff()->byte[0xb8] & 2` is set.
