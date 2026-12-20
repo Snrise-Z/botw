@@ -180,8 +180,10 @@ private:
     friend class ModelSceneBuffer;
     friend class RenderBufferContext;
 
-    /// Set while the material ID buffer still has to be cleared before it is used.
-    bool mNeedsClearMaterialId = false;  // 0x008
+    /// Bit 0 of mFlags: the material ID buffer still has to be cleared before it is used.
+    static constexpr u8 cFlagNeedsClearMaterialId = 1 << 0;
+    /// The state flags of the G-Buffer.
+    u8 mFlags = 0;  // 0x008
     /// One bit per pre-shading buffer that has been rendered.
     u8 mPreShadingValidMask = 0;                           // 0x009
     u32 mPreShadingColorMask = 0;                          // 0x00c

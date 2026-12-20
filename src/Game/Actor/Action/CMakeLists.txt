@@ -1980,7 +1980,6 @@ target_sources(uking PRIVATE
   actionMarkPosition.h
   actionMarkPositionFromGameData.cpp
   actionMarkPositionFromGameData.h
-  actionMessageReceiverBroadCastUnregister.cpp
   actionMessageReceiverBroadCastUnregister.h
   actionMessageReceiverCreateAtMtx.cpp
   actionMessageReceiverCreateAtMtx.h
