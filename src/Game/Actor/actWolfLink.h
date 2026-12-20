@@ -24,6 +24,10 @@ namespace ksys::res {
 class GParamListObjectWolfLink;
 }
 
+namespace uking::ai {
+class WolfLinkChainAttack;
+}
+
 namespace uking::act {
 
 class ClothReactionUnit;
@@ -32,6 +36,8 @@ class ClothReactionUnit;
 // address; the runtime type check itself is identical.
 class WolfLink : public Enemy {
     SEAD_RTTI_OVERRIDE(WolfLink, Enemy)
+
+    friend class uking::ai::WolfLinkChainAttack;
 
 public:
     /// Sends a message that tells an actor to start targeting Wolf Link.
