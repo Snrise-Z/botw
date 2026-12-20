@@ -16,10 +16,10 @@ public:
     /// The damage callback installed on the worm's damage manager.
     class DamageCallback : public ksys::act::DamageCallback {
     public:
-        /// @a damage, @a impulse, @a min_dmg, @a reaction_type and @a damage_type are the values of
-        /// the strongest attack the worm received and @a damage_info is its damage info struct
+        /// @a damage, @a impulse, @a min_damage, @a reaction_type and @a damage_type are the values
+        /// of the strongest attack the worm received and @a damage_info is its damage info struct
         /// (uking::act::Struct20), which may be null.
-        void call(u32* damage, s32* impulse, u32* min_dmg, u32* reaction_type, u32* damage_type,
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
                   u64 damage_info) override;
 
         /* 0x28 */ SandwormRRoot* mActor;
@@ -35,11 +35,11 @@ public:
     void loadParams_() override;
 
     /// Applies the worm's weakness modifiers to the damage that is about to be dealt.
-    /// @a damage, @a impulse, @a min_dmg, @a reaction_type and @a damage_type are the values of
+    /// @a damage, @a impulse, @a min_damage, @a reaction_type and @a damage_type are the values of
     /// the attack that hit the worm, @a damage_info is its damage info struct
     /// (uking::act::Struct20) or null, and @a damage_mgr is the damage manager that reported the
     /// hit. The body (0x710055f874) has not been decompiled yet; only its signature is known.
-    virtual void adjustDamage(u32* damage, s32* impulse, u32* min_dmg, u32* reaction_type,
+    virtual void adjustDamage(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type,
                               u32* damage_type, u64 damage_info,
                               uking::act::DamageManagerBase* damage_mgr);
 

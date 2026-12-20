@@ -134,8 +134,15 @@ public:
 
     void initialize(const CreateArg& arg, sead::Heap* heap1, sead::Heap* heap2);
 
-    void calc(bool param);
-    void calcCommand(bool param1, u32 param2);
+    /// Recalculates the layers and the render displays.
+    /// `layer_update_requested` is set when the layers were requested to be recalculated this
+    /// frame; together with the renderer flags it decides whether the render display list buffer
+    /// is cleared.
+    void calc(bool layer_update_requested);
+    /// Builds the display lists of the displays selected by `display_mask` (one bit per display).
+    /// With `use_worker_mgr`, the layer jobs are collected, sorted and enqueued in the job queues
+    /// so that the worker manager runs them; otherwise they are invoked directly on this thread.
+    void calcCommand(bool use_worker_mgr, u32 display_mask);
 
     /// Whether the DRC (Wii U gamepad) display is rendered.
     bool isDrcEnabled() const { return (mFlags & 0x8) != 0; }
@@ -144,7 +151,9 @@ public:
     bool hasRenderBuffer(s32 index) const { return (getRenderDisplay(index)->mFlags & 0x400) != 0; }
 
     void postCalcCommand();
-    void calcGPU(bool param) const;
+    /// Builds the display lists of all displays on this thread. Skipped when a worker manager is
+    /// used, because the job queues that were pushed to it do that work.
+    void calcGPU(bool use_worker_mgr) const;
     bool draw(agl::DrawContext* drawContext, s32 index) const;
 
 private:

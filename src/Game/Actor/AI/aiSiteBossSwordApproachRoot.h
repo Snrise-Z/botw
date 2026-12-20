@@ -19,7 +19,7 @@ protected:
     void calc_() override;
 
     /// Writes the position the move action is aimed at to @a pos.
-    virtual void getTargetPos(sead::Vector3f* pos) const;
+    virtual void getTargetPos(sead::Vector3f* pos);
     /// Recomputes the after image positions and the move destination. Returns whether the
     /// destination is valid.
     virtual bool updateMoveDstPos();
