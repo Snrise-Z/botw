@@ -267,6 +267,9 @@ public:
         return mWeaponSlots[0];
     }
 
+    /// Returns whether the weapon in @a slot is equipped.
+    bool isWeaponEquipped(s32 slot) const { return mEquippedWeaponMask.isOnBit(slot); }
+
 private:
     /// Slots whose weapon has been equipped.
     /* 0x0e80 */ sead::BitFlag8 mEquippedWeaponMask;
