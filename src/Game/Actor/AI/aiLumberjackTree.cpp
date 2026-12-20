@@ -36,9 +36,10 @@ void LumberjackTree::loadParams_() {
     getAITreeVariable(&mMoveDirection_a, "MoveDirection");
 }
 
-void LumberjackTree::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
+void LumberjackTree::DamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                          u32* reaction_type, u32* damage_type, u64 damage_info) {
     // -1 means the damage type was cleared, i.e. the hit is already being ignored.
-    if (static_cast<s32>(*a5) == -1)
+    if (static_cast<s32>(*damage_type) == -1)
         return;
 
     auto* mgr = uking::act::getDamageMgrDerived(mOwner->getActor());
@@ -57,8 +58,8 @@ void LumberjackTree::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u3
     // Only normal hits from the left or the right of the tree are applied; hits with the damage
     // types 0x1d to 0x1f and hits with damage flag 4 are handled by the tree itself.
     if (!uking::act::isSideAttackDirTypeMaybe(attack_dir_type) ||
-        static_cast<u32>(*a5 - 0x1d) < 3 || has_damage_flag_4)
-        *a1 = 0;
+        static_cast<u32>(*damage_type - 0x1d) < 3 || has_damage_flag_4)
+        *damage = 0;
 }
 
 }  // namespace uking::ai

@@ -7,6 +7,7 @@
 #include <nn/ui2d/ui2d_Group.h>
 #include <nn/ui2d/ui2d_Layout.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
+#include <nn/ui2d/ui2d_ResExtUserDataList.h>
 
 #include "KingSystem/System/UI/euiAlignPane.h"
 #include "KingSystem/System/UI/euiBoundingEx.h"
@@ -27,7 +28,6 @@
 #include "KingSystem/System/UI/euiTextBoxEx.h"
 #include "KingSystem/System/UI/euiWindowEx.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
-#include "KingSystem/System/UI/ui2dResExtUserDataList.h"
 
 namespace eui {
 

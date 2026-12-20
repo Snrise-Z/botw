@@ -35,6 +35,16 @@ void CSUtil::BindCustomShaderUbo(agl::DrawContext* draw_context, nn::vfx::detail
                                          size);
 }
 
+// NON_MATCHING: the library declares CustomShaderConstantBufferIndex with a signed underlying
+// type, so the compiler widens the index to a pointer-sized offset as a signed value where the
+// original widens it as an unsigned value (the enum is unsigned in the original). The wrapper and
+// every instruction are otherwise identical.
+void CSUtil::SetCommonCustomShaderConstantBuffer(nn::vfx::System* system,
+                                                 nn::vfx::CustomShaderConstantBufferIndex index,
+                                                 void* host_address, unsigned long size) {
+    system->SetCommonCustomShaderConstantBuffer(index, host_address, size);
+}
+
 // NON_MATCHING: the compiler schedules the two descriptor slot stores and the two slot loads
 // separately where the original pairs them. The setup, the slot conditions and the two
 // SetTextureAndSampler calls are identical.
