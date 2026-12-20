@@ -49,6 +49,7 @@ namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
 class CharacterController;
+class MaterialMask;
 class RigidBody;
 class RayCast;
 enum class ContactLayerType;
@@ -116,6 +117,10 @@ bool checkHpRate(ksys::act::Actor* actor, f32 rate);
 /// @return whether the player is currently dead.
 /// The body (0x710072b660) has not been decompiled yet; only its signature is known.
 bool isPlayerDead();
+
+/// Returns whether the player is currently playing a damage or death action.
+/// The body (0x710072b6c8) has not been decompiled yet; only its signature is known.
+bool isPlayerDamageOrDeathActionActiveMaybe();
 
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
@@ -207,6 +212,19 @@ bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the ground contact with the given index of @a actor, or nullptr.
 OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+
+/// @return how many of @a actor's contacts are on the ground.
+s32 getNumOnGroundContactsForActor(ksys::act::Actor* actor);
+
+/// @return the steep contact with the given index of @a actor, or nullptr.
+OnGroundContact* getSteepContact(ksys::act::Actor* actor, s32 index);
+
+/// @return how many of @a actor's contacts are on a steep surface.
+s32 getNumSteepContactsForActor(ksys::act::Actor* actor);
+
+/// @return whether @a actor's chemical is active for the chemical type @a type; -1 selects the
+/// actor's own type.
+bool isActorChemicalStateActiveForOwnTypeMaybe(ksys::act::Actor* actor, s32 type);
 
 /// Sets @a actor's forced drop position to @a src_pos; @a pos receives a copy of it.
 /// @return whether the drop position was applied.
@@ -673,6 +691,13 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
 
+/// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
+/// each step to between @a min_speed and @a max_speed radians.
+/// @return whether @a mtx was rotated.
+/// The body (0x7100740200) has not been decompiled yet; only its signature is known.
+bool rotateMtx33YAxisTowardsDirEased(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                     f32 rotate_rate, f32 max_speed, f32 min_speed);
+
 /// @return whether @a cc's character state is zero; false if @a cc is null.
 bool isCharacterState0(ksys::phys::CharacterController* cc);
 
@@ -1011,6 +1036,10 @@ bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 /// to its home position.
 /// The body (0x71002c64a0) has not been decompiled yet; only its signature is known.
 void calcPosOffsetPerpToHomeDir(sead::Vector3f* out, ksys::act::Actor* actor);
+
+/// Returns whether @a mask is a soil, sand or heavy sand material.
+/// The body (0x71006f1e70) has not been decompiled yet; only its signature is known.
+bool isMaterialSoilSandOrHeavySand(const ksys::phys::MaterialMask& mask);
 
 }  // namespace uking::act
 

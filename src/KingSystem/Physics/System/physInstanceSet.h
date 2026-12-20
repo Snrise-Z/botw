@@ -109,6 +109,16 @@ public:
     void setClothVisibilitySetting(s32 setting);
     /// Copies the cloth visibility setting of @a other to this instance.
     void copyClothVisibilitySetting(InstanceSet* other);
+    /// Enables or disables the cloth's wind simulation.
+    /// The body (0x7100fbd3ec) has not been decompiled yet; only its signature is known.
+    void setClothWindEnabled(bool enabled);
+    /// Sets the velocity of the wind acting on the cloth to @a velocity.
+    /// The body (0x7100fbd410) has not been decompiled yet; only its signature is known.
+    void setClothWindVelocity(const sead::Vector3f& velocity);
+    /// Updates the cloth's wind flags: @a enabled turns the wind on and @a reset selects the
+    /// second wind state.
+    /// The body (0x7100fbd324) has not been decompiled yet; only its signature is known.
+    void setClothWindFlags(bool enabled, bool reset);
     /// Returns the cloth visibility setting, encoded in the Cloth1, Cloth2 and Cloth3 flags:
     /// -2 if Cloth1 is set, -1 if Cloth2 is set, 0 if Cloth3 is set and 1 otherwise.
     s32 getClothVisibilitySetting() const;
