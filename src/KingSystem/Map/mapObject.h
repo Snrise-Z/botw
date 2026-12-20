@@ -48,6 +48,9 @@ public:
         Revival = 0x400,
         /// Set on map-const-passive objects that must be excluded from their static compound.
         IgnoreStaticCompound = 0x800,
+        /// Set on objects that must not be given a static compound entry when the entries of a
+        /// map are assigned (see PlacementMap::updateObjectCollisionAndId).
+        SkipStaticCompound = 0x1000,
         SpawnDisabled = 0x2000,
         DynamicGroupActor = 0x4000,
         /// Set on enemy/NPC objects while deleteAllActors is deleting all actors for a reset.
@@ -178,6 +181,9 @@ public:
     f32 getDispDistance(const ActorData* data, bool get_diameter, u32 unused,
                         bool ignore_radius) const;
     f32 getDispDistance(bool get_diameter = false, bool ignore_radius = false) const;
+    /// Returns the display distance that accounts for the object's LOD model, display distance
+    /// multiplier and animation/effect data.
+    f32 getDispDistanceComplex() const;
     f32 getTraverseDist(const ActorData* data, bool get_diameter, u32 unused,
                         bool ignore_radius) const;
     f32 getTraverseDistForLOD() const;

@@ -26,7 +26,9 @@ public:
     virtual const char* getStatusStr() = 0;
 
     /// Called once the event metadata and resources have been loaded.
-    virtual void init(void* arg1, void* arg2) = 0;
+    /// @param meta_data_pack  the built event metadata pack
+    /// @param link            the event's BaseProcLinkForEvent (gives access to its metadata)
+    virtual void init(void* meta_data_pack, void* link) = 0;
 
     /// Cleans up the control before the event flow is destroyed.
     virtual void reset() = 0;

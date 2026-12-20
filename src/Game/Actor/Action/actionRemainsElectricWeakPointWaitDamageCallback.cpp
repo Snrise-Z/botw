@@ -11,15 +11,16 @@ namespace uking::action {
 
 // NON_MATCHING: clang schedules the game data flag lookup ahead of building its key string and
 // materialises the string literal's address differently. The values read and written are identical.
-void RemainsElectricWeakPointWaitDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
-                                                      u64 a6) {
-    if (static_cast<s32>(*a1) < 1)
+void RemainsElectricWeakPointWaitDamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                                      u32* reaction_type, u32* damage_type,
+                                                      u64 damage_info) {
+    if (static_cast<s32>(*damage) < 1)
         return;
 
-    if (*a4 != 4) {
-        *a1 = 0;
-        *a4 = -1;
-        *a5 = -1;
+    if (*reaction_type != 4) {
+        *damage = 0;
+        *reaction_type = -1;
+        *damage_type = -1;
         return;
     }
 
@@ -29,11 +30,11 @@ void RemainsElectricWeakPointWaitDamageCallback::call(u32* a1, s32* a2, u32* a3,
         param.get().getBuffer()->getBool(&is_battle, "Electric_Relic_Battle",
                                          param.shouldCheckPermissions(), true);
         if (!is_battle) {
-            *a1 = 0;
-            *a2 = 0;
-            *a3 = 0;
-            *a4 = -1;
-            *a5 = -1;
+            *damage = 0;
+            *impulse = 0;
+            *min_damage = 0;
+            *reaction_type = -1;
+            *damage_type = -1;
             return;
         }
     }
@@ -43,9 +44,9 @@ void RemainsElectricWeakPointWaitDamageCallback::call(u32* a1, s32* a2, u32* a3,
         return;
 
     if (s32* life = actor->getLife(); life && *life <= 0) {
-        *a1 = 0;
-        *a4 = -1;
-        *a5 = -1;
+        *damage = 0;
+        *reaction_type = -1;
+        *damage_type = -1;
         return;
     }
 
@@ -58,15 +59,15 @@ void RemainsElectricWeakPointWaitDamageCallback::call(u32* a1, s32* a2, u32* a3,
 
     const sead::SafeString& name = accessor.getName();
     if (name == "BombArrow_A") {
-        *a1 = 1;
-        *a2 = 0;
-        *a3 = 0;
+        *damage = 1;
+        *impulse = 0;
+        *min_damage = 0;
     } else {
-        *a1 = 0;
-        *a2 = 0;
-        *a3 = 0;
-        *a4 = -1;
-        *a5 = -1;
+        *damage = 0;
+        *impulse = 0;
+        *min_damage = 0;
+        *reaction_type = -1;
+        *damage_type = -1;
     }
 }
 

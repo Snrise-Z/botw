@@ -29,12 +29,14 @@ void SandwormRRoot::loadParams_() {
     getStaticParam(&mWeakChimicalDamageRate_s, "WeakChimicalDamageRate");
 }
 
-void SandwormRRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
+void SandwormRRoot::DamageCallback::call(u32* damage, s32* impulse, u32* min_dmg,
+                                         u32* reaction_type, u32* damage_type, u64 damage_info) {
     auto* damage_mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
     if (!damage_mgr)
         return;
 
-    mActor->adjustDamage(a1, a2, a3, a4, a5, a6, damage_mgr);
+    mActor->adjustDamage(damage, impulse, min_dmg, reaction_type, damage_type, damage_info,
+                         damage_mgr);
 }
 
 }  // namespace uking::ai
