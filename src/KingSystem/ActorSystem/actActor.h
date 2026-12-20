@@ -19,6 +19,7 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPhysicsConstraints.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
+#include "KingSystem/Event/evtEventFlowMgr.h"
 #include "KingSystem/Map/mapMubinIter.h"
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Resource/resModelResourceTextureCache.h"
@@ -194,6 +195,9 @@ public:
         UseOcclusionQuery = 0x39,
         /// Set while the actor must keep an upright standing posture (KeepStandingPosture).
         KeepStandingPosture = 0x3a,
+        /// Set from the "@W" instance parameter; the actor's wake-up state then follows the
+        /// actor it was created from.
+        Wait = 0x6,
         /// Set once the event launched from an EventTagRootAI has actually started.
         IsEventStarted = 0x3c,
         /// Set when an EventTagRootAI's event could not be started.
@@ -337,6 +341,9 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the actor's linear and angular velocity; null pointers leave the corresponding
+    /// velocity unchanged.
+    void setVelocity(const sead::Vector3f* vel, const sead::Vector3f* ang_vel);
     /// Sets the linear and angular velocity of the actor's main rigid body and character
     /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
     /// known.
@@ -450,10 +457,17 @@ public:
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
+    /// Sets the Wait flag if the actor has not finished initialising yet.
+    void setWaitFlag();
+
+    /// Reserves an event actor slot for this actor if it does not have one yet.
+    void initEventActorSlot();
+
     /// Requests deletion of the actor and emits the signals / disappear effect that go with it.
     /// @a reason is only used to decide which of those side effects should happen.
-    /// The body (0x71011c9814) has not been decompiled yet; only its signature is known.
     bool deleteAndEmit(DeleteReason reason);
+    /// Emits the signals and the disappear effect that go with a deletion request.
+    void emitSignalsOrDisappearEffectForDelete(DeleteReason reason);
 
     /// Turns this actor into a pre-actor. @a type selects how the actor is deleted (0 to 3);
     /// @a reason is the delete reason to pass on. Returns whether the actor was removed.
@@ -774,6 +788,8 @@ public:
     /// Called after the actor's model matrix was overwritten, either directly or through setMtx.
     /// Does nothing in the original: the call sites only mark where the transform changed.
     void onMtxUpdated();
+    /// Resets the actor's placement (BYAML) iterator.
+    void resetMubinBymlIter();
     /// Called when one of the actor's subsystems detects an invalid state, such as an invalid
     /// physics user tag parameter or a damage callback that is not registered. The logging the
     /// original performed has been excluded from the build, leaving an empty function.
@@ -860,7 +876,7 @@ protected:
     /* 0x190 */ sead::Atomic<phys::RigidBody*> mMainBody = nullptr;
     /* 0x198 */ sead::Atomic<phys::RigidBody*> mTgtBody = nullptr;
     /* 0x1a0 */ void* mAiInhibitor = nullptr;
-    /* 0x1a8 */ void* _1a8 = nullptr;
+    /* 0x1a8 */ evt::EventFlowMgr::ActorSlot* mEventActorSlot = nullptr;
     /* 0x1b0 */ ActorRef mSelfRef;
     /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
     /* 0x1c0 */ u32 mJobPriority = 3;
@@ -961,10 +977,14 @@ protected:
     /* 0x684 */ u8 mSkipJobPushTimer = 0;
     /* 0x685 */ sead::BitFlag8 mSpecialJobTypesMaskOverride;
     /* 0x686 */ s8 _686 = -1;
-    /* 0x687 */ sead::Atomic<bool> _687 = false;
+    /// Set on actors that a "Recreate" link points to; they refuse to sleep or be deleted
+    /// until their placement object is removed.
+    /* 0x687 */ sead::Atomic<bool> mIsWaitingForRecreate = false;
     /* 0x688 */ sead::Atomic<bool> mLifeInfiniteMaybe = false;
     /* 0x689 */ sead::Atomic<bool> _689 = false;
-    /* 0x68a */ sead::Atomic<bool> _68a = false;
+    /// Set when a velocity was assigned; the velocity is applied to the physics on entering
+    /// the Calc state.
+    /* 0x68a */ sead::Atomic<bool> mApplyVelocityOnEnterCalc = false;
     /* 0x68b */ sead::Atomic<bool> mNoFadeInCreate = false;
     /* 0x68c */ sead::Atomic<bool> mIsEventBlocked = false;
     /* 0x68d */ sead::Atomic<bool> _68d = false;

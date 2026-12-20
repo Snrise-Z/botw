@@ -15,9 +15,12 @@
 #include "KingSystem/ActorSystem/actLodState.h"
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Mii/miiHylianInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
+#include "KingSystem/Physics/System/physStaticCompoundMgr.h"
+#include "KingSystem/Physics/System/physSystem.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/Actor/resResourceLifeCondition.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGeneral.h"
@@ -213,6 +216,90 @@ s32 Actor::getMiiColorIndex() const {
 
 chm::Object* Actor::getChemicalObject(s32 index) {
     return mChemical ? mChemical->getStuff(index) : nullptr;
+}
+
+void Actor::onMtxUpdated() {}
+
+void Actor::resetMubinBymlIter() {
+    mMapObjIter = map::MubinIter();
+}
+
+void Actor::setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale) {
+    mMtx = mtx;
+
+    if (mFieldBodyGroup) {
+        mHomeMtx = phys::System::instance()->getStaticCompoundMgr()->getInvTransformedMatrix(
+            mFieldBodyGroup, mtx);
+    } else {
+        mHomeMtx = mtx;
+    }
+
+    if (scale)
+        mScale = *scale;
+}
+
+void Actor::setVelocity(const sead::Vector3f* vel, const sead::Vector3f* ang_vel) {
+    if (mState != State::Init && mState != State::Sleep)
+        return;
+
+    if (vel)
+        mVelocity = *vel;
+    if (ang_vel)
+        mAngVelocity = *ang_vel;
+    if (vel || ang_vel)
+        mApplyVelocityOnEnterCalc = true;
+}
+
+void Actor::setWaitFlag() {
+    if (isInit())
+        setFlag(ActorFlag::Wait);
+}
+
+void Actor::initEventActorSlot() {
+    if (!mEventActorSlot) {
+        mEventActorSlot = evt::Manager::instance()->getEventFlowMgr()->findFreeActorSlot(this);
+    }
+}
+
+bool Actor::deleteAndEmit(DeleteReason reason) {
+    if (mState == State::Delete)
+        return false;
+
+    if (mStateFlags.isOn(StateFlags::RequestDelete))
+        return false;
+
+    if (mIsWaitingForRecreate)
+        return false;
+
+    if (!deleteLater(DeleteReason::Normal))
+        return false;
+
+    emitSignalsOrDisappearEffectForDelete(reason);
+    return true;
+}
+
+void Actor::setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                          const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
+                          bool is_life_infinite, int i, int life) const {
+    auto* self = const_cast<Actor*>(this);
+    self->wakeUp(static_cast<BaseProc::SleepWakeReason>(x));
+    self->setMatrix(mtx, scale);
+    self->setVelocity(vel, ang_vel);
+
+    if (mState == State::Init || mState == State::Sleep) {
+        if (mRootAi)
+            mRootAi->setI(i);
+    }
+
+    auto* current_life = self->getLife();
+    const bool has_finite_life = current_life && *current_life < 1;
+    if (is_life_infinite && !has_finite_life)
+        self->mLifeInfiniteMaybe = true;
+
+    if (life >= 0 && self->getLife()) {
+        *self->getLife() = life;
+        self->mLifeInfiniteMaybe = true;
+    }
 }
 
 void Actor::clearFlag(Actor::ActorFlag flag) {
