@@ -32,8 +32,8 @@ void ChemicalStayObjectRoot::calc_() {
         changeChild("強制消滅", nullptr);
 
     if (auto* chemical = mActor->getChemicalStuff()) {
-        // Bit 0 records whether the element state is 2 (the element is burning).
-        if (chemical->mElementState != 2)
+        // Bit 0 records whether the element state is Burning.
+        if (chemical->mElementState != ksys::act::ElementState::Burning)
             mElementStates &= ~1;
         else
             mElementStates |= 1;

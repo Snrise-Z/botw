@@ -79,7 +79,8 @@ void OnEnterSwapActorBase::calc_() {
         auto* actor = getActor();
         if (actor->getName().findIndex("HangedLamp") != -1) {
             auto* chemical = actor->getChemicalStuff();
-            if (chemical != nullptr && chemical->mElementState != 2) {
+            if (chemical != nullptr &&
+                chemical->mElementState != ksys::act::ElementState::Burning) {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);
                 accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
