@@ -48,4 +48,8 @@ void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
 /// uking::ui::ScreenMainScreen::updateEnvironmentGauge().
 void acquireCameraActorCopy(ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Writes the current camera actor to @p out if it can be accessed safely. Does nothing if there
+/// is no camera actor, it is not safe to access it, or @p out is null.
+void getCameraActorIfAccessSafeOut(Camera** out);
+
 }  // namespace uking::act

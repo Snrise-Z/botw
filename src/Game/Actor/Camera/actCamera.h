@@ -4,6 +4,7 @@
 
 #include "Game/Actor/Camera/actCameraControlBlock.h"
 #include "Game/Actor/Camera/actCameraSnapshotState.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -14,7 +15,7 @@ namespace uking::act {
 class CameraAccessor;
 
 /// The camera actor. Only the parts used by the camera AI/action code are modelled so far.
-class Camera {
+class Camera : public ksys::act::Actor {
 public:
     CameraSnapshotState& getSnapshotState() { return mSnapshotState; }
     const CameraSnapshotState& getSnapshotState() const { return mSnapshotState; }
@@ -40,9 +41,13 @@ public:
     /// Resets the look-at camera so that it looks at the player again.
     void resetLookAtToPlayer();
 
+    /// Writes the address of the per-core message argument slot to @p out, or null if @p out is
+    /// null. The body (0x7100795f40) has not been decompiled yet; only its signature is known.
+    void getPerCoreMsgArgSlot(f32** out);
+
 private:
-    // 0x000
-    u8 _0[0x860];
+    // 0x840
+    u8 _840[0x20];
     // 0x860
     CameraControlBlock mControlBlock;
     // 0xf90

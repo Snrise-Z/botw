@@ -111,6 +111,9 @@ public:
         HasTraversePos = 0x400,
         HasUniqueName = 0x800,
         IsCreateSharpWeapon = 0x1000,
+        /// Set on map-const objects whose actor keeps its own physics bodies in the world instead
+        /// of being merged into the static compound instance; read by the MapConst*Base classes.
+        KeepPhysicsActive = 0x2000,
         /// Set when a map-passive object is kept active because of a Freeze or SyncLink link.
         HasFreezeOrSyncLink = 0x4000,
         // TODO: rename this. This name is too long...

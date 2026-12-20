@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::ai {
 
@@ -16,9 +17,24 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
     /// Empty virtual hook shared with the other rail-move AIs; it is never called by the
     /// decompiled code and its body is empty (same slot as BezierRailMove::setupRailMove).
     virtual void setupRailMove();
+    /// Returns the speed the mover travels along the rail with.
+    virtual f32 calcRailMoveSpeed();
+    /// Returns the rail the mover follows.
+    virtual ksys::map::Rail* getRail();
+    /// Advances the position along the rail.
+    virtual void advanceRailPos();
+    /// Writes the offset of the actor from @a pos to @a offset, with the vertical component
+    /// aligned to the actor's position.
+    virtual void calcOffsetFromPos(sead::Vector3f* offset, sead::Vector3f* pos);
+    /// Recomputes the current rail progress from the actor's position.
+    virtual void resetRailPos();
+    virtual void onReachRailPoint();
+    /// Returns whether the mover should turn back once it reaches the end of the rail.
+    virtual bool shouldTurnBackAtRailEnd();
 
     // static_param at offset 0x38
     const float* mOnRailDistance_s{};
@@ -28,6 +44,11 @@ protected:
     const bool* mIsIgnoreNoWaitStopPoint_s{};
     // map_unit_param at offset 0x50
     const float* mRailMoveSpeed_m{};
+    // 0x58
+    ksys::map::RailMover mRailMover{};
+    // 0xb8
+    s32 mRailPointIdx = 0;
 };
+KSYS_CHECK_SIZE_NX150(KorokRailMove, 0xc0);
 
 }  // namespace uking::ai

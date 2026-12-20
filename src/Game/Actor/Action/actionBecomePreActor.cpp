@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionBecomePreActor.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProc.h"
+
 namespace uking::action {
 
 BecomePreActor::BecomePreActor(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,7 @@ bool BecomePreActor::init_(sead::Heap* heap) {
 }
 
 void BecomePreActor::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mActor->becomePreActor(1, ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 void BecomePreActor::leave_() {
