@@ -10,6 +10,11 @@ class ElectricBall : public SimpleLiftable {
 public:
     explicit ElectricBall(const InitArg& arg);
 
+    // NON_MATCHING: the original inlines MessageReceiverLifted's destructor here (through
+    // SimpleLiftable's inline destructor); that destructor is defined out of line, so this one
+    // calls it instead. Codegen only.
+    ~ElectricBall() override = default;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
