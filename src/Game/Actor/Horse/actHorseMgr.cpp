@@ -1168,12 +1168,8 @@ void HorseMgr::setRiddenHorseMaybe(ksys::act::Actor* actor) {
     }
 }
 
-// NON_MATCHING: the call to hasProcById is emitted as a tail call instead of a call followed by
-// a constant return; the call and its result match.
 bool HorseMgr::isLinkedToActor(ksys::act::BaseProc* proc) const {
-    if (!proc)
-        return false;
-    if (mRiddenHorseLink.hasProcById(proc))
+    if (proc && mRiddenHorseLink.hasProcById(proc))
         return true;
     return false;
 }
