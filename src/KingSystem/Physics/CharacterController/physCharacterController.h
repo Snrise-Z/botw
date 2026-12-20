@@ -223,6 +223,8 @@ public:
 
     /// Writes the center of mass of the controller's rigid body, in local space, to @a out.
     void getRigidBodyCenterOfMassInLocal(sead::Vector3f* out) const;
+    /// Sets the center of mass of the controller's rigid body, in local space (0x7100f62e64).
+    void setRigidBodyCenterOfMassInLocal(const sead::Vector3f& center);
     /// Writes the transform of the controller's rigid body to @a out.
     void getRigidBodyTransform(sead::Matrix34f* out) const;
 

@@ -53,6 +53,8 @@ public:
     QueryContactPointInfo* getContactPointInfo() const { return mContactPointInfo; }
     /// Whether the query hit something.
     bool hasHit() const { return mHasHit; }
+    /// Whether the query hit something at its start position.
+    bool hasHitAtStart() const { return mHasHitAtStart; }
     void setStartAndEnd(const sead::Vector3f& start, const sead::Vector3f& end);
     void setStartAndDisplacement(const sead::Vector3f& start, const sead::Vector3f& displacement);
     void setStartAndDisplacementScaled(const sead::Vector3f& start,

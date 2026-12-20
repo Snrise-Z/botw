@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/Constraint/physFixedCs.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physClosestPointQueryWithInfo.h"
 #include "KingSystem/Physics/System/physContactMgr.h"
@@ -14,6 +15,7 @@
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/Physics/System/physSystem.h"
+#include "KingSystem/Physics/System/physUtil.h"
 
 namespace uking::act {
 
@@ -46,6 +48,20 @@ constexpr f32 cContactDistanceMargin = 0.2f;
 constexpr f32 cLedgeTopNormalY = 0.6f;
 /// Tag that identifies actors whose velocity should be added to the climb velocity.
 constexpr u32 cWaterClimbTag = 0xf50873bc;
+/// Sphere radius used by the probes that look for the lowest climb contact.
+constexpr f32 cLowestContactRadius = 0.2f;
+/// Angle by which the ledge probe shape is tilted, in degrees.
+constexpr f32 cLedgeProbeAngleDeg = 50.0f;
+/// Vertical offset of the ledge probe shape's start position.
+constexpr f32 cLedgeProbeStartOffset = 0.4f;
+/// Length of the ledge probe cast.
+constexpr f32 cLedgeProbeLength = 1.5f;
+/// Distance along the body's up axis at which the ledge top is expected.
+constexpr f32 cLedgeTopUpOffset = 1.4f;
+/// Smallest tilt, in degrees, at which the ground below the player is still checked.
+constexpr f32 cGroundBelowMinTiltDeg = 30.0f;
+/// Distance below the climb body that the ground check reaches.
+constexpr f32 cGroundBelowReach = 0.2f;
 
 }  // namespace
 
@@ -879,6 +895,252 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
     }
 
     return climb_body;
+}
+
+void PlayerClimbPhysics::stop() {
+    mFixedCs->disable();
+    mClimbBody->removeFromWorld();
+}
+
+// NON_MATCHING: the inlined quaternion and rotation matrix math is scheduled differently and the
+// fallback unit quaternion materialises its constants in a different order; the same computations
+// and calls are performed.
+void PlayerClimbPhysics::start(ksys::phys::CharacterController* controller,
+                               const sead::Vector3f& dir, bool use_wall_normal, bool use_dir) {
+    sead::Matrix34f mtx;
+    controller->getRigidBodyTransform(&mtx);
+
+    sead::Vector3f normal = sead::Vector3f::zero;
+    if (use_wall_normal && calcStartWallNormal(&normal, mtx, dir)) {
+        mFlags |= 0x800;
+    } else if (use_dir) {
+        normal = dir;
+        mFlags |= 0x800;
+    }
+
+    if (normal.x != 0.0f || normal.y != 0.0f || normal.z != 0.0f) {
+        sead::Vector3f wall_normal{normal.x, 0.0f, normal.z};
+        if (wall_normal.normalize() > 0.0f) {
+            // Turn the body so that its forward axis faces the wall.
+            sead::Quatf rotation;
+            rotation.makeVectorRotation(mtx.getBase(2), -wall_normal);
+            sead::Matrix33f rot_mtx;
+            rot_mtx.fromQuat(rotation);
+
+            // Only the orientation changes; the body keeps its position.
+            const sead::Vector3f trans = mtx.getTranslation();
+            sead::Matrix34CalcCommon<f32>::multiply(mtx, rot_mtx, mtx);
+            mtx.setTranslation(trans);
+            mFlags |= 0x400;
+        }
+    }
+
+    mClimbBody->setTransform(mtx);
+    mClimbBody->setLinearVelocity(sead::Vector3f::zero);
+    mClimbBody->setAngularVelocity(sead::Vector3f::zero);
+    mClimbBody->setGravityFactor(0.0f);
+    mClimbBody->setAngularDamping(0.0f);
+    mClimbBody->changeMotionType(ksys::phys::MotionType::Dynamic);
+    controller->setRigidBodyCenterOfMassInLocal(sead::Vector3f::zero);
+}
+
+// NON_MATCHING: the components of the contact normal are read as a different pair of loads and
+// the stores to mLowestContactPos/mLowestContactNormal are ordered differently; the same values
+// are written.
+void PlayerClimbPhysics::findLowestClimbContact(const sead::Vector3f& pos,
+                                                const sead::Vector3f& col0,
+                                                const sead::Vector3f& col1,
+                                                const sead::Vector3f& col2) {
+    f32 lowest_y = sead::Vector3f::zero.y;
+
+    for (int i = 0; i < 2; ++i) {
+        sead::Vector3f start = pos;
+        sead::Vector3f disp = -col1;
+        f32 scale = 0.0f;
+
+        if (i == 0) {
+            // Probe downwards from above the climb point.
+            start += col1 * 0.5f;
+            scale = 0.4f;
+        } else if (i == 1) {
+            // Probe towards the wall from just above the climb point.
+            start += col1 * 0.1f;
+            disp = col2;
+            scale = 0.5f;
+        }
+
+        ksys::phys::SphereCast cast(
+            ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, cLowestContactRadius,
+            sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+        auto* info = cast.getContactPointInfo();
+        info->setLayerMasks(mLayerMaskBuilder);
+        cast.setStartAndDisplacementScaled(start, disp, scale);
+
+        ksys::phys::ShapeCast& shape_cast = cast;
+        int count = 0;
+        if (shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+            auto it = info->begin();
+            const auto end = info->end();
+            while (it != end) {
+                sead::Vector3f point_pos;
+                it.getPointPosition(&point_pos,
+                                    ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+
+                const auto* point = it.getPoint();
+                if (count == 0 || point_pos.y < lowest_y) {
+                    const sead::Vector3f normal = point->separating_normal;
+                    mFlags |= 0x20;
+                    mLowestContactPos = point_pos;
+                    mLowestContactNormal = -normal;
+                    ++count;
+                    lowest_y = point_pos.y;
+                }
+
+                ++it;
+            }
+        }
+
+        if (i == 0 && count > 0)
+            break;
+    }
+}
+
+void PlayerClimbPhysics::checkGroundBelow(const sead::Matrix34f& mtx) {
+    mFlags &= ~0x10;
+
+    const sead::Vector3f up{mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]};
+    const f32 dot = up.dot(sead::Vector3f::ey);
+    sead::Vector3f cross;
+    cross.setCross(up, sead::Vector3f::ey);
+    const f32 tilt = sead::Mathf::atan2(cross.length(), dot);
+    if (tilt * cRadToDeg > cGroundBelowMinTiltDeg) {
+        sead::Vector3f pos;
+        mClimbBody->getPosition(&pos);
+        const sead::Vector3f end = pos - sead::Vector3f::ey * cGroundBelowReach;
+
+        ksys::phys::SphereCast cast(
+            ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
+            ksys::phys::ShapeCast::Mode::StopAtFirstHit, sead::Vector3f::zero, cSphereRadius,
+            sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+        auto* info = cast.getContactPointInfo();
+        info->setLayerMasks(mLayerMaskBuilder);
+        cast.setStartAndEnd(pos, end);
+        ksys::phys::ShapeCast& shape_cast = cast;
+        shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes);
+
+        if (cast.hasHit()) {
+            sead::Vector3f hit_pos = sead::Vector3f::zero;
+            const auto it = info->begin();
+            if (it != info->end()) {
+                const sead::Vector3f neg_normal = -it.getPoint()->separating_normal;
+                const f32 dot = neg_normal.dot(sead::Vector3f::ey);
+                sead::Vector3f cross;
+                cross.setCross(neg_normal, sead::Vector3f::ey);
+                const f32 angle = sead::Mathf::atan2(cross.length(), dot);
+                if (angle * cRadToDeg <= mWallAngleMax) {
+                    it.getHitPosition(&hit_pos, cast);
+                    mFlags |= 0x10;
+                }
+            }
+        }
+    }
+}
+
+// NON_MATCHING: the four wall code equality tests are combined into a single bit test with
+// conditional comparisons instead of being compared one by one, and the argument setup calls are
+// scheduled differently; the same checks are performed.
+bool PlayerClimbPhysics::shapeCastClimbLedge(bool use_small_body, const sead::Vector3f& pos,
+                                             const sead::Vector3f& col0, const sead::Vector3f& col1,
+                                             bool check_ledge, const sead::Vector3f& probe_pos,
+                                             const sead::Vector3f& probe_dir, bool unused) {
+    ksys::phys::ShapeCastWithInfo cast(use_small_body ? mClimbEndCheckS : mClimbEndCheck, 0x80,
+                                       ksys::phys::ShapeCast::Mode::StopAtFirstHit,
+                                       sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+    auto* info = cast.getContactPointInfo();
+    info->setLayerMasks(mLayerMaskBuilder);
+
+    // Tilt the probe shape around the horizontal axis so that the cast reaches over the ledge.
+    sead::Quatf rotation;
+    rotation.setAxisAngle(col0, cLedgeProbeAngleDeg);
+    sead::Matrix33f rot_mtx;
+    rot_mtx.fromQuat(rotation);
+
+    const sead::Vector3f start = probe_pos + sead::Vector3f::ey * cLedgeProbeStartOffset;
+    const sead::Vector3f end = start + rot_mtx * probe_dir * cLedgeProbeLength;
+
+    cast.setStartAndEnd(start, end);
+    ksys::phys::ShapeCast& shape_cast = cast;
+    if (!shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::No)) {
+        // Fall back to a straight downward cast from the start position.
+        cast.setStartAndDisplacementScaled(start, sead::Vector3f::ey, -cLedgeProbeLength);
+        if (!shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::No)) {
+            mFlags |= 0x40;
+            return false;
+        }
+    }
+
+    if (cast.hasHitAtStart())
+        return false;
+
+    auto it = info->begin();
+    sead::Vector3f hit_pos;
+    it.getHitPosition(&hit_pos, cast);
+    const auto end_it = info->end();
+
+    while (it != end_it) {
+        const auto* point = it.getPoint();
+
+        if (point->material_mask_b.getWallCode() == ksys::phys::WallCode::NoClimb ||
+            point->material_mask_b.getWallCode() == ksys::phys::WallCode::NoDashUpAndNoClimb ||
+            point->material_mask_b.getWallCode() == ksys::phys::WallCode::LadderSide ||
+            point->material_mask_b.getWallCode() == ksys::phys::WallCode::Slip ||
+            point->material_mask_b.getFloorCode() == ksys::phys::FloorCode::Slip) {
+            ++it;
+            continue;
+        }
+
+        const sead::Vector3f normal = point->separating_normal;
+        sead::Vector3f point_pos;
+        it.getPointPosition(&point_pos, ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+        mLedgeTopPos = point_pos;
+
+        const sead::Vector3f neg_normal = -normal;
+        const f32 dot = neg_normal.dot(sead::Vector3f::ey);
+        sead::Vector3f cross;
+        cross.setCross(neg_normal, sead::Vector3f::ey);
+        const f32 angle = sead::Mathf::atan2(cross.length(), dot);
+        if (angle * cRadToDeg < mWallAngleMax) {
+            const auto motion_type = point->body_b->getMotionType();
+            mFlags |= use_small_body ? 0x4400008 : 0x4400000;
+            if (motion_type != ksys::phys::MotionType::Fixed)
+                mFlags |= 0x40000;
+
+            const auto floor_code = point->material_mask_b.getFloorCode();
+            if (floor_code == ksys::phys::FloorCode::TopBroadleafTree) {
+                mFlags |= 0x1000;
+                if (getShapeWorldPosition(&mLedgeTopPos, point->body_b, point->shape_key_b))
+                    mFlags |= 0x4000;
+            } else if (floor_code == ksys::phys::FloorCode::TopConiferousTree) {
+                if (getShapeWorldPosition(&mLedgeTopPos, point->body_b, point->shape_key_b))
+                    mFlags |= 0x6000;
+            }
+
+            const f32 wall_dot = mWallNormal.dot(neg_normal);
+            sead::Vector3f wall_cross;
+            wall_cross.setCross(mWallNormal, neg_normal);
+            mWallAngle = sead::Mathf::atan2(wall_cross.length(), wall_dot) * cRadToDeg;
+
+            mLedgeDir.set(mLedgeTopPos.x - (pos.x + col1.x * cLedgeTopUpOffset), 0.0f,
+                          mLedgeTopPos.z - (pos.z + col1.z * cLedgeTopUpOffset));
+            mLedgeDir.normalize();
+            return true;
+        }
+
+        ++it;
+    }
+
+    return false;
 }
 
 }  // namespace uking::act
