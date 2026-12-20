@@ -46,6 +46,7 @@ target_sources(uking PRIVATE
   sndSoundDebug.h
   sndSoundDuckingGroup.cpp
   sndSoundDuckingGroup.h
+  sndSoundProxy.cpp
   sndSoundProxy.h
   sndSoundProxyMgr.h
   sndSoundReverbArea.cpp

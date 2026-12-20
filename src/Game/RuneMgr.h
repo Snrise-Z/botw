@@ -121,6 +121,9 @@ public:
     /// @return whether the telescope scope is currently active.
     bool isTelescopeActive() const { return (mStateFlags & TelescopeActive) != 0; }
 
+    /// Whether the rune was put away; bit 2 of the event flags.
+    bool isRunePutAway() const { return (mEventFlags & RunePutAway) != 0; }
+
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
         RemoteBombSlotsMaybe();
