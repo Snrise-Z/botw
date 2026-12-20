@@ -45,7 +45,7 @@ public:
         s32 mSoundPlayerCount;      // 0x58
         s32 mSampleRate;            // 0x5c
         s32 mWorkerCount;           // 0x60
-        s32 mStreamReadCacheSize;   // 0x64
+        u32 mStreamReadCacheSize;   // 0x64
 
         InitializeArg();
     };
@@ -75,7 +75,7 @@ private:
 
     u8* mSoundSystemMemory = nullptr;         // 0xbd8
     u8* _be0 = nullptr;                       // 0xbe0
-    u8* _be8 = nullptr;                       // 0xbe8
+    u8* mSoundArchiveFileBuffer = nullptr;    // 0xbe8
     u8* _bf0 = nullptr;                       // 0xbf0
     u8* mSoundArchiveHeader = nullptr;        // 0xbf8
     u8* _c00 = nullptr;                       // 0xc00
