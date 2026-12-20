@@ -74,7 +74,7 @@ private:
     // set while a horse is running the HorseLoopTargetAndWait behaviour.
     sead::Atomic<u32> mIsHorseLoopTargetInUse;  // 0x20
     // 0x24: number of entries in mEntries.
-    u32 mCount;
+    sead::Atomic<u32> mCount;
     // 0x28
     sead::SafeArray<Slot, 4> mSlots;
     // 0x68
