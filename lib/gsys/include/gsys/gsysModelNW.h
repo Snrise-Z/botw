@@ -43,10 +43,12 @@ public:
     friend class ModelRenderUnitNW;
 
     struct BoneCallbackArg {
-        u32 mFlags;                // 0x00
+        /// The index of the bone the callback is invoked for; the callback can change it to keep
+        /// the world calculation going with another bone.
+        u32 mBoneIndex;            // 0x00
         u8 _04[0x4];               // 0x04
-        sead::Matrix44f* mMatrix;  // 0x08
-        u64 mValue;                // 0x10
+        sead::Matrix34f* mMatrix;  // 0x08
+        nn::util::Float3* mScale;  // 0x10
     };
 
     /// Argument used to (re)create a model unit.
@@ -131,6 +133,8 @@ protected:
 
 public:
     int getBoneParentIndex(int bone_idx) const override;
+    int getMaterialNum() const override;
+    int getShapeNum() const override;
     void clearTexture(int material_idx) override;
     void setMaterialShaderAssignVariation(int material_idx, ModelEnum::ShaderAssignType assign_type,
                                           int value) override;
@@ -141,6 +145,7 @@ public:
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
     void calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const override;
     void calcBounding() override;
+    void calcBeforeDraw(ModelScene* scene, const ModelViewData* model_view_data, int num) override;
     void forceCalcDrawSetup() override;
     bool isDefaultRenderOptionEnabled(int material_idx,
                                       ModelEnum::RenderOption option) const override;
@@ -172,11 +177,28 @@ private:
     u8 mLodLevelNum = 4;          // 0x0d8
     nn::g3d::ModelObj mModelObj;  // 0x0e0
 
+    /// Flags of mFlags.
+    enum Flag : u8 {
+        /// The set of render units the model draws changed, so its bounds have to be recalculated.
+        Flag_BoundsDirty = 1 << 1,
+        /// A caller asked for a bone's world matrix through getBoneWorldMatrixPtr().
+        Flag_WorldMtxRequested = 1 << 2,
+        /// The bone callback the skeleton invokes for the selected bone is installed.
+        Flag_CalcWorldCallback = 1 << 4,
+        /// The local matrices of the bones have to be updated.
+        Flag_LocalMatrixUpdate = 1 << 5,
+        /// A skeletal animation has been applied to the skeleton.
+        Flag_SkeletalAnimation = 1 << 6,
+        /// The model was edited, so its materials and shapes have to be re-created.
+        Flag_Edited = 1 << 7,
+    };
+
     mutable u8 mFlags = 0;         // 0x170
     u8 mDisplayListDirtyMask = 0;  // 0x171
     u8 mBufferNum = 2;             // 0x172
     u8 _173 = 0;                   // 0x173
-    u8 _174 = 0xff;                // 0x174
+    /// The lod level the model is drawn at; 0xff while the model is visible in no view.
+    u8 mDrawLodLevel = 0xff;  // 0x174
     /// The flags the model's debug detail text reports; the bits are grouped by the LOD, world,
     /// bound and material state of the model.
     u32 mDetailFlags = 0;                                                     // 0x178

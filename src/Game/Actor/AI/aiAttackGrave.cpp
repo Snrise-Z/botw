@@ -11,11 +11,6 @@ namespace uking::ai {
 
 AttackGrave::AttackGrave(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// An inline copy of the receiver's destructor so that its destruction is inlined into this
-// action's destructor, as it is in the original. The out-of-line copy lives in the receiver's own
-// translation unit.
-inline MessageReceiverDetonateBomb::~MessageReceiverDetonateBomb() = default;
-
 AttackGrave::~AttackGrave() = default;
 
 bool AttackGrave::init_(sead::Heap* heap) {

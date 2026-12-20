@@ -295,6 +295,9 @@ void setBoneControlNeckOnlyLookAtPosWithOffsetMaybe(ksys::act::Actor* actor,
 /// Stops the actor from looking at a target.
 void clearBoneControlLookAt(ksys::act::Actor* actor);
 
+/// Restores the actor's bone control after the look-at target has been cleared.
+void resumeActorBoneControl(ksys::act::Actor* actor);
+
 /// Stops the actor's neck (without rotating the body) from looking at a target.
 void clearBoneControlNeckOnlyLookAtMaybe(ksys::act::Actor* actor);
 

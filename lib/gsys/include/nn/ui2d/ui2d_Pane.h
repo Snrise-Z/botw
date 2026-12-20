@@ -5,10 +5,11 @@
 
 #pragma once
 
-// Local override of the nnware header. The game's Pane has no real members after mUserData; the
-// trailing _da/_dc bytes that nnware models there would push the members of the capture panes six
-// bytes too far, so they are left out here. Pane::GetAlpha and the last CalculateContext byte are
-// also exposed for eui::CapturePane.
+// Game-side view of the nnware header (found first on the game's include path). The original binary
+// is split here: nn::ui2d::Layout::CalculateImpl, compiled with the SDK header, builds a 0x28-byte
+// CalculateContext, while the game's eui capture panes were compiled with a header whose
+// CalculateContext has one more flag at 0x28 (mCalculated). Everything else matches the nnware
+// definition; keep the two in sync.
 
 #include <nn/font/font_Util.h>
 #include <nn/gfx/gfx_Device.h>
