@@ -4,8 +4,8 @@
 #include <heap/seadHeap.h>
 #include <prim/seadSafeString.h>
 
-#include "KingSystem/Graphics/aglDepthShadow.h"
 #include <sdw/aglShadowPrePass.h>
+#include "KingSystem/Graphics/aglDepthShadow.h"
 #include "gsys/gsysGBuffer.h"
 #include "gsys/gsysModelRenderCache.h"
 #include "gsys/gsysModelRenderContext.h"
@@ -190,18 +190,18 @@ void VfxDrawProcedural::drawDepthShadowPass_(agl::DrawContext* draw_context,
 
     // 0xc, 0x14 and 0x11 have no enumerators in ParticlePass, and 4 none in PtclAOnlyPassType.
     scene_context->drawParticle_AlphaTestOnly(
-        draw_context, depth_shadow.mCascadeDepthRanges[cascade_index],
-        depth_shadow.mCascadeDepthRanges[cascade_index + 1], static_cast<ParticlePass>(0xc),
+        draw_context, depth_shadow.mCascadeNear.ref()[cascade_index],
+        depth_shadow.mCascadeNear.ref()[cascade_index + 1], static_cast<ParticlePass>(0xc),
         static_cast<PtclAOnlyPassType>(4), depth_shadow.getUnit(cascade_index).mViewMatrix,
         depth_shadow.getUnit(cascade_index).mProjectionMatrix, nullptr, cascade_index);
     scene_context->drawParticle_AlphaTestOnly(
-        draw_context, depth_shadow.mCascadeDepthRanges[cascade_index],
-        depth_shadow.mCascadeDepthRanges[cascade_index + 1], static_cast<ParticlePass>(0x14),
+        draw_context, depth_shadow.mCascadeNear.ref()[cascade_index],
+        depth_shadow.mCascadeNear.ref()[cascade_index + 1], static_cast<ParticlePass>(0x14),
         static_cast<PtclAOnlyPassType>(4), depth_shadow.getUnit(cascade_index).mViewMatrix,
         depth_shadow.getUnit(cascade_index).mProjectionMatrix, nullptr, cascade_index);
     scene_context->drawParticle_AlphaTestOnly(
-        draw_context, depth_shadow.mCascadeDepthRanges[cascade_index],
-        depth_shadow.mCascadeDepthRanges[cascade_index + 1], static_cast<ParticlePass>(0x11),
+        draw_context, depth_shadow.mCascadeNear.ref()[cascade_index],
+        depth_shadow.mCascadeNear.ref()[cascade_index + 1], static_cast<ParticlePass>(0x11),
         static_cast<PtclAOnlyPassType>(4), depth_shadow.getUnit(cascade_index).mViewMatrix,
         depth_shadow.getUnit(cascade_index).mProjectionMatrix, nullptr, cascade_index);
 }
