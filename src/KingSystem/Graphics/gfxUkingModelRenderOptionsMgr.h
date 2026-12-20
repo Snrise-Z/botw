@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <gsys/gsysIModelMgrCallback.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
@@ -30,6 +31,14 @@ public:
     /// Sets the "uk_cook_ratio" material parameter of every material of @a model
     /// (0x7100f1e8a4).
     void setCookRatio(gsys::Model* model, f32 ratio);
+
+    /// Sets the "uk_damage_color" material parameter of every material of @a model
+    /// (0x7100f1e2f4).
+    void setDamageColor(gsys::Model* model, const sead::Color4f& color);
+
+    /// Sets the "uk_kari_chemical_ice_ratio" material parameter of every material of @a model
+    /// (0x7100f1eaf8).
+    void setIceRatio(gsys::Model* model, f32 ratio);
 
     /// Sets the "uk_shadow_alpha" material parameter of every material of @a model
     /// (0x7100f1e100).

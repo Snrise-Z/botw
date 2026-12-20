@@ -34,6 +34,9 @@ public:
 
     /// Updates the state of the boss battle BGM.
     virtual void setBossBgmState(const BossBgmState& state);
+
+    /// Tells the group that the battle is over and that its BGMs should finish.
+    virtual void requestFinish();
 };
 
 /// 0x7100ffd79c: returns the battle BGM group, if any.
