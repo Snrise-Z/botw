@@ -483,46 +483,12 @@ bool PosTrackerUploader::doUpload4() {
         ::new (mem) DataStoreClient();
     mDataStoreClient = static_cast<DataStoreClient*>(mem);
 
-    // The scheduler lock guards the transfer buffer settings of the client.
-    {
-        DataStoreClient* client = mDataStoreClient;
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        client->mNumBuffers = 0x10;
-        cs.Leave();
-    }
-
-    {
-        DataStoreClient* client = mDataStoreClient;
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        client->mDownloadBufferSize = 0x8000;
-        cs.Leave();
-    }
-
-    {
-        DataStoreClient* client = mDataStoreClient;
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        client->mUploadBufferSize = 0x8000;
-        cs.Leave();
-    }
-
-    {
-        DataStoreClient* client = mDataStoreClient;
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        client->mSendBufferSize = 0x40000;
-        cs.Leave();
-    }
-
-    {
-        DataStoreClient* client = mDataStoreClient;
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        client->mReceiveBufferSize = 0x40000;
-        cs.Leave();
-    }
+    // The transfer buffer settings of the client are guarded by the scheduler lock.
+    mDataStoreClient->SetNumBuffers(0x10);
+    mDataStoreClient->SetDownloadBufferSize(0x8000);
+    mDataStoreClient->SetUploadBufferSize(0x8000);
+    mDataStoreClient->SetSendBufferSize(0x40000);
+    mDataStoreClient->SetReceiveBufferSize(0x40000);
 
     return mDataStoreClient->Bind(mNgsFacade->getCredentials());
 }
