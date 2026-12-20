@@ -17,6 +17,10 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Number of frames spent waiting before the shop screen may be used.
+    s32 mCounter{};  // 0x1c
 };
+KSYS_CHECK_SIZE_NX150(NPCDyeShopSelectMaterial, 0x20);
 
 }  // namespace uking::action
