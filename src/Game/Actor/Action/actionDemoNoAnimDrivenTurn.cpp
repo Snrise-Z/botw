@@ -9,7 +9,12 @@ namespace uking::action {
 
 DemoNoAnimDrivenTurn::DemoNoAnimDrivenTurn(const InitArg& arg) : ForkTurn(arg) {}
 
-DemoNoAnimDrivenTurn::~DemoNoAnimDrivenTurn() = default;
+// The SafeString members are destroyed explicitly so that the class vtable is materialised before
+// the base destructor runs, matching the original; their destructors are no-ops.
+DemoNoAnimDrivenTurn::~DemoNoAnimDrivenTurn() {
+    mActorName_d.~SafeStringBase();
+    mUniqueName_d.~SafeStringBase();
+}
 
 bool DemoNoAnimDrivenTurn::init_(sead::Heap* heap) {
     return ForkTurn::init_(heap);
