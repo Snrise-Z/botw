@@ -6,7 +6,6 @@
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Graphics/gsysLayer3D.h"
 #include "gsys/gsysGBuffer.h"
-#include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelRenderContext.h"
 #include "gsys/gsysModelRenderQueue.h"
