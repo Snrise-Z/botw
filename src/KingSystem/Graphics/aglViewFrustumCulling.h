@@ -22,6 +22,10 @@ public:
 
     void update(const sead::Matrix34f& view, const sead::Projection& projection);
 
+    /// Sets up the frustum from the explicit terms of the view's projection.
+    void update(const sead::Matrix34f& view, const sead::Matrix44f& projection, f32 near, f32 far,
+                f32 fovy, f32 aspect, const sead::Vector2f& offset);
+
     /// True if the given sphere is inside the frustum.
     bool isInside(const sead::Vector3f& pos, float radius) const;
 

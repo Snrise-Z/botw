@@ -1,8 +1,13 @@
+#define MESSAGE_RECEIVER_ENEMY_NOTICE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/System/actMessageReceiverEnemyNotice.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::act {
+
+// NON_MATCHING: the addresses for the two link resets are recomputed instead of one being kept in
+// a register (pure register allocation difference).
+MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice() = default;
 
 // TODO: give the message type a proper name once the sender is decompiled.
 static constexpr u32 cMessageType = 0x08000006;

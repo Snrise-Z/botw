@@ -13,7 +13,7 @@ class CameraEventLookBase : public CameraEvent {
     SEAD_RTTI_OVERRIDE(CameraEventLookBase, CameraEvent)
 public:
     explicit CameraEventLookBase(const InitArg& arg);
-    ~CameraEventLookBase() override = default;
+    ~CameraEventLookBase() override;
 
 protected:
     void enterEventImpl_() override;
@@ -34,5 +34,13 @@ private:
     u8 mReviseMode;
 };
 KSYS_CHECK_SIZE_NX150(CameraEventLookBase, 0x120);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that derive from it (e.g. ~CameraEventLook), like in the original. The translation unit
+// that owns the vtable expands it out of line so the standalone complete-object destructor is
+// still emitted.
+#ifndef CAMERA_EVENT_LOOK_BASE_EMIT_OUT_OF_LINE_DTOR
+inline CameraEventLookBase::~CameraEventLookBase() = default;
+#endif
 
 }  // namespace uking::action

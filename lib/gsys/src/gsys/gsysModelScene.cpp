@@ -953,7 +953,7 @@ void ModelScene::drawProcedural(s32 index, ModelRenderCache* cache) const {
         // The half resolution shadow map of the view fills the first two pass texture slots.
         const agl::sdw::DepthShadow& depth_shadow =
             mShadow.mDepthShadowInfo.getDepthShadow(context.mViewIndex);
-        if (depth_shadow.mShadowMap.mCreateHalf) {
+        if (depth_shadow.mShadowMap.mCreateHalf.ref()) {
             const agl::TextureSampler* sampler = &depth_shadow.mShadowMap.mHalfSampler;
             context.mPassTextures[0] = sampler;
             context.mPassTextures[1] = sampler;
