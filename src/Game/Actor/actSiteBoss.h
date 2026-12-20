@@ -77,6 +77,12 @@ public:
     /// Stops the electric shock effect currently playing on the boss's damage status. Not
     /// decompiled yet; its body (0x71002d28bc) is laid out between the other SiteBoss methods.
     void stopElectricShockEffect();
+    /// Disables further electric shock damage on the boss's damage status.
+    /// The body (0x71002d3944) has not been decompiled yet; only its signature is known.
+    void disableElectricShockDamage();
+    /// Enables electric shock damage on the boss's damage status again.
+    /// The body (0x71002d39d8) has not been decompiled yet; only its signature is known.
+    void enableElectricShockDamage();
 
 private:
     /// The remaining members of the class are not modelled yet.
@@ -89,7 +95,16 @@ public:
     /* 0x14f8 */ sead::BitFlag16 mStateFlags;
 
 private:
-    /* 0x14fa */ u8 _14fa[0x1538 - 0x14fa];
+    /* 0x14fa */ u8 _14fa[0x1518 - 0x14fa];
+
+public:
+    /// The number of hits the boss has taken at its weak points since the last blow-off; it is
+    /// reset to 0 when the boss recovers from being blown off and when it finishes a warp. The
+    /// name is inferred from the surrounding weak point parameters.
+    /* 0x1518 */ u32 mWeakPointHitCount{};
+
+private:
+    /* 0x151c */ u8 _151c[0x1538 - 0x151c];
 
 public:
     /// The life value the HP demo was last played at, or the maximum life if it has not been

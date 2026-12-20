@@ -18,6 +18,9 @@ namespace uking::ai {
 
 GuardianMiniChangeWeapon::GuardianMiniChangeWeapon(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverBlowOffSpin::~MessageReceiverBlowOffSpin()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 GuardianMiniChangeWeapon::~GuardianMiniChangeWeapon() {
     if (mSender) {
         delete mSender;

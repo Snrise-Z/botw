@@ -17,8 +17,9 @@ namespace uking::ai {
 AssassinMiddleAzitoNoMemberDemo::AssassinMiddleAzitoNoMemberDemo(const InitArg& arg)
     : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the link addresses
-// instead of keeping one in a register. Pure register allocation.
+// NON_MATCHING: the original inlines MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 AssassinMiddleAzitoNoMemberDemo::~AssassinMiddleAzitoNoMemberDemo() = default;
 
 bool AssassinMiddleAzitoNoMemberDemo::init_(sead::Heap* heap) {

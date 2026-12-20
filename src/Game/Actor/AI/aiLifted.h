@@ -13,9 +13,8 @@ public:
     }
 
     // Expanded from SEAD_RTTI_OVERRIDE with always_inline: the original inlines this helper into
-    // both Lifted's and its derived classes' RTTI helpers. Keeping that inlining explicit also
-    // prevents clang from reordering it when Lifted's destructor is defined inline in the header,
-    // which otherwise changes the code generated for StalHeadLifted's RTTI helpers.
+    // both Lifted's and its derived classes' RTTI helpers, which also keeps the RTTI helpers of
+    // derived classes such as StalHeadLifted matching.
     __attribute__((always_inline)) static bool
     checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
         const sead::RuntimeTypeInfo::Interface* clsTypeInfo = Lifted::getRuntimeTypeInfoStatic();
@@ -62,12 +61,5 @@ protected:
     /* 0x90 */ u32 _90{};
 };
 KSYS_CHECK_SIZE_NX150(Lifted, 0x98);
-
-// The destructor is defined inline here so that clang inlines it into the destructors of the
-// derived classes (e.g. ~StalHeadLifted), like in the original. The translation unit that owns
-// the vtable expands it out of line so the standalone complete-object destructor is emitted.
-#ifndef LIFTED_EMIT_OUT_OF_LINE_DTOR
-inline Lifted::~Lifted() = default;
-#endif
 
 }  // namespace uking::ai

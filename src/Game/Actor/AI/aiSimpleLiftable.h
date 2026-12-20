@@ -14,6 +14,9 @@ class SimpleLiftable : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(SimpleLiftable, ksys::act::ai::Ai)
 public:
     explicit SimpleLiftable(const InitArg& arg);
+    // NON_MATCHING: the original inlines MessageReceiverLifted::~MessageReceiverLifted() into
+    // this destructor; that destructor is defined out of line, so this one calls it instead.
+    // Codegen only.
     ~SimpleLiftable() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;

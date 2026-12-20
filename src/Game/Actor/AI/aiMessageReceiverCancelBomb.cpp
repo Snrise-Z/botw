@@ -1,4 +1,3 @@
-#define MESSAGE_RECEIVER_CANCEL_BOMB_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiMessageReceiverCancelBomb.h"
 
 #include "KingSystem/Utils/Thread/Message.h"
