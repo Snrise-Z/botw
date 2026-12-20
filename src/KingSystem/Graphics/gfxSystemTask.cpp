@@ -10,6 +10,8 @@
 #include <gsys/gsysSystemTask.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
+#include <math/seadVector.h>
+#include <nn/vfx/Config.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <utility/aglDevTools.h>
 
@@ -64,6 +66,66 @@ void createGsysSystemTask(const SystemTaskParam& param, sead::Framework* framewo
     renderer->mJobIndexSecondQueueMax = 10;
     renderer->mJobIndexThirdQueueMax = 9;
     renderer->mDebugCameraToggleFlag = 3;
+}
+
+/// The particle configuration the gsys system task is created with.
+nn::vfx::Config sVfxConfig;
+
+// NON_MATCHING: the guarded size static sits at a different offset in this unit's .bss than in the
+// original, so the address arithmetic differs slightly; the value and behaviour are the same.
+sead::Vector2i& getFrameBufferSize() {
+    static sead::Vector2i size(0x780, 0x438);
+    return size;
+}
+
+// NON_MATCHING: the guarded size static sits at a different offset in this unit's .bss than in the
+// original, so the address arithmetic differs slightly; the value and behaviour are the same.
+sead::Vector2i& getDisplaySize() {
+    static sead::Vector2i size(0x500, 0x2d0);
+    return size;
+}
+
+// NON_MATCHING: the two guarded size statics sit at different offsets in this unit's .bss (so the
+// address arithmetic around them differs), the independent CreateArg and particle-config stores are
+// scheduled in a different order, and the DRC frame buffer size is written as two separate words
+// instead of one. The calls, stored values and behaviour are the same.
+sead::TaskBase* SystemTask_factory(const sead::TaskConstructArg& arg) {
+    auto* parameter = static_cast<SystemTaskParameter*>(arg.param);
+    sead::Heap* const heap = arg.heap_array->mHeaps[0];
+
+    gsys::SystemTask::CreateArg create_arg;
+    create_arg.mHeap = heap;
+    create_arg.mDebugHeap = parameter->mDebugHeap;
+
+    create_arg.mFrameBufferSize[0] = getFrameBufferSize();
+    create_arg.mDisplaySize[0] = getDisplaySize();
+    create_arg.mFrameBufferSize[1] = sead::Vector2i(0x356, 0x1e0);
+    create_arg.mDisplaySize[1] = getDisplaySize();
+
+    create_arg.mWorkHeapSize = 0xa00000;
+    create_arg.mDynamicTextureAllocSize = 0x7800000;
+    create_arg.mDynamicTextureHeapSize = 0x3c00000;
+    create_arg.mModelHeapSize = 0x400000;
+    create_arg.mMinBlockSize = 0x4000;
+    create_arg.mEnableGammaCorrect = true;
+    create_arg.mCreateScreenShotSystem = parameter->mDebugHeap != nullptr;
+    create_arg.mEnableDebugHeap = parameter->mEnableDebugHeap;
+    create_arg.mParticleWork = &sVfxConfig;
+    create_arg.mEnableParticleLinearDepth = true;
+    create_arg.mGpuParticleHeapSize = 0x500000;
+    create_arg.mEffectModelHeapSize = 0x24cccc;
+    create_arg.mFileIOCheckout = true;
+    create_arg.mModelWorkBufferSize = 0x60000;
+
+    sVfxConfig.mEmitterCount = 0x400;
+    sVfxConfig.mEmitterSetCount = 0x100;
+    sVfxConfig.mStripeSystemCount = 0x100;
+    sVfxConfig.mSuperStripeSystemCount = 0x40;
+    sVfxConfig.mResourceCount = 0x100;
+    sVfxConfig.mTempBufferWorkSize = 0xc0000;
+    sVfxConfig.mEmitterGroupCount = 0x100;
+
+    return new (heap) gsys::SystemTask(create_arg, arg);
 }
 
 }  // namespace ksys::gfx

@@ -71,8 +71,6 @@ SystemTask::CreateArg::CreateArg()
       mModelWorkHeapUnitCount(0), mModelWorkBufferSize(0x30000),
       mEnableBatchProcessStreamOut(true) {}
 
-SystemTask::CreateArg::~CreateArg() {}
-
 SystemTask::DetailNode::~DetailNode() {
     // The explicit base destruction makes this destructor user-provided, which is what forces the
     // compiler to emit the vtable pointer update the original performs; sead::hostio::Node's
