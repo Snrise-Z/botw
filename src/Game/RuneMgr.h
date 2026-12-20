@@ -51,7 +51,6 @@ public:
 
     /// Whether the rune's on-screen display is active.
     bool isRuneReady();
-
     /// Marks the currently selected rune as handled.
     void setHandled();
 
@@ -118,6 +117,9 @@ public:
 
     /// Whether the rune is active (aiming); bit 4 of the state flags.
     bool isScopeActive() const { return (mStateFlags & RuneActive) != 0; }
+
+    /// @return whether the telescope scope is currently active.
+    bool isTelescopeActive() const { return (mStateFlags & TelescopeActive) != 0; }
 
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:

@@ -1,14 +1,444 @@
 #include "Game/Actor/Player/actPlayerBase.h"
 
+#include <controller/seadController.h>
+#include <mc/seadCoreInfo.h>
+
 #include "Game/Actor/Player/actPlayer.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/System/actMotorcycleMgr.h"
+#include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
+#include "Game/RayCastHelper.h"
+#include "Game/RuneMgr.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/Attention/actAttention.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Event/evtEvent.h"
+#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectPlayer.h"
+#include "KingSystem/System/MaskController.h"
+#include "KingSystem/System/VFR.h"
 
 namespace uking::act {
 
 const f32 cPlayerCastRadius = 0.35f;
 const f32 cWaterFallClimbOffsetY = 1.4f;
 const u32 cYawIdxMask = 0xffffffff;
+
+/// Maximum horizontal distance the rideable actor may move in one frame for the player to be
+/// able to mount it.
+const f32 cMountAnimalMaxMoveDist = 5.27f;
+/// Stamina rate applied while slow motion is active. It is a plain global rather than a constant
+/// so that the compiler keeps the original's read from memory instead of folding it away.
+f32 cSlowTimeStaminaDeltaRate = 1.0f;
+/// Runestone id of the "remote bomb" rune variants selected by RuneMgr::isSelectedRune().
+const s32 cRuneRemoteBomb = 5;
+/// Number of frames the slow time requester stays active after a slow time was consumed.
+const f32 cSlowTimeRequesterDuration = 30.0f;
+
+// NON_MATCHING: only codegen differences -- register allocation and branch layout; the
+// destructor of the accessor is emitted at a different point.
+bool PlayerBase::isRidingMotorcycle() {
+    auto* ride_info = getRideInfo();
+    if (!ride_info || !(ride_info->mRideState & 1))
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&ride_info->mRiddenActorLink, &accessor))
+        return false;
+
+    // 0xb is the animal type of the Master Cycle Zero.
+    return accessor.getRiddenAnimalTypeMaybe() == 0xb;
+}
+
+void PlayerBase::clearSlowTimeRequester() {
+    mSlowTimeRequesterLock.lock();
+    mSlowTimeRequested = false;
+    mAttentionTargetLink.reset();
+    mSlowTimeRequesterName = "";
+    mSlowTimeRequesterLock.unlock();
+}
+
+// NON_MATCHING: only codegen differences -- the argument checks are emitted in a different order
+// and the link is copied with the temporaries arranged differently.
+bool PlayerBase::getSlowTimeRequesterLink(ksys::act::BaseProcLink* out) const {
+    if (!out)
+        return false;
+    if (!(mPlayerFlags0 & 0x4000))
+        return false;
+
+    *out = mAttentionTargetLink;
+    return true;
+}
+
+void PlayerBase::setNewPlayerMtx(const sead::Matrix34f& mtx) {
+    mNewPlayerMtxLock.lock();
+    mNewPlayerMtx = mtx;
+    mStateLock.lock();
+    mStateFlags2 |= 0x80;
+    mStateLock.unlock();
+    mNewPlayerMtxLock.unlock();
+}
+
+void PlayerBase::addPendingLifeDelta(s32 delta) {
+    const s32 core = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+    mPendingLifeDelta[core] += delta;
+}
+
+void PlayerBase::addPendingLifeDeltaMaxLife() {
+    const f32 max_life = static_cast<f32>(PlayerInfo::instance()->getMaxLifeFromPlayerActor());
+    const s32 core = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+    mPendingLifeDelta[core] =
+        static_cast<s32>(max_life + static_cast<f32>(mPendingLifeDelta[core]));
+}
+
+s32 PlayerBase::getStaminaTiredState(f32 threshold) const {
+    if (threshold < 0.0f)
+        threshold = PlayerInfo::instance()->getStaminaCurrentMax();
+
+    const f32 tired_value = getParam()->getRes().mGParamList->getPlayer()->mEnergyTiredValue.ref();
+    if (threshold > tired_value)
+        return 0;
+    return threshold > 0.0f ? 1 : 2;
+}
+
+void PlayerBase::addPendingStaminaDeltaPerFrame(f32 delta, bool ignore_slow_time) {
+    f32 value = delta * (1.0f / 30.0f);
+    if (!ignore_slow_time && ksys::VFR::instance()->isSlowTimeActive())
+        value *= cSlowTimeStaminaDeltaRate;
+
+    const s32 core = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+    mPendingStaminaDelta[core] += value;
+}
+
+void PlayerBase::addStaminaDelta(f32 delta) {
+    const s32 core = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+    mPendingStaminaDelta[core] += delta;
+}
+
+void PlayerBase::addPendingStaminaDeltaMaxStamina() {
+    const f32 max_stamina = PlayerInfo::instance()->getMaxStamina();
+    const s32 core = static_cast<s32>(sead::CoreInfo::getCurrentCoreId());
+    mPendingStaminaDelta[core] += max_stamina;
+}
+
+void PlayerBase::setModelOpacityDirtyMaybe() {
+    mModelOpacityLock.lock();
+    mModelOpacityDirty = true;
+    mModelOpacityLock.unlock();
+}
+
+void PlayerBase::requestAlignToRiderAttachBoneViaIPlayer() {
+    mRiderAlignLock.lock();
+    mRequestAlignToRiderAttachBone = true;
+    mRiderAlignLock.unlock();
+}
+
+// NON_MATCHING: only codegen differences -- the compiler computes the result first and then
+// selects between the two return values instead of branching to a shared return.
+s32 PlayerBase::getAttackCutType() {
+    if (!(mPlayerFlags4 & 0x8000))
+        return 0;
+
+    if (mEquippedWeaponCutTypeMaybe == 0)
+        return 1;
+
+    if (!isHoldingKatana())
+        return 0;
+
+    return 2;
+}
+
+void PlayerBase::clearStatusEffectValues(bool keep_extra_life_and_energy) {
+    mItemStatusEffectLock.lock();
+
+    mItemClimbVelRate = 0.0f;
+    mItemClimbVelTime = 0.0f;
+    mItemSwimVelRate = 0.0f;
+    mItemSwimVelTime = 0.0f;
+    mItemVelRate = 0.0f;
+    mItemVelTime = 0.0f;
+    if (!keep_extra_life_and_energy) {
+        mExtraEnergy = 0.0f;
+        mExtraEnergyTime = 0.0f;
+        mExtraLife = 0;
+        mExtraLifeTime = 0.0f;
+    }
+
+    mItemAttackRate = 0;
+    mItemAttackTime = 0.0f;
+    mItemDefenceRate = 0;
+    mItemDefenceTime = 0.0f;
+    mItemHotLevelAdd = 0;
+    mItemHotLevelAddTime = 0.0f;
+    mItemColdResistLevelAdd = 0;
+    mItemColdResistLevelAddTime = 0.0f;
+    mItemBurnLevelAdd = 0;
+    mItemBurnLevelAddTime = 0.0f;
+    mItemFreezeLevelAdd = 0;
+    mItemFreezeLevelAddTime = 0.0f;
+    mItemElectricLevelAdd = 0;
+    mItemElectricLevelAddTime = 0.0f;
+    mItemLightningLevelAdd = 0;
+    mItemLightningLevelAddTime = 0.0f;
+    mItemNoiseRate = 0;
+    mItemNoiseTime = 0.0f;
+
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemVel(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemVelRate = static_cast<f32>(rate);
+    mItemVelTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemSwimVel(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemSwimVelRate = static_cast<f32>(rate);
+    mItemSwimVelTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemClimbVel(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemClimbVelRate = static_cast<f32>(rate);
+    mItemClimbVelTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setExtraLife(s32 life, f32 time) {
+    mItemStatusEffectLock.lock();
+    mExtraLife = life;
+    mExtraLifeTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setExtraEnergy(f32 energy, f32 time) {
+    mItemStatusEffectLock.lock();
+    mExtraEnergy = energy;
+    mExtraEnergyTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemAttack(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemAttackRate = rate;
+    mItemAttackTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemDefence(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemDefenceRate = rate;
+    mItemDefenceTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemHotLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemHotLevelAdd = rate;
+    mItemHotLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemColdResistLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemColdResistLevelAdd = rate;
+    mItemColdResistLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemBurnLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemBurnLevelAdd = rate;
+    mItemBurnLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemFreezeLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemFreezeLevelAdd = rate;
+    mItemFreezeLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemElectricLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemElectricLevelAdd = rate;
+    mItemElectricLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemLightningLevelAdd(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemLightningLevelAdd = rate;
+    mItemLightningLevelAddTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setItemNoise(s32 rate, f32 time) {
+    mItemStatusEffectLock.lock();
+    mItemNoiseRate = rate;
+    mItemNoiseTime = time;
+    mItemStatusEffectLock.unlock();
+}
+
+void PlayerBase::setWarpEffectValue(f32 value) {
+    mWarpEffectValueLock.lock();
+    mWarpEffectValueDirty = true;
+    mWarpEffectValue = value;
+    mWarpEffectValueLock.unlock();
+}
+
+// NON_MATCHING: only codegen differences -- the original arranges the rune cancel checks as a
+// single block that shares the timer reset, and schedules the branches differently.
+void PlayerBase::cancelRunesAndItemsForEvent() {
+    if (ksys::VFR::instance()->isSlowTimeActive() && !(mPlayerFlags7 & 0x80))
+        stopSlowTime();
+
+    // The rune/item state is already cancelled for this frame.
+    if (mPlayerFlags7 & 0x10)
+        return;
+
+    if (isRidingHorse()) {
+        auto* ride_info = getRideInfo();
+        if (!ride_info->mRiddenActorLink.isAccessingSpecifiedProcUnsafe(ride_info->mOwner)) {
+            auto* actor = sead::DynamicCast<ksys::act::Actor>(
+                ride_info->mRiddenActorLink.getProc(nullptr, ride_info->mOwner));
+            if (actor) {
+                auto* ride_link = actor->getRiderLink();
+                if (ride_link)
+                    ride_link->mFlags |= 8;
+            }
+        }
+    }
+
+    if (getASList()->getCurrentASName(1, 1) == "ItemBombReady") {
+        if (mIsRemoteBombSquareActive) {
+            if (RuneMgr::instance()->isRemoteBombAlive(1))
+                RuneMgr::instance()->removeRemoteBomb(1);
+            mIsRemoteBombSquareActive = false;
+        }
+        if (mIsRemoteBombRoundActive) {
+            if (RuneMgr::instance()->isRemoteBombAlive(0))
+                RuneMgr::instance()->removeRemoteBomb(0);
+            mIsRemoteBombRoundActive = false;
+        }
+    }
+
+    auto* rune_mgr = RuneMgr::instance();
+    if (rune_mgr->isTelescopeActive()) {
+        rune_mgr->cancelRuneScopeState(this);
+        mSlowTimeRequesterTimer.reset(cSlowTimeRequesterDuration);
+        return;
+    }
+    if (rune_mgr->isScopeActive() && rune_mgr->isSelectedRune(cRuneRemoteBomb)) {
+        rune_mgr->cancelRuneActiveState(this);
+        mSlowTimeRequesterTimer.reset(cSlowTimeRequesterDuration);
+        return;
+    }
+
+    auto* event = ksys::evt::Manager::instance()->getActiveEvent();
+    if ((mStateFlags & 0x20000) && event != nullptr && (event->getFlagsDirect() & 0x80000000))
+        return;
+
+    if ((mPlayerFlags4 & 0x80000000) && (mPlayerStateFlags & 0x80) && (mIsInAir & 1)) {
+        mIsSlowTimeRequesterActiveMaybe = true;
+        return;
+    }
+
+    if (getASList()->getCurrentASName(1, 1) == "ParaEquipOff" ||
+        (isParagliderOut() && (mIsInAir & 1))) {
+        mIsSlowTimeRequesterActiveMaybe = true;
+    }
+
+    if ((mPlayerFlags5 & mIsInAir) & 1) {
+        mIsSlowTimeRequesterActiveMaybe = true;
+        return;
+    }
+
+    if (!(mIsInAir & 1) && !isRidingHorse() && !isClimbing() && !isOnLadder() && !isSwimming() &&
+        !(mPlayerFlags3 & 0x100)) {
+        sead::Vector3f start = mWaterFallBasePos;
+        start.y += 0.5f;
+        sead::Vector3f end = mWaterFallBasePos;
+        end.y -= 3.5f;
+        if (uking::act::rayCastSimple(start, end, nullptr, nullptr, nullptr, 0.5f))
+            mSlowTimeRequesterCooldownTimer.reset(cSlowTimeRequesterDuration);
+    }
+
+    if (mPlayerFlags & 0x200000) {
+        releaseCarriedObject(true);
+        mSlowTimeRequesterTimer.reset(1.0f);
+    }
+}
+
+// NON_MATCHING: only codegen differences -- the accessor destructor runs before the velocity check
+// in the original.
+bool PlayerBase::canMountAnimalMaybe() {
+    if (!isRidingHorse() || getRiddenHorseGear() > 2)
+        return false;
+
+    if (getRiddenAnimalType() != 0xb)
+        return false;
+
+    {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (!ksys::act::acquireActor(&getRideInfo()->mRiddenActorLink, &accessor))
+            return false;
+
+        const sead::Vector3f& vel = ksys::act::acc::getVelocity(accessor);
+        const f32 speed_sq = vel.x * vel.x + vel.z * vel.z;
+        const f32 max_move_dist = cMountAnimalMaxMoveDist / 30.0f;
+        if (speed_sq > max_move_dist * max_move_dist)
+            return false;
+    }
+
+    ksys::act::ActorLinkConstDataAccess target;
+    if (!ksys::act::Attention::instance()->getAttentionTargetActor(
+            static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0, &target))
+        return false;
+    if (!target.isNPCProfile())
+        return false;
+
+    return ksys::act::Attention::instance()->getAttentionTargetActionCode(
+               static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0) == 0x1830000;
+}
+
+// NON_MATCHING: only codegen differences -- register allocation and the placement of the
+// accessor destructor and of the early exits.
+bool PlayerBase::canStartEvent() {
+    if (isRidingHorse()) {
+        auto* ride_info = getRideInfo();
+        if (!ride_info->mRiddenActorLink.isAccessingSpecifiedProcUnsafe(ride_info->mOwner)) {
+            auto* actor = sead::DynamicCast<ksys::act::Actor>(
+                ride_info->mRiddenActorLink.getProc(nullptr, ride_info->mOwner));
+            if (actor) {
+                auto* ride_link = actor->getRiderLink();
+                if (ride_link && (ride_link->mFlags & 0x28))
+                    return false;
+            }
+        }
+    }
+
+    auto* motorcycle_mgr = MotorcycleMgr::instance();
+    if (motorcycle_mgr != nullptr && motorcycle_mgr->isMotorcycleActive() &&
+        motorcycle_mgr->hasMotorcycle())
+        return false;
+
+    if (mIsSlowTimeRequesterActiveMaybe)
+        return false;
+
+    const f32 epsilon = 1.1920929e-07f;
+    if (mSlowTimeRequesterTimer.value > epsilon)
+        return false;
+    return mSlowTimeRequesterCooldownTimer.value <= epsilon;
+}
 
 void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x,
                                  const uintptr_t& y) {
