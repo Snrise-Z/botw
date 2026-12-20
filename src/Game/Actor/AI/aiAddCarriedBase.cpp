@@ -2,7 +2,8 @@
 
 namespace uking::ai {
 
-AddCarriedBase::AddCarriedBase(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
+AddCarriedBase::AddCarriedBase(const InitArg& arg)
+    : ksys::act::ai::Ai(arg), mConstraint(getActor()) {}
 
 AddCarriedBase::~AddCarriedBase() = default;
 
