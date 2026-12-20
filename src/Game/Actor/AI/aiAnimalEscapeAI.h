@@ -20,6 +20,8 @@ protected:
     void calc_() override;
     virtual void changeToEscapeStartChild();
     virtual bool isInEscapeStartChild();
+    /// Adds the dynamic parameters the escape child needs to @a params.
+    virtual void addEscapeChildParams(ksys::act::ai::InlineParamPack* params);
 
     // static_param at offset 0xa8
     const int* mNumTimesAllowStuck_s{};
@@ -45,6 +47,9 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0x100
     bool* mIsUseTerritory_a{};
+    // FIXME: remove this once the escape/nav mesh state has been modelled
+    u8 _108[0x49];
 };
+KSYS_CHECK_SIZE_NX150(AnimalEscapeAI, 0x158);
 
 }  // namespace uking::ai

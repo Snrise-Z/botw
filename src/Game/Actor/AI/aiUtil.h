@@ -197,6 +197,9 @@ ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or an empty link if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLinkOrEmpty(ksys::act::Actor* actor);
 
+/// The empty link returned by the "or empty" target-link accessors when there is no target.
+extern ksys::act::BaseProcLink sEmptyTargetLink;
+
 /// Returns whether the hold time of @a root is over. The bool argument is unused by the original.
 /// The body (0x7100588164) has not been decompiled yet; only its signature is known.
 bool checkHoldTimeOver(SiteBossShootNormalArrowRoot* root, bool);
