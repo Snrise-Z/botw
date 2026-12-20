@@ -4,8 +4,6 @@ namespace uking::ai {
 
 GolemSleepTypeSelect::GolemSleepTypeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the original stores the class's vtable pointer at the start of the destructor
-// even though the base destructor overwrites it right away; that redundant store is elided here.
 GolemSleepTypeSelect::~GolemSleepTypeSelect() = default;
 
 bool GolemSleepTypeSelect::isFailed() const {
