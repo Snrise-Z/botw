@@ -49,6 +49,7 @@ namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
 class CharacterController;
+class MaterialMask;
 class RigidBody;
 class RayCast;
 enum class ContactLayerType;
@@ -1011,6 +1012,10 @@ bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 /// to its home position.
 /// The body (0x71002c64a0) has not been decompiled yet; only its signature is known.
 void calcPosOffsetPerpToHomeDir(sead::Vector3f* out, ksys::act::Actor* actor);
+
+/// Returns whether @a mask is a soil, sand or heavy sand material.
+/// The body (0x71006f1e70) has not been decompiled yet; only its signature is known.
+bool isMaterialSoilSandOrHeavySand(const ksys::phys::MaterialMask& mask);
 
 }  // namespace uking::act
 
