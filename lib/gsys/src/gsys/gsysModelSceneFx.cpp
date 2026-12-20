@@ -8,22 +8,99 @@
 #include <effect/aglFxNormalDrawer.h>
 #include <effect/aglFxRadialBlur.h>
 #include <effect/aglFxVolumeMask.h>
+#include <environment/aglEnvObjMgr.h>
 #include <heap/seadHeap.h>
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <sdw/aglShadowPrePass.h>
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 #include "KingSystem/Graphics/aglFxOfxBase.h"
+#include "gsys/gsysEffectModelDrawMgr.h"
+#include "gsys/gsysEffectRadialBlurMgr.h"
+#include "gsys/gsysModel.h"
 #include "gsys/gsysModelRenderContext.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneContext.h"
 #include "gsys/gsysModelSceneShadow.h"
 #include "gsys/gsysOfxLensFlareRig.h"
+#include "gsys/gsysParticleScene.h"
 #include "gsys/gsysRenderBufferContext.h"
 
 namespace gsys {
 
 ModelSceneFx::CreateArg::CreateArg() : mNumViews(1) {}
+
+ModelSceneFx::ModelSceneFx() {}
+
+// NON_MATCHING: the loop-bound and loop-header loads are scheduled in a different order and use
+// different registers; the same rigs are cast and bound in the same order with the same calls.
+void ModelSceneFx::bind(Model* model) {
+    // Drops the hooks the model still has on the rigs before they bind to it again.
+    unbind(model);
+
+    if (mOfxMgr == nullptr)
+        return;
+
+    const s32 num_large_rigs = mEnvObjMgr->getObjectNum(OfxLargeLensFlareRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_large_rigs; ++i) {
+        // Every environment object of a rig type is a rig of that type, so the cast result is
+        // used directly, as the original does.
+        OfxLargeLensFlareRig* rig = sead::DynamicCast<OfxLargeLensFlareRig>(
+            mEnvObjMgr->getObject(OfxLargeLensFlareRig::sTypeInfo->id, i));
+        rig->bind(model);
+    }
+
+    const s32 num_rigs = mEnvObjMgr->getObjectNum(OfxLensFlareRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_rigs; ++i) {
+        OfxLensFlareRig* rig = sead::DynamicCast<OfxLensFlareRig>(
+            mEnvObjMgr->getObject(OfxLensFlareRig::sTypeInfo->id, i));
+        rig->bind(model);
+    }
+}
+
+void ModelSceneFx::unbind(Model* model) {
+    if (mOfxMgr == nullptr)
+        return;
+
+    const s32 num_large_rigs = mEnvObjMgr->getObjectNum(OfxLargeLensFlareRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_large_rigs; ++i) {
+        for (s32 unit_index = 0; unit_index < model->getUnits().size(); ++unit_index) {
+            OfxLargeLensFlareRig* rig = sead::DynamicCast<OfxLargeLensFlareRig>(
+                mEnvObjMgr->getObject(OfxLargeLensFlareRig::sTypeInfo->id, i));
+            mOfxLargeLensFlareResMgr->release(rig, model, unit_index);
+        }
+    }
+
+    const s32 num_rigs = mEnvObjMgr->getObjectNum(OfxLensFlareRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_rigs; ++i) {
+        for (s32 unit_index = 0; unit_index < model->getUnits().size(); ++unit_index) {
+            OfxLensFlareRig* rig = sead::DynamicCast<OfxLensFlareRig>(
+                mEnvObjMgr->getObject(OfxLensFlareRig::sTypeInfo->id, i));
+            mOfxLensFlareResMgr->release(rig, model, unit_index);
+        }
+    }
+}
+
+void ModelSceneFx::calc(ParticleScene* particle_scene) {
+    if (mRadialBlur != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::RadialBlur)) {
+        particle_scene->mEffectRadialBlurMgr->setRadialBlur(particle_scene, *mRadialBlur);
+        mRadialBlur->calc();
+    }
+
+    if (mCloud != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud) &&
+        mCloud->isEnable()) {
+        mCloud->setCloudTexScale(mCloudTexScale);
+        mCloud->calc();
+    }
+}
+
+bool ModelSceneFx::isCloudEnabled() const {
+    if (mCloud == nullptr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Cloud))
+        return false;
+    return mCloud->isEnable();
+}
 
 static_assert(sizeof(OfxRig<OfxLensFlareImpl>::OfxObj) == 0x28, "OfxObj size mismatch");
 static_assert(sizeof(OfxRig<OfxLensFlareImpl>::OfxHook) == 0x50, "OfxHook size mismatch");

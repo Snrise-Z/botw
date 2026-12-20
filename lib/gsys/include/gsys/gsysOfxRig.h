@@ -12,7 +12,11 @@
 
 namespace agl {
 class DrawContext;
+
+namespace fx {
+class OccludedEffectMgr;
 }
+}  // namespace agl
 
 namespace sead {
 class Heap;
@@ -88,7 +92,8 @@ private:
     agl::utl::Parameter<s32> mPresetIndex;           // 0x278
     agl::utl::Parameter<sead::Vector3f> mOffset;     // 0x298
     agl::utl::Parameter<sead::Vector3f> mDirection;  // 0x2c0
-    u8 _2e8[0x2f0 - 0x2e8] = {};                     // 0x2e8
+    /// The manager the rig takes its occluded effects from.
+    agl::fx::OccludedEffectMgr* mpOfxMgr = nullptr;  // 0x2e8
 };
 
 }  // namespace gsys
