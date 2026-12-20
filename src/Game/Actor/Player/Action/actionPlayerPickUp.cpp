@@ -1,8 +1,7 @@
 #include "Game/Actor/Player/Action/actionPlayerPickUp.h"
 
-#include <prim/seadRuntimeTypeInfo.h>
-
 #include "Game/Actor/Player/actPlayer.h"
+#include "Game/Actor/actCombatActor.h"
 #include "Game/Actor/actWeapon.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -11,6 +10,15 @@
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 
 namespace uking::action {
+
+namespace {
+/// The player is a combat actor in the original class hierarchy, which is not modelled yet: our
+/// PlayerBase derives from Actor directly. All actor classes start at offset 0, so the cast is a
+/// no-op.
+uking::act::CombatActor* asCombatActor(uking::act::Player* player) {
+    return reinterpret_cast<uking::act::CombatActor*>(player);
+}
+}  // namespace
 
 PlayerPickUp::PlayerPickUp(const InitArg& arg) : PlayerAction(arg) {}
 
@@ -128,7 +136,8 @@ void PlayerPickUp::calc_() {
                         uking::act::getPlayerSwordSlotIndex(player));
                     if (sead::DynamicCast<uking::act::Weapon>(weapon))
                         player->switchEquipment("Weapon_Default_Right", 30, -1);
-                    player->resetEquippedWeaponLink(0);
+                    asCombatActor(static_cast<uking::act::Player*>(mActor))
+                        ->resetEquippedWeaponLink(0);
                 }
             } else if (uking::act::Weapon::getWeaponType(accessor) == 1 ||
                        uking::act::Weapon::getWeaponType(accessor) == 2) {
@@ -136,7 +145,7 @@ void PlayerPickUp::calc_() {
                     uking::act::getPlayerShieldSlotIndex(player));
                 if (sead::DynamicCast<uking::act::Weapon>(weapon))
                     player->switchEquipment("Weapon_Default_Left", 30, -1);
-                player->resetEquippedWeaponLink(1);
+                asCombatActor(static_cast<uking::act::Player*>(mActor))->resetEquippedWeaponLink(1);
             }
         } else if (uking::act::Weapon::getWeaponType(accessor) == 3) {
             auto* player = static_cast<uking::act::Player*>(mActor);
@@ -151,7 +160,7 @@ void PlayerPickUp::calc_() {
                     uking::act::getPlayerSwordSlotIndex(player));
                 if (sead::DynamicCast<uking::act::Weapon>(weapon))
                     player->switchEquipment("Weapon_Default_Right", 30, -1);
-                player->resetEquippedWeaponLink(0);
+                asCombatActor(static_cast<uking::act::Player*>(mActor))->resetEquippedWeaponLink(0);
                 player->mEquippedWeaponCutTypeMaybe = -1;
             } else if (cutType == 0) {
                 player->mEquipmentTypeName.copy(player->getEquipmentTypeName(1));
@@ -165,7 +174,7 @@ void PlayerPickUp::calc_() {
                     uking::act::getPlayerShieldSlotIndex(player));
                 if (sead::DynamicCast<uking::act::Weapon>(weapon))
                     player->switchEquipment("Weapon_Default_Left", 30, -1);
-                player->resetEquippedWeaponLink(1);
+                asCombatActor(static_cast<uking::act::Player*>(mActor))->resetEquippedWeaponLink(1);
             }
             player->mEquipmentTypeName.copy(player->getEquipmentTypeName(1));
             player->getWeapons()->setSlotActive(0, false);

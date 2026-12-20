@@ -127,10 +127,6 @@ public:
     /// value of the "equipment type" fields such as mEquipmentTypeName.
     sead::SafeString& getEquipmentTypeName(s32 slot);
 
-    /// Resets the link to the weapon equipped in the given slot. Declared here because PlayerBase
-    /// replicates CombatActor's layout without deriving from it.
-    void resetEquippedWeaponLink(s32 slot);
-
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is wearing a dyed armor.
