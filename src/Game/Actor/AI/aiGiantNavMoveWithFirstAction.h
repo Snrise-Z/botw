@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void startMove() override;
 };
 
 }  // namespace uking::ai

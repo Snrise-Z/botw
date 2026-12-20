@@ -215,6 +215,8 @@ target_sources(uking PRIVATE
     actDebugFinder.cpp
     actDebugFinder.h
     actDebugModelMgr.h
+    actEventTag.cpp
+    actEventTag.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp

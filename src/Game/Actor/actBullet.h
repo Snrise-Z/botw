@@ -32,6 +32,10 @@ public:
     /* 0xbe0 */ u8 _be0[0x114];
     /// Bit 0x20 is set while the player hit by this bullet is in a damage or death action.
     /* 0xcf4 */ u16 mFlags = 0;
+    /* 0xcf6 */ u8 _cf6[0x6];
+    /// The "BaseAttackPowerRatio" of the bow that shot this bullet (see
+    /// Weapon::getBowBaseAttackPowerRatio); Explode scales the explosion power by it.
+    /* 0xcfc */ f32 mBowBaseAttackPowerRatio{};
 };
 
 }  // namespace uking::act

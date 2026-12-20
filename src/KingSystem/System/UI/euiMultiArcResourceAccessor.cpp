@@ -53,6 +53,15 @@ void MultiArcResourceAccessor::attachArchive(void* data, nn::gfx::ResTextureFile
     mArchives.insert(mArchives.begin(), *link);
 }
 
+bool MultiArcResourceAccessor::isArchiveAttached(void* data) {
+    for (ArchiveLink& link : mArchives) {
+        if (link.mExtractor.GetArchiveData() == data)
+            return true;
+    }
+
+    return false;
+}
+
 // NON_MATCHING: the loop is rotated: the node advance is emitted at the bottom of the loop and
 // the first node is tested in the entry block; the calls and the order of the checks are identical.
 void MultiArcResourceAccessor::RegisterTextureViewToDescriptorPool(

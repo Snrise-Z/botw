@@ -16,7 +16,10 @@ public:
     explicit MessageSenderEnemyNotice(ksys::act::Actor& actor)
         : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderEnemyNotice() override;
+    // NON_MATCHING: the compiler materialises one extra address for the two payload links instead
+    // of deriving it from the pointer-advancing store; the reset calls and their order are
+    // identical. Codegen only.
+    ~MessageSenderEnemyNotice() override = default;
 
     void* getUserData() override { return &mTargetLink; }
 
@@ -36,12 +39,5 @@ private:
     static constexpr u32 cMessageType = 0x08000006;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderEnemyNotice, 0x58);
-
-// The destructor is defined in the header so that clang can inline it into the destructors of the
-// classes that embed the sender, like in the original. The translation unit that owns the vtable
-// expands it out of line so the standalone complete-object destructor is still emitted.
-#ifndef MESSAGE_SENDER_ENEMY_NOTICE_EMIT_OUT_OF_LINE_DTOR
-inline MessageSenderEnemyNotice::~MessageSenderEnemyNotice() = default;
-#endif
 
 }  // namespace uking::act

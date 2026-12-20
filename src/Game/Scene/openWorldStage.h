@@ -36,26 +36,6 @@ namespace uking {
 
 class OpenWorldStage;
 
-/// The richer stage interface used by the stages that implement a whole open world or a dungeon.
-/// It extends Stage with the lifecycle hooks that the open-world stage machinery calls.
-class OpenWorldStageBase : public Stage {
-public:
-    ~OpenWorldStageBase() override = default;
-
-    /// Runs right after init() has loaded the stage; @a receiver is the receiver that must be
-    /// enabled once the stage is ready. @a source is unused.
-    virtual void postInit(StageReceiver* receiver, StageReceiver* source) = 0;
-    virtual void preCalc() = 0;
-    virtual void calc() = 0;
-    virtual void postCalc() = 0;
-    virtual void unload() = 0;
-    /// Whether the stage is done unloading.
-    virtual bool unloadOk() = 0;
-    virtual void initForStageGen() = 0;
-    /// Called at the end of unload() to release the resources that must outlive the stage.
-    virtual void onGameOverMaybe() = 0;
-};
-
 /// Message transceiver embedded at the start of an OpenWorldStage. It owns the state machine and
 /// the adapter that receives messages for the stage.
 class OpenWorldStageTransceiver : public ksys::MessageTransceiverBase,
@@ -87,7 +67,7 @@ KSYS_CHECK_SIZE_NX150(OpenWorldStageTransceiver, 0xc8);
 
 /// The stage that runs the open world of the main field.
 class OpenWorldStage : public ksys::map::MapProperties,
-                       public OpenWorldStageBase,
+                       public Stage,
                        public OpenWorldStageTransceiver {
     SEAD_RTTI_OVERRIDE(OpenWorldStage, MapProperties)
 public:
@@ -100,17 +80,21 @@ public:
     bool getMapFileName(sead::BufferedSafeString& out, s32 column, s32 row) const override;
     void getMapSquareFromString(s32* column, s32* row, sead::SafeString& str) const override;
 
-    // OpenWorldStageBase
+    // Lifecycle hooks called by the open-world stage machinery.
     s32 getStageType() const override { return 0; }
     bool init(StageArg* arg) override;
-    void postInit(StageReceiver* receiver, StageReceiver* source) override;
-    void preCalc() override;
-    void calc() override;
-    void postCalc() override;
-    void unload() override;
-    bool unloadOk() override { return true; }
-    void initForStageGen() override;
-    void onGameOverMaybe() override;
+    /// Runs right after init() has loaded the stage; @a receiver is the receiver that must be
+    /// enabled once the stage is ready. @a source is unused.
+    virtual void postInit(StageReceiver* receiver, StageReceiver* source);
+    virtual void preCalc();
+    virtual void calc();
+    virtual void postCalc();
+    virtual void unload();
+    /// Whether the stage is done unloading.
+    virtual bool unloadOk() { return true; }
+    virtual void initForStageGen();
+    /// Called at the end of unload() to release the resources that must outlive the stage.
+    virtual void onGameOverMaybe();
 
     /// Whether the field is currently running its own state. The open-world stage never is.
     bool isFieldActive() const { return false; }
