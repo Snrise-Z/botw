@@ -192,6 +192,8 @@ target_sources(uking PRIVATE
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
   uiScreenFactory.h
+  uiScreenKologNum.cpp
+  uiScreenKologNum.h
   uiScreenMainHorse.cpp
   uiScreenMainHorse.h
   uiScreenMainScreen.cpp
