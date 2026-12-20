@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkASTrgEmitShockWaveAtEnter.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkASTrgEmitShockWaveAtEnter::ForkASTrgEmitShockWaveAtEnter(const InitArg& arg)
@@ -13,6 +15,10 @@ bool ForkASTrgEmitShockWaveAtEnter::init_(sead::Heap* heap) {
 
 void ForkASTrgEmitShockWaveAtEnter::enter_(ksys::act::ai::InlineParamPack* params) {
     ForkEmitShockWave::enter_(params);
+
+    sead::Matrix34f mtx = sead::Matrix34f::ident;
+    mtx.setTranslation(mActor->getMtx() * *mOffsetPos_s);
+    emitShockWaveActor(mtx);
 }
 
 void ForkASTrgEmitShockWaveAtEnter::leave_() {
@@ -26,6 +32,10 @@ void ForkASTrgEmitShockWaveAtEnter::loadParams_() {
 
 void ForkASTrgEmitShockWaveAtEnter::calc_() {
     ForkEmitShockWave::calc_();
+}
+
+bool ForkASTrgEmitShockWaveAtEnter::getEmitMtx(sead::Matrix34f* /*mtx*/) {
+    return false;
 }
 
 }  // namespace uking::action

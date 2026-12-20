@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Deletes the target actor of this action. Default does nothing; subclasses override it.
+    virtual void deleteTarget();
 };
 
 }  // namespace uking::action

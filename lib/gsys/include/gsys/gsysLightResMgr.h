@@ -22,6 +22,8 @@ public:
     void free(T* rig, Model* model, int index);
 
 private:
+    friend class ModelSceneGI;
+
     sead::PtrArray<LightRigObj<Light>> mFreeList;  // 0x8
     sead::PtrArray<LightRigObj<Light>> mUsedList;  // 0x18
     sead::CriticalSection mCS;                     // 0x28

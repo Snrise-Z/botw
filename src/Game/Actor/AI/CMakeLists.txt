@@ -1086,11 +1086,21 @@ target_sources(uking PRIVATE
   aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
   aiIsEnemySearchTargetFilter.h
   aiIsExplosivesEnemyAIActorFilter.h
-  aiIsPlacementAreaEnemy.cpp
-  aiIsPlacementAreaEnemy.h
-  aiIsPlayerActorFilter.h
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
+  aiIsPlacementAreaEnemy.cpp
+  aiIsPlacementAreaEnemy.h
+  aiIsPlayerActorFilter.cpp
+  aiIsPlayerActorFilter.h
+  aiIsPlayerEnemyNpcPreyOrHorseActorFilter.cpp
+  aiIsPlayerEnemyNpcPreyOrHorseActorFilter.h
+  aiIsPlayerOrExplosivesEnemyAIActorFilter.cpp
+  aiIsPlayerOrExplosivesEnemyAIActorFilter.h
+  aiIsPlayerOrNpcActorFilter.cpp
+  aiIsPlayerOrNpcActorFilter.h
+  aiIsPlayerOrRiddenHorseActorFilter.cpp
+  aiIsPlayerOrRiddenHorseActorFilter.h
+  aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.cpp
   aiIsPlayerPutWeaponOrRemoteBombSearchTargetFilter.h
   aiIsPressBreakByEnNpcActorFilter.cpp
   aiIsPressBreakByEnNpcActorFilter.h

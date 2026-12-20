@@ -35,6 +35,7 @@ public:
 
 private:
     friend class ModelScene;
+    friend class ModelSceneFx;
 
     /* 0x000 */ agl::utl::DebugTexturePage mDebugTexturePage;
     /* 0x240 */ u32 mViewNum;

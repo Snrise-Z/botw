@@ -4,6 +4,7 @@
 #include <container/seadBuffer.h>
 #include <container/seadPtrArray.h>
 #include <environment/aglEnvObjBuffer.h>
+#include <environment/aglEnvObjSet.h>
 #include <math/seadMatrix.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
@@ -36,7 +37,6 @@ public:
         CreateArg();
         virtual ~CreateArg();
 
-    private:
         u32 mNumViews;            // 0x08
         u32 mLightMapSizeSphere;  // 0x0c
         u32 mLightMapCube;        // 0x10

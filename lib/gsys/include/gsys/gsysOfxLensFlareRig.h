@@ -5,6 +5,8 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelRigRttiBase.h"
+#include "gsys/gsysOfxRig.h"
 
 namespace gsys {
 
@@ -20,11 +22,13 @@ public:
     static const agl::env::TypeInfo* sTypeInfo;
 };
 
-// TODO
-class OfxLensFlareRig {
+class OfxLensFlareRig : public OfxRig<OfxLensFlareImpl> {
 public:
+    SEAD_RTTI_OVERRIDE(OfxLensFlareRig, ModelRigRttiBase)
+
     static const agl::env::TypeInfo* sTypeInfo;
 };
+KSYS_CHECK_SIZE_NX150(OfxLensFlareRig, 0x2f0);
 
 /// The model-scene instance of the large lens flare occluded effect. It is the same as the
 /// ordinary lens flare except that the flare ring may hold a larger number of elements.
@@ -54,11 +58,5 @@ public:
     static const agl::env::TypeInfo* sTypeInfo;
 };
 KSYS_CHECK_SIZE_NX150(OfxLargeLensFlareImpl, 0x1518);
-
-// TODO
-class OfxLargeLensFlareRig {
-public:
-    static const agl::env::TypeInfo* sTypeInfo;
-};
 
 }  // namespace gsys

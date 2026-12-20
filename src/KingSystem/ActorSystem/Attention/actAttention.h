@@ -114,6 +114,10 @@ public:
     /// actor.
     void setAttentionTarget(const BaseProcLink* link);
 
+    /// Registers a flag the attention system polls to decide whether the player may act on the
+    /// current target; pass nullptr to clear it.
+    void setTargetActionEnabled(bool* enabled);
+
     /// Returns whether the attention system is currently pointing at an actor whose action code
     /// is @p action_code.
     bool isCurrentAttActionCode(AttActionCode action_code);
