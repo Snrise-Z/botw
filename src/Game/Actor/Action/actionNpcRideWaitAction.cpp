@@ -14,6 +14,8 @@ namespace uking::action {
 NpcRideWaitAction::NpcRideWaitAction(const InitArg& arg)
     : NPCWaitAction(arg), mGearSpeed_d(nullptr), mGearSpeed(0.0f) {}
 
+// NON_MATCHING: the base destructor is defined out-of-line, so the compiler emits a tail call to
+// it instead of inlining the whole destructor chain; the behaviour is identical.
 NpcRideWaitAction::~NpcRideWaitAction() = default;
 
 bool NpcRideWaitAction::init_(sead::Heap* heap) {

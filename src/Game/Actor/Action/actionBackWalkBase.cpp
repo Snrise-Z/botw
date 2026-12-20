@@ -4,6 +4,8 @@ namespace uking::action {
 
 BackWalkBase::BackWalkBase(const InitArg& arg) : ActionEx(arg) {}
 
+BackWalkBase::~BackWalkBase() = default;
+
 void BackWalkBase::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionEx::enter_(params);
 }
