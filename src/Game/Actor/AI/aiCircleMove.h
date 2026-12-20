@@ -27,6 +27,12 @@ public:
     virtual void calcCirclePos(f32 angle, f32 radius, sead::Vector3f* pos);
 
 protected:
+    void calc_() override;
+
+    /// Moves the actor to the next position on the circle. The direction the actor travels in is
+    /// only re-decided unless @a keep_dir is set.
+    void moveToNextCirclePos(bool keep_dir);
+
     // static_param at offset 0x38
     const int* mDirection_s{};
     // static_param at offset 0x40
@@ -35,10 +41,12 @@ protected:
     const float* mRadiusMargin_s{};
     // static_param at offset 0x50
     const float* mSpeed_s{};
+    /// The angle of the actor's current position on the circle.
     // 0x58
-    f32 _58{};
+    f32 mAngle{};
+    /// The direction the actor travels around the circle in: 1 or -1.
     // 0x5c
-    f32 _5c{1.0f};
+    f32 mDirectionSign{1.0f};
 };
 
 }  // namespace uking::ai

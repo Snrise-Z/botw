@@ -52,6 +52,8 @@ public:
         PreparingDelete = 1 << 10,
         /// Set while the actor is frozen solid (e.g. by FreezedInIce).
         Frozen = 1 << 11,
+        /// Set by refreshEffects when the actor is inside a sound shielding area.
+        InSoundShieldingArea = 1 << 14,
         /// Set by the constructor and cleared for actors whose sound setup reports no indoor
         /// occlusion.
         IndoorOcclusion = 1 << 15,
