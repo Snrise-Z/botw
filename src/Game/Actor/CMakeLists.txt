@@ -38,6 +38,8 @@ target_sources(uking PRIVATE
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
   actBoneLookAtTracker.h
+  actBoneOffsetActorBind.cpp
+  actBoneOffsetActorBind.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
@@ -130,7 +132,6 @@ target_sources(uking PRIVATE
   actNpcShopData.cpp
   actObserverContactLayer.h
   actOctarockFormChangeUnit.h
-  actOffsetActorBind.cpp
   actOffsetActorBind.h
   actOnGroundContact.h
   actPartsVacuumHelper.h

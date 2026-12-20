@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
-#include "Game/Actor/actOffsetActorBind.h"
+#include "Game/Actor/actBoneOffsetActorBind.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
