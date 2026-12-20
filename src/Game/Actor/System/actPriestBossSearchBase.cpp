@@ -2,7 +2,7 @@
 
 #include <random/seadGlobalRandom.h>
 
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
