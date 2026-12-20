@@ -16,9 +16,14 @@
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace agl::cull {
+class ViewFrustumCulling;
+}
+
 namespace gsys {
 
 class GBuffer;
+class GPUStressAnalyzer;
 
 /// Holds the render buffers and textures that are used to render one scene.
 class RenderBufferContext : public sead::hostio::Node {
@@ -261,6 +266,13 @@ public:
 
     /// Allocates a screen buffer context and a G-Buffer for each of the given screen buffers.
     void initialize(s32 screen_buffer_num, sead::Heap* heap, sead::Heap* heap2);
+
+    /// Sets up the screen buffer that is drawn for the given view index from its render buffer,
+    /// viewport and view frustum and starts the frame it produces. The flags and the optional GPU
+    /// stress analyzer select how the buffer is set up.
+    void update(s32 view_index, const agl::RenderBuffer& render_buffer,
+                const sead::Viewport& viewport, const agl::cull::ViewFrustumCulling* culling,
+                u32 flags, const GPUStressAnalyzer* analyzer);
 
     /// Allocates the depth and colour targets of the screen buffer that is drawn for the given
     /// view index and clears it. The flags select which of the colour and depth targets are

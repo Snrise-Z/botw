@@ -35,6 +35,9 @@ public:
     void freeDynamic_();
     void bind_(agl::DrawContext* draw_context);
 
+    /// The render buffer that draws into this layer texture.
+    const agl::RenderBuffer& getRenderBuffer() const { return mRenderBuffer; }
+
 protected:
     agl::RenderBuffer mRenderBuffer;              // 0x020
     agl::RenderTargetColor mRenderTargetColor;    // 0x088
