@@ -113,10 +113,9 @@ void AssassinBossEscapeFromTarget::updateEscapeTargetPos() {
     SimpleEscapeFromTarget::updateEscapeTargetPos();
 }
 
-// NON_MATCHING: the compiler negates the escape direction through the rotation angle instead of
-// negating the direction vector when the dot product is positive, keeps the sign in a general
-// register instead of converting it to a float first, and orders the normalization temporaries
-// differently. The calls, comparisons and stored values are identical.
+// NON_MATCHING: the vector that is rotated is the computed perpendicular escape direction, which
+// the compiler keeps in registers; only the register assignment and the scheduling of the pair
+// stores differ. The calls, comparisons and stored values are identical.
 void AssassinBossEscapeFromTarget::calcEscapeDir(sead::Vector3f* dir) {
     const sead::Vector3f actor_pos = getActor()->getMtx().getTranslation();
 
@@ -154,7 +153,8 @@ void AssassinBossEscapeFromTarget::calcEscapeDir(sead::Vector3f* dir) {
 
     sead::Matrix33f mtx;
     mtx.makeR(sead::Vector3f(0.0f, sead::Mathf::deg2rad(angle), 0.0f));
-    dir->rotate(mtx);
+    escape_dir.rotate(mtx);
+    *dir = escape_dir;
 }
 
 // NON_MATCHING: the compiler merges the actor position components into a pair store and assigns
