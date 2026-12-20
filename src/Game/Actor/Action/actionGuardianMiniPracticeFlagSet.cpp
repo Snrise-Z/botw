@@ -3,7 +3,7 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
-#include "KingSystem/Sound/sndBgmGroup.h"
+#include "KingSystem/Sound/sndTutorialDungeonBgmGroup.h"
 
 namespace uking::action {
 

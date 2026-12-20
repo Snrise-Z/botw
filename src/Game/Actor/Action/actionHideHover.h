@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actActorPhysicsState.h"
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"

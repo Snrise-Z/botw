@@ -5,6 +5,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
+#include "Game/Actor/actActorPhysicsState.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actOnGroundContact.h"
 #include "Game/Actor/actRagdollBody.h"
@@ -563,16 +564,6 @@ void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 /// Makes @a actor's target body contact layer query-only.
 /// The body (0x71007a397c) has not been decompiled yet; only its signature is known.
 void setTgtBodyContactLayerSensorQueryOnly(ksys::act::Actor* actor);
-
-/// State saved by disableActorPhysicsAndTargeting so that restoreActorPhysicsAndTargeting can
-/// undo the change.
-struct ActorPhysicsState {
-    /* 0x00 */ ksys::phys::MotionType mMotionType = ksys::phys::MotionType::Fixed;
-    /* 0x04 */ u32 mLifeGageState = 0;
-    /* 0x08 */ bool mIgnoreImpulses = false;
-    /* 0x09 */ bool mEffectsDisabled = true;
-    /* 0x0a */ bool mStepUp = true;
-};
 
 /// Disables @a actor's physics and targeting, saving the state that was changed into @a state.
 /// The body (0x710072bb70) has not been decompiled yet; only its signature is known.
