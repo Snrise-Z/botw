@@ -17,7 +17,7 @@ public:
     BeamActorLink() = default;
 
     /// Number of owners that reference this link.
-    u32 mRefCount = 0;  // 0x18
+    s32 mRefCount = 0;  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(BeamActorLink, 0x20);
 
