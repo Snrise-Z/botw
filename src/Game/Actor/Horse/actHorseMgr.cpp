@@ -11,6 +11,8 @@
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
+#include "KingSystem/System/PlayReportMgr.h"
+#include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::act {
 
@@ -845,6 +847,336 @@ const char* HorseMgr::getActiveHorseSaddleName() {
             entry.familiarity <= 1.0f) ?
                entry.saddle_name :
                nullptr;
+}
+
+// NON_MATCHING: the stack frame layout differs, the empty-string comparisons are folded to zero
+// tests, the familiarity bounds are checked in the opposite order and the amiibo copy reloads the
+// null character; every call, written value and control flow matches.
+void HorseMgr::onActiveHorseCreated(HorseBase* horse) {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 9;
+    if (mFlags.isOnBit(bit)) {
+        HorseEntry entry;
+        if (readHorseEntryFromParam(&entry, mOwnedHorseIndex)) {
+            const bool valid = entry.actor_name[0] != '\0' && entry.user_name[0] != '\0' &&
+                               entry.reins_name[0] != '\0' && entry.saddle_name[0] != '\0' &&
+                               entry.mane_name[0] != '\0' && entry.familiarity <= 1.0f &&
+                               entry.familiarity >= 0.0f && entry.collar_type >= 0 &&
+                               entry.foot_type >= 0;
+            if (valid) {
+                horse->mAmiiboUidHash.copy(sead::SafeString(entry.amiibo_uid_hash));
+                horse->setFamiliarity(entry.familiarity);
+                horse->mCollarType = entry.collar_type;
+                horse->mFootType = entry.foot_type;
+            }
+        }
+
+        if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
+            placement_mgr && placement_mgr->mPlacementActors) {
+            const f32 dist = ksys::map::getActorTraverseDist(horse->getName(), 1.0f);
+            mActiveHorseTraverseDistSq = dist * dist;
+        }
+
+        mOwnedHorseLink.acquire(horse, false);
+    }
+
+    mFlags.resetBit(9);
+    mFlags.resetBit(10);
+    mActiveHorseLink.acquire(horse, false);
+}
+
+// NON_MATCHING: clang materialises the boolean result of the short-circuit expression with an
+// extra AND and lays the early return out on the other side of the branch; the calls and results
+// match.
+bool HorseMgr::isCreatingActiveHorse() {
+    if (!mActiveHorseHandle.isAllocatedOrFailed())
+        return false;
+    return !mActiveHorseHandle.isProcReady() && !mActiveHorseHandle.hasProcCreationFailed();
+}
+
+// NON_MATCHING: the HorseEntry default construction is folded, the empty-string comparison is
+// folded to a zero test, the familiarity bounds use signed condition codes and the separate
+// return-(-1) blocks are merged; every call, operand and result matches.
+s32 HorseMgr::resurrectHorse(s32 index) {
+    HorseEntry entry;
+    if (!readDeadHorseEntryFromGameData(&entry, index))
+        return -1;
+
+    if (entry.actor_name[0] == '\0' || entry.user_name[0] == '\0' || entry.reins_name[0] == '\0' ||
+        entry.saddle_name[0] == '\0' || entry.mane_name[0] == '\0')
+        return -1;
+
+    if (entry.familiarity > 1.0f || entry.familiarity < 0.0f || entry.collar_type < 0 ||
+        entry.foot_type < 0)
+        return -1;
+
+    const s32 new_index = compactAndCountRegisteredHorses();
+    if (static_cast<u32>(new_index) > 4)
+        return -1;
+
+    writeHorseEntry(&entry, new_index);
+    removeDeadHorseEntry(index);
+
+    ksys::PlayReportMgr::instance()->reportDebug("HorseResurrected",
+                                                 sead::SafeString(entry.actor_name));
+    return new_index;
+}
+
+// NON_MATCHING: the entry and bit-index stack slots are allocated differently and two commutative
+// bit-test operands are swapped; the loop, every call and every written value matches.
+void HorseMgr::removeDeadHorseEntry(s32 index) {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (!mFlags.isOnBit(bit) || static_cast<u32>(index) > 4)
+        return;
+
+    // Shift the remaining entries down to fill the freed slot.
+    for (s32 i = index; i < 5; ++i) {
+        HorseEntry entry;
+        if (i + 1 < 5)
+            readDeadHorseEntry(&entry, i + 1);
+        writeDeadHorseEntry(&entry, i);
+    }
+}
+
+bool HorseMgr::setOwnedHorseMane(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        return false;
+
+    setHorseEquipmentChangedFlag(accessor, true);
+    setHorseMane(accessor, name, heap);
+    return true;
+}
+
+void HorseMgr::buyOwnedHorseMane(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+        setHorseEquipmentChangedFlag(accessor, false);
+        setHorseMane(accessor, name, heap);
+    }
+}
+
+bool HorseMgr::setOwnedHorseReins(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        return false;
+
+    setHorseEquipmentChangedFlag(accessor, true);
+    setHorseReins(accessor, name, heap);
+    return true;
+}
+
+void HorseMgr::buyOwnedHorseReins(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+        setHorseEquipmentChangedFlag(accessor, false);
+        setHorseReins(accessor, name, heap);
+    }
+}
+
+bool HorseMgr::setOwnedHorseSaddle(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        return false;
+
+    setHorseEquipmentChangedFlag(accessor, true);
+    setHorseSaddle(accessor, name, heap);
+    return true;
+}
+
+void HorseMgr::buyOwnedHorseSaddle(const sead::SafeString& name, sead::Heap* heap) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+        setHorseEquipmentChangedFlag(accessor, false);
+        setHorseSaddle(accessor, name, heap);
+    }
+}
+
+// NON_MATCHING: the accessor and bit-index stack slots are allocated differently and the
+// bit-setting OR operands are swapped (a commutative operation); the calls, operands and results
+// match.
+bool HorseMgr::markOwnedHorseEquipmentChanged() {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        return false;
+
+    setHorseEquipmentChangedFlag(accessor, false);
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 2;
+    mFlags.setBit(bit);
+    return true;
+}
+
+// NON_MATCHING: the branch is laid out with the opposite polarity, the boolean is materialised
+// differently and the bit-test AND operands are swapped; the lock, calls and results match.
+bool HorseMgr::isFamiliarityChecked() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (static_cast<u32>(mOwnedHorseIndex) > 4)
+        return false;
+
+    bool value = false;
+    return ksys::gdt::Manager::instance()->getParam().get().getBool(
+               &value, "Horse_IsFamiliarityChecked", mOwnedHorseIndex) &&
+           value;
+}
+
+// NON_MATCHING: the operands of the bit-setting OR are swapped (a commutative operation); every
+// instruction and the results otherwise match.
+bool HorseMgr::setFamiliarityChecked() {
+    if (!mOwnedHorseLink.hasProc())
+        return false;
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 3;
+    mFlags.setBit(bit);
+    return true;
+}
+
+// NON_MATCHING: the actor position is loaded later and the radius product is scheduled
+// differently; every call, operand and result matches.
+bool HorseMgr::tryCallHorse(ksys::act::Actor* actor, f32 radius) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(&mOwnedHorseLink, &accessor))
+        return false;
+
+    if (tryStartHorseCall(reinterpret_cast<HorseCallState*>(mCallState), this, actor))
+        return true;
+
+    if (accessor.isStateCalc()) {
+        const sead::Matrix34f& horse_mtx = accessor.getActorMtx();
+        const sead::Matrix34f& actor_mtx = actor->getMtx();
+        const f32 dx = actor_mtx(0, 3) - horse_mtx(0, 3);
+        const f32 dz = actor_mtx(2, 3) - horse_mtx(2, 3);
+        if (dx * dx + dz * dz <= radius * radius) {
+            actor->sendMessageMaybe(*accessor.getMessageTransceiverId(),
+                                    ksys::MessageType(0x13800000), actor, true);
+            return true;
+        }
+    }
+
+    ksys::gdt::Manager::instance()->setS32(1, "Horse_UnreachableCause");
+    return false;
+}
+
+HorseBase* HorseMgr::getActiveHorse() {
+    auto* proc = mOwnedHorseLink.getProc(nullptr);
+    return sead::DynamicCast<HorseBase>(proc);
+}
+
+void HorseMgr::unregisterActiveHorseByActor(ksys::act::BaseProc* proc, bool flag, bool flag2,
+                                            s32 value) {
+    if (!proc)
+        return;
+    if (!mOwnedHorseLink.hasProcById(proc))
+        return;
+
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+    unregisterHorseSlot(mOwnedHorseIndex, flag, flag2, value);
+}
+
+// NON_MATCHING: the entry and bit-index stack slots are allocated differently, the empty-string
+// checks are folded to zero tests and the familiarity bounds are checked in the opposite order;
+// every call, operand and result matches.
+s32 HorseMgr::compactAndCountDeadHorseEntries() {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (!mFlags.isOnBit(bit))
+        return 5;
+
+    s32 num = 0;
+    for (s32 i = 0; i != 5; ++i) {
+        HorseEntry entry;
+        if (!readDeadHorseEntry(&entry, i))
+            continue;
+
+        const bool valid = entry.actor_name[0] != '\0' && entry.user_name[0] != '\0' &&
+                           entry.reins_name[0] != '\0' && entry.saddle_name[0] != '\0' &&
+                           entry.mane_name[0] != '\0' && entry.familiarity <= 1.0f &&
+                           entry.familiarity >= 0.0f && entry.collar_type >= 0 &&
+                           entry.foot_type >= 0;
+        if (!valid)
+            continue;
+
+        if (i != num)
+            writeDeadHorseEntry(&entry, num);
+        ++num;
+    }
+
+    return num;
+}
+
+// NON_MATCHING: the string literals are materialised slightly differently, the stack frame layout
+// differs and the bit-test AND operands are swapped (a commutative operation); every call,
+// operand and written value matches.
+void HorseMgr::writeDeadHorseEntry(const HorseEntry* entry, s32 index) const {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (!mFlags.isOnBit(bit))
+        return;
+
+    ksys::gdt::Manager::instance()->setStr64(entry->actor_name, "DeadHorse_ActorName", index);
+    ksys::gdt::Manager::instance()->setF32(entry->familiarity, "DeadHorse_Familiarity", index);
+    ksys::gdt::Manager::instance()->setS32(entry->collar_type, "DeadHorse_CollarType", index);
+    ksys::gdt::Manager::instance()->setS32(entry->foot_type, "DeadHorse_FootType", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->user_name, "DeadHorse_UserName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->reins_name, "DeadHorse_ReinsName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->saddle_name, "DeadHorse_SaddleName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->mane_name, "DeadHorse_ManeName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->amiibo_uid_hash, "DeadHorse_AmiiboUidHash",
+                                             index);
+    ksys::gdt::Manager::instance()->setS32(entry->ride_time_sec, "DeadHorse_RideTimeSec", index);
+    ksys::gdt::Manager::instance()->setS32(entry->dead_cause, "DeadHorse_DeadCause", index);
+}
+
+// NON_MATCHING: the HorseEntry default string construction is folded and the register and slot
+// allocation of the traverse-distance check differs; every call, operand and written value
+// matches.
+void HorseMgr::setRiddenHorseMaybe(ksys::act::Actor* actor) {
+    if (!actor) {
+        mRiddenHorseLink.reset();
+        return;
+    }
+
+    if (!actor->getRideable())
+        return;
+
+    if (mRiddenHorseLink.hasProcById(actor))
+        return;
+
+    mRiddenHorseLink.acquire(actor, false);
+
+    HorseEntry entry;
+    entry.actor_name = actor->getName().cstr();
+
+    if (auto* horse = sead::DynamicCast<HorseBase>(actor)) {
+        entry.mane_name = horse->getManeName().cstr();
+        entry.amiibo_uid_hash = horse->mAmiiboUidHash.cstr();
+        entry.familiarity = horse->getFamiliarity();
+        entry.collar_type = horse->mCollarType;
+        entry.foot_type = horse->mFootType;
+    }
+
+    writeHorseEntry(&entry, 5);
+
+    if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
+        placement_mgr && placement_mgr->mPlacementActors) {
+        const f32 dist = ksys::map::getActorTraverseDist(sead::SafeString(entry.actor_name), 1.0f);
+        mCreateHorseTraverseDistSq = dist * dist;
+    }
+}
+
+bool HorseMgr::isLinkedToActor(ksys::act::BaseProc* proc) const {
+    if (proc && mRiddenHorseLink.hasProcById(proc))
+        return true;
+    return false;
+}
+
+ksys::act::Actor* HorseMgr::getRiddenHorseActor() {
+    auto* proc = mRiddenHorseLink.getProc(nullptr);
+    return sead::DynamicCast<ksys::act::Actor>(proc);
 }
 
 }  // namespace uking::act

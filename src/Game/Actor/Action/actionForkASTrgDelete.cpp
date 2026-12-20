@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkASTrgDelete.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkASTrgDelete::ForkASTrgDelete(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,17 +14,19 @@ bool ForkASTrgDelete::init_(sead::Heap* heap) {
 }
 
 void ForkASTrgDelete::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
-void ForkASTrgDelete::leave_() {
-    ksys::act::ai::Action::leave_();
-}
+void ForkASTrgDelete::leave_() {}
 
 void ForkASTrgDelete::loadParams_() {}
 
 void ForkASTrgDelete::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (mActor->getASList()->invokeSequenceCallback(0x43, nullptr, 0, 0,
+                                                    &ksys::as::getASEventForFirstSlot, 0, true))
+        deleteTarget();
 }
+
+void ForkASTrgDelete::deleteTarget() {}
 
 }  // namespace uking::action

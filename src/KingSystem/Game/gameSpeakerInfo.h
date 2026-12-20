@@ -33,6 +33,9 @@ public:
         ksys::act::acquireActor(&mProcLink, accessor);
     }
 
+    /// Returns the proc link of the current speaker.
+    const ksys::act::BaseProcLink& getProcLink() const { return mProcLink; }
+
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x08
     sead::Vector3f mPosition;           // 0x18
