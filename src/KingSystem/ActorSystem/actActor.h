@@ -501,6 +501,9 @@ public:
     /// Emits the signals and the disappear effect that go with a deletion request.
     void emitSignalsOrDisappearEffectForDelete(DeleteReason reason);
 
+    /// Called when a delete request fails to go through. Does nothing in the original.
+    void failedDelete();
+
     /// Turns this actor into a pre-actor. @a type selects how the actor is deleted (0 to 3);
     /// @a reason is the delete reason to pass on. Returns whether the actor was removed.
     bool becomePreActor(s32 type, DeleteReason reason);
