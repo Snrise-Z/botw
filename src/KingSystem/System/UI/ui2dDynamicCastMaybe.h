@@ -28,7 +28,9 @@ T DynamicCastMaybe(Base* obj) {
 }  // namespace nn::ui2d
 
 namespace eui {
+class PictureEx;
 class TextBoxEx;
+class WindowEx;
 }  // namespace eui
 
 namespace nn::ui2d {
@@ -47,6 +49,11 @@ class TagProcessor;
 namespace nn::font {
 template <typename T>
 class TagProcessorBase;
+
+/// The layout code tests whether a pane is a picture or a window before deleting it; the
+/// out-of-line instantiations live in ui2dDynamicCastMaybe.cpp.
+extern template bool IsDerivedFrom<eui::PictureEx, nn::ui2d::Pane>(const nn::ui2d::Pane* obj);
+extern template bool IsDerivedFrom<eui::WindowEx, nn::ui2d::Pane>(const nn::ui2d::Pane* obj);
 }  // namespace nn::font
 
 namespace nn::ui2d {

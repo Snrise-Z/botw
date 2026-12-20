@@ -1,15 +1,19 @@
 #include "KingSystem/System/UI/euiLayoutEx.h"
 
+#include <container/seadSafeArray.h>
 #include <cstring>
 #include <devenv/seadEnvUtil.h>
 #include <gfx/nin/seadGraphicsNvn.h>
 #include <gfx/seadGraphics.h>
+#include <heap/seadFrameHeap.h>
+#include <heap/seadHeap.h>
 #include <math/seadMathCalcCommon.h>
 #include <new>
 #include <nn/font/font_ScalableFont.h>
 #include <nn/font/font_Util.h>
 #include <nn/ui2d/ui2d_Group.h>
 #include <nn/ui2d/ui2d_Layout.h>
+#include <nn/ui2d/ui2d_Material.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_ResExtUserDataList.h>
 
@@ -26,6 +30,7 @@
 #include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
 #include "KingSystem/System/UI/euiMultiFilterPictureEx.h"
 #include "KingSystem/System/UI/euiMultiFilterWindowEx.h"
+#include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiPartsEx.h"
 #include "KingSystem/System/UI/euiPictureEx.h"
 #include "KingSystem/System/UI/euiRootPane.h"
@@ -178,6 +183,77 @@ void LayoutEx::doInitializeDefalutAnimator_() {
             }
         }
     }
+}
+
+// NON_MATCHING: codegen only. The compiler inlines RegionID::fromText (the original calls an
+// out-of-line copy), so the region and language checks are ordered differently, and the register
+// allocation and stack slots differ throughout. The same user data is read, the same calls are
+// made and the same values are stored.
+nn::ui2d::Pane* LayoutEx::BuildPaneObj(nn::ui2d::BuildResultInformation* info,
+                                       nn::gfx::Device* device, u32 type, const void* res,
+                                       const void* res2, const nn::ui2d::BuildArgSet& args) {
+    const nn::ui2d::ResExtUserData* localize_target =
+        FindExtUserDataFromList(args.mExtUserDataList, "LocalizeReplaceTarget");
+
+    const nn::ui2d::ResExtUserData* localize_on = nullptr;
+    u8 material_count = 0;
+    sead::SafeArray<nn::ui2d::ResMaterial*, 9> saved_materials;
+
+    if (localize_target != nullptr) {
+        sead::RegionID region;
+        sead::RegionLanguageID language;
+        if (region.fromText(localize_target->getData())) {
+            if (region != sead::EnvUtil::getRegion())
+                return nullptr;
+        } else if (!sead::EnvUtil::getRegionLanguageFromString(&language,
+                                                               localize_target->getData()) ||
+                   language != sead::EnvUtil::getRegionLanguage()) {
+            return nullptr;
+        }
+
+        localize_on = FindExtUserDataFromList(args.mExtUserDataList, "LocalizeReplaceOn");
+
+        nn::ui2d::Pane* parent = args.mParentPane;
+        if (parent != nullptr) {
+            nn::ui2d::Pane* old = parent->FindPaneByName(localize_on->getData(), true);
+            if (old != nullptr) {
+                const bool is_picture_or_window = nn::font::IsDerivedFrom<PictureEx>(old) ||
+                                                  nn::font::IsDerivedFrom<WindowEx>(old);
+
+                material_count = static_cast<u8>(old->GetMaterialCount());
+                for (size_t i = 0; i < material_count; ++i)
+                    saved_materials[i] = old->GetMaterial(i)->mResMaterial;
+
+                old->Finalize(device);
+                parent->RemoveChild(old);
+                delete old;
+
+                auto* frame_heap = sead::DynamicCast<sead::FrameHeap>(GetNwAllocatorHeap());
+                const bool is_viewer = mScreen != nullptr && mScreen->getViewerType() != 0;
+                if (frame_heap != nullptr && !is_viewer && !is_picture_or_window) {
+                    sead::FrameHeap::State state = frame_heap->mState;
+                    if (frame_heap->mDirection == sead::Heap::cHeapDirection_Forward)
+                        state.mHeadPtr = old;
+                    else
+                        state.mTailPtr = old;
+                    frame_heap->restoreState(state);
+                }
+            }
+        }
+    }
+
+    nn::ui2d::Pane* pane = buildPaneObjImpl_(info, type, res, res2, args);
+    if (localize_on != nullptr) {
+        pane->SetName(localize_on->getData());
+        for (size_t i = 0; i < material_count; ++i)
+            pane->GetMaterial(i)->mResMaterial = saved_materials[i];
+    }
+
+    afterBuildPane_(pane, args);
+    if (mScreen != nullptr)
+        mScreen->onPaneBuilt_(pane, this, args);
+
+    return pane;
 }
 
 // NON_MATCHING: the compiler schedules the build resource set selection, the font name lookup and
