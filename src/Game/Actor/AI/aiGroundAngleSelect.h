@@ -10,12 +10,19 @@ public:
     explicit GroundAngleSelect(const InitArg& arg);
     ~GroundAngleSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    /// Returns whether the actor is standing on a surface steeper than mSlopeAngle_s.
+    bool isSlope() const;
+
     // static_param at offset 0x38
     const float* mSlopeAngle_s{};
     // static_param at offset 0x40
@@ -23,5 +30,6 @@ protected:
     // static_param at offset 0x48
     const bool* mIsCheckActorMtx_s{};
 };
+KSYS_CHECK_SIZE_NX150(GroundAngleSelect, 0x50);
 
 }  // namespace uking::ai

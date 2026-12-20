@@ -242,6 +242,10 @@ public:
     /// state of its parent actor.
     void syncModelStateFromParent();
 
+    /// Notifies the weapon's parent actor (usually the player) that it has received the weapon.
+    /// The body (0x71002ee8b0) has not been decompiled yet; only its signature is known.
+    void sendGetWeaponMsgToParentPlayer();
+
     /// Computes the scale the weapon is displayed with from the equipment scale of the NPC or
     /// enemy that the weapon is bound to through its model bind info.
     void updateScaleForBoundNpcOrEnemy();

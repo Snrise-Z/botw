@@ -15,6 +15,8 @@ public:
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
+    /// A guard can always be interrupted by another action.
+    bool isChangeable() const override;
 
     /// Plays the animation sequence that reacts to the blocked hit.
     virtual void playGuardShockAS();
