@@ -295,8 +295,8 @@ void PlayerBase::setWarpEffectValue(f32 value) {
     mWarpEffectValueLock.unlock();
 }
 
-// NON_MATCHING: only codegen differences -- the original arranges the rune cancel checks as a
-// single block that shares the timer reset, and schedules the branches differently.
+// NON_MATCHING: only codegen differences -- register allocation, the shared timer-reset block and
+// the branch scheduling differ.
 void PlayerBase::cancelRunesAndItemsForEvent() {
     if (ksys::VFR::instance()->isSlowTimeActive() && !(mPlayerFlags7 & 0x80))
         stopSlowTime();
@@ -347,7 +347,7 @@ void PlayerBase::cancelRunesAndItemsForEvent() {
     if ((mStateFlags & 0x20000) && event != nullptr && (event->getFlagsDirect() & 0x80000000))
         return;
 
-    if ((mPlayerFlags4 & 0x80000000) && (mPlayerStateFlags & 0x80) && (mIsInAir & 1)) {
+    if ((mPlayerFlags4 & 0x80000000) && (!(mPlayerStateFlags & 0x80) || (mIsInAir & 1))) {
         mIsSlowTimeRequesterActiveMaybe = true;
         return;
     }
@@ -378,16 +378,14 @@ void PlayerBase::cancelRunesAndItemsForEvent() {
     }
 }
 
-// NON_MATCHING: only codegen differences -- the accessor destructor runs before the velocity check
-// in the original.
+// NON_MATCHING: only codegen differences -- register allocation, the branch layout and the
+// placement of the accessor destructors differ.
 bool PlayerBase::canMountAnimalMaybe() {
     if (!isRidingHorse() || getRiddenHorseGear() > 2)
         return false;
 
-    if (getRiddenAnimalType() != 0xb)
-        return false;
-
-    {
+    // While riding a non-motorcycle animal, require that it is moving slowly enough.
+    if (getRiddenAnimalType() == 0xb) {
         ksys::act::ActorLinkConstDataAccess accessor;
         if (!ksys::act::acquireActor(&getRideInfo()->mRiddenActorLink, &accessor))
             return false;
@@ -399,19 +397,22 @@ bool PlayerBase::canMountAnimalMaybe() {
             return false;
     }
 
+    bool can_mount = false;
     ksys::act::ActorLinkConstDataAccess target;
-    if (!ksys::act::Attention::instance()->getAttentionTargetActor(
-            static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0, &target))
-        return false;
-    if (!target.isNPCProfile())
-        return false;
+    if (ksys::act::Attention::instance()->getAttentionTargetActor(
+            static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0, &target)) {
+        if (target.isNPCProfile()) {
+            can_mount = ksys::act::Attention::instance()->getAttentionTargetActionCode(
+                            static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0) ==
+                        ksys::act::AttActionCode::Awake;
+        }
+    }
 
-    return ksys::act::Attention::instance()->getAttentionTargetActionCode(
-               static_cast<s32>(ksys::act::AttPriorityType::Enemy), 0) == 0x1830000;
+    return can_mount;
 }
 
-// NON_MATCHING: only codegen differences -- register allocation and the placement of the
-// accessor destructor and of the early exits.
+// NON_MATCHING: only codegen differences -- register allocation and the branch condition (the
+// timers are compared with the unordered form in the original) differ.
 bool PlayerBase::canStartEvent() {
     if (isRidingHorse()) {
         auto* ride_info = getRideInfo();

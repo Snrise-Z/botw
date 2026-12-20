@@ -51,6 +51,7 @@ public:
 
     /// Whether the rune's on-screen display is active.
     bool isRuneReady();
+
     /// Marks the currently selected rune as handled.
     void setHandled();
 

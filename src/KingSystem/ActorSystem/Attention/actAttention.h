@@ -121,7 +121,7 @@ public:
     /// Returns the action code of the actor at @a index in the attention slot for @a priority,
     /// or 0 if there is no such actor.
     /// The body (0x7100d74430) has not been decompiled yet; only its signature is known.
-    s32 getAttentionTargetActionCode(s32 priority, s32 index);
+    AttActionCode getAttentionTargetActionCode(s32 priority, s32 index);
 
     SEAD_SINGLETON_DISPOSER(Attention)
 };

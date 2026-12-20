@@ -199,7 +199,6 @@ public:
     // Non-virtual helpers implemented in this file.
     void clearSlowTimeRequester();
     bool getSlowTimeRequesterLink(ksys::act::BaseProcLink* out) const;
-    void initControllerMaybe();
     void addPendingLifeDelta(s32 delta);
     void addPendingLifeDeltaMaxLife();
     void addPendingStaminaDeltaPerFrame(f32 delta, bool ignore_slow_time);
