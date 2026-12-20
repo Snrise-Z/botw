@@ -82,7 +82,7 @@ struct ObjectLink {
 KSYS_CHECK_SIZE_NX150(ObjectLink, 0x20);
 
 struct ObjectLinkArray {
-    bool checkLink(MapLinkDefType t, bool b);
+    bool checkLink(MapLinkDefType t, bool use_link_tag_flag);
 
     ObjectLink* findLinkWithType(MapLinkDefType type);
     ObjectLink* findLinkWithType_0(MapLinkDefType type);
@@ -96,7 +96,7 @@ public:
     ObjectLinkData();
 
     void deleteArrays();
-    void release(Object* obj, bool a1);
+    void release(Object* obj, bool clear_reverse_links);
     bool allocLinksToSelf(s32 num_links, sead::Heap* heap);
     bool allocLinks(s32 num_demo_member, s32 num_other, s32 num_cs, sead::Heap* heap);
     bool allocRails(s32 num_rails, sead::Heap* heap);
@@ -128,7 +128,7 @@ public:
 
     void setGenGroup(GenGroup* group);
 
-    void setupLinks(PlacementActors* pa, Object* obj, sead::Heap* heap, bool x);
+    void setupLinks(PlacementActors* pa, Object* obj, sead::Heap* heap, bool map_passive);
 
     bool checkCreateOrDeleteLinkObjRevival() const {
         return checkDeleteLinkObjRevival() || checkCreateLinkObjRevival();
