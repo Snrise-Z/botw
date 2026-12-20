@@ -26,7 +26,7 @@ bool PriestBossLineFormationFall::init_(sead::Heap* heap) {
 void PriestBossLineFormationFall::enter_(ksys::act::ai::InlineParamPack* params) {
     PriestBossFormation::enter_(params);
     changeToWait();
-    mFallOffsetSet = false;
+    _94 = false;
 }
 
 // NON_MATCHING: codegen only. Independent instructions are scheduled differently: the original

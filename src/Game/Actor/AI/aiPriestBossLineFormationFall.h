@@ -37,8 +37,8 @@ protected:
     /// slot on a ring of nine positions around the target and is re-rolled in calc_ while the
     /// attack child is running.
     /* 0x88 */ sead::Vector3f mFallOffset;
-    /// Cleared in the constructor and when the AI is entered; no decompiled code reads it yet.
-    /* 0x94 */ bool mFallOffsetSet = false;
+    // Cleared in the constructor and on enter, never read.
+    /* 0x94 */ bool _94{};
 };
 KSYS_CHECK_SIZE_NX150(PriestBossLineFormationFall, 0x98);
 
