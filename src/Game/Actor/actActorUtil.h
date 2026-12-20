@@ -318,6 +318,16 @@ bool checkNavMeshLineOfSightFromActorToTarget(ksys::act::Actor* actor,
                                               const sead::Vector3f* target_pos,
                                               sead::Vector3f* out_pos, f32 radius);
 
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos on its nav mesh,
+/// requiring the position that was reached to be within @a tolerance of the target and allowing
+/// a height difference of up to @a height_diff. The position that was reached is written to
+/// @a out_pos when it is not null.
+/// The body (0x710072f944) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToTargetWithRadius(ksys::act::Actor* actor,
+                                                        const sead::Vector3f* target_pos,
+                                                        sead::Vector3f* out_pos, f32 tolerance,
+                                                        f32 height_diff);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
