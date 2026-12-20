@@ -13,6 +13,7 @@
 #include "gsys/gsysMaskedSpotLight.h"
 #include "gsys/gsysMaskedSpotLightRig.h"
 #include "gsys/gsysORUtil.h"
+#include "gsys/gsysOfxLargeLensFlareRig.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 #include "gsys/gsysPointLight.h"
 #include "gsys/gsysPointLightRig.h"

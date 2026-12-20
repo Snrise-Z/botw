@@ -23,6 +23,7 @@
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneContext.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysOfxLargeLensFlareRig.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 #include "gsys/gsysParticleScene.h"
 #include "gsys/gsysRenderBufferContext.h"

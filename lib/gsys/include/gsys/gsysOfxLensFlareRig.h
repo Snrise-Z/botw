@@ -59,12 +59,4 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(OfxLargeLensFlareImpl, 0x1518);
 
-class OfxLargeLensFlareRig : public OfxRig<OfxLargeLensFlareImpl> {
-public:
-    SEAD_RTTI_OVERRIDE(OfxLargeLensFlareRig, ModelRigRttiBase)
-
-    static const agl::env::TypeInfo* sTypeInfo;
-};
-KSYS_CHECK_SIZE_NX150(OfxLargeLensFlareRig, 0x2f0);
-
 }  // namespace gsys
