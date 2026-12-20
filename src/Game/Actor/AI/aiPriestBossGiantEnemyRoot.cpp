@@ -19,21 +19,22 @@ void PriestBossGiantEnemyRoot::leave_() {
     PriestBossActorEnemyRoot::leave_();
 }
 
-void PriestBossGiantEnemyRoot::DamageCallbackB::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
-                                                     u64 a6) {
-    // A negative reaction type means the reaction has already been decided.
-    if (static_cast<s32>(*a5) < 0)
+void PriestBossGiantEnemyRoot::DamageCallbackB::call(u32* damage, s32* impulse, u32* min_damage,
+                                                     u32* reaction_type, u32* damage_type,
+                                                     u64 damage_info) {
+    // A negative damage type means it has already been cleared.
+    if (static_cast<s32>(*damage_type) < 0)
         return;
 
     mIsIronBallAttack = 0;
     updateIsIronBallAttack();
 
     if (mIsIronBallAttack == 1) {
-        *a1 = 0;
-        *a2 = 0;
-        *a3 = 0;
-        *a5 = -1;
-        *a4 = -1;
+        *damage = 0;
+        *impulse = 0;
+        *min_damage = 0;
+        *damage_type = -1;
+        *reaction_type = -1;
     }
 }
 
