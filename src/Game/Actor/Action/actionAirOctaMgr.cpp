@@ -15,8 +15,9 @@ namespace uking::action {
 AirOctaMgr::AirOctaMgr(const InitArg& arg)
     : ksys::act::ai::Action(arg), mSetParentActor(*getActor()) {}
 
-// NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the address of the
-// sender link instead of keeping it in a register (pure register allocation difference).
+// NON_MATCHING: the original inlines MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 AirOctaMgr::~AirOctaMgr() {
     if (mOctaActorLinks) {
         delete[] mOctaActorLinks;

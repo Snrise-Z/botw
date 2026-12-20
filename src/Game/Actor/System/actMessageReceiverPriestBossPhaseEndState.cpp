@@ -1,4 +1,3 @@
-#define MESSAGE_RECEIVER_PRIEST_BOSS_PHASE_END_STATE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/System/actMessageReceiverPriestBossPhaseEndState.h"
 #include "KingSystem/Utils/Thread/Message.h"
 

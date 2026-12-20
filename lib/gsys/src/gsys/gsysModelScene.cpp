@@ -5,13 +5,17 @@
 #include <common/aglRenderTarget.h>
 #include <effect/aglFxDecalDrawer.h>
 #include <effect/aglFxRadialBlur.h>
+#include <environment/aglFog.h>
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
+#include <pfx/aglpfxHDRCompose.h>
 #include <prim/seadMemUtil.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
+#include "KingSystem/Graphics/aglLightMapMgr.h"
 #include "KingSystem/Graphics/aglLightPrePass.h"
 #include "KingSystem/Graphics/gsysLayer3D.h"
+#include "gsys/gsysApplicationPackage.h"
 #include "gsys/gsysGBuffer.h"
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelMgr.h"
@@ -22,6 +26,7 @@
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelScenePfx.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysParticleConfig.h"
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleMgr.h"
 #include "gsys/gsysParticleScene.h"
@@ -30,6 +35,10 @@
 #include "gsys/gsysSnapshotTextureMgr.h"
 
 namespace gsys {
+
+// The default samplers used when no texture has been pushed for a pass. The game looks this up
+// through a global pointer; the first five entries of the table are reserved.
+extern const agl::TextureSampler* const* sDefaultPassTextureSamplers;
 
 ModelScene::CreateArg::CreateArg()
     : mNumViews(1), mName(sead::SafeString::cEmptyString), mPassCallback(nullptr), mAllocateArg() {}
@@ -830,6 +839,76 @@ void ModelScene::clearParticleGroup(s32 view) {
     for (ModelSceneContext& context : mViews) {
         context.mParticleDrawArg->clearParticleGroup();
         context.mParticleFlags &= ~0x10u;
+    }
+}
+
+// NON_MATCHING: the light map manager pointer is reloaded for the second and the third lookup where
+// the original keeps the first lookup's value in a register, and the block that selects the default
+// sampler of the loop is laid out differently. The operations and the control flow are identical
+// (948 vs 944 bytes).
+void ModelScene::setParticleDrawArg_(s32 view) {
+    ParticleMgr* const mgr = ParticleMgr::instance();
+    if (mgr == nullptr)
+        return;
+
+    ModelSceneContext& context = mViews[view];
+    ParticleDrawArg* const arg = context.mParticleDrawArg;
+    arg->mScene = this;
+
+    if (mGI.mLightMapMgr != nullptr) {
+        // The sampler every particle falls back to while the light map it asks for is missing.
+        const agl::TextureSampler* const default_sampler = sDefaultPassTextureSamplers[10];
+
+        const agl::lght::LightMap* light_map = nullptr;
+
+        // Entries 1 and 2 are the light maps the Z and Y fog of the particles are taken from.
+        s32 index = mGI.mLightMapMgr->searchIndex(mgr->mShaderTextureName0);
+        if (index != -1)
+            light_map = &mGI.mLightMapMgr->mLightMaps[index];
+        if (light_map != nullptr)
+            arg->mLightMapSamplers[1] = &light_map->mTextureSampler;
+
+        light_map = nullptr;
+        index = mGI.mLightMapMgr->searchIndex(mgr->mShaderTextureName1);
+        if (index != -1)
+            light_map = &mGI.mLightMapMgr->mLightMaps[index];
+        if (light_map != nullptr)
+            arg->mLightMapSamplers[2] = &light_map->mTextureSampler;
+
+        // Entries 3 to 10 are the light maps the particle configuration declares.
+        for (s32 i = 0; i < 8; ++i) {
+            light_map = nullptr;
+            index = mGI.mLightMapMgr->searchIndex(
+                ApplicationPackage::instance()->getParticleConfig()->getLightMapName(i));
+            if (index != -1)
+                light_map = &mGI.mLightMapMgr->mLightMaps[index];
+            arg->mLightMapSamplers[3 + i] =
+                light_map != nullptr ? &light_map->mTextureSampler : default_sampler;
+        }
+    }
+
+    arg->mLightMapSamplers[11] = mEnv.mEnvMapSampler;
+
+    if (const agl::env::EnvObjSet* set = mEnvObjSetMgr.searchEnvObjSet(mgr->mShaderTextureName2)) {
+        arg->setZFog(
+            sead::DynamicCast<agl::env::Fog>(set->getObject(agl::env::Fog::sTypeInfo->id, 0)));
+        arg->setYFog(
+            sead::DynamicCast<agl::env::Fog>(set->getObject(agl::env::Fog::sTypeInfo->id, 1)));
+    }
+
+    arg->mShadow = &mShadow;
+    arg->mFx = &mFx;
+
+    if (mGI.mLightPrePass != nullptr)
+        arg->mLightMapSamplers[12] =
+            &mGI.mLightPrePass->getContext(context.mViewIndex).mLightBufferSampler;
+
+    arg->mRenderContext = &context;
+    arg->mLayer = context.mLayer;
+
+    if (mPfx.mHDRCompose != nullptr) {
+        const f32 exposure = mPfx.mHDRCompose->mContexts[context.mViewIndex].mExposure;
+        arg->mDepthScale = 1.0f / sead::Mathf::pow(2.0f, exposure);
     }
 }
 
