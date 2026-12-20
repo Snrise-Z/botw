@@ -104,6 +104,10 @@ target_sources(uking PRIVATE
   gfxStar.h
   gfxSystem.cpp
   gfxSystem.h
+  gfxSystemTask.cpp
+  gfxSystemTask.h
+  gfxSystemTaskParam.h
+  gfxSystemTaskParameter.h
   gfxUIModelSceneDrawCb.cpp
   gfxUIModelSceneDrawCb.h
   gfxUkingModelRenderOptionsMgr.cpp
