@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiBattleBgmRequestFinishTag.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Sound/sndBattleBgmGroup.h"
+
 namespace uking::ai {
 
 BattleBgmRequestFinishTag::BattleBgmRequestFinishTag(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,19 @@ bool BattleBgmRequestFinishTag::init_(sead::Heap* heap) {
 }
 
 void BattleBgmRequestFinishTag::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mLastBasicSig = mActor->checkBasicSig();
+    changeChild("待機");
+}
+
+void BattleBgmRequestFinishTag::calc_() {
+    const bool is_sig_on = mActor->checkBasicSig();
+
+    if (!mLastBasicSig && is_sig_on) {
+        if (auto* group = ksys::snd::getBattleBgmGroup())
+            group->requestFinish();
+    }
+
+    mLastBasicSig = is_sig_on;
 }
 
 void BattleBgmRequestFinishTag::leave_() {
