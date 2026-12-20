@@ -15,6 +15,17 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+
+    /// Returns whether the AI may start attacking in its current state.
+    virtual bool shouldStartAttack();
+    /// Returns whether the shooter's weapon is ready to be fired.
+    bool isWeaponReadyToShoot();
+    /// Returns whether the target is standing on the ground outside the distance range.
+    bool isTargetGroundedOutsideDistRange();
+    /// Returns whether the target has left the leash area of the AI.
+    bool isTargetOutOfLeashOrArea();
+
 protected:
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
