@@ -5,6 +5,9 @@
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actActorUtil.h"
+#include "Game/Event/EventMgr.h"
+#include "Game/MagneMgr.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -16,6 +19,8 @@
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/Graphics/Graphics.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiScreenBaseEx.h"
 #include "KingSystem/Utils/Thread/MessageAck.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverBase.h"
 
@@ -24,6 +29,15 @@ namespace uking {
 namespace {
 /// Set on a remote bomb slot while the bomb in it is exploding.
 constexpr u8 cSlotStateExploding = 1 << 3;
+
+/// The screen id the camera rune's scope is loaded under.
+constexpr s32 cScopeScreenId = 4;
+
+/// Returns the scope screen, or null if it has not been loaded yet.
+ksys::ui::ScreenBaseEx* getScopeScreen() {
+    return sead::DynamicCast<ksys::ui::ScreenBaseEx>(
+        eui::ScreenMgr::instance()->getScreen(cScopeScreenId));
+}
 }  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(RuneMgr)
@@ -45,18 +59,15 @@ RuneMgr::RuneMgr() : mTransceiver(*this) {
     mPrevRemoteBombStates[1] = 0;
 }
 
-// NON_MATCHING: the address of the rune screen is recomputed after the graphics lookup instead of
-// being kept across the call, so one extra instruction is emitted and the two independent stores
-// that follow the flag update are scheduled in the other order; behaviour is identical.
 RuneMgr::~RuneMgr() {
-    if (ksys::Graphics::instance()->getRegisteredScreen() == &mScreen) {
+    if (&mScreen == ksys::Graphics::instance()->getRegisteredScreen()) {
         ksys::Graphics::instance()->unregisterScreen(&mScreen);
         mScreen.mRegistered = false;
     }
 
-    mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
     mRuneTargetActor = nullptr;
     mDelayedSelectActor = nullptr;
+    mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
 }
 
 bool RuneMgr::isRuneReady() {
@@ -158,6 +169,179 @@ bool RuneMgr::checkIsSelectedRuneAndCanUse(s32 rune, uking::act::PlayerBase* pla
     if (mItemType != rune)
         return false;
     return checkCanUseRune(rune, player);
+}
+
+void RuneMgr::updateSelectedRune(uking::act::PlayerBase* player) {
+    if (!uking::event::eventMgrHasActiveEvent() && ksys::gdt::getFlag_ItemLockStartUp_Demo())
+        ksys::gdt::setFlag_ItemLockStartUp_Demo(false);
+
+    updateRemoteBombStates(player);
+
+    if (uking::act::return1_0()) {
+        // Magnesis grabbed an object while the rune was active, so cancel the rune.
+        if ((mStateFlags & RuneActive) && mItemType == 2) {
+            auto* magne_mgr = MagneMgr::instance();
+            if (magne_mgr && magne_mgr->isMagneGrabbing()) {
+                clearRuneActiveState();
+                applyRuneStateChange(mItemType, mPrevItemType);
+            }
+        }
+
+        if (!(mStateFlags & StateChangeApplied))
+            mEventFlags = 0;
+
+        mHandledLock.lock();
+        mScopeCancelLock.lock();
+
+        if (mHandledRequested || mScopeCancelRequested) {
+            if (mHandledRequested) {
+                mHandledRequested = false;
+                if (mStateFlags & RuneActive)
+                    clearRuneActiveState();
+            }
+            if (mScopeCancelRequested) {
+                mScopeCancelRequested = false;
+                if (mStateFlags & TelescopeActive)
+                    clearTelescopeScopeState();
+            }
+            applyRuneStateChange(mItemType, mPrevItemType);
+            mScopeCancelLock.unlock();
+            mHandledLock.unlock();
+            return;
+        }
+
+        mScopeCancelLock.unlock();
+        mHandledLock.unlock();
+
+        mCurrentItemLock.lock();
+        const s32 current_item = mCurrentItem;
+        if (current_item != mItemType)
+            mEventFlags |= ItemChanged;
+        if (mEventFlags & ItemChanged) {
+            if (mStateFlags & RuneActive)
+                clearRuneActiveState();
+            applyRuneStateChange(current_item, mItemType);
+            mPrevItemType = mItemType;
+            mItemType = current_item;
+            ksys::gdt::setFlag_PlayerEquipItemType(current_item, false);
+        }
+        mCurrentItemLock.unlock();
+        return;
+    }
+
+    mStateFlags = 0;
+    mEventFlags = 0;
+    mCanUseRuneCheckRequested = false;
+    mScopeRequested = false;
+    mHandledRequested = false;
+    mScopeCancelRequested = false;
+    mItemType = -1;
+    mPrevItemType = -1;
+    mCurrentItem = -1;
+
+    if (&mScreen == ksys::Graphics::instance()->getRegisteredScreen()) {
+        ksys::Graphics::instance()->unregisterScreen(&mScreen);
+        mScreen.mRegistered = false;
+    }
+
+    mRuneTargetActor = nullptr;
+    mDelayedSelectActor = nullptr;
+    mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
+}
+
+void RuneMgr::updateFromGameData() {
+    mStateFlags = 0;
+    mEventFlags = 0;
+    mCanUseRuneCheckRequested = false;
+    mScopeRequested = false;
+    mHandledRequested = false;
+    mScopeCancelRequested = false;
+    mPutAwayRequested = false;
+
+    initRuneSelectionFromPlayerEquipItemType();
+
+    if (&mScreen == ksys::Graphics::instance()->getRegisteredScreen()) {
+        ksys::Graphics::instance()->unregisterScreen(&mScreen);
+        mScreen.mRegistered = false;
+    }
+
+    mRuneTargetActor = nullptr;
+    mDelayedSelectActor = nullptr;
+    mStateFlags &= ~(DelayedSelectPending | DelayedSelectTimerRunning);
+
+    ksys::Graphics::instance()->setRuneScopeState(false);
+    ksys::Graphics::instance()->setRuneScopeType(0);
+
+    if (auto* screen = getScopeScreen())
+        screen->close(static_cast<eui::Screen::CloseOption>(-4));
+
+    ui::initDurationTimerSeconds(&mBombCooldownTimers[0], 0.0001f);
+    ui::updateDurationTimerAndCheckEnded(&mBombCooldownTimers[0]);
+    ui::initDurationTimerSeconds(&mBombCooldownTimers[1], 0.0001f);
+    ui::updateDurationTimerAndCheckEnded(&mBombCooldownTimers[1]);
+}
+
+void RuneMgr::applyScopeCameraScreenState(bool wants_scope, s32 item_type, bool force_close) {
+    if (force_close) {
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        if (auto* screen = getScopeScreen())
+            screen->close(static_cast<eui::Screen::CloseOption>(-4));
+        return;
+    }
+
+    if (wants_scope) {
+        switch (item_type) {
+        case 2:
+            ksys::Graphics::instance()->setRuneScopeState(true);
+            ksys::Graphics::instance()->setRuneScopeType(3);
+            break;
+        case 3:
+            ksys::Graphics::instance()->setRuneScopeState(true);
+            ksys::Graphics::instance()->setRuneScopeType(4);
+            break;
+        case 4:
+            ksys::Graphics::instance()->setRuneScopeState(true);
+            ksys::Graphics::instance()->setRuneScopeType(1);
+            break;
+        case 5:
+            ksys::Graphics::instance()->setRuneScopeType(5);
+            ui::createAndLoadScreenIfNeededImpl(cScopeScreenId, nullptr);
+            if (auto* screen = getScopeScreen())
+                screen->open(static_cast<eui::Screen::OpenOption>(3));
+            break;
+        }
+        return;
+    }
+
+    // The original repeats the reset in every case, which makes the compiler jump table the rune.
+    switch (item_type) {
+    case 5:
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        if (auto* screen = getScopeScreen())
+            screen->close(static_cast<eui::Screen::CloseOption>(-1));
+        break;
+    case 2:
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        break;
+    case 3:
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        break;
+    case 4:
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        break;
+    case 6:
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        break;
+    case 7:
+        ksys::Graphics::instance()->setRuneScopeState(false);
+        ksys::Graphics::instance()->setRuneScopeType(0);
+        break;
+    }
 }
 
 // NON_MATCHING: the stored item value is selected into a different temporary before it is
