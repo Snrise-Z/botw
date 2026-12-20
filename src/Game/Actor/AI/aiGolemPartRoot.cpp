@@ -95,9 +95,9 @@ void GolemPartRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 
             if (*mGolemPartInitialBurn_a) {
                 burn_active = true;
-                if (stuff->mElementState != 2)
+                if (stuff->mElementState != ksys::act::ElementState::Burning)
                     stuff->setElementState(0, 2, false, true, false);
-            } else if (stuff->mElementState == 2) {
+            } else if (stuff->mElementState == ksys::act::ElementState::Burning) {
                 stuff->resetElementState();
             }
 
