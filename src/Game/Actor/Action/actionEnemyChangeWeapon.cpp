@@ -35,8 +35,9 @@ void EnemyChangeWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
     mState = State::ReleaseCurrentWeapon;
 }
 
-// NON_MATCHING: this build emits an additional null check before the enemy dynamic cast; the
-// calls, conditions and values stored are identical. Codegen only.
+// NON_MATCHING: codegen only. This build materializes the dynamic cast's null check as an extra
+// branch; the action's actor is always an enemy, so the calls, conditions and values stored are
+// identical.
 void EnemyChangeWeapon::leave_() {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
 
@@ -77,9 +78,9 @@ void EnemyChangeWeapon::calc_() {
     holdWeaponInPlaceMaybe(mEquipIndex);
 }
 
-// NON_MATCHING: this build emits an additional null check before the enemy dynamic cast and
-// orders the two tests of the "drop or finish" condition differently; the calls, conditions and
-// values stored are identical. Codegen only.
+// NON_MATCHING: codegen only. This build materializes the dynamic cast's null check as an extra
+// branch and tests the two operands of the "drop or finish" condition in a different order; the
+// calls, conditions and values stored are identical.
 void EnemyChangeWeapon::calcReleaseCurrentWeapon() {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
 
