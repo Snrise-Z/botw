@@ -133,6 +133,10 @@ void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
 /// Returns how many of the boss's remains have already been cleared (0 for the final boss).
 s32 getNumberOfClearedRemains();
 
+/// Returns how many of the Divine Beasts (wind, water, fire and electric) have been freed.
+/// The body (0x71002d02ac) has not been decompiled yet; only its signature is known.
+s32 getNumberOfDeadBlights();
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
