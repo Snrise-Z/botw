@@ -70,6 +70,7 @@ public:
                                  ksys::act::BaseProcAccessor* out);
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isCutTurnActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns whether the player referenced by @a accessor has the "attached to target actor"
     /// flags set.
