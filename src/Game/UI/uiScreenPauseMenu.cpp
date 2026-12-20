@@ -23,8 +23,10 @@ static constexpr s32 NumIconPairs = 20;
 static constexpr s32 NumStatusIcons = 14;
 static constexpr s32 NumPendingEquipmentChanges = 6;
 
-/// The pause menu's static data: layout name, pouch page tags and status icon table.
-static ScreenPauseMenuData sScreenPauseMenuData;
+/// The pause menu's static data. Only the default-constructed buffers are created here; the
+/// layout name, the pouch page tags and the status-icon table are written by
+/// sinit_uiScreenPauseMenu, which still has to be decompiled.
+ScreenPauseMenuData sScreenPauseMenuData;
 
 ksys::frm::State<ScreenPauseMenu> sStatePauseMenuInit("ksys::ui::ScreenBaseEx::StateID_Init",
                                                       &ScreenPauseMenu::initEnter,

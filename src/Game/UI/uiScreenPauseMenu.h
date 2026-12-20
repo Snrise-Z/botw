@@ -54,10 +54,10 @@ public:
     void initializeImpl(sead::Heap* heap) override;
 
     // State callbacks of the pause menu's state machine.
-    void initEnter();
-    void initRun();
-    void initLeave();
-    bool initReceiveMessage(const ksys::Message& message);
+    void initEnter() override;
+    void initRun() override;
+    void initLeave() override;
+    bool initReceiveMessage(const ksys::Message& message) override;
 
 private:
     PauseMenuDataMgr* mPauseMenuDataMgr = nullptr;                  // 0x3610

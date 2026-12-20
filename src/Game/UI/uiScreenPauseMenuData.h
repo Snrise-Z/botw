@@ -21,4 +21,9 @@ struct ScreenPauseMenuData {
 };
 KSYS_CHECK_SIZE_NX150(ScreenPauseMenuData, 0x780);
 
+/// The pause menu's static data. Its contents -- the layout name, the pouch page tags and the
+/// status-icon table -- are written by sinit_uiScreenPauseMenu, which is still undecompiled;
+/// until its part is implemented the buffers stay empty.
+extern ScreenPauseMenuData sScreenPauseMenuData;
+
 }  // namespace uking::ui
