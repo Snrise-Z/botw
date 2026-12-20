@@ -577,9 +577,9 @@ void clearHeartGaugePreviewFlagsMaybe(HeartGaugeState* state);
 /// @return whether a preview was active.
 bool syncHeartGaugeIfPreviewActiveMaybe(HeartGaugeState* state);
 
-/// Computes the previewed life and extra-life gains of @a state. When @a animate is true the
-/// gauge is left to animate the gain instead of applying it immediately.
-void calcLifeGainPreview(HeartGaugeState* state, s32 animate, u32 life_gain);
+/// Computes the previewed life gain (@a life_gain) and extra-life gain (@a extra_life_gain) of
+/// @a state and stores them in its preview fields.
+void calcLifeGainPreview(HeartGaugeState* state, s32 life_gain, u32 extra_life_gain);
 
 /// Clamps @a life_gain so that the extra life of @a state does not exceed 30 hearts.
 s32 clampExtraLifeGain(HeartGaugeState* state, u32 life_gain);

@@ -41,14 +41,14 @@ s32 clampExtraLifeGain(HeartGaugeState* state, u32 life_gain) {
 // NON_MATCHING: codegen only. The compiler keeps the snapshot/gain values in different
 // registers and folds the preview stores differently (including an extra zero store of an
 // already-zero gain); the same values are stored under the same conditions.
-void calcLifeGainPreview(HeartGaugeState* state, s32 animate, u32 life_gain) {
+void calcLifeGainPreview(HeartGaugeState* state, s32 life_gain, u32 extra_life_gain) {
     const u32 extra_life = state->mSnapshotExtraLife;
 
     s32 extra_gain = 0;
-    if (life_gain != 0 && extra_life <= life_gain) {
+    if (extra_life_gain != 0 && extra_life <= extra_life_gain) {
         const s32 remaining = state->mSnapshotMaxLife - static_cast<s32>(extra_life);
-        s32 gain = static_cast<s32>(life_gain);
-        if (static_cast<u32>(remaining) + life_gain > 0x78)
+        s32 gain = static_cast<s32>(extra_life_gain);
+        if (static_cast<u32>(remaining) + extra_life_gain > 0x78)
             gain = 0x78 - remaining;
         if (remaining != 0x78)
             extra_gain = gain;
@@ -56,7 +56,7 @@ void calcLifeGainPreview(HeartGaugeState* state, s32 animate, u32 life_gain) {
     state->mExtraLifeGainPreview = extra_gain;
 
     s32 life_gain_actual = 0;
-    if (animate != 0) {
+    if (life_gain != 0) {
         u32 max_life;
         if (state->mSnapshotActive) {
             max_life = state->mSnapshotMaxLife;
