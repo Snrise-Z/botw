@@ -137,6 +137,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.cpp
   actSiteBoss.h
+  actSiteBossChildActors.cpp
   actSiteBossChildActors.h
   actSiteBossTalkHint.h
   actSpeedTerrorEmitter.h
