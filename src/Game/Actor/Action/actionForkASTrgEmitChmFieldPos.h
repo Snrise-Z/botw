@@ -18,9 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    bool getEmitMtx(sead::Matrix34f* mtx) override;
 
     // static_param at offset 0xa8
     const sead::Vector3f* mOffsetPos_s{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForkASTrgEmitChmFieldPos, 0xb0);
 
 }  // namespace uking::action

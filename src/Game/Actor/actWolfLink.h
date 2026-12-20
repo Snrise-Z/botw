@@ -258,10 +258,10 @@ private:
 
 public:
     /// State flags of the Wolf Link actor; bit 0 is set while a tackle attack is active, bit 2
-    /// while Wolf Link is invincible, bit 3 while the bone control is looking at a target, bit 8
-    /// while the animal line of sight selector has reduced the gear, bit 9 while the attack
-    /// attribute should be chosen from the target and bit 13 while the current target is
-    /// reachable.
+    /// while Wolf Link is invincible, bit 3 while the bone control is looking at a target, bit 4
+    /// while the attention system is pointing at Wolf Link, bit 8 while the animal line of sight
+    /// selector has reduced the gear, bit 9 while the attack attribute should be chosen from the
+    /// target and bit 13 while the current target is reachable.
     /* 0x1698 */ sead::BitFlag16 mFlags;
 
 private:
