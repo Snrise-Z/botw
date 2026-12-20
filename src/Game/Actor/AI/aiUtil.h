@@ -127,6 +127,14 @@ bool isCarriedStateDroppedMaybe(ksys::act::BaseProc* actor);
 /// vector if the actor has no carried state.
 const sead::Vector3f* getCarriedThrowVelocityMaybe(ksys::act::BaseProc* actor);
 
+/// Returns the name of the bone the actor referenced by @a actor is held by, or an empty string
+/// if the actor is not carried.
+const sead::SafeString* getCarriedBoneName(ksys::act::Actor* actor);
+
+/// Returns the transformation matrix the actor referenced by @a actor is held with, or the
+/// identity matrix if the actor is not carried.
+const sead::Matrix34f* getCarriedMtx(ksys::act::Actor* actor);
+
 /// Resets the carried state of the actor referenced by @a actor.
 void resetCarriedStateMaybe(ksys::act::BaseProc* actor);
 
