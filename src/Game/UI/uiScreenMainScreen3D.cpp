@@ -91,6 +91,12 @@ static bool isMarkerVisibleDuringEvent() {
     return false;
 }
 
+/// @return the child that follows @a pane in the child list of @a parent.
+static nn::ui2d::Pane* getNextChild(nn::ui2d::Pane* parent, nn::ui2d::Pane* pane) {
+    auto it = parent->GetChildList().iterator_to(*pane);
+    return &*++it;
+}
+
 /// Puts the widget back into the state it has while it does not display a marker.
 static void resetMarkerWidget(MarkerWidget& widget) {
     widget.mPos = sead::Vector3f::zero;
@@ -649,33 +655,37 @@ void ScreenMainScreen3D::updateMarkerWidgets() {
 
     mMarkerWidgets.sort(&compareMarkerWidgetDistance);
 
-    // Re-order the panes of the shown markers in the child list of the parent pane that all the
-    // widget layouts share, so that they are drawn in the order of the widget list. Each pane is
-    // removed and inserted again relative to the parent's first child; the parent and that child
-    // are the same for every widget, so they are taken from the first widget.
+    // The layouts of all the widgets are children of the same parent pane. Their panes are put in
+    // the order of the widget list: the cursor walks over the children of the parent together
+    // with the widget list, so a pane that already sits at the cursor is kept there and the
+    // cursor moves on, while any other pane is moved in front of the cursor. The parent is the
+    // same for every widget, so it is taken from the first widget.
     nn::ui2d::Pane* parent = nullptr;
-    nn::ui2d::Pane* first_child = nullptr;
+    nn::ui2d::Pane* cursor = nullptr;
     if (!mMarkerWidgets.isEmpty()) {
         nn::ui2d::Pane* pane = mMarkerWidgets.begin()->mLayout->GetPane();
         parent = pane->GetParent();
-        first_child = &*parent->GetChildList().begin();
+        cursor = &*parent->GetChildList().begin();
     }
 
     for (auto& widget : mMarkerWidgets) {
-        if (!first_child || widget.mMarkerId == -1)
+        if (!cursor || widget.mMarkerId == -1)
             break;
 
         nn::ui2d::Pane* pane = widget.mLayout->GetPane();
-        if (pane == first_child)
+        nn::ui2d::Pane* successor = getNextChild(parent, cursor);
+        if (pane == cursor) {
+            cursor = successor;
             continue;
+        }
 
         // The pane of a widget is one of the parent's children; find it in the sibling list.
-        auto it = parent->GetChildList().begin();
-        while (&*it != pane)
-            ++it;
+        nn::ui2d::Pane* child = successor;
+        while (child != pane)
+            child = getNextChild(parent, child);
 
         parent->RemoveChild(pane);
-        parent->InsertChild(first_child, pane);
+        parent->InsertChild(cursor, pane);
     }
 
     for (auto& widget : mMarkerWidgets) {

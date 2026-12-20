@@ -23,7 +23,7 @@ struct MarkerWidget {
     eui::LayoutEx* mLayout = nullptr;  // 0x00
     /// The animators of the parts layout's "Change", "State" and "Kasige" animations.
     /// ScreenMainScreen3D::initializeImpl (0x7100a11ee4) creates them with
-    /// eui::LayoutEx::tryCreateAnimatorAuto() and stores them at widget+0x08, +0x10 and +0x18.
+    /// eui::LayoutEx::tryCreateAnimatorAuto().
     eui::Animator* mChangeAnimator = nullptr;  // 0x08
     eui::Animator* mStateAnimator = nullptr;   // 0x10
     eui::Animator* mKasigeAnimator = nullptr;  // 0x18
