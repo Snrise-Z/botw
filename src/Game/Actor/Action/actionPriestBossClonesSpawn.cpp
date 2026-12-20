@@ -1,6 +1,6 @@
 #include "Game/Actor/Action/actionPriestBossClonesSpawn.h"
 
-#include "Game/Actor/System/actPriestBossMetaAIUnit.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiParam.h"
