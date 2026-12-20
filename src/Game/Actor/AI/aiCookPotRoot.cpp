@@ -66,7 +66,7 @@ void CookPotRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     disableCookAttClients(mActor);
 
     if (auto* chemical = mActor->getChemicalStuff();
-        chemical != nullptr && chemical->mElementState == 2) {
+        chemical != nullptr && chemical->mElementState == ksys::act::ElementState::Burning) {
         auto* actor = mActor;
         ksys::act::enableAttClient(actor, "Cook");
         ksys::act::enableAttClient(actor, "KillTime");
@@ -130,9 +130,9 @@ void CookPotRoot::calc_() {
         if (basic_sig_on != mBasicSigOn) {
             if (auto* chemical = mActor->getChemicalStuff()) {
                 if (basic_sig_on) {
-                    if (chemical->mElementState != 2)
+                    if (chemical->mElementState != ksys::act::ElementState::Burning)
                         chemical->setElementState(0, 2, false, true, false);
-                } else if (chemical->mElementState == 2) {
+                } else if (chemical->mElementState == ksys::act::ElementState::Burning) {
                     chemical->resetElementState();
                 }
             }
@@ -145,7 +145,7 @@ void CookPotRoot::calc_() {
 
     bool ignited = false;
     if (auto* chemical = mActor->getChemicalStuff())
-        ignited = chemical->mElementState == 2;
+        ignited = chemical->mElementState == ksys::act::ElementState::Burning;
 
     if (ignited) {
         if (isCurrentChild("待機")) {

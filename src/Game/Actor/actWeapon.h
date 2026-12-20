@@ -194,6 +194,10 @@ public:
     /// is known.
     static bool checkForbidAttentionSignal(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the weapon held by the actor referenced by @a accessor has hit an enemy.
+    /// The body (0x71002f1324) has not been decompiled yet; only its signature is known.
+    static bool isHitEnemy(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// @return whether the weapon is a multi-shot bow (fires several arrows at once).
     /// The body (0x71002ea0d4) has not been decompiled yet; only its signature is known.
     bool isBowMultiShot();
