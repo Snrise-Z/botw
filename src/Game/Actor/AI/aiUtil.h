@@ -451,6 +451,14 @@ void attackWithDirTypeString(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
                              s32 attack_flag1, s32 attack_flag2, s32 attack_flag3, f32 value,
                              f32 rate);
 
+/// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
+/// direction type parsed from @a as_name. @a type is stored as the action argument of the
+/// weapon's pending data and @a flag, when it is not null, as its flag. @a attack_flag0, @a value
+/// and @a rate fill in the remaining fields of that pending data.
+void startWeaponAttackWithDirMaybe(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
+                                   const sead::SafeString* as_name, const bool* flag,
+                                   s32 attack_flag0, f32 value, f32 rate);
+
 /// Queues the attack described by @a data on @a actor's equipped weapon in slot @a weapon_idx.
 void setEquippedWeaponPendingData(ksys::act::Actor* actor, s32 weapon_idx,
                                   const ksys::act::WeaponBase::PendingData* data);

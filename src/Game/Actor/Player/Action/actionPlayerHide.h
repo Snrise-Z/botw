@@ -15,8 +15,11 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // static_param at offset 0x20
     const bool* mHidden_s{};
 };
+KSYS_CHECK_SIZE_NX150(PlayerHide, 0x28);
 
 }  // namespace uking::action
