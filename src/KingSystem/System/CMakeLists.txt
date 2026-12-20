@@ -141,6 +141,7 @@ target_sources(uking PRIVATE
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
     UI/ui2dBuildResSet.h
+    UI/ui2dFontNameTable.h
     UI/ui2dResTextBox.h
     UI/ui2dTextBox.h
     UI/ui2dDynamicCastMaybe.cpp

@@ -209,9 +209,10 @@ bool LayoutEx::isScalableFontTextBox_(const nn::ui2d::ResTextBox* res,
     return nn::ui2d::DynamicCastMaybe<nn::font::ScalableFont*>(font) != nullptr;
 }
 
-// NON_MATCHING: the compiler keeps the pane result and the second resource in different
-// callee-saved registers, so most instructions differ in which of the two values they name; the
-// branches, the allocations, the constructor calls and the stored values are identical.
+// NON_MATCHING: register allocation only. The compiler materialises the build argument set's
+// user-data list into a callee-saved register before the string address and moves it into the
+// argument register, so one extra move precedes each FindExtUserDataFromList call; the branches,
+// the allocations, the constructor calls and the stored values are identical.
 nn::ui2d::Pane* LayoutEx::buildPaneObjImpl_(nn::ui2d::BuildResultInformation* info, u32 type,
                                             const void* res, const void* res2,
                                             const nn::ui2d::BuildArgSet& args) {

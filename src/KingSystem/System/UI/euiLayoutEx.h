@@ -13,7 +13,7 @@ class BuildResultInformation;
 class Group;
 class Pane;
 class ResExtUserData;
-class ResExtUserDataList;
+struct ResExtUserDataList;
 class ResTextBox;
 struct BuildArgSet;
 }  // namespace nn::ui2d
