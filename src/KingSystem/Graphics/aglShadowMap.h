@@ -55,6 +55,12 @@ public:
     /// Binds and clears the depth buffer, then clears the scissor rectangle of the cascade.
     void beginDepthBuffer(DrawContext* draw_context, s32 cascade_index,
                           const sead::Vector2f& offset, const sead::Vector2f& size);
+    /// Expands the hierarchical Z buffer of the cascade and releases the buffers the depth pass no
+    /// longer needs once the last cascade is done.
+    void endDepthBuffer(DrawContext* draw_context, s32 cascade_index);
+
+    /// Draws the half and quarter resolution copies of the depth buffer the reduce chain reads.
+    void drawReduce(DrawContext* draw_context) const;
 
     // The depth shadow configures the parameters directly.
     utl::Parameter<s32> mType;                   // 0x38
@@ -86,19 +92,20 @@ public:
     /// The variance shadow map buffer.
     TextureData* mVsmBuffer = nullptr;  // 0x400
     TextureSampler mVsmSampler;         // 0x408
-    /// The reduced depth buffer of the full resolution shadow map.
-    TextureData* mReduceBuffer = nullptr;  // 0x578
+    /// The depth buffer of the first reduce level, the half resolution shadow map.
+    mutable TextureData* mReduceBuffer = nullptr;  // 0x578
     /// The half resolution sampler the scene reads the half shadow map through.
-    TextureSampler mHalfSampler;  // 0x580
-    /// The half resolution depth buffer.
+    mutable TextureSampler mHalfSampler;  // 0x580
+    /// The depth buffer of the second reduce level, the quarter resolution shadow map.
     mutable TextureData* mHalfBuffer = nullptr;  // 0x6f0
-    TextureSampler mReduceSampler;               // 0x6f8
+    /// The sampler the reduce chain reads the reduced depth buffer through.
+    mutable TextureSampler mReduceSampler;  // 0x6f8
     /// The render target the depth buffer is rendered into.
     RenderTargetDepth mDepthTarget;           // 0x868
-    RenderBuffer mRenderBuffer;               // 0x9e0
-    RenderTargetColor mColorTarget;           // 0xa48
-    RenderTargetDepth mReduceTarget;          // 0xbc0
-    TextureSampler mTempSampler;              // 0xd38
+    mutable RenderBuffer mRenderBuffer;       // 0x9e0
+    mutable RenderTargetColor mColorTarget;   // 0xa48
+    mutable RenderTargetDepth mReduceTarget;  // 0xbc0
+    mutable TextureSampler mTempSampler;      // 0xd38
     utl::DebugTexturePage mDebugTexturePage;  // 0xea8
     /// Whether the depth buffer was allocated through a draw context.
     bool mDepthBufferWithoutContext = false;  // 0x10e8

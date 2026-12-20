@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class PriestBossMetaAIUnit;
+}
+
 namespace uking::ai {
 
 class PriestBossMeta : public ksys::act::ai::Ai {
@@ -14,6 +18,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Returns the AI tree variable the boss's phases share, or nullptr if it is missing.
+    uking::act::PriestBossMetaAIUnit* getPriestBossMetaAIUnit();
 
 protected:
     // aitree_variable at offset 0x38

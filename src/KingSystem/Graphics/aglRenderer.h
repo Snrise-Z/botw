@@ -103,6 +103,11 @@ public:
     /// Changes the state of the debug camera and updates all layers accordingly.
     void changeDebugCameraState(DebugCameraState state);
 
+    /// Returns the current state of the debug camera.
+    DebugCameraState getDebugCameraState() const {
+        return static_cast<DebugCameraState>(mDebugCameraState);
+    }
+
     /// Assigns a newly created layer to this renderer before it is used.
     void initLayer_(Layer* layer, s32 index, const sead::SafeStringBase<char>& name,
                     s32 displayType, sead::Heap* heap);
@@ -156,7 +161,7 @@ public:
     void calcGPU(bool use_worker_mgr) const;
     bool draw(agl::DrawContext* drawContext, s32 index) const;
 
-private:
+public:
     u32 mMultiSampleType = 0;                      // 0x28
     u8 _2c[0x30 - 0x2c];                           // 0x2c: padding before mRenderDisplays
     sead::Buffer<RenderDisplay*> mRenderDisplays;  // 0x30
@@ -208,6 +213,7 @@ private:
     u8 mDepthTargetIndex = 1;  // 0x4de
     u8 _4df[0x4f0 - 0x4df];    // 0x4df: tail padding
 
+private:
     void lockLayerList_();
     void unlockLayerList_();
 };

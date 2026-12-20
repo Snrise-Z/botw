@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+
+    f32 getTargetHeight() override;
+    bool isTargetHeightReached(f32 height) override;
 };
 
 }  // namespace uking::action
