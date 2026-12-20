@@ -28,7 +28,7 @@ void RemainsWaterBulletExplode::leave_() {
 
     auto* actor = mActor;
     if (auto* model = actor->getModel())
-        model->getUnits()[0]->mFlags |= 0x20;
+        model->getUnits()[0]->mFlags |= gsys::ModelInfo::Visible;
 
     ksys::act::enableAllAttClients(actor);
 }
