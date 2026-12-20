@@ -9,24 +9,48 @@
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+
+namespace ai {
+class ActionBase;
+}
 }  // namespace ksys::act
 
 namespace uking::act {
 
 /// State used while computing and firing a "vacuum" bullet.
+///
+/// The state is filled in by constructVacuumShootHelper().
 class VacuumShoot {
 public:
-    // 0x00: fields used by the vacuum shoot helpers
+    // 0x00: scratch space used by the vacuum shoot helpers.
     u8 _0[0x90];
-    // 0x90: name of the actor parts the bullet is attached to
+    // 0x90: name of the actor parts the bullet is attached to. constructVacuumShootHelper()
+    // constructs it in place.
     sead::SafeString mActorPartsName;
     // 0xa0
-    u8 _a0[0x8];
+    bool mIsReuseBullet;
+    u8 _a1[0x7];
+
+    /// Declared out of line so that the actions that own a VacuumShoot emit a call to it, like
+    /// the original does; its body is otherwise empty.
+    ~VacuumShoot();
 };
 KSYS_CHECK_SIZE_NX150(VacuumShoot, 0xa8);
 
 /// Initialises @a state and links it to @a actor.
 void constructVacuumShootHelper(VacuumShoot* state, ksys::act::Actor* actor);
+
+/// Resolves the state's target bone on the linked actor's model.
+bool initVacuumShootHelper(VacuumShoot* state);
+
+/// Reads the vacuum shoot parameters from @a action into @a state.
+void loadVacuumShootParams(VacuumShoot* state, ksys::act::ai::ActionBase* action);
+
+/// Starts the vacuum shoot on @a state; returns false if the target actor is missing or asleep.
+bool enterVacuumShootHelper(VacuumShoot* state, ksys::act::ai::ActionBase* action);
+
+/// Returns whether the AS event that fires the vacuumed item has been triggered.
+bool checkASShootEventTriggered(VacuumShoot* state);
 
 /// Computes the transform and velocity of a vacuum bullet shot at the predicted target position.
 void calcVacuumShootWithPrediction(VacuumShoot* state, sead::Matrix34f* mtx,

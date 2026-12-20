@@ -72,6 +72,7 @@ class RigidBody;
 class RigidBodySet;
 class CharacterController;
 class NavMeshCharacter;
+enum class MotionType;
 }  // namespace phys
 
 namespace reaction {
@@ -204,6 +205,8 @@ public:
         /// Set while the actor is being deleted; such actors may no longer be drawn or used.
         IsDeleted = 1 << 0,
         InstEvent = 0x8,
+        /// Set while the actor's transform is driven by an animation.
+        IsAnimDrivenTransform = 0x10,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
@@ -337,6 +340,8 @@ public:
     void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
+    /// Sets the motion type of the actor's rigid bodies and character controller.
+    void setMotionType(phys::MotionType motion_type, bool x);
     /// Sets the linear and angular velocity of the actor's main rigid body and character
     /// controller. The body (0x71011dae64) has not been decompiled yet; only its signature is
     /// known.
@@ -401,7 +406,11 @@ public:
     void setModelEffectAmount(f32 value);
     /// @return the amount of the actor's model effect (used by warp effects).
     f32 getModelEffectAmount() const { return mModelEffectAmount; }
+    /// Returns the actor's physics instance set, or null if it has none.
     phys::InstanceSet* getPhysics() const { return mPhysics; }
+    /// Returns the transform that the actor's animation drives, or null if the actor's transform
+    /// is not animation-driven.
+    void* getAnimDrivenTransform() const { return mAnimDrivenTransform; }
 
     /// Removes the actor's physics from the world. When @a reset_links is set the rigid bodies'
     /// links are reset as well. Returns whether anything was removed.
@@ -1013,7 +1022,7 @@ protected:
     /* 0x7b8 */ sead::ListNode mCreatorActorListNode;
     /* 0x7c8 */ map::Object* mMapObject{};
 
-    /* 0x7d0 */ void* _7d0 = nullptr;
+    /* 0x7d0 */ void* mAnimDrivenTransform = nullptr;
     /* 0x7d8 */ bool _7d8 = false;
 
     /* 0x7e0 */ ActorEditorNode mActorEditorNode;
