@@ -8,7 +8,7 @@ namespace uking::act {
 
 class MessageReceiverPriestBossPhaseEndState : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossPhaseEndState() override = default;
+    ~MessageReceiverPriestBossPhaseEndState() override;
     bool receive(const ksys::Message& message) override;
 
     /// The phase index of the last message copied into the payload.
@@ -31,5 +31,9 @@ private:
     /* 0x40 */ ksys::act::BaseProcLink mTargetLink;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossPhaseEndState, 0x50);
+
+#ifndef MESSAGE_RECEIVER_PRIEST_BOSS_PHASE_END_STATE_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverPriestBossPhaseEndState::~MessageReceiverPriestBossPhaseEndState() = default;
+#endif
 
 }  // namespace uking::act

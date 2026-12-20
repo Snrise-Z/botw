@@ -14,7 +14,7 @@ class BaseProc;
 class NearestActorSearch {
 public:
     NearestActorSearch(const char* name, Actor* self, BaseProc** result, const sead::Vector3f& pos);
-    virtual ~NearestActorSearch() = default;
+    virtual ~NearestActorSearch();
 
     /// Checks @a proc and records it if it is closer than the current nearest candidate.
     void search(BaseProc* proc);
@@ -31,6 +31,10 @@ private:
     /* 0x48 */ BaseProc** mResult = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(NearestActorSearch, 0x50);
+
+#ifndef NEAREST_ACTOR_SEARCH_EMIT_OUT_OF_LINE_DTOR
+inline NearestActorSearch::~NearestActorSearch() = default;
+#endif
 
 class NearestActorByUniqueNameSearch {
 public:

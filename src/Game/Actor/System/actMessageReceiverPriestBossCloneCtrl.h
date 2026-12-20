@@ -8,7 +8,7 @@ namespace uking::act {
 
 class MessageReceiverPriestBossCloneCtrl : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossCloneCtrl() override = default;
+    ~MessageReceiverPriestBossCloneCtrl() override;
     bool receive(const ksys::Message& message) override;
 
 private:
@@ -29,5 +29,9 @@ private:
     /* 0x54 */ volatile u32 mReserved = 0;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossCloneCtrl, 0x58);
+
+#ifndef MESSAGE_RECEIVER_PRIEST_BOSS_CLONE_CTRL_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverPriestBossCloneCtrl::~MessageReceiverPriestBossCloneCtrl() = default;
+#endif
 
 }  // namespace uking::act

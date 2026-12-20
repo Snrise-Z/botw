@@ -25,7 +25,7 @@ public:
     explicit MessageSenderHorseRideChase(ksys::act::Actor& actor)
         : act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderHorseRideChase() override = default;
+    ~MessageSenderHorseRideChase() override;
 
     void* getUserData() override { return &mData; }
 
@@ -36,5 +36,9 @@ private:
     static constexpr u32 cMessageType = 0x03800008;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderHorseRideChase, 0x70);
+
+#ifndef MESSAGE_SENDER_HORSE_RIDE_CHASE_EMIT_OUT_OF_LINE_DTOR
+inline MessageSenderHorseRideChase::~MessageSenderHorseRideChase() = default;
+#endif
 
 }  // namespace uking::action

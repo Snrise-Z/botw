@@ -25,7 +25,7 @@ public:
     explicit MessageSenderHorseRideCharge(ksys::act::Actor& actor)
         : act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderHorseRideCharge() override = default;
+    ~MessageSenderHorseRideCharge() override;
 
     void* getUserData() override { return &mData; }
 
@@ -36,5 +36,9 @@ private:
     static constexpr u32 cMessageType = 0x03800006;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderHorseRideCharge, 0x70);
+
+#ifndef MESSAGE_SENDER_HORSE_RIDE_CHARGE_EMIT_OUT_OF_LINE_DTOR
+inline MessageSenderHorseRideCharge::~MessageSenderHorseRideCharge() = default;
+#endif
 
 }  // namespace uking::action

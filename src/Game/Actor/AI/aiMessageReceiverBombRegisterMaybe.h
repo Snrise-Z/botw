@@ -13,6 +13,8 @@ namespace uking::ai {
 /// remembers the manager's user data pointer.
 class MessageReceiverBombRegisterMaybe : public uking::act::MessageReceiverLink {
 public:
+    ~MessageReceiverBombRegisterMaybe() override;
+
     bool receive(const ksys::Message& message) override;
 
     /// The user data pointer attached to the registration message. The sender stores a pointer
@@ -23,5 +25,9 @@ private:
     static constexpr u32 cMessageType = 0x0800003c;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverBombRegisterMaybe, 0x40);
+
+#ifndef MESSAGE_RECEIVER_BOMB_REGISTER_MAYBE_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverBombRegisterMaybe::~MessageReceiverBombRegisterMaybe() = default;
+#endif
 
 }  // namespace uking::ai

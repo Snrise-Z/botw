@@ -9,7 +9,7 @@ namespace uking::act {
 
 class MessageReceiverPriestBossIronBallCtrl : public MessageReceiverLink {
 public:
-    ~MessageReceiverPriestBossIronBallCtrl() override = default;
+    ~MessageReceiverPriestBossIronBallCtrl() override;
     bool receive(const ksys::Message& message) override;
 
     /// The command of the last message copied into the payload.
@@ -37,5 +37,9 @@ private:
     /* 0x50 */ ksys::act::BaseProcLink mTargetLink;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossIronBallCtrl, 0x60);
+
+#ifndef MESSAGE_RECEIVER_PRIEST_BOSS_IRON_BALL_CTRL_EMIT_OUT_OF_LINE_DTOR
+inline MessageReceiverPriestBossIronBallCtrl::~MessageReceiverPriestBossIronBallCtrl() = default;
+#endif
 
 }  // namespace uking::act
