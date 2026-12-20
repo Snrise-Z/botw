@@ -80166,7 +80166,7 @@ Address,Quality,Size,Name
 0x0000007100eb0d30,U,000008,
 0x0000007100eb0d38,O,000040,_ZN5uking3act18PlayerClimbPhysics4stopEv
 0x0000007100eb0d60,m,000964,_ZN5uking3act18PlayerClimbPhysics5startEPN4ksys4phys19CharacterControllerERKN4sead7Vector3IfEEbb
-0x0000007100eb1124,U,001340,uking::act::PlayerClimbPhysics::calcStartWallNormal
+0x0000007100eb1124,M,001340,_ZN5uking3act18PlayerClimbPhysics19calcStartWallNormalEPN4sead7Vector3IfEERKNS2_8Matrix34IfEERKS4_
 0x0000007100eb1660,U,000012,
 0x0000007100eb166c,U,000008,
 0x0000007100eb1674,U,000044,
