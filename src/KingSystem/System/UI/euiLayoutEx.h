@@ -14,6 +14,7 @@ class Group;
 class Pane;
 class ResExtUserData;
 class ResExtUserDataList;
+class ResTextBox;
 struct BuildArgSet;
 }  // namespace nn::ui2d
 
@@ -101,6 +102,10 @@ protected:
                                            const nn::ui2d::BuildArgSet& args);       // 0x15
     virtual bool attachPartsLayoutArchive_(const sead::SafeStringBase<char>& name);  // 0x16
     virtual void doInitializeDefalutAnimator_();                                     // 0x17
+    /// Builds the pane for a text box resource, choosing the scalable font text box when the
+    /// resource's font can be rasterised at runtime.
+    bool isScalableFontTextBox_(const nn::ui2d::ResTextBox* res, const nn::ui2d::ResTextBox* res2,
+                                const nn::ui2d::BuildArgSet& args);
     virtual nn::ui2d::Pane* buildPaneObjImpl_(nn::ui2d::BuildResultInformation* info, u32 type,
                                               const void* res, const void* res2,
                                               const nn::ui2d::BuildArgSet& args);  // 0x18
