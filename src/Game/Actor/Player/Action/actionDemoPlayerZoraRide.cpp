@@ -71,10 +71,8 @@ void DemoPlayerZoraRide::loadParams_() {}
 // NON_MATCHING: register allocation and instruction scheduling differ throughout (values are
 // materialised in a different order, some loads and stores are merged or kept in different
 // registers, and the identity matrix is copied without redundantly clearing its fourth column).
-// The yaw helpers are declared to return s32, so their results come from a register instead of
-// the original's hidden return slot, and sead::Mathf::idx2deg folds away the helper call and the
-// conversion constant the original loaded from memory. Every expression and the control flow
-// match the original. Codegen only.
+// sead::Mathf::idx2deg folds away the helper call and the conversion constant the original loaded
+// from memory. Every expression and the control flow match the original. Codegen only.
 void DemoPlayerZoraRide::calc_() {
     if (!mActor->getConnectedCalcParent())
         return;

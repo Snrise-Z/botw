@@ -56,9 +56,8 @@ void PlayerDestinationTurn::calc_() {
     static_cast<uking::act::Player*>(mActor)->actionCommon();
 }
 
-// NON_MATCHING: register allocation differs, and getFacingYawIdx returns a plain s32 here, so its
-// result is read from a register instead of a hidden return slot. The animation selection, the
-// masked yaw difference and the value written to the AS object are identical.
+// NON_MATCHING: register allocation differs. The animation selection, the masked yaw difference
+// and the value written to the AS object are identical.
 void PlayerDestinationTurn::updateAnimation() {
     auto* player = static_cast<uking::act::Player*>(mActor);
     const bool reached = player->setYawMtx(&mDestinationYaw, -1.0f, -1, -1);
