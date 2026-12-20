@@ -91,6 +91,8 @@ public:
     ksys::act::BaseProcLink& getSourceLink() { return mSourceLink; }
     const ksys::act::BaseProcLink& getSourceLink() const { return mSourceLink; }
 
+    f32 getBeamLength() const { return mBeamLength; }
+
 protected:
     /* 0xb90 */ sead::CriticalSection mSourceLock;
     /* 0xbd0 */ ksys::act::BaseProcLink mSourceLink;

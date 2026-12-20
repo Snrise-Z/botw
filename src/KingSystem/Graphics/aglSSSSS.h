@@ -162,7 +162,17 @@ public:
     SSSSS();
     ~SSSSS() override;
 
+    /// Binds the callback the effect runs once the buffers of a view have been set up. The
+    /// delegate is constructed inside the effect so the owner must outlive it.
+    template <typename T>
+    void setCallback(const T* instance, void (T::*method)(const CallbackArg&) const) {
+        mCallbackDelegate = new (mCallbackStorage) sead::Delegate1<const T, const CallbackArg&>(
+            instance, reinterpret_cast<void (T::*)(const CallbackArg&)>(method));
+    }
+
     void initialize(s32 view_num, sead::Heap* heap);
+    /// Turns on the given option bits of the effect; gsys uses this to configure it.
+    void setFlags(u32 flags) { mFlags |= flags; }
     void calcView(s32 view_index, const agl::cull::ViewFrustumCulling& view_frustum);
     void calcGPU() const;
     void calcViewGPU(s32 view_index) const;
@@ -203,7 +213,7 @@ private:
     /// Called with the callback argument once the buffers of the view have been set up.
     sead::IDelegate1<const CallbackArg&>* mCallbackDelegate;  // 0x040
     /// The delegate gsys stores the callback in.
-    u8 _48[0x20];                                // 0x048
+    u8 mCallbackStorage[0x20];                   // 0x048
     sead::GraphicsContext mGraphicsContexts[6];  // 0x068
     /// The color the blur passes scatter the SSS light with.
     sead::Color4f mBlurColor;  // 0x320
