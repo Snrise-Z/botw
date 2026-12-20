@@ -33,4 +33,14 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(MapMarkerWithLocation, 0x68);
 
+// Defined inline here so that the destructors of the derived classes can inline it, like in the
+// original.
+// NON_MATCHING: same resets as the original, with the inlined base destructor scheduled
+// differently.
+inline MapMarkerWithLocation::~MapMarkerWithLocation() {
+    mLocationIconEntry = nullptr;
+    mData = nullptr;
+    mAreaVisibility = 0;
+}
+
 }  // namespace uking::ui

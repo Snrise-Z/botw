@@ -989,6 +989,11 @@ f32 getEnemyRaceWeaponScaleByType(ksys::act::Actor* actor, const s32* weapon_typ
 /// The body (0x7100731000) has not been decompiled yet; only its signature is known.
 bool setAITreeVarIsPlayerPut(ksys::act::Actor* actor, bool value);
 
+/// Writes to @a out a position offset from @a actor perpendicular to the direction from the actor
+/// to its home position.
+/// The body (0x71002c64a0) has not been decompiled yet; only its signature is known.
+void calcPosOffsetPerpToHomeDir(sead::Vector3f* out, ksys::act::Actor* actor);
+
 }  // namespace uking::act
 
 namespace uking::act {

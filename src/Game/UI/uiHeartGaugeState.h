@@ -87,7 +87,9 @@ public:
     /// Sets the display flags the heart gauge starts the game with.
     void setInitialDisplayFlags();
 
-    u32 _28;  // 0x28
+    /// The number of heart rows the gauge shows above the first one; the faces are laid out
+    /// 15 per row, so this is 0 while the player has at most 15 hearts.
+    u32 mExtraHeartRows;  // 0x28
     /// The player's current life, in quarter hearts.
     u32 mLife;  // 0x2c
     /// The player's maximum life, in quarter hearts.

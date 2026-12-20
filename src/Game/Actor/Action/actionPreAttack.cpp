@@ -59,7 +59,7 @@ void PreAttack::calc_() {
     uking::act::rotateMatrixTowardsDir(&mRotationMtx, dir, up, true, 0.16f, *mTurnSpd_s,
                                        *mTurnSpd_s * 0.1f);
     uking::act::setCharacterControllerRotationMatrix(&mRotationMtx, cc);
-    uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mLinearVelocity,
+    uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mGravityDir,
                                                               *mPosReduceRatio_s);
 
     if (isFinishedAS(0, 0))
