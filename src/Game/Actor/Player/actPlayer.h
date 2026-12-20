@@ -25,6 +25,16 @@ extern const u32 cYawIdxMask;
 /// Returns the current camera yaw index.
 s32 getCameraYawIdx();
 
+/// A yaw index returned by the player's facing helpers. The original hands it back through a
+/// hidden return slot, so the copy constructor is user-provided to keep the type an aggregate.
+struct YawIdx {
+    YawIdx() = default;
+    YawIdx(const YawIdx& other) : value(other.value) {}
+    operator u32() const { return value; }
+
+    u32 value{};
+};
+
 /// @return whether the player is reloading, charging or shooting a bow.
 bool playerIsReloadingOrChargingOrShootingBow(ksys::act::Actor* player);
 
@@ -148,7 +158,7 @@ public:
     void setFacingYawIdx(const u32* yaw_idx);
 
     /// @return the angle index of the direction the player is currently facing.
-    s32 getFacingYawIdx() const;
+    YawIdx getFacingYawIdx() const;
 
     /// Rotates the player's yaw matrix by the yaw index @a yaw with no pitch or roll.
     void rotateYawMtxByYaw(const s32* yaw);

@@ -13,8 +13,7 @@ namespace uking::action {
 
 PlayerSitStart::PlayerSitStart(const InitArg& arg) : PlayerAction(arg) {}
 
-// NON_MATCHING: Player::getFacingYawIdx hands its result back through a hidden return slot in the
-// original while the declaration used here returns a plain s32; the rest is register allocation.
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerSitStart::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 

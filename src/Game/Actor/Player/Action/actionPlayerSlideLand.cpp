@@ -21,8 +21,7 @@ void PlayerSlideLand::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
-// NON_MATCHING: Player::getFacingYawIdx hands its result back through a hidden return slot in the
-// original while the declaration used here returns a plain s32; the rest is register allocation.
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerSlideLand::calc_() {
     static_cast<uking::act::Player*>(mActor)->mWaterFallClimbSpeed.chase(0.0f, 0.04f);
 
@@ -38,11 +37,10 @@ void PlayerSlideLand::calc_() {
     static_cast<uking::act::Player*>(mActor)->actionCommon();
 }
 
-// NON_MATCHING: Player::getFacingYawIdx hands its result back through a hidden return slot in the
-// original while the declaration used here returns a plain s32.
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerSlideLand::leave_() {
-    static_cast<uking::act::Player*>(mActor)->mFacingYawIdx =
-        static_cast<uking::act::Player*>(mActor)->getFacingYawIdx();
+    const u32 yaw = static_cast<uking::act::Player*>(mActor)->getFacingYawIdx();
+    static_cast<uking::act::Player*>(mActor)->mFacingYawIdx = yaw;
 }
 
 bool PlayerSlideLand::isChangeable() const {
