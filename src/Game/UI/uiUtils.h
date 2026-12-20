@@ -55,10 +55,23 @@ bool checkIsGetRune(s32 rune, bool debug = false);
 
 class HeartGauge;
 class HeartGaugeState;
+class ScreenMainScreen3D;
 
 /// @return whether the main HUD screen is turned on.
 /// The body (0x7100aa8fc4) has not been decompiled yet; only its signature is known.
 bool getMainScreenOnOff();
+
+/// @return whether the extra stamina gauge is displayed. The body (0x71009452c4) has not been
+/// decompiled yet; only its signature is known.
+bool getStaminaGaugeDisplayExFlag();
+
+/// @return the player's extra stamina. The body (0x7100a9b710) has not been decompiled yet; only
+/// its signature is known.
+f32 getUiExtraStamina();
+
+/// Updates the attention cursor and the attention of the shop item the player is pointing at.
+/// The body (0x7100a15890) has not been decompiled yet; only its signature is known.
+void updateShopItemBuyAttention(ScreenMainScreen3D* screen);
 
 /// Draws the outline of a rectangle in the given screen.
 void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
@@ -453,6 +466,12 @@ void requestPartLayoutClose(ItemSpIconListPart* part);
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
                              f32 tolerance);
+
+/// Moves the two components of @p value towards @p target, limited by the frame delta of
+/// @p screen.
+/// The body (0x7100aa21f4) has not been decompiled yet; only its signature is known.
+void approachVec2ByFrameRate(ScreenEx* screen, sead::Vector2f* value, const sead::Vector2f& target,
+                             f32 speed, f32 max_step, f32 tolerance);
 
 /// Opens @a layout if it is closed, then synchronises its loop animation with the loop
 /// animation of @a other, if any.
