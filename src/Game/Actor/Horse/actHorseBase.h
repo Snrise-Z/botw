@@ -5,7 +5,9 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include <prim/seadScopedLock.h>
 #include <thread/seadAtomic.h>
+#include <thread/seadCriticalSection.h>
 #include "Game/Actor/Horse/actHorseReins.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -36,6 +38,13 @@ public:
 
     /// Returns the animal type of the horse referenced by the accessor (1 if there is no horse).
     static s32 getRiddenAnimalType(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns this horse's ridden animal type (1 if there is none).
+    s32 getRiddenAnimalType();
+
+    /// Returns the amiibo uid hash the horse referenced by the accessor was registered with, or
+    /// the empty string if there is none.
+    static const sead::SafeString&
+    getAmiiboUidHash(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns the familiarity of the horse referenced by the accessor.
     static f32 getFamiliarityMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -67,14 +76,36 @@ public:
     /// Releases the actor with the given id as this horse's eat target.
     void releaseEatTarget(u32 actor_id);
 
+    /// Sets the familiarity of the horse's rideable component.
+    void setFamiliarity(f32 familiarity);
+    /// Returns the familiarity of the horse's rideable component.
+    f32 getFamiliarity();
+
+    /// Returns the horse's mane model name. Locks the equipment section because the mane can be
+    /// switched while the horse is running.
+    const sead::SafeString& getManeName() const {
+        const auto lock = sead::makeScopedLock(mEquipmentCriticalSection);
+        return mManeName;
+    }
+
 public:
     // 0x840: fields that have not been decompiled yet.
     u8 _840[0x30];
     /// Link to the reins actor that belongs to this horse.
     // 0x870
     ksys::act::BaseProcLink mReinsLink;
-    // 0x880: fields that have not been decompiled yet.
-    u8 _880[0x2b0];
+    // 0x880: link to an actor that has not been identified yet.
+    u8 _880[0x10];
+    /// Guards the horse's equipment: the equipment actor links and the mane model name.
+    // 0x890
+    mutable sead::CriticalSection mEquipmentCriticalSection;
+    // 0x8d0: fields that have not been decompiled yet.
+    u8 _8d0[0x40];
+    /// The horse's mane model name.
+    // 0x910
+    sead::FixedSafeString<64> mManeName;
+    // 0x968: fields that have not been decompiled yet.
+    u8 _968[0x1c8];
     // 0xb30: link to the horse that this horse should follow.
     ksys::act::BaseProcLink mLeaderLink;
     // 0xb40: rail the horse walks along, if any.
@@ -91,10 +122,39 @@ public:
     // 0xb74
     u16 mFlags;
     // 0xb76: fields that have not been decompiled yet.
-    u8 _b76[0x1e];
+    u8 _b76[2];
+    /// The collar type of the horse.
+    // 0xb78
+    s32 mCollarType;
+    /// The foot/leg type of the horse.
+    // 0xb7c
+    s32 mFootType;
+    // 0xb80: fields that have not been decompiled yet.
+    u8 _b80[0x14];
     /// Damage colour of the horse, copied to the equipment actors attached to it.
     // 0xb94
     sead::Color4u8 mDamageColor;
+    // 0xb98: fields that have not been decompiled yet.
+    u8 _b98[0x68];
+    /// The amiibo uid hash used to register the horse, if any.
+    // 0xc00
+    sead::FixedSafeString<48> mAmiiboUidHash;
 };
+
+/// Marks the horse's equipment as changed (or not), so that it is re-created from the game data.
+void setHorseEquipmentChangedFlag(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                  bool changed);
+/// Replaces the mane model of the horse referenced by @a accessor with @a name, created on
+/// @a heap.
+void setHorseMane(const ksys::act::ActorLinkConstDataAccess& accessor, const sead::SafeString& name,
+                  sead::Heap* heap);
+/// Replaces the reins model of the horse referenced by @a accessor with @a name, created on
+/// @a heap.
+void setHorseReins(const ksys::act::ActorLinkConstDataAccess& accessor,
+                   const sead::SafeString& name, sead::Heap* heap);
+/// Replaces the saddle model of the horse referenced by @a accessor with @a name, created on
+/// @a heap.
+void setHorseSaddle(const ksys::act::ActorLinkConstDataAccess& accessor,
+                    const sead::SafeString& name, sead::Heap* heap);
 
 }  // namespace uking::act

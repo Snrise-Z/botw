@@ -194,6 +194,10 @@ s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor)
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 
+/// @return whether the AI boolean flag @a name of the actor referenced by @a link is set.
+/// The body (0x710073697c) has not been decompiled yet; only its signature is known.
+bool getLinkActorAIBool(ksys::act::BaseProcLink* link, const sead::SafeString& name);
+
 /// @return whether the actor referenced by @a link is a warrior NPC.
 /// The body (0x7100736414) has not been decompiled yet; only its signature is known.
 bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);

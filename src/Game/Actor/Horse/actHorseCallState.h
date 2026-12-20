@@ -9,7 +9,13 @@ namespace ksys::phys {
 class NavMeshQueryRequest;
 }
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
+
+class HorseMgr;
 
 /// Work area used while a horse call (summoning) query is in flight.
 struct HorseCallState {
@@ -28,5 +34,9 @@ KSYS_CHECK_SIZE_NX150(HorseCallState, 0x50);
 
 void initHorseCallStateMaybe(HorseCallState* state);
 void destroyHorseCallStateMaybe(HorseCallState* state);
+
+/// Starts a horse call (summoning) query for @a actor if none is running yet.
+/// @return whether a call is now in flight (or was already).
+bool tryStartHorseCall(HorseCallState* state, HorseMgr* mgr, ksys::act::Actor* actor);
 
 }  // namespace uking::act
