@@ -9,6 +9,11 @@ class ActorLinkConstDataAccess;
 
 namespace uking::act {
 
+/// Returns the owner link of the bullet accessed by @a accessor, or the dummy link if the accessed
+/// actor is not a bullet.
+/// The body (0x71000056e4) has not been decompiled yet; only its signature is known.
+ksys::act::BaseProcLink* getBulletOwnerLink(ksys::act::ActorLinkConstDataAccess* accessor);
+
 /// Only the parts of Bullet that are needed so far are modelled here.
 class Bullet : public DynamicActor {
     SEAD_RTTI_OVERRIDE(Bullet, DynamicActor)
