@@ -30,6 +30,8 @@ target_sources(uking PRIVATE
   actArmorBase.h
   actASEvents.cpp
   actASEvents.h
+  actBeam.cpp
+  actBeam.h
   actBeamActorLink.cpp
   actBeamActorLink.h
   actBeamBase.cpp

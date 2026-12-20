@@ -311,6 +311,15 @@ bool checkNavMeshLineOfSightFromPosToPos(f32 length, f32 angle, ksys::act::Actor
                                          const sead::Vector3f& from, const sead::Vector3f& to,
                                          sead::Vector3f* hit_pos, s32 flag);
 
+/// Like checkNavMeshLineOfSightFromPosToPos, but the nav mesh character's agent radius, scaled by
+/// @a margin, is added to the query. The body (0x710072fbd4) has not been decompiled yet; only its
+/// signature is known.
+bool checkNavMeshLineOfSightFromPosToPosWithAgentMargin(f32 margin, f32 length,
+                                                        ksys::act::Actor* actor,
+                                                        const sead::Vector3f& from,
+                                                        const sead::Vector3f& to,
+                                                        sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether there is a clear line of sight from @a pos along @a dir on @a actor's nav mesh
 /// within the given @a length and @a angle limits (negative values select the defaults). The hit
 /// position is written to @a hit_pos when it is not null.
