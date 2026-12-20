@@ -267,7 +267,7 @@ bool PosTrackerUploader::doCleanUp(void*) {
     {
         const auto lock = sead::makeScopedLock(mNexCS);
         NexThread* thread = mNexThread;
-        _f4 = 0;
+        mIsNetworkAvailable = false;
         {
             const auto lock = sead::makeScopedLock(thread->mCS);
             thread->mIsNetworkAvailable = false;
@@ -310,7 +310,7 @@ bool PosTrackerUploader::doUpload1() {
     {
         const auto lock = sead::makeScopedLock(mNexCS);
         NexThread* thread = mNexThread;
-        _f4 = 1;
+        mIsNetworkAvailable = true;
         {
             const auto lock = sead::makeScopedLock(thread->mCS);
             thread->mIsNetworkAvailable = true;
@@ -459,18 +459,18 @@ bool PosTrackerUploader::doUpload3() {
 
     mIsPosTrackUploadAvailable = false;
     mIsSaveDataUploadAvailable = false;
-    _112 = 0xffff;
-    _114 = -1;
+    mPosTrackUploadIntervalHours = -1;
+    mSaveDataUploadIntervalHours = -1;
     mUploadOption = 0;
 
     if (settings.empty())
         return true;
 
     mIsPosTrackUploadAvailable = settings[0] == 1;
-    _112 = settings[2];
+    mPosTrackUploadIntervalHours = settings[2];
     mUploadOption = settings[3];
     mIsSaveDataUploadAvailable = settings[4] == 1;
-    _114 = settings[5];
+    mSaveDataUploadIntervalHours = settings[5];
 
     return true;
 }
