@@ -215,6 +215,14 @@ public:
     /// Returns the index of the ragdoll blend weight state called @a name; the two built-in
     /// states ("full_key_framed" and "full_dynamic") come first, before the resource's states.
     s32 findRagdollBlendWeightStateIdx(const sead::SafeString& name) const;
+    /// Activates the ragdoll blend weight state at @a idx, resetting its controller.
+    /// The body (0x7100fbc838) has not been decompiled yet; only its signature is known.
+    void setRagdollBlendWeightState(s32 idx);
+    /// Sets the blend factor of the ragdoll blend weight state at @a idx.
+    /// The body (0x7100fbdb90) has not been decompiled yet; only its signature is known.
+    void setRagdollBlendWeightFactor(s32 idx, f32 factor);
+    /// Index of the ragdoll blend weight state that is currently active.
+    s8 getRagdollBlendWeightStateIdx() const { return mRagdollBlendWeightStateIdx; }
 
 private:
     /// Describes a rigid body whose transform is driven by a bone of the actor's model.
@@ -265,7 +273,7 @@ private:
     NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
     u16 _110{};
-    u8 _112{0xff};
+    s8 mRagdollBlendWeightStateIdx{-1};
     sead::ObjArray<LinkMatrix> mLinkMatrices;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
