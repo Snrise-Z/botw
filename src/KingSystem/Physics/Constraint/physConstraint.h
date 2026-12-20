@@ -36,6 +36,10 @@ public:
     /// (0x7100f6a92c).
     void attachBody(RigidBody* body);
 
+    /// Attaches @a body_a and @a body_b as the constraint's first and second body and queues the
+    /// physics update. Returns whether both bodies were attached (0x7100f6aaa4).
+    bool attachBodies(RigidBody* body_a, RigidBody* body_b);
+
     /// Attaches a rigid body resolved from @a group as the constraint's second body and queues
     /// the physics update (0x7100f6a9d4).
     void attachStaticCompoundBody(StaticCompoundRigidBodyGroup* group);
