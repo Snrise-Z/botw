@@ -40,26 +40,15 @@ void OnCliffSurfaceSelect::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    auto* actor = mActor;
-    sead::Matrix34f home_mtx;
-    actor->getHomeMtx(&home_mtx);
-    if (home_mtx.getBase(1).y < 0.99f) {
-        const sead::Matrix34f& mtx = actor->getMtx();
-        const sead::Vector3f forward = mtx.getBase(2);
-        const sead::Vector3f pos = mtx.getTranslation();
-
-        ksys::util::makeMtxFromForwardAndUp(&home_mtx, forward, sead::Vector3f::ey, pos);
-        actor->setHomeMtx(home_mtx);
-    }
-    changeChild("通常");
+    changeToNormalChild();
 }
 
 // NON_MATCHING: codegen only. The stack slots of the locals are assigned in a different order and
 // the components of the start position and of the ray cast displacement are held in different
 // floating-point temporaries. The original also sets up an extra argument that the callee never
 // reads before both calls to ksys::util::makeMtxFromForwardAndUp, and it reloads the actor pointer
-// once in the fallback path where this build reuses the value it already has. The calls, the
-// values and the control flow are identical.
+// before the second setMtx call of the ray-cast-hit path where this build reuses the value it
+// already has. The calls, the values and the control flow are identical.
 void OnCliffSurfaceSelect::snapToCliffSurface(bool is_enter) {
     namespace phys = ksys::phys;
 
@@ -92,18 +81,23 @@ void OnCliffSurfaceSelect::snapToCliffSurface(bool is_enter) {
     } else if (is_enter) {
         changeChild("初期化待機");
     } else {
-        sead::Matrix34f home_mtx;
-        actor->getHomeMtx(&home_mtx);
-        if (home_mtx.getBase(1).y < 0.99f) {
-            const sead::Matrix34f& mtx = actor->getMtx();
-            const sead::Vector3f forward = mtx.getBase(2);
-            const sead::Vector3f pos = mtx.getTranslation();
-
-            ksys::util::makeMtxFromForwardAndUp(&home_mtx, forward, sead::Vector3f::ey, pos);
-            actor->setHomeMtx(home_mtx);
-        }
-        changeChild("通常");
+        changeToNormalChild();
     }
+}
+
+void OnCliffSurfaceSelect::changeToNormalChild() {
+    auto* actor = mActor;
+    sead::Matrix34f home_mtx;
+    actor->getHomeMtx(&home_mtx);
+    if (home_mtx.getBase(1).y < 0.99f) {
+        const sead::Matrix34f& mtx = actor->getMtx();
+        const sead::Vector3f forward = mtx.getBase(2);
+        const sead::Vector3f pos = mtx.getTranslation();
+
+        ksys::util::makeMtxFromForwardAndUp(&home_mtx, forward, sead::Vector3f::ey, pos);
+        actor->setHomeMtx(home_mtx);
+    }
+    changeChild("通常");
 }
 
 // NON_MATCHING: codegen only. The original holds the components of the target position in
@@ -138,20 +132,8 @@ void OnCliffSurfaceSelect::calc_() {
 
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
-        if (isCurrentChild("解凍後")) {
-            auto* actor = mActor;
-            sead::Matrix34f home_mtx;
-            actor->getHomeMtx(&home_mtx);
-            if (home_mtx.getBase(1).y < 0.99f) {
-                const sead::Matrix34f& mtx = actor->getMtx();
-                const sead::Vector3f forward = mtx.getBase(2);
-                const sead::Vector3f pos = mtx.getTranslation();
-
-                ksys::util::makeMtxFromForwardAndUp(&home_mtx, forward, sead::Vector3f::ey, pos);
-                actor->setHomeMtx(home_mtx);
-            }
-            changeChild("通常");
-        }
+        if (isCurrentChild("解凍後"))
+            changeToNormalChild();
     }
 }
 
