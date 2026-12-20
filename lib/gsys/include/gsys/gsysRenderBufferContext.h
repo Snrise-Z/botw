@@ -35,6 +35,7 @@ public:
     private:
         friend class ModelSceneContext;
         friend class ModelSceneBuffer;
+        friend class ModelSceneFx;
         friend class RenderBufferContext;
         friend class ModelScene;
 
@@ -138,6 +139,7 @@ public:
     private:
         friend class ModelSceneBuffer;
         friend class ModelSceneContext;
+        friend class ModelSceneFx;
         friend class RenderBufferContext;
         friend class VfxDrawProcedural;
         friend class ModelScene;

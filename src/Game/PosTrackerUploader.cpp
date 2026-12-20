@@ -475,6 +475,58 @@ bool PosTrackerUploader::doUpload3() {
     return true;
 }
 
+bool PosTrackerUploader::doUpload4() {
+    using DataStoreClient = nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>;
+
+    void* mem = nn::nex::RootObject::operator new(sizeof(DataStoreClient));
+    if (mem)
+        ::new (mem) DataStoreClient();
+    mDataStoreClient = static_cast<DataStoreClient*>(mem);
+
+    // The scheduler lock guards the transfer buffer settings of the client.
+    {
+        DataStoreClient* client = mDataStoreClient;
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        client->mNumBuffers = 0x10;
+        cs.Leave();
+    }
+
+    {
+        DataStoreClient* client = mDataStoreClient;
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        client->mDownloadBufferSize = 0x8000;
+        cs.Leave();
+    }
+
+    {
+        DataStoreClient* client = mDataStoreClient;
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        client->mUploadBufferSize = 0x8000;
+        cs.Leave();
+    }
+
+    {
+        DataStoreClient* client = mDataStoreClient;
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        client->mSendBufferSize = 0x40000;
+        cs.Leave();
+    }
+
+    {
+        DataStoreClient* client = mDataStoreClient;
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        client->mReceiveBufferSize = 0x40000;
+        cs.Leave();
+    }
+
+    return mDataStoreClient->Bind(mNgsFacade->getCredentials());
+}
+
 // NON_MATCHING: the parameter's member construction is scheduled differently, the byte-order
 // conversion is an inline byte swap instead of a call through the library's conversion table
 // (whose selected entry is the byte swap on this build), and PostObject uses the modelled vtable
