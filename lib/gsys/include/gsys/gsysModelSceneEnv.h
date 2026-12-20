@@ -29,7 +29,12 @@ class ModelScene;
 /// The component that owns the scene's environment.
 class ModelSceneEnv : public ModelSceneComponent {
 public:
-    class Parts;
+    static constexpr s32 cPartsSetTypeNum = 0x30;
+    static constexpr s32 cPartsTypeNum = 5;
+    static constexpr s32 cMaxPartsPerType = 0x40;
+    static constexpr s32 cMaxDefaultPartsPerType = 0x10;
+
+    struct Parts;
     struct DataSet;
 
     /// One node of the list of parts a parts set owns.
@@ -148,16 +153,13 @@ public:
             Flag_Loaded = 1 << 1,
             /// The parts were created as a fallback for a file that is not in the archive.
             Flag_Fallback = 1 << 2,
-            /// The parts were created from an environment set.
-            Flag_User = 1 << 3,
         };
 
         DataSet* mDataSet;                      // 0x00
         sead::FixedSafeString<128> mName;       // 0x08
         sead::FixedSafeString<64> mSecondName;  // 0xa0
         u8 mFlags;                              // 0xf8
-        bool mIsReferenced;                     // 0xf9
-        u8 _fa[6];                              // 0xfa
+        u8 _f9[7];                              // 0xf9
         const void* mData;                      // 0x100
         u32 mDataSize;                          // 0x108
         s32 mIndex;                             // 0x10c
@@ -169,7 +171,7 @@ public:
         u8 _00[0x98];                                        // 0x00
         sead::PtrArray<PartsSetBase> mPartsSets;             // 0x98
         u8 _a8[0x288 - 0xa8];                                // 0xa8
-        PartsSetBase* mPartsSetsByType[0x30];                // 0x288
+        PartsSetBase* mPartsSetsByType[cPartsSetTypeNum];    // 0x288
         ModelResource* mModelResource;                       // 0x408
         sead::Buffer<sead::SafeString> mTextureNames;        // 0x410
         sead::Buffer<agl::TextureSampler> mTextureSamplers;  // 0x420
@@ -277,8 +279,8 @@ private:
     s32 mPartsNodeCount;     // 0xb90
     u8 _b94[0xbb8 - 0xb94];  // 0xb94
     /// The parts that are currently applied for each parts set type.
-    Parts* mAppliedParts[0x30];  // 0xbb8
-    u8 _d38[0x1158 - 0xd38];     // 0xd38
+    Parts* mAppliedParts[cPartsSetTypeNum];  // 0xbb8
+    u8 _d38[0x1158 - 0xd38];                 // 0xd38
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneEnv, 0x1158);
 

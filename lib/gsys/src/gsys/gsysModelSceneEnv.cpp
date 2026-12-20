@@ -23,8 +23,8 @@
 
 namespace gsys {
 
-// NON_MATCHING: register allocation, stack slots, instruction scheduling and basic block layout
-// differ; the same calls are made in the same order and the same values are stored.
+// NON_MATCHING: register allocation, stack slot layout, instruction scheduling and basic block
+// layout differ, so the function does not match instruction-for-instruction.
 void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, sead::Heap* heap) {
     sead::ArchiveFileDevice device(archive);
     sead::DirectoryHandle handle;
@@ -33,7 +33,7 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
     const u32 bgenv_hash = sead::HashCRC32::calcStringHash("bgenv");
 
     // Release the parts that were previously built for this data set.
-    for (s32 type = 0; type < 0x30; ++type) {
+    for (s32 type = 0; type < cPartsSetTypeNum; ++type) {
         Parts* parts = mAppliedParts[type];
         if (parts != nullptr && parts->mDataSet == data_set) {
             PartsSetBase* set = data_set->mPartsSetsByType[type];
@@ -65,7 +65,7 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
         sead::ArchiveRes::FileInfo file_info{};
         const void* file_data = archive->getFile(entry.name, &file_info);
 
-        Parts* parts_by_type[5][0x40] = {};
+        Parts* parts_by_type[cPartsTypeNum][cMaxPartsPerType] = {};
         for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
             PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
             const bool matches = set->getPartsType() == 0 ?
@@ -75,6 +75,8 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
                 continue;
 
             const s32 parts_type = set->getPartsType();
+            // The original queries the buffer size twice and only negates the second result into
+            // calcGPUMemoryAlignment when the first result is negative.
             const s32 buffer_size = set->getBufferSize();
             const s32 alignment = set->getBufferSize();
             if (buffer_size < 0)
@@ -84,8 +86,8 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
             if (set->mBinary->mData != file_data || set->mBinary->mSize != file_info.mLength) {
                 set->mBinary->mData = file_data;
                 set->mBinary->mSize = file_info.mLength;
-                set->prepareBinary();
             }
+            set->prepareBinary();
 
             const s32 parts_num = set->getPartsNum();
             Parts** cache = parts_by_type[parts_type];
@@ -151,8 +153,8 @@ void ModelSceneEnv::buildPartsSet(DataSet* data_set, sead::ArchiveRes* archive, 
     }
 
     // Only the first entry of each row is the sentinel that tells whether the row is in use.
-    Parts* default_parts[0x30][0x10];
-    for (s32 i = 0; i < 0x30; ++i)
+    Parts* default_parts[cPartsSetTypeNum][cMaxDefaultPartsPerType];
+    for (s32 i = 0; i < cPartsSetTypeNum; ++i)
         default_parts[i][0] = nullptr;
     for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
         PartsSetBase* set = data_set->mPartsSets.unsafeAt(i);
