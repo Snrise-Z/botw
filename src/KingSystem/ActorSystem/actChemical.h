@@ -13,6 +13,48 @@ class World;
 
 namespace ksys::act {
 
+/// Values of Chemical::mElementState, the state of the actor's chemical element. The chemical
+/// simulation defines more states than these; only the ones the game code reads are named.
+enum class ElementState : u8 {
+    /// The element is in its default state; no element is acting on the actor.
+    Default = 1,
+    /// The element is burning; the chemical simulation spawns the material's burning elements in
+    /// this state.
+    Burning = 2,
+    /// The element has burned itself out.
+    BurnedOut = 3,
+    /// The element was ignited and is about to explode; the chemical simulation spawns the
+    /// material's explosion elements in this state, and explosive actors explode once it is
+    /// reached.
+    Ignited = 4,
+};
+
+/// Bits of Chemical::mElementFlags.
+enum ElementFlag : u8 {
+    /// Set while the element is active; set or cleared by Chemical::setElementActiveMaybe.
+    ElementFlag_Active = 1 << 0,
+    /// Set while the element energy is suppressed: the element energy and energy density are
+    /// cleared and the element level is not updated. Read by ChemicalEnemyRoot::isColorASDepleted,
+    /// ChemicalAttack and LastBossThunderAppear.
+    ElementFlag_EnergyDisabled = 1 << 2,
+    /// Set while the element effect of an equipped weapon is enabled; Weapon::doAttackMaybe
+    /// toggles it through Chemical::setElementHitEnabledMaybe.
+    ElementFlag_HitEnabled = 1 << 4,
+    /// Set while the chemical is disabled; a disabled chemical is not applied to other actors.
+    /// Toggled by Chemical::setDisabled.
+    ElementFlag_Disabled = 1 << 5,
+    /// Set while the element is kept from hitting other actors; toggled by
+    /// Chemical::setElementNoHit.
+    ElementFlag_NoHit = 1 << 6,
+};
+
+/// Bits of Chemical::mElementPowerFlags.
+enum ElementPowerFlag : u8 {
+    /// Set while the element power is turned off; toggled by Chemical::setElementPowerEnabled and
+    /// read by ChemicalEnemyRoot::calc_.
+    ElementPowerFlag_PowerOff = 1 << 0,
+};
+
 /// Runtime "chemical" (element) data attached to an actor. Only the fields needed so far are
 /// named; the rest is padding.
 class Chemical {
@@ -55,12 +97,12 @@ public:
     /// decompiled yet; only its signature is known.
     void setElementPowerEnabled(bool enabled);
 
-    /// Sets or clears bit 4 of mElementFlags. Weapon::doAttackMaybe uses it to turn the element
+    /// Sets or clears ElementFlag_HitEnabled. Weapon::doAttackMaybe uses it to turn the element
     /// effect of an equipped weapon on or off while attacking.
     /// The body (0x7100d90e40) has not been decompiled yet; only its signature is known.
     void setElementHitEnabledMaybe(bool enabled);
 
-    /// Sets or clears bit 0 of mElementFlags and resets the element state. Called before
+    /// Sets or clears ElementFlag_Active and resets the element state. Called before
     /// setElementPowerEnabled by the chemical power helpers.
     /// The body (0x7100d90c2c) has not been decompiled yet; only its signature is known.
     void setElementActiveMaybe(bool active);
@@ -70,7 +112,8 @@ public:
     /// The body (0x7100d91158) has not been decompiled yet; only its signature is known.
     void setGuardingMaybe(bool guarding);
 
-    /// Sets or clears the flag that keeps the element from hitting other actors.
+    /// Sets or clears ElementFlag_NoHit, the flag that keeps the element from hitting other
+    /// actors.
     /// The body (0x7100d90ff0) has not been decompiled yet; only its signature is known.
     void setElementNoHit(bool no_hit);
 
@@ -107,14 +150,12 @@ public:
     u8 _ba[0xbc - 0xba];  // 0xba
     /// Bit 13 is set while the actor is affected by wind; read by uking::ai::SwitchWindHit.
     u16 mStateFlags;  // 0xbc
-    /// Per-element behaviour flags; bit 2 is read by ChemicalEnemyRoot::isColorASDepleted and bit
-    /// 5 (0x20) is set while the chemical is disabled.
+    /// Per-element behaviour flags; see ElementFlag.
     u8 mElementFlags;  // 0xbe
-    /// Element power flags; bit 0 is set while the element power is turned off. Read by
-    /// ChemicalEnemyRoot::calc_ and set by setElementPowerEnabled.
+    /// Element power flags; see ElementPowerFlag.
     u8 mElementPowerFlags;  // 0xbf
-    /// Element state; 1 while the element is in its default state and 4 while it is ignited.
-    u8 mElementState;  // 0xc0
+    /// State of the actor's chemical element; see ElementState.
+    ElementState mElementState;  // 0xc0
     // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
     u8 _c1[0xe4 - 0xc1];  // 0xc1
     /// Velocity of the wind that is currently acting on the chemical object.
@@ -124,7 +165,10 @@ public:
     u8 _150[0x170 - 0x150];        // 0x150
     /// Gauge value that the UI player's environment gauge is set to.
     u32 mUiPlayerEnvGaugeValue;  // 0x170
-    u8 _174[0x190 - 0x174];      // 0x174
+    u8 _174[0x180 - 0x174];      // 0x174
+    /// Fire resistance level of the element; read by PlayerBase::getFireResistantLevel.
+    u8 mFireResistLevel;     // 0x180
+    u8 _181[0x190 - 0x181];  // 0x181
     /// Scale of the chemical object; read by ChemicalEnemyRoot::calc_.
     f32 mScale;  // 0x190
     u8 _194[8];  // 0x194

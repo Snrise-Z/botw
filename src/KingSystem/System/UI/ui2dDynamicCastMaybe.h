@@ -8,8 +8,11 @@ namespace nn::ui2d {
 
 /// If obj is an instance of the class pointed to by the type T (or a class derived from it),
 /// returns obj cast to T. Otherwise returns nullptr.
+///
+/// Always inlined because the original performs the type walk, including the guarded type
+/// information lookup, directly in its callers.
 template <typename T, typename Base>
-T DynamicCastMaybe(Base* obj) {
+__attribute__((always_inline)) T DynamicCastMaybe(Base* obj) {
     using ClassType = typename std::remove_pointer<T>::type;
 
     const auto* targetTypeInfo = ClassType::GetRuntimeTypeInfoStatic();

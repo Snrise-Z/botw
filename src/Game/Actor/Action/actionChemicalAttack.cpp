@@ -74,11 +74,12 @@ u32 ChemicalAttack::getAttackAttr() {
 
         // A burning element, an element whose material has attribute bit 15 set and an element
         // that still has energy each get their own attack attribute bit.
-        if (chemical->mElementState == 2)
+        if (chemical->mElementState == ksys::act::ElementState::Burning)
             attr = 0x200;
         else if (material_attribute & 0x8000)
             attr = 0x400;
-        else if ((material_attribute & 0x108) == 0x108 && !(chemical->mElementFlags & 0x4))
+        else if ((material_attribute & 0x108) == 0x108 &&
+                 !(chemical->mElementFlags & ksys::act::ElementFlag_EnergyDisabled))
             attr = 0x800;
         else if (chemical->mEnergyDensity > 0.0f)
             attr = 0x800;
