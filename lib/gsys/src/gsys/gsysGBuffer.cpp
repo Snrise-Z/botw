@@ -30,6 +30,15 @@ const char* const cBufferNames[] = {
 
 }  // namespace
 
+/// Whether the depth buffer the material ID mask pass renders to is cleared before the pass.
+bool sClearMaterialIdMaskDepth = false;
+
+/// The format of the depth texture the material ID mask pass allocates.
+agl::TextureFormat sMaterialIdMaskFormat = agl::TextureFormat::cTextureFormat_Depth_16;
+
+/// The depth value the material ID mask pass clears its depth buffer with.
+f32 sMaterialIdMaskClearDepth = 1.0f;
+
 GBuffer::GBuffer() {
     for (auto& mask : mMaterialIdMask)
         mask = 0xff;
@@ -269,6 +278,137 @@ void GBuffer::invalidateGPUWriteCachePreShading(agl::DrawContext* draw_context,
         if (target != nullptr)
             target->invalidateGPUCache(draw_context);
     }
+}
+
+// NON_MATCHING: the same instructions, calls and stores are emitted; only the temporaries that hold
+// the resolution, the colour target index and the render buffer are assigned to different
+// registers, and the uniform block location of the mask program is loaded after the buffer address
+// query instead of before it.
+void GBuffer::clearMaterialID_(agl::DrawContext* draw_context, Resolution resolution) {
+    if ((mFlags & cFlagNeedsClearMaterialId) == 0)
+        return;
+
+    const s32 color_target_index =
+        mBuffers[static_cast<s32>(BufferType::MaterialId)].mColorTargetIndex;
+    const ResolutionData& data = mResolutionData[static_cast<s32>(resolution)];
+    bindRenderBuffer(draw_context, resolution);
+
+    // The material ID buffer is cleared by drawing a quad over it with the mask program.
+    agl::ShaderProgram* program = ShaderHolder::instance()->getArchive().getShaderProgram(2);
+
+    sead::GraphicsContext graphics_context;
+    graphics_context.setDepthTestEnable(true);
+    graphics_context.setDepthWriteEnable(false);
+    graphics_context.setDepthFunc(static_cast<sead::Graphics::DepthFunc>(NVN_DEPTH_FUNC_EQUAL));
+    graphics_context.setColorMask(0xf << (color_target_index * 4));
+    graphics_context.setBlendEnableMask(0);
+    graphics_context.apply(draw_context);
+
+    program->activate(draw_context, true);
+
+    const u64 uniform_address =
+        nvnBufferGetAddress(mUniformBlock.getBufferObj()) +
+        mUniformBlock.mViewStride * mUniformBlock.mViewIndex * mUniformBlock.mStride;
+    mUniformBlock.setUniform(draw_context, reinterpret_cast<u64>(&uniform_address),
+                             program->getUniformBlockLocation(0), 0, mUniformBlock.mSize);
+
+    agl::utl::VertexAttributeHolder::instance()->getQuadTriangleAttribute().activate(draw_context);
+
+    const agl::IndexStream& index_stream =
+        agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
+            agl::utl::PrimitiveShape::DrawType::Solid);
+    if (index_stream.getNumIndices() != 0) {
+        NVNcommandBuffer* command_buffer =
+            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                     static_cast<NVNindexType>(index_stream.getFormat()),
+                                     index_stream.getNumIndices(),
+                                     nvnBufferGetAddress(index_stream.getBufferObj()));
+    }
+
+    data.mRenderBuffer.getRenderTargetColor(color_target_index)->invalidateGPUCache(draw_context);
+    mFlags &= ~cFlagNeedsClearMaterialId;
+}
+
+// NON_MATCHING: the same instructions, calls and stores are emitted; only the temporaries that hold
+// the resolution, the material ID mask, the component select and the render buffer are assigned to
+// different registers, the allocation branch is laid out with the texture already present first,
+// the HiZ address local is zeroed with one paired store, and the render buffer of the resolution is
+// addressed again after the allocation branch instead of staying in a register.
+void GBuffer::expandMaterialID_(agl::DrawContext* draw_context, Resolution resolution,
+                                MaterialIdMask mask, agl::TextureCompSel comp_sel) {
+    const sead::SafeString name(resolution == Resolution::Full ? "G-BufferMask" :
+                                                                 "G-BufferMask(Pre)");
+    ResolutionData& data = mResolutionData[static_cast<s32>(resolution)];
+
+    if (mMaterialIdExpandTexture == nullptr) {
+        const sead::BoundBox2f& physical_area = data.mRenderBuffer.getPhysicalArea();
+        const u32 width = static_cast<u32>(physical_area.getSizeX());
+        const u32 height = static_cast<u32>(physical_area.getSizeY());
+
+        agl::GPUMemVoidAddr hiz_addr{};
+        mMaterialIdExpandTexture = agl::utl::DynamicTextureAllocator::instance()->alloc(
+            draw_context, name, sMaterialIdMaskFormat, width, height, 1, &hiz_addr,
+            static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0), true, false);
+        mExpandDepthTarget.setHiZBuffer(agl::GPUMemAddrBase(hiz_addr));
+        mExpandDepthTarget.applyTextureData(*mMaterialIdExpandTexture);
+    }
+
+    data.mRenderBuffer.setRenderTargetDepth(&mExpandDepthTarget);
+    bindRenderBuffer(draw_context, resolution);
+
+    if (sClearMaterialIdMaskDepth) {
+        data.mRenderBuffer.fastClear(draw_context, 0, sead::FrameBuffer::cDepth,
+                                     sead::Color4f::cWhite, sMaterialIdMaskClearDepth, 0,
+                                     sead::Viewport(data.mRenderBuffer), true);
+    }
+
+    // The variation of the mask program selects which channel of the material ID texture is
+    // blended into the material ID buffer; the masks that are left untouched select no variation.
+    agl::ShaderProgram* program = ShaderHolder::instance()->getArchive().getShaderProgram(1);
+    const s32 variation_index =
+        mMaterialIdMask[static_cast<s32>(mask)] == 0xff ? 0 : static_cast<s32>(mask) + 1;
+    agl::ShaderProgram* variation = program->getVariation(variation_index);
+    variation->activate(draw_context, true);
+
+    const u64 uniform_address =
+        nvnBufferGetAddress(mUniformBlock.getBufferObj()) +
+        mUniformBlock.mViewStride * mUniformBlock.mViewIndex * mUniformBlock.mStride;
+    mUniformBlock.setUniform(draw_context, reinterpret_cast<u64>(&uniform_address),
+                             variation->getUniformBlockLocation(0), 0, mUniformBlock.mSize);
+
+    mExpandSampler.applyTextureData(mResolutionData[0]
+                                        .mTextures[static_cast<s32>(BufferType::MaterialId)]
+                                        .mSampler.getTextureData());
+    // The material ID texture is single channel, so the same channel is read for the red, green and
+    // blue channels of the output, and the alpha channel is read as one.
+    mExpandSampler.setCompSel(comp_sel, comp_sel, comp_sel,
+                              agl::TextureCompSel::cTextureCompSel_One);
+    mExpandSampler.activate(draw_context, variation->getSamplerLocation(1), -1, false);
+
+    sead::GraphicsContext graphics_context;
+    graphics_context.setDepthTestEnable(true);
+    graphics_context.setDepthWriteEnable(true);
+    graphics_context.setDepthFunc(static_cast<sead::Graphics::DepthFunc>(NVN_DEPTH_FUNC_ALWAYS));
+    graphics_context.setBlendEnableMask(0);
+    graphics_context.setColorMask(0);
+    graphics_context.apply(draw_context);
+
+    agl::utl::VertexAttributeHolder::instance()->getQuadTriangleAttribute().activate(draw_context);
+
+    const agl::IndexStream& index_stream =
+        agl::utl::PrimitiveShape::instance()->getQuadTriangleIdxStream(
+            agl::utl::PrimitiveShape::DrawType::Solid);
+    if (index_stream.getNumIndices() != 0) {
+        NVNcommandBuffer* command_buffer =
+            draw_context->getCommandBuffer()->ToData()->pNvnCommandBuffer;
+        nvnCommandBufferDrawElements(command_buffer, index_stream.getDrawPrimitive(),
+                                     static_cast<NVNindexType>(index_stream.getFormat()),
+                                     index_stream.getNumIndices(),
+                                     nvnBufferGetAddress(index_stream.getBufferObj()));
+    }
+
+    mExpandDepthTarget.invalidateGPUCache(draw_context);
 }
 
 // NON_MATCHING: the compiler keeps the loop index in a single register instead of a separate copy
