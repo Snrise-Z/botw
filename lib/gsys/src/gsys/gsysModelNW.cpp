@@ -23,12 +23,14 @@
 #include <nn/g3d/g3d_ResModelData.h>
 #include <nn/g3d/g3d_ResVertex.h>
 #include <nn/g3d/g3d_SkeletonData.h>
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelShaderAttributeData.h"
 #include "gsys/gsysModelUnitDrawArray.h"
+#include "gsys/gsysModelViewData.h"
 
 namespace gsys {
 
@@ -72,15 +74,19 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
     max.z = sead::Mathf::max(point.z, max.z);
 }
 
-/// Copies the row-major matrix \a src into the sead matrix \a dst, transposing it into the
-/// row-vector layout that sead uses. Only the affine part is converted: the original never writes
-/// the last row of its temporary (its frame slot is reused for saved registers) and hardcodes the
-/// zeros of the last column in the write-back, so that row is zeroed here to match it.
-void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4fType& src) {
-    const sead::Vector4f row0(src.m[0][0], src.m[0][1], src.m[0][2], src.m[0][3]);
-    const sead::Vector4f row1(src.m[1][0], src.m[1][1], src.m[1][2], src.m[1][3]);
-    const sead::Vector4f row2(src.m[2][0], src.m[2][1], src.m[2][2], src.m[2][3]);
-    const sead::Vector4f row3(src.m[3][0], src.m[3][1], src.m[3][2], src.m[3][3]);
+/// Converts a bone world matrix the skeleton stores into the sead matrix the bone callback works
+/// with. The skeleton stores the affine matrix with four-float rows, the layout the SDK's bounding
+/// and shape calculations read it as; the transpose moves the linear part and the translation into
+/// the row-vector layout sead uses. The fourth element of every row is padding and is not copied.
+void copyMtxFromNn(sead::Matrix34f* dst, const nn::util::neon::MatrixRowMajor4x3fType& src) {
+    // The NEON bone matrix stores four floats per row (the last one is padding), the layout the
+    // SDK's bounding and shape calculations read it as. The SDK type only declares three columns,
+    // so view the storage as the four-float-row matrix it really is.
+    const auto& matrix = reinterpret_cast<const nn::util::neon::MatrixRowMajor4x4fType&>(src);
+    const sead::Vector4f row0(matrix.m[0][0], matrix.m[0][1], matrix.m[0][2], matrix.m[0][3]);
+    const sead::Vector4f row1(matrix.m[1][0], matrix.m[1][1], matrix.m[1][2], matrix.m[1][3]);
+    const sead::Vector4f row2(matrix.m[2][0], matrix.m[2][1], matrix.m[2][2], matrix.m[2][3]);
+    const sead::Vector4f row3(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2], matrix.m[3][3]);
 
     dst->m[0][0] = row0.x;
     dst->m[0][1] = row1.x;
@@ -94,38 +100,35 @@ void copyMtxFromNn(sead::Matrix44f* dst, const nn::util::neon::MatrixRowMajor4x4
     dst->m[2][1] = row1.z;
     dst->m[2][2] = row2.z;
     dst->m[2][3] = row3.z;
-    dst->m[3][0] = 0.0f;
-    dst->m[3][1] = 0.0f;
-    dst->m[3][2] = 0.0f;
-    dst->m[3][3] = 0.0f;
 }
 
-/// Copies the sead matrix \a src back into the row-major matrix \a dst, transposing it back. All
-/// four sead rows are written out, so the last column of \a dst comes from the last row of \a src;
-/// the original hardcodes zeros there instead, which is the same because copyMtxFromNn() zeroed
-/// that row.
-void copyMtxToNn(nn::util::neon::MatrixRowMajor4x4fType* dst, const sead::Matrix44f& src) {
+/// Writes a bone world matrix the bone callback changed back into the layout the skeleton stores;
+/// it is the transpose of copyMtxFromNn(). The padding of the skeleton's rows is cleared.
+void copyMtxToNn(nn::util::neon::MatrixRowMajor4x3fType* dst, const sead::Matrix34f& src) {
+    // See copyMtxFromNn(): the stored rows are four floats wide even though the type declares
+    // three columns.
+    auto& matrix = reinterpret_cast<nn::util::neon::MatrixRowMajor4x4fType&>(*dst);
     const sead::Vector4f row0 = src.getRow(0);
     const sead::Vector4f row1 = src.getRow(1);
     const sead::Vector4f row2 = src.getRow(2);
-    const sead::Vector4f row3 = src.getRow(3);
 
-    dst->m[0][0] = row0.x;
-    dst->m[1][0] = row0.y;
-    dst->m[2][0] = row0.z;
-    dst->m[3][0] = row0.w;
-    dst->m[0][1] = row1.x;
-    dst->m[1][1] = row1.y;
-    dst->m[2][1] = row1.z;
-    dst->m[3][1] = row1.w;
-    dst->m[0][2] = row2.x;
-    dst->m[1][2] = row2.y;
-    dst->m[2][2] = row2.z;
-    dst->m[3][2] = row2.w;
-    dst->m[0][3] = row3.x;
-    dst->m[1][3] = row3.y;
-    dst->m[2][3] = row3.z;
-    dst->m[3][3] = row3.w;
+    matrix.m[0][0] = row0.x;
+    matrix.m[1][0] = row0.y;
+    matrix.m[2][0] = row0.z;
+    matrix.m[3][0] = row0.w;
+    matrix.m[0][1] = row1.x;
+    matrix.m[1][1] = row1.y;
+    matrix.m[2][1] = row1.z;
+    matrix.m[3][1] = row1.w;
+    matrix.m[0][2] = row2.x;
+    matrix.m[1][2] = row2.y;
+    matrix.m[2][2] = row2.z;
+    matrix.m[3][2] = row2.w;
+
+    matrix.m[0][3] = 0.0f;
+    matrix.m[1][3] = 0.0f;
+    matrix.m[2][3] = 0.0f;
+    matrix.m[3][3] = 0.0f;
 }
 
 }  // namespace
@@ -139,19 +142,7 @@ ModelNW::CreateArg::CreateArg() {
     mCreateDynamicEnvInfo = true;
 }
 
-// NON_MATCHING: the compiler stores the cleared fields of the model object after the memory pool
-// constructor instead of interleaving them with the stores of the other members; the stored
-// values are identical.
 ModelNW::ModelNW() {
-    // The model object is set up by initialize(), so until then only the members the destructor
-    // and the visibility callbacks test are cleared here.
-    mModelObj.m_ResModel = nullptr;
-    mModelObj.mEnableShapeUpdate = false;
-    mModelObj.m_UserData = nullptr;
-    mModelObj.m_Buffer = nullptr;
-    mModelObj.mBoneVisibilityCallback = nullptr;
-    mModelObj.mMaterialVisibilityCallback = nullptr;
-
     mAttributeFlags.set(Attribute::ViewFrustrumCulling);
     mAttributeFlags.set(Attribute::LodCalculation);
 }
@@ -225,10 +216,10 @@ void ModelNW::setCallbackBoneIndex(int bone_index) {
 
     if (bone_index != -1 && mBoneCallback) {
         skeleton->mCalcWorldCallback = this;
-        mFlags |= 0x50;
+        mFlags |= Flag_CalcWorldCallback | Flag_SkeletalAnimation;
     } else {
         skeleton->mCalcWorldCallback = nullptr;
-        mFlags &= ~0x10;
+        mFlags &= ~Flag_CalcWorldCallback;
     }
 
     // The bone visibility animation is only played for a bone the skeleton actually has.
@@ -241,36 +232,41 @@ void ModelNW::setCallbackBoneIndex(int bone_index) {
 // the vector shuffles and interleaved stores of the original; the transposed values are the same.
 void ModelNW::Exec(nn::g3d::ICalculateWorldCallback::CallbackArg& arg,
                    nn::g3d::WorldMtxManip& world_mtx_manip) {
-    *world_mtx_manip.mFlags &= 0x33ffffff;
+    // The callback writes the bone's matrix, so the optimization flags that let the skeleton skip
+    // a zero rotation or translation no longer hold. The runtime bone flags share the bit layout
+    // of the resource flags.
+    *world_mtx_manip.mFlags &= ~static_cast<u32>(
+        nn::g3d::ResBone::Flag_RotateZero | nn::g3d::ResBone::Flag_TranslateZero |
+        nn::g3d::ResBone::Flag_HiRotateZero | nn::g3d::ResBone::Flag_HiTranslateZero);
 
-    sead::Matrix44f matrix;
+    sead::Matrix34f matrix;
     copyMtxFromNn(&matrix, *world_mtx_manip.mMatrix);
 
     BoneCallbackArg bone_arg;
-    bone_arg.mFlags = *arg.mBoneIndex;
+    bone_arg.mBoneIndex = *arg.mBoneIndex;
     bone_arg.mMatrix = &matrix;
-    bone_arg.mValue = world_mtx_manip.mValue;
+    bone_arg.mScale = world_mtx_manip.mScale;
 
     mBoneCallback(&bone_arg);
 
     copyMtxToNn(world_mtx_manip.mMatrix, matrix);
 
-    arg.mTargetBoneIndex = bone_arg.mFlags;
-    mFlags |= 0x40;
+    arg.mTargetBoneIndex = bone_arg.mBoneIndex;
+    mFlags |= Flag_SkeletalAnimation;
 }
 
 void ModelNW::BoneVisibilityCallback(nn::g3d::ModelObj* obj, int bone_index) {
     ModelNW* model = static_cast<ModelNW*>(obj->m_UserData);
     model->gatherVisibleModelRenderUnit();
     // The visible set changed, so calcBounding() has to recalculate the bounds of the model.
-    model->mFlags |= 2;
+    model->mFlags |= Flag_BoundsDirty;
 }
 
 void ModelNW::MaterialVisibilityCallback(nn::g3d::ModelObj* obj, int material_index) {
     ModelNW* model = static_cast<ModelNW*>(obj->m_UserData);
     model->gatherVisibleModelRenderUnit();
     // The visible set changed, so calcBounding() has to recalculate the bounds of the model.
-    model->mFlags |= 2;
+    model->mFlags |= Flag_BoundsDirty;
 }
 
 void ModelNW::TextureChangeCallback(nn::g3d::MaterialObj* material, int material_index) {
@@ -415,14 +411,14 @@ void ModelNW::safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) cons
 }
 
 sead::Matrix34f* ModelNW::getBoneWorldMatrixPtr(int bone_idx) const {
-    mFlags |= 4;
+    mFlags |= Flag_WorldMtxRequested;
     return reinterpret_cast<sead::Matrix34f*>(&mBoneWorldMtxArray[bone_idx]);
 }
 
 // NON_MATCHING: the shared early-return block is laid out before the tail call instead of at the
 // end of the function; the condition is identical.
 void ModelNW::calcBounding() {
-    if ((mFlags & 2) != 0 && mUnitBoundPtr != &mUnitBound)
+    if ((mFlags & Flag_BoundsDirty) != 0 && mUnitBoundPtr != &mUnitBound)
         calcBounding_();
 }
 
@@ -435,6 +431,57 @@ void ModelNW::forceCalcDrawSetup() {
 void ModelNW::calcGPUSkinning_() {
     mModelObj.CalculateSkeleton(getLodLevel());
     mModelObj.CalculateShape(getLodLevel());
+}
+
+// NON_MATCHING: the compiler copies the frustum's view matrix into the transposed layout the
+// skeleton expects as scalar loads and stores instead of the vector shuffles and interleaved
+// stores of the original, and it loads the dirty mask before the lod level; the matrix passed to
+// CalculateView and the dirty masks are identical.
+void ModelNW::calcBeforeDraw(ModelScene* scene, const ModelViewData* model_view_data, int num) {
+    // The lod level of the draw is only defined for a model that a view selected.
+    mDrawLodLevel = mCullResult != 0 ? static_cast<u8>(getLodLevel()) : 0xff;
+
+    if (mDrawArray == nullptr) {
+        if (mModelObj.m_ShapeBufferSplit) {
+            // A model whose shape buffers are split per view calculates its shapes for every view
+            // that selected it.
+            for (int i = 0; i < num; ++i) {
+                const ModelViewData& view_data = model_view_data[i];
+                if ((view_data.mVisibilityMask & mCullResult) == 0)
+                    continue;
+
+                const agl::cull::ViewFrustumCulling* culling =
+                    view_data.mFrustumCulling[mFrustumCullingIndex];
+                nn::util::neon::MatrixRowMajor4x3fType view_mtx;
+                copyMtxToNn(&view_mtx, culling->mViewMatrix);
+                mModelObj.CalculateView(view_data.mViewIndex, view_mtx, getLodLevel());
+            }
+        }
+
+        calcGPUSkinning_();
+
+        if (mDynamicEnvInfo != nullptr) {
+            mDynamicEnvInfo->calcWorld(scene, mUnitBoundPtr->getCenter(), (mQueueFlags & 4) != 0,
+                                       (mQueueFlags & 8) != 0, this, nullptr);
+        }
+    }
+
+    // A buffer whose display list is dirty has to be rebuilt before the model is drawn.
+    if (mDisplayListDirtyMask & (1 << getLodLevel())) {
+        mDisplayListDirtyMask &= 0xf0;
+        const int shape_num = getShapeNum();
+        for (int i = 0; i < shape_num; ++i)
+            mDisplayListDirtyMask |= mRenderUnits[i]->calcDisplayList(getLodLevel());
+    }
+
+    // The high nibble of the mask marks the lod levels whose materials are dirty; their parameters
+    // have to be converted for the lod level again.
+    if (mDisplayListDirtyMask & (1 << (getLodLevel() + 4))) {
+        mDisplayListDirtyMask &= ~(1 << (getLodLevel() + 4));
+        const int material_num = getMaterialNum();
+        for (int i = 0; i < material_num; ++i)
+            mModelObj.GetMaterials()[i].CalculateMaterial(getLodLevel());
+    }
 }
 
 // NON_MATCHING: the compiler keeps the minimum and maximum of the bounds in vector registers and
@@ -617,7 +664,7 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
 // written as one wide store plus a pair store instead of two word stores plus a pair store; the
 // same bounds are computed and written.
 void ModelNW::calcBounding_() {
-    mFlags &= ~2;
+    mFlags &= ~Flag_BoundsDirty;
 
     if (mNumVisibleRenderUnits == 0)
         return;
@@ -789,9 +836,9 @@ void ModelNW::setUserUniformBlock(int index, agl::UniformBlock* block) {
 bool ModelNW::check(BoolType type) const {
     switch (type) {
     case BoolType::SkeletalAnimation:
-        return (mFlags & 0x40) != 0;
+        return (mFlags & Flag_SkeletalAnimation) != 0;
     case BoolType::LocalMatrixUpdate:
-        return (mFlags & 0x20) != 0;
+        return (mFlags & Flag_LocalMatrixUpdate) != 0;
     default:
         return false;
     }
@@ -813,7 +860,7 @@ void ModelNW::edit(const G3dResModelEx* model) {
             return;
     }
 
-    mFlags |= 0x80;
+    mFlags |= Flag_Edited;
 
     sead::Heap* heap = agl::detail::PrivateResource::instance()->getDebugHeap();
     for (int i = 0; i < getMaterialNum(); ++i)

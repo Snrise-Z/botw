@@ -45,7 +45,7 @@ void SwimEnemyAnmBackBlownOff::updateBlownOffMotion() {
     if (!cc)
         return;
 
-    uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mLinearVelocity,
+    uking::act::dampCharacterControllerVelocityExceptAlongDir(cc, cc->mGravityDir,
                                                               *mPosReduceRatio_s);
 
     const sead::Vector3f& blown_off_dir = mBlownOffDir;
@@ -54,7 +54,7 @@ void SwimEnemyAnmBackBlownOff::updateBlownOffMotion() {
         return;
     }
 
-    sead::Vector3f dir(-cc->mLinearVelocity.x, -cc->mLinearVelocity.y, -cc->mLinearVelocity.z);
+    sead::Vector3f dir(-cc->mGravityDir.x, -cc->mGravityDir.y, -cc->mGravityDir.z);
     uking::act::getActorRotationMatrix(&mRotationMtx, mActor);
     uking::act::rotateMtx33TowardsDirAtSpeed(&mRotationMtx, mBlownOffDir, dir, true, *mRotSpeed_s);
     uking::act::setCharacterControllerRotationMatrix(&mRotationMtx, cc);

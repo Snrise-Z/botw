@@ -9,6 +9,7 @@
 #include <effect/aglFxRadialBlur.h>
 #include <effect/aglFxVolumeMask.h>
 #include <heap/seadHeap.h>
+#include <math/seadMathCalcCommon.h>
 #include <sdw/aglShadowPrePass.h>
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
@@ -396,6 +397,94 @@ void ModelSceneFx::calcViewGPU(const ModelSceneContext& context) {
                               view.mCulling.mNearDistance, view.mCulling.mFarDistance,
                               !mCloud->isForceReduceBuffer(), 0);
     }
+}
+
+// NON_MATCHING: the original keeps the cascade index of the projection loop narrow and
+// materialises the screen buffer pointer once, while here the index is widened, the pointer is
+// carried across the calls, and the cascade count and sampler of the shadow map are scheduled
+// differently; the same render info, view info, shadow maps, mask allocation, draw and frame
+// buffer binding are issued in the same order with the same arguments.
+void ModelSceneFx::drawVolumeMask(agl::DrawContext* draw_context, ModelSceneContext* context,
+                                  const RenderBufferContext& buffer_context,
+                                  const ModelSceneShadow* shadow) const {
+    if (mVolumeMask == nullptr ||
+        !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask) ||
+        !mVolumeMask->isEnable())
+        return;
+
+    const RenderBufferContext::Context& screen_buffer =
+        buffer_context.getContext(context->mViewIndex);
+    const agl::sdw::DepthShadow& depth_shadow =
+        shadow->mDepthShadowInfo.getDepthShadow(context->mViewIndex);
+
+    const ModelRenderContext::View& view = context->mViews[0];
+
+    // The ray march reads one projection and one depth range per shadow cascade.
+    sead::SafeArray<sead::Matrix44f, 4> projections;
+    sead::SafeArray<f32, 4> amps;
+    const s32 cascade_num = depth_shadow.mCascadeNum.ref();
+    for (s32 i = 0; i < cascade_num; ++i) {
+        projections[i] = depth_shadow.getUnit(i).mShadowProjMatrix;
+        amps[i] = depth_shadow.mCascadeNear.ref()[i];
+    }
+
+    const agl::TextureData& color_target =
+        *screen_buffer.mBufferData[0].mRenderBuffer.getRenderTargetColor(0);
+    mVolumeMask->setRenderInfo(
+        context->mViewIndex, sead::Mathu::max(static_cast<u32>(color_target.getWidth()), 1u),
+        sead::Mathi::max(color_target.getMinHeight_(), static_cast<s32>(color_target.getHeight())));
+
+    mVolumeMask->setViewInfo(context->mViewIndex, view.mCulling.mProjectionMatrix,
+                             view.mCulling.mViewMatrix, view.mCulling.mNearDistance,
+                             view.mCulling.mFarDistance);
+
+    // The shadow maps the ray march samples are the ones the shadow map keeps, reduced or not.
+    const agl::sdw::ShadowMap& shadow_map = depth_shadow.mShadowMap;
+    s32 shadow_num = cascade_num;
+    const agl::TextureSampler* shadow_sampler;
+    if (shadow_map.mCreateQuarter.ref()) {
+        shadow_num = sead::Mathi::max(shadow_map.mQuarterSizeCascadeNum.ref(), cascade_num);
+        shadow_sampler = &shadow_map.mReduceSampler;
+    } else if (shadow_map.mCreateHalf.ref()) {
+        shadow_num = sead::Mathi::max(shadow_map.mHalfSizeCascadeNum.ref(), cascade_num);
+        shadow_sampler = &shadow_map.mHalfSampler;
+    } else {
+        shadow_sampler = shadow_map.mpCurrentSampler;
+    }
+    mVolumeMask->setShadowMap(context->mViewIndex, shadow_num, *shadow_sampler,
+                              projections.getBufferPtr(), amps.getBufferPtr());
+
+    // The mask is drawn into the depth buffer of the finest screen buffer that has one.
+    const u32 valid_flags = screen_buffer.mValidFlags;
+    const s32 buffer_index =
+        (valid_flags & RenderBufferContext::Context::ValidFlag_QuarterDepth) != 0 ? 2 :
+        (valid_flags & RenderBufferContext::Context::ValidFlag_HalfDepth) != 0    ? 1 :
+                                                                                    0;
+    const RenderBufferContext::BufferData& buffer = screen_buffer.mBufferData[buffer_index];
+    mVolumeMask->allocateMaskTexture(draw_context, context->mViewIndex);
+    mVolumeMask->draw(draw_context, context->mViewIndex, buffer.mSampler1);
+
+    context->bindDefaultFrameBuffer(draw_context, false);
+}
+
+void ModelSceneFx::releaseVolumeMaskTexture(s32 view_index) const {
+    if (mVolumeMask != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask) && mVolumeMask->isEnable())
+        mVolumeMask->releaseMaskTexture(view_index);
+}
+
+void ModelSceneFx::drawDebug(agl::DrawContext* draw_context,
+                             const ModelSceneContext& context) const {
+    if (mOfxMgr != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OccludedEffect))
+        mOfxMgr->drawDebug(draw_context, context.mViewIndex);
+
+    if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::Decal))
+        mDecalAoMgr->drawDebug(draw_context, context.mViewIndex);
+
+    if (mVolumeMask != nullptr &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::VolumeMask) && mVolumeMask->isEnable())
+        mVolumeMask->drawDebug(draw_context, context.mViewIndex, 0, context.mViews[0].mViewMatrix);
 }
 
 template class ModelSceneFx::OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>;

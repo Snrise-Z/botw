@@ -62,13 +62,15 @@ public:
 
     /// Draws the half and quarter resolution copies of the depth buffer the reduce chain reads.
     void drawReduce(DrawContext* draw_context) const;
-    /// Builds the variance shadow map from the depth buffer.
+
+    /// Draws the variance shadow map: renders the mean and the variance of the depth buffer into
+    /// the variance shadow map buffer and blurs it into a temporary buffer and back.
     void drawVariance(DrawContext* draw_context) const;
 
-    /// Draws the depth buffer of the cascade as a texture visualized into the scene.
+    /// Draws the shadow map texture the current sampler reads with the depth visualisation.
     void drawDebug(DrawContext* draw_context, s32 cascade_index,
-                   const sead::Matrix44f& shadow_projection, const sead::Matrix34f& cam_view,
-                   const sead::Matrix44f& cam_proj);
+                   const sead::Matrix44f& shadow_matrix, const sead::Matrix34f& view_matrix,
+                   const sead::Matrix44f& projection_matrix);
 
     // The depth shadow configures the parameters directly.
     utl::Parameter<s32> mType;                   // 0x38
@@ -91,15 +93,15 @@ public:
     utl::Parameter<f32> mScissorMargin;          // 0x258
 
     /// The sampler the current pass reads the shadow map through.
-    TextureSampler* mpCurrentSampler = nullptr;  // 0x278
+    mutable TextureSampler* mpCurrentSampler = nullptr;  // 0x278
     /// The full resolution depth buffer.
-    TextureData* mDepthBuffer = nullptr;  // 0x280
+    mutable TextureData* mDepthBuffer = nullptr;  // 0x280
     /// The expanded HiZ buffer of the full resolution depth buffer.
     TextureData* mExpandBuffer = nullptr;  // 0x288
     TextureSampler mDepthSampler;          // 0x290
     /// The variance shadow map buffer.
-    TextureData* mVsmBuffer = nullptr;  // 0x400
-    TextureSampler mVsmSampler;         // 0x408
+    mutable TextureData* mVsmBuffer = nullptr;  // 0x400
+    mutable TextureSampler mVsmSampler;         // 0x408
     /// The depth buffer of the first reduce level, the half resolution shadow map.
     mutable TextureData* mReduceBuffer = nullptr;  // 0x578
     /// The half resolution sampler the scene reads the half shadow map through.
@@ -116,7 +118,7 @@ public:
     mutable TextureSampler mTempSampler;      // 0xd38
     utl::DebugTexturePage mDebugTexturePage;  // 0xea8
     /// Whether the depth buffer was allocated through a draw context.
-    bool mDepthBufferWithoutContext = false;  // 0x10e8
+    mutable bool mDepthBufferWithoutContext = false;  // 0x10e8
     /// Set while the depth buffer has to be reallocated.
     bool mDepthBufferDirty = false;  // 0x10e9
 };

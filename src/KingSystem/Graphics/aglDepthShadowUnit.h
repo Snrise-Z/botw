@@ -80,8 +80,9 @@ public:
     sead::Matrix34f mViewMatrix;  // 0x278
     /// The projection matrix this cascade's shadow is drawn with.
     sead::Matrix44f mProjectionMatrix;  // 0x2a8
-    /// The projection matrix that maps light space into the shadow map texture.
-    sead::Matrix44f mShadowMapProjectionMatrix;  // 0x2e8
+    /// The matrix the shadow map of this cascade is sampled through; it projects a world position
+    /// into the shadow map texture space.
+    sead::Matrix44f mShadowProjMatrix;  // 0x2e8
     // 0x328: the shadow matrices of the cascade and of the mesh it is cast by.
     u8 _328[0x398 - 0x328];
 

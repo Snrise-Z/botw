@@ -32,6 +32,14 @@ class NavMeshQueryRequest;
 /// The body (0x7100f74fd8) has not been decompiled yet; only its signature is known.
 f32 getNavMeshFaceValueMaybe(u8 character_type, u16 nav_mesh_type);
 
+/// Returns the type of the nav mesh face @a face. The body (0x7100f7eee4) has not been
+/// decompiled yet; only its signature is known.
+s32 getNavMeshFaceType(void* face);
+
+/// Writes the centroid of the nav mesh face @a face to @a out and returns whether it was computed.
+/// The body (0x7100f7eb60) has not been decompiled yet; only its signature is known.
+bool getNavMeshFaceCentroid(void* face, sead::Vector3f* out);
+
 SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, NPCSwimmer,
           NPCGerudoPassable, Fish, Animal, SmallAnimal, DomesticAnimal, PoorSwimmer, GoodSwimmer,
           IceSwimmer, FireEnemy, WolfLink, GiantEnemy, GiantSwimmer, TallEnemy, Lynel)

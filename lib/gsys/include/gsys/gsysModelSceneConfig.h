@@ -19,6 +19,8 @@ class ModelSceneConfigList;
 class ModelSceneConfig : public sead::hostio::Node, public agl::utl::IParameterObj {
 public:
     static constexpr int NumFeatures = 42;
+    /// The number of deferred shading models a configuration may declare.
+    static constexpr s32 cNumDeferredShadingModels = 8;
 
     struct FeatureDescription {
         const char* description;
@@ -109,6 +111,10 @@ public:
     bool shouldCreateFeature(Feature feature) const {
         return mShouldCreateFeatures[int(feature)].ref();
     }
+    /// Returns the name of the deferred shading model at the given index.
+    const sead::SafeString& getDeferredShadingModelName(s32 index) const {
+        return mDeferredShadingModels[index].ref();
+    }
     /// Returns true if the Z pre-pass is drawn with the selectable variant.
     bool isZPrePassSelectable() const { return mZPrePassSelectable.ref(); }
     /// Returns true if the GPU stress analyzer is enabled by this configuration.
@@ -121,6 +127,32 @@ public:
     bool isGBufferDepth() const { return mGBufferDepth.ref(); }
     /// Returns true if the reduced normal buffer keeps its own reduce pass.
     bool isGBufferNormalDisableReduce() const { return mGBufferNormalDisableReduce.ref(); }
+    /// Returns true if the depth buffers are reduced with the depth reduce variation.
+    bool isDepthReduce() const { return mDepthReduce.ref(); }
+    /// Returns true if the G-Buffer albedo buffer is stored in sRGB.
+    bool isGBufferAlbedoSrgb() const { return mGBufferAlbedoSrgb.ref(); }
+    /// Returns true if the G-Buffer normal buffer stores 8 bits per channel.
+    bool isGBufferNormal8Bit() const { return mGBufferNormal8Bit.ref(); }
+    /// Returns the format the G-Buffer material ID buffer is stored with.
+    s32 getGBufferMaterialIdFormat() const { return mGBufferMaterialIdFormat.ref(); }
+    /// Returns true if the G-Buffer albedo buffer is reduced with nearest filtering.
+    bool isGBufferAlbedoReduceNearest() const { return mGBufferAlbedoReduceNearest.ref(); }
+    /// Returns true if the G-Buffer normal buffer is reduced with nearest filtering.
+    bool isGBufferNormalReduceNearest() const { return mGBufferNormalReduceNearest.ref(); }
+    /// Returns true if the indirect buffer is stored with low dynamic range colours.
+    bool isIndirectBufferLDR() const { return mIndirectBufferLDR.ref(); }
+    /// Returns true if the full resolution normalized linear depth buffer stores 32 bits per pixel.
+    bool isNld32Bit() const { return mNld32Bit.ref(); }
+    /// Returns true if the reduced normalized linear depth buffers store 32 bits per pixel.
+    bool isNldHalf32Bit() const { return mNldHalf32Bit.ref(); }
+    /// Returns true if the reduced buffers store 16 bits per channel.
+    bool isReducedBuffer16Bit() const { return mReducedBuffer16Bit.ref(); }
+    /// Returns true if the reduced buffers are drawn with the edge adjust variation.
+    bool isReducedBufferEdgeAdjust() const { return mReducedBufferEdgeAdjust.ref(); }
+    /// Returns the coefficient the edge adjust variation of the reduced buffer pass scales with.
+    f32 getReducedBufferEdgeAdjustCoeff() const { return mReducedBufferEdgeAdjustCoeff.ref(); }
+    /// Returns true if the anti-alias filter allocates the resource textures of SMAA.
+    bool isInitFilterAaSmaaResTextures() const { return mInitFilterAaSmaaResTextures.ref(); }
     /// Returns true if the reduced buffers are drawn with baked edge adjustments.
     bool isReducedBufferEdgeAdjustBake() const { return mReducedBufferEdgeAdjustBake.ref(); }
     /// Returns true if the reduced buffers are drawn with baked bloom adjustments.
@@ -279,7 +311,8 @@ private:
     agl::utl::Parameter<int> mOfxNumLargeLensFlareRig;
     agl::utl::Parameter<int> mOfxNumLargeLensFlareRigObj;
     agl::utl::Parameter<int> mOfxNumLargeLensFlareRigPreset;
-    sead::SafeArray<agl::utl::Parameter<sead::FixedSafeString<64>>, 8> mDeferredShadingModels;
+    sead::SafeArray<agl::utl::Parameter<sead::FixedSafeString<64>>, cNumDeferredShadingModels>
+        mDeferredShadingModels;
     agl::utl::Parameter<sead::FixedSafeString<64>> mSceneMaterialModel;
     sead::SafeArray<agl::utl::Parameter<sead::FixedSafeString<32>>, 8> mUserVisualizeClrNames;
     sead::SafeArray<agl::utl::Parameter<sead::FixedSafeString<32>>, 8> mUserVisualizeTexNames;
