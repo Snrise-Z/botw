@@ -10,8 +10,6 @@
 #include <gsys/gsysSystemTask.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
-#include <math/seadVector.h>
-#include <nn/vfx/Config.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <utility/aglDevTools.h>
 
@@ -19,9 +17,6 @@
 #include "KingSystem/Graphics/gfxSystemTaskParameter.h"
 
 namespace ksys::gfx {
-
-/// The particle configuration the gsys system task is created with.
-nn::vfx::Config sVfxConfig;
 
 // NON_MATCHING: the two CreateArg locals are assigned to different stack slots, and the heap-policy
 // initialisation loops use a different peel/unroll and branch form; the instructions and behaviour
@@ -69,50 +64,6 @@ void createGsysSystemTask(const SystemTaskParam& param, sead::Framework* framewo
     renderer->mJobIndexSecondQueueMax = 10;
     renderer->mJobIndexThirdQueueMax = 9;
     renderer->mDebugCameraToggleFlag = 3;
-}
-
-// NON_MATCHING: the two size statics are laid out next to each other and share one guard check, the
-// CreateArg destructor call at scope exit is emitted, and the independent stores are ordered
-// differently; the instructions and behaviour are otherwise the same.
-sead::TaskBase* SystemTask_factory(const sead::TaskConstructArg& arg) {
-    auto* parameter = static_cast<SystemTaskParameter*>(arg.param);
-    sead::Heap* const heap = arg.heap_array->mHeaps[0];
-
-    gsys::SystemTask::CreateArg create_arg;
-    create_arg.mHeap = heap;
-    create_arg.mDebugHeap = parameter->mDebugHeap;
-
-    static sead::Vector2i sFrameBufferSize(0x780, 0x438);
-    static sead::Vector2i sDisplaySize(0x500, 0x2d0);
-    create_arg.mFrameBufferSize[0] = sFrameBufferSize;
-    create_arg.mDisplaySize[0] = sDisplaySize;
-    create_arg.mFrameBufferSize[1] = sead::Vector2i(0x356, 0x1e0);
-    create_arg.mDisplaySize[1] = sDisplaySize;
-
-    create_arg.mWorkHeapSize = 0xa00000;
-    create_arg.mDynamicTextureAllocSize = 0x7800000;
-    create_arg.mDynamicTextureHeapSize = 0x3c00000;
-    create_arg.mModelHeapSize = 0x400000;
-    create_arg.mMinBlockSize = 0x4000;
-    create_arg.mEnableGammaCorrect = true;
-    create_arg.mCreateScreenShotSystem = parameter->mDebugHeap != nullptr;
-    create_arg.mEnableDebugHeap = parameter->mEnableDebugHeap;
-    create_arg.mParticleWork = &sVfxConfig;
-    create_arg.mEnableParticleLinearDepth = true;
-    create_arg.mGpuParticleHeapSize = 0x500000;
-    create_arg.mEffectModelHeapSize = 0x24cccc;
-    create_arg.mFileIOCheckout = true;
-    create_arg.mModelWorkBufferSize = 0x60000;
-
-    sVfxConfig.mEmitterCount = 0x400;
-    sVfxConfig.mEmitterSetCount = 0x100;
-    sVfxConfig.mStripeSystemCount = 0x100;
-    sVfxConfig.mSuperStripeSystemCount = 0x40;
-    sVfxConfig.mResourceCount = 0x100;
-    sVfxConfig.mTempBufferWorkSize = 0xc0000;
-    sVfxConfig.mEmitterGroupCount = 0x100;
-
-    return new (heap) gsys::SystemTask(create_arg, arg);
 }
 
 }  // namespace ksys::gfx
