@@ -150,6 +150,12 @@ public:
 
     /// Puts the registered horses to sleep before deleteAllActors removes the actors.
     void sleepHorsesForDeleteAllActors(s32 reset_type);
+    /// Clears the flag that marks the registered horses as having been put to sleep.
+    void clearHorsesSleptFlag();
+
+    /// Adds @a add_sec seconds to the ride time of the owned horse, or of the last ridden horse
+    /// when @a use_active_horse is false.
+    void addHorseRideTimeSec(s32 add_sec, bool use_active_horse);
 
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
@@ -158,9 +164,15 @@ public:
     /// horse.
     bool isAmiiboUsed(const sead::SafeString& name) const;
     /// Returns whether the amiibo with the given uid hash still has to be registered as a horse.
-    bool isUnregisteredHorseAmiibo(const sead::SafeString& name) const;
-    /// Associates the given (newly created) horse actor with the amiibo uid hash.
-    void registerAmiiboMaybe(ksys::act::Actor* actor, const sead::SafeString& name);
+    bool isUnregisteredHorseAmiibo(const sead::SafeString& name);
+    /// Associates the given (newly created) horse with the amiibo uid hash and records it as one
+    /// of the player's horses.
+    void registerAmiiboMaybe(HorseBase* horse, const sead::SafeString& name);
+
+    /// Registers the horse as the large horse (ridden animal type 6).
+    void registerLargeHorse(HorseBase* horse);
+    /// Registers the horse as Zelda's white horse (ridden animal type 3).
+    void registerZeldaHorse(HorseBase* horse);
 
 private:
     /// Reads the horse record with the given index from the game data.
