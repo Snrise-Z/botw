@@ -44,6 +44,7 @@ target_sources(uking PRIVATE
   actCameraActorHolder.h
   actCarriedData.cpp
   actCarriedData.h
+  actCarriedDataConstraint.h
   actCarriedUtils.h
   actChemicalElementObserver.cpp
   actChemicalElementObserver.h
@@ -145,6 +146,7 @@ target_sources(uking PRIVATE
   actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
+  actVacuumShoot.cpp
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h

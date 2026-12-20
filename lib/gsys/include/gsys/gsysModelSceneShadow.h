@@ -225,6 +225,7 @@ public:
 private:
     friend class VfxDrawProcedural;
     friend class ModelScene;
+    friend class ModelSceneFx;
 
     agl::env::EnvObjMgr* mEnvObjMgr;          // 0x420
     agl::sdw::SSAO* mSSAO;                    // 0x428

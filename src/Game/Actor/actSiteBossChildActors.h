@@ -79,6 +79,41 @@ public:
     /// Registers @a actor as the child device at @a index if that slot is still empty.
     void setChildDevice(ksys::act::Actor* actor, s32 index);
 
+    /// Registers @a actor as the normal arrow at @a index. If the slot already holds an arrow,
+    /// that arrow is deleted and @a actor takes its place.
+    void setNormalArrow(ksys::act::Actor* actor, s32 index);
+
+    /// Registers @a actor as the piercing bullet. If the slot already holds a bullet, that bullet
+    /// is deleted and @a actor takes its place.
+    void setPierceBullet(ksys::act::Actor* actor);
+
+    /// Registers @a actor as the reflected arrow at @a index. If the slot already holds an arrow,
+    /// that arrow is deleted and @a actor takes its place.
+    void setReflectArrow(ksys::act::Actor* actor, s32 index);
+
+    /// Registers @a actor as the arrow rain child at @a index. If the slot already holds a child,
+    /// that child is deleted and @a actor takes its place.
+    void setArrowRainChild(ksys::act::Actor* actor, s32 index);
+
+    /// Returns the link to the normal arrow at @a index.
+    ksys::act::BaseProcLink* getNormalArrowLink(s32 index);
+
+    /// Returns the link to the piercing bullet.
+    ksys::act::BaseProcLink* getPierceBulletLink();
+
+    /// Returns the link to the reflected arrow at @a index.
+    ksys::act::BaseProcLink* getReflectArrowLink(s32 index);
+
+    /// Returns the link to the arrow rain child at @a index.
+    ksys::act::BaseProcLink* getArrowRainChildLink(s32 index);
+
+    /// Returns the link to a random spawned child device other than @a index.
+    ksys::act::BaseProcLink* getRandomOtherChildLink(s32 index);
+
+    /// Returns the index of the next spawned child device in the direction @a step, starting from
+    /// @a start and skipping @a skip.
+    s32 findNextLiveChildDeviceIdx(s32 start, s32 step, s32 skip);
+
     /// Places the child device at @a index at @a mtx with unit scale and gives it @a speed
     /// towards @a pos, or moves the already spawned child device there.
     void setChildDeviceTransformAndVelocity(const sead::Vector3f* pos, s32 index, f32 speed,
