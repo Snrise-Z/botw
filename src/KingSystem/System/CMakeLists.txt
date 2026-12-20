@@ -204,6 +204,8 @@ target_sources(uking PRIVATE
     MessageCapture.h
     ModelPicker.cpp
     ModelPicker.h
+    NowLoadingDebugBoard.cpp
+    NowLoadingDebugBoard.h
     OcclusionQueryCylinder.cpp
     OcclusionQueryCylinder.h
     OverlayArena.cpp
