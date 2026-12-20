@@ -9,9 +9,6 @@ namespace uking::action {
 
 DemoNoAnimDrivenTurn::DemoNoAnimDrivenTurn(const InitArg& arg) : ForkTurn(arg) {}
 
-// NON_MATCHING: the compiler treats this empty destructor as trivial and omits the store that
-// resets the vtable pointer before the base destructor runs; the original keeps it. The base
-// destructor is still called, so the behaviour is the same.
 DemoNoAnimDrivenTurn::~DemoNoAnimDrivenTurn() = default;
 
 bool DemoNoAnimDrivenTurn::init_(sead::Heap* heap) {
