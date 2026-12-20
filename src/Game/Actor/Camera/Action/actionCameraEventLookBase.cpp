@@ -1,4 +1,3 @@
-#define CAMERA_EVENT_LOOK_BASE_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/Camera/Action/actionCameraEventLookBase.h"
 
 #include <prim/seadMemUtil.h>
@@ -12,8 +11,6 @@ CameraEventLookBase::CameraEventLookBase(const InitArg& arg) : CameraEvent(arg) 
     mLatMode = 2;
     mReviseMode = 2;
 }
-
-CameraEventLookBase::~CameraEventLookBase() = default;
 
 void CameraEventLookBase::initLookTarget() {}
 

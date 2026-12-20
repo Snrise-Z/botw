@@ -208,6 +208,10 @@ public:
         /// Allocates the colour texture of the half resolution reduced buffer with a second mip
         /// level, which the quarter resolution buffer pass then reuses as its colour target.
         Option_ReducedBufferMip = 1 << 12,
+        /// The albedo buffer of the G-Buffer is reduced with nearest filtering.
+        Option_GBufferAlbedoReduceNearest = 1 << 16,
+        /// The normal buffer of the G-Buffer is reduced with nearest filtering.
+        Option_GBufferNormalReduceNearest = 1 << 17,
         /// Renders the half and quarter resolution depth buffers with the depth reduce variation
         /// of the normalized linear depth shader.
         Option_DepthReduce = 1 << 18,
@@ -254,6 +258,9 @@ public:
 
     RenderBufferContext();
     virtual ~RenderBufferContext();
+
+    /// Allocates a screen buffer context and a G-Buffer for each of the given screen buffers.
+    void initialize(s32 screen_buffer_num, sead::Heap* heap, sead::Heap* heap2);
 
     /// Allocates the depth and colour targets of the screen buffer that is drawn for the given
     /// view index and clears it. The flags select which of the colour and depth targets are
@@ -329,6 +336,7 @@ public:
     }
 
 private:
+    friend class ModelSceneBuffer;
     friend class ModelSceneContext;
 
     s32 mScreenBufferCount;  // 0x008
@@ -345,7 +353,14 @@ private:
     agl::TextureFormat mHalfColorFormat;  // 0x028
     /// The format of the colour texture of the half resolution reduced buffer.
     agl::TextureFormat mReducedBufferFormat;  // 0x02c
-    u8 _30[0x3c - 0x30];                      // 0x030
+    /// The texture format of the G-Buffer albedo buffer, which is stored in sRGB when the scene
+    /// configuration asks for it.
+    agl::TextureFormat mGBufferAlbedoFormat;  // 0x030
+    /// The texture format of the G-Buffer normal buffer, which is stored with 8 bits per channel
+    /// when the scene configuration asks for it.
+    agl::TextureFormat mGBufferNormalFormat;  // 0x034
+    /// The texture format of the G-Buffer material ID buffer.
+    agl::TextureFormat mGBufferMaterialIdFormat;  // 0x038
     /// The texture format of the full resolution normalized linear depth buffer.
     agl::TextureFormat mNLDFormat;  // 0x03c
     /// The texture format of the reduced normalized linear depth pass.
@@ -353,7 +368,8 @@ private:
     u8 _44[0xa8 - 0x44];                // 0x044
     /// The colour the reduced buffer passes clear their colour targets with.
     sead::Color4f mReducedBufferClearColor;  // 0x0a8
-    u8 _b8[0xc0 - 0xb8];                     // 0x0b8
+    /// The coefficient the edge adjust variation of the reduced buffer pass scales with.
+    f32 mReducedBufferEdgeAdjustCoeff;  // 0x0b8
 };
 KSYS_CHECK_SIZE_NX150(RenderBufferContext, 0xc0);
 

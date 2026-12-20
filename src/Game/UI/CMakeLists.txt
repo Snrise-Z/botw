@@ -200,6 +200,8 @@ target_sources(uking PRIVATE
   uiScreenMainScreen3D.h
   uiScreenMainScreenHeartIchigekiDLC.cpp
   uiScreenMainScreenHeartIchigekiDLC.h
+  uiScreenMainScreenMS.cpp
+  uiScreenMainScreenMS.h
   uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
