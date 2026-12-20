@@ -19,7 +19,7 @@ bool ChemicalExplode::isChangeable() const {
 
 void ChemicalExplode::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* chemical = mActor->getChemicalStuff();
-    if (chemical && chemical->mElementState != 4) {
+    if (chemical && chemical->mElementState != ksys::act::ElementState::Ignited) {
         chemical->ignite();
         changeChild("爆破予約", nullptr);
         return;
@@ -31,7 +31,7 @@ void ChemicalExplode::enter_(ksys::act::ai::InlineParamPack* params) {
 void ChemicalExplode::calc_() {
     if (!isCurrentChild("爆破")) {
         auto* chemical = mActor->getChemicalStuff();
-        if (chemical && chemical->mElementState == 4) {
+        if (chemical && chemical->mElementState == ksys::act::ElementState::Ignited) {
             changeChild("爆破", nullptr);
             return;
         }
