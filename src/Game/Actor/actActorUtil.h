@@ -118,6 +118,10 @@ bool checkHpRate(ksys::act::Actor* actor, f32 rate);
 /// The body (0x710072b660) has not been decompiled yet; only its signature is known.
 bool isPlayerDead();
 
+/// Returns whether the player is currently playing a damage or death action.
+/// The body (0x710072b6c8) has not been decompiled yet; only its signature is known.
+bool isPlayerDamageOrDeathActionActiveMaybe();
+
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
 bool return1_0();
