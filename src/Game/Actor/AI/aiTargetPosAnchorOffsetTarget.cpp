@@ -8,10 +8,13 @@ namespace uking::ai {
 TargetPosAnchorOffsetTarget::TargetPosAnchorOffsetTarget(const InitArg& arg)
     : TargetActorPos(arg) {}
 
-// NON_MATCHING: pure codegen difference. The original emits the vtable update that installs the
-// derived class's vtable before running the destructor chain; for this empty destructor the
-// compiler folds that update away and tail-calls the base destructor directly.
-TargetPosAnchorOffsetTarget::~TargetPosAnchorOffsetTarget() = default;
+TargetPosAnchorOffsetTarget::~TargetPosAnchorOffsetTarget() {
+#ifdef MATCHING_HACK_NX_CLANG
+    // Keeps the complete object destructor from being folded into the base destructor, which
+    // would drop the store of this class's vtable pointer.
+    asm("");
+#endif
+}
 
 bool TargetPosAnchorOffsetTarget::init_(sead::Heap* heap) {
     return TargetActorPos::init_(heap);
