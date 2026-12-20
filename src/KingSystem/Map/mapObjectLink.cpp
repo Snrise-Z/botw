@@ -193,8 +193,8 @@ void ObjectLinkData::setGenGroup(GenGroup* group) {
 
 // NON_MATCHING: loop bounds are compiled as a signed induction variable with an extra
 // range check instead of the original's unsigned/trip-count form.
-void ObjectLinkData::release(Object* obj, bool a1) {
-    if (a1 && mLinksToSelf.links.size() != 0) {
+void ObjectLinkData::release(Object* obj, bool clear_reverse_links) {
+    if (clear_reverse_links && mLinksToSelf.links.size() != 0) {
         const s32 num_links = mLinksToSelf.links.size();
         ObjectLink* links = mLinksToSelf.links.getBufferPtr();
 
@@ -309,7 +309,7 @@ void ObjectLinkData::spawnGenGroupActor(Object* obj) {
 }
 
 // NON_MATCHING
-bool ObjectLinkArray::checkLink(MapLinkDefType t, bool b) {
+bool ObjectLinkArray::checkLink(MapLinkDefType t, bool use_link_tag_flag) {
     bool x_exists;
     ObjectLink* link = nullptr;
 
@@ -337,7 +337,7 @@ done:
         link->other_obj->getActorWithAccessor(acc);
     else
         acc.acquire(nullptr);
-    return acc.checkLinkTagActivated(b, x_exists);
+    return acc.checkLinkTagActivated(use_link_tag_flag, x_exists);
 }
 
 ObjectLink* ObjectLinkArray::findLinkWithType(MapLinkDefType type) {

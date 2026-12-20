@@ -3,7 +3,7 @@
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
-#include <nn/g3d/ResShaderArchive.h>
+#include <nn/g3d/g3d_ResShaderArchive.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 

@@ -14,8 +14,8 @@
 #include "gsys/gsysORUtil.h"
 #include "nn/g3d/MaterialObj.h"
 #include "nn/g3d/MaterialObjData.h"
-#include "nn/g3d/ResMaterialData.h"
-#include "nn/g3d/ResShadingModel.h"
+#include <nn/g3d/g3d_ResMaterialData.h>
+#include <nn/g3d/g3d_ResShadingModel.h>
 
 namespace gsys {
 

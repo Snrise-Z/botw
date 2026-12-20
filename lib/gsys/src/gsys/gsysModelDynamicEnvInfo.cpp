@@ -4,6 +4,9 @@
 #include <lght/aglLocalLightMapObj.h>
 #include <nn/g3d/MaterialObj.h>
 
+#include <nn/g3d/g3d_ResMaterialData.h>
+#include <nn/g3d/g3d_ResModelData.h>
+#include <nn/g3d/g3d_ResShape.h>
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysLightProbeMgr.h"
 #include "gsys/gsysModelNW.h"
@@ -12,9 +15,6 @@
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelSharedResource.h"
 #include "nn/g3d/MaterialObjData.h"
-#include "nn/g3d/ResMaterialData.h"
-#include "nn/g3d/ResModelData.h"
-#include "nn/g3d/ResShape.h"
 
 namespace gsys {
 

@@ -185,9 +185,12 @@ public:
     /// Returns whether the player referenced by the accessor can start the just-avoid slow motion.
     static bool canStartJustAvoidSlowMotion(const ksys::act::ActorLinkConstDataAccess& accessor);
 
-    /// Requests a just-avoid for the player referenced by the accessor.
-    static void requestJustAvoidMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, bool a2,
-                                      void* a3, ksys::act::BaseProc* a4);
+    /// Requests a just-avoid for the player referenced by the accessor. @a slow_time_requested
+    /// becomes the value of the player's slow time request flag, @a token names the animation the
+    /// flurry rush should use, and @a attacker is the actor whose attack is being avoided.
+    static void requestJustAvoidMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                      bool slow_time_requested, void* token,
+                                      ksys::act::BaseProc* attacker);
 
     /// Sets the matrix that the player will be placed at on the next frame (used for warps).
     void setNewPlayerMtx(const sead::Matrix34f& mtx);
