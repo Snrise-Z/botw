@@ -24,11 +24,11 @@ int CheckPlayerWeaponFired::doQuery() {
 
     const s32 fire_type = *mCheckFireType;
     if (fire_type == 2) {
-        if (chemical->mElementState != 2)
+        if (chemical->mElementState != ksys::act::ElementState::Burning)
             return 0;
         return (chemical->mFlags >> 20) & 1;
     } else if (fire_type == 1 || fire_type == 0) {
-        return chemical->mElementState == 2;
+        return chemical->mElementState == ksys::act::ElementState::Burning;
     }
 
     return 0;
