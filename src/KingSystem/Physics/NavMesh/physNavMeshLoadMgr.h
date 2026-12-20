@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Resource/resHandle.h"
@@ -19,6 +20,10 @@ public:
 
     void load(sead::Heap* heap, const sead::SafeString& path);
     void unload();
+
+    /// Loads the nav meshes of the grid cells that surround @a pos and unloads the ones that are
+    /// no longer needed.
+    void loadAroundPosition(const sead::Vector3f& pos);
 
 private:
     /// A single nav mesh resource together with the state NavMeshLoadMgr tracks for it.
