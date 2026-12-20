@@ -3,6 +3,7 @@
 #include <gfx/seadColor.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include <time/seadCalendarTime.h>
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiArmorInfo.h"
 #include "Game/UI/uiCookEffectDisplayInfo.h"
@@ -290,6 +291,18 @@ s32 getItemDescriptionMessage(const sead::SafeString& name, eui::MessageString& 
 /// The body (0x7100aa248c) has not been decompiled yet; only its signature is known.
 s32 getMessage(const sead::SafeString& message_set, const sead::SafeString& id,
                eui::MessageString& out);
+
+/// Formats the date and time of @a time as a localized string and stores it in @a out.
+/// The body (0x7100a9e034) has not been decompiled yet; only its signature is known.
+void formatDate(const sead::CalendarTime& time, sead::FixedSafeString<128>& out);
+
+/// Stores the localized location marker for the map or dungeon name @a name in @a out.
+/// The body (0x7100aa3294) has not been decompiled yet; only its signature is known.
+void getLocationMarker(const sead::SafeString& name, eui::MessageString& out);
+
+/// @return whether the E3/RID demo is running and its 28-mode flag is set.
+/// The body (0x7100aa0730) has not been decompiled yet; only its signature is known.
+bool isRIDDemoAnd28IsOne();
 
 /// Writes the Sheikah Sensor's item message ids for @a mode to @a out.
 /// The original function ignores its leading argument.

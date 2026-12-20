@@ -118,6 +118,10 @@ bool checkHpRate(ksys::act::Actor* actor, f32 rate);
 /// The body (0x710072b660) has not been decompiled yet; only its signature is known.
 bool isPlayerDead();
 
+/// Returns whether the player is currently playing a damage or death action.
+/// The body (0x710072b6c8) has not been decompiled yet; only its signature is known.
+bool isPlayerDamageOrDeathActionActiveMaybe();
+
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
 bool return1_0();
@@ -673,6 +677,13 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 /// The body (0x71007407f0) has not been decompiled yet; only its signature is known.
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
+
+/// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
+/// each step to between @a min_speed and @a max_speed radians.
+/// @return whether @a mtx was rotated.
+/// The body (0x7100740200) has not been decompiled yet; only its signature is known.
+bool rotateMtx33YAxisTowardsDirEased(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                     f32 rotate_rate, f32 max_speed, f32 min_speed);
 
 /// @return whether @a cc's character state is zero; false if @a cc is null.
 bool isCharacterState0(ksys::phys::CharacterController* cc);
