@@ -22,6 +22,8 @@
 
 namespace uking {
 
+// NON_MATCHING: createInstance's inlined constructor zero-initialises the spawn fields and the
+// spawn-marker effect with a different store grouping and instruction order.
 SEAD_SINGLETON_DISPOSER_IMPL(MotorcycleMgr)
 
 bool MotorcycleMgr::hasMotorcycle() const {
@@ -29,9 +31,8 @@ bool MotorcycleMgr::hasMotorcycle() const {
 }
 
 void MotorcycleMgr::effectFadeXLink() {
-    auto& effect = spawnMarkerEffect();
-    if (effect.isValid())
-        effect.fadeXLink();
+    if (mSpawnMarkerEffect.isValid())
+        mSpawnMarkerEffect.fadeXLink();
 }
 
 bool MotorcycleMgr::checkIsActorRidingMotorcycle(ksys::act::Actor* actor) {
@@ -65,7 +66,7 @@ bool MotorcycleMgr::checkAndStartQueryNavMesh(uking::act::IPlayer* player) {
     if (mSpawnUsabilityState != 0)
         return false;
 
-    return startSpawnNavMeshQuery(spawnPos(), player);
+    return startSpawnNavMeshQuery(mSpawnPos, player);
 }
 
 // NON_MATCHING: the player pointer is kept in a callee-saved register instead of the argument
@@ -124,7 +125,7 @@ void MotorcycleMgr::calcSpawnMtx(sead::Matrix34f* mtx) {
         radian = sead::Mathf::piHalf();
 
     sead::Quatf normal_quat;
-    normal_quat.makeVectorRotation(sead::Vector3f::ey, spawnNormal());
+    normal_quat.makeVectorRotation(sead::Vector3f::ey, mSpawnNormal);
 
     sead::Matrix34f base = sead::Matrix34f::ident;
     base.fromQuat(normal_quat);
@@ -137,7 +138,7 @@ void MotorcycleMgr::calcSpawnMtx(sead::Matrix34f* mtx) {
 
     sead::Matrix34f result;
     result.setMul(base, yaw_mtx);
-    result.setTranslation(spawnPos());
+    result.setTranslation(mSpawnPos);
     *mtx = result;
 }
 

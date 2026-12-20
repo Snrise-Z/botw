@@ -92,14 +92,6 @@ public:
     void clearSavedGaugeAnimFrames() { mHasSavedGaugeAnimFrames = false; }
 
 private:
-    /// The position the motorcycle is spawned at (0x12c).
-    sead::Vector3f& spawnPos() { return *reinterpret_cast<sead::Vector3f*>(&_12c); }
-    /// The ground normal at the spawn position (0x138).
-    sead::Vector3f& spawnNormal() { return *reinterpret_cast<sead::Vector3f*>(&_138); }
-
-    /// The effect that marks the spawn position (stored at 0x148).
-    eft::Effect& spawnMarkerEffect() { return *reinterpret_cast<eft::Effect*>(&_148); }
-
     /// Whether the nav mesh spawn query has been submitted and is being processed.
     enum class SpawnQueryState : u8 {
         Idle = 0,
@@ -166,23 +158,16 @@ private:
     sead::Matrix34f mSpawnMtx = sead::Matrix34f::ident;  // 0xf0
     /// The player position when the spawn query was started, used as the cast origin.
     sead::Vector3f mPlayerPos = sead::Vector3f::zero;  // 0x120
+    /// The spawn position the motorcycle is spawned at.
+    sead::Vector3f mSpawnPos{};  // 0x12c
+    /// The ground normal at the spawn position.
+    sead::Vector3f mSpawnNormal{};  // 0x138
 
-    // 0x12c: the spawn position and the ground normal at it. They are declared as raw words
-    // because the constructor zeroes the region as whole words; use spawnPos()/spawnNormal().
-    u32 _12c = 0;  // 0x12c
-    u32 _130 = 0;  // 0x130
-    u32 _134 = 0;  // 0x134
-    u32 _138 = 0;  // 0x138
-    u32 _13c = 0;  // 0x13c
-    u32 _140 = 0;  // 0x140
-    u32 _144;      // 0x144
+    u32 _144;  // 0x144
 
-    // 0x148: an eft::Effect (two xlink handles), followed by one word used by the spawn query.
-    // They are declared as whole words because the constructor zeroes the region as whole words.
-    u64 _148 = 0;  // 0x148
-    u64 _150 = 0;  // 0x150
-    u64 _158 = 0;  // 0x158
-    u64 _160 = 0;  // 0x160
+    /// The effect that marks the spawn position.
+    eft::Effect mSpawnMarkerEffect;  // 0x148
+
     u64 _168 = 0;  // 0x168
     u32 _170 = 0;  // 0x170
     u32 _174;      // 0x174
