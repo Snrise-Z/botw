@@ -16,6 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+    void changeToAppear() override;
+    bool isDemoPlaying() override;
+
 protected:
     // static_param at offset 0x38
     sead::SafeString mChangeDemoName_s{};
