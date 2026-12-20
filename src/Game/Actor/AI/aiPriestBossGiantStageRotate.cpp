@@ -18,6 +18,9 @@ PriestBossGiantStageRotate::PriestBossGiantStageRotate(const InitArg& arg)
     : PriestBoss(arg), mRoomRotateSender(&getActor()->getMessageTransceiver()),
       mIronBallCtrlSender(*getActor()), mIronBallStateMaybeSender(*getActor()) {}
 
+// NON_MATCHING: the original inlines
+// MessageSenderPriestBossIronBallCtrl::~MessageSenderPriestBossIronBallCtrl() into this
+// destructor; that destructor is defined out of line, so this one calls it instead. Codegen only.
 PriestBossGiantStageRotate::~PriestBossGiantStageRotate() = default;
 
 bool PriestBossGiantStageRotate::init_(sead::Heap* heap) {
