@@ -20157,7 +20157,7 @@ Address,Quality,Size,Name
 0x00000071002f6d34,O,000008,_ZNK5uking2ai14AddCarriedBase23shouldWaitForLiftOffsetEv
 0x00000071002f6d3c,O,000372,_ZN5uking2ai10AddCarried33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071002f6eb0,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking2ai14AddCarriedBaseEE9isDerivedEPKNS0_9InterfaceE
-0x00000071002f6f3c,M,000092,_ZN5uking2ai14AddCarriedBaseC2ERKN4ksys3act2ai10ActionBase7InitArgE
+0x00000071002f6f3c,O,000092,_ZN5uking2ai14AddCarriedBaseC2ERKN4ksys3act2ai10ActionBase7InitArgE
 0x00000071002f6f98,W,000068,_ZN5uking2ai14AddCarriedBaseD1Ev
 0x00000071002f6fdc,W,000076,_ZN5uking2ai14AddCarriedBaseD0Ev
 0x00000071002f7028,W,000052,_ZN5uking2ai14AddCarriedBase5init_EPN4sead4HeapE
@@ -45922,7 +45922,7 @@ Address,Quality,Size,Name
 0x00000071006f88bc,U,000072,uking::act::ClothReactionPlayerMtx::dtorDelete
 0x00000071006f8904,U,000132,uking::act::ClothReactionUnit::dtor
 0x00000071006f8988,U,000128,uking::act::ClothReactionUnit::dtorDelete
-0x00000071006f8a08,U,000076,uking::act::CarriedDataConstraint::ctor
+0x00000071006f8a08,U,000076,_ZN5uking3act21CarriedDataConstraintC1EPN4ksys3act5ActorE
 0x00000071006f8a54,U,000004,j_nullsub_5405
 0x00000071006f8a58,U,000048,uking::act::CarriedDataConstraint::init
 0x00000071006f8a88,U,000044,uking::act::CarriedDataConstraint::destroyConstraint

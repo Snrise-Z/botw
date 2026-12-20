@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadMatrix.h>
+#include "Game/Actor/actCarriedDataConstraint.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
 
@@ -38,8 +39,8 @@ protected:
     sead::SafeString mHoldOnXLinkKey_s{};
     // 0x60: the carried state, which is written by calc_; not modelled yet
     u32 _60{};
-    // 0x68: uking::act::CarriedDataConstraint, not modelled yet
-    u8 _68[0x58];
+    // 0x68
+    uking::act::CarriedDataConstraint mConstraint;
 };
 KSYS_CHECK_SIZE_NX150(AddCarriedBase, 0xc0);
 
