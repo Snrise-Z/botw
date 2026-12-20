@@ -36,32 +36,14 @@ struct EnvParamName {
 };
 KSYS_CHECK_SIZE_NX150(EnvParamName, 0x10);
 
-/// The names of the parameters of the environment parameter archive, together with their lengths
-/// and hashes.
+/// The parameter names of the environment parameter archive.
 struct EnvParamNames {
-    EnvParamNames()
-        : mAlignedSize(agl::detail::GPUMemBlockMgr::calcGPUMemoryAlignment(0x80)),
-          mConvertPartsArray("convert_parts_array", 19),
-          mNormalPartsArray("normal_parts_array", 18), mSetArray("set_array", 9),
-          mParam("param", 5), mParts("parts", 5), mRefer("refer", 5), mName("name", 4),
-          mTool("tool", 4), mArg("arg", 3), mAlign("align", 5), mExt("ext", 3), mFile("file", 4),
-          mSignature("signature", 9) {}
+    EnvParamNames() : mConvertPartsArray("convert_parts_array", 19) {}
 
-    /// The GPU memory-aligned size of the parts buffer.
-    u32 mAlignedSize;                 // 0x00
+    u8 _00[0x08];                     // 0x00
     EnvParamName mConvertPartsArray;  // 0x08
-    EnvParamName mNormalPartsArray;   // 0x18
-    EnvParamName mSetArray;           // 0x28
-    EnvParamName mParam;              // 0x38
-    EnvParamName mParts;              // 0x48
-    EnvParamName mRefer;              // 0x58
-    EnvParamName mName;               // 0x68
-    EnvParamName mTool;               // 0x78
-    EnvParamName mArg;                // 0x88
-    EnvParamName mAlign;              // 0x98
-    EnvParamName mExt;                // 0xa8
-    EnvParamName mFile;               // 0xb8
-    EnvParamName mSignature;          // 0xc8
+    /// The other parameter names of the archive, unused by the decompiled code so far.
+    u8 _18[0xd8 - 0x18];  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(EnvParamNames, 0xd8);
 
@@ -271,7 +253,7 @@ bool ModelSceneEnv::getParts(PartsSet** out_set, Parts** out_parts, DataSet* dat
         for (PartsNode& node : set.mParts) {
             if ((node.mParts->mFlags & Parts::Flag_Loaded) == 0)
                 continue;
-            if (!(node.mParts->mName == filename))
+            if (node.mParts->mName != filename)
                 continue;
             if (!node.mParts->mSecondName.isEmpty() && node.mParts->mSecondName != second_name)
                 continue;
@@ -295,21 +277,22 @@ bool ModelSceneEnv::checkMissingParts(const DataSet* data_set, const sead::SafeS
     return false;
 }
 
-// NON_MATCHING: our build folds the \"has lists\"/\"has objects\" tests of the parameter list and
-// parameter object begin() helpers into the preceding emptiness tests, so the iterators are not
-// re-selected as null, and the compiler adds register copies for the iterator of the parts array
-// scan and schedules the loops differently; the parameters read and the parts built are identical.
+// NON_MATCHING: our build drops the null test of the parts array and the null selection of the
+// parameter object begin() helper because the preceding tests already show they cannot be null,
+// and the compiler adds register copies for the iterator of the parts array scan and schedules
+// the loops differently; the parameters read and the parts built are identical.
 void ModelSceneEnv::buildConvertPartsSet(DataSet* data_set,
                                          const agl::utl::ResParameterArchive& archive) {
     const agl::utl::ResParameterList root = archive.getRootList();
 
-    auto list_it = root.listBegin();
-    for (; list_it != root.listEnd(); ++list_it) {
-        if (list_it.getList().getParameterListNameHash() == sEnvParamNames.mConvertPartsArray.mHash)
-            break;
+    agl::utl::ResParameterList parts_array{};
+    for (auto it = root.listBegin(); it != root.listEnd(); ++it) {
+        if (it.getList().getParameterListNameHash() != sEnvParamNames.mConvertPartsArray.mHash)
+            continue;
+        parts_array = it.getList();
+        break;
     }
 
-    const agl::utl::ResParameterList parts_array = list_it.getList();
     if (!parts_array || parts_array.getResParameterListNum() == 0)
         return;
 
