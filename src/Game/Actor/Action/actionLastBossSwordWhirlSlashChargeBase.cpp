@@ -19,9 +19,9 @@ bool LastBossSwordWhirlSlashChargeBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: pure codegen difference. The gravity direction and the extracted directions are
-// kept in different registers and stack slots, and the negations and vector loads are scheduled
-// in a different order; the computed values and every call are identical.
+// NON_MATCHING: pure codegen difference. The gravity direction is negated and kept in different
+// registers and stack slots, and the vector accesses and negations are scheduled in a different
+// order; the computed values and every call are identical.
 void LastBossSwordWhirlSlashChargeBase::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* cc = mActor->getCharacterController();
     if (!cc)
@@ -45,14 +45,14 @@ void LastBossSwordWhirlSlashChargeBase::enter_(ksys::act::ai::InlineParamPack* p
 
     sead::Vector3f axis;
     f32 angle;
-    ksys::util::calcRotationAxisAndAngle(&axis, &angle, front_dir, dir, sead::Vector3f::zero);
+    ksys::util::calcRotationAxisAndAngle(&axis, &angle, front_dir, dir, sead::Vector3f::ey);
     mActor->getASList()->setObjectValue(9, 0, sead::Mathf::rad2deg(angle) * axis.y);
 
     playAS("WhirlSlashCharge", false, 0, 0, -1.0f);
 
     mTimer.reset(*mChargeTime_s);
-    mVFRValue.value = *mInitSpeed_s;
-    mVFRValue.prev_value = *mInitSpeed_s;
+    mSpeedVFR.value = *mInitSpeed_s;
+    mSpeedVFR.prev_value = *mInitSpeed_s;
 }
 
 void LastBossSwordWhirlSlashChargeBase::leave_() {
@@ -90,11 +90,11 @@ void LastBossSwordWhirlSlashChargeBase::calc_() {
     sead::Vector3f front_dir;
     mActor->getMtx().getBase(front_dir, 2);
 
-    mVFRValue *= 0.9f;
-    mVFRValue.setToMin(dist * 0.7f);
-    mVFRValue.updateStats();
+    mSpeedVFR *= 0.9f;
+    mSpeedVFR.setToMin(dist * 0.7f);
+    mSpeedVFR.updateStats();
 
-    uking::act::setCharacterControllerMoveSpeedAndVelocity(cc, front_dir, mVFRValue.value);
+    uking::act::setCharacterControllerMoveSpeedAndVelocity(cc, front_dir, mSpeedVFR.value);
     uking::act::setCharacterControllerRotationMatrix(&mRotationMtx, cc);
 
     mTimer.update();

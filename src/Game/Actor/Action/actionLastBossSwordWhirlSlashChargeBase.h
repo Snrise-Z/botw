@@ -36,7 +36,7 @@ protected:
     // 0x38: time left until the charge ends
     ksys::Timer mTimer;
     // 0x44: charge speed, decaying over time towards a fraction of the distance to the target
-    ksys::VFRValue mVFRValue;
+    ksys::VFRValue mSpeedVFR;
     // 0x50: rotation towards the target, applied to the character controller
     sead::Matrix33f mRotationMtx;
 };
