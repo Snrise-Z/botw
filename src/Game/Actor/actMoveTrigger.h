@@ -8,6 +8,7 @@
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class BaseProc;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -32,6 +33,9 @@ public:
     /// Sends the payload to the actor accessed by @a accessor and marks it as sent.
     void sendMessage(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAccess* accessor,
                      bool apply_flag);
+
+    /// Sends the payload to the actor @a proc points to and marks it as sent.
+    void sendMessage(ksys::act::Actor* actor, ksys::act::BaseProc* proc, bool apply_flag);
 
 private:
     /// 0: use the receiving actor's centre of mass; 1: use #mPos.
