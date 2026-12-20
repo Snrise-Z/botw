@@ -8,6 +8,9 @@ namespace uking::ai {
 
 LinkageEnemyNormal::LinkageEnemyNormal(const InitArg& arg) : EnemyNormal(arg) {}
 
+// NON_MATCHING: the original inlines MessageReceiverTargetNotice::~MessageReceiverTargetNotice()
+// into this destructor; that destructor is defined out of line, so this one calls it instead.
+// Codegen only.
 LinkageEnemyNormal::~LinkageEnemyNormal() = default;
 
 bool LinkageEnemyNormal::init_(sead::Heap* heap) {

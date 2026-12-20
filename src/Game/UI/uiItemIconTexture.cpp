@@ -37,8 +37,8 @@ void ItemIconTexture::doCreate_(u8* buffer, u32, sead::Heap*) {
     const u16 width = sead::Mathu::max(texture->mSurface.mWidth, u32(1));
     const u16 height = sead::Mathi::max(texture->getMinHeight_(), texture->mSurface.mHeight);
 
-    mTextureInfo.mWidth = width;
-    mTextureInfo.mHeight = height;
+    mTextureInfo.mTextureInfoData.mWidth = width;
+    mTextureInfo.mTextureInfoData.mHeight = height;
 
     texture->mTexture.setReference_();
     mTextureInfo.mTexture =
