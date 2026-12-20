@@ -72,7 +72,7 @@ void ModelSceneShadow::DepthShadowInfo::initialize(
 
         depth_shadow.mShadowMap.mType = 0;
         depth_shadow.mShadowMap.mForceArray = config->isDepthShadowForceArray();
-        depth_shadow.mShadowMap.mEnableHiZ = true;
+        depth_shadow.mShadowMap.mUse16Unorm = true;
 
         depth_shadow.mCascadeNum =
             sead::Mathi::max(sead::Mathi::min(depth_shadow.mUnits.size(),
@@ -164,7 +164,7 @@ void ModelSceneShadow::MaskedLightShadow::initialize(
         depth_shadow->mShadowMap.setSize(sead::Vector2i(0x100, 0x100));
         depth_shadow->mShadowMap.mType = 0;
         depth_shadow->mShadowMap.mForceArray = false;
-        depth_shadow->mShadowMap.mEnableHiZ = true;
+        depth_shadow->mShadowMap.mUse16Unorm = true;
     }
 }
 

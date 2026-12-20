@@ -119,6 +119,9 @@ public:
     /// Whether the rune is active (aiming); bit 4 of the state flags.
     bool isScopeActive() const { return (mStateFlags & RuneActive) != 0; }
 
+    /// @return whether the telescope scope is currently active.
+    bool isTelescopeActive() const { return (mStateFlags & TelescopeActive) != 0; }
+
     /// Whether the rune was put away; bit 2 of the event flags.
     bool isRunePutAway() const { return (mEventFlags & RunePutAway) != 0; }
 

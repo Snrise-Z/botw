@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -195,6 +196,33 @@ public:
     /// Sets the matrix that the player will be placed at on the next frame (used for warps).
     void setNewPlayerMtx(const sead::Matrix34f& mtx);
 
+    // Non-virtual helpers implemented in this file.
+    void clearSlowTimeRequester();
+    bool getSlowTimeRequesterLink(ksys::act::BaseProcLink* out) const;
+    void addPendingLifeDelta(s32 delta);
+    void addPendingLifeDeltaMaxLife();
+    void addPendingStaminaDeltaPerFrame(f32 delta, bool ignore_slow_time);
+    void addStaminaDelta(f32 delta);
+    void requestAlignToRiderAttachBoneViaIPlayer();
+    void cancelRunesAndItemsForEvent();
+    bool canStartEvent();
+    s32 getAttackCutType();
+    void clearStatusEffectValues(bool keep_extra_life_and_energy);
+    void setItemVel(s32 rate, f32 time);
+    void setItemSwimVel(s32 rate, f32 time);
+    void setItemClimbVel(s32 rate, f32 time);
+    void setExtraEnergy(f32 energy, f32 time);
+    void setItemAttack(s32 rate, f32 time);
+    void setItemDefence(s32 rate, f32 time);
+    void setItemHotLevelAdd(s32 rate, f32 time);
+    void setItemColdResistLevelAdd(s32 rate, f32 time);
+    void setItemBurnLevelAdd(s32 rate, f32 time);
+    void setItemFreezeLevelAdd(s32 rate, f32 time);
+    void setItemElectricLevelAdd(s32 rate, f32 time);
+    void setItemLightningLevelAdd(s32 rate, f32 time);
+    void setItemNoise(s32 rate, f32 time);
+    void setWarpEffectValue(f32 value);
+
     /// Sets the player referenced by the accessor to the unequip-and-wait state.
     /// @return whether the player was found and the state was set.
     static bool setPlayerStateToUnequipAndWait(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -258,7 +286,7 @@ public:
     virtual void isPlayingHorseBowEndUpperAS();                                      // 0x5b8
     virtual bool isBowChargeActive();                                                // 0x5c0
     virtual void isHangingOnWall();                                                  // 0x5c8
-    virtual void isClimbing();                                                       // 0x5d0
+    virtual bool isClimbing();                                                       // 0x5d0
     virtual bool isOnLadder();                                                       // 0x5d8
     virtual bool isSwimming();                                                       // 0x5e0
     virtual void isSwimDashActive();                                                 // 0x5e8
@@ -299,7 +327,7 @@ public:
     virtual bool isDoingChargeAttack();                                              // 0x700
     virtual void isPlayingWeaponEquipAS();                                           // 0x708
     virtual void isPlayingItemEquipOrBombReadyAS();                                  // 0x710
-    virtual void isHoldingKatana();                                                  // 0x718
+    virtual bool isHoldingKatana();                                                  // 0x718
     virtual void releaseCarriedObject(bool x);                                       // 0x720
     virtual void stopSlowTime();                                                     // 0x728
     virtual bool isLifeOrStaminaBelowMaybe();                                        // 0x730
@@ -360,10 +388,10 @@ public:
     virtual bool isArmorSeriesInSlotMaybe();                                         // 0x8e8
     virtual void getMaskType();                                                      // 0x8f0
     virtual bool isUnequipping();                                                    // 0x8f8
-    virtual void getRiddenHorseGear();                                               // 0x900
+    virtual s32 getRiddenHorseGear();                                                // 0x900
     virtual void getRiddenMountEffectiveGear();                                      // 0x908
     virtual bool isRiddenMountAccelerating();                                        // 0x910
-    virtual void getRiddenAnimalType();                                              // 0x918
+    virtual s32 getRiddenAnimalType();                                               // 0x918
     virtual bool isDismountRequested();                                              // 0x920
     virtual bool canTalkToNpcWhileRiding();                                          // 0x928
     virtual bool canMountAnimalMaybe();                                              // 0x930
@@ -419,11 +447,16 @@ public:
     bool isRagdollActiveMaybe();
 
     /// Applies the pending stamina delta to the player's maximum stamina.
-    /// The body (0x710084ae78) has not been decompiled yet; only its signature is known.
     void addPendingStaminaDeltaMaxStamina();
 
-    // These player fields have not been decompiled yet.
-    u8 _840[0x3fc];  // 0x83c
+    u8 _83c[0x4];  // 0x83c
+
+    /// Guards mRequestAlignToRiderAttachBone.
+    sead::CriticalSection mRiderAlignLock;  // 0x840
+    /// Set to request that the player be aligned to the rider attachment bone.
+    bool mRequestAlignToRiderAttachBone;  // 0x880
+
+    u8 _881[0xc38 - 0x881];  // 0x881
 
     // The PlayerLink interface that the player actor implements.
     ksys::act::PlayerLink mPlayerLink;  // 0xc38
@@ -496,7 +529,12 @@ public:
     /// Set while the player is carrying an actor (attached as the connected calc child).
     bool mIsCarryingActor;  // 0xd11
 
-    u8 _d12[0x6];  // 0xd12
+    /// Set while the round remote bomb has been dropped.
+    bool mIsRemoteBombRoundActive;  // 0xd12
+    /// Set while the square remote bomb has been dropped.
+    bool mIsRemoteBombSquareActive;  // 0xd13
+
+    u8 _d14[0x4];  // 0xd14
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
@@ -505,7 +543,13 @@ public:
     /// result here and pick their animation variant from it.
     u8 mAngleIdxQuadrant;  // 0xd1c
 
-    u8 _d1d[0x13];  // 0xd1d
+    u8 _d1d[0xd24 - 0xd1d];  // 0xd1d
+
+    /// Cut type of the equipped weapon; -1 while no weapon is equipped. getAttackCutType() maps
+    /// this to the cut behaviour used when attacking grass and similar objects.
+    s32 mEquippedWeaponCutTypeMaybe;  // 0xd24
+
+    u8 _d28[0xd30 - 0xd28];  // 0xd28
 
     /// Equipment type name that the equipment type queries (isBowEquipmentType, ...) compare
     /// against the names returned by getEquipmentTypeName().
@@ -521,7 +565,14 @@ public:
     /// Target height the player climbs to while swimming up a waterfall.
     f32 mWaterFallTargetY;  // 0xe58
 
-    u8 _e5c[0xe98 - 0xe5c];  // 0xe5c
+    u8 _e5c[0xe70 - 0xe5c];  // 0xe5c
+
+    /// Pending life deltas, accumulated per CPU core and applied on the next life update.
+    sead::SafeArray<s32, 3> mPendingLifeDelta;  // 0xe70
+    /// Pending stamina deltas, accumulated per CPU core and applied on the next stamina update.
+    sead::SafeArray<f32, 3> mPendingStaminaDelta;  // 0xe7c
+
+    u8 _e88[0xe98 - 0xe88];  // 0xe88
 
     /// Link to the sand seal the player rides while wakeboarding.
     ksys::act::BaseProcLink mSandSealLink;  // 0xe98
@@ -546,13 +597,90 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x1280 - 0x113c];  // 0x113c
+    u8 _113c[0x4];  // 0x113c
+
+    /// Guards the pending item status effect values below.
+    sead::CriticalSection mItemStatusEffectLock;  // 0x1140
+
+    // Pending item status effect values. Each pair is a rate/value and the time it lasts for.
+    f32 mItemVelRate;                 // 0x1180
+    f32 mItemVelTime;                 // 0x1184
+    f32 mItemSwimVelRate;             // 0x1188
+    f32 mItemSwimVelTime;             // 0x118c
+    f32 mItemClimbVelRate;            // 0x1190
+    f32 mItemClimbVelTime;            // 0x1194
+    s32 mExtraLife;                   // 0x1198
+    f32 mExtraLifeTime;               // 0x119c
+    f32 mExtraEnergy;                 // 0x11a0
+    f32 mExtraEnergyTime;             // 0x11a4
+    s32 mItemAttackRate;              // 0x11a8
+    f32 mItemAttackTime;              // 0x11ac
+    s32 mItemDefenceRate;             // 0x11b0
+    f32 mItemDefenceTime;             // 0x11b4
+    s32 mItemHotLevelAdd;             // 0x11b8
+    f32 mItemHotLevelAddTime;         // 0x11bc
+    s32 mItemColdResistLevelAdd;      // 0x11c0
+    f32 mItemColdResistLevelAddTime;  // 0x11c4
+    s32 mItemBurnLevelAdd;            // 0x11c8
+    f32 mItemBurnLevelAddTime;        // 0x11cc
+    s32 mItemFreezeLevelAdd;          // 0x11d0
+    f32 mItemFreezeLevelAddTime;      // 0x11d4
+    s32 mItemElectricLevelAdd;        // 0x11d8
+    f32 mItemElectricLevelAddTime;    // 0x11dc
+    s32 mItemLightningLevelAdd;       // 0x11e0
+    f32 mItemLightningLevelAddTime;   // 0x11e4
+    s32 mItemNoiseRate;               // 0x11e8
+    f32 mItemNoiseTime;               // 0x11ec
+
+    u8 _11f0[0x1238 - 0x11f0];  // 0x11f0
+
+    /// Guards the slow time requester state below.
+    sead::CriticalSection mSlowTimeRequesterLock;  // 0x1238
+    /// Whether the just-avoid action requested slow motion.
+    bool mSlowTimeRequested;  // 0x1278
 
     /// Link of the actor that the player's side-step and just-avoid actions hand to the
-    /// attention system so that it points at the actor they are reacting to.
+    /// attention system so that it points at the actor they are reacting to; also the slow time
+    /// requester link returned by getSlowTimeRequesterLink().
     ksys::act::BaseProcLink mAttentionTargetLink;  // 0x1280
 
-    u8 _1290[0x1770 - 0x1290];  // 0x1290
+    /// Name of the animation the flurry rush requested by the just-avoid action should use.
+    sead::FixedSafeString<32> mSlowTimeRequesterName;  // 0x1290
+
+    u8 _12c8[0x1478 - 0x12c8];  // 0x12c8
+
+    /// Guards mModelOpacityDirty.
+    sead::CriticalSection mModelOpacityLock;  // 0x1478
+    /// Set when the model opacity needs to be recomputed.
+    bool mModelOpacityDirty;  // 0x14b8
+
+    u8 _14b9[0x14c0 - 0x14b9];  // 0x14b9
+
+    /// Set while a slow time requester window is active; blocks event starts.
+    bool mIsSlowTimeRequesterActiveMaybe;  // 0x14c0
+
+    u8 _14c1[0x14c4 - 0x14c1];  // 0x14c1
+
+    /// Window during which the slow time requester is active.
+    ksys::Timer mSlowTimeRequesterTimer;  // 0x14c4
+    /// Cooldown of the slow time requester.
+    ksys::Timer mSlowTimeRequesterCooldownTimer;  // 0x14d0
+
+    u8 _14dc[0x1610 - 0x14dc];  // 0x14dc
+
+    /// Guards mWarpEffectValueDirty and mWarpEffectValue.
+    sead::CriticalSection mWarpEffectValueLock;  // 0x1610
+    /// Set when a new warp effect value was requested.
+    bool mWarpEffectValueDirty;  // 0x1650
+    /// Warp effect value requested by the warp rune.
+    f32 mWarpEffectValue;  // 0x1654
+
+    u8 _1658[0x1700 - 0x1658];  // 0x1658
+
+    /// Guards mNewPlayerMtx.
+    sead::CriticalSection mNewPlayerMtxLock;  // 0x1700
+    /// Matrix the player is placed at on the next frame (used for warps).
+    sead::Matrix34f mNewPlayerMtx;  // 0x1740
 
     /// Position the player last used for a waterfall climb.
     sead::Vector3f mWaterFallBasePos;  // 0x1770
