@@ -75,6 +75,7 @@ public:
 
 private:
     friend class ModelDynamicEnvInfo;
+    friend class ModelSceneGI;
 
     /// Looks up the spherical harmonics for \a pos in the probe volumes and, when \a mode selects
     /// the trilinear lookup, interpolates between the voxel's probes.
