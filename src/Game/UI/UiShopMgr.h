@@ -20,9 +20,11 @@ public:
     void initStubbed();
     /// Applies the horse gear that the shop item list's cursor is currently on.
     void applyHorseGearSelection();
-    /// Closes the shop screen of the given kind. The body (0x71009816b0) has not been decompiled
-    /// yet; only its signature is known.
-    void closeShopScreen(s32 kind, bool param);
+    /// Closes the shop screen of the given kind and forwards the flag to
+    /// uking::ui::closeShopScreensForKind().
+    /// The body (0x71009816b0) has not been decompiled yet; only its signature is known, and the
+    /// meaning of the flag is not derivable from it (every caller in the game passes false).
+    bool closeShopScreen(s32 kind, bool);
 };
 
 }  // namespace uking::ui

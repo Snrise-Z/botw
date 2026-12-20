@@ -44,15 +44,15 @@ static const sead::Vector2f sExtraStaminaGaugeHiddenPos[2] = {
 /// with a single ring (index 0) and for a wheel with more than one ring (index 1).
 static const f32 sExtraStaminaGaugeRingOffset[2] = {0.015f, 0.025f};
 
-/// @return whether the two positions are equal for both components.
+/// @return whether the two positions are equal within sead's default epsilon for both components.
 /// sead's Vector2 has no `equals` in this repository, so this mirrors the component-wise
-/// comparison that sead's Vector3::equals performs, with an epsilon of zero.
+/// comparison that sead's Vector3::equals performs.
 static bool isSamePos(const sead::Vector2f& a, const sead::Vector2f& b) {
-    return sead::Mathf::equalsEpsilon(a.x, b.x, 0.0f) && sead::Mathf::equalsEpsilon(a.y, b.y, 0.0f);
+    return sead::Mathf::equalsEpsilon(a.x, b.x) && sead::Mathf::equalsEpsilon(a.y, b.y);
 }
 
 /// @return the off-screen position the extra stamina gauge hides at.
-inline sead::Vector2f getExtraStaminaGaugeHiddenPos() {
+static sead::Vector2f getExtraStaminaGaugeHiddenPos() {
     s32 index = 0;
     if (const HeartGaugeState* state = HeartGaugeState::instance())
         index = state->mExtraHeartRows != 0;
@@ -286,11 +286,12 @@ bool ScreenMainScreen3D::hasMarker(s32 id) {
 }
 
 // NON_MATCHING: the calls, branches, stores and constants all match the original. Our compiler
-// treats storing through the null that sead::PtrArray::at() may return as unreachable and folds
-// the check away, while the original keeps the check and stores through the possibly null pointer,
-// so the check is kept here as an explicit guard that skips the out-of-range gauge (the behaviour
-// is identical for every index inside the array); the three player position loads and stores are
-// also interleaved differently.
+// treats storing through the null that sead::PtrArray::at() may return as unreachable and folds the
+// bounds check of the two enemy gauge loops away, while the original keeps the check and stores
+// through the possibly null pointer it may produce. The check is therefore kept as an explicit
+// guard that skips the out-of-range gauge; the behaviour is identical for every index inside the
+// array (the guard is required: without it the compiled body is a fifth smaller than the original,
+// which the quality gate rejects as missing logic).
 void ScreenMainScreen3D::onUpdate() {
     mEnemyHpGaugeAnchor.x = 0.0f;
     mEnemyHpGaugeAnchor.y = 0.0f;
@@ -354,6 +355,8 @@ void ScreenMainScreen3D::onUpdate() {
 
         mEnemyHpGaugeLock.lock();
         for (s32 i = 0; i < 10; ++i) {
+            // sead::PtrArray::at() returns null for an out-of-range index, which is kept as a
+            // guard here so that the check survives in the generated code.
             EnemyHpGauge* gauge = mEnemyHpGauges.at(i);
             if (!gauge)
                 continue;
@@ -388,6 +391,8 @@ void ScreenMainScreen3D::onUpdate() {
 
         mEnemyHpGaugeLock.lock();
         for (s32 i = 0; i < 10; ++i) {
+            // sead::PtrArray::at() returns null for an out-of-range index, which is kept as a
+            // guard here so that the check survives in the generated code.
             EnemyHpGauge* gauge = mEnemyHpGauges.at(i);
             if (!gauge)
                 continue;
@@ -442,10 +447,12 @@ void ScreenMainScreen3D::updateMainStaminaGaugePos() {
 }
 
 // NON_MATCHING: identical logic, calls, constants and branch conditions; the differences are
-// codegen only. Our build keeps the stamina values in registers across the calls instead of on the
-// stack, selects the fade value directly where the original divides to reach the same clamped
-// result, computes the heart gauge's row as an array index where the original selects between two
-// addresses, and copies the pane position as two scalars instead of as one pair.
+// codegen only. Our build keeps the pane position and the stamina values in registers instead of on
+// the stack, selects the fade distance directly where the original divides to reach the same
+// clamped result, computes the closing fade's alpha with a branch and a byte-wide inversion instead
+// of one conditional inversion, computes the heart gauge's row as an array index where the original
+// selects between two addresses, and copies the pane position as two scalars instead of as one
+// pair.
 void ScreenMainScreen3D::updateExtraStaminaGaugePos() {
     // The gauge parts animate themselves; the frame step is fetched for the screen's animation
     // timing but the gauge parts do not take it as a parameter.
@@ -505,7 +512,6 @@ void ScreenMainScreen3D::updateExtraStaminaGaugePos() {
         hidden = true;
     }
 
-    bool approached = false;
     const sead::Vector2f& pane = mExtraStaminaGauge.mPanePos;
     if (isSamePos(pane, pane_pos)) {
         mExtraStaminaGauge.setPaneAlpha(alpha);
@@ -517,7 +523,6 @@ void ScreenMainScreen3D::updateExtraStaminaGaugePos() {
         mExtraStaminaGauge.setPaneAlpha(alpha);
         mExtraStaminaGauge.setPaneTranslate(mExtraStaminaGauge.mPanePos);
     } else {
-        approached = true;
         approachVec2ByFrameRate(this, &mExtraStaminaGauge.mPanePos, pane_pos, 0.28f, 32.0f, 0.1f);
 
         const f32 dist = (pane_pos - mExtraStaminaGauge.mPanePos).length();
@@ -535,16 +540,15 @@ void ScreenMainScreen3D::updateExtraStaminaGaugePos() {
         mExtraStaminaGauge.setPaneTranslate(mExtraStaminaGauge.mPanePos);
     }
 
-    if (!approached) {
-        if (!hidden && mMainStaminaGauge.mLayout && mMainStaminaGauge.mLayout->mAnimState == 3) {
-            const f32 timer = mExtraStaminaGauge.mFadeTimer;
-            const u8 fade_alpha =
-                timer < 4.0f ? static_cast<u8>(255 - static_cast<s32>(timer * 64.0f)) : 0;
-            mExtraStaminaGauge.setPaneAlpha(fade_alpha);
-            mExtraStaminaGauge.mFadeTimer += getAnimationStep_();
-        } else {
-            mExtraStaminaGauge.mFadeTimer = 0.0f;
-        }
+    if (!hidden && mMainStaminaGauge.mLayout && mMainStaminaGauge.mLayout->mAnimState == 3) {
+        // The gauge fades out while the main stamina gauge closes: the alpha is forced down from
+        // 0xff to 0 over four seconds.
+        const f32 timer = mExtraStaminaGauge.mFadeTimer;
+        const u8 fade_alpha = timer >= 4.0f ? 0 : static_cast<u8>(~static_cast<s32>(timer * 64.0f));
+        mExtraStaminaGauge.setPaneAlpha(fade_alpha);
+        mExtraStaminaGauge.mFadeTimer += getAnimationStep_();
+    } else {
+        mExtraStaminaGauge.mFadeTimer = 0.0f;
     }
 
     if (!mMainStaminaGauge.isTimerActive())

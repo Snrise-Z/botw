@@ -73,8 +73,8 @@ public:
     /// signature is known.
     void updateMarkerWidgets();
     /// Updates the enemy HP gauges. The body (0x7100a14578) has not been decompiled yet; only its
-    /// signature is known.
-    void updateEnemyHpGauges(bool param);
+    /// signature is known, and it never reads its flag.
+    void updateEnemyHpGauges(bool);
     /// Updates the attention cursor and the name of the actor it points at. The body
     /// (0x7100a14dc4) has not been decompiled yet; only its signature is known.
     void updateAttentionCursorAndNpcName();
@@ -120,10 +120,10 @@ private:
     eui::Animator* mLockOnAnimator = nullptr;   // 0x3ec8
     eui::Animator* mLockOffAnimator = nullptr;  // 0x3ed0
     /// The lock animation that is currently playing, if any.
-    eui::Animator* mActiveLockAnimator = nullptr;    // 0x3ed8
-    eui::Animator* mEnemyHpRangeAnimator = nullptr;  // 0x3ee0
-    eui::Animator* mEnemyHpPosAnimator = nullptr;    // 0x3ee8
-    eui::Animator* mEnemyHpNameAnimator = nullptr;   // 0x3ef0
+    eui::Animator* mActiveLockAnimator = nullptr;  // 0x3ed8
+    eui::Animator* _3ee0 = nullptr;                // 0x3ee0
+    eui::Animator* _3ee8 = nullptr;                // 0x3ee8
+    eui::Animator* _3ef0 = nullptr;                // 0x3ef0
     /// The id of the actor whose name the gauge currently shows, or -1.
     s32 mNameActorId = -1;  // 0x3ef8
     u32 _3efc = 0;          // 0x3efc
@@ -133,10 +133,8 @@ private:
     u32 _3f14 = 0;          // 0x3f14
     /// The part that shows the name of the actor the screen is interested in.
     PartBase* mNpcNamePart = nullptr;  // 0x3f18
-    /// The animator that colours the name.
-    eui::Animator* mNpcNameColorAnimator = nullptr;  // 0x3f20
-    /// The animator that shrinks the name.
-    eui::Animator* mNpcNameSmallAnimator = nullptr;  // 0x3f28
+    eui::Animator* _3f20 = nullptr;    // 0x3f20
+    eui::Animator* _3f28 = nullptr;    // 0x3f28
     /// The id of the actor whose gauge is currently shown, or -1.
     s32 mTargetActorId = -1;         // 0x3f30
     s32 mExtraStaminaGaugeId2 = -1;  // 0x3f34
