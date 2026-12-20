@@ -67,6 +67,9 @@ public:
     /// Acquires the current event speaker actor into @a accessor.
     void acquireSpeakerActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
+    /// Returns the proc link of the current event speaker.
+    const ksys::act::BaseProcLink& getSpeakerLink() const { return mSpeakerInfo.getProcLink(); }
+
     /// Flags that control how event actors behave while an event is active.
     u16 getControlFlags() const { return mControlFlags; }
 
