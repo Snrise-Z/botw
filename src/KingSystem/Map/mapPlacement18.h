@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <container/seadTreeMap.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -15,6 +16,8 @@ namespace ksys::map {
 class MubinIter;
 class PlacementActors;
 class Rail;
+class RailConnectablePoint;
+class RailPoint;
 
 using RailPtr = Rail*;
 
@@ -32,6 +35,18 @@ public:
                     MubinIter& iter, sead::Heap* heap);
     Rail* findRail(const u32& hash);
     Rail* getRail(const sead::SafeString& name);
+
+    /// Returns the rail connectable point closest to @a pos. The map squares around the square
+    /// that contains @a pos are searched, up to @a max_ring_x squares in x and @a max_ring_z
+    /// squares in z.
+    RailConnectablePoint* findNearestRailPoint(const sead::Vector3f& pos, s32 max_ring_x,
+                                               s32 max_ring_z);
+    /// Returns the rail with the given unique name that has a point closest to @a pos.
+    Rail* findRailByUniqueName(const sead::SafeString& name, const sead::Vector3f& pos);
+    /// Returns a random point on a rail route whose route id contains @a route_id.
+    RailPoint* findRandomRailPointForRouteId(const sead::SafeString& route_id);
+    /// Returns a point of a rail route whose check point name contains @a name.
+    RailPoint* findRailPointForCheckPointName(const sead::SafeString& name);
 
     /// Hook called once all of the stage's maps have been loaded. The original has an empty body,
     /// so it does nothing in the release build; the name is inferred from its call sites

@@ -15,11 +15,12 @@ class AcceptOnlyBombDamageCallback : public ksys::act::DamageCallback {
     SEAD_RTTI_OVERRIDE(AcceptOnlyBombDamageCallback, ksys::act::DamageCallback)
 
 public:
-    void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+    void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+              u64 damage_info) override;
 
     /// Whether attacks flagged as effective damage are allowed through.
     bool mIsThroughEffectiveDamage = false;
-    /// Whether the special reactions at and above 0x1d are left untouched.
+    /// Whether the special damage types at and above 0x1d are left untouched.
     bool mIsThroughDieAttribute = false;
 };
 KSYS_CHECK_SIZE_NX150(AcceptOnlyBombDamageCallback, 0x28);

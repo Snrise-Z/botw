@@ -41,21 +41,22 @@ void WeakPointRoot::loadParams_() {
 }
 
 // NON_MATCHING: pure codegen differences (merged wide vector copies, scaled operand order)
-void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
-    if (static_cast<s32>(*a1) < 1 || static_cast<s32>(*a5) < 3)
+void WeakPointRoot::DamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                         u32* reaction_type, u32* damage_type, u64 damage_info) {
+    if (static_cast<s32>(*damage) < 1 || static_cast<s32>(*damage_type) < 3)
         return;
 
-    auto* struct20 =
-        sead::DynamicCast<uking::act::Struct20>(reinterpret_cast<ksys::act::Struct20Base*>(a6));
+    auto* struct20 = sead::DynamicCast<uking::act::Struct20>(
+        reinterpret_cast<ksys::act::Struct20Base*>(damage_info));
     if (struct20) {
         if (mIsShowCriticalEffect)
             struct20->mField_8 |= 0x80;
         struct20->mField_8 |= 1;
-        if (*a4 != 3 || mWeakPointNoUIFlag)
+        if (*reaction_type != 3 || mWeakPointNoUIFlag)
             struct20->mField_8 |= 0x2001;
     }
 
-    if (*a4 != 4)
+    if (*reaction_type != 4)
         return;
 
     auto* actor = mDamageManager->mActor;
@@ -96,11 +97,11 @@ void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32
 
         // The ray hit something, but not the rigid body that was specified: clear the hit.
         if (!query.hasHitSpecifiedRigidBody() && query.hasHit()) {
-            *a1 = 0;
-            *a2 = 0;
-            *a3 = 0;
-            *a4 = static_cast<u32>(-1);
-            *a5 = static_cast<u32>(-1);
+            *damage = 0;
+            *impulse = 0;
+            *min_damage = 0;
+            *reaction_type = static_cast<u32>(-1);
+            *damage_type = static_cast<u32>(-1);
         }
         return;
     }
