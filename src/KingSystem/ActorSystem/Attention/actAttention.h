@@ -97,6 +97,9 @@ public:
     void setSomeFn(bool (*fn)(void*));
     void setController(sead::Controller* controller);
 
+    /// @return whether the attention system currently has an actor to point at.
+    bool hasAttentionTarget() const;
+
     /// Acquires the actor the attention system currently points at.
     bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
 

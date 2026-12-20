@@ -1089,6 +1089,11 @@ void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_pa
 /// The body (0x710073d4d4) has not been decompiled yet; only its signature is known.
 void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key);
 
+/// Looks up the "<same group actor>_DispNameFlag" game data flag of @a actor_name and writes it
+/// to @a out. @return whether the flag exists.
+/// The body (0x71007131fc) has not been decompiled yet; only its signature is known.
+bool getNpcDispNameFlag(const sead::SafeString& actor_name, bool* out);
+
 }  // namespace uking::act
 
 namespace ksys::act {
