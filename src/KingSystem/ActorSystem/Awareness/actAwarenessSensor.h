@@ -36,7 +36,7 @@ public:
     /* 0x48 */ u32 mNoiseLevel{};
 
 private:
-    /* 0x4c */ u8 _4c[0x50 - 0x4c];
+    /* 0x4c */ f32 mScale{};
     /* 0x50 */ bool mEnabled{};
 };
 

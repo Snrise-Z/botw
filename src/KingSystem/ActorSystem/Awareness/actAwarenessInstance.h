@@ -57,6 +57,10 @@ public:
 
     /// Sets the range scale applied to every awareness sensor.
     void setSensorScale(f32 scale);
+    /// Sets the range scale of the sensor at the given index (sight, hearing, sense or worry).
+    void setSensorScale(s32 index, f32 scale);
+    /// Returns the range scale of the sensor at the given index (sight, hearing, sense or worry).
+    f32 getSensorScale(s32 index) const;
 
     // FIXME: name
     struct Bone {

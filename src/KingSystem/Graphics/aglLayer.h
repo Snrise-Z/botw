@@ -87,6 +87,15 @@ public:
     void postCalcCommand_();
     bool isRenderingEnabled() const;
 
+    /// Clears the frame buffer that this layer renders into, if it has one of its own.
+    void clearColor_(const RenderInfo& info) const;
+    /// Draws the render step that \a info describes.
+    void drawRenderStep_(const RenderInfo& info) const;
+    /// Draws the debug information that \a info describes.
+    void drawDebugInfo_(const RenderInfo& info) const;
+    /// Records the size of a display list of this layer; the largest size is kept.
+    void setLastDisplayListSize(u64 size) const;
+
     void removeDrawMethodByObject(const void* object);
 
     void setDisplayType(s32 displayType);
@@ -177,7 +186,11 @@ public:
     s32 mJobWeight;  // 0xa0
 
     // 0xa4: not decompiled yet.
-    u8 _a4[0xd0 - 0xa4];  // 0xa4
+    u8 _a4[0xc8 - 0xa4];  // 0xa4
+
+    /// The largest display list size that was observed for this layer.
+    mutable u32 mLastDisplayListSize;  // 0xc8
+    u8 _cc[0xd0 - 0xcc];               // 0xcc
 
     /// The job that builds this layer's display list.
     LayerJob* mDrawJob;  // 0xd0
