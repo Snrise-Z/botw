@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionLastBossThunderSign.h"
 
+#include <math/seadMathCalcCommon.h>
+
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actChemical.h"
+
 namespace uking::action {
 
 LastBossThunderSign::LastBossThunderSign(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,10 @@ bool LastBossThunderSign::init_(sead::Heap* heap) {
 }
 
 void LastBossThunderSign::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mTimer.reset(*mSignTime_s);
+
+    if (auto* chemical = mActor->getChemicalStuff())
+        chemical->setElementNoHit(true);
 }
 
 void LastBossThunderSign::leave_() {
@@ -23,7 +31,9 @@ void LastBossThunderSign::loadParams_() {
 }
 
 void LastBossThunderSign::calc_() {
-    ksys::act::ai::Action::calc_();
+    mTimer.update();
+    if (mTimer.value <= sead::Mathf::epsilon())
+        setFinished();
 }
 
 }  // namespace uking::action
