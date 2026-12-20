@@ -54,6 +54,11 @@ bool HavokAI::submitQuery(NavMeshQueryRequest* request) {
     return mQueryRequestPool->submitQuery(request);
 }
 
+bool HavokAI::submitQuery(NavMeshGoalQuery* request) {
+    // Goal queries share the request queue with the regular query requests.
+    return mQueryRequestPool->submitQuery(reinterpret_cast<NavMeshQueryRequest*>(request));
+}
+
 void HavokAI::destroyQuery(NavMeshQueryRequest* request) {
     mQueryRequestPool->destroyQuery(request);
 }

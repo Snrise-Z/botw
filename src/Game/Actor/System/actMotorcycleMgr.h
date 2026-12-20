@@ -5,14 +5,25 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/Player/actIPlayer.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshGoalQuery.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class Actor;
 }
+
+namespace ksys::phys {
+class CapsuleRigidBody;
+class InstanceSet;
+class RayCastBodyQuery;
+class RigidBody;
+class SystemGroupHandler;
+}  // namespace ksys::phys
 
 namespace uking {
 
@@ -38,8 +49,24 @@ public:
     /// Returns the energy granted by the items currently carried by the player.
     f32 calcMotorcycleEnergyFromCarriedItems();
 
+    /// Returns the energy granted by the five item hashes, caching the result on the manager.
+    f32 calcMotorcycleEnergyFromItemHashes(u32* item_hashes);
+
     /// @return whether @a actor is the player that is currently riding the motorcycle.
     bool checkIsActorRidingMotorcycle(ksys::act::Actor* actor);
+
+    /// Reads the carried items from the player's carry box and queues their energy.
+    /// @param num_items  Set to the number of non-fairy carried items, if not null.
+    /// @param num_fairies  Set to the number of carried fairy materials, if not null.
+    /// @return whether any energy was queued.
+    bool setPendingEnergyFromCarryBox(s32* num_items, s32* num_fairies);
+
+    /// Returns whether @a pos may be used to spawn the motorcycle, considering the area the player
+    /// is in and the climate at @a pos.
+    bool isAllowed(const sead::Vector3f& pos, uking::act::IPlayer* player);
+
+    /// Starts a nav mesh query for a spawn position if the manager is not already busy.
+    bool checkAndStartQueryNavMesh(uking::act::IPlayer* player);
 
     /// @return whether the Master Cycle Zero actor currently exists.
     bool hasMotorcycle() const;
@@ -65,6 +92,58 @@ public:
     void clearSavedGaugeAnimFrames() { mHasSavedGaugeAnimFrames = false; }
 
 private:
+    /// The position the motorcycle is spawned at (0x12c).
+    sead::Vector3f& spawnPos() { return *reinterpret_cast<sead::Vector3f*>(&_12c); }
+    /// The ground normal at the spawn position (0x138).
+    sead::Vector3f& spawnNormal() { return *reinterpret_cast<sead::Vector3f*>(&_138); }
+
+    /// The effect that marks the spawn position (stored at 0x148).
+    eft::Effect& spawnMarkerEffect() { return *reinterpret_cast<eft::Effect*>(&_148); }
+
+    /// Whether the nav mesh spawn query has been submitted and is being processed.
+    enum class SpawnQueryState : u8 {
+        Idle = 0,
+        Querying = 1,
+        Spawned = 2,
+        Failed = 3,
+    };
+
+    /// Sends the spawn matrix to the effect that marks the spawn position.
+    void effectFadeXLink();
+
+    /// Builds the spawn matrix from the spawn position, the ground normal and the camera direction
+    /// and writes it to @a mtx.
+    void calcSpawnMtx(sead::Matrix34f* mtx);
+
+    /// Submits a nav mesh query that looks for a spawn position around @a spawn_pos.
+    /// @return whether the query was submitted.
+    bool startSpawnNavMeshQuery(const sead::Vector3f& spawn_pos, uking::act::IPlayer* player);
+
+    /// Ray casts from the spawn query position towards the ground to find the spawn position.
+    /// Writes the hit position to @a hit_pos and the hit normal to @a hit_normal.
+    bool spawnMotorcycle_x(sead::Vector3f* hit_pos, sead::Vector3f* hit_normal,
+                           ksys::phys::RayCastBodyQuery* cast);
+
+    /// Builds an orthonormal basis from @a normal (the ground normal) and @a dir (the camera
+    /// direction). Writes the forward axis to @a forward, the second axis to @a side and the
+    /// up axis to @a normal.
+    bool spawnMotorcycle_x_1(sead::Vector3f* forward, sead::Vector3f* side, sead::Vector3f* normal,
+                             const sead::Vector3f& dir);
+
+    /// Casts a ray around the spawn position along @a dir to check that the space is clear.
+    bool spawnMotorcycle_x_0(const sead::Vector3f& pos, const sead::Vector3f& extent,
+                             const sead::Vector3f& offset, ksys::phys::RayCastBodyQuery* cast);
+
+    /// Casts the motorcycle chassis around @a pos to check that the spawn space is clear.
+    /// @a instance_set provides the system group handler to use, if it is not null.
+    bool isSpawnSpaceClear(const sead::Vector3f& pos, sead::Vector3f* dir, sead::Vector3f* normal,
+                           ksys::phys::InstanceSet* instance_set);
+
+    /// Casts a sphere around the spawn position to check that there is no obstacle.
+    /// @a instance_set provides the system group handler to use, if it is not null.
+    bool spawnMotorcycle_x_6(const sead::Vector3f& pos, sead::Vector3f* dir,
+                             ksys::phys::InstanceSet* instance_set);
+
     ksys::act::BaseProcLink mProcLink;  // 0x28
     f32 mEnergy = 1000.0f;              // 0x38
     u32 mEnergyFlags = -1;              // 0x3c
@@ -77,13 +156,19 @@ private:
     u64 _c0 = 0;             // 0xc0
     f32 mPendingEnergy = 0;  // 0xc8
 
-    u64 _d0 = 0;  // 0xd0
-    u64 _d8 = 0;  // 0xd8
+    /// The motorcycle chassis rigid body, used for the spawn space casts.
+    ksys::phys::CapsuleRigidBody* mBody = nullptr;  // 0xd0
+
+    /// The nav mesh query that looks for a spawn position.
+    ksys::phys::NavMeshGoalQuery* mQuery = nullptr;  // 0xd8
 
     ksys::act::BaseProcHandle mProcHandle;               // 0xe0
     sead::Matrix34f mSpawnMtx = sead::Matrix34f::ident;  // 0xf0
-    sead::Vector3f mSpawnPos = sead::Vector3f::zero;     // 0x120
+    /// The player position when the spawn query was started, used as the cast origin.
+    sead::Vector3f mPlayerPos = sead::Vector3f::zero;  // 0x120
 
+    // 0x12c: the spawn position and the ground normal at it. They are declared as raw words
+    // because the constructor zeroes the region as whole words; use spawnPos()/spawnNormal().
     u32 _12c = 0;  // 0x12c
     u32 _130 = 0;  // 0x130
     u32 _134 = 0;  // 0x134
@@ -92,7 +177,8 @@ private:
     u32 _140 = 0;  // 0x140
     u32 _144;      // 0x144
 
-    // 0x148: an eft::Effect (two xlink handles), zeroed as whole words by the constructor.
+    // 0x148: an eft::Effect (two xlink handles), followed by one word used by the spawn query.
+    // They are declared as whole words because the constructor zeroes the region as whole words.
     u64 _148 = 0;  // 0x148
     u64 _150 = 0;  // 0x150
     u64 _158 = 0;  // 0x158
@@ -105,9 +191,12 @@ private:
     /// Set while the Master Cycle Zero actor has been spawned.
     bool mIsMotorcycleActive = false;  // 0x17b
     u8 _17c = 0;                       // 0x17c
-    u8 _17d = 0;                       // 0x17d
-    u8 _17e = 0;                       // 0x17e
-    u8 _17f = 0xff;                    // 0x17f
+    /// Set by findSpawnPosInFrontOfPlayer when the spawn position is on a ground contact layer.
+    bool mSpawnPosOnGroundMaybe = false;                       // 0x17d
+    SpawnQueryState mSpawnQueryState = SpawnQueryState::Idle;  // 0x17e
+    /// Whether the spawn position and area allow the motorcycle to be spawned.
+    /// 0 means allowed, 1 means prohibited and -1 means no spawn position was found.
+    s8 mSpawnUsabilityState = -1;  // 0x17f
     /// Set while the gauge animation frames below hold values saved by the energy meter screen.
     bool mHasSavedGaugeAnimFrames = false;  // 0x180
     /// Gauge "meter" frame saved by the energy meter screen.
