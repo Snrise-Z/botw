@@ -126,6 +126,10 @@ public:
 
     /// Returns whether the player is shield surfing on the ground.
     bool isSurfingOnGround();
+    /// Casts a ray from @a start to @a end (the hit position and hit normal are written to the
+    /// output pointers when they are not null). Returns whether the ray hit.
+    bool rayCastSimple(const sead::Vector3f& start, const sead::Vector3f& end,
+                       sead::Vector3f* hit_position, sead::Vector3f* hit_normal);
     /// Returns whether a weapon or item equip animation is playing.
     bool isPlayingWeaponOrItemEquipAS();
     /// Dispatches the unequip logic for the new equipment type.
