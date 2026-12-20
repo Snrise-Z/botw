@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -19,16 +20,54 @@ namespace uking::act {
 
 /// State used while computing and firing a "vacuum" bullet.
 ///
-/// The state is filled in by constructVacuumShootHelper().
+/// constructVacuumShootHelper() initialises the state and loadVacuumShootParams() fills the
+/// parameter members in. Most of them keep the name of the parameter they are read from; _s marks
+/// a static parameter and _d a dynamic one.
 class VacuumShoot {
 public:
-    // 0x00: scratch space used by the vacuum shoot helpers.
-    u8 _0[0x90];
+    // 0x00: the AS sequence the shoot event is triggered on; static_param "SeqBank".
+    const int* mSeqBank_s{};
+    // 0x08: the AS sequence set the shoot event is triggered on; static_param "TargetBone".
+    const int* mTargetBone_s{};
+    // 0x10: how fast the bullet is launched; static_param "ShootSpeed".
+    const float* mShootSpeed_s{};
+    // 0x18: static_param "MaxNoiseDist".
+    const float* mMaxNoiseDist_s{};
+    // 0x20: vertical offset added to the target position; static_param "OffsetHeight".
+    const float* mOffsetHeight_s{};
+    // 0x28: name of the actor parts the bullet is attached to; static_param "PartsKey".
+    sead::SafeString mPartsKey_s{};
+    // 0x38: name of the bone the bullet is positioned on; static_param "BaseNode".
+    sead::SafeString mBaseNode_s{};
+    // 0x48: local offset of the bullet in the base bone's space; static_param "ShootOffset".
+    const sead::Vector3f* mShootOffset_s{};
+    // 0x50: local rotation of the bullet in the base bone's space; static_param "ShootRotate".
+    const sead::Vector3f* mShootRotate_s{};
+    // 0x58: local rotation speed of the bullet; static_param "ShootRotSpeed".
+    const sead::Vector3f* mShootRotSpeed_s{};
+    // 0x60: lower limit of the randomly picked launch direction; static_param "DirMinAngle".
+    const sead::Vector3f* mDirMinAngle_s{};
+    // 0x68: upper limit of the randomly picked launch direction; static_param "DirMaxAngle".
+    const sead::Vector3f* mDirMaxAngle_s{};
+    // 0x70: position of the target; dynamic_param "TargetPos".
+    sead::Vector3f* mTargetPos_d{};
+    // 0x78: velocity of the target; dynamic_param "TargetVel".
+    sead::Vector3f* mTargetVel_d{};
+    // 0x80: the actor the state is linked to. constructVacuumShootHelper() only stores the actor
+    // if it is an enemy, so the shooter's parts actors are read through an enemy cast.
+    ksys::act::Actor* mActor{};
+    // 0x88: the model unit and bone the base matrix is read from. initVacuumShootHelper()
+    // resolves it from mBaseNode_s; the actor's own matrix is used instead while it is invalid.
+    gsys::BoneAccessKey mBaseNodeKey{};
+    // 0x8c: padding that aligns mActorPartsName.
+    u8 _8c[0x4];
     // 0x90: name of the actor parts the bullet is attached to. constructVacuumShootHelper()
-    // constructs it in place.
+    // constructs it in place and enterVacuumShootHelper() copies mPartsKey_s into it;
+    // PreductVacuumBurstShoot replaces it with one of its own parameters before each shot.
     sead::SafeString mActorPartsName;
-    // 0xa0
+    // 0xa0: whether the bullet actor of a previous shot is reused instead of firing a new one.
     bool mIsReuseBullet;
+    // 0xa1: padding that rounds the class size up to its alignment.
     u8 _a1[0x7];
 
     /// Kept out of line so that the actions that own a VacuumShoot construct it through a single
