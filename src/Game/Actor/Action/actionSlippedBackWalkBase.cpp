@@ -4,8 +4,6 @@ namespace uking::action {
 
 SlippedBackWalkBase::SlippedBackWalkBase(const InitArg& arg) : BackWalkBase(arg) {}
 
-// NON_MATCHING: the base destructor is defined out-of-line, so the compiler emits a tail call to
-// it instead of inlining the whole destructor chain; the behaviour is identical.
 SlippedBackWalkBase::~SlippedBackWalkBase() = default;
 
 bool SlippedBackWalkBase::init_(sead::Heap* heap) {

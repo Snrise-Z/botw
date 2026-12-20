@@ -10,8 +10,6 @@ namespace uking::action {
 
 NormalBackWalk::NormalBackWalk(const InitArg& arg) : BackWalkBase(arg), mSpeedVFR(0.0f) {}
 
-// NON_MATCHING: the base destructor is defined out-of-line, so the compiler emits a tail call to
-// it instead of inlining the whole destructor chain; the behaviour is identical.
 NormalBackWalk::~NormalBackWalk() = default;
 
 bool NormalBackWalk::init_(sead::Heap* heap) {
