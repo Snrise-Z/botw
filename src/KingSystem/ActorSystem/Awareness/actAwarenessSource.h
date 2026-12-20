@@ -71,8 +71,8 @@ private:
     /* 0xa0 */ u32 mNoticeLevel{};
     /* 0xa4 */ f32 mTerrorLevel{};
     /* 0xa8 */ f32 mDistance{};
-    /* 0xac */ u8 _ac[0xb8 - 0xac];
+    /* 0xac */ u8 _ac[0xb0 - 0xac];
 };
-KSYS_CHECK_SIZE_NX150(AwarenessSource, 0xb8);
+KSYS_CHECK_SIZE_NX150(AwarenessSource, 0xb0);
 
 }  // namespace ksys::act

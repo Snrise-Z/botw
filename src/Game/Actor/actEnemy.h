@@ -108,6 +108,17 @@ public:
     /// Returns whether the weapon in slot @a slot was lost (dropped or destroyed).
     bool isWeaponSlotLostMaybe(s32 slot);
 
+    /// Removes @a link from the list of weapons the enemy has searched for, if it is in it.
+    /// The body (0x7100019d38) has not been decompiled yet; only its signature is known.
+    void removeSearchedWeaponLink(const ksys::act::BaseProcLink& link);
+
+    /// Adds @a link to the list of weapons the enemy has searched for, replacing the link in the
+    /// first slot that is no longer valid if all slots are in use.
+    /// @return whether @a link is linked to an actor; a link without an actor is not added and
+    ///         the function returns false.
+    /// The body (0x7100019a9c) has not been decompiled yet; only its signature is known.
+    bool addSearchedWeaponLink(const ksys::act::BaseProcLink& link);
+
     /// Returns the number of weapon slots the enemy has.
     u32 getNumWeaponSlots() const { return mNumWeaponSlots; }
 
