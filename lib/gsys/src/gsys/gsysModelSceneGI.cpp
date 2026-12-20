@@ -63,21 +63,21 @@ void ModelSceneGI::initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap
 
         s32 index = 0;
         for (s32 i = 0; i < mConfig->getLmMax(0); ++i, ++index) {
-            mLightMapMgr->mLightMaps[index].mType = 0;
+            mLightMapMgr->mLightMaps[index].mParamMappingType = 0;
             mLightMapMgr->mLightMaps[index].mFlags |= 4;
         }
         for (s32 i = 0; i < mConfig->getLmMax(1); ++i, ++index) {
-            mLightMapMgr->mLightMaps[index].mType = 1;
+            mLightMapMgr->mLightMaps[index].mParamMappingType = 1;
             mLightMapMgr->mLightMaps[index].mFlags |= 4;
         }
         for (s32 i = 0; i < mConfig->getLmMax(2); ++i, ++index) {
-            mLightMapMgr->mLightMaps[index].mType = 2;
+            mLightMapMgr->mLightMaps[index].mParamMappingType = 2;
             mLightMapMgr->mLightMaps[index].mFlags |= 4;
         }
 
         const u32 num_light_maps = mLightMapMgr->mLightMaps.size();
         for (u32 i = 0; i < num_light_maps; ++i) {
-            mLightMapMgr->mLightMaps[i].mIsValid = true;
+            mLightMapMgr->mLightMaps[i].mParamHdrEnable = true;
             mLightMapMgr->mLightMaps[i].mFlags |= 5;
         }
 

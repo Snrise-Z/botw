@@ -54,6 +54,10 @@ public:
     /// Removes dead horse entries and returns the number of dead horses that remain.
     s32 compactAndCountDeadHorseEntries();
 
+    /// Moves the dead horse with the given index back into the registered horse records and
+    /// returns its new index, or -1 if it could not be resurrected.
+    s32 resurrectHorse(s32 index);
+
     /// Returns whether the horse familiarity game data flag has already been set.
     bool isFamiliarityChecked();
 
@@ -80,6 +84,14 @@ public:
 
     /// Returns the player's currently owned horse actor, or nullptr if it has not been created.
     HorseBase* getActiveHorse();
+    /// Returns the actor the player is currently riding, or nullptr if there is none.
+    ksys::act::Actor* getRiddenHorseActor();
+    /// Returns whether @a proc is the actor the player is currently riding.
+    bool isLinkedToActor(ksys::act::BaseProc* proc) const;
+    /// Sets the actor the player is riding, or clears it when @a actor is null.
+    void setRiddenHorseMaybe(ksys::act::Actor* actor);
+    /// Returns whether the player currently owns a horse and can call it.
+    bool tryCallHorse(ksys::act::Actor* actor, f32 radius);
     /// Returns the reins model name of the currently owned horse, or nullptr.
     const char* getActiveHorseReinsName();
     /// Returns the saddle model name of the currently owned horse, or nullptr.
@@ -87,10 +99,16 @@ public:
 
     /// Replaces the mane model of the currently owned horse with @a name, created on @a heap.
     bool setOwnedHorseMane(const sead::SafeString& name, sead::Heap* heap);
+    /// Replaces the mane model of the currently owned horse, e.g. after buying a new one.
+    void buyOwnedHorseMane(const sead::SafeString& name, sead::Heap* heap);
     /// Replaces the reins model of the currently owned horse with @a name, created on @a heap.
     bool setOwnedHorseReins(const sead::SafeString& name, sead::Heap* heap);
+    /// Replaces the reins model of the currently owned horse, e.g. after buying a new one.
+    void buyOwnedHorseReins(const sead::SafeString& name, sead::Heap* heap);
     /// Replaces the saddle model of the currently owned horse with @a name, created on @a heap.
     bool setOwnedHorseSaddle(const sead::SafeString& name, sead::Heap* heap);
+    /// Replaces the saddle model of the currently owned horse, e.g. after buying a new one.
+    void buyOwnedHorseSaddle(const sead::SafeString& name, sead::Heap* heap);
     /// Marks the currently owned horse's equipment as changed so that it is respawned.
     bool markOwnedHorseEquipmentChanged();
 
@@ -124,11 +142,20 @@ public:
     /// Clears the registration slot; used when no horse could be registered.
     void unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value);
 
+    /// Clears the registration slot of the player's owned horse if @a proc is that horse.
+    void unregisterActiveHorseByActor(ksys::act::BaseProc* proc, bool flag, bool flag2, s32 value);
+
     /// Handles the horse actor of the player's active horse having been created.
-    void onActiveHorseCreated(ksys::act::Actor* actor);
+    void onActiveHorseCreated(HorseBase* horse);
 
     /// Puts the registered horses to sleep before deleteAllActors removes the actors.
     void sleepHorsesForDeleteAllActors(s32 reset_type);
+    /// Clears the flag that marks the registered horses as having been put to sleep.
+    void clearHorsesSleptFlag();
+
+    /// Adds @a add_sec seconds to the ride time of the owned horse, or of the last ridden horse
+    /// when @a use_active_horse is false.
+    void addHorseRideTimeSec(s32 add_sec, bool use_active_horse);
 
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
@@ -137,9 +164,15 @@ public:
     /// horse.
     bool isAmiiboUsed(const sead::SafeString& name) const;
     /// Returns whether the amiibo with the given uid hash still has to be registered as a horse.
-    bool isUnregisteredHorseAmiibo(const sead::SafeString& name) const;
-    /// Associates the given (newly created) horse actor with the amiibo uid hash.
-    void registerAmiiboMaybe(ksys::act::Actor* actor, const sead::SafeString& name);
+    bool isUnregisteredHorseAmiibo(const sead::SafeString& name);
+    /// Associates the given (newly created) horse with the amiibo uid hash and records it as one
+    /// of the player's horses.
+    void registerAmiiboMaybe(HorseBase* horse, const sead::SafeString& name);
+
+    /// Registers the horse as the large horse (ridden animal type 6).
+    void registerLargeHorse(HorseBase* horse);
+    /// Registers the horse as Zelda's white horse (ridden animal type 3).
+    void registerZeldaHorse(HorseBase* horse);
 
 private:
     /// Reads the horse record with the given index from the game data.
