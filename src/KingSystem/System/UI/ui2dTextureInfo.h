@@ -8,7 +8,8 @@
 //
 // The header is kept free of NintendoWare includes because the sead module instantiates a
 // StrTreeMap with a TextureInfo pointer; only forward declarations are needed for that. The type
-// information accessor is defined out of line instead so it can be inlined where it is used.
+// information object is therefore created by an out-of-line helper, while the accessor that caches
+// it is defined inline so that its guarded initialisation is emitted at every call site.
 
 namespace nn::font::detail {
 class RuntimeTypeInfo;
@@ -25,7 +26,14 @@ class ResourceTextureInfo;
 /// Describes the texture that a UI material uses.
 class TextureInfo {
 public:
-    static const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfoStatic();
+    // Defined inline so that the guarded initialisation of the type information cache is emitted at
+    // every call site, as in the original. The object itself lives in the helper below because this
+    // header does not include the font library.
+    __attribute__((always_inline)) static const nn::font::detail::RuntimeTypeInfo*
+    GetRuntimeTypeInfoStatic() {
+        static const nn::font::detail::RuntimeTypeInfo* s_TypeInfo = GetTypeInfo();
+        return s_TypeInfo;
+    }
     virtual const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const {
         return GetRuntimeTypeInfoStatic();
     }
@@ -67,6 +75,9 @@ public:
         mTextureInfoData.mWidth = 0;
         mTextureInfoData.mHeight = 0;
     }
+
+private:
+    static const nn::font::detail::RuntimeTypeInfo* GetTypeInfo();
 };
 KSYS_CHECK_SIZE_NX150(TextureInfo, 0x18);
 

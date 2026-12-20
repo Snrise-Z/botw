@@ -29,13 +29,12 @@
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 
-// Defined in the translation unit that queries it so that the guarded initialisation of the type
-// information object is emitted here, as in the original.
+// The type information object is created here because the header cannot include the font library;
+// the accessor in the header caches it and is inlined where it is used.
 namespace nn::ui2d {
 
-const nn::font::detail::RuntimeTypeInfo* TextureInfo::GetRuntimeTypeInfoStatic() {
-    static const nn::font::detail::RuntimeTypeInfo s_ParentTypeInfo(nullptr);
-    static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(&s_ParentTypeInfo);
+const nn::font::detail::RuntimeTypeInfo* TextureInfo::GetTypeInfo() {
+    static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(nullptr);
     return &s_TypeInfo;
 }
 
@@ -237,8 +236,9 @@ void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInf
     }
 }
 
-// NON_MATCHING: codegen only. The guarded type-information initialisation and the arithmetic are
-// scheduled differently and use different addressing; the same values are stored.
+// NON_MATCHING: codegen only. The type information cache, the type walk and the arithmetic are
+// scheduled differently, and the original initialises one more type information node, so this
+// function is slightly smaller; the same values are stored.
 bool SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
                                       const agl::TextureCompSel*) {
     const auto& accessor = static_cast<const agl::TextureDataAccessor&>(texture);
