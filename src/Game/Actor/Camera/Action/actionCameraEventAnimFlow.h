@@ -9,7 +9,7 @@ class CameraEventAnimFlow : public CameraEventAnimFlowBase {
     SEAD_RTTI_OVERRIDE(CameraEventAnimFlow, CameraEventAnimFlowBase)
 public:
     explicit CameraEventAnimFlow(const InitArg& arg);
-    ~CameraEventAnimFlow() override {}
+    ~CameraEventAnimFlow() override;
 
 protected:
     u8 getTargetActor() const override;
@@ -44,5 +44,12 @@ protected:
 };
 
 KSYS_CHECK_SIZE_NX150(CameraEventAnimFlow, 0x1c8);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that derive from it, like in the original. The translation unit that owns the vtable
+// expands it out of line so the standalone complete-object destructor is still emitted.
+#ifndef CAMERA_EVENT_ANIM_FLOW_EMIT_OUT_OF_LINE_DTOR
+inline CameraEventAnimFlow::~CameraEventAnimFlow() = default;
+#endif
 
 }  // namespace uking::action
