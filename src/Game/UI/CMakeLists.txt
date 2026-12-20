@@ -166,13 +166,16 @@ target_sources(uking PRIVATE
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
   uiPaSensorPart.h
+  uiPauseMenuCategoryTab.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiPauseMenuIconData.h
   uiPauseQuest_00.h
   uiPartBase.cpp
   uiPartBase.h
   uiPatternAnimPart.cpp
   uiPatternAnimPart.h
+  uiPendingEquipmentChange.h
   uiPendingExtraEnergy.h
   uiPerCoreTextureData.cpp
   uiPerCoreTextureData.h
@@ -184,6 +187,7 @@ target_sources(uking PRIVATE
   uiPictureResource.h
   uiPictureTextureResourceMaybe.cpp
   uiPictureTextureResourceMaybe.h
+  uiPouchPageSlideItem.h
   uiRuneAppDisplayInfo.h
   uiScreenAkashNum.cpp
   uiScreenAkashNum.h
@@ -219,6 +223,7 @@ target_sources(uking PRIVATE
   uiScreenOPtext.h
   uiScreenPauseMenu.cpp
   uiScreenPauseMenu.h
+  uiScreenPauseMenuData.h
   uiScreenPauseMenuInfo.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h

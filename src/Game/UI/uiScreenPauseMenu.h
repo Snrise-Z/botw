@@ -7,14 +7,15 @@
 
 #include "Game/UI/uiCheckAnimPart.h"
 #include "Game/UI/uiDurationTimer.h"
-#include "Game/UI/uiGuideStatePart.h"
-#include "Game/UI/uiIconAnimPart.h"
 #include "Game/UI/uiItemIconSmokeElectPairMaybe.h"
 #include "Game/UI/uiPage20_00PAScreen.h"
-#include "Game/UI/uiPageScrollPart.h"
 #include "Game/UI/uiPaneSlideGroupMaybe.h"
-#include "Game/UI/uiPaneSlideItemMaybe.h"
+#include "Game/UI/uiPauseMenuCategoryTab.h"
+#include "Game/UI/uiPauseMenuIconData.h"
+#include "Game/UI/uiPendingEquipmentChange.h"
+#include "Game/UI/uiPouchPageSlideItem.h"
 #include "Game/UI/uiScreenEx.h"
+#include "Game/UI/uiScreenPauseMenuData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -24,10 +25,6 @@ class Message;
 namespace eui {
 class LayoutEx;
 }  // namespace eui
-
-namespace nn::ui2d {
-class Pane;
-}  // namespace nn::ui2d
 
 namespace sead {
 class Heap;
@@ -39,56 +36,12 @@ class PaPauseSavePart;
 class PartBase;
 class PauseMenuDataMgr;
 class PauseQuest_00;
-class PouchItem;
 
 /// @return the animation frame that shows the icon of the given pouch category.
 s32 getPouchCategoryIconAnimIndexMaybe(s32 category);
 
 /// @return the translate of the root pane of the given part's layout.
 sead::Vector2f getPartsRootPaneTranslateX(PartBase* part);
-
-/// An entry of the pause menu's status-icon table.
-struct PauseMenuIconData {
-    s32 mIndex;              // 0x00
-    sead::SafeString mName;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(PauseMenuIconData, 0x18);
-
-/// An equipment change that the pause menu applies when the player leaves it.
-struct PendingEquipmentChange {
-    PouchItem* mItem = nullptr;  // 0x00
-    bool mPerformed = false;     // 0x08
-};
-KSYS_CHECK_SIZE_NX150(PendingEquipmentChange, 0x10);
-
-/// Static data of the pause menu: the layout name, the pouch page tags and the status-icon table.
-/// The object lives in the pause menu's translation unit; the remaining fields are not used yet.
-struct ScreenPauseMenuData {
-    u8 _0[0x150];                                  // 0x000
-    sead::SafeString mLayoutName;                  // 0x150
-    u8 _160[0x10];                                 // 0x160
-    sead::Buffer<s32> mPouchPageTags;              // 0x170
-    sead::Buffer<PauseMenuIconData> mStatusIcons;  // 0x180
-    u8 _190[0x5f0];                                // 0x190
-};
-KSYS_CHECK_SIZE_NX150(ScreenPauseMenuData, 0x780);
-
-/// A category tab of the pause menu.
-struct PauseMenuCategoryTab {
-    IconAnimPart mIconAnimPart;      // 0x00
-    PageScrollPart mPageScrollPart;  // 0x18
-    GuideStatePart mGuideStatePart;  // 0x48
-};
-KSYS_CHECK_SIZE_NX150(PauseMenuCategoryTab, 0x80);
-
-/// A pouch page of the pause menu: the slide item that moves it and the panes it is made of.
-struct PouchPageSlideItem {
-    PaneSlideItemMaybe mSlideItem;         // 0x00
-    sead::Buffer<nn::ui2d::Pane*> mPanes;  // 0x28
-    s32 mNumPanes = 0;                     // 0x38
-    u32 _3c = 0;                           // 0x3c
-};
-KSYS_CHECK_SIZE_NX150(PouchPageSlideItem, 0x40);
 
 /// The pause menu screen.
 class ScreenPauseMenu : public ScreenEx {
