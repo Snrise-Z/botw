@@ -118,6 +118,9 @@ public:
     /// is @p action_code.
     bool isCurrentAttActionCode(AttActionCode action_code);
 
+    /// Stores @a action_code and @a client as the attention system's current interaction target.
+    void setAttentionTargetActionCode(AttActionCode action_code, AttClient* client);
+
     /// Returns the action code of the actor at @a index in the attention slot for @a priority,
     /// or 0 if there is no such actor.
     /// The body (0x7100d74430) has not been decompiled yet; only its signature is known.

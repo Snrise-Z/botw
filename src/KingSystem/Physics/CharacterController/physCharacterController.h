@@ -12,9 +12,13 @@ namespace ksys::phys {
 class RigidBody;
 class CollisionInfo;
 class ContactPointInfo;
+class MaterialMask;
 
 class CharacterController {
 public:
+    /// Returns the material mask of the controller's collision info.
+    /// The body (0x7100f609cc) has not been decompiled yet; only its signature is known.
+    const MaterialMask* getMaterialMask() const;
     /// Adds the controller's rigid body to the physics world.
     /// The body (0x7100f5ec30) has not been decompiled yet; only its signature is known.
     void addToWorld();
@@ -151,6 +155,10 @@ public:
     /// or when the controller is removed from the physics world.
     /// The body (0x7100f6059c) has not been decompiled yet; only its signature is known.
     void resetPlayerStateMaybe();
+
+    /// Resets the controller's cached movement state: its velocity, gravity and motion flags.
+    /// The body (0x7100f60ae0) has not been decompiled yet; only its signature is known.
+    void resetMovementState();
 
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.

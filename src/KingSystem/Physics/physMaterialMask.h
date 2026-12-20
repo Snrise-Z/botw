@@ -67,7 +67,8 @@ public:
     MaterialMask(Material mat, const char* submat_name, FloorCode floor, WallCode wall,
                  bool flag = false);
     MaterialMask(Material mat, int submat_idx, FloorCode floor, WallCode wall, bool flag = false);
-    MaterialMask(const MaterialMask& other) : mData(other.mData) {}
+    MaterialMask(const MaterialMask& other)
+        : mData(other.mData), mSubMaterialNameCache(other.mSubMaterialNameCache) {}
 
     // XXX: this doesn't need to be virtual.
     virtual ~MaterialMask();
