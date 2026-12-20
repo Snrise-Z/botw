@@ -77,6 +77,9 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
 /// and shape calculations read it as; the transpose moves the linear part and the translation into
 /// the row-vector layout sead uses. The fourth element of every row is padding and is not copied.
 void copyMtxFromNn(sead::Matrix34f* dst, const nn::util::neon::MatrixRowMajor4x3fType& src) {
+    // The NEON bone matrix stores four floats per row (the last one is padding), the layout the
+    // SDK's bounding and shape calculations read it as. The SDK type only declares three columns,
+    // so view the storage as the four-float-row matrix it really is.
     const auto& matrix = reinterpret_cast<const nn::util::neon::MatrixRowMajor4x4fType&>(src);
     const sead::Vector4f row0(matrix.m[0][0], matrix.m[0][1], matrix.m[0][2], matrix.m[0][3]);
     const sead::Vector4f row1(matrix.m[1][0], matrix.m[1][1], matrix.m[1][2], matrix.m[1][3]);
@@ -100,6 +103,8 @@ void copyMtxFromNn(sead::Matrix34f* dst, const nn::util::neon::MatrixRowMajor4x3
 /// Writes a bone world matrix the bone callback changed back into the layout the skeleton stores;
 /// it is the transpose of copyMtxFromNn(). The padding of the skeleton's rows is cleared.
 void copyMtxToNn(nn::util::neon::MatrixRowMajor4x3fType* dst, const sead::Matrix34f& src) {
+    // See copyMtxFromNn(): the stored rows are four floats wide even though the type declares
+    // three columns.
     auto& matrix = reinterpret_cast<nn::util::neon::MatrixRowMajor4x4fType&>(*dst);
     const sead::Vector4f row0 = src.getRow(0);
     const sead::Vector4f row1 = src.getRow(1);

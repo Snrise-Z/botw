@@ -8,11 +8,14 @@
 #include "gsys/gsysModelNW.h"
 #include "gsys/gsysModelRenderContext.h"
 #include "gsys/gsysModelRenderQueue.h"
+#include "gsys/gsysModelResource.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneContext.h"
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysORUtil.h"
 #include "gsys/gsysOutline.h"
+#include "gsys/gsysParticleMgr.h"
 #include "gsys/gsysRenderBufferContext.h"
 
 namespace gsys {
@@ -38,6 +41,111 @@ ModelSceneBuffer::~ModelSceneBuffer() {
     mDeferredShadingModels.freeBuffer();
 
     delete mRenderBufferContext;
+}
+
+// NON_MATCHING: the same calls, stores and values are emitted; the compiler only schedules the
+// configuration reads that fill the render buffer state differently, picks the temporaries that
+// hold the configuration and the render buffer context in a different order, and coalesces the
+// stores that fill the anti-alias filter's argument differently.
+void ModelSceneBuffer::initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2) {
+    mRenderBufferContext = new (heap, 8) RenderBufferContext();
+    mRenderBufferContext->initialize(arg.mNumViews, heap, heap2);
+
+    const bool hdr = mConfig->isFeatureEnabled(ModelSceneConfig::Feature::HDR);
+
+    // The colour format of the scene and the formats of its G-Buffer buffers.
+    mRenderBufferContext->mColorFormat =
+        hdr ? agl::TextureFormat::cTextureFormat_R11_G11_B10_float :
+              agl::TextureFormat::cTextureFormat_R10_G10_B10_A2_uNorm;
+    mRenderBufferContext->mGBufferAlbedoFormat =
+        mConfig->isGBufferAlbedoSrgb() ? agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_SRGB :
+                                         agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm;
+    mRenderBufferContext->mGBufferNormalFormat =
+        mConfig->isGBufferNormal8Bit() ? agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm :
+                                         agl::TextureFormat::cTextureFormat_R10_G10_B10_A2_uNorm;
+    mRenderBufferContext->mGBufferMaterialIdFormat =
+        mConfig->getGBufferMaterialIdFormat() != 0 ?
+            agl::TextureFormat::cTextureFormat_R8_G8_uNorm :
+            agl::TextureFormat::cTextureFormat_R8_uNorm;
+
+    // The options and formats that select how the buffers are reduced and drawn.
+    mRenderBufferContext->mFlags =
+        mConfig->isDepthReduce() ?
+            (mRenderBufferContext->mFlags | RenderBufferContext::Option_DepthReduce) :
+            (mRenderBufferContext->mFlags & ~RenderBufferContext::Option_DepthReduce);
+    mRenderBufferContext->mHalfColorFormat =
+        mConfig->isIndirectBufferLDR() || !hdr ?
+            agl::TextureFormat::cTextureFormat_R10_G10_B10_A2_uNorm :
+            agl::TextureFormat::cTextureFormat_R11_G11_B10_float;
+    mRenderBufferContext->mFlags = mConfig->isGBufferAlbedoReduceNearest() ?
+                                       (mRenderBufferContext->mFlags |
+                                        RenderBufferContext::Option_GBufferAlbedoReduceNearest) :
+                                       (mRenderBufferContext->mFlags &
+                                        ~RenderBufferContext::Option_GBufferAlbedoReduceNearest);
+    mRenderBufferContext->mFlags = mConfig->isGBufferNormalReduceNearest() ?
+                                       (mRenderBufferContext->mFlags |
+                                        RenderBufferContext::Option_GBufferNormalReduceNearest) :
+                                       (mRenderBufferContext->mFlags &
+                                        ~RenderBufferContext::Option_GBufferNormalReduceNearest);
+    mRenderBufferContext->mNLDFormat = mConfig->isNld32Bit() ?
+                                           agl::TextureFormat::cTextureFormat_R32_float :
+                                           agl::TextureFormat::cTextureFormat_R16_float;
+    mRenderBufferContext->mNLDHalfFormat = mConfig->isNldHalf32Bit() ?
+                                               agl::TextureFormat::cTextureFormat_R32_float :
+                                               agl::TextureFormat::cTextureFormat_R16_float;
+    mRenderBufferContext->mReducedBufferFormat =
+        mConfig->isReducedBuffer16Bit() ? agl::TextureFormat::cTextureFormat_R16_G16_B16_A16_float :
+                                          agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm;
+    mRenderBufferContext->mFlags =
+        mConfig->isReducedBufferEdgeAdjust() ?
+            (mRenderBufferContext->mFlags | RenderBufferContext::Option_ReducedBufferEdgeAdjust) :
+            (mRenderBufferContext->mFlags & ~RenderBufferContext::Option_ReducedBufferEdgeAdjust);
+    mRenderBufferContext->mReducedBufferEdgeAdjustCoeff =
+        mConfig->getReducedBufferEdgeAdjustCoeff();
+
+    mFrameRateControlBuffer.initialize(arg.mNumViews, heap, heap2);
+
+    {
+        agl::pfx::FilterAA::InitializeArg filter_aa_arg;
+        filter_aa_arg.mContextNum = arg.mNumViews;
+        filter_aa_arg.mHistoryBufferSize = 0;
+        filter_aa_arg.mHistoryBufferNum = 1;
+        filter_aa_arg.mAllocSMAAResourceTextures = mConfig->isInitFilterAaSmaaResTextures();
+        mFilterAA.initialize(filter_aa_arg, heap);
+    }
+    ORUtil::setNodeMetaIcon(&mFilterAA, ORUtil::Icon::AntiAliasing, heap2);
+
+    if (mConfig->shouldCreateFeature(ModelSceneConfig::Feature::OutlineSilhouette)) {
+        mOutline = new (heap, 8) Outline();
+        mOutline->initialize(arg.mNumViews, heap, Outline::eMode_Silhouette);
+    }
+
+    if (mConfig->shouldCreateFeature(ModelSceneConfig::Feature::DeferredShading)) {
+        mDeferredShadingModels.allocBuffer(ModelSceneConfig::cNumDeferredShadingModels, heap);
+
+        for (s32 i = 0; i < ModelSceneConfig::cNumDeferredShadingModels; ++i) {
+            if (mConfig->getDeferredShadingModelName(i).isEqual(sead::SafeString::cEmptyString))
+                continue;
+
+            ModelNW::CreateArg model_arg;
+            model_arg.mResModel = ModelResourceMgr::instance()->searchResModel(
+                mConfig->getDeferredShadingModelName(i));
+            if (model_arg.mResModel == nullptr)
+                continue;
+            model_arg.mLodLevelNum = arg.mNumViews;
+            model_arg.mCreateLocalLightMap = false;
+            model_arg.mCreateDynamicEnvInfo = false;
+
+            ModelNW* model = new (heap, 8) ModelNW();
+            model->initialize(model_arg, heap);
+            // The deferred shading models are drawn in every view, so they are not culled against
+            // the view frustum.
+            model->resetAttribute(ModelUnit::Attribute::ViewFrustrumCulling);
+            mDeferredShadingModels.pushBack(model);
+        }
+    }
+
+    ORUtil::setNodeMetaIcon(this, ORUtil::Icon::Framebuffer, heap2);
 }
 
 // NON_MATCHING: the same instructions and stores are emitted; only the temporaries that hold the
@@ -123,6 +231,41 @@ void ModelSceneBuffer::drawGBufferParticle(agl::DrawContext* draw_context,
                                 color_mask, nullptr);
 }
 
+void ModelSceneBuffer::drawGBufferParticleReadDepth(agl::DrawContext* draw_context,
+                                                    ModelSceneContext* scene_context,
+                                                    const agl::RenderBuffer& render_buffer,
+                                                    bool alpha_test_only, u32 color_mask,
+                                                    [[maybe_unused]] u32 b) const {
+    if (alpha_test_only) {
+        // The alpha-tested particle draws use the frustum and matrices of the first view.
+        const ModelRenderContext::View& view = *scene_context->mViews;
+        // 0x11 and 0x12 have no enumerators in ParticlePass yet, and neither has 2 in
+        // PtclAOnlyPassType.
+        scene_context->drawParticle_AlphaTestOnly(
+            draw_context, view.mCulling.mNearDistance, view.mCulling.mFarDistance,
+            static_cast<ParticlePass>(0x11), static_cast<PtclAOnlyPassType>(2), view.mViewMatrix,
+            view.mCulling.mProjectionMatrix, &view.mCulling, -1);
+        scene_context->drawParticle_AlphaTestOnly(
+            draw_context, view.mCulling.mNearDistance, view.mCulling.mFarDistance,
+            static_cast<ParticlePass>(0x12), static_cast<PtclAOnlyPassType>(2),
+            scene_context->mViews[0].mViewMatrix,
+            scene_context->mViews[0].mCulling.mProjectionMatrix, &view.mCulling, -1);
+        return;
+    }
+
+    if (ParticleMgr::instance()->isBatchProcessStreamOutEnabled() &&
+        (scene_context->mParticleFlags & 2) != 0)
+        ParticleMgr::instance()->BatchCalculationStreamOutEmitter(
+            draw_context, scene_context->mParticleDrawArg, 1);
+
+    scene_context->drawParticle(draw_context, *mRenderBufferContext,
+                                static_cast<ParticlePass>(0x11), ParticleShaderType::AlphaTest,
+                                color_mask, nullptr);
+    scene_context->drawParticle(draw_context, *mRenderBufferContext,
+                                static_cast<ParticlePass>(0x12), ParticleShaderType::AlphaTest,
+                                color_mask, nullptr);
+}
+
 bool ModelSceneBuffer::drawZPrePass(agl::DrawContext* draw_context,
                                     ModelSceneContext* scene_context) const {
     if (!mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ZPrePass))
@@ -186,6 +329,53 @@ void ModelSceneBuffer::drawGBufferXluSeal(agl::DrawContext* draw_context,
     arg.mBlendMask = gbuffer->mXluBlendMask;
     arg.mPriority = 3;
     scene_context.draw(draw_context, arg);
+}
+
+void ModelSceneBuffer::drawGBufferOpaBlend(agl::DrawContext* draw_context,
+                                           ModelSceneContext* scene_context) const {
+    GBuffer* gbuffer = mRenderBufferContext->getContext(scene_context->mViewIndex).mGBuffer;
+    const bool opaque_valid = scene_context->isQueueMaskValid(ModelSceneContext::QueueType::Opa,
+                                                              sead::BitFlag<u32>(0x20));
+    const u32 opa_color_mask = gbuffer->mOpaRenderOption;
+    const u32 xlu_color_mask = gbuffer->mXluRenderOption;
+
+    gbuffer->bindRenderBuffer(draw_context, GBuffer::Resolution::Full);
+    scene_context->popPassTexture(static_cast<ModelRenderContext::PassTextureType>(4));
+    scene_context->drawParticle(draw_context, *mRenderBufferContext,
+                                static_cast<ParticlePass>(0x14), ParticleShaderType::AlphaTest,
+                                opa_color_mask, nullptr);
+    scene_context->drawParticle(draw_context, *mRenderBufferContext,
+                                static_cast<ParticlePass>(0x15), ParticleShaderType::AlphaTest,
+                                opa_color_mask, nullptr);
+
+    if (opaque_valid) {
+        gbuffer->mResolutionData[0].mDepth.expandHiZBuffer(draw_context);
+        mRenderBufferContext->updateNLD(draw_context, scene_context->mViewIndex,
+                                        (mRenderFlags & RenderFlag_Nld32Bit) != 0 ?
+                                            agl::TextureFormat::cTextureFormat_R32_float :
+                                            agl::TextureFormat::cTextureFormat_R16_float,
+                                        false);
+        // 0x13 has no enumerator in PassTextureType yet.
+        scene_context->mPassTextures[19] =
+            &mRenderBufferContext->getContext(scene_context->mViewIndex).mBufferData[0].mSampler2;
+
+        gbuffer->invalidateGPUWriteCache(draw_context, "Invalidate(OpaBlend)",
+                                         GBuffer::Resolution::Full);
+        gbuffer->bindRenderBuffer(draw_context, GBuffer::Resolution::Full);
+
+        ModelRenderContext::DrawArg arg(
+            "Model(GBuffer/Opa+AlphaMask/Blend)",
+            scene_context->getRenderQueue(ModelSceneContext::QueueType::Opa),
+            sead::BitFlag<u32>(0x20), static_cast<ModelEnum::ShaderAssignType>(2), 0, 0x21, 0xffff);
+        arg.mPassIndex = 6;
+        arg.mRenderOption = gbuffer->mOpaRenderOption;
+        arg.mBlendMask = gbuffer->mOpaBlendMask;
+        scene_context->draw(draw_context, arg);
+    }
+
+    scene_context->drawParticle(draw_context, *mRenderBufferContext,
+                                static_cast<ParticlePass>(0x16), ParticleShaderType::AlphaTest,
+                                xlu_color_mask & 0xfffffff0, nullptr);
 }
 
 // NON_MATCHING: the draw argument's pass flag constant is materialised in a different place and
