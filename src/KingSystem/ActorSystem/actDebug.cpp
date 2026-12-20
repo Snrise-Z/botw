@@ -13,7 +13,6 @@
 #include "KingSystem/ActorSystem/actActorTemplate.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
-#include "KingSystem/ActorSystem/actDebugBoard.h"
 #include "KingSystem/ActorSystem/actDebugModelMgr.h"
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglRenderer.h"
@@ -36,12 +35,6 @@ ActorDebug::ActorDebug() {
     mPickedProcLink.reset();
     mProfileBitmap.fill(~0u);
     mTagName = sead::SafeString::cEmptyString;
-}
-
-void ActorDebug::init(sead::Heap* heap) {
-    mBoard = new (heap) ActorDebugBoard(cBoardEntryCount, heap);
-    mHeap = heap;
-    mModelMgr = new (heap) DebugModelMgr;
 }
 
 // NON_MATCHING: the debug camera's layer and actor are looked up with the same calls in the same
@@ -75,10 +68,6 @@ void ActorDebug::postCalc() {
     }
 
     mModelMgr->update();
-}
-
-void ActorDebug::__auto1() {
-    mBoard->update();
 }
 
 const char* ActorDebug::getNullStr(HashUnused*) {

@@ -76,9 +76,6 @@ public:
         DeleteAllActors = 2,
     };
 
-    /// Number of entries that the debug text board holds.
-    static constexpr s32 cBoardEntryCount = 0x40;
-
     struct HashUnused {
         u32 hash = 0;
         u32 b;
@@ -94,16 +91,9 @@ public:
     /// OpenWorldStage::init).
     void setMapProperties(map::MapProperties* map_props);
 
-    /// Creates the debug text board and the debug model manager.
-    void init(sead::Heap* heap);
-
     /// Runs after the actor calculation jobs: follows the debug camera, handles deletion
     /// requests and updates the debug model manager.
     void postCalc();
-
-    /// Updates the debug text board. The original symbol is unnamed (ActorDebug::__auto1), so the
-    /// only thing that is known about it is that it updates the debug text board.
-    void __auto1();
 
     /// Draws the actor debug text for the current scene.
     void drawScene(agl::lyr::RenderInfo* renderInfo);
@@ -179,7 +169,7 @@ public:
     s32 mUnused3c0 = -1;  // 0x3c0
     /// Profile selected for the filtered link tag debug text, or -1 when no profile is selected.
     s32 mProfileId = -1;  // 0x3c4
-    /// Debug text board; created by init().
+    /// Debug text board; not created by any decompiled function yet.
     ActorDebugBoard* mBoard;  // 0x3c8
     /// The actors of the actor tag that main() was last invoked for.
     BaseProc* mTagProcA = nullptr;  // 0x3d0

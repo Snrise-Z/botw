@@ -73637,7 +73637,7 @@ Address,Quality,Size,Name
 0x0000007100d29a98,O,000004,_ZN4ksys3act10ActorDebug11onActorTagAEPNS0_8ActorTagE
 0x0000007100d29a9c,O,000004,_ZN4ksys3act10ActorDebug11onActorTagBEPNS0_8ActorTagE
 0x0000007100d29aa0,O,000004,_ZN4ksys3act10ActorDebug11onActorTagCEPNS0_8ActorTagE
-0x0000007100d29aa4,O,000104,_ZN4ksys3act10ActorDebug4initEPN4sead4HeapE
+0x0000007100d29aa4,U,000104,ksys::act::ActorDebug::init
 0x0000007100d29b0c,U,000096,
 0x0000007100d29b6c,U,000104,
 0x0000007100d29bd4,U,000008,
@@ -73648,7 +73648,7 @@ Address,Quality,Size,Name
 0x0000007100d29da0,U,000008,
 0x0000007100d29da8,U,000008,
 0x0000007100d29db0,m,000584,_ZN4ksys3act10ActorDebug8postCalcEv
-0x0000007100d29ff8,O,000008,_ZN4ksys3act10ActorDebug7__auto1Ev
+0x0000007100d29ff8,U,000008,ksys::act::ActorDebug::__auto1
 0x0000007100d2a000,M,003172,_ZN4ksys3act10ActorDebug9drawSceneEPN3agl3lyr10RenderInfoE
 0x0000007100d2ac64,m,000696,_ZN4ksys3act10ActorDebug16printLinkTagInfoEPN3agl3lyr10RenderInfoEPNS0_8BaseProcEPKc
 0x0000007100d2af1c,m,000352,_ZNK4ksys3act10ActorDebug16isProfileEnabledEPKc

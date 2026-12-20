@@ -11,7 +11,6 @@ namespace ksys::act {
 /// yet.
 class DebugModelMgr {
 public:
-    DebugModelMgr();
     virtual ~DebugModelMgr();
 
     /// Updates the debug models: refreshes the links to the actors and objects that the models
