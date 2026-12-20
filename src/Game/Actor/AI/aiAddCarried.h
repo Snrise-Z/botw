@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiAddCarriedBase.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::ai {
 
@@ -16,7 +17,14 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    ksys::act::ModelBindInfo* getModelBindInfo() override;
+    void initModelBindInfo() override;
+    void setModelBindOffsetMtx(const sead::Matrix34f& mtx) override;
+
 protected:
+    // 0xc0
+    ksys::act::ModelBindInfo mModelBindInfo;
 };
+KSYS_CHECK_SIZE_NX150(AddCarried, 0x160);
 
 }  // namespace uking::ai

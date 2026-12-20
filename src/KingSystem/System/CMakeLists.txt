@@ -69,6 +69,7 @@ target_sources(uking PRIVATE
     UI/euiFrameBufferMultiFilter.cpp
     UI/euiFrameBufferMultiFilter.h
     UI/euiFrameBufferUseData.h
+    UI/euiFrameHeapMembers.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
     UI/euiHoverButton.cpp
