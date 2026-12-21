@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadDelegate.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
 
@@ -10,6 +12,17 @@ class TravelerRoute;
 namespace uking::act {
 
 class RagdollHelper;
+class SensorAttackInfo;
+
+/// Describes an attack impulse before it is applied to an actor. A DynamicActor's impulse
+/// delegate may adjust @a mImpulse before the impulse is applied.
+struct AttackImpulseParams {
+    /* 0x00 */ sead::Vector3f mImpulse = sead::Vector3f::zero;
+    /* 0x0c */ sead::Vector3f mPosition = sead::Vector3f::zero;
+    /* 0x18 */ SensorAttackInfo* mSourceInfo{};
+    /* 0x20 */ bool mIsPlayerAttacker{};
+    /* 0x21 */ bool mAdjustDirection{};
+};
 
 /// Only the parts of DynamicActor that are needed so far are modelled here.
 class DynamicActor : public ksys::act::Actor {
@@ -70,7 +83,11 @@ public:
     /// Number of actors that are currently attached to this actor; incremented and decremented
     /// by the corresponding messages.
     /* 0xa69 */ u8 mAttachedActorCount{};
-    /* 0xa6a */ u8 _a6a[0xb90 - 0xa6a];
+    /* 0xa6a */ u8 _a6a[0xa70 - 0xa6a];
+    /// Called by applyAttackImpulse to let an AI adjust the impulse direction before it is
+    /// applied. Registered by DgnObj_DLC_Faucet.
+    /* 0xa70 */ sead::IDelegate1<AttackImpulseParams*>* mImpulseAdjustDelegate = nullptr;
+    /* 0xa78 */ u8 _a78[0xb90 - 0xa78];
 };
 KSYS_CHECK_SIZE_NX150(DynamicActor, 0xb90);
 
