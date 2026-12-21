@@ -434,4 +434,8 @@ s32 getPlayerSwordSlotIndex(Player* player);
 void onHorseRideActionCalc(Player* player);
 void onHorseRideActionLeave(Player* player);
 
+/// @return whether the chemical element effect is currently active on @a player.
+/// The body (0x710084cf74) has not been decompiled yet; only its signature is known.
+bool isChemicalElementEffectActive(Player* player);
+
 }  // namespace uking::act
