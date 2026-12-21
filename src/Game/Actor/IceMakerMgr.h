@@ -61,6 +61,8 @@ public:
 
     void calcPlayerIceMaker(uking::act::Player* player);
     void removeAllIceBlocks();
+    /// Requests that all ice blocks be removed on the next update.
+    void requestRemoveAllIceBlocks() { mRemoveAllIceBlocksRequested = true; }
     void updateAimAndPlace(uking::act::Player* player);
     void resetAimMarker();
     void reset();

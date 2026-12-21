@@ -162,6 +162,9 @@ public:
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
 
+    /// Applies an extra move vector to the accessed actor's root AI, if it has one.
+    void applyExtraMoveVec(const sead::Vector3f& vec, const sead::Vector3f& pos, f32 scale) const;
+
     /// Returns the acquired actor's current life, or 0 if there is no actor.
     s32 actorGetLife() const;
 
