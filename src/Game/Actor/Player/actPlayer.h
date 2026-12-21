@@ -149,6 +149,21 @@ public:
     /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
     void clearMoveStateFlagsMaybe();
 
+    /// Removes the player's "Head" body from the physics world.
+    /// The body (0x71008732c8) has not been decompiled yet; only its signature is known.
+    void removeHeadBodyFromWorld();
+    /// Adds the player's "Head" body back to the physics world.
+    /// The body (0x7100873264) has not been decompiled yet; only its signature is known.
+    void addHeadBodyToWorld();
+
+    /// Sets the player's equipment type name from the equipment type @a type and applies it.
+    /// The body (0x710088d564) has not been decompiled yet; only its signature is known.
+    void setNewEquipmentTypeName(s32 type);
+
+    /// Plays the "ItemCommonStart" upper body animation.
+    /// The body (0x710088c320) has not been decompiled yet; only its signature is known.
+    void itemCommonStartMaybe();
+
     /// @return whether the player still has life left or is in a state that keeps it alive.
     /// The body (0x7100884510) has not been decompiled yet; only its signature is known.
     bool stillAliveImpl();
@@ -170,7 +185,16 @@ public:
     /// Applies the pending weapon throw state to the weapon the player is holding.
     void updateWeaponThrow();
     /// Equips a bow if the player has one available; @a x is forwarded to the bow setup.
-    void tryEquipBow(bool x);
+    bool tryEquipBow(bool x);
+    /// Equips a weapon if the player has one available.
+    /// The body (0x7100888d24) has not been decompiled yet; only its signature is known.
+    bool tryEquipWeapon();
+    /// @return whether the dash button is being pressed or held.
+    /// The body (0x710088d484) has not been decompiled yet; only its signature is known.
+    bool isDashInputActive();
+    /// Starts unequipping the weapon the player is holding.
+    /// The body (0x710088a220) has not been decompiled yet; only its signature is known.
+    void startUnequipWeapon();
     /// Updates the bow aiming, charging and shooting logic; @a x is forwarded to the setup.
     void updateBowAimChargeShoot(bool x);
     /// Rotates the player's yaw towards the direction the action wants to face.
