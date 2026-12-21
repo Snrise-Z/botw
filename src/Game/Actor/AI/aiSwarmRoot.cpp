@@ -10,9 +10,11 @@ namespace uking::ai {
 
 SwarmRoot::SwarmRoot(const InitArg& arg) : EnemyRoot(arg) {}
 
-// NON_MATCHING: the compiler turns the destructor into a tail call to the base destructor and
-// elides the (redundant) vtable store that the original performs before the tail call.
-SwarmRoot::~SwarmRoot() {}
+// The animation-name string is destroyed explicitly so that the complete-object destructor
+// remains distinct from the base destructor.
+SwarmRoot::~SwarmRoot() {
+    mASName_s.~SafeStringBase<char>();
+}
 
 bool SwarmRoot::init_(sead::Heap* heap) {
     return EnemyRoot::init_(heap);
