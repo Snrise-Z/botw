@@ -1,5 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -26,6 +29,11 @@ protected:
     const float* mPosReduceRatio_s{};
     // static_param at offset 0x38
     sead::SafeString mASName_s{};
+    /// Direction the actor turns towards; the opposite of the damage direction received in
+    /// enter_(). Defaults to the actor's front direction.
+    /* 0x48 */ sead::Vector3f mDir{0.0f, 0.0f, 1.0f};
+    /* 0x54 */ sead::Matrix33f mRotationMtx{};
 };
+KSYS_CHECK_SIZE_NX150(DamagedTurn, 0x78);
 
 }  // namespace uking::action
