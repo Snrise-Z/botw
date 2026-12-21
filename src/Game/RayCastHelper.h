@@ -6,6 +6,10 @@
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::phys {
+class RayCastForRequest;
+}
+
 namespace uking {
 
 /// Convenience wrapper around a physics raycast body query.
@@ -56,6 +60,13 @@ bool raycastBgAlongDirMaybe(f32 dist, sead::Vector3f* hit_pos, const sead::Vecto
 bool raycastEntityGroundWithYOffset(const sead::Vector3f& start, const sead::Vector3f& end,
                                     s32 type, sead::Vector3f* hit_pos, sead::Vector3f* hit_normal,
                                     void* hit_info, f32 y_offset);
+
+/// Queues an asynchronous ground ray cast on @a cast from @a start to @a end. The result can be
+/// read once ksys::phys::RayCastForRequest::isCasted() returns true. Returns whether the request
+/// was queued.
+/// The body (0x710072ec24) has not been decompiled yet; only its signature is known.
+bool requestRaycastEntityGround(ksys::phys::RayCastForRequest* cast, const sead::Vector3f& start,
+                                const sead::Vector3f& end, s32 type, f32 y_offset);
 
 /// Casts a ray from @a start to @a end against the ground and water layers, after adding
 /// @a y_offset to the Y coordinate of both positions. Writes the hit position and hit normal, and

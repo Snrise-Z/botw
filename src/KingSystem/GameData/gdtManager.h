@@ -39,6 +39,10 @@ namespace uking::frm {
 class RootTask;
 }
 
+namespace ksys {
+void CalcMessageDispatcher();
+}
+
 namespace ksys::map {
 class MubinIter;
 class Object;
@@ -553,6 +557,7 @@ public:
     }
 
 private:
+    friend void ::ksys::CalcMessageDispatcher();
     friend class uking::SaveSystem;
     friend class uking::frm::RootTask;
     friend class uking::action::EventOffWaitRevivalAction;

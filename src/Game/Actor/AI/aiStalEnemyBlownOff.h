@@ -15,9 +15,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mDrownDepth_s{};
 };
+KSYS_CHECK_SIZE_NX150(StalEnemyBlownOff, 0x40);
 
 }  // namespace uking::ai
