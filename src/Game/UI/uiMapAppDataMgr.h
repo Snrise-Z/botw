@@ -6,8 +6,10 @@
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "Game/UI/uiDurationTimer.h"
 #include "Game/UI/uiMapMarkerPlayer.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -62,6 +64,59 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(DemoStepNameTable, 0x480);
 
+    /// One step of a map demo sequence: which step it is and how long it lasts.
+    class DemoStep {
+    public:
+        virtual ~DemoStep();
+
+        /// Index into MapAppDataMgr::mDemoStepNames of the step's name.
+        s32 mStepType;  // 0x08
+        /// How long the step lasts, in seconds.
+        f32 mDuration;  // 0x0c
+        /// The text the step is displayed with.
+        sead::FixedSafeString<128> mLabel;  // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(DemoStep, 0xa8);
+
+    /// A map demo sequence: the ordered steps it consists of and its display name.
+    class DemoSequence {
+    public:
+        virtual ~DemoSequence();
+
+        sead::SafeArray<DemoStep, 12> mSteps;  // 0x08
+        sead::FixedSafeString<128> mName;      // 0x7e8
+        /// Index of the last added step, or -1 if no step has been added yet.
+        s32 mLastStepIndex;  // 0x880
+
+        /// Appends a step of the given type. @return false if the sequence is already full.
+        bool addStep(s32 stepType) {
+            if (mLastStepIndex > mSteps.size() - 1)
+                return false;
+
+            ++mLastStepIndex;
+            mSteps[mLastStepIndex].mStepType = stepType;
+            mSteps[mLastStepIndex].mDuration = 0.0f;
+            updateDemoSequenceStepLabels(*this);
+            return true;
+        }
+
+    private:
+        friend void updateDemoSequenceStepLabels(DemoSequence& seq);
+    };
+    KSYS_CHECK_SIZE_NX150(DemoSequence, 0x888);
+
+    /// The activation state of a Sheikah tower.
+    class TowerInfo {
+    public:
+        virtual ~TowerInfo();
+
+        /// The tower's number (1..15), or -1 if unset.
+        s32 mTowerIndex;  // 0x08
+        /// Whether the tower has been activated and its map area unlocked.
+        s32 mStateFlags;  // 0x0c
+    };
+    KSYS_CHECK_SIZE_NX150(TowerInfo, 0x10);
+
     virtual ~MapAppDataMgr();
 
     /// Creates a map marker for every map marker definition, plus the markers of the icons that
@@ -77,6 +132,37 @@ public:
 
     /// Assigns the display names of the map demo steps.
     void assignMapStateStrings();
+
+    /// Adds the names and the steps of the four scripted map demo sequences.
+    void buildMapDemoSequences();
+
+    /// Resets the map icons and the state of the current map demo step.
+    void resetIconsAndMapDemoStep();
+
+    /// Resets the map icons and reloads the stamps from the game data.
+    void resetIconsAndLoadMapStamps(bool arg);
+
+    /// Releases the marker buffers and clears the state that refers to them.
+    void freeMapDataAndClearStrings();
+
+    /// Releases the marker buffers of every icon type.
+    void freeMapMarkerBuffers();
+
+    /// Places the map icon of @a type at @a pos.
+    void placeIconByTypeAtPos(s32 type, const sead::Vector3f& pos);
+
+    /// Loads the point guide quests from the game data. @a arg is passed to the quest loader.
+    void initPointGuideQuestFromGameData(bool arg);
+
+    /// Updates the icons of the point guide quests.
+    void updatePointGuideQuestIcons();
+
+    /// @return the type of the active map demo, or 6 if no map demo is active.
+    u16 getMapDemoType() const {
+        if (mMapDemoType.isZero())
+            return 6;
+        return mMapDemoType.countContinuousOffBitFromRight();
+    }
 
     /// Returns the node for @a marker in the focused actor icon list, or null if not present.
     MapMarkerGuardian** findActorIconFocusNodeMaybe(MapMarkerGuardian* marker) {
@@ -171,8 +257,12 @@ public:
 
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0x120 - 0x28];
+    u8 _28[0x30 - 0x28];  // 0x28
 
+    /// The activation state of every Sheikah tower, in tower order.
+    sead::SafeArray<TowerInfo, 15> mTowers;  // 0x30
+
+    /// Bit @c i is set if the tower with number @c i has been activated.
     u32 mTowerMask;  // 0x120
 
     u8 _124[0x130 - 0x124];  // 0x124
@@ -334,12 +424,37 @@ public:
     /// The names of the map demo steps.
     DemoStepNameTable mDemoStepNames;  // 0x8f8
 
-    u8 _d78[0x38a8 - 0xd78];  // 0xd78
+    /// The map demo sequences, indexed by the map demo type.
+    sead::SafeArray<DemoSequence, 5> mDemoSequences;  // 0xd78
+
+    u8 _3820[0x3830 - 0x3820];  // 0x3820
+
+    /// The index of the map demo step that is currently running.
+    s32 mMapDemoStep;  // 0x3830
+
+    u8 _3834[0x3840 - 0x3834];  // 0x3834
+
+    /// The timer that controls how long the current map demo step lasts.
+    DurationTimer mMapDemoStepTimer;  // 0x3840
+
+    /// Whether the map demo step timer is running.
+    bool mMapDemoStepTimerActive;  // 0x3858
+
+    u8 _3859[0x3860 - 0x3859];  // 0x3859
+
+    /// The map demo types that are currently available; the lowest set bit is the type of the
+    /// running map demo, and zero means no map demo is running.
+    sead::BitFlag16 mMapDemoType;  // 0x3860
+
+    u8 _3862[0x38a8 - 0x3862];  // 0x3862
 
     s32 mSheikSensorSearchMode;  // 0x38a8
 
     u8 _38ac[0x3920 - 0x38ac];
 };
 KSYS_CHECK_SIZE_NX150(MapAppDataMgr, 0x3920);
+
+/// Rebuilds the labels of every step of the given map demo sequence.
+void updateDemoSequenceStepLabels(MapAppDataMgr::DemoSequence& seq);
 
 }  // namespace uking::ui
