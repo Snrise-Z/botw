@@ -10,6 +10,10 @@ public:
     explicit ForkASPlayBase(const InitArg& arg);
     ~ForkASPlayBase() override;
 
+    /// Returns the name of the animation sequence to play, or null if this action does not
+    /// select the sequence itself.
+    virtual const char* getASName();
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
