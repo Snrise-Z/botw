@@ -19,8 +19,12 @@ public:
 protected:
     void calc_() override;
 
+    f32 getSyncFrame() const override;
+    bool shouldSyncFrame() const override;
+
     // dynamic_param at offset 0xb0
     int* mClipIndex_d{};
 };
+KSYS_CHECK_SIZE_NX150(PlayASForTimeline, 0xb8);
 
 }  // namespace uking::action

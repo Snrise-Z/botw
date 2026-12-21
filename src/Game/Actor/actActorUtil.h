@@ -91,6 +91,9 @@ bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAcce
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 
+/// Resets the actor's maximum fall speed to the standard value (60).
+void setActorMaxFallSpeed60(ksys::act::Actor* actor);
+
 /// @return the main rigid body of @a actor, or nullptr if @a actor has no physics.
 /// The body (0x71007394dc) has not been decompiled yet; only its signature is known.
 ksys::phys::RigidBody* getPhysicsMainBodyNullSafe(ksys::act::Actor* actor);

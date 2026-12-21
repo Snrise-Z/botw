@@ -223,6 +223,9 @@ public:
     /// Enables or disables reset mode: no event flow is started while it is set.
     void setIsResetting(bool resetting) { mIsResetting = resetting; }
 
+    /// Stops the timeline clip at @a clip_index, if there is one.
+    void endClip(s32 clip_index);
+
     f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
