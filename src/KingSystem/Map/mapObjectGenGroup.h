@@ -11,6 +11,9 @@ class Object;
 
 /// How checkContainsObjWithName() compares the unit config name of an object against the string it
 /// is given.
+/// Only Equal is confirmed by decompiled code: every known caller passes the value 0. The other
+/// values and their names are guesses based on the switch in the undecompiled body
+/// (0x7100d51ad0) and they have not been verified.
 enum class NameMatchType : s32 {
     /// The names must be equal.
     Equal = 0,

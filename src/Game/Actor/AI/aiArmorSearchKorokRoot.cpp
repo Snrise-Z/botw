@@ -95,11 +95,12 @@ void ArmorSearchKorokRoot::calc_() {
     }
 }
 
-// NON_MATCHING: pure codegen differences. The proc iteration loop is rotated, so the first
+// NON_MATCHING: pure codegen differences. The proc iteration loop is rotated so the first
 // getNextProc call is peeled out of the loop; the 0.5 factor is hoisted out of the loop instead
-// of being materialized inside the branch; and the stores to the two search flags are combined
-// differently, because the store of mFoundKorokIsNear is not sunk into the shared break block.
-// The calls, their order, the conditions and the stored values are identical.
+// of being materialized inside the branch; and the stores to mFound and mFoundKorokIsNear are
+// combined differently: the goal and flower branches write both flags with one store instead of
+// only writing mFoundKorokIsNear in the shared break block. The calls, their order, the
+// conditions and the values that end up in memory are identical.
 void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
     if (!ksys::gdt::Manager::instance())
         return;
@@ -127,7 +128,6 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
                 mActor->getMtx().getTranslation() - actor->getMtx().getTranslation();
             if (diff.length() <= *mSearchKorokDis_s) {
                 mFound = true;
-                mFoundKorokIsNear = false;
 
                 if (auto* link_data = actor->getMapObject()->getLinkData()) {
                     if (auto* gen_group = link_data->mGenGroup) {
@@ -141,6 +141,7 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
             }
 
             if (mFound) {
+                mFoundKorokIsNear = false;
                 mFoundPos = actor->getMtx().getTranslation();
                 break;
             }
@@ -156,8 +157,11 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
         if (dist <= *mSearchKorokDis_s) {
             if (proc->getName() == cKorokSearchAreaName) {
                 // The search area links to the object the Korok is looking for.
-                auto* link = actor->getMapObject()->getLinkData()->findLinkWithType(
-                    ksys::map::MapLinkDefType::BasicSig);
+                auto* link_data = actor->getMapObject()->getLinkData();
+                if (!link_data)
+                    continue;
+
+                auto* link = link_data->findLinkWithType(ksys::map::MapLinkDefType::BasicSig);
                 if (!link)
                     continue;
 
@@ -165,8 +169,12 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
                 if (!linked_obj)
                     continue;
 
-                auto* goal_link = linked_obj->getLinkData()->findLinkWithType(
-                    ksys::map::MapLinkDefType::BasicSig);
+                auto* goal_link_data = linked_obj->getLinkData();
+                if (!goal_link_data)
+                    continue;
+
+                auto* goal_link =
+                    goal_link_data->findLinkWithType(ksys::map::MapLinkDefType::BasicSig);
                 if (!goal_link)
                     continue;
 
@@ -193,8 +201,11 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
                     mFoundKorokIsNear = false;
                 }
             } else if (proc->getName() == cYabusameMatoName) {
-                auto* link = actor->getMapObject()->getLinkData()->findLinkWithType(
-                    ksys::map::MapLinkDefType::DeadUp);
+                auto* link_data = actor->getMapObject()->getLinkData();
+                if (!link_data)
+                    continue;
+
+                auto* link = link_data->findLinkWithType(ksys::map::MapLinkDefType::DeadUp);
                 if (!link)
                     continue;
 
@@ -202,8 +213,12 @@ void ArmorSearchKorokRoot::searchNearbyKorokObjects() {
                 if (!linked_obj)
                     continue;
 
-                auto* target_link = linked_obj->getLinkData()->findLinkWithType(
-                    ksys::map::MapLinkDefType::BasicSigOnOnly);
+                auto* target_link_data = linked_obj->getLinkData();
+                if (!target_link_data)
+                    continue;
+
+                auto* target_link =
+                    target_link_data->findLinkWithType(ksys::map::MapLinkDefType::BasicSigOnOnly);
                 if (!target_link)
                     continue;
 
