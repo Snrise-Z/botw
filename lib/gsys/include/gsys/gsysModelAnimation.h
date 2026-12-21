@@ -12,6 +12,10 @@
 #include "gsys/gsysSkeletalAnm.h"
 #include "gsys/gsysSkeletalAnmSlot.h"
 
+namespace nn::g3d {
+struct SkeletonData;
+}
+
 namespace gsys {
 
 class PartialSkeletalAnmBase;
@@ -23,7 +27,9 @@ public:
 
         u32 mSkeletalAnimNum;  // 0x0
         u32 mMaterialAnimNum;  // 0x4
-        u64 _8;                // 0x8
+        /// The skeleton each animation resource is retargeted to, or null when it is not
+        /// retargeted (in which case the whole array is null).
+        nn::g3d::SkeletonData** mSkeletons;  // 0x8
     };
 
     /// Returns the number of skeletal animations held by the model resource.
