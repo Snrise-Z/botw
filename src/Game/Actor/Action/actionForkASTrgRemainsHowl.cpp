@@ -184,9 +184,11 @@ void ForkASTrgRemainsHowl::updateCameraWaterRemainsData() {
 }
 
 // NON_MATCHING: code generation only. The choice between the two ends of the actor's X axis is
-// made with conditional selects instead of branches, which gives temporaries their own stack slots
-// (the frame grows by one vector) and spills one component of the player position; the same values
-// are computed and the same functions are called in the same order.
+// made with conditional selects instead of branches and the player position is kept in
+// floating-point registers instead of being passed between integer and floating-point registers, so
+// some temporaries get their own stack slots (the frame is one vector larger) and the instruction
+// scheduling around the two calls differs; the same values are computed, the same functions are
+// called in the same order and the same fields are written.
 void ForkASTrgRemainsHowl::applyRoarWaveToPlayer() {
     ksys::act::ActorLinkConstDataAccess player;
     if (!uking::act::PlayerInfo::getPlayerMaybe(&player))
@@ -229,6 +231,7 @@ void ForkASTrgRemainsHowl::applyRoarWaveToPlayer() {
     axis.setRotated(mtx, axis_dir);
 
     ksys::util::slerpVec3(&dir, &axis, 0.4f);
+    dir.normalize();
 
     uking::act::Struct20_2 info;
     info.mField_8 = 0;
