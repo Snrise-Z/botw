@@ -39,6 +39,13 @@ KSYS_CHECK_SIZE_NX150(PlayerRagdollPhysics, 0x2b8);
 /// The body (0x7100eb51e0) has not been decompiled yet; only its signature is known.
 void stopPlayerRagdoll(PlayerRagdollPhysics* ragdoll);
 
+/// Starts a rolling ragdoll: the ragdoll is flagged as rolling and handed to
+/// startPlayerRagdoll() together with @a velocity and @a angular_velocity, which seed its
+/// linear and angular motion, and @a force, which is passed through to startPlayerRagdoll().
+/// The body (0x7100eb51b0) has not been decompiled yet; only its signature is known.
+void startPlayerRollingRagdoll(PlayerRagdollPhysics* ragdoll, const sead::Vector3f& velocity,
+                               const sead::Vector3f& angular_velocity, bool force);
+
 /// Tells the ragdoll where the player should land when they get off a horse. When @a enabled is
 /// set the position is stored and the ragdoll is flagged to use it, otherwise the position is
 /// cleared.

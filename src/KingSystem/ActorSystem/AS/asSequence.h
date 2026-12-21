@@ -31,6 +31,11 @@ public:
     /// The body (0x7101162fe8) has not been decompiled yet; only its signature is known.
     bool isFinished() const;
 
+    /// Whether the element that is currently applied to the sequence, i.e. mAnimObj, reports that
+    /// its animation has finished. Unlike isFinished(), this asks the element tree itself.
+    /// The body (0x7101162f2c) has not been decompiled yet; only its signature is known.
+    bool isElementFinished() const;
+
     /// Sets the amount of the model effect applied to the sequence's animation.
     void setModelEffectAmount(f32 amount);
 
