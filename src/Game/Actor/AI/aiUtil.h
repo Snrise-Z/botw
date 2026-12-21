@@ -483,7 +483,7 @@ bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::Saf
 /// active attack state name on @a as_name. The event is looked up on the sequence at
 /// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 event_id, sead::SafeString* as_name,
-                            bool seq_set_idx, bool seq_idx);
+                            s32 seq_set_idx, s32 seq_idx);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name. @a type is stored as the action argument of the
