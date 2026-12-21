@@ -1,8 +1,16 @@
 #include "Game/Actor/Action/actionStepDoubleAttack.h"
 
+#include "Game/Actor/Action/actionDoubleAttack.h"
+
 namespace uking::action {
 
 StepDoubleAttack::StepDoubleAttack(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+
+StepDoubleAttack::~StepDoubleAttack() = default;
+
+// Defined in this translation unit so that the compiler can inline the base destructor into it,
+// like the original does.
+DoubleAttack::~DoubleAttack() = default;
 
 void StepDoubleAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
