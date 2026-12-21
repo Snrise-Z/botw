@@ -433,6 +433,11 @@ void requestEquippedWeaponShootArrow(ksys::act::Actor* actor, s32 weapon_idx,
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked in
+/// the first nocked state. Unlike isEquippedWeaponArrowNocked this is not satisfied in the
+/// second nocked state.
+bool isEquippedWeaponArrowNockedState1Maybe(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx is prepared to fire.
 bool isEquippedWeaponPreparedMaybe(ksys::act::Actor* actor, s32 weapon_idx);
 
