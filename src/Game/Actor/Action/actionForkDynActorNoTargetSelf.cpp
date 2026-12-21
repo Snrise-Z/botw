@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkDynActorNoTargetSelf.h"
 
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 ForkDynActorNoTargetSelf::ForkDynActorNoTargetSelf(const InitArg& arg)
@@ -26,6 +29,12 @@ void ForkDynActorNoTargetSelf::loadParams_() {
 
 void ForkDynActorNoTargetSelf::calc_() {
     ForkEndByConditionBase::calc_();
+}
+
+bool ForkDynActorNoTargetSelf::shouldEnd() {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(mTargetActor_d, &accessor);
+    return uking::act::Enemy::isEnemyTargetActorMaybe(accessor, mActor);
 }
 
 }  // namespace uking::action

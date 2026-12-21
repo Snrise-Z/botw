@@ -14,6 +14,9 @@ void getRagdollBoneMtxAlignedToGround(RagdollHelper* helper, sead::Matrix34f* ou
 /// Returns whether the ragdoll controlled by @a helper is fully active.
 bool isFullRagdollActive(RagdollHelper* helper);
 
+/// Returns whether the ragdoll controlled by @a helper has come to rest.
+bool isRagdollAtRest(RagdollHelper* helper);
+
 /// Starts the full ragdoll controlled by @a helper.
 /// The body (0x71006ed484) has not been decompiled yet; only its signature is known.
 void startFullRagdoll(RagdollHelper* helper);

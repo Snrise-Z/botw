@@ -32,7 +32,7 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(DamageCallbackA, 0x28);
 
-    /// Damage callback registered with event id 4; its body has not been decompiled yet.
+    /// Damage callback registered with event id 4.
     class DamageCallbackB : public ksys::act::DamageCallback {
     public:
         explicit DamageCallbackB(ksys::act::Actor* actor) { mBaseProcLink.acquire(actor, false); }
@@ -40,7 +40,7 @@ public:
         void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
                   u64 damage_info) override;
 
-        /// The actor that dealt the damage currently being processed.
+        /// The actor the callback is attached to, used to read its life when the hit is applied.
         /* 0x28 */ ksys::act::BaseProcLink mBaseProcLink;
     };
     KSYS_CHECK_SIZE_NX150(DamageCallbackB, 0x38);

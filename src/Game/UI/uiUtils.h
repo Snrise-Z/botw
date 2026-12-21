@@ -57,6 +57,7 @@ bool checkIsGetRune(s32 rune, bool debug = false);
 
 class HeartGauge;
 class HeartGaugeState;
+class MapAppDataMgr;
 class ScreenMainScreen3D;
 
 /// @return whether the main HUD screen is turned on.
@@ -139,6 +140,10 @@ void setMessageGetNameString(const sead::SafeString& name);
 /// Opens the item menu screen for the given @a menu_type.
 /// The body (0x7100a9ebb8) has not been decompiled yet; only its signature is known.
 void openItemMenu(s32 menu_type);
+
+/// @return whether the "map open" demo has finished playing.
+/// The body (0x7100a9a3f8) has not been decompiled yet; only its signature is known.
+bool isMapOpenDemoFinished();
 
 /// Opens the map screen centred on @a world_pos at the given @a scale_level.
 /// The body (0x7100a9a21c) has not been decompiled yet; only its signature is known.
@@ -481,6 +486,15 @@ bool isSheikSensorAvailableGlobal(const SheikSensorGaugeState* state);
 /// The body (0x71009682b4) has not been decompiled yet; only its signature is known.
 bool isSheikSensorSearchEnabledGlobal(const SheikSensorGaugeState* state);
 
+/// @return whether the Sheik Sensor currently has a target set. The original ignores @a mgr and
+/// reads the gauge state instead.
+/// The body (0x71009674e8) has not been decompiled yet; only its signature is known.
+bool isSheikSensorTargetSet(MapAppDataMgr* mgr);
+
+/// Shows the runtime tip of the given @a type.
+/// The body (0x7100a95d04) has not been decompiled yet; only its signature is known.
+void showRuntimeTip(s32 type);
+
 /// Updates the cooking-effect icons and text of @a part from @a info.
 /// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.
 void setCookEffectInfoPart(ItemSpIconListPart* part, const CookEffectDisplayInfo& info);
@@ -568,6 +582,10 @@ void setHeartGaugeDisplayed(bool display);
 /// @return whether the heart gauge's "life up" demo is still playing.
 /// The body (0x7100a94ac8) has not been decompiled yet; only its signature is known.
 bool isHeartGaugeDemoPlaying();
+
+/// @return whether the main HUD screen's 3D gauge-up demo is still playing.
+/// The body (0x7100a94e08) has not been decompiled yet; only its signature is known.
+bool isMainScreen3DGaugeUpDemoPlaying();
 
 /// Makes the heart gauge's life-up animation move to the screen center.
 /// The body (0x7100a94b90) has not been decompiled yet; only its signature is known.
