@@ -41,14 +41,10 @@ public:
         Flag_Visible = 1 << 0,
         /// The layer is enabled; see setEnable(). Disabled layers are not calculated.
         Flag_Enabled = 1 << 1,
-        /// The debug information of the layer is refreshed during the next calc.
-        Flag_UpdateDebugInfo = 1 << 3,
         /// The layer is skipped by isRenderingEnabled() while this flag is set.
         Flag_DisableRender = 1 << 4,
         /// The display that the layer belongs to has to be determined again.
         Flag_UpdateDisplay = 1 << 5,
-        /// The meta string of the layer's hostio node has to be updated.
-        Flag_UpdateNodeMeta = 1 << 6,
     };
 
     /// Flags of mFlags2.
@@ -68,12 +64,16 @@ public:
 
     /// Flags of mFlags3.
     enum Flag3 : u16 {
-        /// The description of the projection is refreshed periodically.
-        Flag3_UpdateProjectionInfo = 1 << 0,
         /// The layer renders with DebugInfo::mProjection instead of mRenderProjection.
         Flag3_DebugProjection = 1 << 1,
-        /// The parameters of the debug projection are copied to mRenderProjection.
-        Flag3_OverrideRenderProjection = 1 << 2,
+    };
+
+    /// Flags of mRenderStep.
+    enum RenderStepFlag : u8 {
+        /// The render buffer of the layer is cleared with mClearColor.
+        RenderStepFlag_ClearColor = 1 << 0,
+        /// The render buffer of the layer is cleared with mClearDepth.
+        RenderStepFlag_ClearDepth = 1 << 2,
     };
 
     Layer();

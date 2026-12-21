@@ -15,10 +15,16 @@ class RenderInfo;
 /// declared here with just the layout and interface the decompiled callers need.
 class DrawMethod : public sead::IDisposer {
 public:
+    /// Flags of mFlags.
+    enum Flag : s32 {
+        /// The callback of the draw method is run by Layer::drawRenderStep_.
+        Flag_Enabled = 1 << 0,
+    };
+
     DrawMethod() {
         mType = 0;
         mPriority = 0;
-        mFlags = 1;
+        mFlags = Flag_Enabled;
     }
     virtual ~DrawMethod();
 
