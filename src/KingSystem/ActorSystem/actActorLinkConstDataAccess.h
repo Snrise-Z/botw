@@ -76,6 +76,8 @@ public:
     /// Writes the transform of the rigid body named @a body_name to @a out, or the actor's
     /// matrix if there is no such body. Returns whether a rigid body transform was used.
     bool getRigidBodyMtx(sead::Matrix34f* out, const sead::SafeString& body_name) const;
+    /// Returns the extra reach the accessed actor's chemical contributes to its attacks.
+    f32 getChemicalReachMaybe() const;
     const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;

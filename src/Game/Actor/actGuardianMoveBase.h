@@ -8,7 +8,13 @@
 #include "Game/Actor/actGuardianMoveDirCalc.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
+
 namespace uking::act {
+
+class Guardian;
 
 /// Controls the movement of a Guardian by gathering candidate positions and handing the resulting
 /// direction to the Guardian actions. Only the interface used by the actions has been modelled.
@@ -54,14 +60,37 @@ public:
     /// Collects up to 16 candidate destination positions into @a list.
     virtual s32 collectPositions(TargetPosCandidateList* list);
 
-private:
-    // 0x08..0x50: the guardian, its physics body and its movement vectors, not modelled yet
-    u8 _8[0x48];
+    /// Applies the movement that the move direction calculator (see mMoveDirCalc) asked for.
+    virtual void applyMove(Guardian::MoveCtl* move);
+
+    /// Returns the rigid body of the Guardian that this controller moves.
+    ksys::phys::RigidBody* getOwnerActorRigidBody() const;
+
+    /// Returns whether the lowest bit of the controller state is set.
+    bool isStateBitSet() const;
+
+    /// Returns whether the Guardian is close to its target.
+    bool isTargetClose() const;
+
+protected:
+    /* 0x08 */ Guardian* mOwnerActor = nullptr;
+    /* 0x10 */ ksys::phys::RigidBody* mBody = nullptr;
+    /// Mask of the legs that were grounded when the controller last moved the Guardian.
+    /* 0x18 */ u32 mPrevGroundedLegMask = 0;
+    /// State flags of the controller; bit 0 is checked by isStateBitSet (see calc).
+    /* 0x1c */ u32 mStateFlags = 0;
+    /// Position the controller last read the ground contact at.
+    /* 0x20 */ sead::Vector3f mLastPos;
+    /* 0x2c */ u8 _2c[0x24];
 
 public:
     /// The action that provides the movement direction for the Guardian. It is set by the
     /// Guardian actions in enter_ and cleared again in leave_.
     /* 0x50 */ GuardianMoveDirCalc* mMoveDirCalc = nullptr;
+
+protected:
+    /* 0x58 */ u8 _58[0x68 - 0x58];
 };
+KSYS_CHECK_SIZE_NX150(GuardianMoveBase, 0x68);
 
 }  // namespace uking::act

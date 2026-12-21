@@ -799,6 +799,15 @@ const sead::SafeString& getStr_GeneralSensor();
 /// The body (0x71007a2534) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Lod();
 
+/// Converts the attack direction type name @a name to the corresponding bullet attack direction
+/// type, or -1 if @a name is null or empty.
+/// The body (0x71007a3a8c) has not been decompiled yet; only its signature is known.
+s32 parseAttackDirType(const sead::SafeString* name);
+
+/// Writes the position of the tip of @a actor's body, in the actor's local space, to @a out.
+/// The body (0x71002e5ddc) has not been decompiled yet; only its signature is known.
+void getActorBodyTipInLocal(ksys::act::Actor* actor, sead::Vector3f* out);
+
 /// Adds the attack rigid body @a body to the physics world. If @a mtx is non-null, the body is
 /// moved to @a mtx first.
 /// The body (0x71007a2b64) has not been decompiled yet; only its signature is known.

@@ -1,7 +1,9 @@
 #include "KingSystem/System/OverlayArenaSystem.h"
 #include <KingSystem/Resource/resResourceMgrTask.h>
 #include <heap/seadExpHeap.h>
+#include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
+#include <resource/seadParallelSZSDecompressor.h>
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Sound/sndSound.h"
@@ -60,6 +62,23 @@ void OverlayArenaSystem::destroyHeaps() {
     res::stubbedLogFunction();
 
     mFlags.set(Flag::Destroyed);
+}
+
+bool OverlayArenaSystem::delegatedFunction() {
+    res::stubbedLogFunction();
+
+    if (mSystemPauseMgr) {
+        res::stubbedLogFunction();
+        mSystemPauseMgr->pauseGameSceneAndWait();
+        res::stubbedLogFunction();
+    }
+
+    res::stubbedLogFunction();
+    mS1.pauseGameSceneAndWait();
+    res::stubbedLogFunction();
+    res::stubbedLogFunction();
+
+    return true;
 }
 
 // NON_MATCHING: reordering for TaskThread::InitArg
@@ -127,7 +146,7 @@ bool OverlayArenaSystem::init(const InitArg& arg, sead::Heap* heap) {
 
 void OverlayArenaSystem::getSzsDecompressor(sead::SZSDecompressor** decompressor) const {
     if (decompressor)
-        *decompressor = mSzsDecompressor;
+        *decompressor = static_cast<sead::SZSDecompressor*>(mSzsDecompressor);
 }
 
 OverlayArena* OverlayArenaSystem::getArena() const {
@@ -166,6 +185,37 @@ void OverlayArenaSystem::createHeaps() {
     createJpegHeap();
     createTeraWorkHeap();
     createPlacementTreeHeap();
+
+    res::stubbedLogFunction();
+}
+
+void OverlayArenaSystem::createSzsDecompressor() {
+    res::stubbedLogFunction();
+
+    if (mSzsHeap)
+        return;
+
+    if (!mFixedHeap)
+        return;
+
+    mSzsHeap = sead::FrameHeap::tryCreate(0, "SZS", mFixedHeap, 8,
+                                          sead::Heap::cHeapDirection_Forward, false);
+    if (!mSzsHeap)
+        return;
+
+    u8* work_buffer = static_cast<u8*>(mSzsHeap->tryAlloc(0x200000, 0x20));
+    if (!work_buffer)
+        return;
+
+    mSzsHeap->adjust();
+
+    mSzsDecompressor = new (mSzsDecompressorInstHeap, std::nothrow) sead::ParallelSZSDecompressor(
+        0x80000, sead::ThreadUtil::ConvertPrioritySeadToPlatform(19), mSzsDecompressorInstHeap,
+        work_buffer, sead::CoreIdMask(sead::CoreId::cSub2));
+    if (!mSzsDecompressor) {
+        mSzsDecompressor = nullptr;
+        return;
+    }
 
     res::stubbedLogFunction();
 }

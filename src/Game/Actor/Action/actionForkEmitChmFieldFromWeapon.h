@@ -20,6 +20,10 @@ protected:
     void calc_() override;
     bool getEmitMtx(sead::Matrix34f* mtx) override;
 
+    /// Writes the actor's transform with its translation replaced by the position on the ground
+    /// below the tip of the equipped weapon.
+    void calcWeaponGroundHitPos(sead::Matrix34f* mtx);
+
     // static_param at offset 0xa8
     const int* mWeaponIdx_s{};
     // static_param at offset 0xb0
