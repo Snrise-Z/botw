@@ -1244,11 +1244,12 @@ bool ScreenMainScreen3D::handleBrokerMessage() {
     return true;
 }
 
-// NON_MATCHING: every call, condition and value of the original is present and the same position
-// is returned. Only the code generation differs: our build keeps the player's position in the
-// registers that the original uses for the camera's position, evaluates the two vector products
-// of the camera offset in the other order and therefore selects the final height with a
-// conditional move instead of the original's branch.
+// NON_MATCHING: the anchor that is computed and returned is the same as the original's for every
+// value of mGaugeRadius, and every call and comparison of the original is present. Only the code
+// generation differs: our build multiplies the two vectors of the camera offset in the opposite
+// order and picks between the player-relative anchor and the camera anchor with conditional moves
+// on the three components, where the original branches on the same comparison and copies the
+// chosen vector into the return registers.
 sead::Vector3f ScreenMainScreen3D::getStaminaGaugeAnchorWorldPos() {
     act::PlayerBase* player = act::PlayerInfo::instance()->getPlayer();
     if (!player)
@@ -1263,10 +1264,13 @@ sead::Vector3f ScreenMainScreen3D::getStaminaGaugeAnchorWorldPos() {
         y_offset = 1.05f;
     mExtraStaminaGauge.mWasRidingHorse = player->isRidingHorse();
 
-    // Once the extra stamina wheel has been built, the anchor follows the camera instead of the
-    // player: it moves back and to the side of the camera along the camera's look and right
-    // vectors. The up vector is multiplied by zero and therefore has no effect on the anchor.
+    // Once the extra stamina wheel has been built, the anchor is computed from the camera instead
+    // of the player: it moves back and to the side of the camera along the camera's look and
+    // right vectors. The up vector is multiplied by zero and therefore has no effect on the
+    // anchor. The camera anchor only replaces the player-relative one once the wheel is big
+    // enough.
     sead::Vector3f pos = player_pos;
+    pos.y += y_offset;
     if (mExtraStaminaGauge.mGaugeRadius > 0.0f) {
         sead::LookAtCamera* camera = mProjectionCamera;
         const sead::Vector3f camera_pos = camera->getPos();
@@ -1276,11 +1280,11 @@ sead::Vector3f ScreenMainScreen3D::getStaminaGaugeAnchorWorldPos() {
         camera->getLookVectorByMatrix(&look);
         camera->getRightVectorByMatrix(&right);
         camera->getUpVectorByMatrix(&up);
-        pos = right * -0.05f - look * 5.0f + up * 0.0f + camera_pos;
-    }
 
-    if (mExtraStaminaGauge.mGaugeRadius < 0.5f)
-        pos.y = player_pos.y + y_offset;
+        const sead::Vector3f camera_anchor = right * -0.05f - look * 5.0f + up * 0.0f + camera_pos;
+        if (mExtraStaminaGauge.mGaugeRadius >= 0.5f)
+            pos = camera_anchor;
+    }
 
     return pos;
 }
