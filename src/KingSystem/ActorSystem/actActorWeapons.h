@@ -5,6 +5,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actAttackActionEvent.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -29,14 +30,6 @@ bool isPauseMenuPlayer(const Actor* actor);
 
 /// @return whether the actor held by @a accessor is a weapon that is held by something.
 bool isActorHoldingWeaponMaybe(const ActorLinkConstDataAccess& accessor);
-
-/// The result of ActorWeapons::forestGiantStuff: the name of an attack action event and the side
-/// index that was used to select it.
-struct AttackActionEvent {
-    /* 0x00 */ sead::FixedSafeString<32> name;
-    /// The side index the event was selected with; 0 if no event was found.
-    /* 0x38 */ u8 side_index = 0;
-};
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
