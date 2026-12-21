@@ -28,5 +28,6 @@ protected:
     // 0x30
     f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(ForkTimerBase, 0x38);
 
 }  // namespace uking::action

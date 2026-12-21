@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkTogglePriestBossFreeMoving.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkTogglePriestBossFreeMoving::ForkTogglePriestBossFreeMoving(const InitArg& arg)
@@ -8,7 +11,9 @@ ForkTogglePriestBossFreeMoving::ForkTogglePriestBossFreeMoving(const InitArg& ar
 ForkTogglePriestBossFreeMoving::~ForkTogglePriestBossFreeMoving() = default;
 
 void ForkTogglePriestBossFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    uking::act::setPriestBossFreeMoving(*mSetFreeMoving_s, mActor);
+    mFlags.set(Flag::Changeable);
+    setFinished();
 }
 
 void ForkTogglePriestBossFreeMoving::loadParams_() {
