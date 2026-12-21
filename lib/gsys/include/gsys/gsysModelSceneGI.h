@@ -95,9 +95,13 @@ public:
     ~ModelSceneGI();
 
     void postRead_() override;
+    void bind(Model* model) override;
+    void unbind(Model* model) override;
+    void attachHostIO(sead::hostio::Node* node) override;
 
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
     void calcGPU();
+    void calcViewGPU(const ModelSceneContext& context) override;
     /// Updates the world-space lighting of the scene after the models moved.
     void calcWorld();
     /// Updates the light pre-pass of the scene.

@@ -13,9 +13,17 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    /// Computes the position to dash to, offset sideways from the target by OffsetLR. The result is
+    /// only written to @a out when the nav mesh line of sight towards it is clear.
+    [[gnu::noinline]] void isDashPathClear(sead::Vector3f* out);
+
+    /// Returns whether the actor and the target will be within weapon range of each other after
+    /// AttackFrame frames if they keep moving with their current velocity.
+    [[gnu::noinline]] bool willReachTargetWithinAttackRange();
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
