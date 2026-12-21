@@ -14,12 +14,13 @@ EnemyShootAttackExplosives::EnemyShootAttackExplosives(const InitArg& arg)
 
 EnemyShootAttackExplosives::~EnemyShootAttackExplosives() = default;
 
-// NON_MATCHING: pure codegen difference. The compiler keeps the actor's position components in
-// general-purpose registers across the distance check instead of reloading them while the
-// direction vector is built, and assigns the position and parameter-pack temporaries to different
-// stack slots; the position, direction, line-of-sight query and child changes are identical.
+// NON_MATCHING: pure codegen difference. The isEquippedWeaponArrowNockedState1Maybe call, the
+// distance threshold check, the direction vector, the nav mesh query and the child changes all
+// match the original; the compiler keeps the actor's position components in general-purpose
+// registers instead of reloading them while the direction vector is built, and assigns the
+// position and parameter-pack temporaries to different stack slots.
 void EnemyShootAttackExplosives::enter_(ksys::act::ai::InlineParamPack* params) {
-    if (!uking::ai::isEquippedWeaponArrowNocked(mActor, *mWeaponIdx_s)) {
+    if (!uking::ai::isEquippedWeaponArrowNockedState1Maybe(mActor, *mWeaponIdx_s)) {
         EnemyBaseArrowAttack::enter_(params);
         return;
     }
