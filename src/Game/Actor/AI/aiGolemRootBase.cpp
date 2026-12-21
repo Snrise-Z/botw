@@ -42,4 +42,15 @@ void GolemRootBase::loadParams_() {
     getAITreeVariable(&mGolemChemicalController_a, "GolemChemicalController");
 }
 
+void GolemRootBase::changeToReaction() {
+    EnemyRoot::changeToReaction();
+}
+
+void GolemRootBase::changeToNormal() {
+    if (isCurrentChild("水中"))
+        *mIsTrgChangeUnderWaterState_a = true;
+
+    changeChild("通常", nullptr);
+}
+
 }  // namespace uking::ai

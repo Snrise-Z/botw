@@ -215,6 +215,7 @@ target_sources(uking PRIVATE
     System/physParamSet.cpp
     System/physParamSet.h
     System/physPhysicsMemSys.h
+    System/physPhysicsMemSys2.h
     System/physPtrArrayMgr.h
     System/physPhantom.cpp
     System/physPhantom.h

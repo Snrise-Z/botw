@@ -20,6 +20,11 @@
 
 namespace ksys::gfx {
 
+SystemTaskParam::SystemTaskParam()
+    : mParent(nullptr), mHeap(nullptr), mDebugHeap(nullptr), mSystemResource(nullptr),
+      mResource(nullptr), mAppResource(nullptr), mFrameWorkerMgr(nullptr), mEnableDebugHeap(false) {
+}
+
 // NON_MATCHING: the two CreateArg locals are assigned to different stack slots, and the heap-policy
 // initialisation loops use a different peel/unroll and branch form; the instructions and behaviour
 // are otherwise the same.

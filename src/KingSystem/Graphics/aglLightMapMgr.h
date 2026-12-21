@@ -59,6 +59,16 @@ public:
     /// The number of LUTs the light map array of the manager holds.
     static constexpr s32 cLUTNum = 0x20;
 
+    /// State bits of the manager the light maps read. The manager itself uses further bits of the
+    /// same field to track which of its lists and LUTs have to be updated.
+    enum Flag : u16 {
+        /// Render the light maps into an array texture even when none of them has sub light maps.
+        cFlagForceArrayTexture = 1 << 1,
+        /// Every light map renders into its own texture instead of sharing an array texture with
+        /// the sub light maps of the light map it belongs to.
+        cFlagOwnTexture = 1 << 2,
+    };
+
     LightMapMgr();
 
     void initialize(const agl::env::EnvObjBuffer::AllocateArg& arg, const CreateArg& create_arg,
@@ -80,7 +90,10 @@ public:
     TextureSampler mTextureSampler;  // 0x8c8
     /// The LUTs the light maps of the manager can be assigned to.
     LUT mLUTs[cLUTNum];  // 0xa38
-    u8 _2a38[0x3008 - 0x2a38];
+    u8 _2a38[0x2dc0 - 0x2a38];
+    /// The state and the pending update requests of the manager, see Flag.
+    u16 mFlags;  // 0x2dc0
+    u8 _2dc2[0x3008 - 0x2dc2];
 };
 KSYS_CHECK_SIZE_NX150(LightMapMgr, 0x3008);
 
