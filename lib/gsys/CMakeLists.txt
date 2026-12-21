@@ -138,6 +138,7 @@ add_library(gsys OBJECT
   include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSkeletalAnm.h
+  include/gsys/gsysSkeletalAnimBlender.h
   include/gsys/gsysSkeletalAnmSlot.h
   include/gsys/gsysSkeletalAnmType.h
   include/gsys/gsysSnapshotTexture.h
