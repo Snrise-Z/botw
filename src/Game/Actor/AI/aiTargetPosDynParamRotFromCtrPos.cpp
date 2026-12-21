@@ -15,6 +15,10 @@ void TargetPosDynParamRotFromCtrPos::enter_(ksys::act::ai::InlineParamPack* para
     TargetPosDynParamRotFromMyPos::enter_(params);
 }
 
+void TargetPosDynParamRotFromCtrPos::calc_() {
+    TargetPosDynParamRotFromMyPos::calc_();
+}
+
 void TargetPosDynParamRotFromCtrPos::leave_() {
     TargetPosDynParamRotFromMyPos::leave_();
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiEnemyRoot.h"
+#include "Game/Actor/actGolemChemicalController.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -15,6 +16,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    void changeToReaction() override;
+    void changeToNormal() override;
 
 protected:
     // static_param at offset 0x1d8
@@ -57,6 +61,11 @@ protected:
     sead::SafeString mGolemTextureName_m{};
     // aitree_variable at offset 0x2e8
     void* mGolemChemicalController_a{};
+    /// The golem's own chemical part controller; calc_ updates its parts and
+    /// shouldChangeToReaction checks whether any of them has vanished.
+    // 0x2f0
+    uking::act::GolemChemicalController mGolemChemicalController{};
 };
+KSYS_CHECK_SIZE_NX150(GolemRootBase, 0x310);
 
 }  // namespace uking::ai
