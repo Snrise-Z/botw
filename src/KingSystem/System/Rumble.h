@@ -30,6 +30,10 @@ public:
     /// The original is an unnamed nullsub (0x710089b788), so this name is inferred.
     void stopVibration();
 
+    /// Empty hook; its purpose is unknown and the original name is a lambda-like placeholder.
+    /// The body (0x7100897fe4) has not been decompiled yet; only its signature is known.
+    void __auto0(bool a, bool b);
+
 private:
     // Playback state of the controller vibration pattern currently being used.
     class Pattern {

@@ -53,6 +53,10 @@ public:
 
     /// The weapon bonus rate of the player referenced by the accessor (1 if there is no player).
     static f32 getWeaponBonusRate(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// @return the hit slowdown rate of the player referenced by @a accessor, or 1.0 if there is
+    ///         no player.
+    /// The body (0x710084eb70) has not been decompiled yet; only its signature is known.
+    static f32 getHitSlowRate(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Sets the transform of the player referenced by the accessor.
     static void setMtx(const ksys::act::ActorLinkConstDataAccess& accessor,

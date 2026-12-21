@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -28,6 +29,14 @@ bool isPauseMenuPlayer(const Actor* actor);
 
 /// @return whether the actor held by @a accessor is a weapon that is held by something.
 bool isActorHoldingWeaponMaybe(const ActorLinkConstDataAccess& accessor);
+
+/// The result of ActorWeapons::forestGiantStuff: the name of an attack action event and the side
+/// index that was used to select it.
+struct AttackActionEvent {
+    /* 0x00 */ sead::FixedSafeString<32> name;
+    /// The side index the event was selected with; 0 if no event was found.
+    /* 0x38 */ u8 side_index = 0;
+};
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
@@ -80,6 +89,12 @@ public:
 
     /// Deletes the actor of every weapon slot.
     void deleteAllWeapons(BaseProc::DeleteReason reason);
+
+    /// Selects the attack action event of the weapon in slot @a weapon_idx from the owner's
+    /// action script list and writes its name into @a out, taking @a side_index into account when
+    /// it is not -1 (see getNeckSideIndexMatch).
+    /// The body (0x7100efcfe4) has not been decompiled yet; only its signature is known.
+    void forestGiantStuff(AttackActionEvent* out, s32 weapon_idx, s32 side_index);
 
 private:
     /// The number of weapon slots an actor has.

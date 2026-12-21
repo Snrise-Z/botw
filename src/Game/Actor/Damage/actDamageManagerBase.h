@@ -181,4 +181,8 @@ DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
 /// Returns whether the actor accessed by @a accessor has damage flag 16 set at @a level.
 bool checkActorDamageFlag16AtLevel(const ksys::act::ActorLinkConstDataAccess& accessor, s32 level);
 
+/// Returns whether the actor accessed by @a accessor has damage flag 4 set at @a level.
+/// The body (0x71006de73c) has not been decompiled yet; only its signature is known.
+bool checkActorDamageFlag4AtLevel(const ksys::act::ActorLinkConstDataAccess& accessor, s32 level);
+
 }  // namespace uking::act

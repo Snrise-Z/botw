@@ -4,6 +4,12 @@
 #include <gfx/seadColor.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include <xlink2/xlink2HandleSLink.h>
+#include "Game/Actor/System/actMessageReceiver8000033.h"
+#include "Game/Actor/System/actMessageReceiverArrowHitShield.h"
+#include "Game/Actor/System/actMessageReceiverRepairWeapon.h"
+#include "Game/Actor/System/actMessageReceiverWeaponHitNoDamage.h"
+#include "Game/Actor/actDropData.h"
 #include "Game/Actor/actWeaponChemicalEnergy.h"
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/System/VFR.h"
@@ -246,6 +252,13 @@ public:
     /// The body (0x71002ee8b0) has not been decompiled yet; only its signature is known.
     void sendGetWeaponMsgToParentPlayer();
 
+    /// Updates the transform of the attack SLink event from the weapon's rigid body.
+    /// The body (0x71002e5874) has not been decompiled yet; only its signature is known.
+    void updateAttackSLinkTransform();
+    /// Updates the sound parameters of the attack SLink event from the weapon's velocity.
+    /// The body (0x71002e5a60) has not been decompiled yet; only its signature is known.
+    void updateAttackSLinkSound();
+
     /// Computes the scale the weapon is displayed with from the equipment scale of the NPC or
     /// enemy that the weapon is bound to through its model bind info.
     void updateScaleForBoundNpcOrEnemy();
@@ -257,6 +270,40 @@ public:
     void preCalc() override;
     /// Updates the weapon state after the frame's calculations are done.
     void postCalc() override;
+
+    /// Updates the weapon after its sensors have run: updates the chemical element and the
+    /// attack SLink for the weapon's current action.
+    void postSensorCalc() override;
+    /// Emits the attack SLink event that corresponds to @a action_name, or nothing if the
+    /// weapon's parent is not the player.
+    void emitAttackSLink(const sead::SafeString& action_name);
+    /// Updates the attack SLink event and then refreshes the weapon's effects.
+    void refreshEffects() override;
+    /// Adds the weapon's AddLife modifier to the actor's max HP.
+    s32 getMaxHp() override;
+    /// Returns the drop data of the weapon, or null if it cannot drop items.
+    DropData* getDropData() override;
+
+    /// Overrides WeaponBase::equip; clears the drop parent link and flags the weapon for a LOD
+    /// update when the equip succeeds.
+    bool equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name, bool a,
+               bool b) override;
+    /// Overrides WeaponBase::unequip; clears the drop parent link and flags the weapon for a LOD
+    /// update when the unequip succeeds.
+    bool unequip() override;
+    /// Overrides WeaponBase::drop; prepares the drop and then drops the weapon at @a pos.
+    bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d) override;
+
+    /// Stores the drop parameters and updates the weapon's drop state before a drop request is
+    /// applied.
+    void prepareDrop(const sead::Vector3f* pos, bool a, bool b, void* drop_params, bool d);
+
+    /// Removes the weapon's throw rigid body from the world when the weapon has broken.
+    virtual void removePhysicsBodyIfBroken();
+    /// Handles a broken weapon: updates its life and emits the weapon break SLink event.
+    virtual void m252_break();
+    /// Disables or enables the parent-directed lightning energy of the weapon's chemical.
+    void updateNoStrikeLightningFromParent();
 
     /// Writes the weapon's model color and updates the color of the model's calc child.
     void setModelColor(const sead::Color4f& color);
@@ -295,6 +342,9 @@ public:
         ArrowLoading = 0x80,
         /// Set by onReleased() and by the attack code while the weapon was thrown.
         WasThrown = 0x400,
+        /// Set when the weapon's model render options need to be applied; cleared by
+        /// postSensorCalc once they have been.
+        ModelOptionsPendingMaybe = 0x800,
     };
 
     /// Fields in [0xab8, 0xaf8) have not been decompiled yet.
@@ -312,16 +362,34 @@ public:
     /* 0xb38 */ u64 mActionUserData = 0;
     /// Set by setActionRequest() and cleared once the request has been handled.
     /* 0xb40 */ bool mActionPending = false;
-    /// Fields in [0xb41, 0xce0) have not been decompiled yet.
-    u8 _b41[0xce0 - 0xb41];
+    /// Fields in [0xb41, 0xbd0) have not been decompiled yet.
+    u8 _b41[0xbd0 - 0xb41];
+    /// Number of components used to compute the "uk_mimicly_ratio" material parameter.
+    /* 0xbd0 */ u32 mMimiclyCount = 0;
+    /// Scale applied on top of the mimicly component count when computing the
+    /// "uk_mimicly_ratio" material parameter.
+    /* 0xbd4 */ f32 mMimiclyScale = 0.0f;
+    /// Set when the mimicly ratio should be applied to the weapon's model in postSensorCalc.
+    /* 0xbd8 */ bool mMimiclyPending = false;
+    /// Fields in [0xbd9, 0xc20) have not been decompiled yet.
+    u8 _bd9[0xc20 - 0xbd9];
+    /// The attack action for the current frame; -1 when no action is pending.
+    /* 0xc20 */ s32 mAttackAction = -1;
+    /// Fields in [0xc24, 0xce0) have not been decompiled yet.
+    u8 _c24[0xce0 - 0xc24];
     /// Set by requestOpacityFade() and cleared by applyOpacityFadeRequest().
     /* 0xce0 */ bool mOpacityFadeRequested = false;
     /// Fields in [0xce1, 0xcf0) have not been decompiled yet.
     u8 _ce1[0xcf0 - 0xce1];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
     /* 0xcf0 */ s32 mWeaponType = -1;
-    /// Fields in [0xcf4, 0xd38) have not been decompiled yet.
-    u8 _cf4[0x44];
+    /// Fields in [0xcf4, 0xcfc) have not been decompiled yet.
+    u8 _cf4[8];
+    /// Attack flags. Bit 4 is passed to Rumble::__auto0 by postSensorCalc when a hit is
+    /// registered against the weapon's parent.
+    /* 0xcfc */ sead::BitFlag8 mAttackFlags;
+    /// Fields in [0xcfd, 0xd38) have not been decompiled yet.
+    u8 _cfd[0xd38 - 0xcfd];
     /// The chemical energy of the weapon, if it has any; created in prepareInit_.
     /* 0xd38 */ WeaponChemicalEnergy* mChemicalEnergy = nullptr;
     /// Fields in [0xd40, 0xd54) have not been decompiled yet.
@@ -357,17 +425,64 @@ public:
     /// Hold offset change flags; bit 0 is returned by hasHoldOffsetChanged(). Cleared by
     /// postCalc() once the hold offset change has been applied.
     /* 0xe52 */ u16 mHoldOffsetChangeFlags = 0;
-    /// Fields in [0xe54, 0xf73) have not been decompiled yet.
-    u8 _e54[0xf73 - 0xe54];
+    /// Fields in [0xe54, 0xe78) have not been decompiled yet.
+    u8 _e54[0xe78 - 0xe54];
+    /// Receives the weapon repair message; its payload is the weapon to repair.
+    /* 0xe78 */ MessageReceiverRepairWeapon mRepairWeaponReceiver;
+    /// Receives message 0x08000033.
+    /* 0xeb0 */ MessageReceiver8000033 mSomeReceiver;
+    /// Receives the "weapon hit but dealt no damage" message.
+    /* 0xee8 */ MessageReceiverWeaponHitNoDamage mWeaponHitNoDamageReceiver;
+    /// Receives the "arrow hit the shield" message.
+    /* 0xf20 */ MessageReceiverArrowHitShield mArrowHitShieldReceiver;
+    /// Cleared at the start of every postSensorCalc; never set to a non-zero value by any
+    /// decompiled function, so its purpose is unknown.
+    /* 0xf58 */ u16 mResetFlags = 0;
+    /// Fields in [0xf5a, 0xf60) have not been decompiled yet.
+    u8 _f5a[0xf60 - 0xf5a];
+    /// The link to the weapon's parent at the time the drop was prepared; cleared when the
+    /// weapon is equipped or unequipped.
+    /* 0xf60 */ ksys::act::BaseProcLink mDropParentLink;
+    /// Fields in [0xf70, 0xf73) have not been decompiled yet.
+    u8 _f70[0xf73 - 0xf70];
     /// Set by onHolderDeleteRequested(); while it is set the weapon's calculations and model
     /// state updates are skipped.
     /* 0xf73 */ bool mHolderDeleted = false;
-    /// Fields in [0xf74, 0xfe0) have not been decompiled yet.
-    u8 _f74[0xfe0 - 0xf74];
+    /// Fields in [0xf74, 0xf90) have not been decompiled yet.
+    u8 _f74[0xf90 - 0xf74];
+    /// The drop data of the weapon, or null if the weapon cannot drop items.
+    /* 0xf90 */ DropData* mDropData = nullptr;
+    /// The modifiers applied to the weapon (attack up, durability up, ...).
+    /* 0xf98 */ WeaponModifierInfo mWeaponModifierInfo;
+    /// Fields in [0xfa0, 0xfca) have not been decompiled yet.
+    u8 _fa0[0xfca - 0xfa0];
+    /// Cleared at the start of every postSensorCalc; read by doAttackMaybe. Never set to a
+    /// non-zero value by any decompiled function, so its purpose is unknown.
+    /* 0xfca */ bool mPostSensorFlags = false;
+    /// Fields in [0xfcb, 0xfd0) have not been decompiled yet.
+    u8 _fcb[0xfd0 - 0xfcb];
+    /// The rigid body used by the weapon while it is thrown.
+    /* 0xfd0 */ ksys::phys::RigidBody* mThrowRigidBody = nullptr;
+    /// Fields in [0xfd8, 0xfe0) have not been decompiled yet.
+    u8 _fd8[0xfe0 - 0xfd8];
     /// The set of cloth reactions driven by the weapon's state.
     /* 0xfe0 */ ClothReactionUnit* mClothReactionUnit = nullptr;
-    /// Fields in [0xfe8, 0x102c) have not been decompiled yet.
-    u8 _fe8[0x102c - 0xfe8];
+    /// Fields in [0xfe8, 0xfec) have not been decompiled yet.
+    u8 _fe8[0xfec - 0xfe8];
+    /// The weapon's speed at the end of the previous frame, used to update the attack SLink.
+    /* 0xfec */ f32 mLastSpeed = 0.0f;
+    /// The SLink event that was emitted for the weapon's most recent attack.
+    /* 0xff0 */ xlink2::HandleSLink mAttackSLink;
+    /// The weapon's size category (1 = small, 2 = middle, 3 = large).
+    /* 0x1000 */ s32 mWeaponSize = 0;
+    /// Random value in [-1, 1) used to vary the attack SLink.
+    /* 0x1004 */ f32 mAttackSLinkRandom = 0.0f;
+    /// Fields in [0x1008, 0x1014) have not been decompiled yet.
+    u8 _1008[0x1014 - 0x1008];
+    /// Counter of the frames since an arrow hit the weapon while it was held by the player.
+    /* 0x1014 */ u8 mArrowHitShieldFrameCount = 0;
+    /// Fields in [0x1015, 0x102c) have not been decompiled yet.
+    u8 _1015[0x102c - 0x1015];
     /// Lerp rate used when the scale is interpolated towards the holder's equipment scale.
     /* 0x102c */ f32 mScaleLerpRate = 0.0f;
     /// Fields in [0x1030, 0x1038) have not been decompiled yet.

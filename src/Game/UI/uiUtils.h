@@ -216,6 +216,10 @@ act::Player* getPlayerActor(act::Player* player);
 /// The body (0x7100a26bac) has not been decompiled yet; only its signature is known.
 bool getRuntimeTipFlag(s32 index);
 
+/// Shows the runtime tip with the given @a id, unless it is already shown.
+/// The body (0x7100a95d04) has not been decompiled yet; only its signature is known.
+void showRuntimeTip(s32 id);
+
 /// @return the value of the control guide game-data flag with the given index.
 /// The body (0x71010a7c00) has not been decompiled yet; only its signature is known.
 bool getControlGuideFlag(s32 index);

@@ -79,11 +79,11 @@ bool WeaponBase::hasParamMaybe(const sead::SafeString& name) {
 }
 
 void WeaponBase::setEquipFlagMaybe(bool on) {
-    mFlags.changeBit(0, on);
+    mFlags.changeBit(Flag::IsEquipped, on);
 }
 
 bool WeaponBase::isEquipFlagSetMaybe() {
-    return mFlags.isOnBit(0);
+    return mFlags.isOnBit(Flag::IsEquipped);
 }
 
 bool WeaponBase::isMagneGrabbed() {
