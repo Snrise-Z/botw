@@ -301,6 +301,15 @@ void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f3
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
+/// Resets the forced LOD state used for enemy sight checks.
+/// The body (0x71005e21e8) has not been decompiled yet; only its signature is known.
+void resetEnemyLODCount(ksys::act::Actor* actor);
+
+/// Returns whether the enemy is forced to stay in the tired state because it cannot see its
+/// target (used to drop chase actions while LOD forces the actor to look elsewhere).
+/// The body (0x71005e2068) has not been decompiled yet; only its signature is known.
+bool isEnemyForceTiredNoSightLOD(ksys::act::Actor* actor);
+
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
 void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
@@ -725,6 +734,16 @@ void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 an
 /// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
 void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys::act::Actor* actor,
                                       const sead::Vector3f* dir, f32 ratio);
+
+/// Computes the velocity needed to jump from @a actor's position to @a target_pos under a gravity
+/// of @a gravity (in distance per frame squared) for a jump that reaches @a jump_height. The
+/// velocity is written to @a out_velocity (without a vertical component) and the number of frames
+/// the jump takes is written to @a out_time when it is not null. Returns whether the jump could
+/// be calculated.
+/// The body (0x71005df66c) has not been decompiled yet; only its signature is known.
+bool calcJumpVelocityToPos(sead::Vector3f* out_velocity, ksys::act::Actor* actor,
+                           const sead::Vector3f* target_pos, f32* out_time, f32 jump_height,
+                           f32 gravity);
 
 /// Returns whether the actor referenced by @a accessor has an attack rigid body with attack info.
 /// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.

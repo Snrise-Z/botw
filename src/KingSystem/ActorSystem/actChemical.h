@@ -33,6 +33,9 @@ enum class ElementState : u8 {
 enum ElementFlag : u8 {
     /// Set while the element is active; set or cleared by Chemical::setElementActiveMaybe.
     ElementFlag_Active = 1 << 0,
+    /// Set while the element is immune to the chemical status effects; toggled by
+    /// Chemical::setImmune and modelled as chm::Object::setImmune as well.
+    ElementFlag_Immune = 1 << 1,
     /// Set while the element energy is suppressed: the element energy and energy density are
     /// cleared and the element level is not updated. Read by ChemicalEnemyRoot::isColorASDepleted,
     /// ChemicalAttack and LastBossThunderAppear.
@@ -108,6 +111,16 @@ public:
     /// setElementPowerEnabled by the chemical power helpers.
     /// The body (0x7100d90c2c) has not been decompiled yet; only its signature is known.
     void setElementActiveMaybe(bool active);
+
+    /// Sets or clears ElementFlag_Immune. GuardianMini2ndBattleAttack and CommonDamageStatus
+    /// toggle it together with setElementActiveMaybe and setElementEnergyDisabled.
+    /// The body (0x7100d90cd8) has not been decompiled yet; only its signature is known.
+    void setImmune(bool immune);
+
+    /// Sets or clears ElementFlag_EnergyDisabled and zeroes the remaining element energy, its
+    /// density and the element level.
+    /// The body (0x7100d90d7c) has not been decompiled yet; only its signature is known.
+    void setElementEnergyDisabled(bool disabled);
 
     /// Sets or clears bit 7 of mFlags. CombatActor::preCalc and Weapon::preCalc use it to report
     /// whether the element is currently used for guarding.
