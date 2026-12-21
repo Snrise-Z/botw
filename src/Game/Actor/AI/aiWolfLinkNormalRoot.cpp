@@ -1,6 +1,21 @@
 #include "Game/Actor/AI/aiWolfLinkNormalRoot.h"
 
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::ai {
+
+WolfLinkNormalRoot::MessageReceiver::~MessageReceiver() = default;
+
+bool WolfLinkNormalRoot::MessageReceiver::receive(const ksys::Message& message) {
+    if (message.getType().value != 0)
+        return false;
+
+    mReceived = true;
+    mSource = message.getSource();
+    return true;
+}
+
+void WolfLinkNormalRoot::MessageReceiver::resetPayload() {}
 
 WolfLinkNormalRoot::WolfLinkNormalRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
