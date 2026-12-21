@@ -28,6 +28,7 @@ class BaseProc;
 class BaseProcAccessor;
 class BaseProcHandle;
 class BaseProcLink;
+class BoneControlSpine;
 class DamageCallback;
 namespace ai {
 class ActionBase;
@@ -345,6 +346,10 @@ bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallba
 
 /// Registers @a callback for the damage event @a event_id on @a actor.
 void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
+
+/// Returns the actor's spine bone control, or nullptr if the actor has no bone control.
+/// The body (0x71005db0ec) has not been decompiled yet; only its signature is known.
+ksys::act::BoneControlSpine* getActorBoneControlSpine(ksys::act::Actor* actor);
 
 /// Loads the four part parameters of the part at @a index into @a params, which points to four
 /// consecutive strings ("PartsKey%d", "RigidBodyName%d", "EntitySensorName%d" and
