@@ -113,15 +113,17 @@ enum class PanicReason {
 
 class ProductReporter {
 public:
-    ProductReporter() = default;
+    ProductReporter() : mSlot{this, &ProductReporter::initGameDataIterators} {}
     virtual ~ProductReporter();
 
     void init(sead::Heap* heap);
     void initGameDataIterators();
+    void initGameDataIterators(gdt::Manager::ReinitEvent* event);
     void terminate();
 
     static bool getSomeBool();
     bool isEnabled() const;
+    void setEnabled(bool enabled) { mEnabled = enabled; }
 
     sead::BitFlag32 getPanicReasons() const { return mPanicReasons; }
     void addPanicReason(PanicReason reason) { mPanicReasons.setBit(int(reason)); }
@@ -159,9 +161,9 @@ public:
         }
 
     private:
-        void* mBuffer;
-        u64 mBufferCapacity;
-        u32 mBufferLength;
+        void* mBuffer = nullptr;
+        u64 mBufferCapacity = 0;
+        u32 mBufferLength = 0;
     };
 
     sead::Heap* getHeap() const { return mHeap; }
@@ -177,24 +179,24 @@ public:
     gdt::FlagHandle getGameDataHandle(PlayReportKey key) const { return mGameDataHandles[key]; }
 
 private:
-    sead::BitFlag32 mPanicReasons;
+    sead::BitFlag32 mPanicReasons = 0;
 
     Container mContainer1;
     Container mContainer2;
     Container mContainer3;
     Container mContainer4;
 
-    f32 mNinetyTickTimer;
-    f32 mIncrementWorkTimesTimer;
-    f32 mCameraIdleTimer;
+    f32 mNinetyTickTimer = 0;
+    f32 mIncrementWorkTimesTimer = 0;
+    f32 mCameraIdleTimer = 0;
 
-    sead::Vector3f mPos;
+    sead::Vector3f mPos = sead::Vector3f::zero;
     sead::Heap* mHeap;
-    bool mIsInitalized;
-    bool mEnabled;
-    u32 mCtrlMode;  // TODO: very likely an enum member
-    PlayerTrackReporter* mPlayerTrackReporter;
-    sead::SafeArray<gdt::FlagHandle, PlayReportKey::size()> mGameDataHandles;
+    bool mIsInitalized = false;
+    bool mEnabled = false;
+    u32 mCtrlMode = 0;  // TODO: very likely an enum member
+    PlayerTrackReporter* mPlayerTrackReporter = nullptr;
+    sead::SafeArray<gdt::FlagHandle, PlayReportKey::size()> mGameDataHandles{};
     gdt::Manager::ReinitSignal::Slot mSlot;
 };
 
