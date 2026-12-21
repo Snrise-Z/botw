@@ -15,6 +15,8 @@ namespace ksys::gfx {
 /// The arguments used to create the gsys system task. The game framework fills them in while it
 /// initialises the application.
 struct SystemTaskParam {
+    SystemTaskParam();
+
     sead::TaskBase* mParent;            // 0x00
     sead::Heap* mHeap;                  // 0x08
     sead::Heap* mDebugHeap;             // 0x10
