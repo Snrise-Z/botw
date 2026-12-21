@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadFreeList.h>
 #include <container/seadObjList.h>
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
@@ -41,6 +42,9 @@ class MapMarkerYunBo;
 /// of type 2 or 2B was found.
 bool findNearestMapIconType2Or2B(const sead::Vector3f& pos, sead::Vector3f* out_pos,
                                  bool* out_found, f32 radius);
+
+/// Set while a second tower was activated without the Sheikah Sensor having been obtained.
+extern bool sIsSecondTowerActivatedWithoutSensor __attribute__((visibility("hidden")));
 
 /// Manages the map app's data: markers, actor icons and the state of the map itself.
 /// Not decompiled yet; only the members used by other decompiled code are declared here.
@@ -105,6 +109,14 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(DemoSequence, 0x888);
 
+    /// A point guide icon that is queued to be shown on the map. The icon's position is copied
+    /// into the pooled entry; the trailing word is not read by decompiled code yet.
+    struct PointGuideIcon {
+        sead::Vector3f mPos;  // 0x00
+        u32 mField;           // 0x0c
+    };
+    KSYS_CHECK_SIZE_NX150(PointGuideIcon, 0x10);
+
     /// The activation state of a Sheikah tower.
     class TowerInfo {
     public:
@@ -147,6 +159,30 @@ public:
 
     /// Releases the marker buffers of every icon type.
     void freeMapMarkerBuffers();
+
+    /// Recomputes the tower activation mask from the game data.
+    void updateActivatedTowerMask();
+
+    /// Resets the actor links of the Guardian icons and the lists of visible and focused ones.
+    void resetMapIconActorsAndLists();
+
+    /// @return whether the map can currently be scrolled.
+    bool isMapScrollEnabledMaybe() const;
+
+    /// Stops scrolling the map to the marker that was just placed.
+    void cancelMarkerPlacedFocus();
+
+    /// Binds the Guardian icons to the Guardian actors of the current stage.
+    void bindPlacementActorIcons();
+
+    /// Clears the focus flags of every Guardian icon.
+    void clearMapIconFlags();
+
+    /// Updates the tower area of the player's icon and the visibility of the Guardian icons.
+    void updateIconTowerAreas();
+
+    /// Resets the running map demo step and its timer.
+    void resetMapDemoStep();
 
     /// Places the map icon of @a type at @a pos.
     void placeIconByTypeAtPos(s32 type, const sead::Vector3f& pos);
@@ -257,7 +293,11 @@ public:
 
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0x30 - 0x28];  // 0x28
+
+    /// Whether the map data (markers and icons) is ready to be used. Set while a stage is being
+    /// reset and cleared when the stage is unloaded.
+    bool mIsMapReady = false;  // 0x28
+    u8 _29[0x30 - 0x29];       // 0x29
 
     /// The activation state of every Sheikah tower, in tower order.
     sead::SafeArray<TowerInfo, 15> mTowers;  // 0x30
@@ -332,7 +372,16 @@ public:
     /// The challenge marker whose icon is currently focused; reset together with the challenge
     /// marker buffers (no decompiled function reads it yet).
     MapMarker* mChallengeMarker;  // 0x3a0
-    u8 _3a8[0x448 - 0x3a8];       // 0x3a8
+
+    /// Whether the positions of the point guide icons changed and the icons have to be refreshed.
+    bool mPointGuideIconsChanged = false;  // 0x3a8
+    u8 _3a9[0x3b0 - 0x3a9];                // 0x3a9
+
+    /// The point guide icons that are currently queued to be shown on the map.
+    sead::PtrArray<PointGuideIcon> mPointGuideIcons;  // 0x3b0
+    /// The free list the queued point guide icons are recycled through.
+    sead::FreeList mPointGuideIconFreeList;  // 0x3c0
+    u8 _3d0[0x448 - 0x3d0];                  // 0x3d0
 
     /// The markers of the point guides set by game data.
     sead::PtrArray<MapMarkerPointGuide> mPointGuideMarkers;  // 0x448
@@ -411,7 +460,14 @@ public:
     s32 mCurrentMapArea;      // 0x6e4
     s32 mMapAreaChangeTimer;  // 0x6e8
 
-    u8 _6ec[0x800 - 0x6ec];
+    /// Whether a marker that was just placed is focused and the map should scroll to it once the
+    /// timer below ends.
+    bool mMarkerPlacedFocusActive = false;  // 0x6ec
+    u8 _6ed[0x6f0 - 0x6ed];                 // 0x6ed
+
+    /// Counts down until the map scrolls to the newly placed marker.
+    DurationTimer mMarkerPlacedFocusTimer;  // 0x6f0
+    u8 _708[0x800 - 0x708];                 // 0x708
 
     s32 mMapMode;  // 0x800
 
@@ -419,7 +475,14 @@ public:
 
     s32 mMapScrollEnabled;  // 0x848
 
-    u8 _84c[0x8f8 - 0x84c];  // 0x84c
+    u8 _84c[0x8f0 - 0x84c];  // 0x84c
+
+    /// Whether the DRC (Wii U GamePad) map app is active.
+    bool mDrcAppFlag;  // 0x8f0
+    /// The value of mDrcAppFlag before the last change.
+    bool mPrevDrcAppFlag;  // 0x8f1
+
+    u8 _8f2[0x8f8 - 0x8f2];  // 0x8f2
 
     /// The names of the map demo steps.
     DemoStepNameTable mDemoStepNames;  // 0x8f8
@@ -450,7 +513,14 @@ public:
 
     s32 mSheikSensorSearchMode;  // 0x38a8
 
-    u8 _38ac[0x3920 - 0x38ac];
+    u8 _38ac[0x38d8 - 0x38ac];  // 0x38ac
+
+    /// Whether the Sheikah Sensor search is enabled.
+    bool mSheikSensorSearchEnabled;  // 0x38d8
+    /// The value of mSheikSensorSearchEnabled before the last change.
+    bool mPrevSheikSensorSearchEnabled;  // 0x38d9
+
+    u8 _38da[0x3920 - 0x38da];
 };
 KSYS_CHECK_SIZE_NX150(MapAppDataMgr, 0x3920);
 
