@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isTargetInAttackAngle() override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x90
     const int* mWeaponIdx_s{};
     // static_param at offset 0x98
@@ -26,5 +30,6 @@ protected:
     // static_param at offset 0xa8
     const float* mAttackFar_s{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyBattleWithAreaCheck, 0xb0);
 
 }  // namespace uking::ai

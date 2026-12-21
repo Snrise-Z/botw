@@ -15,10 +15,16 @@ class RenderInfo;
 /// declared here with just the layout and interface the decompiled callers need.
 class DrawMethod : public sead::IDisposer {
 public:
+    /// Flags of mFlags.
+    enum Flag : s32 {
+        /// The callback of the draw method is run by Layer::drawRenderStep_.
+        Flag_Enabled = 1 << 0,
+    };
+
     DrawMethod() {
         mType = 0;
         mPriority = 0;
-        mFlags = 1;
+        mFlags = Flag_Enabled;
     }
     virtual ~DrawMethod();
 
@@ -35,8 +41,9 @@ public:
     u8 mCallback[0x20];  // 0x3c
 
     /// The callback as the delegate object it was created as.
-    sead::IDelegate1<const RenderInfo&>& getCallback() {
-        return *reinterpret_cast<sead::IDelegate1<const RenderInfo&>*>(mCallback);
+    sead::IDelegate1<const RenderInfo&>& getCallback() const {
+        return *const_cast<sead::IDelegate1<const RenderInfo&>*>(
+            reinterpret_cast<const sead::IDelegate1<const RenderInfo&>*>(mCallback));
     }
 };
 

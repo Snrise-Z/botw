@@ -6,6 +6,10 @@ ForkASPlayBase::ForkASPlayBase(const InitArg& arg) : ksys::act::ai::Action(arg) 
 
 ForkASPlayBase::~ForkASPlayBase() = default;
 
+const char* ForkASPlayBase::getASName() {
+    return nullptr;
+}
+
 bool ForkASPlayBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
