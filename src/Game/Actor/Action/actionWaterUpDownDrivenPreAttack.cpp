@@ -11,10 +11,13 @@ namespace uking::action {
 WaterUpDownDrivenPreAttack::WaterUpDownDrivenPreAttack(const InitArg& arg)
     : WaterUpDownAnmDrivenMove(arg) {}
 
-// NON_MATCHING: the complete-object destructor stores the derived vtable pointer before calling the
-// base destructor; the compiler elides that store as dead, turning the destructor into a tail call
-// to the base class's destructor. The behaviour is identical, only the code size differs.
-WaterUpDownDrivenPreAttack::~WaterUpDownDrivenPreAttack() = default;
+WaterUpDownDrivenPreAttack::~WaterUpDownDrivenPreAttack() {
+#ifdef MATCHING_HACK_NX_CLANG
+    // Keeps the destructor from being folded into the base destructor, which would drop the store
+    // of this class's vtable pointer.
+    asm("");
+#endif
+}
 
 bool WaterUpDownDrivenPreAttack::init_(sead::Heap* heap) {
     return WaterUpDownAnmDrivenMove::init_(heap);
