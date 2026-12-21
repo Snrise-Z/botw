@@ -628,6 +628,10 @@ void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, 
 bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 angular_speed_max,
               f32 max_angle);
 
+/// Sets @a body's linear velocity to @a velocity, which is a distance per frame.
+/// The body (0x7100ee6268) has not been decompiled yet; only its signature is known.
+void setRigidBodyFrameVelocity(ksys::phys::RigidBody* body, const sead::Vector3f& velocity);
+
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
 /// The body (0x7100e7f6fc) has not been decompiled yet; only its signature is known.
@@ -811,6 +815,14 @@ void setBodyContactLayerSensorNoHit(ksys::phys::RigidBody* body,
 /// Removes the attack rigid body @a body from the physics world if it is in it.
 /// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
+
+/// Adds every attack rigid body of @a actor to the physics world.
+/// The body (0x7100729ea8) has not been decompiled yet; only its signature is known.
+void addAllAttackRigidBodiesToWorld(ksys::act::Actor* actor);
+
+/// Removes every attack rigid body of @a actor from the physics world.
+/// The body (0x7100729f34) has not been decompiled yet; only its signature is known.
+void removeAllAttackRigidBodiesFromWorld(ksys::act::Actor* actor);
 
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
 /// @a mtx if it is non-null.
