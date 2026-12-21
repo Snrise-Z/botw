@@ -1,12 +1,26 @@
 #pragma once
 
 #include <container/seadPtrArray.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::map {
 
 class Object;
+
+/// How checkContainsObjWithName() compares the unit config name of an object against the string it
+/// is given.
+enum class NameMatchType : s32 {
+    /// The names must be equal.
+    Equal = 0,
+    /// The name must contain the string.
+    Contains = 1,
+    /// The name must start with the string.
+    StartsWith = 2,
+    /// The name must end with the string.
+    EndsWith = 3,
+};
 
 /// A group of objects that are spawned and deleted together (a "SyncLink" group).
 class GenGroup {
@@ -16,6 +30,11 @@ public:
 
     /// Returns true if no object in the group has the given object id.
     bool hasNoObjectWithId(const s16* id) const;
+
+    /// Returns whether the unit config name of any object in the group matches @a name according
+    /// to @a match_type.
+    /// The body (0x7100d51ad0) has not been decompiled yet; only its signature is known.
+    bool checkContainsObjWithName(const sead::SafeString& name, NameMatchType* match_type) const;
     /// Sets or clears the hard-mode flag bit at @a flag on every object in the group.
     void changeHardModeFlag(const u32& flag, bool on);
 
