@@ -335,6 +335,14 @@ const sead::Vector3f& getField44C_Vec3(const ActorLinkConstDataAccess& accessor)
 /// Returns the accessed actor's field at 0x460, or the zero vector if there is no actor.
 const sead::Vector3f& getField458_Vec3(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the accessed actor's field at 0x448, or the zero vector if there is no actor.
+/// The body (0x7100d108d0) has not been decompiled yet; only its signature is known.
+const sead::Vector3f& getField440_Vec3(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the accessed actor's field at 0x490, or 0 if there is no actor.
+/// The body (0x7100d10a08) has not been decompiled yet; only its signature is known.
+f32 getField488(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 

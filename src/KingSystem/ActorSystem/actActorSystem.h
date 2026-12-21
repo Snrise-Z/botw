@@ -31,6 +31,7 @@ class ActorSystem {
 public:
     void onBaseProcMgrCalc();
     void handleActorCreateFailure();
+    void allocEmergencyHeap(sead::Heap* heap);
 
     Actor* getPlayer();
     bool getPlayer(ActorLinkConstDataAccess* accessor);
@@ -56,6 +57,9 @@ public:
         mRadarMgrInvoker = invoker;
         mRadarMgrInvoker3 = invoker3;
     }
+
+    /// Submits the registered auto placement invoker as a worker support thread request.
+    void submitReqCallAutoPlacementMgrFn();
 
     /// Invokes the registered auto placement callback.
     void invokeAutoPlacementMgrInvoker3();
