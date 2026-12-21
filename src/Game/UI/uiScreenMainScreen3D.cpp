@@ -1185,4 +1185,104 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
     }
 }
 
+void ScreenMainScreen3D::updateForCameraMode() {
+    if (!isAppCameraModeActiveMaybe())
+        return;
+
+    if (mMainStaminaGauge.mLayout && mMainStaminaGauge.mLayout->mAnimState == 3)
+        mMainStaminaGauge.closeAndResetLayout();
+    if (mExtraStaminaGauge.mLayout && mExtraStaminaGauge.mLayout->mAnimState == 3)
+        mExtraStaminaGauge.closeAndResetLayout();
+}
+
+void ScreenMainScreen3D::updateWeaponCompareIcon(
+    const ksys::act::ActorLinkConstDataAccess& accessor) {
+    mUpdateWeaponCompareIcon = false;
+
+    if (!mNpcNameColorAnimator)
+        return;
+
+    // Only weapons can be compared with the equipped item.
+    if (!accessor.isWeaponProfile()) {
+        mNpcNameColorAnimator->StopAtMin();
+        return;
+    }
+
+    ksys::act::ActorLinkConstDataAccess access;
+    access.acquireActor(accessor);
+    if (access.hasProc()) {
+        auto* mgr = PauseMenuDataMgr::instance();
+        const PouchItemType type = PauseMenuDataMgr::getType(access.getName(), nullptr);
+        const PouchItem* item = mgr->getEquippedItem(type);
+        if (item && item->isInInventory()) {
+            const s32 new_power = getWeaponEffectiveAttackPower(item);
+            const s32 equipped_power = getWeaponStatValueForUi(access, type);
+
+            // The "Color" animation of the NPC name part holds one frame per comparison result.
+            f32 frame;
+            if (new_power == equipped_power)
+                frame = 3.0f;
+            else if (new_power < equipped_power)
+                frame = 1.0f;
+            else if (new_power > equipped_power)
+                frame = 2.0f;
+            else
+                frame = 0.0f;
+            mNpcNameColorAnimator->Stop(frame);
+            return;
+        }
+    }
+
+    mNpcNameColorAnimator->StopAtMin();
+}
+
+bool ScreenMainScreen3D::handleDirectMessage() {
+    return false;
+}
+
+bool ScreenMainScreen3D::handleBrokerMessage() {
+    return true;
+}
+
+// NON_MATCHING: every call, condition and value of the original is present and the same position
+// is returned. Only the code generation differs: our build keeps the player's position in the
+// registers that the original uses for the camera's position, evaluates the two vector products
+// of the camera offset in the other order and therefore selects the final height with a
+// conditional move instead of the original's branch.
+sead::Vector3f ScreenMainScreen3D::getStaminaGaugeAnchorWorldPos() {
+    act::PlayerBase* player = act::PlayerInfo::instance()->getPlayer();
+    if (!player)
+        return sead::Vector3f::zero;
+
+    const sead::Vector3f player_pos = player->getMtx().getTranslation();
+
+    // The anchor sits 1.8 units above the player's position, or only 1.05 units while the player
+    // is riding a horse; the lower offset is used once the player has been riding for two frames.
+    f32 y_offset = 1.8f;
+    if (mExtraStaminaGauge.mWasRidingHorse && player->isRidingHorse())
+        y_offset = 1.05f;
+    mExtraStaminaGauge.mWasRidingHorse = player->isRidingHorse();
+
+    // Once the extra stamina wheel has been built, the anchor follows the camera instead of the
+    // player: it moves back and to the side of the camera along the camera's look and right
+    // vectors. The up vector is multiplied by zero and therefore has no effect on the anchor.
+    sead::Vector3f pos = player_pos;
+    if (mExtraStaminaGauge.mGaugeRadius > 0.0f) {
+        sead::LookAtCamera* camera = mProjectionCamera;
+        const sead::Vector3f camera_pos = camera->getPos();
+        sead::Vector3f look = sead::Vector3f::zero;
+        sead::Vector3f right = sead::Vector3f::zero;
+        sead::Vector3f up = sead::Vector3f::zero;
+        camera->getLookVectorByMatrix(&look);
+        camera->getRightVectorByMatrix(&right);
+        camera->getUpVectorByMatrix(&up);
+        pos = right * -0.05f - look * 5.0f + up * 0.0f + camera_pos;
+    }
+
+    if (mExtraStaminaGauge.mGaugeRadius < 0.5f)
+        pos.y = player_pos.y + y_offset;
+
+    return pos;
+}
+
 }  // namespace uking::ui
