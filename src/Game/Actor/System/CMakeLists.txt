@@ -21,6 +21,7 @@ target_sources(uking PRIVATE
     actAttentionBinder.cpp
     actAttentionBinder.h
     actBodyHit.h
+    actActorBodyHitList.h
     actHitInfoBaseMaybe.h
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp

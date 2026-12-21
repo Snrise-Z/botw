@@ -6,6 +6,8 @@ SunazarashiRoot::SunazarashiRoot(const InitArg& arg) : PreyRoot(arg) {}
 
 SunazarashiRoot::~SunazarashiRoot() = default;
 
+SunazarashiRoot::AttentionBinder::~AttentionBinder() = default;
+
 bool SunazarashiRoot::init_(sead::Heap* heap) {
     return PreyRoot::init_(heap);
 }

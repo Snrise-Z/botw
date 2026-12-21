@@ -109,6 +109,10 @@ public:
     /// The body (0x7100f5edd8) has not been decompiled yet; only its signature is known.
     void setSpeedScale(f32 scale);
 
+    /// Sets the scale applied to the velocity requested with setRequestedVelocity().
+    /// The body (0x7100f5ede0) has not been decompiled yet; only its signature is known.
+    void setVelocityScale(f32 scale);
+
     /// Returns the speed previously set with setSpeed().
     /// The body (0x7100f5ef00) has not been decompiled yet; only its signature is known.
     f32 getSpeed() const;
