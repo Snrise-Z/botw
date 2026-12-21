@@ -63,7 +63,15 @@ public:
     /* 0x15b0 */ GuardianMoveBase* mMoveController = nullptr;
 
 private:
-    /* 0x15b8 */ u8 _15b8[0x1950 - 0x15b8];
+    /* 0x15b8 */ u8 _15b8[0x18fc - 0x15b8];
+
+public:
+    /// Squared distance between the chase target's position and the Guardian's home position.
+    /// Filled in by Guardian::updateHomeAndTargetDistSq.
+    /* 0x18fc */ f32 mTargetToHomeDistSq;
+
+private:
+    /* 0x1900 */ u8 _1900[0x1950 - 0x1900];
 };
 KSYS_CHECK_SIZE_NX150(Guardian, 0x1950);
 

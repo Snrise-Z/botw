@@ -8,9 +8,12 @@ namespace uking::action {
 GuardianMiniGuardBattleWalk::GuardianMiniGuardBattleWalk(const InitArg& arg)
     : BattleCloseWalk(arg) {}
 
-// NON_MATCHING: the compiler aliases the complete-object destructor to the base object
-// destructor, so the vtable pointer is not written; the object is destroyed identically.
-GuardianMiniGuardBattleWalk::~GuardianMiniGuardBattleWalk() = default;
+// The compiler would otherwise alias the complete-object destructor to the base object
+// destructor, because this destructor has no work of its own; the barrier keeps the original's
+// vtable-pointer store.
+GuardianMiniGuardBattleWalk::~GuardianMiniGuardBattleWalk() {
+    asm("");
+}
 
 void GuardianMiniGuardBattleWalk::enter_(ksys::act::ai::InlineParamPack* params) {
     BattleCloseWalk::enter_(params);
