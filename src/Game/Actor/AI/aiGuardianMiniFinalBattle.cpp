@@ -182,9 +182,6 @@ void GuardianMiniFinalBattle::playFinalModeColorAS() {
         as_list->startAnimationMaybe(-1.0f, -1.0f, "FinalModeColor", 0, 2, true);
 }
 
-// NON_MATCHING: pure codegen difference. The compiler reuses the stack slot of the first child
-// name temporary for the second one, which shrinks the frame by 16 bytes; the computed damage
-// type and both isCurrentChild calls are identical.
 void GuardianMiniFinalBattle::DamageCallbackA::call(u32* damage, s32* impulse, u32* min_damage,
                                                     u32* reaction_type, u32* damage_type,
                                                     u64 damage_info) {
@@ -192,37 +189,22 @@ void GuardianMiniFinalBattle::DamageCallbackA::call(u32* damage, s32* impulse, u
     if (*damage_type == static_cast<u32>(-1))
         return;
 
-    u32 type;
-    if (!mOwner)
-        type = 2;
-    else if (mOwner->isCurrentChild("戦闘予兆点滅"))
-        type = 1;
-    else
-        type = mOwner->isCurrentChild("戦闘攻撃") ? 1 : 2;
-
-    *damage_type = type;
+    const bool is_battle_sign =
+        mOwner && (mOwner->isCurrentChild("戦闘予兆点滅") || mOwner->isCurrentChild("戦闘攻撃"));
+    *damage_type = is_battle_sign ? 1 : 2;
 }
 
-// NON_MATCHING: pure codegen difference. The compiler reuses the stack slot of the first child
-// name temporary for the second one, which shrinks the frame by 16 bytes; the cleared minimum
-// damage, the computed damage type and both isCurrentChild calls are identical.
 void GuardianMiniFinalBattle::DamageCallbackB::call(u32* damage, s32* impulse, u32* min_damage,
                                                     u32* reaction_type, u32* damage_type,
                                                     u64 damage_info) {
     if (*reaction_type - 9 > 2)
         return;
 
-    *min_damage = 0;
+    *impulse = 0;
 
-    u32 type;
-    if (!mOwner)
-        type = 2;
-    else if (mOwner->isCurrentChild("戦闘予兆点滅"))
-        type = 1;
-    else
-        type = mOwner->isCurrentChild("戦闘攻撃") ? 1 : 2;
-
-    *damage_type = type;
+    const bool is_battle_sign =
+        mOwner && (mOwner->isCurrentChild("戦闘予兆点滅") || mOwner->isCurrentChild("戦闘攻撃"));
+    *damage_type = is_battle_sign ? 1 : 2;
 }
 
 }  // namespace uking::ai

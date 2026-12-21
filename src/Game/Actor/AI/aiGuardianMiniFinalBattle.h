@@ -24,8 +24,8 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(DamageCallbackA, 0x30);
 
-    /// Clears the minimum damage of hits with reaction type 9 to 11 and overrides their damage
-    /// type while the battle sign is shown.
+    /// Clears the impulse of hits with reaction type 9 to 11 and overrides their damage type
+    /// while the battle sign is shown.
     class DamageCallbackB : public ksys::act::DamageCallback {
     public:
         explicit DamageCallbackB(GuardianMiniFinalBattle* owner) : mOwner(owner) {}
