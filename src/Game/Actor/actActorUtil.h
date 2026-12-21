@@ -624,6 +624,10 @@ void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, 
 bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 angular_speed_max,
               f32 max_angle);
 
+/// Sets @a body's linear velocity to @a velocity, which is a distance per frame.
+/// The body (0x7100ee6268) has not been decompiled yet; only its signature is known.
+void setRigidBodyFrameVelocity(ksys::phys::RigidBody* body, const sead::Vector3f& velocity);
+
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
 /// The body (0x7100e7f6fc) has not been decompiled yet; only its signature is known.
