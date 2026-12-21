@@ -147,6 +147,10 @@ public:
     }
     /// Assigns @a handler to all of the instance's rigid bodies.
     void assignSystemGroupHandler(SystemGroupHandler* handler);
+    /// Validates that @a handler is a handler of the contact layer type @a layer_type and assigns
+    /// it to all of the instance's rigid bodies, its ragdoll and its character controller.
+    /// The body (0x7100fbe0a0) has not been decompiled yet; only its signature is known.
+    void setAssignedSystemGroupHandler(SystemGroupHandler* handler, u32 layer_type);
     /// Removes the system group handlers created for this instance from the physics system.
     void removeSystemGroupHandlers();
     /// Gives every rigid body set that has no system group handler the specified handler, or the

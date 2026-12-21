@@ -1,6 +1,7 @@
 #include "Game/Actor/AI/aiPreyNormal.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
@@ -618,6 +619,13 @@ void PreyNormal::loadParams_() {
     getStaticParam(&mIsCheckSandStorm_s, "IsCheckSandStorm");
     getMapUnitParam(&mIsLocatorCreate_m, "IsLocatorCreate");
     getMapUnitParam(&mEnableNoEntryAreaCheck_m, "EnableNoEntryAreaCheck");
+}
+
+bool PreyNormal::IsPlayerActorFilter::isMatch(ksys::act::AwarenessSource* source) {
+    if (!sead::IsDerivedFrom<ksys::act::AwarenessSource>(source))
+        return false;
+
+    return ksys::act::isPlayerProfile(&source->getTargetLink());
 }
 
 }  // namespace uking::ai
