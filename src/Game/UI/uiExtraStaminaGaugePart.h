@@ -54,8 +54,10 @@ private:
     bool _108 = false;            // 0x108
     u8 _109[3];                   // 0x109
     bool _10c = false;            // 0x10c
-    bool _10d = false;            // 0x10d
-    u8 _10e[2];                   // 0x10e
+    /// Whether the player was riding a horse when the gauge anchor was last computed; the anchor
+    /// only moves to the saddle height once the player has been riding for two frames.
+    bool mWasRidingHorse = false;  // 0x10d
+    u8 _10e[2];                    // 0x10e
 };
 KSYS_CHECK_SIZE_NX150(ExtraStaminaGaugePart, 0x110);
 
