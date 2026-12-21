@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <environment/aglEnvObj.h>
 #include <environment/aglLight.h>
 #include <gfx/seadCamera.h>
@@ -42,6 +43,7 @@ class EnvObjMgr;
 namespace gsys {
 
 class MaskedLight;
+class ModelRenderQueue;
 class ModelRenderContext;
 class ModelSceneConfig;
 class ModelSceneContext;
@@ -131,23 +133,47 @@ public:
                    sead::Heap* heap);
         ~MaskedLightShadow();
 
+        /// The depth shadow of the cascade at @a index; an out-of-range index selects the first
+        /// one.
+        agl::sdw::DepthShadow& getDepthShadow(s32 index) const {
+            return static_cast<u32>(index) < static_cast<u32>(mDepthShadowCount) ?
+                       mDepthShadows[index] :
+                       *mDepthShadows;
+        }
+        /// The camera of the cascade at @a index; an out-of-range index selects the first one.
+        sead::DirectCamera& getCamera(s32 index) const {
+            return static_cast<u32>(index) < static_cast<u32>(mCameraCount) ? mCameras[index] :
+                                                                              *mCameras;
+        }
+        /// The projection of the cascade at @a index; an out-of-range index selects the first
+        /// one.
+        sead::DirectProjection& getProjection(s32 index) const {
+            return static_cast<u32>(index) < static_cast<u32>(mProjectionCount) ?
+                       mProjections[index] :
+                       *mProjections;
+        }
+
     private:
+        friend class ModelSceneShadow;
+
         s32 mDepthShadowCount = 0;                       // 0x00
         agl::sdw::DepthShadow* mDepthShadows = nullptr;  // 0x08
         s32 mCameraCount = 0;                            // 0x10
         sead::DirectCamera* mCameras = nullptr;          // 0x18
         s32 mProjectionCount = 0;                        // 0x20
         sead::DirectProjection* mProjections = nullptr;  // 0x28
-        // The fields below are placeholders derived from the constructor's default values until
-        // MaskedLightShadow's own functions are decompiled.
-        void* mDepthShadowParam = nullptr;                       // 0x30
-        bool mDepthShadowEnabled = false;                        // 0x38
-        sead::Vector2f mVec0 = sead::Vector2f::zero;             // 0x3c
-        sead::Vector2f mVec1 = sead::Vector2f::zero;             // 0x44
-        sead::Vector2f mVec2 = sead::Vector2f::zero;             // 0x4c
-        bool mEnabled = false;                                   // 0x54
-        sead::Vector2f mNearFar = sead::Vector2f(1.0f, 100.0f);  // 0x58
-        sead::Vector2f mDensity = sead::Vector2f(1.0f, 0.7f);    // 0x60
+        /// The light that currently owns this shadow; set by enableMaskedLightShadow().
+        const MaskedLight* mLight = nullptr;  // 0x30
+        /// Whether the light view matrix of mLight is overridden by the fields below.
+        bool mIsLightViewOverride = false;                       // 0x38
+        sead::Vector3f mLightViewTrans = sead::Vector3f::zero;   // 0x3c
+        sead::Vector3f mLightViewRotate = sead::Vector3f::zero;  // 0x48
+        /// Whether the light projection of mLight is overridden by the fields below.
+        bool mIsLightProjOverride = false;  // 0x54
+        f32 mLightProjNear = 1.0f;          // 0x58
+        f32 mLightProjFar = 100.0f;         // 0x5c
+        f32 mLightProjAspect = 1.0f;        // 0x60
+        f32 mLightProjFovy = 0.7f;          // 0x64
     };
     KSYS_CHECK_SIZE_NX150(MaskedLightShadow, 0x68);
 
@@ -192,6 +218,7 @@ public:
     void calc(sead::WorkerMgr* worker);
     void calcView(ModelSceneContext* context);
     void calcViewMaskedLightShadow(ModelSceneContext* context);
+    void calcViewGPU(const ModelSceneContext& context) override;
 
     /// Binds @a light to and releases it from a free masked light shadow, so its shadow map is
     /// drawn while the model scene shadow of the light's context is calculated.
@@ -225,10 +252,12 @@ public:
     void releaseDepthShadow(agl::DrawContext* draw_context, const ModelRenderContext& context,
                             bool param) const;
 
-    /// Checks whether the shape's bound is inside one of the depth shadow cascades, and updates
-    /// the cascade bounds accordingly. Returns the index of the cascade the bound is inside.
-    int checkInsideAndUpdateBounding(int shape_index, const sead::Sphere<sead::Vector3f>& bound,
+    /// Checks whether the bound of \a view_index is inside one of the depth shadow cascades, and
+    /// expands the cascade bounds accordingly. Returns the cascades the bound is inside of.
+    int checkInsideAndUpdateBounding(int view_index, const sead::Sphere<sead::Vector3f>& bound,
                                      int lod, float distance, u32 cascade);
+    int checkInsideAndUpdateBounding(int view_index, const sead::BoundBox3f& bound, int lod,
+                                     float distance, u32 cascade);
 
     void depthShadowCallback_(const agl::sdw::DepthShadow::CallbackArg& arg) const;
 
@@ -237,12 +266,57 @@ private:
     friend class ModelScene;
     friend class ModelSceneFx;
 
+    /// Bits of mFlags.
+    enum Flag : u16 {
+        /// initialize() created the static depth shadow; calcView() then calculates it.
+        Flag_StaticDepthShadowCreated = 1 << 0,
+        /// The cameras of the views are read from the layer's render camera instead of its debug
+        /// camera.
+        Flag_UseRenderCamera = 1 << 3,
+        /// The scene enables the static depth shadow even when its own flag is cleared.
+        Flag_StaticDepthShadowEnabled = 1 << 10,
+    };
+
+    /// The masked light shadow at @a index; an out-of-range index selects the first one.
+    MaskedLightShadow& getMaskedLightShadow(s32 index) const {
+        return static_cast<u32>(index) < static_cast<u32>(mMaskedLightShadowNum) ?
+                   mMaskedLightShadows[index] :
+                   mMaskedLightShadows[0];
+    }
+    /// The extra clip plane at @a index; an out-of-range index selects the first one.
+    ClipPlane& getClipPlane(s32 index) const {
+        return static_cast<u32>(index) < static_cast<u32>(mClipPlaneNum) ? mClipPlanes[index] :
+                                                                           mClipPlanes[0];
+    }
+
+    /// Expands the bounds of the static depth shadow so that they contain \a min and \a max.
+    void expandStaticDepthShadowBounds_(const sead::Vector3f& min, const sead::Vector3f& max) {
+        if (mStaticDepthShadowBounds.mMin.x > min.x)
+            mStaticDepthShadowBounds.mMin.x = min.x;
+        if (mStaticDepthShadowBounds.mMin.y > min.y)
+            mStaticDepthShadowBounds.mMin.y = min.y;
+        if (mStaticDepthShadowBounds.mMin.z > min.z)
+            mStaticDepthShadowBounds.mMin.z = min.z;
+        if (mStaticDepthShadowBounds.mMax.x < max.x)
+            mStaticDepthShadowBounds.mMax.x = max.x;
+        if (mStaticDepthShadowBounds.mMax.y < max.y)
+            mStaticDepthShadowBounds.mMax.y = max.y;
+        if (mStaticDepthShadowBounds.mMax.z < max.z)
+            mStaticDepthShadowBounds.mMax.z = max.z;
+    }
+
+    void calcViewStaticDepthShadow_(ModelSceneContext* context);
+    void updateDepthShadowMatrix_(agl::sdw::DepthShadow* depth_shadow, int index,
+                                  const sead::UnsafeArray<ModelRenderQueue, 5>& queues, bool param,
+                                  const sead::Matrix34f& view_matrix,
+                                  const sead::Matrix44f& projection_matrix);
+
     agl::env::EnvObjMgr* mEnvObjMgr;          // 0x420
     agl::sdw::SSAO* mSSAO;                    // 0x428
     agl::sdw::ShadowMask* mShadowMask;        // 0x430
     agl::sdw::ShadowPrePass* mShadowPrePass;  // 0x438
     u32 _440;                                 // 0x440
-    /// Layout flags; bit 0 marks the static depth shadow as set up.
+    /// Layout flags; see Flag.
     u16 mFlags;                                      // 0x444
     u16 _446;                                        // 0x446
     const ModelSceneEnv* mEnv;                       // 0x448
