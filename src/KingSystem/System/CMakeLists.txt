@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
     GameController.h
     GameToolBase.cpp
     PerformanceMgrNx.h
+    RegisterId.cpp
+    RegisterId.h
     StatisticsMgr.cpp
     StatisticsMgr.h
     SystemState.h
@@ -275,4 +277,6 @@ target_sources(uking PRIVATE
     VFRValue.h
     Vibration.cpp
     Vibration.h
+    Worker.cpp
+    Worker.h
 )

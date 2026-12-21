@@ -816,6 +816,14 @@ void setBodyContactLayerSensorNoHit(ksys::phys::RigidBody* body,
 /// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
 
+/// Adds every attack rigid body of @a actor to the physics world.
+/// The body (0x7100729ea8) has not been decompiled yet; only its signature is known.
+void addAllAttackRigidBodiesToWorld(ksys::act::Actor* actor);
+
+/// Removes every attack rigid body of @a actor from the physics world.
+/// The body (0x7100729f34) has not been decompiled yet; only its signature is known.
+void removeAllAttackRigidBodiesFromWorld(ksys::act::Actor* actor);
+
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
 /// @a mtx if it is non-null.
 /// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.

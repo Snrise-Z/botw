@@ -17,6 +17,10 @@ namespace ksys {
 
 static WorkTimes sWorkTimes;
 
+/// A global that is read by getSomeBool. It is set to true at startup and never changed in release
+/// builds; the function exists so debug builds can disable play report submission.
+static volatile bool sSomeBool = true;
+
 auto& getWorkTimes() {
     return sWorkTimes;
 };
@@ -61,10 +65,18 @@ void ProductReporter::init(sead::Heap* heap) {
     }
 }
 
-void ProductReporter::initGameDataIterators() {
+[[gnu::noinline]] void ProductReporter::initGameDataIterators() {
     for (int i = 0; i < PlayReportKey::size(); i++) {
         mGameDataHandles[i] = gdt::Manager::instance()->getS32Handle(PlayReportKey::text(i));
     }
+}
+
+void ProductReporter::initGameDataIterators(gdt::Manager::ReinitEvent*) {
+    initGameDataIterators();
+}
+
+bool ProductReporter::getSomeBool() {
+    return sSomeBool;
 }
 
 bool ProductReporter::isEnabled() const {

@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkTimerForceResetCondition.h"
 
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkTimerForceResetCondition::ForkTimerForceResetCondition(const InitArg& arg) : ForkTimer(arg) {}
@@ -25,6 +28,15 @@ void ForkTimerForceResetCondition::loadParams_() {
 
 void ForkTimerForceResetCondition::calc_() {
     ForkTimer::calc_();
+
+    if (mTimer <= 0.0f) {
+        if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
+            if (*mResetCondition_s < 0)
+                enemy->clearAllElementStates();
+            else
+                enemy->clearElementState(*mResetCondition_s);
+        }
+    }
 }
 
 }  // namespace uking::action
