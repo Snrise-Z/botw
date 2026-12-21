@@ -582,6 +582,11 @@ void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 /// The body (0x71007a397c) has not been decompiled yet; only its signature is known.
 void setTgtBodyContactLayerSensorQueryOnly(ksys::act::Actor* actor);
 
+/// Clears the stasis flags 0x10 and 0x4 of @a actor and sets the matching second flag word bit
+/// 0x10000.
+/// The body (0x710073de08) has not been decompiled yet; only its signature is known.
+void clearActorStasisFlags10And4(ksys::act::Actor* actor);
+
 /// Disables @a actor's physics and targeting, saving the state that was changed into @a state.
 /// The body (0x710072bb70) has not been decompiled yet; only its signature is known.
 void disableActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
@@ -736,6 +741,16 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 /// The body (0x71007407f0) has not been decompiled yet; only its signature is known.
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
+
+/// Rotates @a mtx towards @a dir over time, using the axis derived from @a dir and @a turn_dir
+/// and @a up as the up reference. @a flag is forwarded to the rotation and @a turn_dir_flag
+/// selects the order of the axis operands.
+/// @return whether @a mtx was rotated.
+/// The body (0x7100740d50) has not been decompiled yet; only its signature is known.
+bool rotateMtx33TowardsDirOverTimeWithTurnDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                              const sead::Vector3f& turn_dir,
+                                              const sead::Vector3f& up, bool flag,
+                                              bool turn_dir_flag, f32 speed);
 
 /// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
 /// each step to between @a min_speed and @a max_speed radians.

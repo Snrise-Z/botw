@@ -80,6 +80,9 @@ public:
     const sead::Vector3f& getMarkerPos() const { return mMarkerPos; }
     bool usePlayerAimOrigin() const { return mUsePlayerAimOrigin; }
 
+    /// Requests every ice block to be removed on the next update.
+    void requestRemoveAllIceBlocks() { mRemoveAllIceBlocksRequested = true; }
+
 private:
     s32 handleMessage(const ksys::Message& message) override;
     void handleAck(const ksys::MessageAck& ack) override;

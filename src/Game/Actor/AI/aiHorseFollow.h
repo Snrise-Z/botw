@@ -1,7 +1,9 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include "Game/Actor/actWildHorseMgr.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -67,10 +69,20 @@ protected:
     ksys::act::BaseProcLink* mTargetActor_d{};
 
 private:
-    /* 0xc8 */ u8 _c8[0xc]{};
-    /* 0xd4 */ s32 _d4 = -1;
-    /* 0xd8 */ u16 _d8 = 0xffff;
-    /* 0xda */ u8 _da = 0;
+    /// Bits set by enter_ from the horse's owner and rider state.
+    enum class Flag : u8 {
+        IsOwned = 1 << 1,
+        IsRiddenByTarget = 1 << 2,
+    };
+
+    // 0xc8: throttles how often the target position is updated.
+    ksys::Timer mUpdateTargetPosTimer;
+    // 0xd4: index of the entry this AI added to the nav mesh target list, or -1.
+    s32 mNavMeshTargetIdx = -1;
+    // 0xd8: entry used to request a movement slot from the wild horse manager.
+    uking::act::WildHorseMgr::Entry mEntry;
+    // 0xda
+    sead::TypedBitFlag<Flag> mFlags;
 };
 KSYS_CHECK_SIZE_NX150(HorseFollow, 0xe0);
 

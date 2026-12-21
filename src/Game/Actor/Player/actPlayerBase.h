@@ -103,6 +103,10 @@ public:
     /// The body (0x710084efc0) has not been decompiled yet; only its signature is known.
     static bool isDyingOrRespawning(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the player referenced by @a accessor is currently pushing a door open.
+    /// The body (0x710084eefc) has not been decompiled yet; only its signature is known.
+    static bool isDoorPushOpenActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 

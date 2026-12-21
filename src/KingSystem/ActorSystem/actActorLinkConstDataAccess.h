@@ -35,6 +35,7 @@ class StaticCompoundRigidBodyGroup;
 namespace ksys::act {
 
 class Actor;
+class Struct20Base;
 struct AttCheckArg;
 
 /// Provides read-only access to actor data for safe, multi-threaded access.
@@ -168,6 +169,9 @@ public:
     /// Returns the acquired actor's current life, or 0 if there is no actor.
     s32 actorGetLife() const;
 
+    /// Returns the acquired actor's max life, or 0 if there is no actor.
+    s32 actorGetMaxLife() const;
+
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
     uking::act::Rideable* getRideable() const;
@@ -227,6 +231,11 @@ public:
 
     /// Finds the accessed actor's "connect rope" rigid body and stores it on `physics`.
     void acquireConnectRopeBodyMaybe(uking::act::WakeBoardPhysics* physics) const;
+
+    /// Combines @a info into the damage info the accessed actor's damage manager has collected, so
+    /// that the manager takes it into account on its next damage calculation.
+    /// The body (0x7100d14ea4) has not been decompiled yet; only its signature is known.
+    void combineDamageInfo(Struct20Base* info) const;
 
     /// Returns the accessed actor, or nullptr if the accessed proc is not an actor.
     Actor* getActor() const { return static_cast<Actor*>(getProcIfActor(mProc)); }
