@@ -10,6 +10,14 @@ PlayReportMgr::~PlayReportMgr() {
         delete mReporter;
 }
 
+void PlayReportMgr::init(sead::Heap* heap) {
+    auto* reporter = new (heap) ProductReporter;
+    reporter->init(heap);
+    mReporter = reporter;
+    if (reporter)
+        reporter->setEnabled(true);
+}
+
 void PlayReportMgr::calc() {
     if (!mIsPaused && mReporter)
         mReporter->updateTimers();
