@@ -204,6 +204,7 @@ public:
     KSYS_CHECK_SIZE_NX150(ProjectionShadowInfo, 0x888);
 
     ModelSceneShadow();
+    ~ModelSceneShadow() override;
 
     void initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_mgr, const ModelSceneEnv* env,
                     sead::Heap* heap, sead::Heap* heap2);
