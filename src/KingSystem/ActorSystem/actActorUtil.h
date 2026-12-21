@@ -153,6 +153,11 @@ bool isStalfosParts(BaseProcLink* link);
 /// Returns whether the actor morphs into another actor when it burns out.
 bool isMetamorBurnout(Actor* actor);
 
+/// Returns the "ThrownMass" parameter of the actor's Liftable parameters, or 1 if the actor has
+/// no Liftable parameters.
+/// The body (0x7100edd218) has not been decompiled yet; only its signature is known.
+s32 getThrownMass(Actor* actor);
+
 bool isDoor(const ActorLinkConstDataAccess& accessor);
 bool isDoor(BaseProcLink* link);
 
