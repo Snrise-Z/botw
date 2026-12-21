@@ -29,7 +29,15 @@ public:
     /* 0x14c8 */ sead::Buffer<SwarmUnitBase*> mUnits;
 
 private:
-    u8 _14d8[0x1640 - 0x14d8];
+    u8 _14d8[0x1614 - 0x14d8];
+
+public:
+    /// Whether the swarm is currently affected by the Stasis rune; set when the stasis message
+    /// arrives and cleared at the start of every calc.
+    /* 0x1614 */ bool mIsStasised{};
+
+private:
+    u8 _1615[0x1640 - 0x1615];
 };
 KSYS_CHECK_SIZE_NX150(Swarm, 0x1640);
 
@@ -50,5 +58,14 @@ void rotateSwarmUnitsUpToVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 
 /// Plays the material animation @a name at @a frame on all of @a actor's swarm units.
 void setAllSwarmUnitsMaterialAnim(ksys::act::Actor* actor, f32 frame, const sead::SafeString& name);
+
+/// Plays the animation @a name on every model actor of the swarm. The animation slot and the
+/// sequence bank select the AS sequence to start.
+void setSwarmASByName(ksys::act::Actor* actor, const sead::SafeString& name, bool is_ignore_same,
+                      bool is_set_frame, s32 slot, s32 seq_bank);
+
+/// Like setSwarmASByName, but does nothing if @a actor is not a swarm.
+void setSwarmASByNameChecked(ksys::act::Actor* actor, const sead::SafeString& name,
+                             bool is_ignore_same, bool is_set_frame, s32 slot, s32 seq_bank);
 
 }  // namespace uking::act

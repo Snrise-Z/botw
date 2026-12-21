@@ -1,6 +1,9 @@
 #include "Game/Actor/Action/actionGuardianMiniPracticeFlagSet.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Sound/sndTutorialDungeonBgmGroup.h"
 
 namespace uking::action {
 
@@ -12,6 +15,34 @@ GuardianMiniPracticeFlagSet::~GuardianMiniPracticeFlagSet() = default;
 bool GuardianMiniPracticeFlagSet::init_(sead::Heap* heap) {
     *mGuardianMiniPracticeState_a = 4;
     return true;
+}
+
+void GuardianMiniPracticeFlagSet::enter_(ksys::act::ai::InlineParamPack* params) {
+    mFlags.set(Flag::Changeable);
+
+    auto* damage_mgr = getActor()->getDamageMgr();
+    if (!damage_mgr)
+        return;
+    if (static_cast<s32>(damage_mgr->getDamage()) < 1)
+        return;
+
+    --*mGuardianMiniPracticeState_a;
+
+    auto* bgm = ksys::snd::getTutorialDungeonBgmGroup();
+    if (!bgm)
+        return;
+
+    switch (*mGuardianMiniPracticeState_a) {
+    case 3:
+        bgm->setState1();
+        return;
+    case 2:
+        bgm->setState2();
+        return;
+    case 1:
+        bgm->setState3();
+        return;
+    }
 }
 
 void GuardianMiniPracticeFlagSet::leave_() {
