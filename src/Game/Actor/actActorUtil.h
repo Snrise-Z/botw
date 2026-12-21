@@ -746,6 +746,16 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
 
+/// Rotates @a mtx towards @a dir over time, using the axis derived from @a dir and @a turn_dir
+/// and @a up as the up reference. @a flag is forwarded to the rotation and @a turn_dir_flag
+/// selects the order of the axis operands.
+/// @return whether @a mtx was rotated.
+/// The body (0x7100740d50) has not been decompiled yet; only its signature is known.
+bool rotateMtx33TowardsDirOverTimeWithTurnDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                              const sead::Vector3f& turn_dir,
+                                              const sead::Vector3f& up, bool flag,
+                                              bool turn_dir_flag, f32 speed);
+
 /// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
 /// each step to between @a min_speed and @a max_speed radians.
 /// @return whether @a mtx was rotated.
