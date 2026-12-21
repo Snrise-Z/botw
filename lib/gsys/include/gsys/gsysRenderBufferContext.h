@@ -43,6 +43,7 @@ public:
         friend class ModelSceneFx;
         friend class RenderBufferContext;
         friend class ModelScene;
+        friend class ModelSceneGI;
 
         agl::RenderBuffer mRenderBuffer;        // 0x000
         agl::RenderTargetColor mColor0;         // 0x068
@@ -148,6 +149,7 @@ public:
         friend class RenderBufferContext;
         friend class VfxDrawProcedural;
         friend class ModelScene;
+        friend class ModelSceneGI;
 
         u32 mFlags = 0;             // 0x0000: Context::Flag
         u32 mRenderFlags = 0;       // 0x0004: Context::RenderFlag

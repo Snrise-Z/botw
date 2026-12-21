@@ -40,6 +40,7 @@ class LightPrePass;
 class LocalLightMapObj;
 class LocalReflection;
 class PlanarReflection;
+class SSII;
 }  // namespace agl::lght
 
 namespace agl::utl {
@@ -49,6 +50,7 @@ class INamedObjMgr;
 namespace gsys {
 
 class Model;
+class ModelCubeMapDrawer;
 class ModelNW;
 class ModelSceneContext;
 class ModelSceneEnv;
@@ -70,7 +72,10 @@ class ModelSceneGI : public ModelSceneComponent, public agl::utl::IParameterIO {
 public:
     /// Bits of mLightPrePassFlags.
     enum LightPrePassFlag {
+        /// The light pre-pass textures are allocated at half resolution.
         LightPrePassFlag_TextureHalf = 1,
+        /// The half resolution light pre-pass samples the half resolution G-Buffer normal buffer.
+        LightPrePassFlag_HalfNormal = 2,
     };
 
     struct CalcLightPrePassCallbackArg;
@@ -88,6 +93,8 @@ public:
 
     ModelSceneGI();
     ~ModelSceneGI();
+
+    void postRead_() override;
 
     void initialize(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
     void calcGPU();
@@ -182,14 +189,16 @@ private:
     /// Creates the environment cube map drawer and its manager from the create argument.
     void initializeEnvCubeMap_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 
-    u8 _420[0x8];  // 0x420
+    /// The drawer of the scene's environment cube maps, or nullptr when the scene has none.
+    ModelCubeMapDrawer* mCubeMapDrawer;  // 0x420
     /// The planar reflection of the scene, or nullptr when the scene has none.
     agl::lght::PlanarReflection* mPlanarReflection;  // 0x428
-    u8 _430[0x8];                                    // 0x430
-    LightProbeMgr* mLightProbeMgr;                   // 0x438
+    /// The screen space indirect light effect of the scene, or nullptr when the scene has none.
+    agl::lght::SSII* mSSII;         // 0x430
+    LightProbeMgr* mLightProbeMgr;  // 0x438
     /// The local reflection of the scene, or nullptr when the scene has none.
     agl::lght::LocalReflection* mLocalReflection;  // 0x440
-    /// Flags of the light pre-pass; bit 0 is set when its textures are half resolution.
+    /// Flags of the light pre-pass; see LightPrePassFlag.
     u16 mLightPrePassFlags;  // 0x448
     u8 _44a[0x450 - 0x44a];  // 0x44a
     /// The light pre-pass of the scene; its contexts hold the light buffers per view.
@@ -216,7 +225,7 @@ private:
     /// The light map objects calcWorld() refreshes the light probe data of.
     agl::utl::AtomicPtrArray<agl::lght::LocalLightMapObj> mProbeLightMapObjs;  // 0x670
     /// The scene context the SSSSS pass draws, one per core; set by drawSSSSS().
-    sead::Buffer<ModelSceneContext*> mSSSSSContexts;  // 0x680
+    mutable sead::Buffer<ModelSceneContext*> mSSSSSContexts;  // 0x680
     /// Callback run while calculating the light pre-pass; bound by LocationalLightMgr.
     sead::AnyDelegate1<CalcLightPrePassCallbackArg&> mCalcLightPrePassCallback;  // 0x690
 };

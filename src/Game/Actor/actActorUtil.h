@@ -643,6 +643,11 @@ void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
 void setCharacterControllerMoveSpeedAndVelocity(ksys::phys::CharacterController* cc,
                                                 const sead::Vector3f& dir, f32 speed);
 
+/// Sets the movement speed of @a cc to @a speed (a distance per frame); the controller's speed
+/// setter takes a speed per second, so the value is multiplied by 30.
+/// The body (0x7100737708) has not been decompiled yet; only its signature is known.
+void setCharacterControllerMoveSpeedPerFrame(ksys::phys::CharacterController* cc, f32 speed);
+
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
