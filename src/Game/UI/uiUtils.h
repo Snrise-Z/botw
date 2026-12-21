@@ -13,6 +13,7 @@
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -493,6 +494,12 @@ void openLayoutAndSyncAnim(eui::LayoutEx* layout, eui::LayoutEx* other, bool fla
 
 /// Returns the effective attack power of the given weapon (including any bonuses).
 s32 getWeaponEffectiveAttackPower(const PouchItem* item);
+
+/// @return the stat the UI shows for the weapon the accessor points at: the guard power of a
+/// shield, and the attack power of the other weapon types (scaled for bows).
+/// The body (0x7100aa7b1c) has not been decompiled yet; only its signature is known.
+s32 getWeaponStatValueForUi(const ksys::act::ActorLinkConstDataAccess& accessor,
+                            PouchItemType type);
 
 /// @return the result of the game over screen, or 6 if the screen is not open.
 int getGameOverScreenResult();

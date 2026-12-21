@@ -21,5 +21,6 @@ protected:
     // static_param at offset 0x20
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(DeleteInGround, 0x30);
 
 }  // namespace uking::action
