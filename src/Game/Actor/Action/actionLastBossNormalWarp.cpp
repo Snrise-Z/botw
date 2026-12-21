@@ -29,11 +29,98 @@ constexpr f32 cOtherPointDistRatio = 1.3f;
 constexpr s32 cOtherPointMinRoll = 80;
 /// The warp destination is lowered by this much after it was moved onto the ground.
 constexpr f32 cGroundSnapOffset = 1.04f;
+/// The random angle the ground samples are rotated by is picked from this range (a quarter turn).
+constexpr f32 cSampleAngleRange = 1.5707964f;
+/// The ground samples are spread evenly over a full turn.
+constexpr f32 cFullTurn = 6.2831855f;
 }  // namespace
 
 LastBossNormalWarp::LastBossNormalWarp(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-LastBossNormalWarp::~LastBossNormalWarp() = default;
+LastBossNormalWarp::~LastBossNormalWarp() {
+    // Restore the system group handler the instance was created with, in case the action replaced
+    // it with the player's one while warping through the air wall.
+    if (auto* physics = getActor()->getPhysics())
+        physics->assignSystemGroupHandler(physics->getSystemGroupHandler(0));
+}
+
+// NON_MATCHING: only the code generation differs: the loop-invariant vertical component of the
+// sample direction (from sead::Vector3f::zero) is reloaded inside the loop instead of being
+// hoisted into the loop preheader together with its square, the executeQuery calls are
+// devirtualized instead of going through the vtable, and the register pressure that results from
+// this moves the loop constants to different stack slots and schedules the setup stores in a
+// different order.
+void LastBossNormalWarp::sampleWarpGroundPoints(f32 radius,
+                                                sead::SafeArray<sead::Vector3f, 8>& points) {
+    const f32 offset_length = *mOffsetLength_s;
+
+    ksys::phys::SphereCast radial_cast(
+        ksys::phys::ContactLayer::EntityNPC_NoHitPlayer, ksys::phys::GroundHit::HitAll, nullptr,
+        0x80, ksys::phys::ShapeCast::Mode::StopAtFirstHit, sead::Vector3f::zero, radius,
+        sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+    auto* radial_info = radial_cast.getContactPointInfo();
+    radial_info->subscribeLayer(ksys::phys::ContactLayer::EntityObject);
+    radial_info->subscribeLayer(ksys::phys::ContactLayer::EntityGround);
+    radial_info->subscribeLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    radial_info->subscribeLayer(ksys::phys::ContactLayer::EntityAirWall);
+
+    ksys::phys::SphereCast ground_cast(
+        ksys::phys::ContactLayer::EntityNPC_NoHitPlayer, ksys::phys::GroundHit::HitAll, nullptr,
+        0x80, ksys::phys::ShapeCast::Mode::StopAtFirstHit, sead::Vector3f::zero, radius,
+        sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+    auto* ground_info = ground_cast.getContactPointInfo();
+    ground_info->subscribeLayer(ksys::phys::ContactLayer::EntityObject);
+    ground_info->subscribeLayer(ksys::phys::ContactLayer::EntityGround);
+    ground_info->subscribeLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    ground_info->subscribeLayer(ksys::phys::ContactLayer::EntityAirWall);
+
+    // The ground is sampled around this point instead of #mWarpPos so that the samples are not
+    // pushed through the floor by the vertical offset.
+    const sead::Vector3f center(mWarpPos.x, mWarpPos.y + (*mOffsetY_s + radius), mWarpPos.z);
+    const f32 base_angle = sead::GlobalRandom::instance()->getF32() * cSampleAngleRange;
+
+    // The samples are placed on a circle around the warp position, one every eighth of a turn.
+    for (s32 i = 8; i > 0; --i) {
+        const f32 angle = base_angle + static_cast<f32>(i) * cFullTurn * 0.125f;
+        // The sample direction lies in the horizontal plane.
+        sead::Vector3f dir(sead::Mathf::cos(angle), sead::Vector3f::zero.y,
+                           sead::Mathf::sin(angle));
+        dir.normalize();
+
+        sead::Vector3f start = center + dir * radius;
+        start.y += radius * 0.5f;
+        radial_cast.setStartAndDisplacementScaled(start, dir, offset_length);
+
+        sead::Vector3f& point = points[i - 1];
+        if (radial_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+            radial_info->begin().getHitPosition(&point, radial_cast);
+            point -= center;
+        } else {
+            point = dir * offset_length;
+        }
+
+        if (shouldSnapWarpPosToGround()) {
+            sead::Vector3f snap_start = mWarpPos + point;
+            snap_start.y += radius + 4.0f;
+            ground_cast.setStartAndDisplacementScaled(snap_start, -sead::Vector3f::ey,
+                                                      radius + 10.0f);
+
+            if (ground_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+                sead::Vector3f contact_pos;
+                ground_info->begin().getPointPosition(
+                    &point, ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                for (auto it = ground_info->begin(); it != ground_info->end(); ++it) {
+                    ground_info->begin().getPointPosition(
+                        &contact_pos, ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                    if (point.y <= contact_pos.y)
+                        point = contact_pos;
+                }
+                point.y -= cGroundSnapOffset;
+                point -= mWarpPos;
+            }
+        }
+    }
+}
 
 bool LastBossNormalWarp::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);

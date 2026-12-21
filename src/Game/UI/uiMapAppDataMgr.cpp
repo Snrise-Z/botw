@@ -3,6 +3,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/RadarMgr.h"
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiMapMarker.h"
 #include "Game/UI/uiMapMarkerChallenge.h"
@@ -27,13 +28,27 @@
 #include "Game/UI/uiMapMarkerWithLocation.h"
 #include "Game/UI/uiMapMarkerWolfLink.h"
 #include "Game/UI/uiMapMarkerYunBo.h"
+#include "Game/UI/uiScreenMainScreen.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapPlacementActors.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
 
 namespace uking::ui {
 
 static sead::SafeString sMapIconPosName{"MapApp_MapIconPos"};
 static sead::SafeString sMapIconNoName{"MapApp_MapIconNo"};
+
+/// The actor profile of the Guardians whose icons are bound to placement actors.
+static sead::SafeString sGuardianProfileName{"Guardian"};
+
+/// Set while a second tower was activated without the Sheikah Sensor having been obtained.
+bool sIsSecondTowerActivatedWithoutSensor = false;
 
 /// Sets the kind and the icon of a map marker that has no placement data of its own.
 static void setMarkerIcon(MapMarker* marker, s32 kind, s32 icon_kind, s32 icon_type) {
@@ -713,6 +728,258 @@ void MapAppDataMgr::freeMapDataAndClearStrings() {
     for (s32 i = 0; i < mDemoSequences.size(); ++i) {
         mDemoSequences[i].mName.clear();
         mDemoSequences[i].mLastStepIndex = -1;
+    }
+}
+
+void MapAppDataMgr::freeMapMarkerBuffers() {
+    for (MapMarker **it = mMarkers.data(), **end = mMarkers.dataEnd(); it != end; ++it)
+        delete *it;
+    mMarkers.clear();
+    mMarkers.freeBuffer();
+
+    mVisibleMarkers.clear();
+    mVisibleMarkers.freeBuffer();
+    mFocusedMarkers.clear();
+    mFocusedMarkers.freeBuffer();
+    mChangedMarkers.clear();
+    mChangedMarkers.freeBuffer();
+
+    mLocationMarkers.clear();
+    mLocationMarkers.freeBuffer();
+    mDungeonMarkers.clear();
+    mDungeonMarkers.freeBuffer();
+    mHeroDungeonMarkers.clear();
+    mHeroDungeonMarkers.freeBuffer();
+    mTowerMarkers.clear();
+    mTowerMarkers.freeBuffer();
+
+    mRemainsFire = nullptr;
+    mRemainsWater = nullptr;
+    mRemainsElectric = nullptr;
+    mRemainsWind = nullptr;
+    mRemainsFireCleared = nullptr;
+    mRemainsWaterCleared = nullptr;
+    mRemainsElectricCleared = nullptr;
+    mRemainsWindCleared = nullptr;
+    mKorokMarkers.clear();
+    mKorokMarkers.freeBuffer();
+
+    mHorseMarker = nullptr;
+    mYunBoMarker = nullptr;
+    mWolfLinkMarker = nullptr;
+    mMotorcycleMarker = nullptr;
+    mChallengeMarkers.clear();
+    mChallengeMarkers.freeBuffer();
+    mChallengeMarker = nullptr;
+
+    for (s32 i = 0; i < mPointGuideIcons.size(); ++i)
+        mPointGuideIconFreeList.free(mPointGuideIcons[i]);
+    mPointGuideIcons.clear();
+    mPointGuideMarkers.clear();
+    mPointGuideMarkers.freeBuffer();
+
+    mMapNameMarkers.clear();
+    mMapNameMarkers.freeBuffer();
+    mDeathPlaceMarkers.clear();
+    mDeathPlaceMarkers.freeBuffer();
+    mPlayerIcon = nullptr;
+
+    for (MapMarkerGuardian **it = mGuardianMarkers.data(), **end = mGuardianMarkers.dataEnd();
+         it != end; ++it)
+        delete *it;
+    mGuardianMarkers.clear();
+    mGuardianMarkers.freeBuffer();
+    mVisibleActorIcons.clear();
+    mVisibleActorIcons.freeBuffer();
+    mFocusedActorIcons.clear();
+    mFocusedActorIcons.freeBuffer();
+
+    for (MapMarkerMapStamp **it = mMapStampMarkers.data(), **end = mMapStampMarkers.dataEnd();
+         it != end; ++it)
+        delete *it;
+    mMapStampMarkers.clear();
+    mMapStampMarkers.freeBuffer();
+    mPlacedStampMarkers.clear();
+    mPlacedStampMarkers.freeBuffer();
+    mFirstStampMarker = nullptr;
+
+    for (MapMarkerMapPin **it = mMapPinMarkers.data(), **end = mMapPinMarkers.dataEnd(); it != end;
+         ++it)
+        delete *it;
+    mMapPinMarkers.clear();
+    mMapPinMarkers.freeBuffer();
+    mPlacedPinMarkers.clear();
+    mPlacedPinMarkers.freeBuffer();
+    mFirstMapPinMarker = nullptr;
+    mDlcWarpMarker = nullptr;
+
+    mPlacedMarkers.clear();
+    mPlacedMarkers.freeBuffer();
+    mNumMapIcons = 0;
+}
+
+void MapAppDataMgr::resetMapIconActorsAndLists() {
+    updateActivatedTowerMask();
+
+    mPrevDrcAppFlag = mDrcAppFlag;
+    mDrcAppFlag = true;
+
+    for (auto it = mGuardianMarkers.begin(), end = mGuardianMarkers.end(); it != end; ++it) {
+        auto& link = it->mLink;
+        if (link.hasProc())
+            link.reset();
+        it->mObject = nullptr;
+        it->mGuardianState = 0;
+        it->mAreaId = -1;
+    }
+
+    mVisibleActorIcons.clear();
+    mFocusedActorIcons.clear();
+
+    resetDurationTimerToEnd(&mMarkerPlacedFocusTimer);
+    mMarkerPlacedFocusActive = false;
+    mIsMapReady = true;
+    sIsSecondTowerActivatedWithoutSensor = false;
+}
+
+bool MapAppDataMgr::isMapScrollEnabledMaybe() const {
+    return true;
+}
+
+void MapAppDataMgr::cancelMarkerPlacedFocus() {
+    resetDurationTimerToEnd(&mMarkerPlacedFocusTimer);
+    mMarkerPlacedFocusActive = false;
+}
+
+void MapAppDataMgr::clearMapIconFlags() {
+    if (mPlayerIcon)
+        mPlayerIcon->mAreaId = -1;
+
+    for (MapMarkerGuardian& marker : mGuardianMarkers)
+        marker.mFlags &= ~0x777fu;
+
+    mVisibleActorIcons.clear();
+    mFocusedActorIcons.clear();
+
+    mIsMapReady = false;
+    sIsSecondTowerActivatedWithoutSensor = false;
+}
+
+// NON_MATCHING: same player area update and Guardian visibility refresh; the original walks the
+// Guardian list with an end pointer while this build lowers the walk to a byte countdown, so the
+// instruction selection for the loop differs.
+void MapAppDataMgr::updateIconTowerAreas() {
+    if (MapMarkerPlayer* player_icon = mPlayerIcon) {
+        player_icon->mPrevAreaId = player_icon->mAreaId;
+        player_icon->mAreaId = ksys::eco::Ecosystem::instance()->getMapTowerArea(
+            player_icon->mPos.x, player_icon->mPos.z);
+    }
+
+    if (Manager::instance()->mState == 5) {
+        mCriticalSection.lock();
+        for (MapMarkerGuardian& marker : mGuardianMarkers)
+            marker.refreshVisibilityOnFlagChange();
+        mCriticalSection.unlock();
+    }
+}
+
+// NON_MATCHING: same timer setup; clang keeps the timer and demo type addresses in different
+// registers than the original, so the instruction schedule and the function size differ slightly.
+void MapAppDataMgr::resetMapDemoStep() {
+    mMapDemoStep = 0;
+
+    f32 duration = 0.0f;
+    if (getMapDemoType() != 6) {
+        const u16 type = getMapDemoType();
+        if (static_cast<u32>(mMapDemoStep) < mDemoSequences[type].mSteps.size())
+            duration = mDemoSequences[type].mSteps[mMapDemoStep].mDuration;
+    }
+
+    initDurationTimerSeconds(&mMapDemoStepTimer, duration);
+}
+
+void MapAppDataMgr::getSheikSensorSlot0ActorName(sead::FixedSafeString<64>* out) const {
+    const char* name;
+    ksys::gdt::getFlag_ActorName_SeakSensor_Slot0(&name);
+    out->copy(name);
+}
+
+// NON_MATCHING: same placement actor binding and Sheik sensor cleanup; clang keeps the Guardian
+// marker pointer in a callee-saved register instead of reloading it from the marker list, orders
+// the field stores differently and folds part of the loop bound test, so the instruction schedule
+// differs.
+void MapAppDataMgr::bindPlacementActorIcons() {
+    auto* placement_mgr = ksys::map::PlacementMgr::instance();
+    if (!placement_mgr)
+        return;
+
+    auto* placement_actors = placement_mgr->mPlacementActors;
+
+    placement_actors->mLock.readLock();
+    mCriticalSection.lock();
+
+    s32 marker_index = 0;
+    for (s32 group = 0; group < placement_actors->getNumGroups(); ++group) {
+        const s32 num_objs = placement_actors->getNumObjs(group);
+        if (num_objs < 1 || marker_index > 0x95)
+            continue;
+
+        s32 obj_index = 0;
+        while (marker_index < mGuardianMarkers.size() && mGuardianMarkers[marker_index]) {
+            ksys::map::Object* obj = placement_actors->getObj(group, obj_index);
+            if (obj) {
+                const char* profile;
+                if (ksys::act::InfoData::instance()->getActorProfile(&profile,
+                                                                     obj->getUnitConfigName()) &&
+                    sGuardianProfileName == profile) {
+                    MapMarkerGuardian* marker = mGuardianMarkers[marker_index];
+                    marker->mAreaId = ksys::eco::Ecosystem::instance()->getMapTowerArea(
+                        obj->getTranslate().x, obj->getTranslate().z);
+
+                    auto& link = marker->mLink;
+                    ksys::act::Actor* actor = obj->tryGetActor(false);
+                    if (actor) {
+                        if (link.hasProc())
+                            link.reset();
+                        link.acquire(actor, false);
+                    } else if (link.hasProc()) {
+                        link.reset();
+                    }
+
+                    marker->mObject = obj;
+                    marker->mGuardianState = 0;
+                    ++marker_index;
+                }
+            }
+
+            ++obj_index;
+            if (obj_index >= num_objs || marker_index > 0x95)
+                break;
+        }
+    }
+
+    mCriticalSection.unlock();
+    placement_actors->mLock.readUnlock();
+
+    if (RadarMgr::instance()) {
+        if (mSheikSensorSearchMode == 1) {
+            sead::FixedSafeString<64> name;
+            getSheikSensorSlot0ActorName(&name);
+            if (name.isEmpty()) {
+                RadarMgr::instance()->setSearchTargetName("");
+                mSheikSensorSearchEnabled = false;
+                mPrevSheikSensorSearchEnabled = false;
+                ksys::gdt::resetFlag_ActorName_SeakSensor_Slot0();
+                ksys::gdt::setFlag_App_SeakSensor_SearchMode(2);
+                if (auto* screen = sead::DynamicCast<ScreenMainScreen>(
+                        eui::ScreenMgr::instance()->getScreen(0x25)))
+                    screen->onSheikSensorTargetCleared();
+            } else {
+                RadarMgr::instance()->setSearchTargetName(name);
+            }
+        } else if (mSheikSensorSearchMode == 0) {
+            RadarMgr::instance()->setSearchTargetName("");
+        }
     }
 }
 
