@@ -97,6 +97,10 @@ public:
     void setSomeFn(bool (*fn)(void*));
     void setController(sead::Controller* controller);
 
+    /// @return whether the attention system currently has an actor to point at.
+    /// The body (0x7100d74114) has not been decompiled yet; only its signature is known.
+    bool hasAttentionTarget() const;
+
     /// Acquires the actor the attention system currently points at.
     bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
 
