@@ -89,11 +89,10 @@ void MetalObjectBuried::disableCollisionAndChangeToUndergroundChild() {
     changeChild("地中");
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ, and the compiler groups the
-// three state-flag stores into different-sized stores than the original. The same calls are made in
-// the same order with the same conditions and the same values are stored. The original also retains
-// two computations whose results are never read (the actor's velocity length and the current core
-// id); they are preserved here as void casts.
+// NON_MATCHING: register allocation and instruction scheduling differ throughout; the same calls
+// are made in the same order with the same conditions and the same values are stored. The original
+// also evaluates two unused values (the actor's velocity length and the current core id); the
+// compiler eliminates the side-effect-free velocity length while the core id calls remain.
 void MetalObjectBuried::calc_() {
     if (!isCurrentChild("地中") || mBodyRadius <= 0.0f)
         return;
@@ -159,13 +158,17 @@ void MetalObjectBuried::calc_() {
 }
 
 // NON_MATCHING: register allocation, instruction scheduling and the grouping of the vector
-// component stores differ. The same ray casts are issued with the same contact layers, system group
-// handler, normal checking modes and start/end points, and the same values are returned.
+// component stores differ; all branches (including the zero-direction early-out) are present. The
+// same ray casts are issued with the same contact layers, system group handler, normal checking
+// modes and start/end points, and the same values are returned.
 bool MetalObjectBuried::raycastGroundTowardTarget(float scale, sead::Vector3f* hit_position,
                                                   sead::Vector3f* hit_normal, float* distance,
                                                   const sead::Vector3f& target) {
     auto* actor = getActor();
     sead::Vector3f dir = target - actor->getMtx().getTranslation();
+    if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f)
+        return false;
+
     const float dist = dir.normalize();
     if (distance)
         *distance = dist;
