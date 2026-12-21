@@ -13,7 +13,7 @@ constexpr u32 cActivateMessageType = 0x0800007b;
 }  // namespace
 
 ZoraHeroSoulGiftRoot::ZoraHeroSoulGiftRoot(const InitArg& arg) : HeroSoulGiftRoot(arg) {
-    mActivateDelay = 0;
+    mCountdown = 0;
     mCanActivate = true;
 }
 
@@ -25,16 +25,16 @@ bool ZoraHeroSoulGiftRoot::init_(sead::Heap* heap) {
 
 void ZoraHeroSoulGiftRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     mCanActivate = uking::ui::isPauseMenuScreenNotClosed();
-    mActivateDelay = 0x1e;
+    mCountdown = cActivateDelay;
     HeroSoulGiftRoot::enter_(params);
 }
 
 void ZoraHeroSoulGiftRoot::calc_() {
     HeroSoulGiftRoot::calc_();
 
-    if (mActivateDelay) {
-        --mActivateDelay;
-        if (mActivateDelay == 1)
+    if (mCountdown) {
+        --mCountdown;
+        if (mCountdown == 1)
             mCanActivate = true;
     }
 }

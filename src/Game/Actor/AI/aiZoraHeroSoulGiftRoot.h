@@ -21,13 +21,13 @@ public:
 protected:
     bool handleMessage_(const ksys::Message& message) override;
 
-    /// Whether the gift may activate. It is cleared while the pause menu is open and set again
-    /// once the activation delay has elapsed or the activation message was received.
-    // 0x89
+    /// Number of frames the root waits before the hero soul may be activated.
+    static constexpr s32 cActivateDelay = 0x1e;
+
+    // 0x89 whether the gift may activate
     bool mCanActivate;
-    /// Frames left before the gift may activate.
-    // 0x8c
-    s32 mActivateDelay;
+    // 0x8c frames left before the hero soul may be activated
+    s32 mCountdown;
 };
 KSYS_CHECK_SIZE_NX150(ZoraHeroSoulGiftRoot, 0x90);
 

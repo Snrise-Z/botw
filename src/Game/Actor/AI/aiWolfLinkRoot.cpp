@@ -339,9 +339,9 @@ void WolfLinkRoot::DamageCallbackB::call(u32* damage, s32* impulse, u32* min_dam
     if (static_cast<s32>(*damage) < 1)
         return;
 
-    // Attacks that were caused by shield surfing (mDamageCause == 4) are ignored when the damage
-    // source is the Master Cycle.
-    auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
+    // Damage caused by the player (mDamageCause == 4) is ignored when the damage source is the
+    // Master Cycle.
+    auto* mgr = sead::DynamicCast<uking::act::DamageMgr>(mDamageManager);
     ksys::act::ActorLinkConstDataAccess attacker_accessor;
     if (mgr && mgr->getDamageCause() == 4) {
         if (ksys::act::acquireActor(mgr->getAttacker(), &attacker_accessor) &&
