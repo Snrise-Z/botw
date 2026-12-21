@@ -47,6 +47,11 @@ public:
     /// Returns the environment cube map capture, if it has been created.
     gfx::EnvCubeMapCapture* getEnvCubeMapCapture() const { return mEnvCubeMapCapture; }
 
+    /// Runs after a stage finished loading; the function list calls it Graphics::__auto1.
+    void __auto1();
+    /// Called while waiting for the stage's resources to be created. Empty in this build.
+    void nullsub_4128();
+
 private:
     u8 _20[0xa98];                               // 0x020
     gfx::EnvCubeMapCapture* mEnvCubeMapCapture;  // 0xab8
