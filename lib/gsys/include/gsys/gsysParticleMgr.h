@@ -29,6 +29,10 @@ namespace nn::vfx {
 class System;
 }  // namespace nn::vfx
 
+namespace ksys {
+void CalcParticleAndBaseProcMgr();
+}
+
 namespace gsys {
 
 class ParticleCS;
@@ -191,6 +195,7 @@ public:
     };
 
 private:
+    friend void ::ksys::CalcParticleAndBaseProcMgr();
     friend class ParticleCS;
     friend class ModelScene;
     friend class ModelSceneContext;
