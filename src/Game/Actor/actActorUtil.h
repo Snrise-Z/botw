@@ -199,6 +199,10 @@ bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 /// The body (0x710073697c) has not been decompiled yet; only its signature is known.
 bool getLinkActorAIBool(ksys::act::BaseProcLink* link, const sead::SafeString& name);
 
+/// @return whether the boolean actor parameter @a name of the actor referenced by @a link is set.
+/// The body (0x71007369d0) has not been decompiled yet; only its signature is known.
+bool getLinkActorBoolParam(ksys::act::BaseProcLink* link, const sead::SafeString& name);
+
 /// @return whether the actor referenced by @a link is a warrior NPC.
 /// The body (0x7100736414) has not been decompiled yet; only its signature is known.
 bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);
@@ -623,6 +627,10 @@ void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, 
 /// The body (0x71011ee70c) has not been decompiled yet; only its signature is known.
 bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 angular_speed_max,
               f32 max_angle);
+
+/// Sets @a body's linear velocity to @a velocity, which is a distance per frame.
+/// The body (0x7100ee6268) has not been decompiled yet; only its signature is known.
+void setRigidBodyFrameVelocity(ksys::phys::RigidBody* body, const sead::Vector3f& velocity);
 
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
@@ -1150,6 +1158,11 @@ void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key
 /// to @a out. @return whether the flag exists.
 /// The body (0x71007131fc) has not been decompiled yet; only its signature is known.
 bool getNpcDispNameFlag(const sead::SafeString& actor_name, bool* out);
+
+/// Returns whether @a actor can eat the actor referenced by @a link; @a type selects which tag
+/// sets are accepted, and a negative value accepts all of them.
+/// The body (0x7100739e24) has not been decompiled yet; only its signature is known.
+bool isEatTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, s32 type);
 
 }  // namespace uking::act
 
