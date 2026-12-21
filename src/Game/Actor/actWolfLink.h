@@ -115,6 +115,11 @@ public:
         mTimers[index].rate = rate;
     }
 
+    /// Returns the value of the Wolf Link timer with the given index.
+    __attribute__((always_inline)) f32 getTimerValue(s32 index) const {
+        return mTimers[index].value;
+    }
+
     /// Makes Wolf Link invincible; @a start_timer starts the invincibility timer.
     void startInvincible(bool is_start, bool start_timer);
 
