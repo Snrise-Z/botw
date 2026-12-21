@@ -918,7 +918,7 @@ void Weapon::postSensorCalc() {
         return;
 
     mAction = -1;
-    mAttackAction = -1;
+    mPendingData.action = -1;
     mResetFlag = 0;
     mPostSensorFlags = false;
 

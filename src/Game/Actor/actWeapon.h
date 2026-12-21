@@ -373,10 +373,13 @@ public:
     /* 0xbd8 */ bool mMimiclyPending = false;
     /// Fields in [0xbd9, 0xc20) have not been decompiled yet.
     u8 _bd9[0xc20 - 0xbd9];
-    /// The attack action for the current frame; -1 when no action is pending.
-    /* 0xc20 */ s32 mAttackAction = -1;
-    /// Fields in [0xc24, 0xce0) have not been decompiled yet.
-    u8 _c24[0xce0 - 0xc24];
+    /// Pending weapon action set by setEquippedWeaponPendingData(); applied (and
+    /// mPendingDataSet cleared) by applyPendingAtkParamsMaybe or by the equipped weapon's action.
+    /* 0xc20 */ WeaponBase::PendingData mPendingData;
+    /// Set while mPendingData holds a request that has not been applied yet.
+    /* 0xc4c */ bool mPendingDataSet = false;
+    /// Fields in [0xc4d, 0xce0) have not been decompiled yet.
+    u8 _c4d[0xce0 - 0xc4d];
     /// Set by requestOpacityFade() and cleared by applyOpacityFadeRequest().
     /* 0xce0 */ bool mOpacityFadeRequested = false;
     /// Fields in [0xce1, 0xcf0) have not been decompiled yet.

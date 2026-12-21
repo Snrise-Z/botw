@@ -12,10 +12,17 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
 protected:
+    /// Writes to @a pos the point at the configured battle distance from the anchor object
+    /// towards this actor. The second battle distance is used unless the actor's life is below
+    /// the dying life ratio.
+    void calcTargetPos(sead::Vector3f* pos) const;
+
     // static_param at offset 0x38
     const int* mRetFrmDmgAtkTimer_s{};
     // static_param at offset 0x40
@@ -33,5 +40,6 @@ protected:
     // static_param at offset 0x70
     sead::SafeString mAnchorName_s{};
 };
+KSYS_CHECK_SIZE_NX150(AssassinBossBattle, 0x80);
 
 }  // namespace uking::ai
