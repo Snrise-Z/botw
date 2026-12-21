@@ -22,6 +22,13 @@ protected:
     int* mDeleteNum_d{};
     // dynamic_param at offset 0x28
     sead::SafeString mPorchItemName_d{};
+    /// Whether the pouch item was removed (or nothing had to be removed). The action fails when
+    /// this is not set.
+    /* 0x38 */ bool mIsItemRemoved{};
+    /// Whether equipped items are included in the removal; updated by PauseMenuDataMgr::
+    /// increasePouchNum when a removed item was equipped.
+    /* 0x39 */ bool mIncludeEquipped{};
 };
+KSYS_CHECK_SIZE_NX150(DeletePorchItemIncludeEquip, 0x40);
 
 }  // namespace uking::action

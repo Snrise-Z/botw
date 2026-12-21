@@ -24,8 +24,6 @@ MaskedSpotLight::MaskedSpotLight()
       mIsSpecColIsDiffCol(true, "IsSpecColIsDiffCol",
                           "スペキュラカラーをディフーズカラーと同じにする", this) {}
 
-MaskedSpotLight::~MaskedSpotLight() = default;
-
 // NON_MATCHING: semantically identical; the compiler assigns the colour temporaries to different
 // stack slots than the original, so only the instructions addressing those slots differ.
 void MaskedSpotLight::setToLightPrePassImpl_(agl::lght::LightPrePass* pre_pass, s32 index,

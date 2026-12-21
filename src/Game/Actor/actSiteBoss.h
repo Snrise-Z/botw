@@ -49,6 +49,13 @@ public:
     /// Fades out the sword's electric SLink effect.
     void fadeElecSwordSLink();
 
+    /// Enables or disables the boss weapon's chemical effect and updates the weapon.
+    /// The body (0x71002d1f34) has not been decompiled yet; only its signature is known.
+    void setWeaponChemicalEnabled(bool enabled);
+    /// Enables or disables the boss shield's chemical effect.
+    /// The body (0x71002d1f54) has not been decompiled yet; only its signature is known.
+    void setShieldChemicalActive(bool enabled);
+
     /// Puts the child device actors and every child actor that is not a site boss part to sleep.
     void sleepNonPartsChildActors();
     /// Requests the deletion of the site boss parts and of the child device actors.
@@ -89,9 +96,10 @@ private:
     /* 0x14c8 */ u8 _14c8[0x14f8 - 0x14c8];
 
 public:
-    /// State flags set by the site boss AIs. Bit 4 is the weapon chemical flag, bit 9 is set
-    /// while the boss is knocked down, bit 13 is cleared when the HP demo starts and bit 27
-    /// prevents the HP demo from playing.
+    /// State flags set by the site boss AIs. Bit 2 makes the sword boss fade out the shield's
+    /// light ELink effect instead of emitting it, bit 4 is the weapon chemical flag, bit 6 is set
+    /// together with the weapon chemical flag, bit 9 is set while the boss is knocked down,
+    /// bit 13 is cleared when the HP demo starts and bit 27 prevents the HP demo from playing.
     /* 0x14f8 */ sead::BitFlag16 mStateFlags;
 
 private:
