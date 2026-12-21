@@ -8,6 +8,16 @@ AscendingCurrentFixedSize::AscendingCurrentFixedSize(const InitArg& arg) : Ascen
 
 AscendingCurrentFixedSize::~AscendingCurrentFixedSize() = default;
 
+bool AscendingCurrentFixedSize::init_(sead::Heap* heap) {
+    if (!AscendingCurrent::init_(heap))
+        return false;
+
+    if (*mDisableInDemo_s)
+        mDisableInDemo = true;
+
+    return true;
+}
+
 void AscendingCurrentFixedSize::enter_(ksys::act::ai::InlineParamPack* params) {
     AscendingCurrent::enter_(params);
     mFlags.set(Flag::Changeable);

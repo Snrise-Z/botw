@@ -1,15 +1,20 @@
 #include <gsys/gsysModelSceneEnv.h>
 
+#include <basis/seadNew.h>
 #include <codec/seadHashCRC32.h>
 #include <detail/aglFileIOMgr.h>
 #include <detail/aglGPUMemBlockMgr.h>
+#include <driver/aglGraphicsDriverMgr.h>
 #include <environment/aglCubeMapMgr.h>
 #include <environment/aglEnvObjSetMgr.h>
 #include <filedevice/seadArchiveFileDevice.h>
 #include <filedevice/seadFileDevice.h>
 #include <g3d/aglNW4FToNN.h>
 #include <g3d/aglTextureDataInitializerG3D.h>
+#include <heap/seadHeap.h>
 #include <nn/g3d/g3d_ResFile.h>
+#include <nn/g3d/g3d_ResModel.h>
+#include <nn/os.h>
 #include <postfx/aglBloom.h>
 #include <postfx/aglDepthOfField.h>
 #include <prim/seadMemUtil.h>
@@ -17,6 +22,7 @@
 #include <resource/seadResource.h>
 #include <resource/seadResourceMgr.h>
 #include <resource/seadSharcArchiveRes.h>
+#include <time/seadTickSpan.h>
 #include <utility/aglResParameter.h>
 
 #include "KingSystem/Graphics/aglLightMapMgr.h"
@@ -25,6 +31,14 @@
 #include "gsys/gsysModelResource.h"
 #include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelSceneGI.h"
+
+// TODO: these belong in <detail/aglFileIOMgr.h>, which does not declare them yet.
+namespace agl::detail {
+u64 GetFileTime(const sead::SafeStringBase<char>& path);
+void CreateAbsolutePath(sead::BufferedSafeStringBase<char>* out,
+                        const sead::SafeStringBase<char>& base,
+                        const sead::SafeStringBase<char>& path);
+}  // namespace agl::detail
 
 namespace {
 
@@ -1067,6 +1081,285 @@ void ModelSceneEnv::freeResource(DataSet* data_set, bool free) {
     data_set->mFileData = nullptr;
     data_set->mFileSize = 0;
 }
+
+ModelSceneEnv::ResourceInfo::ResourceInfo(sead::Heap* heap, const sead::SafeString& path)
+    : mPath(heap, path, 8), mFileTime(0), mIsFileTimeValid(true), mDataSet(nullptr) {
+    mFileTime = agl::detail::GetFileTime(mPath);
+    if (mFileTime == 0)
+        mIsFileTimeValid = false;
+}
+
+// NON_MATCHING: our build clears the area environment names with a one-byte write instead of
+// zeroing their buffers, and schedules the data set, model and parts scans differently, so the
+// function is not instruction-for-instruction identical; the model that is looked up and the
+// names that are set are the same.
+void ModelSceneEnv::setAreaEnv(const nn::g3d::ResModel* model) {
+    mModelScene->mAreaEnv.setResource(model);
+    if (model == nullptr)
+        return;
+
+    mModelScene->mAreaEnv.mAreaEnvKeyName.clear();
+    mModelScene->mAreaEnv.mAreaEnvName.clear();
+
+    const u32 num_data_sets = static_cast<u32>(mNumDataSets);
+    for (u32 i = 0; i != num_data_sets; ++i) {
+        DataSet* data_set = getDataSet(i);
+        PartsSet* set = data_set->mPartsSetsByType[cPartsSetType_Model];
+        if (set == nullptr)
+            continue;
+
+        // Count the models of the parts that do not hold the given model.
+        s32 count = 0;
+        bool found = false;
+        for (PartsNode& node : set->mParts) {
+            Parts* parts = node.mParts;
+            if ((parts->mFlags & Parts::Flag_Loaded) == 0)
+                continue;
+
+            nn::g3d::ResFile* res_file = nn::g3d::ResFile::ResCast(const_cast<void*>(parts->mData));
+            const u16 num_models = res_file->mModelCount;
+            if (num_models == 0)
+                continue;
+
+            s32 m = 0;
+            for (; m < num_models; ++m) {
+                if (&res_file->mModels[m] == model) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found)
+                break;
+
+            count += num_models;
+        }
+        if (found)
+            continue;
+
+        // The given model is not in this data set, so name the area environment after the
+        // first part that corresponds to the collected model count.
+        for (PartsNode& node : set->mParts) {
+            Parts* parts = node.mParts;
+            if ((parts->mFlags & Parts::Flag_First) == 0)
+                continue;
+
+            --count;
+            if (count == 0) {
+                mModelScene->mAreaEnv.mAreaEnvKeyName = data_set->mDirectory;
+                mModelScene->mAreaEnv.mAreaEnvName = parts->mName;
+                break;
+            }
+        }
+    }
+}
+
+// NON_MATCHING: the compiler keeps the parts set and the loop counters in different registers and
+// does not unroll the parts set index rebuild, so the function is not instruction-for-instruction
+// identical; the parts set that is removed, updated and re-indexed is the same.
+void ModelSceneEnv::pushUserBinarySlot(s32 slot, const sead::SafeString& extension, u32 alignment,
+                                       bool enabled, const sead::SafeString& name,
+                                       u32 data_set_index) {
+    DataSet* data_set = getDataSet(data_set_index);
+    PartsSetUserBin* parts_set = data_set->mUserBinaryPartsSets[slot];
+
+    const s32 num_parts_sets = data_set->mPartsSets.size();
+    for (s32 i = 0; i < num_parts_sets; ++i) {
+        if (data_set->mPartsSets.unsafeAt(i) == parts_set) {
+            data_set->mPartsSets.erase(i, 1);
+            break;
+        }
+    }
+
+    parts_set->mName.copy(name);
+    parts_set->setExtension(extension);
+    parts_set->mAlignment = alignment;
+    parts_set->mIsEnabled = enabled;
+
+    if (data_set->mPartsSets.size() < data_set->mPartsSets.capacity())
+        data_set->mPartsSets.pushBack(parts_set);
+
+    // The parts sets are indexed by their type again.
+    memset(data_set->mPartsSetsByType, 0, sizeof(data_set->mPartsSetsByType));
+    for (s32 i = 0; i < data_set->mPartsSets.size(); ++i) {
+        PartsSet* set = data_set->mPartsSets.unsafeAt(i);
+        data_set->mPartsSetsByType[set->mType] = set;
+    }
+}
+
+// NON_MATCHING: the compiler loads the buffer pointers in a different order and materialises the
+// empty result on a different path, so the function is not instruction-for-instruction identical;
+// the binary data, size and name returned are the same.
+ModelSceneEnv::UserBinarySlot ModelSceneEnv::getApplyUserBinarySlot(u32 slot,
+                                                                    u32 data_set_index) const {
+    DataSet* data_set = getDataSet(data_set_index);
+
+    UserBinarySlot slot_info{};
+    const s32 env_set_index = data_set->mAppliedEnvSetIndex;
+    if (env_set_index < 0)
+        return slot_info;
+
+    if (static_cast<u32>(env_set_index) < static_cast<u32>(data_set->mBuiltEnvSetCount)) {
+        EnvSet& env_set = getEnvSet(data_set, static_cast<u32>(env_set_index));
+        PartsSet* parts_set = data_set->mUserBinaryPartsSets.unsafeAt(slot);
+
+        Parts* parts = env_set.mParts[parts_set->mType];
+        if (parts != nullptr) {
+            slot_info.mData = parts->mData;
+            slot_info.mSize = parts->mDataSize;
+            slot_info.mName = parts->mName.cstr();
+        }
+    }
+
+    return slot_info;
+}
+
+void ModelSceneEnv::setFilenameImpl(DataSet* data_set, const sead::SafeString& filename) {
+    data_set->mFilename.copy(filename);
+    agl::detail::ReplaceDirectoryDelimiter(&data_set->mFilename, '/', false);
+
+    const s32 index = data_set->mFilename.rfindIndex("/");
+    if (index < 0)
+        return;
+
+    data_set->mFilename.getBuffer()[index] = '\0';
+    data_set->mDirectory = data_set->mFilename;
+    data_set->mFileName = sead::SafeString(data_set->mFilename.getBuffer() + index + 1);
+}
+
+// NON_MATCHING: the compiler lays the command string temporaries and the absolute path out on the
+// stack differently and schedules the resource creation and the parts set scan differently, so the
+// function is not instruction-for-instruction identical; the command built, the file loaded, the
+// resources created and the parts sets scanned are the same.
+bool ModelSceneEnv::load_(DataSet* data_set, const sead::SafeString& filename,
+                          const sead::SafeString& arg, bool set_filename) {
+    clearImpl(data_set, mFreeResource);
+
+    // The environment file is generated from its parts by a host-side batch script. Its command
+    // line is built here; the file the batch writes is what is actually loaded.
+    sead::SafeString batch_path("%AGL_ROOT%\\..\\gsys\\tools\\bat\\archiveEnvFile.bat");
+    sead::SafeString temp_path("%AGL_ROOT%\\..\\gsys\\tools\\temporary\\tempModelSceneEnv.genvb");
+    sead::SafeString window_mode("WaitEnd = True, NoWindow = True, WindowStyle = Hidden");
+    sead::SafeString nx("--nx");
+
+    const s32 command_size = sead::SafeString("File  = , Arg =  , ").calcLength() +
+                             batch_path.calcLength() + filename.calcLength() +
+                             temp_path.calcLength() + arg.calcLength() + window_mode.calcLength() +
+                             1;
+    char* command_buffer = static_cast<char*>(mHeap->alloc(command_size, 4));
+    sead::BufferedSafeString command(command_buffer, command_size);
+    command.format("File = %s, Arg = %s %s %s %s, %s", batch_path.cstr(), filename.cstr(),
+                   temp_path.cstr(), arg.cstr(), nx.cstr(), window_mode.cstr());
+    mHeap->free(command_buffer);
+
+    if (!agl::detail::LoadFile(&data_set->mFileData, &data_set->mFileSize, mHeap, mFileAlignment,
+                               temp_path, -1))
+        return false;
+
+    if (set_filename)
+        setFilenameImpl(data_set, filename);
+
+    loadBinaryImpl(data_set, data_set->mFileData, data_set->mFileSize, mHeap);
+
+    // Watch the files of the parts that were converted from the environment parameter archive.
+    for (PartsNode& node : data_set->mConvertParts) {
+        Parts* parts = node.mParts;
+        if ((parts->mFlags & (Parts::Flag_Convert | Parts::Flag_EnvSetReference)) !=
+            Parts::Flag_Convert)
+            continue;
+
+        sead::FixedSafeString<260> absolute_path;
+        agl::detail::CreateAbsolutePath(&absolute_path, data_set->mDirectory, parts->mName);
+
+        ResourceInfo* info = new (mHeap, 8) ResourceInfo(mHeap, absolute_path);
+        info->mDataSet = data_set;
+        mResources.pushFront(info);
+    }
+
+    if (!data_set->mDirectory.isEmpty()) {
+        const s32 num_parts_sets = data_set->mPartsSets.size();
+        for (s32 i = 0; i < num_parts_sets; ++i)
+            data_set->mPartsSets.unsafeAt(i)->getModelName();
+    }
+
+    return true;
+}
+
+void ModelSceneEnv::calc() {
+    if (!mIsCheckUpdateEnabled)
+        return;
+
+    const s64 now = nn::os::GetSystemTick().GetInt64Value();
+    const s64 elapsed = sead::TickSpan(now - static_cast<s64>(mLastCheckTick)).toMilliSeconds();
+    if (elapsed <= static_cast<s64>(mCheckIntervalMs))
+        return;
+
+    mLastCheckTick = static_cast<u64>(nn::os::GetSystemTick().GetInt64Value());
+
+    DataSet* data_set = checkUpdate();
+    if (data_set == nullptr)
+        return;
+
+    agl::driver::GraphicsDriverMgr::instance()->waitDrawDone();
+
+    u32 data_set_index = static_cast<u32>(-1);
+    for (s32 i = 0; i < mNumDataSets; ++i) {
+        if (data_set == getDataSet(static_cast<u32>(i))) {
+            data_set_index = static_cast<u32>(i);
+            break;
+        }
+    }
+
+    DataSet* ds = getDataSet(data_set_index);
+    const s32 env_set_index = ds->mAppliedEnvSetIndex;
+
+    sead::FormatFixedSafeString<260> path("%s/%s", ds->mDirectory.cstr(), ds->mFileName.cstr());
+    load_(ds, path, path, true);
+
+    if (env_set_index >= 0)
+        applyEnvSetFromIndex(static_cast<u32>(env_set_index), true, data_set_index);
+}
+
+// NON_MATCHING: the compiler detects the end of the resource list with a node comparison while our
+// build checks the object pointer, and schedules the file time load differently, so the function
+// is not instruction-for-instruction identical; the resources checked, the cursor and the data set
+// returned are the same.
+ModelSceneEnv::DataSet* ModelSceneEnv::checkUpdate() const {
+    const s32 num_resources = mResources.size();
+    if (num_resources == 0)
+        return nullptr;
+
+    if (mCheckCursor >= num_resources)
+        mCheckCursor = 0;
+
+    ResourceInfo* info = mResources.nth(mCheckCursor);
+    if (info == nullptr) {
+        mCheckCursor += 1;
+        return nullptr;
+    }
+
+    s32 checked = 0;
+    while (checked < mCheckMaxCount) {
+        DataSet* data_set = info->mDataSet;
+        if (!data_set->mDirectory.isEmpty() && info->mIsFileTimeValid) {
+            const u64 file_time = agl::detail::GetFileTime(info->mPath);
+            if (info->mFileTime != file_time) {
+                info->mFileTime = agl::detail::GetFileTime(info->mPath);
+                mCheckCursor += checked + 1;
+                return data_set;
+            }
+        }
+
+        info = mResources.next(info);
+        ++checked;
+        if (info == nullptr)
+            break;
+    }
+
+    mCheckCursor += checked + 1;
+    return nullptr;
+}
+
+void ModelSceneEnv::drawDebug(agl::DrawContext*, const ModelSceneContext&) const {}
 
 void ModelSceneEnv::PartsSet::interpolate(const Parts*, const Parts*, f32) const {}
 

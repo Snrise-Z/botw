@@ -5,9 +5,11 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
+#include "Game/Actor/actActorPhysicsState.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actOnGroundContact.h"
 #include "Game/Actor/actRagdollBody.h"
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/System/VFR.h"
 
 namespace sead {
@@ -311,6 +313,15 @@ bool checkNavMeshLineOfSightFromPosToPos(f32 length, f32 angle, ksys::act::Actor
                                          const sead::Vector3f& from, const sead::Vector3f& to,
                                          sead::Vector3f* hit_pos, s32 flag);
 
+/// Like checkNavMeshLineOfSightFromPosToPos, but the nav mesh character's agent radius, scaled by
+/// @a margin, is added to the query. The body (0x710072fbd4) has not been decompiled yet; only its
+/// signature is known.
+bool checkNavMeshLineOfSightFromPosToPosWithAgentMargin(f32 margin, f32 length,
+                                                        ksys::act::Actor* actor,
+                                                        const sead::Vector3f& from,
+                                                        const sead::Vector3f& to,
+                                                        sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether there is a clear line of sight from @a pos along @a dir on @a actor's nav mesh
 /// within the given @a length and @a angle limits (negative values select the defaults). The hit
 /// position is written to @a hit_pos when it is not null.
@@ -477,6 +488,14 @@ void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
 s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
 
+/// @return whether @a actor currently has its Stal head part actor.
+/// The body (0x7100726620) has not been decompiled yet; only its signature is known.
+bool isStalHeadActorPresent(ksys::act::Actor* actor);
+
+/// @return whether @a actor currently has any of its Stal arm or rib part actors.
+/// The body (0x7100728640) has not been decompiled yet; only its signature is known.
+bool hasStalArmOrRibParts(ksys::act::Actor* actor);
+
 /// @return whether the accessed NPC has the NPC flag bit 40000 set.
 bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
@@ -562,6 +581,16 @@ void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 /// Makes @a actor's target body contact layer query-only.
 /// The body (0x71007a397c) has not been decompiled yet; only its signature is known.
 void setTgtBodyContactLayerSensorQueryOnly(ksys::act::Actor* actor);
+
+/// Disables @a actor's physics and targeting, saving the state that was changed into @a state.
+/// The body (0x710072bb70) has not been decompiled yet; only its signature is known.
+void disableActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
+                                     bool keep_life_gage, bool disable_effects);
+
+/// Restores the state saved by disableActorPhysicsAndTargeting.
+/// The body (0x710072bec4) has not been decompiled yet; only its signature is known.
+void restoreActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
+                                     bool keep_life_gage);
 
 /// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
 /// accessor does not hold an actor.
@@ -1088,6 +1117,11 @@ void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_pa
 /// no AI or the variable does not exist.
 /// The body (0x710073d4d4) has not been decompiled yet; only its signature is known.
 void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key);
+
+/// Looks up the "<same group actor>_DispNameFlag" game data flag of @a actor_name and writes it
+/// to @a out. @return whether the flag exists.
+/// The body (0x71007131fc) has not been decompiled yet; only its signature is known.
+bool getNpcDispNameFlag(const sead::SafeString& actor_name, bool* out);
 
 }  // namespace uking::act
 

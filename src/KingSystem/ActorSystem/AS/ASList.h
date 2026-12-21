@@ -276,6 +276,11 @@ public:
     /// The body (0x710115c934) has not been decompiled yet; only its signature is known.
     void updateMatrixFromBoneAndResetBone();
 
+    /// Sets the model effect amount of the animation of every sequence of the AS list to @a amount.
+    /// Negative values are ignored.
+    /// The body (0x710115f228) has not been decompiled yet; only its signature is known.
+    void setModelEffectAmountAll(f32 amount);
+
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).
@@ -324,6 +329,12 @@ public:
 
     /// Resets the animation sequence at the given indices. Returns whether it existed.
     bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool flag);
+
+    /// Resets the animation of every sequence of every sequence set to its initial state: the
+    /// animation objects are released, the blend weights are set to 1 and the state flags are
+    /// reset. Used before an action starts a new animation from scratch.
+    /// The body (0x710115a9c0) has not been decompiled yet; only its signature is known.
+    void resetAllSequences();
 
     /// Turns the state flag @a flag on or off on the object registered for the actor's AS state.
     /// Returns whether the object exists. The original implementation ignores the state key and
