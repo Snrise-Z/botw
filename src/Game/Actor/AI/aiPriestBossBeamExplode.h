@@ -17,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
     // static_param at offset 0x60
     const float* mMaxDistance_s{};
     // static_param at offset 0x68
@@ -24,5 +27,6 @@ protected:
     // static_param at offset 0x70
     const int* mMaxDistanceChangeableRevise_s{};
 };
+KSYS_CHECK_SIZE_NX150(PriestBossBeamExplode, 0x78);
 
 }  // namespace uking::ai

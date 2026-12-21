@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <gfx/seadCamera.h>
+#include <gfx/seadColor.h>
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
@@ -185,8 +186,13 @@ public:
     /// The weight of this layer's rendering job.
     s32 mJobWeight;  // 0xa0
 
-    // 0xa4: not decompiled yet.
-    u8 _a4[0xc8 - 0xa4];  // 0xa4
+    /// The colour the render buffer of the layer is cleared with.
+    sead::Color4f mClearColor;  // 0xa4
+    /// The depth the render buffer of the layer is cleared with.
+    f32 mClearDepth;  // 0xb4
+
+    // 0xb8: not decompiled yet.
+    u8 _b8[0xc8 - 0xb8];  // 0xb8
 
     /// The largest display list size that was observed for this layer.
     mutable u32 mLastDisplayListSize;  // 0xc8
