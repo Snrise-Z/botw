@@ -1088,6 +1088,10 @@ target_sources(uking PRIVATE
   aiIsExplosivesEnemyAIActorFilter.h
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
+  aiIsPickableWeaponOrGrabbableActorFilter.cpp
+  aiIsPickableWeaponOrGrabbableActorFilter.h
+  aiIsPlacedItemEatSearchTargetFilter.cpp
+  aiIsPlacedItemEatSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.cpp

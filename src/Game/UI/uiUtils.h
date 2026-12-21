@@ -1037,4 +1037,24 @@ class UiInitTarget;
 
 extern UiInitTarget* sUiInitTarget;
 
+/// @return whether the app map's Sheikah Sensor download animation has finished.
+/// The body (0x7100a9a938) has not been decompiled yet; only its signature is known.
+bool isAppMapShiekSensorDownloadDone(bool is_move_icon);
+
+/// Starts the Sheikah Sensor Plus download demo.
+/// The body (0x7100a9f27c) has not been decompiled yet; only its signature is known.
+void startShiekSensorPlusDownloadDemo(bool is_player_close);
+
+/// Updates the shop's trade item number and price for the "select all" toggle.
+/// The body (0x7100a98284) has not been decompiled yet; only its signature is known.
+void setShopFixedItemNum(bool is_select_all);
+
+/// Opens the album on the memory photo with the given number.
+/// The body (0x7100a9f048) has not been decompiled yet; only its signature is known.
+void showMemoryPhoto(s32 photo_no);
+
+/// Opens the album on the photo with the given name.
+/// The body (0x7100a9f08c) has not been decompiled yet; only its signature is known.
+void showPhoto(const sead::SafeString& name);
+
 }  // namespace uking::ui

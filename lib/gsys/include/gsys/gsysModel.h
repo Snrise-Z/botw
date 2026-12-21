@@ -137,6 +137,12 @@ public:
     /// The number of bones of every unit of the model.
     u32 countBoneNum() const;
 
+    /// The largest number of bones among the model's units.
+    u32 countBoneMax() const;
+
+    /// The largest number of materials among the model's units.
+    u32 countMaterialMax() const;
+
     /// Writes the model's bounding box to @a aabb.
     void calcBoundAABB(sead::BoundBox3f* aabb, bool) const;
 
