@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
+#include "Game/Actor/actMessageSenderEnemyNotice.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -21,6 +22,9 @@ protected:
 
     // static_param at offset 0x48
     sead::SafeString mPartsKey_s{};
+    // 0x58
+    uking::act::MessageSenderEnemyNotice mMessageSender;
 };
+KSYS_CHECK_SIZE_NX150(AwarenessShareOnePartsASPlay, 0xb0);
 
 }  // namespace uking::action
