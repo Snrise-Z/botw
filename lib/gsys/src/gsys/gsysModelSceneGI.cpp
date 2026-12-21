@@ -257,6 +257,26 @@ void ModelSceneGI::calcViewLightProbe(const ModelSceneContext& context) {
     mLightProbeMgr->calcView(context.mViewIndex, proj, view);
 }
 
+void ModelSceneGI::calcGPU() {
+    if (mSSSSS != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SSSSS))
+        mSSSSS->calcGPU();
+    if (mSSII != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SSII))
+        mSSII->calcGPU();
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::LightProbe) &&
+        mLightProbeMgr != nullptr && mLightProbeMgr->mEnable.ref())
+        mLightProbeMgr->calcGPU();
+}
+
+void ModelSceneGI::calcViewGPU(const ModelSceneContext& context) {
+    if (mSSSSS != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SSSSS))
+        mSSSSS->calcViewGPU(context.mViewIndex);
+    if (mSSII != nullptr && mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SSII))
+        mSSII->calcViewGPU(context.mViewIndex);
+    if (mConfig->isFeatureEnabled(ModelSceneConfig::Feature::LightProbe) &&
+        mLightProbeMgr != nullptr && mLightProbeMgr->mEnable.ref())
+        mLightProbeMgr->calcGPU(context.mViewIndex);
+}
+
 void ModelSceneGI::releaseLightPrePass(const ModelSceneContext& context) const {
     if (mLightPrePass == nullptr)
         return;
@@ -468,6 +488,36 @@ void ModelSceneGI::drawSSII(agl::DrawContext* draw_context, ModelSceneContext* c
     }
 }
 
+void ModelSceneGI::copyForSSIIReprojection(agl::DrawContext* draw_context,
+                                           ModelSceneContext* context,
+                                           const RenderBufferContext& buffer_context) const {
+    if (mSSII == nullptr)
+        return;
+    if (!mConfig->isFeatureEnabled(ModelSceneConfig::Feature::SSII))
+        return;
+    if (!mSSII->isReprojectionEnabled())
+        return;
+
+    const RenderBufferContext::Context& screen_buffer =
+        buffer_context.getContext(context->mViewIndex);
+
+    mSSII->setReprojectionBuffer(draw_context, context->mViewIndex,
+                                 screen_buffer.mBufferData[0].mSampler0.getTextureData());
+    context->bindDefaultFrameBuffer(draw_context, false);
+}
+
+bool ModelSceneGI::isCubeMapReady() const {
+    if (mCubeMapDrawer == nullptr)
+        return false;
+    return mCubeMapDrawer->mReservedUnit != nullptr;
+}
+
+agl::env::CubeMapMgr* ModelSceneGI::getCubeMapMgr() {
+    if (mCubeMapDrawer == nullptr)
+        return nullptr;
+    return &mCubeMapDrawer->mCubeMapMgr;
+}
+
 LightRigObj<PointLight>* ModelSceneGI::alloc(PointLightRig* rig) {
     if (mPointLightResMgr == nullptr)
         return nullptr;
@@ -498,5 +548,66 @@ void ModelSceneGI::free(MaskedSpotLightRig* rig, Model* model, int index) {
     if (mMaskedSpotLightResMgr != nullptr)
         mMaskedSpotLightResMgr->free(rig, model, index);
 }
+
+// NON_MATCHING: the loop-bound and loop-header loads are scheduled in a different order and use
+// different registers; the same rigs are cast and bound in the same order with the same calls.
+void ModelSceneGI::bind(Model* model) {
+    const s32 num_point_light_rigs = mEnvObjMgr->getObjectNum(PointLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_point_light_rigs; ++i) {
+        PointLightRig* rig = sead::DynamicCast<PointLightRig>(
+            mEnvObjMgr->getObject(PointLightRig::sTypeInfo->id, i));
+        rig->bind(model);
+    }
+
+    const s32 num_spot_light_rigs = mEnvObjMgr->getObjectNum(SpotLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_spot_light_rigs; ++i) {
+        SpotLightRig* rig =
+            sead::DynamicCast<SpotLightRig>(mEnvObjMgr->getObject(SpotLightRig::sTypeInfo->id, i));
+        rig->bind(model);
+    }
+
+    const s32 num_masked_spot_light_rigs =
+        mEnvObjMgr->getObjectNum(MaskedSpotLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_masked_spot_light_rigs; ++i) {
+        MaskedSpotLightRig* rig = sead::DynamicCast<MaskedSpotLightRig>(
+            mEnvObjMgr->getObject(MaskedSpotLightRig::sTypeInfo->id, i));
+        rig->bind(model);
+    }
+}
+
+void ModelSceneGI::unbind(Model* model) {
+    const s32 num_point_light_rigs = mEnvObjMgr->getObjectNum(PointLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_point_light_rigs; ++i) {
+        for (s32 unit_index = 0; unit_index < model->getUnits().size(); ++unit_index) {
+            PointLightRig* rig = sead::DynamicCast<PointLightRig>(
+                mEnvObjMgr->getObject(PointLightRig::sTypeInfo->id, i));
+            if (mPointLightResMgr != nullptr)
+                mPointLightResMgr->free(rig, model, unit_index);
+        }
+    }
+
+    const s32 num_spot_light_rigs = mEnvObjMgr->getObjectNum(SpotLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_spot_light_rigs; ++i) {
+        for (s32 unit_index = 0; unit_index < model->getUnits().size(); ++unit_index) {
+            SpotLightRig* rig = sead::DynamicCast<SpotLightRig>(
+                mEnvObjMgr->getObject(SpotLightRig::sTypeInfo->id, i));
+            if (mSpotLightResMgr != nullptr)
+                mSpotLightResMgr->free(rig, model, unit_index);
+        }
+    }
+
+    const s32 num_masked_spot_light_rigs =
+        mEnvObjMgr->getObjectNum(MaskedSpotLightRig::sTypeInfo->id);
+    for (s32 i = 0; i < num_masked_spot_light_rigs; ++i) {
+        for (s32 unit_index = 0; unit_index < model->getUnits().size(); ++unit_index) {
+            MaskedSpotLightRig* rig = sead::DynamicCast<MaskedSpotLightRig>(
+                mEnvObjMgr->getObject(MaskedSpotLightRig::sTypeInfo->id, i));
+            if (mMaskedSpotLightResMgr != nullptr)
+                mMaskedSpotLightResMgr->free(rig, model, unit_index);
+        }
+    }
+}
+
+void ModelSceneGI::attachHostIO(sead::hostio::Node*) {}
 
 }  // namespace gsys

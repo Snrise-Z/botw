@@ -15,6 +15,7 @@
 
 namespace sead {
 class Controller;
+class ControllerBase;
 class Heap;
 }  // namespace sead
 
@@ -29,6 +30,10 @@ class ActorLinkConstDataAccess;
 class BaseProc;
 class BaseProcAccessor;
 }  // namespace ksys::act
+
+namespace uking {
+class ReplayableController;
+}  // namespace uking
 
 namespace uking::act {
 
@@ -394,30 +399,30 @@ public:
     virtual void isInPlayerDeadAI();                                                 // 0x6f0
     virtual bool getRiddenMotorcycleVec1178AndFlag(sead::Vector3f* out);             // 0x6f8
     virtual bool isDoingChargeAttack();                                              // 0x700
-    virtual void isPlayingWeaponEquipAS();                                           // 0x708
+    virtual bool isPlayingWeaponEquipAS();                                           // 0x708
     virtual bool isPlayingItemEquipOrBombReadyAS();                                  // 0x710
     virtual bool isHoldingKatana();                                                  // 0x718
     virtual void releaseCarriedObject(bool x);                                       // 0x720
     virtual void stopSlowTime();                                                     // 0x728
     virtual bool isLifeOrStaminaBelowMaybe();                                        // 0x730
-    virtual void getWeaponBonusRate();                                               // 0x738
+    virtual f32 getWeaponBonusRate();                                                // 0x738
     virtual f32 getAncientAttackRate();                                              // 0x740
-    virtual void getWeaponBrakeRate();                                               // 0x748
-    virtual void getUpperUseMantleType();                                            // 0x750
-    virtual void getTemperature();                                                   // 0x758
-    virtual void getBoneAttackRate();                                                // 0x760
-    virtual void isJumpButtonTrig();                                                 // 0x768
-    virtual void isJumpButtonHold();                                                 // 0x770
+    virtual f32 getWeaponBrakeRate();                                                // 0x748
+    virtual s32 getUpperUseMantleType();                                             // 0x750
+    virtual f32 getTemperature();                                                    // 0x758
+    virtual f32 getBoneAttackRate();                                                 // 0x760
+    virtual bool isJumpButtonTrig();                                                 // 0x768
+    virtual bool isJumpButtonHold();                                                 // 0x770
     virtual bool isRideAButtonRelease();                                             // 0x778
     virtual bool isRideLButtonRelease();                                             // 0x780
     virtual bool isAlwaysActiveMaybe();                                              // 0x788
     virtual bool isChargingBowMaybe();                                               // 0x790
-    virtual void isReloadingOrChargingBow();                                         // 0x798
+    virtual bool isReloadingOrChargingBow();                                         // 0x798
     virtual const sead::Vector3f& getAimDir();                                       // 0x7a0
-    virtual void getPosCopyMagnesis3Maybe();                                         // 0x7a8
+    virtual const sead::Vector3f& getPosCopyMagnesis3Maybe();                        // 0x7a8
     virtual const sead::Vector3f& getAimBasePos();                                   // 0x7b0
     virtual sead::Vector3f& getPosCopy2();                                           // 0x7b8
-    virtual void getEquippedBowLength();                                             // 0x7c0
+    virtual f32 getEquippedBowLength();                                              // 0x7c0
     virtual bool isPosCopy2ValidMaybe();                                             // 0x7c8
     virtual sead::Vector3f& getPosCopy3();                                           // 0x7d0
     virtual sead::Vector3f& getPosCopy4();                                           // 0x7d8
@@ -427,10 +432,10 @@ public:
     virtual sead::Vector3f& getPosCopy7();                                           // 0x7f8
     virtual bool isItemOrBombStartASPlaying();                                       // 0x800
     virtual bool isItemStartASPlaying();                                             // 0x808
-    virtual void getClimbMoveAngle();                                                // 0x810
+    virtual bool getClimbMoveAngle(f32* out_angle);                                  // 0x810
     virtual void setPosCopy2ValidMaybe();                                            // 0x818
     virtual bool isAlwaysFalseMaybe();                                               // 0x820
-    virtual void getLadderMoveAngle();                                               // 0x828
+    virtual bool getLadderMoveAngle(f32* out_angle);                                 // 0x828
     virtual bool isGroundForEvent();                                                 // 0x830
     virtual PlayerRagdollPhysics* getRagdollPhysics();                               // 0x838
     virtual PlayerRagdollPhysics* getRagdollPhysicsConst();                          // 0x840
@@ -440,12 +445,12 @@ public:
     virtual bool isWeaponEquipped();                                                 // 0x860
     virtual bool isShieldEquipped();                                                 // 0x868
     virtual bool isBowEquipped();                                                    // 0x870
-    virtual void getWeaponType();                                                    // 0x878
+    virtual s32 getWeaponType();                                                     // 0x878
     virtual void getArmorNameOrDefault(s32 slot, sead::BufferedSafeString* out);     // 0x880
-    virtual void getEquippedSword();                                                 // 0x888
-    virtual void getEquippedShield();                                                // 0x890
-    virtual void getEquippedBow();                                                   // 0x898
-    virtual void getArmorActor();                                                    // 0x8a0
+    virtual ksys::act::Actor* getEquippedSword();                                    // 0x888
+    virtual ksys::act::Actor* getEquippedShield();                                   // 0x890
+    virtual ksys::act::Actor* getEquippedBow();                                      // 0x898
+    virtual ksys::act::Actor* getArmorActor();                                       // 0x8a0
     virtual void acquireArmorActor();                                                // 0x8a8
     virtual u32 getArmorDyeColorMaybe(s32 slot);                                     // 0x8b0
     virtual s32 getNumEquippedDyeableArmors();                                       // 0x8b8
@@ -458,7 +463,7 @@ public:
     virtual void getMaskType(sead::SafeStringBase<char>* out);                       // 0x8f0
     virtual bool isUnequipping();                                                    // 0x8f8
     virtual s32 getRiddenHorseGear();                                                // 0x900
-    virtual void getRiddenMountEffectiveGear();                                      // 0x908
+    virtual s32 getRiddenMountEffectiveGear();                                       // 0x908
     virtual bool isRiddenMountAccelerating();                                        // 0x910
     virtual s32 getRiddenAnimalType();                                               // 0x918
     virtual bool isDismountRequested();                                              // 0x920
@@ -466,30 +471,30 @@ public:
     virtual bool canMountAnimalMaybe();                                              // 0x930
     virtual bool isAnimHoldActive();                                                 // 0x938
     virtual s32 getAnimHoldState();                                                  // 0x940
-    virtual void getAttackComboCount();                                              // 0x948
+    virtual s32 getAttackComboCount();                                               // 0x948
     virtual s32 mapWeaponSlotIndexMaybe(s32 index);                                  // 0x950
     virtual bool isGuardianTargetingPlayerMaybe();                                   // 0x958
     virtual f32 getMovementRateMaybe();                                              // 0x960
-    virtual void getArrowChargeRate();                                               // 0x968
+    virtual f32 getArrowChargeRate();                                                // 0x968
     virtual bool isInBowShootState();                                                // 0x970
     virtual bool isSensorAttackActiveMaybe();                                        // 0x978
     virtual bool isMasterSwordAtFullLife();                                          // 0x980
-    virtual void getMasterSwordLifeClamped();                                        // 0x988
+    virtual f32 getMasterSwordLifeClamped();                                         // 0x988
     virtual bool isStaminaExhausted();                                               // 0x990
     virtual void setPlayerStateToUnequipAndWait();                                   // 0x998
     virtual void setModelOpacityDirtyMaybe();                                        // 0x9a0
     virtual void setModelOpacityWithEquipment();                                     // 0x9a8
     virtual void approachModelOpacity();                                             // 0x9b0
     virtual void setActorFlag2_20WithEquipment();                                    // 0x9b8
-    virtual void getModelBoneIndex();                                                // 0x9c0
+    virtual u32 getModelBoneIndex(s32 index);                                        // 0x9c0
     virtual void doNothingMaybe();                                                   // 0x9c8
     virtual sead::Color4f& getDamageColor();                                         // 0x9d0
-    virtual void getModelOpacityForEquipmentMaybe();                                 // 0x9d8
+    virtual f32 getModelOpacityForEquipmentMaybe();                                  // 0x9d8
     virtual f32 getWarpEffectValue();                                                // 0x9e0
     virtual f32 getChemicalIceRatio();                                               // 0x9e8
     virtual void getBoneAttachedObjectMaybe();                                       // 0x9f0
-    virtual void getNoiseRate();                                                     // 0x9f8
-    virtual void getStatusEffectSpeed();                                             // 0xa00
+    virtual f32 getNoiseRate();                                                      // 0x9f8
+    virtual f32 getStatusEffectSpeed();                                              // 0xa00
     virtual s32 getExtraLife();                                                      // 0xa08
     virtual s32 getExtraEnergy();                                                    // 0xa10
     virtual void clearStatusEffects();                                               // 0xa18
@@ -498,49 +503,44 @@ public:
     virtual f32 getResistHotVal();                                                   // 0xa30
     virtual f32 getResistColdVal();                                                  // 0xa38
     virtual bool isFireHeroActive();                                                 // 0xa40
-
-    // Champion ability queries and support timers. Only isFireHeroActive was declared so far,
-    // which made every later Player virtual land on a wrong slot.
-    virtual bool isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess* out);  // 0xa48
-    virtual bool isZoraHeroActive(ksys::act::ActorLinkConstDataAccess* out);      // 0xa50
-    virtual bool canUseRevaliGale();                                              // 0xa58
-    virtual bool canUseDarukProtection();                                         // 0xa60
-    virtual bool canUseUrbosaFury();                                              // 0xa68
-    virtual bool canUseMiphaGrace();                                              // 0xa70
-    virtual f32 getWindSupportTime();                                             // 0xa78
-    virtual f32 getFireSupportTime();                                             // 0xa80
-    virtual f32 getElectricSupportTime();                                         // 0xa88
-    virtual f32 getWaterSupportTime();                                            // 0xa90
-    virtual f32 getWindSupportTimerRate();                                        // 0xa98
-    virtual f32 getFireSupportTimerRate();                                        // 0xaa0
-    virtual f32 getElectricSupportTimerRate();                                    // 0xaa8
-    virtual f32 getWaterSupportTimerRate();                                       // 0xab0
-    /// Remaining uses of the wind support ability.
+    virtual bool isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess* out);     // 0xa48
+    virtual bool isZoraHeroActive(ksys::act::ActorLinkConstDataAccess* out);         // 0xa50
+    virtual bool canUseRevaliGale();                                                 // 0xa58
+    virtual bool canUseDarukProtection();                                            // 0xa60
+    virtual bool canUseUrbosaFury();                                                 // 0xa68
+    virtual bool canUseMiphaGrace();                                                 // 0xa70
+    virtual f32 getWindSupportTime();                                                // 0xa78
+    virtual f32 getFireSupportTime();                                                // 0xa80
+    virtual f32 getElectricSupportTime();                                            // 0xa88
+    virtual f32 getWaterSupportTime();                                               // 0xa90
+    virtual f32 getWindSupportTimerRate();                                           // 0xa98
+    virtual f32 getFireSupportTimerRate();                                           // 0xaa0
+    virtual f32 getElectricSupportTimerRate();                                       // 0xaa8
+    virtual f32 getWaterSupportTimerRate();                                          // 0xab0
+    /// Number of uses left of the wind (Revali's Gale) champion ability.
     virtual s32 getWindSupportUseNum();  // 0xab8
-    /// Remaining uses of the fire support ability.
+    /// Number of uses left of the fire (Daruk's Protection) champion ability.
     virtual s32 getFireSupportUseNum();  // 0xac0
-    /// Remaining uses of the electric support ability.
+    /// Number of uses left of the electric (Urbosa's Fury) champion ability.
     virtual s32 getElectricSupportUseNum();   // 0xac8
     virtual void updateSupportTimerRates();   // 0xad0
     virtual bool isDarukProtectionEnabled();  // 0xad8
-    /// @return whether the super jump charge has completed.
+    /// Returns whether the super jump charge reached its ready state.
     virtual bool isSuperJumpChargedMaybe();             // 0xae0
     virtual sead::Vector3f& getPlayerPosForPostCalc();  // 0xae8
     virtual f32 getNoDeathDamage();                     // 0xaf0
     virtual sead::Vector3f& getSpAttackTarget();        // 0xaf8
-    /// Writes the tracked attention position when it is valid.
+    /// Returns the position of the current special attack target.
     virtual bool getAttentionTargetPosMaybe(sead::Vector3f* out);  // 0xb00
-    /// @return whether the player's chemical effect is currently active.
-    virtual bool isChemicalActiveMaybe();  // 0xb08
-    virtual f32 getAtkMultiplier();        // 0xb10
-    /// Acquires this actor through @a accessor.
+    /// Returns whether a chemical value of the player is positive.
+    virtual bool isChemicalActiveMaybe();                                 // 0xb08
+    virtual f32 getAtkMultiplier();                                       // 0xb10
     virtual void acquireAccessor(ksys::act::BaseProcAccessor* accessor);  // 0xb18
-    virtual bool getBaseProcChecked();                                    // 0xb20
-    /// Returns the position the player last used for a waterfall climb.
-    virtual sead::Vector3f& getPosCopy();  // 0xb28
-    /// Returns the controller's action sub-object, or null if there is no controller.
-    virtual void* getControllerSubObjectMaybe();  // 0xb30
-    virtual bool returnsFalseMaybe();             // 0xb38
+    virtual ksys::act::BaseProc* getBaseProcChecked();                    // 0xb20
+    virtual sead::Vector3f& getPosCopy();                                 // 0xb28
+    /// Returns the controller base of the controller the player uses, or null.
+    virtual sead::ControllerBase* getControllerBaseMaybe();  // 0xb30
+    virtual bool returnsFalseMaybe();                        // 0xb38
     /// Distance to the end of the waterfall at which the climb ends.
     virtual f32 getWaterFallEndDistance();  // 0xb40
     virtual bool hasFairy();                // 0xb48
@@ -580,6 +580,80 @@ public:
     sead::Vector3f& getPlayerPosForPostCalcViaIPlayer();
     /// Returns the ice ratio of the player's chemical.
     f32 getChemicalIceRatioViaIPlayer();
+
+    // The implementations of the PlayerLink (IPlayer) interface declared in actPlayerLink.h. In
+    // the original these are members of the IPlayer sub-object embedded at +0xc38; they are
+    // modelled as PlayerBase members here.
+    sead::ControllerBase* getControllerBaseMaybeViaIPlayer();
+    void onEventStartViaIPlayer();
+    void onEventEndViaIPlayer();
+    void onEventCancelViaIPlayer();
+    void getSwordNameOrDefaultViaIPlayer(sead::BufferedSafeString* out);
+    void getShieldNameOrDefaultViaIPlayer(sead::BufferedSafeString* out);
+    void getBowNameOrDefaultViaIPlayer(sead::BufferedSafeString* out);
+    void getArmorNameOrDefaultViaIPlayer(s32 slot, sead::BufferedSafeString* out);
+    ksys::act::Actor* getEquippedSwordViaIPlayer() const;
+    ksys::act::Actor* getEquippedShieldViaIPlayer() const;
+    ksys::act::Actor* getEquippedBowViaIPlayer() const;
+    ksys::act::Actor* getArmorActorViaIPlayer() const;
+    PlayerRagdollPhysics* getRagdollPhysicsViaIPlayer() const;
+    const PlayerRagdollPhysics* getRagdollPhysicsConstMaybeViaIPlayer() const;
+    ksys::act::Actor* getHorseActorViaIPlayer() const;
+    s32 getEquippedArrowCountViaIPlayer() const;
+    bool isRidingHorseMaybeViaIPlayer() const;
+    bool isDashingViaIPlayer() const;
+    bool isAirborneAction() const;
+    bool isSubjectiveViewViaIPlayer() const;
+    bool isSquattingViaIPlayer() const;
+    bool isChargingBowViaIPlayer() const;
+    bool isSwimmingViaIPlayer() const;
+    bool isParagliderOutViaIPlayer() const;
+    bool isKokkoGlide() const;
+    bool isCarrying() const;
+    bool isOnLadderViaIPlayer() const;
+    bool isCutShieldRideViaIPlayer() const;
+    bool isClimbingWaterFall() const;
+    f32 getWaterFallClimbHeightViaIPlayerMaybe() const;
+    void updateArmorEffectsViaIPlayer();
+    bool isRidingWeaponOrItemActionMaybeViaIPlayer() const;
+    f32 getDeltaFrameViaIPlayer() const;
+    bool isJumpButtonTrigViaIPlayer() const;
+    bool isJumpButtonHoldViaIPlayer() const;
+    bool isDismountRequestedViaIPlayer() const;
+    bool isInAirAfterLeavingMountViaIPlayerMaybe() const;
+    bool isInDeadState() const;
+    bool isGuardianTargetingPlayerViaIPlayerMaybe() const;
+    bool isIndoorViaIPlayer() const;
+    bool isInIndoorPaletteAreaViaIPlayer() const;
+    bool isInNoMotorcycleIndoorAreaViaIPlayer() const;
+    void setExtraDamageViaIPlayer(s32 damage);
+    void decreaseStaminaPerSecondViaIPlayer();
+    void decreaseStaminaForActionViaIPlayer();
+    void resetEnergyAutoRecoverInvalidTimeViaIPlayer();
+    bool isStaminaExhaustedViaIPlayer() const;
+    bool isLifeZeroViaIPlayer() const;
+    bool stillAliveViaIPlayer() const;
+    bool isDyingOrRespawningViaIPlayer() const;
+    bool isRespawnFadedOutViaIPlayerMaybe() const;
+    bool canReviveWithFairyViaIPlayer() const;
+    bool isHanging() const;
+    bool isClimbingViaIPlayer() const;
+    f32 getClimbJumpEnergyRateViaIPlayer() const;
+    void requestDisableHeadLookAtViaIPlayer();
+    void showRainSlipperyWallTipViaIPlayer();
+    void showCannotGoAnyFartherViaIPlayer();
+    void showCannotGoAnyFarther2ViaIPlayer();
+    bool shouldReleaseClimbMaybeViaIPlayer() const;
+    bool isInFireContact() const;
+    bool isEnergyBelowTiredValueViaIPlayer() const;
+    bool isRestartPosUpdatedThisFrameViaIPlayer() const;
+    f32 getQuietnessEffectValueViaIPlayer() const;
+    sead::Color4f& getDamageColorViaIPlayer();
+    f32 getWarpEffectValueViaIPlayer() const;
+    bool isInUpdraft() const;
+    void setPlayerStateToUnequipAndWaitViaIPlayer();
+    s32 getCharacterFormIdxViaIPlayer() const;
+    s32 getCrouchingCharacterFormIdxViaIPlayer() const;
     /// Disables (or re-enables) the player's awareness source.
     void setAwarenessSourceDisabled(bool disabled);
     /// Stores the position of a rigid body that exceeded its maximum position.
@@ -667,7 +741,9 @@ public:
             /// Low byte of mPlayerFlags3; bit 3 is set while the player is in the air after
             /// leaving a mount.
             u8 mPlayerFlags3Low;  // 0xcf0
-            u8 _cf1;              // 0xcf1
+            /// Second byte of mPlayerFlags3; bit 6 is set while the player is climbing a
+            /// waterfall.
+            u8 mPlayerFlags3High;  // 0xcf1
             union {
                 /// The two player state flag bytes below, read as a halfword by the camera
                 /// rune check.
@@ -741,7 +817,9 @@ public:
     /// Target height the player climbs to while swimming up a waterfall.
     f32 mWaterFallTargetY;  // 0xe58
 
-    u8 _e5c[0xe70 - 0xe5c];  // 0xe5c
+    u8 _e5c[0xe60 - 0xe5c];  // 0xe5c
+    /// Colour applied to the player's model when the player is damaged.
+    sead::Color4f mDamageColor;  // 0xe60
 
     /// Pending life deltas, accumulated per CPU core and applied on the next life update.
     sead::SafeArray<s32, 3> mPendingLifeDelta;  // 0xe70
@@ -758,22 +836,31 @@ public:
     // Guards the pending equipment change requests below.
     sead::CriticalSection mPendingEquipChangeLock;  // 0xeb8
 
-    // Equipment actor names that are queued up to be equipped, indexed by CreateEquipmentSlot.
-    sead::FixedSafeString<64> mPendingEquipChangeNames[6];  // 0xef8
+    /// The equipment change requests queued up by switchEquipment() and applied a few frames
+    /// later.
+    struct PendingEquipChange {
+        PendingEquipChange();
 
-    // Number of frames (or delay) to wait before each queued change is applied.
-    s32 mPendingEquipChangeFrames[6];  // 0x1108
+        // Equipment actor names that are queued up to be equipped, indexed by
+        // CreateEquipmentSlot.
+        sead::FixedSafeString<64> names[6];  // 0x0
 
-    // Set when a weapon (sword/shield/bow) change request is pending; indexed by the weapon slots.
-    bool mPendingWeaponChangeFlags[3];  // 0x1120
-    u8 _1123;                           // 0x1123
+        // Number of frames (or delay) to wait before each queued change is applied.
+        s32 frames[6] = {0, 0, 0, -1, -1, -1};  // 0x210
 
-    // Extra value carried by a pending weapon change request. The original stores these unaligned.
-    u64 mPendingWeaponChangeValueSword __attribute__((packed));   // 0x1124
-    u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
-    u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
+        // Set when a weapon (sword/shield/bow) change request is pending; indexed by the weapon
+        // slots.
+        bool weaponChangeFlags[3] = {};  // 0x228
+        u8 _22b;                         // 0x22b
 
-    u8 _113c[0x4];  // 0x113c
+        // Extra value carried by a pending weapon change request. The original stores these
+        // unaligned.
+        u64 weaponChangeValueSword __attribute__((packed)) = 0;   // 0x22c
+        u64 weaponChangeValueShield __attribute__((packed)) = 0;  // 0x234
+        u64 weaponChangeValueBow __attribute__((packed)) = 0;     // 0x23c
+    };
+    KSYS_CHECK_SIZE_NX150(PendingEquipChange, 0x248);
+    PendingEquipChange mPendingEquipChange;  // 0xef8
 
     /// Guards the pending item status effect values below.
     sead::CriticalSection mItemStatusEffectLock;  // 0x1140
@@ -896,7 +983,7 @@ public:
     u8 _177c[0x17d0 - 0x177c];  // 0x177c
 
     /// The controller the player is currently using.
-    sead::Controller* mController;  // 0x17d0
+    uking::ReplayableController* mController;  // 0x17d0
 
     u8 _17d8[0x17f0 - 0x17d8];  // 0x17d8
 
@@ -976,9 +1063,9 @@ f32 getRemoteBombParamForUpgradeLevel(ksys::act::Actor* actor);
 namespace uking {
 
 /// @return whether @a controller's action button is triggering the given action.
-bool isPlayerActionButtonTrig(sead::Controller* controller, s32 action);
+bool isPlayerActionButtonTrig(ReplayableController* controller, s32 action);
 
 /// @return whether @a controller's action button is being held for the given action.
-bool isPlayerActionButtonHold(sead::Controller* controller, s32 action);
+bool isPlayerActionButtonHold(ReplayableController* controller, s32 action);
 
 }  // namespace uking
