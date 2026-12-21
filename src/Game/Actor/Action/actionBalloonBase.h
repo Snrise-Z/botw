@@ -33,6 +33,9 @@ public:
     void attachRope(ksys::act::Actor* hungActor, ksys::phys::RigidBody* hungBody,
                     const sead::Vector3f* offset, ksys::act::RopeBase* ropeActor);
 
+    /// Returns the wind speed acting on the balloon.
+    sead::Vector3f getWindSpeed() const;
+
     /// Returns whether the balloon has risen past the height it should break at.
     bool isAboveBreakHeightMaybe() const;
 
@@ -40,6 +43,10 @@ protected:
     void calc_() override;
     /// Returns whether the balloon should break (by rising too high or being defeated).
     virtual bool shouldBreak();
+    /// Returns the wind speed acting on the balloon along the Y axis.
+    virtual f32 getWindSpeedY();
+    /// Moves the rise speed from @a current towards @a target at @a rate.
+    virtual f32 chaseRiseSpeed(f32 current, f32 target, f32 rate);
     virtual void setupRopeContactLayers(ksys::phys::RigidBody* ropeBody,
                                         ksys::phys::RigidBody* hungBody,
                                         ksys::act::RopeBase* ropeActor) {}

@@ -553,4 +553,167 @@ void MapAppDataMgr::assignMapStateStrings() {
     mDemoStepNames.mNames[11].mName = "シーカーセンサーアイコンの移動中";
 }
 
+// NON_MATCHING: the check whether a sequence still has room for another step is encoded as a
+// signed comparison against 12 instead of the original's against 11; the sequences, their names
+// and their steps are identical.
+void MapAppDataMgr::buildMapDemoSequences() {
+    static const s32 sTowerDemoSteps[] = {0, 2, 3, 4, 5, 6, 7, 8};
+    static const s32 sTowerDemoWithSensorSteps[] = {0, 2, 3, 4, 5, 6, 7, 9, 11, 8};
+    static const s32 sSensorDownloadSteps[] = {0, 9, 11, 8};
+    static const s32 sSensorPlusDownloadSteps[] = {0, 10, 11, 8};
+
+    {
+        DemoSequence& seq = mDemoSequences[1];
+        seq.mName.copy("マップ塔デモ");
+#pragma clang loop unroll(full)
+        for (s32 step_type : sTowerDemoSteps) {
+            if (!seq.addStep(step_type))
+                break;
+        }
+    }
+
+    {
+        DemoSequence& seq = mDemoSequences[2];
+        seq.mName.copy("マップ塔デモ（シーカーセンサーダウンロード演出込）");
+#pragma clang loop unroll(full)
+        for (s32 step_type : sTowerDemoWithSensorSteps) {
+            if (!seq.addStep(step_type))
+                break;
+        }
+    }
+
+    {
+        DemoSequence& seq = mDemoSequences[3];
+        seq.mName.copy("シーカーセンサーのダウンロード演出");
+#pragma clang loop unroll(full)
+        for (s32 step_type : sSensorDownloadSteps) {
+            if (!seq.addStep(step_type))
+                break;
+        }
+    }
+
+    {
+        DemoSequence& seq = mDemoSequences[4];
+        seq.mName.copy("シーカーセンサープラスのダウンロード演出");
+#pragma clang loop unroll(full)
+        for (s32 step_type : sSensorPlusDownloadSteps) {
+            if (!seq.addStep(step_type))
+                break;
+        }
+    }
+}
+
+void MapAppDataMgr::resetIconsAndMapDemoStep() {
+    resetIconsAndLoadMapStamps(false);
+
+    mMapDemoStep = 0;
+
+    f32 duration = 0.0f;
+    if (getMapDemoType() != 6) {
+        const u16 type = getMapDemoType();
+        if (static_cast<u32>(mMapDemoStep) < mDemoSequences[type].mSteps.size())
+            duration = mDemoSequences[type].mSteps[mMapDemoStep].mDuration;
+    }
+
+    initDurationTimerSeconds(&mMapDemoStepTimer, duration);
+}
+
+// NON_MATCHING: the search for the first free map pin is turned into a conditional-select loop
+// that reads the marker flags as a word, while the original branches and reads them as a byte;
+// the located pin and every reset are identical.
+void MapAppDataMgr::resetIconsAndLoadMapStamps(bool arg) {
+    for (auto& marker : mLocationMarkers)
+        marker.resetState();
+
+    for (auto& marker : mTowerMarkers) {
+        if (sead::DynamicCast<MapMarkerTower>(&marker))
+            marker.mFlag200State = (marker.mFlags & (1 << 17)) != 0;
+    }
+
+    {
+        mCriticalSection.lock();
+        for (auto& marker : mGuardianMarkers)
+            marker.resetState();
+        mCriticalSection.unlock();
+    }
+
+    for (auto& marker : mKorokMarkers)
+        marker.resetState();
+
+    if (mHorseMarker)
+        mHorseMarker->resetState();
+    if (mYunBoMarker)
+        mYunBoMarker->resetState();
+    if (mWolfLinkMarker)
+        mWolfLinkMarker->resetState();
+    if (mMotorcycleMarker)
+        mMotorcycleMarker->resetState();
+    if (mPlayerIcon)
+        mPlayerIcon->resetState();
+
+    for (auto& marker : mMapNameMarkers)
+        marker.resetState();
+
+    for (auto& marker : mDeathPlaceMarkers)
+        marker.resetState();
+
+    initPointGuideQuestFromGameData(arg);
+    updatePointGuideQuestIcons();
+
+    for (auto& marker : mPointGuideMarkers)
+        marker.resetState();
+
+    for (auto& marker : mMapStampMarkers)
+        marker.resetState();
+
+    for (auto& marker : mMapStampMarkers) {
+        if ((marker.mFlags & (1 << 4)) == 0) {
+            mFirstStampMarker = &marker;
+            break;
+        }
+    }
+
+    for (auto& marker : mMapPinMarkers)
+        marker.resetState();
+
+    MapMarkerMapPin* first_free_pin = nullptr;
+    for (auto& marker : mMapPinMarkers) {
+        if ((marker.mFlags & (1 << 4)) == 0) {
+            first_free_pin = &marker;
+            break;
+        }
+    }
+    mFirstMapPinMarker = first_free_pin;
+
+    if (mDlcWarpMarker) {
+        mDlcWarpMarker->resetState();
+        mIsDlcWarpMarkerPlaced = false;
+    }
+
+    mPlacedMarkers.clear();
+
+    for (s32 i = 0; i < mNumMapIcons; ++i) {
+        sead::Vector3f pos{0.0f, 0.0f, 0.0f};
+        ksys::gdt::getFlag_MapApp_MapIconPos(&pos, i);
+        const s32 type = ksys::gdt::getFlag_MapApp_MapIconNo(i);
+        if (static_cast<u32>(type) <= 0x2cu && pos.x > -100000.0f)
+            placeIconByTypeAtPos(type, pos);
+    }
+}
+
+void MapAppDataMgr::freeMapDataAndClearStrings() {
+#pragma clang loop unroll(disable)
+    for (TowerInfo& tower : mTowers) {
+        tower.mTowerIndex = -1;
+        tower.mStateFlags = 0;
+    }
+
+    freeMapMarkerBuffers();
+
+    for (s32 i = 0; i < mDemoSequences.size(); ++i) {
+        mDemoSequences[i].mName.clear();
+        mDemoSequences[i].mLastStepIndex = -1;
+    }
+}
+
 }  // namespace uking::ui
