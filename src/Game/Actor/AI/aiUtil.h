@@ -28,6 +28,7 @@ class BaseProc;
 class BaseProcAccessor;
 class BaseProcHandle;
 class BaseProcLink;
+class BoneControlSpine;
 class DamageCallback;
 namespace ai {
 class ActionBase;
@@ -220,6 +221,12 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Writes the horizontal facing direction towards the enemy target of @a actor to @a out, or
+/// the actor's own facing direction if the target is not the player or there is no target.
+/// @return whether a non-zero direction was written.
+/// The body (0x71005d9a20) has not been decompiled yet; only its signature is known.
+bool calcEnemyTargetFacingDirXZMaybe(sead::Vector3f* out, ksys::act::Actor* actor);
+
 /// Returns the position at which @a actor noticed its enemy target, or the zero vector if there
 /// is none.
 /// The body (0x71005d98d8) has not been decompiled yet; only its signature is known.
@@ -240,6 +247,10 @@ void calcAnchorOffsetTargetPos(sead::Vector3f* pos, ksys::act::Actor* actor,
 
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
+
+/// Returns whether the actor's enemy target is swimming.
+/// The body (0x71005d91a0) has not been decompiled yet; only its signature is known.
+bool isEnemyTargetSwimming(ksys::act::Actor* actor, f32 dist);
 
 /// Returns whether the actor's enemy target is the player.
 /// The body (0x71005d8fbc) has not been decompiled yet; only its signature is known.
@@ -345,6 +356,10 @@ bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallba
 
 /// Registers @a callback for the damage event @a event_id on @a actor.
 void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
+
+/// Returns the actor's spine bone control, or nullptr if the actor has no bone control.
+/// The body (0x71005db0ec) has not been decompiled yet; only its signature is known.
+ksys::act::BoneControlSpine* getActorBoneControlSpine(ksys::act::Actor* actor);
 
 /// Loads the four part parameters of the part at @a index into @a params, which points to four
 /// consecutive strings ("PartsKey%d", "RigidBodyName%d", "EntitySensorName%d" and

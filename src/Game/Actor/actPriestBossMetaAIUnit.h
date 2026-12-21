@@ -129,6 +129,8 @@ public:
     void resetEntryState();
     /// Returns whether the iron ball has been hit often enough.
     bool isIronBallHitCountReachedMaybe() const;
+    /// Clears the number of times the iron ball was hit.
+    void resetIronBallHitCount() { mIronBallHitCount = 0; }
     /// Returns whether the iron ball's wait-thunder time has elapsed.
     bool isAttackStartTimeMaybe() const;
     /// Advances the wait-thunder and reflected-iron-ball timers.

@@ -21,6 +21,9 @@ public:
     /// Returns the current mode of the timer.
     u32 getMode() const { return mMode; }
 
+    /// Sets the current mode of the timer.
+    void setMode(u32 mode) { mMode = mode; }
+
 private:
     ksys::Timer mTimer;  // 0x08
     u32 mMaxTimeMs;      // 0x14

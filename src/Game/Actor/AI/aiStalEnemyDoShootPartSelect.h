@@ -16,8 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mShootRate_s{};
 };
+KSYS_CHECK_SIZE_NX150(StalEnemyDoShootPartSelect, 0x40);
 
 }  // namespace uking::ai
