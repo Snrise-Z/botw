@@ -27,7 +27,7 @@
 #include "KingSystem/Graphics/gfxSystemTask.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Mii/miiNFP.h"
-#include "KingSystem/Physics/System/physPhysicsMemSys.h"
+#include "KingSystem/Physics/System/physPhysicsMemSys2.h"
 #include "KingSystem/Physics/System/physSystem.h"
 #include "KingSystem/Quest/qstManager.h"
 #include "KingSystem/Resource/resEntryFactory.h"
@@ -162,7 +162,7 @@ void waitForResourceCreation1() {
         phys::System::instance()->waitForResourceCreation();
 
     if (Graphics::instance())
-        Graphics::instance()->nullsub_4128();
+        Graphics::instance()->waitForResourceCreation();
 }
 
 // NON_MATCHING: the stack slot assignment for the two boolean arguments differs (the original
@@ -186,7 +186,7 @@ void gameScenePreCalc_(bool is_something) {
             act::BaseProcMgr::instance()->setEnableExtraJobPush(true);
 
         Graphics::instance()->__auto1();
-        CameraMgr::instance()->nullsub_3808();
+        CameraMgr::instance()->preCalc();
         evt::Manager::instance()->patrolPreCalc();
     }
 

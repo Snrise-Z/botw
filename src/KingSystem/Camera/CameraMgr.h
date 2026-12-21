@@ -31,7 +31,7 @@ public:
     void __auto2(s32 index);
     void __auto3(s32 index);
     /// Called from the game scene pre-calculation step. Empty in this build.
-    void nullsub_3808();
+    void preCalc();
 
 private:
     CameraS1 mCameras[2];  // 0x28
