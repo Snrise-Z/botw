@@ -149,6 +149,15 @@ public:
     /// The body (0x7100881104) has not been decompiled yet; only its signature is known.
     void clearMoveStateFlagsMaybe();
 
+    /// @return whether the player still has life left or is in a state that keeps it alive.
+    /// The body (0x7100884510) has not been decompiled yet; only its signature is known.
+    bool stillAliveImpl();
+
+    /// Updates the facing yaw and the damage-direction animation key from the direction the
+    /// player was damaged from.
+    /// The body (0x7100884fcc) has not been decompiled yet; only its signature is known.
+    void updateDamageDirectionASKey();
+
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 
@@ -341,7 +350,11 @@ public:
     /// Speed the player climbs a waterfall at.
     ksys::VFRValue mWaterFallClimbSpeed;  // 0x20bc
 
-    u8 _20c8[0x20f0 - 0x20c8];  // 0x20c8
+    /// Initial value of #mWaterFallClimbSpeed, stored by the actions that drive it. The animation
+    /// speed scaling compares the current value against it.
+    f32 mWaterFallClimbSpeedInit;  // 0x20c8
+
+    u8 _20cc[0x20f0 - 0x20cc];  // 0x20cc
 
     /// Distance to the end of the waterfall at which the climb ends.
     f32 mWaterFallEndDistance;  // 0x20f0

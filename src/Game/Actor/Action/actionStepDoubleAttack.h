@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -33,6 +34,9 @@ protected:
     const float* mJustAvoidAngle_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x60: rejects small hits while the two attacks are being chained.
+    uking::act::IgnoreSmallHitDamageCallback mIgnoreSmallHitDamageCallback;
 };
 
 }  // namespace uking::action

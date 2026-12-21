@@ -1,7 +1,12 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 #include "Game/Actor/actAITreeVariableBase.h"
+
+namespace ksys::act {
+class Actor;
+}
 
 namespace uking {
 
@@ -16,6 +21,7 @@ void startWizzrobeWeatherMagic(WizzrobeMagicWeatherUnit* unit, s32 magic_weather
 class WizzrobeMagicWeatherUnit : public AITreeVariableBase {
     SEAD_RTTI_OVERRIDE(WizzrobeMagicWeatherUnit, AITreeVariableBase)
 public:
+    explicit WizzrobeMagicWeatherUnit(ksys::act::Actor* actor);
     virtual ~WizzrobeMagicWeatherUnit() = default;
 
     /// What an AI has asked the unit to do.
@@ -28,6 +34,9 @@ public:
         Stop = 2,
     };
 
+    /// Initialises the unit with the animation names to play and the index of the magic target.
+    void init(const sead::SafeString& start_as_name, const sead::SafeString& stop_as_name,
+              s32 magic_target_idx);
     void update();
     void stop();
 
@@ -36,12 +45,14 @@ public:
     /// The request the unit is currently acting on.
     // 0x0c
     RequestState mRequestState = RequestState::None;
+    /// Set while the weather magic requested for the unit's actor is active.
     // 0x10
-    u8 _10 = 0;
+    bool mIsRequestActive = false;
     // 0x14: the MagicWeatherType of the weather to summon.
     s32 mMagicWeatherType = 0;
     // 0x18
     u8 _18[0xd8 - 0x18];
 };
+KSYS_CHECK_SIZE_NX150(WizzrobeMagicWeatherUnit, 0xd8);
 
 }  // namespace uking

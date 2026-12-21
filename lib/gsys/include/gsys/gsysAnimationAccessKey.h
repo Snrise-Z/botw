@@ -13,6 +13,12 @@ public:
     AnimationAccessKey() : mType(0), mIndex(0) {}
     AnimationAccessKey(T type) : mType(static_cast<s16>(type)), mIndex(0) {}
 
+    /// Marks the key as referring to no animation.
+    void reset() {
+        mType = -1;
+        mIndex = -1;
+    }
+
     bool isValid() const {
         const u32 key = sead::BitUtil::bitCastPtr<u32>(this);
         return key <= 0xfffeffff && (~key & 0xffff) != 0;

@@ -15,6 +15,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x50
     const float* mExplosivesAvoidDist_s{};
     // static_param at offset 0x58

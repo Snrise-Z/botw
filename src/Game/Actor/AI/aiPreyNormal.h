@@ -6,6 +6,7 @@
 #include "Game/Actor/AI/aiMessageSenderPreyDead.h"
 #include "Game/Actor/Action/actionMessageSenderTargetNotice.h"
 #include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessFilter.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSourceHolder.h"
@@ -28,6 +29,16 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Matches awareness sources that refer to the player actor; used to pick the prey's awareness
+    /// target.
+    class IsPlayerActorFilter : public ksys::act::AwarenessFilter {
+    public:
+        IsPlayerActorFilter() = default;
+
+        bool isMatch(ksys::act::AwarenessSource* source) override;
+    };
+    KSYS_CHECK_SIZE_NX150(IsPlayerActorFilter, 0x28);
 
     /// Returns whether the prey should switch to the escape state right now.
     virtual bool shouldEscapeAndSetTargetPos();
