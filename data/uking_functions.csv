@@ -31033,7 +31033,7 @@ Address,Quality,Size,Name
 0x0000007100500ea8,U,000796,uking::ai::PreyNormal::changeToTargetNotify
 0x00000071005011c4,U,000380,uking::ai::PreyNormal::tryChangeToBattle
 0x0000007100501340,O,000004,_ZN5uking2ai10PreyNormal15tryChangeToRoamEv
-0x0000007100501344,U,000148,uking::ai::IsPlayerActorFilter_0::isMatch
+0x0000007100501344,O,000148,_ZN5uking2ai10PreyNormal19IsPlayerActorFilter7isMatchEPN4ksys3act15AwarenessSourceE
 0x00000071005013d8,U,000472,uking::ai::IsNotPreyOrCapturedActorFilter::isMatch
 0x00000071005015b0,O,000232,_ZN5uking2ai38IsPlayerOrExplosivesEnemyAIActorFilter7isMatchEPN4ksys3act15AwarenessSourceE
 0x0000007100501698,U,000288,uking::ai::IsNotNpcPeacefulPreyOrSameAnimalTypeFilter::isMatch
@@ -31044,7 +31044,7 @@ Address,Quality,Size,Name
 0x0000007100501b84,U,000148,uking::ai::PreyNormal::findNextAwarenessSourceNotCurrentTarget
 0x0000007100501c18,U,000272,uking::ai::PreyNormal::findAwarenessSourceByType
 0x0000007100501d28,U,000584,uking::ai::PreyNormal::findThreatAwarenessSourceMaybe
-0x0000007100501f70,U,000036,uking::ai::IsPlayerActorFilter_0::dtorDelete
+0x0000007100501f70,O,000036,_ZN5uking2ai10PreyNormal19IsPlayerActorFilterD0Ev
 0x0000007100501f94,U,000036,uking::ai::IsNotPreyOrCapturedActorFilter::dtorDelete
 0x0000007100501fb8,O,000036,_ZN5uking2ai38IsPlayerOrExplosivesEnemyAIActorFilterD0Ev
 0x0000007100501fdc,U,000036,uking::ai::IsNotNpcPeacefulPreyOrSameAnimalTypeFilter::dtorDelete
@@ -47120,8 +47120,8 @@ Address,Quality,Size,Name
 0x0000007100744a54,U,000356,uking::act::approachCRBOffsetMtxTranslationClampedVFR
 0x0000007100744bb8,U,000192,uking::ai::IsActorWithFlags2Bit40Filter::isMatch
 0x0000007100744c78,U,000036,uking::ai::IsActorWithFlags2Bit40Filter::dtorDelete
-0x0000007100744c9c,U,000332,uking::ai::IsPlacedItemEatSearchTargetFilter::isMatch
-0x0000007100744de8,U,000036,uking::ai::IsPlacedItemEatSearchTargetFilter::dtorDelete
+0x0000007100744c9c,m,000332,_ZN5uking2ai33IsPlacedItemEatSearchTargetFilter7isMatchEPN4ksys3act15AwarenessSourceE
+0x0000007100744de8,O,000036,_ZN5uking2ai33IsPlacedItemEatSearchTargetFilterD0Ev
 0x0000007100744e0c,U,000440,uking::ai::CanIgniteWeaponSearchTargetFilter::isMatch
 0x0000007100744fc4,U,000052,
 0x0000007100744ff8,U,000060,
@@ -47184,8 +47184,8 @@ Address,Quality,Size,Name
 0x0000007100747460,U,000004,uking::ai::IsCanPullOutGiantObjectActorFilter::dtor
 0x0000007100747464,U,000036,uking::ai::IsCanPullOutGiantObjectActorFilter::dtorDelete
 0x0000007100747488,U,000216,uking::ai::IsCanPullOutGiantObjectActorFilter::isMatch
-0x0000007100747560,U,000436,uking::ai::IsPickableWeaponOrGrabbableActorFilter::isMatch
-0x0000007100747714,U,000036,uking::ai::IsPickableWeaponOrGrabbableActorFilter::dtorDelete
+0x0000007100747560,O,000436,_ZN5uking2ai38IsPickableWeaponOrGrabbableActorFilter7isMatchEPN4ksys3act15AwarenessSourceE
+0x0000007100747714,O,000036,_ZN5uking2ai38IsPickableWeaponOrGrabbableActorFilterD0Ev
 0x0000007100747738,O,000252,_ZN5uking2ai29IsUnheldAttentionWeaponFilter7isMatchEPN4ksys3act15AwarenessSourceE
 0x0000007100747834,U,000168,uking::ai::IsEnemyPickableWeaponActorFilter::isMatch
 0x00000071007478dc,O,000036,_ZN5uking2ai29IsUnheldAttentionWeaponFilterD0Ev
