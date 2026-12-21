@@ -111,6 +111,11 @@ public:
     s32 searchG3dResMaterialAnmExIndex(MaterialAnmType type,
                                        const sead::SafeStringBase<char>& name) const;
 
+    /// The number of material animations of the given type held by the resource.
+    u16 getMaterialAnmNum(MaterialAnmType type) const {
+        return mMaterialAnimationCounts[static_cast<u32>(type)];
+    }
+
     size_t getResFileSize() const;
 
     int getModelCount() const { return mResFile->mModelCount; }
