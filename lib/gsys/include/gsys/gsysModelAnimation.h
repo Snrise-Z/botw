@@ -2,6 +2,11 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadPtrArray.h>
+#include <hostio/seadHostIONode.h>
+
+#include <nn/g3d/g3d_ICalculateBlendWeightCallback.h>
+#include <nn/g3d/g3d_SkeletalAnimObj.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysAnimationAccessKey.h"
@@ -9,22 +14,62 @@
 #include "gsys/gsysIModelAnimationCallback.h"
 #include "gsys/gsysMaterialAnmSlot.h"
 #include "gsys/gsysModelAnimationDebugInfo.h"
+#include "gsys/gsysSkeletalAnimBlender.h"
 #include "gsys/gsysSkeletalAnm.h"
 #include "gsys/gsysSkeletalAnmSlot.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace gsys {
 
+class Model;
+class ModelNW;
+class ModelResource;
 class PartialSkeletalAnmBase;
 
-class ModelAnimation {
+class ModelAnimation : public nn::g3d::ICalculateBlendWeightCallback, public sead::hostio::Node {
 public:
     struct CreateArg {
         CreateArg();
 
-        u32 mSkeletalAnimNum;  // 0x0
-        u32 mMaterialAnimNum;  // 0x4
+        s32 mSkeletalAnimNum;  // 0x0
+        s32 mMaterialAnimNum;  // 0x4
         u64 _8;                // 0x8
     };
+
+    /// The skeletal animation object builder the animation is created from. The caller fills it in
+    /// to share the animation frame caches of an already created animation.
+    struct CreateResult : nn::g3d::SkeletalAnimObj::Builder {};
+
+    /// The partial skeletal animation slot indices of one model unit.
+    struct SkeletalAnmData {
+        sead::Buffer<u16> mSlotIndices;  // 0x00
+        u16 mState;                      // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(SkeletalAnmData, 0x18);
+
+    /// The data of one material animation of the model resource.
+    struct MaterialAnmData {
+        G3dResAnimationEx* mAnimation;  // 0x00
+        sead::Buffer<u32> mData;        // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(MaterialAnmData, 0x18);
+
+    /// Creates the animation of `model` from the model resources `resource` and returns it.
+    static ModelAnimation* create(ModelResource** resource, const nn::g3d::ResModel** resModel,
+                                  s32 num, const CreateArg& arg, Model* model, CreateResult* result,
+                                  sead::Heap* heap, sead::Heap* heap2);
+    /// Destroys an animation created with create().
+    static void destroy(ModelAnimation* animation);
+
+    /// Initializes the animation after it was allocated by create().
+    void initialize_(ModelResource** resource, const nn::g3d::ResModel** resModel, s32 num,
+                     const CreateArg& arg, Model* model, CreateResult* result, sead::Heap* heap,
+                     sead::Heap* heap2);
+
+    ~ModelAnimation() override;
 
     /// Returns the number of skeletal animations held by the model resource.
     s32 getSkeletalAnmNum() const { return mSkeletalAnms.size(); }
@@ -45,21 +90,66 @@ public:
     /// Rebinds the material animations of the model units.
     void forceRebindMaterialAnm();
 
+    void Exec(nn::g3d::ICalculateBlendWeightCallback::CallbackArg& arg) override;
+
 private:
-    u8 _00[0x10];                                     // 0x00
-    sead::Buffer<void*> _10;                          // 0x10
-    u8 _20[0x20];                                     // 0x20
+    void initializeSkeletalAnm_(const nn::g3d::ResModel** resModel, const CreateArg& arg,
+                                Model* model, CreateResult* result, sead::Heap* heap);
+    void initializeMaterialAnm_(const CreateArg& arg, Model* model, CreateResult* result,
+                                sead::Heap* heap);
+
+    template <MaterialAnmType type>
+    u32 initMaterialAnmData_(Model* model, sead::Heap* heap, u32* size, u32* alignment);
+
+    /// The partial skeletal animation data of every model unit.
+    sead::Buffer<SkeletalAnmData> mSkeletalAnmData;  // 0x10
+    /// Blends the skeletal animations that are applied to the model.
+    nn::g3d::SkeletalAnimBlender mSkeletalAnimBlender;  // 0x20
+
     sead::Buffer<SkeletalAnmSlot> mSkeletalAnmSlots;  // 0x40
     sead::Buffer<MaterialAnmSlot> mMaterialAnmSlots;  // 0x50
     sead::Buffer<SkeletalAnm> mSkeletalAnms;          // 0x60
-    sead::Buffer<void*> _70;                          // 0x70
-    // mCallback is set by the actor that owns the model; it is notified while the animations of
-    // the model are applied.
-    u8 _80[0x10];                                  // 0x80
-    IModelAnimationCallback* mCallback;            // 0x90
-    u8 _98[0xc0 - 0x98];                           // 0x98
-    ModelAnimationDebugInfo* mAnimationDebugInfo;  // 0xc0
+    /// The run-time data of every material animation of the resources.
+    sead::Buffer<MaterialAnmData> mMaterialAnmData;  // 0x70
+
+    /// The index one past the last slot of every material animation type in mMaterialAnmSlots.
+    u16 mMaterialAnmTypeEndIndex[6] = {};  // 0x80
+    u32 _8c;                               // 0x8c
+
+    /// Set by the actor that owns the model; it is notified while the animations of the model are
+    /// applied.
+    IModelAnimationCallback* mCallback = nullptr;  // 0x90
+
+    /// The resources the animations were created from.
+    sead::PtrArray<ModelResource> mResources;  // 0x98
+
+    u32 _a8 = 0;                         // 0xa8
+    u32 mMaterialAnimObjMemorySize = 0;  // 0xac
+    u16 mMaterialMaxNum = 0;             // 0xb0
+    u16 mBoneMaxNum = 0;                 // 0xb2
+    u16 mMaterialAnmNum = 0;             // 0xb4
+    u16 mCurrentSkeletalAnmIndex = 0;    // 0xb6
+    /// The model the animation is applied to.
+    ModelNW* mModelNW = nullptr;  // 0xb8
+
+    ModelAnimationDebugInfo* mAnimationDebugInfo = nullptr;  // 0xc0
 };
 KSYS_CHECK_SIZE_NX150(ModelAnimation, 0xc8);
+
+// The material animation data builders of the six material animation types are defined in this
+// class's translation unit; the declarations here are explicit instantiation declarations so that
+// callers only need the external symbols.
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Fsp>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Fcl>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Fts>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Ftp>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Fvb>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
+extern template u32 ModelAnimation::initMaterialAnmData_<MaterialAnmType::Fvm>(Model*, sead::Heap*,
+                                                                               u32*, u32*);
 
 }  // namespace gsys
