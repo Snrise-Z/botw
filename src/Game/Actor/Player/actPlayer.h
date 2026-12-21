@@ -92,6 +92,9 @@ public:
     /// Sets the player's movement velocity from the root motion of the current animation.
     void applyAnimDrivenVelocityToMove();
 
+    /// Updates the tilt of the player's model while swimming on the surface.
+    void updateSwimSurfaceTilt();
+
     /// Moves the player back to the position and orientation stored by setRestartBuf().
     void respawnAtRestartPos();
 
@@ -173,9 +176,21 @@ public:
     bool isShieldEquippedImpl();
     /// Makes the equipped shield visible on the player's model.
     void drawShield();
+    /// Sheathes the shield the player is holding.
+    void sheatheShield();
 
     /// @return whether the player has completely used up their stamina.
     bool isStaminaExhaustedImpl();
+    /// @return the rate at which the player's armor scales the stamina a swim action consumes.
+    f32 getArmorSwimStaminaRateMaybe();
+    /// Consumes @a amount stamina for the current action.
+    void decreaseStaminaForActionImpl(f32 amount);
+    /// @return the movement speed multiplier from the player's status effects.
+    f32 getStatusEffectSpeedImpl();
+    /// Updates the jump stagger animation and vertical velocity while the player is jumping.
+    void updateJumpStagger();
+    /// Attaches the equipment actors created by CreatePlayerEquipActorMgr to the player's model.
+    virtual void equipCreatedEquipmentActors();
     /// Picks and plays the idle/wait animation for the player's current state (on foot, on a
     /// horse, swimming, ...). Called every frame by the waiting actions.
     void updateWaitAS();
@@ -299,7 +314,13 @@ public:
     /// 9999.0f while the action is active and back to 0.0f when they leave.
     ksys::Timer mJustAvoidTimer;  // 0x1d70
 
-    u8 _1d7c[0x1ffc - 0x1d7c];  // 0x1d7c
+    u8 _1d7c[0x1ec0 - 0x1d7c];  // 0x1d7c
+
+    /// Timer started by the jump actions and run down by updateTimers; while it is over the
+    /// threshold, updateJumpStagger plays the jump stagger animation.
+    ksys::Timer mJumpStaggerTimer;  // 0x1ec0
+
+    u8 _1ecc[0x1ffc - 0x1ecc];  // 0x1ecc
 
     /// Temporary extra life (in quarter hearts) granted by foods and elixirs.
     s32 mExtraLife;  // 0x1ffc

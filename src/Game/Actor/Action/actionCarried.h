@@ -34,6 +34,9 @@ protected:
     const bool* mIsChangeable_s{};
     // static_param at offset 0x58
     sead::SafeString mHoldOnXLinkKey_s{};
+
+    // Not decompiled yet; the base size is known from the offsets of Carried's subclasses.
+    /* 0x68 */ u8 _68[0x100];
 };
 
 }  // namespace uking::action
