@@ -49,8 +49,11 @@ bool ForkEmitChmFieldFromWeapon::getEmitMtx(sead::Matrix34f* mtx) {
 }
 
 // NON_MATCHING: instruction scheduling and register allocation differ (the multiplies of the
-// matrix-vector product and the stores of the two local vectors are interleaved differently); the
-// calls, values and control flow are identical.
+// matrix-vector product and the stores of the two local vectors are interleaved differently), and
+// the original leaves out the matrix-vector product in the branch where no weapon is equipped and
+// only loads the translation column of the matrix, because the weapon-local tip position it would
+// multiply is never initialised on that path. The calls, values and control flow are otherwise
+// identical.
 void ForkEmitChmFieldFromWeapon::calcWeaponGroundHitPos(sead::Matrix34f* mtx) {
     auto* weapon = uking::ai::getEquippedWeaponByIdx(mActor, 0);
 

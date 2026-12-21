@@ -2,6 +2,7 @@
 
 #include <math/seadVector.h>
 
+#include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actVacuumShoot.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -45,13 +46,13 @@ void ForkEmitExpandField::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
-// NON_MATCHING: the dummy proc link is fetched by calling getDummyBaseProcLink instead of being
-// inlined into a direct load of the dummy link global; the call and values are identical.
+/// Returns the link of the bullet actor created by the parts actor, or the empty link if the
+/// actor has no parts actor list.
 ksys::act::BaseProcLink& ForkEmitExpandField::getEmitterActorLink() {
     if (auto* parts = mActor->getPartsActorList())
         return ksys::act::getActorPartsActor(parts, mPartsKey_s);
 
-    return ksys::act::getDummyBaseProcLink();
+    return uking::ai::sEmptyTargetLink;
 }
 
 void ForkEmitExpandField::emitFieldActor(const sead::Matrix34f& mtx) {
