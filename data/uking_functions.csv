@@ -56250,10 +56250,10 @@ Address,Quality,Size,Name
 0x000000710095b88c,M,002076,_ZN5uking2ui13MapAppDataMgr21allocMapMarkerBuffersEPN4sead4HeapE
 0x000000710095c0a8,M,008992,_ZN5uking2ui13MapAppDataMgr16createMapMarkersEPN4sead4HeapE
 0x000000710095e3c8,O,001668,_ZN5uking2ui13MapAppDataMgr21assignMapStateStringsEv
-0x000000710095ea4c,U,002688,uking::ui::MapAppDataMgr::buildMapDemoSequences
-0x000000710095f4cc,U,000184,uking::ui::MapAppDataMgr::resetIconsAndMapDemoStep
-0x000000710095f584,U,000960,uking::ui::MapAppDataMgr::resetIconsAndLoadMapStamps
-0x000000710095f944,U,000144,uking::ui::MapAppDataMgr::freeMapDataAndClearStrings
+0x000000710095ea4c,m,002688,_ZN5uking2ui13MapAppDataMgr21buildMapDemoSequencesEv
+0x000000710095f4cc,O,000184,_ZN5uking2ui13MapAppDataMgr24resetIconsAndMapDemoStepEv
+0x000000710095f584,m,000960,_ZN5uking2ui13MapAppDataMgr26resetIconsAndLoadMapStampsEb
+0x000000710095f944,O,000144,_ZN5uking2ui13MapAppDataMgr26freeMapDataAndClearStringsEv
 0x000000710095f9d4,U,001836,uking::ui::MapAppDataMgr::freeMapMarkerBuffers
 0x0000007100960100,U,000308,uking::ui::MapAppDataMgr::resetMapIconActorsAndLists
 0x0000007100960234,U,000008,uking::ui::MapAppDataMgr::isMapScrollEnabledMaybe
