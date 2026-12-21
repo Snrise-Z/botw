@@ -729,7 +729,8 @@ public:
     /// Returns whether the bind info was set up (or was not needed).
     bool initModelBind(sead::Heap* heap);
     /// Fills @a arg with the number of skeletal and material animations that the actor's model
-    /// list needs.
+    /// list needs. The body (0x71011c9c80) has not been decompiled yet; only its signature is
+    /// known.
     void getAnimationCreateArg(gsys::ModelAnimation::CreateArg* arg);
     /// Attaches @a model to this actor's model bind system (e.g. when an action re-parents a
     /// child actor's model to another actor). The body (0x71011c5630) has not been decompiled

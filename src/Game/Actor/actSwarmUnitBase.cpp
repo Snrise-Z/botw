@@ -16,11 +16,8 @@ namespace uking::act {
 
 namespace {
 
-/// Returns the skeleton of the model named @a name in @a res_file, or null if there is none.
-nn::g3d::SkeletonData* findModelSkeleton(nn::g3d::ResFile* res_file, const char* name) {
-    if (!res_file)
-        return nullptr;
-
+/// Returns the model of @a res_file whose name is @a name, or null if there is none.
+nn::g3d::ResModelData* findModelData(nn::g3d::ResFile* res_file, const char* name) {
     auto* dict = reinterpret_cast<nn::util::ResDic*>(res_file->mModelDictOffset);
     if (!dict)
         return nullptr;
@@ -30,7 +27,7 @@ nn::g3d::SkeletonData* findModelSkeleton(nn::g3d::ResFile* res_file, const char*
         return nullptr;
 
     auto* models = reinterpret_cast<nn::g3d::ResModelData*>(res_file->mModels);
-    return models[index].mSkeleton;
+    return &models[index];
 }
 
 }  // namespace
@@ -42,9 +39,10 @@ SwarmUnitBase::~SwarmUnitBase() {
 }
 
 // NON_MATCHING: the local model/skeleton arrays and the format string occupy different stack
-// slots, the string-view construction for the dictionary lookup emits an extra null check, and the
-// compiler schedules the retarget-string lookups and the animation argument setup differently. The
-// control flow, the calls and the values stored are identical.
+// slots, the dictionary-key string-view construction emits an extra null check, and the compiler
+// schedules the retarget lookups and the animation argument setup differently. The lookups test
+// the same model entries and store the same skeleton list; the control flow, the calls and the
+// values stored are otherwise identical.
 bool SwarmUnitBase::createAnimation(sead::Heap* heap, bool flag) {
     if (!mModel)
         return true;
@@ -92,12 +90,12 @@ bool SwarmUnitBase::createAnimation(sead::Heap* heap, bool flag) {
             resources[num] = resource;
 
             if (retarget_model[0] != '\0') {
-                nn::g3d::SkeletonData* skeleton =
-                    findModelSkeleton(resource->getResFile(), retarget_model);
-                if (!skeleton)
-                    skeleton = findModelSkeleton(resources[0]->getResFile(), retarget_model);
-                if (skeleton) {
-                    skeletons[num] = skeleton;
+                nn::g3d::ResModelData* model =
+                    findModelData(resource->getResFile(), retarget_model);
+                if (!model)
+                    model = findModelData(resources[0]->getResFile(), retarget_model);
+                if (model) {
+                    skeletons[num] = model->mSkeleton;
                     has_skeleton = true;
                 }
             }
