@@ -17,8 +17,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleDamageInCurrentState(uking::act::DamageManagerBase* damage_mgr,
+                                    s32 damage_type) override;
+    void changeToDamageReaction(uking::act::DamageManagerBase* damage_mgr, s32 damage_type,
+                                bool is_silent_kill,
+                                ksys::act::ai::InlineParamPack* params) override;
+
     // aitree_variable at offset 0x68
     void* mGolemChemicalController_a{};
 };
+KSYS_CHECK_SIZE_NX150(MiniGolemReaction, 0x70);
 
 }  // namespace uking::ai

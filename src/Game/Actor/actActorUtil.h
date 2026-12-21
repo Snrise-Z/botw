@@ -5,9 +5,11 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
+#include "Game/Actor/actActorPhysicsState.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actOnGroundContact.h"
 #include "Game/Actor/actRagdollBody.h"
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/System/VFR.h"
 
 namespace sead {
@@ -571,6 +573,16 @@ void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 /// Makes @a actor's target body contact layer query-only.
 /// The body (0x71007a397c) has not been decompiled yet; only its signature is known.
 void setTgtBodyContactLayerSensorQueryOnly(ksys::act::Actor* actor);
+
+/// Disables @a actor's physics and targeting, saving the state that was changed into @a state.
+/// The body (0x710072bb70) has not been decompiled yet; only its signature is known.
+void disableActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
+                                     bool keep_life_gage, bool disable_effects);
+
+/// Restores the state saved by disableActorPhysicsAndTargeting.
+/// The body (0x710072bec4) has not been decompiled yet; only its signature is known.
+void restoreActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
+                                     bool keep_life_gage);
 
 /// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
 /// accessor does not hold an actor.
