@@ -9,10 +9,13 @@ namespace uking::ai {
 
 EnemyChemicalSelect::EnemyChemicalSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the destructor stores the vtable pointer at the start; this build does not need
-// that store because sead::SafeString's destructor is trivial here and no destructor call depends
-// on the updated type. Codegen only.
-EnemyChemicalSelect::~EnemyChemicalSelect() = default;
+// The original destructor is non-trivial because sead::SafeString's destructor is virtual there.
+// Destroying the member explicitly keeps this destructor non-trivial, so the vtable pointer is
+// stored just like in the original.
+EnemyChemicalSelect::~EnemyChemicalSelect() {
+    using sead::SafeString;
+    mChmObjName_s.~SafeString();
+}
 
 bool EnemyChemicalSelect::init_(sead::Heap* heap) {
     if (mChmObjName_s.isEmpty())
