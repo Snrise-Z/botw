@@ -19,6 +19,7 @@ target_sources(uking PRIVATE
   actActorObserverBase.h
   actActorOption.cpp
   actActorOption.h
+  actActorPhysicsState.h
   actActorPool.h
   actActorPoolEntry.h
   actActorTimer.cpp
@@ -30,6 +31,8 @@ target_sources(uking PRIVATE
   actArmorBase.h
   actASEvents.cpp
   actASEvents.h
+  actBeam.cpp
+  actBeam.h
   actBeamActorLink.cpp
   actBeamActorLink.h
   actBeamBase.cpp
@@ -38,6 +41,8 @@ target_sources(uking PRIVATE
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
   actBoneLookAtTracker.h
+  actBoneOffsetActorBind.cpp
+  actBoneOffsetActorBind.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
