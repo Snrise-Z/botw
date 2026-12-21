@@ -64,6 +64,15 @@ public:
     /// linked character bodies. Unlike the rigid body setter, @a clear is passed through as is.
     /// The body (0x7100f62ca8) has not been decompiled yet; only its signature is known.
     void clearIgnoreImpulses(bool clear);
+    /// Sets or clears the "impulse accumulation disabled" flag of the controller's rigid body and
+    /// of its linked character bodies. Unlike the rigid body setter, @a clear is passed through
+    /// as is.
+    /// The body (0x7100f5e764) has not been decompiled yet; only its signature is known.
+    void clearImpulseAccumulationDisabled(bool clear);
+    /// Sets or clears the "no collision response" flag of the controller's rigid body. @a clear
+    /// is passed through as is.
+    /// The body (0x7100f63554) has not been decompiled yet; only its signature is known.
+    void clearNoCollisionResponse(bool clear);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
