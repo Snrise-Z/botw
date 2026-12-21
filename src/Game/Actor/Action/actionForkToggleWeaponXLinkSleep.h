@@ -17,5 +17,6 @@ protected:
     // static_param at offset 0x20
     const int* mToggle_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkToggleWeaponXLinkSleep, 0x28);
 
 }  // namespace uking::action
