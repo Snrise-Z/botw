@@ -108,8 +108,9 @@ public:
     virtual void onSlideContentButtonDownEnd();
     virtual void onSlideContentButtonCancelStart();
     virtual void onSlideContentButtonCancelEnd();
-    virtual void handleDirectMessage();
-    virtual void handleBrokerMessage();
+    /// Message hooks; both return whether the screen handled the message.
+    virtual bool handleDirectMessage();
+    virtual bool handleBrokerMessage();
     virtual void getPaneTouchCheckerTable();
     virtual void notifyListItemEnterView();
     virtual void notifyListItemLeaveView();

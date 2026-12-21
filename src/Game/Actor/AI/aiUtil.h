@@ -221,6 +221,12 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Writes the horizontal facing direction towards the enemy target of @a actor to @a out, or
+/// the actor's own facing direction if the target is not the player or there is no target.
+/// @return whether a non-zero direction was written.
+/// The body (0x71005d9a20) has not been decompiled yet; only its signature is known.
+bool calcEnemyTargetFacingDirXZMaybe(sead::Vector3f* out, ksys::act::Actor* actor);
+
 /// Returns the position at which @a actor noticed its enemy target, or the zero vector if there
 /// is none.
 /// The body (0x71005d98d8) has not been decompiled yet; only its signature is known.
@@ -241,6 +247,10 @@ void calcAnchorOffsetTargetPos(sead::Vector3f* pos, ksys::act::Actor* actor,
 
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
+
+/// Returns whether the actor's enemy target is swimming.
+/// The body (0x71005d91a0) has not been decompiled yet; only its signature is known.
+bool isEnemyTargetSwimming(ksys::act::Actor* actor, f32 dist);
 
 /// Returns whether the actor's enemy target is the player.
 /// The body (0x71005d8fbc) has not been decompiled yet; only its signature is known.
@@ -290,6 +300,15 @@ void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f3
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
+
+/// Resets the forced LOD state used for enemy sight checks.
+/// The body (0x71005e21e8) has not been decompiled yet; only its signature is known.
+void resetEnemyLODCount(ksys::act::Actor* actor);
+
+/// Returns whether the enemy is forced to stay in the tired state because it cannot see its
+/// target (used to drop chase actions while LOD forces the actor to look elsewhere).
+/// The body (0x71005e2068) has not been decompiled yet; only its signature is known.
+bool isEnemyForceTiredNoSightLOD(ksys::act::Actor* actor);
 
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
@@ -464,7 +483,7 @@ bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::Saf
 /// active attack state name on @a as_name. The event is looked up on the sequence at
 /// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 event_id, sead::SafeString* as_name,
-                            bool seq_set_idx, bool seq_idx);
+                            s32 seq_set_idx, s32 seq_idx);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name. @a type is stored as the action argument of the
@@ -715,6 +734,16 @@ void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 an
 /// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
 void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys::act::Actor* actor,
                                       const sead::Vector3f* dir, f32 ratio);
+
+/// Computes the velocity needed to jump from @a actor's position to @a target_pos under a gravity
+/// of @a gravity (in distance per frame squared) for a jump that reaches @a jump_height. The
+/// velocity is written to @a out_velocity (without a vertical component) and the number of frames
+/// the jump takes is written to @a out_time when it is not null. Returns whether the jump could
+/// be calculated.
+/// The body (0x71005df66c) has not been decompiled yet; only its signature is known.
+bool calcJumpVelocityToPos(sead::Vector3f* out_velocity, ksys::act::Actor* actor,
+                           const sead::Vector3f* target_pos, f32* out_time, f32 jump_height,
+                           f32 gravity);
 
 /// Returns whether the actor referenced by @a accessor has an attack rigid body with attack info.
 /// The body (0x71005e2ad4) has not been decompiled yet; only its signature is known.

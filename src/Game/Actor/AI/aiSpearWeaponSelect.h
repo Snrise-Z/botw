@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(SpearWeaponSelect, 0x38);
 
 }  // namespace uking::ai
