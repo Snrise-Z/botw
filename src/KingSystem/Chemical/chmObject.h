@@ -64,6 +64,9 @@ public:
     /// Returns the chemical state flags of the object.
     u16 getStateFlags() const { return mStateFlags; }
 
+    /// Returns the vanish flags; bit 1 marks that the actor should be removed.
+    u8 getVanishFlags() const { return mVanishFlags; }
+
     /// State flag bit tested by AirOctaReactionKorog::calc_, which keeps reacting while this
     /// flag is set. The flag's actual meaning is otherwise unknown.
     static constexpr u16 StateFlag_ReactionActive = 1 << 14;
@@ -99,7 +102,9 @@ private:
     f32 _ac = FLT_MAX;                           // 0xac
     f32 _b0 = FLT_MAX;                           // 0xb0
     u8 _b4[4];                                   // 0xb4
-    u32 _b8 = 0;                                 // 0xb8
+    u8 mStatusFlags = 0;                         // 0xb8
+    u8 mVanishFlags = 0;                         // 0xb9
+    u8 _ba[2] = {};                              // 0xba
     u16 mStateFlags = 0;                         // 0xbc
     u8 _be[2] = {};                              // 0xbe
     ElementState mElementState;                  // 0xc0

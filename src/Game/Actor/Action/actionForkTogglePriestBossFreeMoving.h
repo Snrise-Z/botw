@@ -17,5 +17,6 @@ protected:
     // static_param at offset 0x20
     const bool* mSetFreeMoving_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkTogglePriestBossFreeMoving, 0x28);
 
 }  // namespace uking::action
