@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionShiekSensorPlusDownloadDemo.h"
 
+#include "Game/UI/uiUtils.h"
+
 namespace uking::action {
 
 ShiekSensorPlusDownloadDemo::ShiekSensorPlusDownloadDemo(const InitArg& arg)
@@ -12,7 +14,7 @@ bool ShiekSensorPlusDownloadDemo::init_(sead::Heap* heap) {
 }
 
 void ShiekSensorPlusDownloadDemo::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mState = 0;
 }
 
 void ShiekSensorPlusDownloadDemo::leave_() {
@@ -24,7 +26,13 @@ void ShiekSensorPlusDownloadDemo::loadParams_() {
 }
 
 void ShiekSensorPlusDownloadDemo::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (mState == 1 && uking::ui::isAppMapShiekSensorDownloadDone(false))
+        setFinished();
+
+    if (mState == 0) {
+        uking::ui::startShiekSensorPlusDownloadDemo(*mIsPlayerClose_d);
+        ++mState;
+    }
 }
 
 }  // namespace uking::action

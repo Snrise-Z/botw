@@ -93,7 +93,15 @@ public:
 
 private:
     /// The remaining members of the class are not modelled yet.
-    /* 0x14c8 */ u8 _14c8[0x14f8 - 0x14c8];
+    /* 0x14c8 */ u8 _14c8[0x14d8 - 0x14c8];
+
+public:
+    /// The position the boss's normal warp uses as its home position instead of the actor's
+    /// placement home position.
+    /* 0x14d8 */ sead::Vector3f mHomePos;
+
+private:
+    /* 0x14e4 */ u8 _14e4[0x14f8 - 0x14e4];
 
 public:
     /// State flags set by the site boss AIs. Bit 2 makes the sword boss fade out the shield's
