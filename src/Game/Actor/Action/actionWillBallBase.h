@@ -22,6 +22,11 @@ public:
 protected:
     void calc_() override;
 
+    /// Writes the direction from the actor to the target position into @a dir, and the horizontal
+    /// distance to the target into @a dist and the ratio of that distance to the distance at which
+    /// the action was entered into @a ratio.
+    virtual void calcMoveDir(sead::Vector3f& dir, f32& dist, f32& ratio);
+
     // static_param at offset 0x20
     const float* mMaxSpeed_s{};
     // static_param at offset 0x28
@@ -43,16 +48,16 @@ protected:
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x70: offset subtracted from the target position.
-    sead::Vector3f mTargetPosOffset;
-    // 0x7c: the ball's time-scaled rotation speed.
-    ksys::VFRValue mRotSpeedVFRValue;
-    // 0x88: the ball's current speed.
-    f32 mSpeed = 1.0f;
+    // 0x70: the actor's position when the action was entered.
+    sead::Vector3f mEntryPos;
+    // 0x7c: the ball's speed, accumulated from Accel and capped by MaxSpeed.
+    ksys::VFRValue mSpeedVFRValue;
+    // 0x88: the gravity factor saved on enter and restored on leave.
+    f32 mSavedGravityFactor = 1.0f;
     // 0x8c: the height offset of the target position.
     f32 mTargetPosOffsetY = 0.0f;
-    // 0x90
-    bool mIsEntered = true;
+    // 0x90: sign of the actor's vertical velocity when the action was entered.
+    s8 mEnteredVerticalDir = 1;
     // 0x91
     bool mIsFinished = false;
     // 0x92

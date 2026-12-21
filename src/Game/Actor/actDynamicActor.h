@@ -1,5 +1,7 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
+#include "Game/Actor/System/actAttackImpulseParams.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
 
@@ -70,7 +72,11 @@ public:
     /// Number of actors that are currently attached to this actor; incremented and decremented
     /// by the corresponding messages.
     /* 0xa69 */ u8 mAttachedActorCount{};
-    /* 0xa6a */ u8 _a6a[0xb90 - 0xa6a];
+    /* 0xa6a */ u8 _a6a[0xa70 - 0xa6a];
+    /// Called by applyAttackImpulse to let an AI adjust the impulse direction before it is
+    /// applied. Registered by DgnObj_DLC_Faucet.
+    /* 0xa70 */ sead::IDelegate1<AttackImpulseParams*>* mImpulseAdjustDelegate = nullptr;
+    /* 0xa78 */ u8 _a78[0xb90 - 0xa78];
 };
 KSYS_CHECK_SIZE_NX150(DynamicActor, 0xb90);
 

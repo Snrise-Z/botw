@@ -222,6 +222,8 @@ target_sources(uking PRIVATE
     PlayReportMgr.h
     ProductReporter.cpp
     ProductReporter.h
+    RegisterId.cpp
+    RegisterId.h
     Revision.cpp
     Revision.h
     Rumble.cpp
@@ -274,4 +276,6 @@ target_sources(uking PRIVATE
     VFRValue.h
     Vibration.cpp
     Vibration.h
+    Worker.cpp
+    Worker.h
 )

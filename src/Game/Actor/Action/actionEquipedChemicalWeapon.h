@@ -15,6 +15,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// @return whether the weapon's chemical energy should be drained this frame.
+    bool shouldDrainChemicalEnergy();
 };
 
 }  // namespace uking::action
