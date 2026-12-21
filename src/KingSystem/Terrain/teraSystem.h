@@ -173,6 +173,13 @@ private:
     sead::Buffer<AttributeIndexes> mAttributeTable{};  // 0x720
 };
 
+/// Queries the water surface of the current stage at @a pos: the height is written to
+/// @a height and @a is_below is set to whether @a pos lies below the surface. Returns a
+/// status code; zero means the height could not be computed.
+/// The body (0x7100edb6e0) has not been decompiled yet; only its signature and the way its
+/// two callers use the results are known.
+s32 queryWaterSurfaceHeight(bool* is_below, f32* height, System* system, const sead::Vector3f& pos);
+
 bool checkTeraSystemStatus();
 
 }  // namespace ksys::tera
