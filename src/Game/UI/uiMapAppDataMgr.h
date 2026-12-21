@@ -231,6 +231,10 @@ public:
     /// The Sheikah Sensor's current search mode.
     s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
 
+    /// @return whether the Sheikah Sensor's search is currently enabled.
+    /// The body (0x7100966e9c) has not been decompiled yet; only its signature is known.
+    bool isSheikSensorSearchEnabled() const;
+
     /// The Sheikah Sensor's current search level.
     s32 getSheikSensorLevel() const;
 
