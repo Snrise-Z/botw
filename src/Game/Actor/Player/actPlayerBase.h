@@ -184,6 +184,8 @@ public:
     static bool isInWater(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnRaft(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player referenced by @a accessor is riding a Zora (e.g. Sidon).
+    static bool isZoraRiding(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player referenced by @a accessor is currently in the bow shoot state.
