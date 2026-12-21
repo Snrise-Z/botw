@@ -248,6 +248,10 @@ void calcAnchorOffsetTargetPos(sead::Vector3f* pos, ksys::act::Actor* actor,
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
+/// Returns whether the actor's enemy target is swimming.
+/// The body (0x71005d91a0) has not been decompiled yet; only its signature is known.
+bool isEnemyTargetSwimming(ksys::act::Actor* actor, f32 dist);
+
 /// Returns whether the actor's enemy target is the player.
 /// The body (0x71005d8fbc) has not been decompiled yet; only its signature is known.
 bool isEnemyTargetPlayer(ksys::act::Actor* actor);
