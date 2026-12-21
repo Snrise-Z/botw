@@ -582,6 +582,11 @@ void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 /// The body (0x71007a397c) has not been decompiled yet; only its signature is known.
 void setTgtBodyContactLayerSensorQueryOnly(ksys::act::Actor* actor);
 
+/// Clears the stasis flags 0x10 and 0x4 of @a actor and sets the matching second flag word bit
+/// 0x10000.
+/// The body (0x710073de08) has not been decompiled yet; only its signature is known.
+void clearActorStasisFlags10And4(ksys::act::Actor* actor);
+
 /// Disables @a actor's physics and targeting, saving the state that was changed into @a state.
 /// The body (0x710072bb70) has not been decompiled yet; only its signature is known.
 void disableActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,

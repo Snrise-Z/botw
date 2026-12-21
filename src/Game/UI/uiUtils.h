@@ -13,6 +13,7 @@
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -494,6 +495,12 @@ void openLayoutAndSyncAnim(eui::LayoutEx* layout, eui::LayoutEx* other, bool fla
 /// Returns the effective attack power of the given weapon (including any bonuses).
 s32 getWeaponEffectiveAttackPower(const PouchItem* item);
 
+/// @return the stat the UI shows for the weapon the accessor points at: the guard power of a
+/// shield, and the attack power of the other weapon types (scaled for bows).
+/// The body (0x7100aa7b1c) has not been decompiled yet; only its signature is known.
+s32 getWeaponStatValueForUi(const ksys::act::ActorLinkConstDataAccess& accessor,
+                            PouchItemType type);
+
 /// @return the result of the game over screen, or 6 if the screen is not open.
 int getGameOverScreenResult();
 
@@ -638,6 +645,28 @@ void setDungeonRotationLevels(const f32* levels);
 
 /// @return the current rotation state of the dungeon map.
 s32 getDungeonRotationState();
+
+/// Consumes the pending rotation request of the given dungeon rotate part, if there is one.
+/// @param part the id of the rotating part in the dungeon map state; the drums of the
+/// remains-electric dungeon are the parts 0x18, 0x19 and 0x1a.
+/// The body (0x7100a9d2d0) has not been decompiled yet; only its signature is known.
+bool consumeDungeonRotateRequest(s32 part);
+
+/// @return whether the target rotation of the given dungeon rotate part is 0 quarter turns.
+/// The body (0x7100a9d308) has not been decompiled yet; only its signature is known.
+bool isDungeonRotateTarget0(s32 part);
+/// @return whether the target rotation of the given dungeon rotate part is 1 quarter turn
+/// clockwise, i.e. -90 degrees.
+/// The body (0x7100a9d3bc) has not been decompiled yet; only its signature is known.
+bool isDungeonRotateTarget1(s32 part);
+/// @return whether the target rotation of the given dungeon rotate part is 2 quarter turns
+/// clockwise, i.e. 180 degrees.
+/// The body (0x7100a9d380) has not been decompiled yet; only its signature is known.
+bool isDungeonRotateTarget2(s32 part);
+/// @return whether the target rotation of the given dungeon rotate part is 3 quarter turns
+/// clockwise, i.e. 90 degrees.
+/// The body (0x7100a9d344) has not been decompiled yet; only its signature is known.
+bool isDungeonRotateTarget3(s32 part);
 
 /// @return whether the dungeon rotation input requests rotating to 90 degrees.
 bool isDungeonRotationTo90();
