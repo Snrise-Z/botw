@@ -18,7 +18,9 @@ public:
     ~MainScreenPlayerStatusUpPart() override;
 
     void init();
-    void updateBonusEffectTimer(f32 duration, s32 type);
+    /// Updates the bonus effect timer for @a duration frames. @a bonus_id and @a level describe
+    /// the bonus effect that is shown once the timer runs out.
+    void updateBonusEffectTimer(f32 duration, s32 bonus_id, s32 level);
     void setBonusEffectIconAndName(s32 type);
     void reset();
     void syncAnimator(void* animator);

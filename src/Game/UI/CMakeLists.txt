@@ -225,6 +225,7 @@ target_sources(uking PRIVATE
   uiScreenPauseMenu.cpp
   uiScreenPauseMenu.h
   uiScreenPauseMenuData.h
+  uiScreenPauseMenuInfo.cpp
   uiScreenPauseMenuInfo.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h

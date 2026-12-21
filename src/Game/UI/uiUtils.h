@@ -38,6 +38,10 @@ namespace ksys::qst {
 class Quest;
 }
 
+namespace ksys::ui {
+class Control;
+}
+
 namespace eui {
 class Animator;
 class CapturePane;
@@ -57,6 +61,7 @@ bool checkIsGetRune(s32 rune, bool debug = false);
 
 class HeartGauge;
 class HeartGaugeState;
+class MainScreenTempMeterPart;
 class MapAppDataMgr;
 class ScreenMainScreen3D;
 
@@ -68,9 +73,17 @@ bool getMainScreenOnOff();
 /// decompiled yet; only its signature is known.
 bool getStaminaGaugeDisplayExFlag();
 
+/// @return the player's stamina. The body (0x7100a9b6d0) has not been decompiled yet; only its
+/// signature is known.
+f32 getUiStamina();
+
 /// @return the player's extra stamina. The body (0x7100a9b710) has not been decompiled yet; only
 /// its signature is known.
 f32 getUiExtraStamina();
+
+/// @return the temperature the player is currently exposed to.
+/// The body (0x7100a9d7cc) has not been decompiled yet; only its signature is known.
+f32 getTempMgrTemperature();
 
 /// Updates the attention cursor and the attention of the shop item the player is pointing at.
 /// The body (0x7100a15890) has not been decompiled yet; only its signature is known.
@@ -271,6 +284,26 @@ int getItemAttackOrGuardPower(const sead::SafeString& name, bool is_shield);
 /// Fills in the stats of the armour with the given name.
 void getArmorInfo(const sead::SafeString& name, ArmorInfo* info);
 
+/// Fills in the bonus effect flags of the armour set with the given name.
+/// The body (0x7100aa6040) has not been decompiled yet; only its signature is known.
+void getArmorSetBonusFlags(s32* out_flags, const sead::SafeString& set_name);
+
+/// Writes the localized name of the set bonus of @a set_name into the @a widget_name text box of
+/// @a layout. @return whether a name was found.
+/// The body (0x7100aa6450) has not been decompiled yet; only its signature is known.
+bool setArmorSetBonusNameText(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                              const s32* flags);
+
+/// @return the icon index the given bonus effect uses, or -1 if it has no icon.
+/// The body (0x7100aa4a2c) has not been decompiled yet; only its signature is known.
+s32 getBonusEffectIconIndex(s32 bonus_id);
+
+/// Shows or hides @a control and, when it is shown, synchronizes its animators with the animators
+/// of @a source.
+/// The body (0x7100aa1cdc) has not been decompiled yet; only its signature is known.
+void setControlVisibleAndSyncAnimator(ksys::ui::Control* control, ksys::ui::Control* source,
+                                      bool visible);
+
 int getWeaponInventoryLife(const sead::SafeString& name);
 bool isMasterSwordActorName(const sead::SafeString& name);
 
@@ -438,6 +471,26 @@ f32 getResistHotVal(s32 level);
 
 /// @return how much cold (in degrees) the currently equipped armour can resist.
 f32 getResistColdVal(s32 level);
+
+/// Fills in the heat and cold resistance levels granted by the currently equipped armour.
+/// The body (0x7100a9b770) has not been decompiled yet; only its signature is known.
+void getArmorResistLevels(s32* heat_level, s32* cold_level);
+
+/// Sets the player state shown by the environment gauge of @a part.
+/// The body (0x71009c9540) has not been decompiled yet; only its signature is known.
+void envGaugeSetPlayerState(MainScreenTempMeterPart* part, s32 state);
+
+/// Sets the heat/cold indicator shown by the environment gauge of @a part.
+/// The body (0x71009c9554) has not been decompiled yet; only its signature is known.
+void envGaugeSetHotColdIndicator(MainScreenTempMeterPart* part, s32 indicator);
+
+/// @return the temperature shown for the item with the given name when it is previewed.
+/// The body (0x7100aa9184) has not been decompiled yet; only its signature is known.
+f32 getTemperatureForItemPreviewMaybe(const sead::SafeString& name);
+
+/// Requests the environment gauge of @a part to appear.
+/// The body (0x71009c9580) has not been decompiled yet; only its signature is known.
+void envGaugeRequestAppear(MainScreenTempMeterPart* part);
 
 /// Looks up the icon frame for the given weapon/armor bonus and stores it in @p frame.
 /// The body (0x7100aa4a4c) has not been decompiled yet; only its signature is known.

@@ -255,7 +255,15 @@ public:
     /// Set while the UI manager is paused.
     bool mIsPaused;  // 0x38
 
-    u8 _39[0xcc - 0x39];  // 0x39
+    u8 _39[0xa4 - 0x39];  // 0x39
+
+    /// The bonus effect that the player's armour currently grants and the timer it was granted
+    /// for. Read by the player status up part and by the pause menu's info screen.
+    s32 mBonusEffectId = 0;     // 0xa4
+    s32 mBonusEffectLevel = 0;  // 0xa8
+    f32 mBonusEffectTimer = 0;  // 0xac
+
+    u8 _b0[0xcc - 0xb0];  // 0xb0
 
     /// The menu type that was active before the current one, or -1 if there is none.
     s32 mPrevMenuType;  // 0xcc
