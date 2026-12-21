@@ -54,6 +54,10 @@ public:
 
     bool init(const InitArg& arg, sead::Heap* heap);
 
+    /// Restores the layers and screens after the system pause; the function list calls it
+    /// OverlayArenaSystem::__auto0.
+    void __auto0(bool& x);
+
     void getSzsDecompressor(sead::SZSDecompressor** decompressor) const;
     OverlayArena* getArena() const;
     OverlayArena* getTeraSzsWorkArena() const;

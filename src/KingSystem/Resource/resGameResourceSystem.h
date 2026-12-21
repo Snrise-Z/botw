@@ -22,6 +22,9 @@ public:
     void calc();
     void pauseCompaction();
     void resumeCompaction();
+    /// Stops the resource compaction if it has been running for too long. @a out receives a
+    /// status flag.
+    void stopCompactionIfTooLongField30(bool* out);
 
 private:
     CompactionMgr* mCompactionMgr = nullptr;

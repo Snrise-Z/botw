@@ -488,6 +488,14 @@ void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
 s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
 
+/// @return whether @a actor currently has its Stal head part actor.
+/// The body (0x7100726620) has not been decompiled yet; only its signature is known.
+bool isStalHeadActorPresent(ksys::act::Actor* actor);
+
+/// @return whether @a actor currently has any of its Stal arm or rib part actors.
+/// The body (0x7100728640) has not been decompiled yet; only its signature is known.
+bool hasStalArmOrRibParts(ksys::act::Actor* actor);
+
 /// @return whether the accessed NPC has the NPC flag bit 40000 set.
 bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
@@ -1109,6 +1117,11 @@ void setSiteBossPartsActivation(ksys::act::Actor* actor, bool hide, bool hide_pa
 /// no AI or the variable does not exist.
 /// The body (0x710073d4d4) has not been decompiled yet; only its signature is known.
 void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key);
+
+/// Looks up the "<same group actor>_DispNameFlag" game data flag of @a actor_name and writes it
+/// to @a out. @return whether the flag exists.
+/// The body (0x71007131fc) has not been decompiled yet; only its signature is known.
+bool getNpcDispNameFlag(const sead::SafeString& actor_name, bool* out);
 
 }  // namespace uking::act
 

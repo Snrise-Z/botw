@@ -16,4 +16,6 @@ sead::LookAtCamera* CameraMgr::getLookAtCamera() const {
     return mCameras[0].getLookAtCamera();
 }
 
+void CameraMgr::preCalc() {}
+
 }  // namespace ksys

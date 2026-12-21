@@ -18,6 +18,15 @@ public:
     /// The body (0x7100d86bd8) has not been decompiled yet; only its signature is known.
     void reset();
 
+    /// Sets the up/down rotation rate used for the spine's neck chain. Values that are not in
+    /// (0, 1] are ignored.
+    /// The body (0x7100d8a9d0) has not been decompiled yet; only its signature is known.
+    void setSpineRotRateUD(const f32* rate);
+    /// Sets the up/down rotation rate used to return the spine's neck chain. Values that are not
+    /// in (0, 1] are ignored.
+    /// The body (0x7100d8a9ec) has not been decompiled yet; only its signature is known.
+    void setSpineRetRotRateUD(const f32* rate);
+
 private:
     /// One entry of mBoneHandles. The array is allocated with a 0x180-byte stride; every entry
     /// holds a bone handle, an additional access key for the node's base bone and the per-node
