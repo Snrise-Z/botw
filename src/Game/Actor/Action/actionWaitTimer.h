@@ -17,9 +17,13 @@ public:
 
 protected:
     void calc_() override;
+    bool reenter_(ksys::act::ai::ActionBase* other, bool x) override;
 
     // static_param at offset 0x20
     const int* mWaitFrame_s{};
+    // 0x28
+    f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(WaitTimer, 0x30);
 
 }  // namespace uking::action

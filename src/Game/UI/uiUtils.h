@@ -140,6 +140,10 @@ void setMessageGetNameString(const sead::SafeString& name);
 /// The body (0x7100a9ebb8) has not been decompiled yet; only its signature is known.
 void openItemMenu(s32 menu_type);
 
+/// @return whether the "map open" demo has finished playing.
+/// The body (0x7100a9a3f8) has not been decompiled yet; only its signature is known.
+bool isMapOpenDemoFinished();
+
 /// Opens the map screen centred on @a world_pos at the given @a scale_level.
 /// The body (0x7100a9a21c) has not been decompiled yet; only its signature is known.
 void openMapAtPosition(const sead::Vector3f& world_pos, s32 scale_level);
@@ -564,6 +568,10 @@ void setHeartGaugeDisplayed(bool display);
 /// @return whether the heart gauge's "life up" demo is still playing.
 /// The body (0x7100a94ac8) has not been decompiled yet; only its signature is known.
 bool isHeartGaugeDemoPlaying();
+
+/// @return whether the main HUD screen's 3D gauge-up demo is still playing.
+/// The body (0x7100a94e08) has not been decompiled yet; only its signature is known.
+bool isMainScreen3DGaugeUpDemoPlaying();
 
 /// Makes the heart gauge's life-up animation move to the screen center.
 /// The body (0x7100a94b90) has not been decompiled yet; only its signature is known.
