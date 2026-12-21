@@ -1,6 +1,6 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include "KingSystem/Graphics/aglOcclusionQueryCylinder.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -9,7 +9,8 @@ class Heap;
 
 namespace ksys {
 
-// FIXME: requires agl::cull::OcclusionQueryCylinder
+/// Wrapper around an agl cylinder occlusion query that registers every query slot as valid on
+/// construction.
 class OcclusionQueryCylinder {
 public:
     OcclusionQueryCylinder();
@@ -18,7 +19,8 @@ public:
     void init(sead::Heap* heap);
 
 private:
-    u8 _8[0xa0 - 0x8];
+    agl::cull::OcclusionQueryCylinder mQuery;  // 0x08
+    u16 mQueryIndex;                           // 0x98
 };
 KSYS_CHECK_SIZE_NX150(OcclusionQueryCylinder, 0xa0);
 

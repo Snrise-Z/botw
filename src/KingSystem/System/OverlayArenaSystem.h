@@ -11,6 +11,7 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
+class Decompressor;
 class Heap;
 class SZSDecompressor;
 }  // namespace sead
@@ -110,7 +111,7 @@ private:
     sead::Heap* mTeraWorkHeap = nullptr;
     sead::Heap* mSzsDecompressorInstHeap = nullptr;
     sead::Heap* mSzsHeap = nullptr;
-    sead::SZSDecompressor* mSzsDecompressor = nullptr;
+    sead::Decompressor* mSzsDecompressor = nullptr;
     sead::Heap* mTexArcWorkHeap = nullptr;
     OverlayArena* mArena = nullptr;
     OverlayArena* mTeraSzsWorkArena = nullptr;

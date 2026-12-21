@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionWaitMessageDialogEnd.h"
 
+#include "KingSystem/System/UI/UI.h"
+
 namespace uking::action {
 
 WaitMessageDialogEnd::WaitMessageDialogEnd(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +23,16 @@ void WaitMessageDialogEnd::leave_() {
 void WaitMessageDialogEnd::loadParams_() {}
 
 void WaitMessageDialogEnd::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* ui = ksys::ui::UI::instance();
+    if (!ui)
+        return;
+
+    if (!ui->isMessageDialogOpen())
+        return;
+    if (!ui->isMessageDialogWaitingForInput())
+        return;
+
+    setFinished();
 }
 
 }  // namespace uking::action

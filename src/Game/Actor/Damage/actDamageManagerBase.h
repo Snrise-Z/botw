@@ -40,6 +40,11 @@ bool isHitImpactForceDamageTypeMaybe(s32 damageType);
 /// The body (0x7100736b68) has not been decompiled yet; only its signature is known.
 bool isLargeHitImpactDamageTypeMaybe(s32 damageType);
 
+/// Returns whether @a damageType is one of the damage types (6, 7 and 8) that make the thrown
+/// actions consider the actor to have hit something.
+/// The body (0x7100736bbc) has not been decompiled yet; only its signature is known.
+bool isThrownHitDamageTypeMaybe(s32 damageType);
+
 /// Returns whether @a dirType is one of the sideways attack directions ("Left" or "Right"),
 /// which rotate the damage direction by a quarter turn.
 /// The body (0x71007a4064) has not been decompiled yet; only its signature is known.

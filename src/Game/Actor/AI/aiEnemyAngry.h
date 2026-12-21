@@ -13,10 +13,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mTurnAng_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyAngry, 0x48);
 
 }  // namespace uking::ai

@@ -25,6 +25,8 @@ protected:
     virtual void getAppearBasePos(sead::Vector3f* out);
     /// Returns whether @a pos is a valid position for the actor to appear at.
     virtual bool isValidAppearPos(const sead::Vector3f& pos);
+    /// Places the actor at @a pos and shows it.
+    virtual void appearAtPos(const sead::Vector3f& pos);
 
     // static_param at offset 0x38
     const float* mDist_s{};
@@ -34,6 +36,17 @@ protected:
     const int* mNearCreateAppearID_m{};
     // aitree_variable at offset 0x50
     bool* mIsStopFallCheck_a{};
+
+    /// Countdown until the AI tries to find a position to appear at.
+    /* 0x58 */ s32 mAppearDelay{};
+    /// The actor's damage callback. TODO: model uking::act::AppearFromTargetDamageCallback.
+    /* 0x60 */ u8 _60[0x28];
+    /// Countdown until the actor appears once mNearCreateAppearID_m was resolved.
+    /* 0x88 */ f32 mAppearWaitTimer{};
+    /* 0x8c */ bool mIsAppearWaitTimerActive{};
+    /* 0x8d */ bool _8d{};
+    /* 0x8e */ bool _8e{};
 };
+KSYS_CHECK_SIZE_NX150(AppearFromTarget, 0x90);
 
 }  // namespace uking::ai
