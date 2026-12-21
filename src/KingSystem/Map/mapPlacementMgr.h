@@ -39,6 +39,10 @@ namespace ksys::gfx {
 class MassRenderer;
 }
 
+namespace ksys::tera {
+class System;
+}
+
 namespace ksys::map {
 
 class ActorData;
@@ -289,7 +293,7 @@ public:
     sead::ExpHeap* mTraverseResultHeap;
     void* mActorCreator;
     u32 mLoadedActorCount;
-    void* mTeraSystem;
+    ksys::tera::System* mTeraSystem;
     s32 mIntTime;
     f32 mTime;
     bool mTimeUpdated;

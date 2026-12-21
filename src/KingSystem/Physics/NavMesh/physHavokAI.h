@@ -10,6 +10,7 @@
 #include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include <thread/seadEvent.h>
+#include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
 #include "KingSystem/Utils/Types.h"
 
 class hkaiNavMeshInstance;
@@ -64,6 +65,12 @@ public:
     /// filled in with the raw query result when it is not null.
     bool queryNavMeshLineOfSight(sead::Vector3f* hit_pos, const sead::Vector3f& target,
                                  f32 tolerance, void* result);
+
+    /// Queries the nav mesh for a clear line of sight from @a pos to @a target within
+    /// @a tolerance, writing the resolved position to @a pos. The returned object can be used to
+    /// check whether the query succeeded.
+    NavMeshQueryResult queryNavMeshLineOfSight(sead::Vector3f* pos, const sead::Vector3f& target,
+                                               f32 tolerance);
 
     /// Listener attached to a Havok AI world that forwards world events to HavokAI.
     class WorldListener : public hkaiWorldListener {
