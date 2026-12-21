@@ -29,29 +29,42 @@ static s32 sArmorItemTypesArray[] = {s32(PouchItemType::ArmorHead), s32(PouchIte
                                      s32(PouchItemType::ArmorLower)};
 sead::Buffer<s32> sArmorItemTypes(sArmorItemTypesArray);
 
+/// Armour bonus ids (ArmorInfo::bonus_id) that the environment gauge accounts for: the heat and
+/// cold resistances and the levelled bonus effect whose maximum level getBonusLevel() reports.
+constexpr s32 cBonusId_HeatResist = 4;
+constexpr s32 cBonusId_ColdResist = 5;
+constexpr s32 cBonusId_BonusEffect = 0x10;
+/// The bonus effect that is shown for wearing a complete armour set.
+constexpr s32 cBonusId_ArmorSet = 0x24;
+
 }  // namespace
 
-// NON_MATCHING: the two sign tests compile to a different conditional-branch form.
 void ScreenPauseMenuInfo::applyStaminaGaugeDelta(f32 delta) {
     StaminaGaugePart& gauge = mStaminaGauge;
-    if (delta > 0.01f || delta < -0.01f) {
-        gauge.setTargetValue(mExtraStaminaGauge.mPanePos.x + delta);
-        gauge.playRecoverLoopAnim();
-        if (mExtraStaminaGauge.mPlayerStateFlags & 1)
-            gauge.setStateAnimAtMax(false);
-    } else {
+    if (delta <= 0.01f && delta >= -0.01f) {
         gauge.snapTargetToTraceValue();
         gauge.stopRecoverLoopAnim(0.0f);
         if (mExtraStaminaGauge.mPlayerStateFlags & 1)
             gauge.setStateAnimAtMax(true);
+    } else {
+        gauge.setTargetValue(mExtraStaminaGauge.mPanePos.x + delta);
+        gauge.playRecoverLoopAnim();
+        if (mExtraStaminaGauge.mPlayerStateFlags & 1)
+            gauge.setStateAnimAtMax(false);
     }
 }
 
-// NON_MATCHING: the extra stamina value is loaded before the sign tests instead of inside the
-// large-delta branch, and the sign tests use a different conditional-branch form.
+// NON_MATCHING: the extra stamina value is loaded before the sign tests and reused by both
+// branches instead of being reloaded inside each branch.
 void ScreenPauseMenuInfo::applyExtraStaminaGaugeDelta(f32 delta) {
     StaminaGaugePart& gauge = mExtraStaminaGauge;
-    if (delta > 0.01f || delta < -0.01f) {
+    if (delta <= 0.01f && delta >= -0.01f) {
+        gauge.setMaxValueAndSizeAnim(mExtraStaminaGauge.mFadeDistance);
+        gauge.snapTargetToTraceValue();
+        gauge.stopRecoverLoopAnim(0.0f);
+        if (mExtraStaminaGauge.mFadeDistance <= 0.01f && mExtraStaminaGauge.mFadeDistance >= -0.01f)
+            gauge.startCloseAnim(false);
+    } else {
         const f32 value = mExtraStaminaGauge.mFadeDistance + delta;
         gauge.setTargetValue(value);
         gauge.setMaxValueAndSizeAnim(value);
@@ -62,12 +75,6 @@ void ScreenPauseMenuInfo::applyExtraStaminaGaugeDelta(f32 delta) {
             mStaminaGauge.playRecoverLoopAnim();
 
         gauge.playRecoverLoopAnim();
-    } else {
-        gauge.setMaxValueAndSizeAnim(mExtraStaminaGauge.mFadeDistance);
-        gauge.snapTargetToTraceValue();
-        gauge.stopRecoverLoopAnim(0.0f);
-        if (mExtraStaminaGauge.mFadeDistance <= 0.01f && mExtraStaminaGauge.mFadeDistance >= -0.01f)
-            gauge.startCloseAnim(false);
     }
 
     requestCapture_();
@@ -102,22 +109,23 @@ void ScreenPauseMenuInfo::calcArmorEffectLevels(s32* heat_level, s32* cold_level
                 getArmorInfo(*name, &info);
             }
 
-            if (info.bonus_id == 0x10)
+            if (info.bonus_id == cBonusId_BonusEffect)
                 bonus_count += info.bonus_level;
-            else if (info.bonus_id == 5)
+            else if (info.bonus_id == cBonusId_ColdResist)
                 cold_count += info.bonus_level;
-            else if (info.bonus_id == 4)
+            else if (info.bonus_id == cBonusId_HeatResist)
                 heat_count += info.bonus_level;
         }
     }
 
+    // getArmorSetBonusFlags() sets one bit per active set bonus; the bits match the bonus ids.
     s32 flags = 0;
     getArmorSetBonusFlags(&flags, sAlbumOpenName);
-    if (heat_count < 1 && (flags & 4))
+    if (heat_count < 1 && (flags & cBonusId_HeatResist))
         heat_count = 1;
 
-    if (bonus_count >= 1 && !(flags & 0x10)) {
-        const s32 level = getBonusLevel(0x10);
+    if (bonus_count >= 1 && !(flags & cBonusId_BonusEffect)) {
+        const s32 level = getBonusLevel(cBonusId_BonusEffect);
         if (level < bonus_count)
             bonus_count = level;
     }
@@ -156,6 +164,18 @@ void ScreenPauseMenuInfo::updateBonusEffectIcons() {
         }
     }
 
+    // Finds the entry that already holds @a bonus_id, or the first empty entry, or -1.
+    const auto find_entry = [this, num_entries](s32 bonus_id) {
+        s32 empty_index = -1;
+        for (s32 j = 0; j < num_entries; ++j) {
+            if (mBonusEntries[j].mBonusId == bonus_id)
+                return j;
+            if (mBonusEntries[j].mBonusId == -1 && empty_index == -1)
+                empty_index = j;
+        }
+        return empty_index;
+    };
+
     bool no_bonus_found = true;
     for (s32 i = 0; i < sArmorItemTypes.size(); ++i) {
         const PouchItemType type = static_cast<PouchItemType>(sArmorItemTypes[i]);
@@ -168,22 +188,10 @@ void ScreenPauseMenuInfo::updateBonusEffectIcons() {
         if (info.bonus_id == -1)
             continue;
 
-        if (num_entries > 0) {
-            s32 index = -1;
-            for (s32 j = 0; j < num_entries; ++j) {
-                if (mBonusEntries[j].mBonusId == info.bonus_id) {
-                    index = j;
-                    break;
-                }
-                if (mBonusEntries[j].mBonusId == -1 && index == -1)
-                    index = j;
-            }
-
-            if (index >= 0) {
-                no_bonus_found = false;
-                mBonusEntries[index].mBonusId = info.bonus_id;
-                mBonusEntries[index].mLevel += info.bonus_level;
-            }
+        const s32 index = find_entry(info.bonus_id);
+        if (index >= 0) {
+            mBonusEntries[index].mBonusId = info.bonus_id;
+            mBonusEntries[index].mLevel += info.bonus_level;
         }
 
         no_bonus_found = false;
@@ -192,36 +200,18 @@ void ScreenPauseMenuInfo::updateBonusEffectIcons() {
     if (no_bonus_found) {
         s32 flags = 0;
         getArmorSetBonusFlags(&flags, sAlbumOpenName);
-        if (flags != 0 && num_entries > 0) {
-            s32 index = -1;
-            for (s32 j = 0; j < num_entries; ++j) {
-                if (mBonusEntries[j].mBonusId == 0x24) {
-                    index = j;
-                    break;
-                }
-                if (mBonusEntries[j].mBonusId == -1 && index == -1)
-                    index = j;
-            }
-
+        if (flags != 0) {
+            const s32 index = find_entry(cBonusId_ArmorSet);
             if (index >= 0) {
-                mBonusEntries[index].mBonusId = 0x24;
+                mBonusEntries[index].mBonusId = cBonusId_ArmorSet;
                 mBonusEntries[index].mLevel = 1;
             }
         }
     }
 
     const s32 bonus_icon = getBonusEffectIconIndex(mExtraStaminaGauge.mBonusId);
-    if (bonus_icon != -1 && num_entries > 0) {
-        s32 index = -1;
-        for (s32 j = 0; j < num_entries; ++j) {
-            if (mBonusEntries[j].mBonusId == bonus_icon) {
-                index = j;
-                break;
-            }
-            if (mBonusEntries[j].mBonusId == -1 && index == -1)
-                index = j;
-        }
-
+    if (bonus_icon != -1) {
+        const s32 index = find_entry(bonus_icon);
         if (index >= 0) {
             mBonusEntries[index].mBonusId = bonus_icon;
             mBonusEntries[index].mLevel += mExtraStaminaGauge.mBonusLevel;
@@ -348,8 +338,12 @@ void ScreenPauseMenuInfo::onOpenStart() {
 
     if (!mIsHoldingItem && ksys::gdt::getFlag_IsGet_PortableUnit()) {
         mStaminaGauge.show(true, true);
-        if (mExtraStaminaGauge.mFadeDistance > 0.01f || mExtraStaminaGauge.mFadeDistance < -0.01f)
+        if (mExtraStaminaGauge.mFadeDistance <= 0.01f &&
+            mExtraStaminaGauge.mFadeDistance >= -0.01f) {
+            // The extra stamina gauge is empty, so it stays hidden.
+        } else {
             mExtraStaminaGauge.show(true, true);
+        }
     } else {
         mStaminaGauge.startCloseAnim(true);
         mExtraStaminaGauge.startCloseAnim(true);
@@ -376,14 +370,13 @@ void ScreenPauseMenuInfo::onOpenStart() {
 
             ScreenMainScreen* main_screen =
                 sead::DynamicCast<ScreenMainScreen>(eui::ScreenMgr::instance()->getScreen(37));
-            PartBase* sync_source = main_screen ? nn::ui2d::DynamicCastMaybe<PartBase*>(
-                                                      main_screen->getControlByGroupIndex(5, 0)) :
-                                                  nullptr;
-            if (sync_source)
-                setControlVisibleAndSyncAnimator(mExtraStaminaGauge.mSyncControl, sync_source,
-                                                 false);
-            else
+            if (main_screen) {
+                PartBase* source = nn::ui2d::DynamicCastMaybe<PartBase*>(
+                    main_screen->getControlByGroupIndex(5, 0));
+                setControlVisibleAndSyncAnimator(mExtraStaminaGauge.mSyncControl, source, false);
+            } else {
                 mExtraStaminaGauge.mSyncControl->requestOpen(false);
+            }
         }
     }
 
