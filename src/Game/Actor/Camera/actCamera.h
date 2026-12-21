@@ -38,6 +38,12 @@ public:
     /// accesses. Does nothing if there is no such camera actor.
     static void requestCameraPack(const ksys::act::ActorLinkConstDataAccess& accessor, void* arg);
 
+    /// Stores the matrix and the water remains position @a pos that the camera actor accessed by
+    /// @a accessor uses to draw the water remains effect.
+    /// The body (0x710079a4ac) has not been decompiled yet; only its signature is known.
+    static void setWaterRemainsData(const ksys::act::ActorLinkConstDataAccess& accessor, void* mtx,
+                                    void* pos);
+
     /// Resets the look-at camera so that it looks at the player again.
     void resetLookAtToPlayer();
 

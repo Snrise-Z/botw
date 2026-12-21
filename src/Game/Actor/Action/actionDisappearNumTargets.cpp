@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionDisappearNumTargets.h"
 
+#include "Game/UI/uiUtils.h"
+
 namespace uking::action {
 
 DisappearNumTargets::DisappearNumTargets(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,5 +13,10 @@ bool DisappearNumTargets::init_(sead::Heap* heap) {
 }
 
 void DisappearNumTargets::loadParams_() {}
+
+bool DisappearNumTargets::oneShot_() {
+    uking::ui::closeMiniGameNumTargetsPart();
+    return true;
+}
 
 }  // namespace uking::action

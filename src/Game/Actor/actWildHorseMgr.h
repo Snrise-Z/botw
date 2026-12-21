@@ -33,8 +33,12 @@ public:
     void postCalc(bool skip);
 
     /// Adds the entry to the request queue and returns whether it owns a movement slot.
-    bool request(Entry* entry) {
-        entry->type = 0;
+    bool request(Entry* entry) { return request(entry, 0); }
+
+    /// Adds the entry to the request queue with the given @a type and returns whether it owns a
+    /// movement slot.
+    bool request(Entry* entry, s8 type) {
+        entry->type = type;
 
         const s32 idx = mCount++;
         if (static_cast<u32>(idx) >= 32)
