@@ -166,6 +166,9 @@ public:
     /// Returns the acquired actor's current life, or 0 if there is no actor.
     s32 actorGetLife() const;
 
+    /// Returns the acquired actor's max life, or 0 if there is no actor.
+    s32 actorGetMaxLife() const;
+
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
     uking::act::Rideable* getRideable() const;
