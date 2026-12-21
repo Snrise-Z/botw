@@ -10,6 +10,7 @@
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
@@ -305,6 +306,69 @@ void WolfLinkRoot::changeToNormalAction() {
 
     ksys::act::enableAllAttClients(mActor);
     changeChild("通常行動", &params);
+}
+
+void WolfLinkRoot::DamageCallbackA::call(u32* damage, s32* impulse, u32* min_damage,
+                                         u32* reaction_type, u32* damage_type, u64 damage_info) {
+    // A damage type of -1 means the hit has already been ignored.
+    if (static_cast<s32>(*damage_type) == -1)
+        return;
+
+    auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(mDamageManager);
+    if (!mgr)
+        return;
+
+    // Only hits from an actual attack actor are handled here.
+    if (!mgr->getAttacker()->hasProc())
+        return;
+
+    // 6 is the damage type used by the Wolf Link amiibo's contact damage.
+    if (*damage_type != 6)
+        return;
+
+    *damage = 0;
+    *damage_type = u32(-1);
+
+    if (auto* struct20 = sead::DynamicCast<uking::act::Struct20>(
+            reinterpret_cast<ksys::act::Struct20Base*>(damage_info)))
+        struct20->mField_8 = 0;
+}
+
+void WolfLinkRoot::DamageCallbackB::call(u32* damage, s32* impulse, u32* min_damage,
+                                         u32* reaction_type, u32* damage_type, u64 damage_info) {
+    if (static_cast<s32>(*damage) < 1)
+        return;
+
+    // Damage caused by the player (mDamageCause == 4) is ignored when the damage source is the
+    // Master Cycle.
+    auto* mgr = sead::DynamicCast<uking::act::DamageMgr>(mDamageManager);
+    ksys::act::ActorLinkConstDataAccess attacker_accessor;
+    if (mgr && mgr->getDamageCause() == 4) {
+        if (ksys::act::acquireActor(mgr->getAttacker(), &attacker_accessor) &&
+            uking::act::isMotorcycleFromAccess(&attacker_accessor)) {
+            *damage = 0;
+            *damage_type = u32(-1);
+            *reaction_type = u32(-1);
+            *impulse = 0;
+            *min_damage = 0;
+            return;
+        }
+    }
+
+    // While the actor is at full life, cap an incoming hit so at least one point of life
+    // remains.
+    ksys::act::ActorLinkConstDataAccess link_accessor;
+    if (!ksys::act::acquireActor(&mBaseProcLink, &link_accessor))
+        return;
+
+    const s32 life = link_accessor.actorGetLife();
+    const s32 life2 = link_accessor.actorGetLife();
+    const u32 damage_value = *damage;
+    if (life != link_accessor.actorGetMaxLife())
+        return;
+
+    if (static_cast<u32>(life2 + 0x18 - damage_value) <= 0x18)
+        *damage = u32(life - 1);
 }
 
 }  // namespace uking::ai
