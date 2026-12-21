@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionPlayASForAnimalUnit.h"
 
+#include "Game/Actor/actRideableBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 PlayASForAnimalUnit::PlayASForAnimalUnit(const InitArg& arg) : ForkAnimalASPlay(arg) {}
@@ -24,6 +27,14 @@ void PlayASForAnimalUnit::loadParams_() {
 
 void PlayASForAnimalUnit::calc_() {
     ForkAnimalASPlay::calc_();
+
+    auto* as_list = mActor->getASList();
+    auto* cc = mActor->getCharacterController();
+    auto* rideable = mActor->getRideableUnchecked();
+    if (!as_list || !cc || !rideable)
+        return setFailed();
+
+    uking::act::updateAnimalMotionFromAS(rideable, as_list, cc);
 }
 
 }  // namespace uking::action
