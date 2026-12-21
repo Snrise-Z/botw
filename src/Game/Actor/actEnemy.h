@@ -62,6 +62,12 @@ public:
 
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
 
+    /// Returns whether the actor accessed by @a accessor is a valid target for @a actor, e.g. one
+    /// that @a actor is allowed to attack.
+    /// The body (0x710001a9a4) has not been decompiled yet; only its signature is known.
+    static bool isEnemyTargetActorMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                        ksys::act::Actor* actor);
+
     /// Returns whether the enemy's weapon has already been dropped.
     /// The body (0x7100731dac) has not been decompiled yet.
     static bool isWeaponAlreadyDropped(const Enemy* enemy);

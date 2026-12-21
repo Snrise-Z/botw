@@ -115,9 +115,44 @@ void setBulletScaleTime(ksys::act::ActorLinkConstDataAccess* accessor, ksys::act
 void setBulletRange(ksys::act::ActorLinkConstDataAccess* accessor, ksys::act::Actor* actor,
                     f32 range);
 
+/// Sets whether the bullet held by @a accessor has collision with the attack target enabled.
+/// The body (0x7100005ac8) has not been decompiled yet; only its signature is known.
+void setBulletIsUseAtCollision(ksys::act::ActorLinkConstDataAccess* accessor,
+                               bool is_use_at_collision, ksys::act::Actor* actor);
+
+/// Sets the attack attribute of the bullet held by @a accessor.
+/// The body (0x7100005ba4) has not been decompiled yet; only its signature is known.
+void setBulletAttackAttr(ksys::act::ActorLinkConstDataAccess* accessor, s32 attack_attr,
+                         ksys::act::Actor* actor);
+
+/// Sets the attack type of the bullet held by @a accessor.
+/// The body (0x7100005c10) has not been decompiled yet; only its signature is known.
+void setBulletAttackType(ksys::act::ActorLinkConstDataAccess* accessor, s32 attack_type,
+                         ksys::act::Actor* actor);
+
+/// Sets the cut-grass type of the bullet held by @a accessor.
+/// The body (0x7100005c7c) has not been decompiled yet; only its signature is known.
+void setBulletCutGrassType(ksys::act::ActorLinkConstDataAccess* accessor, s32 cut_grass_type,
+                           ksys::act::Actor* actor);
+
+/// Sets the XLink key of the bullet held by @a accessor.
+/// The body (0x7100005ce8) has not been decompiled yet; only its signature is known.
+void setBulletXLinkKey(ksys::act::ActorLinkConstDataAccess* accessor, const sead::SafeString& key,
+                       ksys::act::Actor* actor);
+
 /// Sets the attack power of the bullet held by @a accessor.
 void setBulletAttackPower(ksys::act::ActorLinkConstDataAccess* accessor, s32 attack_power,
                           ksys::act::Actor* actor);
+
+/// Sets the attack target of the bullet held by @a accessor.
+/// The body (0x7100005e18) has not been decompiled yet; only its signature is known.
+void setBulletAttackTarget(ksys::act::ActorLinkConstDataAccess* accessor, s32 at_target,
+                           ksys::act::Actor* actor);
+
+/// Sets the attack direction type of the bullet held by @a accessor.
+/// The body (0x7100005e84) has not been decompiled yet; only its signature is known.
+void setBulletAttackDirType(ksys::act::ActorLinkConstDataAccess* accessor, s32 dir_type,
+                            ksys::act::Actor* actor);
 
 /// Casts a ray from @a start to @a end (both offset vertically by @a offset) and writes the hit
 /// position to @a hit_position.
