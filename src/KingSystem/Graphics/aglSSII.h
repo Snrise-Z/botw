@@ -114,6 +114,9 @@ public:
 
     virtual ~SSII();
 
+    /// True if the reprojection buffer of the previous frame is used.
+    bool isReprojectionEnabled() const { return (mFlags & Flag_UseReprojection) != 0; }
+
     void applyQualitySetting_();
     void calcView(s32 view_index, const cull::ViewFrustumCulling& view_frustum);
     void calcGPU();

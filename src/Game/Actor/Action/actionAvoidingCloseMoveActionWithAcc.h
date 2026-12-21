@@ -19,6 +19,9 @@ public:
 protected:
     void calc_() override;
 
+    bool moveCharacterController(f32 target_dist, ksys::phys::CharacterController* cc,
+                                 const sead::Vector3f& dir) override;
+
     // static_param at offset 0x98
     const float* mAccRatio_s{};
 };
