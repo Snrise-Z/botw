@@ -22,4 +22,8 @@ void GanonBeastDying::loadParams_() {
     GanonBeastWait::loadParams_();
 }
 
+bool GanonBeastDying::isWeakPointAppearMode() const {
+    return false;
+}
+
 }  // namespace uking::ai
