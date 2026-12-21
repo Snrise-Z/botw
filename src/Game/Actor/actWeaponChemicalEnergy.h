@@ -38,4 +38,8 @@ f32 getChemicalEnergyMax(WeaponChemicalEnergy* chemical_energy);
 /// Drains the weapon's chemical energy by the amount given by its WeaponCommon parameters.
 void drainChemicalEnergy(WeaponChemicalEnergy* chemical_energy);
 
+/// Consumes the weapon's chemical energy when its special action is used.
+/// The body (0x71002ef75c) has not been decompiled yet; only its signature is known.
+void consumeChemicalEnergyOnUse(WeaponChemicalEnergy* chemical_energy);
+
 }  // namespace uking::act

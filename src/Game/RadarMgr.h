@@ -53,6 +53,10 @@ public:
     bool isPaused() const;
     /// Returns whether a radar search target name has been assigned.
     bool hasSearchTarget() const { return mHasSearchTarget; }
+    /// Returns whether the current search target differs from the previous one.
+    bool isTargetChanged() const { return mTargetChanged; }
+    /// Returns the position of the current radar search target.
+    const sead::Vector3f& getSearchPos() const { return mSearchPos; }
 
 private:
     /// Searches the active actors for the closest one matching the target name and stores it as
