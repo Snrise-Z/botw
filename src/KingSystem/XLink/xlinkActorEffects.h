@@ -98,6 +98,11 @@ public:
     /// Refreshes the actor's effects after the ELink/SLink assets changed.
     void refreshEffects();
 
+    /// Sets @a property to @a value on both the ELink and the SLink user instance. When
+    /// @a force is false, the property is only set if it is assigned in the actor's XLink
+    /// resource.
+    void setPropertyValue(u32 property, f32 value, bool force);
+
     /// Returns whether the ELink or SLink user instance is active or still needs to be updated.
     bool isAnyUserInstanceActive();
     /// Returns whether both the ELink and SLink user instances are idle.

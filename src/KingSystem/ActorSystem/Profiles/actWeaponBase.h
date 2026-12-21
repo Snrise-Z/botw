@@ -332,6 +332,14 @@ public:
     /* 0x9e0 */ u64 _9e0 = 0;
     /* 0x9e8 */ u64 _9e8 = 0;
     /* 0x9f0 */ s32 mWeaponSlotIndex = -1;
+    /// Bits of mFlags. The meaning of the bits is not fully known.
+    enum Flag : u8 {
+        /// Set while the weapon is equipped; read by isEquipFlagSetMaybe.
+        IsEquipped = 0,
+        /// While this is set and the weapon has a parent actor, postSensorCalc skips the attack
+        /// event update for the weapon.
+        ParentHandlesAttackEvent = 2,
+    };
     /* 0x9f4 */ sead::BitFlag8 mFlags;
     /// The NpcEquipment slot (0..3) the weapon belongs to; indexes the NpcEquipment scale and
     /// offset parameters. -1 if unknown.

@@ -4,6 +4,8 @@
 #include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actAttackActionEvent.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -83,6 +85,12 @@ public:
 
     /// Deletes the actor of every weapon slot.
     void deleteAllWeapons(BaseProc::DeleteReason reason);
+
+    /// Selects the attack action event of the weapon in slot @a weapon_idx from the owner's
+    /// action script list and writes its name into @a out, taking @a side_index into account when
+    /// it is not -1 (see getNeckSideIndexMatch).
+    /// The body (0x7100efcfe4) has not been decompiled yet; only its signature is known.
+    void forestGiantStuff(AttackActionEvent* out, s32 weapon_idx, s32 side_index);
 
 private:
     /// The number of weapon slots an actor has.

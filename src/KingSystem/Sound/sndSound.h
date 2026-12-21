@@ -75,6 +75,11 @@ public:
     /// Returns the sound resource manager, stored at offset 0x60.
     ResourceManager* getResourceManager() const { return mResourceManager; }
 
+    /// Registers the sound source of @a handle with the sound manager so that it is updated for
+    /// occlusion.
+    /// The body (0x710104fa78) has not been decompiled yet; only its signature is known.
+    void registerHandle(xlink2::HandleSLink* handle);
+
     // 0x28
     xlink2::UserInstanceSLink* mSLinkUserInstance{};
     // 0x30

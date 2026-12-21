@@ -16,6 +16,10 @@ namespace sead {
 class Heap;
 }
 
+namespace gsys {
+class Model;
+}
+
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
@@ -1019,6 +1023,22 @@ void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_t
 /// @return whether the indices could be determined.
 /// The body (0x71007091ac) has not been decompiled yet; only its signature is known.
 bool calcNeckDirSideIndices(ksys::act::Actor* actor, s32* right_idx, s32* left_idx, s32* back_idx);
+
+/// Updates the render options of @a actor's model (opacity, wind and similar parameters) from
+/// the actor's current state.
+/// The body (0x71011c5630) has not been decompiled yet; only its signature is known.
+void updateModelRenderOptions(ksys::act::Actor* actor, gsys::Model* model);
+
+/// @return the index of the arm on the side that matches @a index, based on the direction the
+/// actor's neck is facing; -1 if the side cannot be determined.
+/// The body (0x710070914c) has not been decompiled yet; only its signature is known.
+s32 getNeckSideIndexMatch(ksys::act::Actor* actor, s32 index);
+
+/// Registers the chemical objects of the actor accessed by @a accessor as pairs of @a type with
+/// @a chemical in the world's chemical manager.
+/// The body (0x7100d12640) has not been decompiled yet; only its signature is known.
+void addChemicalPairs(ksys::act::ActorLinkConstDataAccess& accessor, ksys::act::Chemical* chemical,
+                      s32 type);
 
 /// @return whether the item actor named @a name can be put in the pouch.
 /// The body (0x710073bb88) has not been decompiled yet; only its signature is known.

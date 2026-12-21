@@ -4,36 +4,49 @@
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/Damage/actClothReactionUnit.h"
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
+#include "Game/Actor/Damage/actDamageManagerBase.h"
 #include "Game/Actor/Damage/actDamageMgr.h"
 #include "Game/Actor/MagneComponent.h"
 #include "Game/Actor/NPC/actNpc.h"
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/System/actActorAtk.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actCombatActor.h"
 #include "Game/Event/eventDemoCall.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
+#include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/ActorSystem/actLodState.h"
 #include "KingSystem/Event/evtOrderParam.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectGeneral.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectNpcEquipment.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectWeaponCommon.h"
+#include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/System/Rumble.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/XLink/XLink.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
+#include "xlink2/xlink2Event.h"
+#include "xlink2/xlink2Util.h"
 
 namespace uking::act {
 
@@ -732,6 +745,321 @@ void Weapon::updateScaleForBoundNpcOrEnemy() {
         const sead::Vector3f scale = mWeaponScale * enemy_scale;
         mScale = scale * getEnemyRaceWeaponScaleByType(holder, &weapon_type);
     }
+}
+
+void Weapon::updateNoStrikeLightningFromParent() {
+    auto* chem = getChemicalStuff();
+    if (!chem)
+        return;
+
+    chem->setElementEnergyDisabled(false);
+
+    if (!mParentLink.hasProc())
+        return;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(&mParentLink, &accessor);
+    if (accessor.hasTag(0xf97d1393))
+        chem->setElementEnergyDisabled(true);
+}
+
+void Weapon::removePhysicsBodyIfBroken() {
+    if (static_cast<ksys::act::WeaponBase*>(this)->hasParentActor())
+        static_cast<void>(getMainBody());
+
+    s32* const life = getLife();
+    if (life && *life < 1 && mThrowRigidBody && mThrowRigidBody->isAddedToWorld())
+        mThrowRigidBody->removeFromWorld();
+}
+
+s32 Weapon::getMaxHp() {
+    const bool can_pull_giant_object = hasCanPullGiantObjectTag();
+    const s32 max_hp = Actor::getMaxHp();
+    if (can_pull_giant_object)
+        return max_hp;
+
+    s32 add_life = 0;
+    if (mWeaponModifierInfo.flags.isOn(WeaponModifier::AddLife))
+        add_life = mWeaponModifierInfo.value;
+    return (max_hp + add_life) * WeaponModifierInfo::getLifeMultiplier();
+}
+
+DropData* Weapon::getDropData() {
+    return mDropData;
+}
+
+bool Weapon::equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
+                   bool a, bool b) {
+    if (!WeaponBase::equip(index, actor, node_name, pod_node_name, a, b))
+        return false;
+
+    if (auto* lod = getLodState())
+        lod->getFlags26().set(1);
+
+    mDropParentLink.reset();
+    return true;
+}
+
+bool Weapon::unequip() {
+    if (!WeaponBase::unequip())
+        return false;
+
+    if (auto* lod = getLodState())
+        lod->getFlags26().set(1);
+
+    mDropParentLink.reset();
+    return true;
+}
+
+bool Weapon::drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d) {
+    prepareDrop(pos, false, false, c, false);
+    return WeaponBase::drop(pos, a, b, c, d);
+}
+
+// NON_MATCHING: the logic is identical; only code generation differs. The compiler schedules the
+// XLink singleton and property table loads in a different order and folds the property table index
+// into a constant offset instead of keeping it in a register.
+void Weapon::refreshEffects() {
+    if (mXLink != nullptr && mXLink->mPropertyTable == XLink::sInstance->mPropertyTables[16]) {
+        const f32 speed = mVelocity.length();
+
+        f32 value = speed - mLastSpeed;
+        if (value > -0.0001f && value < 0.0001f)
+            value = 0.0f;
+
+        mXLink->setPropertyValue(26, value, false);
+        mLastSpeed = speed;
+    }
+
+    Actor::refreshEffects();
+}
+
+// NON_MATCHING: the logic is identical; only code generation differs. The compiler lays out the
+// string comparisons and the attack name selection blocks in a different order and materialises
+// the default attack name at the join point instead of initialising it in place.
+void Weapon::emitAttackSLink(const sead::SafeString& action_name) {
+    const char* slink_name = "PlayerAttackNormal1";
+
+    if (action_name == "SetUp") {
+        slink_name = "SetUp";
+    } else if (action_name == "AttackSmall") {
+        if (auto* parent = getParentActor()) {
+            if (auto* player = sead::DynamicCast<PlayerBase>(parent)) {
+                const s32 combo = player->getAttackComboCount();
+                if (combo >= 3)
+                    slink_name = "PlayerAttackNormal3";
+                else if (combo == 2)
+                    slink_name = "PlayerAttackNormal2";
+            }
+        }
+    } else if (action_name == "AttackMiddle") {
+        slink_name = "PlayerAttackFinish";
+    } else if (action_name == "AttackLarge") {
+        slink_name = "PlayerAttackCharged";
+    } else if (action_name == "AttackJump") {
+        slink_name = "PlayerAttackJump";
+    } else if (action_name == "AttackCharging") {
+        slink_name = "PlayerAttackCharging";
+    } else if (action_name == "EnemyAttackSmall") {
+        if (mWeaponSize == 3)
+            slink_name = "BigEnemyAttack";
+        else if (mWeaponSize == 1)
+            slink_name = "LittleEnemyAttack";
+        else
+            slink_name = "MiddleEnemyAttack";
+    } else if (action_name == "EnemyAttackSpecial") {
+        if (mWeaponSize == 3)
+            slink_name = "BigEnemyAttackSpecial";
+        else if (mWeaponSize == 1)
+            slink_name = "LittleEnemyAttackSpecial";
+        else
+            slink_name = "MiddleEnemyAttackSpecial";
+    } else if (action_name == "NpcAttackNormal") {
+        slink_name = "NpcAttackNormal";
+    } else if (action_name == "NpcSpecial") {
+        slink_name = "NpcSpecial";
+    }
+
+    sead::FixedSafeString<32> name(slink_name);
+
+    xlink2::HandleSLink handle;
+    if (name.findIndex("Attack") == -1) {
+        handle = ksys::snd::searchAndEmitSLink(this, name.cstr(), false);
+    } else {
+        mAttackSLink = ksys::snd::searchAndEmitSLink(this, name.cstr(), false);
+        mAttackSLinkRandom = sead::GlobalRandom::instance()->getF32Range(-1.0f, 1.0f);
+
+        sead::FormatFixedSafeString<128> guardian_name("%s_Guardian", name.cstr());
+        handle = ksys::snd::searchAndEmitSLink(this, guardian_name.cstr(), false);
+    }
+
+    if (!isParentPlayer())
+        return;
+
+    xlink2::HandleSLink* handle_to_register = &handle;
+    if (handle.getEvent() == nullptr ||
+        handle.getEvent()->getCreateId() != u32(handle.getCreateId())) {
+        if (mAttackSLink.getEvent() == nullptr)
+            return;
+        if (mAttackSLink.getEvent()->getCreateId() != u32(mAttackSLink.getCreateId()))
+            return;
+        handle_to_register = &mAttackSLink;
+    }
+
+    ksys::snd::SoundMgr::instance()->registerHandle(handle_to_register);
+}
+
+// NON_MATCHING: the logic is identical; only code generation differs. The compiler schedules the
+// independent setup blocks (chemical state, attack info, attack event selection, arrow receiver,
+// model options) in a different order, tests the attack flag bit with a shift-and-test instead of
+// a bit-field extract, and devirtualises the resetPayload() calls.
+void Weapon::postSensorCalc() {
+    if (mHolderDeleted)
+        return;
+
+    mAction = -1;
+    mPendingData.action = -1;
+    mResetFlag = 0;
+    mPostSensorFlags = false;
+
+    if (auto* chem = getChemicalStuff()) {
+        if (chem->mEnergyDensity <= 0.0f) {
+            const f32 discharge =
+                getParam()->getRes().mGParamList->getGeneral()->mElectricalDischarge.ref();
+            const f32 density = discharge * 1.3e-7f;
+            if (density > 0.0f)
+                chem->updateEnergyDensity(density, 1.0f, 1.0f);
+        }
+
+        if (isShield() && !isHeld() && mParentLink.hasProc()) {
+            if (isParentPlayer() || isHeldByEnemy()) {
+                if (auto* parent = getParentActor()) {
+                    if (auto* dmg = sead::DynamicCast<DamageManagerBase>(parent->getDamageMgr())) {
+                        ksys::act::ActorLinkConstDataAccess accessor;
+                        static_cast<void>(dmg->getDamageSourceProcLink()->hasProc());
+                    }
+                }
+            }
+
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(&mParentLink, &accessor);
+            addChemicalPairs(accessor, chem, 4);
+        }
+
+        if (isParentPlayer() && chem->mElementState == ksys::act::ElementState::Burning &&
+            (chem->mFlags & (1u << 21))) {
+            ui::showRuntimeTip(0xc);
+        }
+    }
+
+    if (mMagneComponent != nullptr)
+        mMagneComponent->updateMagneConnectEffectMtx();
+
+    if (isParentPlayer() && hasAttackInfo(this)) {
+        ksys::act::ActorLinkConstDataAccess player_accessor;
+        PlayerInfo::getPlayerMaybe(&player_accessor);
+
+        if (auto* info = getAttackInfo(this, 0)) {
+            ksys::act::ActorLinkConstDataAccess hit_accessor;
+            ksys::act::acquireActor(&info->mProcLink, &hit_accessor);
+
+            const auto* weapon_common = getParam()->getRes().mGParamList->getWeaponCommon();
+            const s32 level = weapon_common != nullptr ? s32(weapon_common->mIsBlunt.ref()) : 0;
+
+            if (checkActorDamageFlag4AtLevel(hit_accessor, level) || (info->mFlags & 1)) {
+                ksys::Rumble::instance()->__auto0(mAttackFlags.isOnBit(4), true);
+                if (ksys::act::isEnemyProfile(&info->mProcLink)) {
+                    const f32 rate = PlayerBase::getHitSlowRate(player_accessor);
+                    ksys::VFR::instance()->setSlowTime(rate, 6);
+                }
+            }
+        }
+    }
+
+    bool emitted = false;
+
+    if (isWeaponType0Or1Or2() &&
+        (!mFlags.isOnBit(ksys::act::WeaponBase::ParentHandlesAttackEvent) ||
+         !static_cast<ksys::act::WeaponBase*>(this)->hasParentActor())) {
+        if (auto* parent = getParentActor()) {
+            if (auto* weapons = parent->getWeapons()) {
+                ksys::act::AttackActionEvent event;
+
+                if (!isFlagMaybe() || parent->getName() == "Enemy_Guardian_Mini_Practice") {
+                    weapons->forestGiantStuff(&event, mWeaponSlotIndex, -1);
+                } else {
+                    const s32 side = getNeckSideIndexMatch(getParentActor(), mWeaponSlotIndex);
+                    if (side >= 0)
+                        weapons->forestGiantStuff(&event, mWeaponSlotIndex, side);
+                }
+
+                emitted = event.side_index != 0;
+                if (emitted)
+                    emitAttackSLink(event.name);
+
+                updateAttackSLinkTransform();
+                updateAttackSLinkSound();
+            }
+        }
+
+        if (mWeaponHitNoDamageReceiver.mReceived) {
+            mWeaponHitNoDamageReceiver.mReceived = false;
+            mWeaponHitNoDamageReceiver.mLink.reset();
+            mWeaponHitNoDamageReceiver.resetPayload();
+
+            if (!emitted) {
+                xlink2::Event* const slink_event = mAttackSLink.getEvent();
+                if (slink_event != nullptr &&
+                    slink_event->getCreateId() == u32(mAttackSLink.getCreateId())) {
+                    xlink2::UserInstance* const user = slink_event->getUserInstance();
+                    user->checkAndErrorCallInCalc(
+                        "HandleSLink::fade(%s)",
+                        xlink2::solveOffset<char>(slink_event->getAssetCallTable()->keyNamePos));
+                    user->printLogFadeOrKill(
+                        slink_event, "HandleSLink::fade(%s)",
+                        xlink2::solveOffset<char>(slink_event->getAssetCallTable()->keyNamePos));
+                    slink_event->fade(-1);
+                }
+            }
+        }
+    }
+
+    if (isShield()) {
+        if (isParentPlayer()) {
+            if (mArrowHitShieldReceiver.mReceived) {
+                mArrowHitShieldReceiver.mReceived = false;
+                mArrowHitShieldReceiver.mLink.reset();
+                mArrowHitShieldReceiver.resetPayload();
+                ++mArrowHitShieldFrameCount;
+            }
+            if (isHeld())
+                mArrowHitShieldFrameCount = 0;
+        } else {
+            mArrowHitShieldFrameCount = 0;
+        }
+    }
+
+    if (mXLink != nullptr)
+        mXLink->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::Frozen);
+
+    if (auto* chem = getChemicalStuff())
+        chem->setElementActiveMaybe(false);
+
+    if (!isHeldByEnemy() && (mStateFlags.getDirect() & u16(Flag::ModelOptionsPendingMaybe)) != 0 &&
+        mModel != nullptr) {
+        updateModelRenderOptions(this, mModel);
+        mStateFlags.reset(Flag::ModelOptionsPendingMaybe);
+    }
+
+    updateNoStrikeLightningFromParent();
+
+    if (mMimiclyPending) {
+        ksys::gfx::UkingModelRenderOptionsMgr::instance()->setMimiclyRatio(
+            mModel, static_cast<f32>(mMimiclyCount), mMimiclyScale);
+        mMimiclyPending = false;
+    }
+
+    m252_break();
 }
 
 }  // namespace uking::act

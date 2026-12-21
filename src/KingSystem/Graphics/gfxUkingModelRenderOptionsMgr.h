@@ -25,6 +25,10 @@ public:
 
     void setXluAlpha(gsys::ModelUnit* model_unit, s32 material_index, u32 flag, float alpha);
 
+    /// Sets the "uk_mimicly_ratio" material parameter of every material of @a model.
+    /// The body (0x7100f1e794) has not been decompiled yet; only its signature is known.
+    void setMimiclyRatio(gsys::Model* model, f32 base, f32 scale);
+
     /// Sets up the wind vertex transform render parameters for every unit of @a model.
     void registerModel(gsys::Model* model);
 
