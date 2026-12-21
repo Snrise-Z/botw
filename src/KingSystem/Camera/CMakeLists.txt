@@ -5,5 +5,6 @@ target_sources(uking PRIVATE
   CameraS1.h
   LookAtCameraSwitcher.cpp
   LookAtCameraSwitcher.h
+  ProjLookAtCamera.cpp
   ProjLookAtCamera.h
 )
