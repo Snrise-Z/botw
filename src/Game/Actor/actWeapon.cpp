@@ -46,6 +46,7 @@
 #include "KingSystem/XLink/XLink.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
 #include "xlink2/xlink2Event.h"
+#include "xlink2/xlink2Util.h"
 
 namespace uking::act {
 
@@ -908,17 +909,17 @@ void Weapon::emitAttackSLink(const sead::SafeString& action_name) {
     ksys::snd::SoundMgr::instance()->registerHandle(handle_to_register);
 }
 
-// NON_MATCHING: the logic is identical; only code generation differs. The compiler orders the
-// independent setup blocks (chemical state, attack info, attack event selection, arrow receiver,
-// model options) slightly differently and folds the GParamList object index into a constant
-// offset instead of keeping it in a register.
+// NON_MATCHING: the logic is identical; only code generation differs. The compiler tests the
+// attack flag bit with a shift-and-test instead of a bit-field extract, devirtualises the
+// resetPayload() calls, and schedules the independent setup blocks (chemical state, attack info,
+// attack event selection, arrow receiver, model options) differently.
 void Weapon::postSensorCalc() {
     if (mHolderDeleted)
         return;
 
     mAction = -1;
     mAttackAction = -1;
-    mResetFlags = 0;
+    mResetFlag = 0;
     mPostSensorFlags = false;
 
     if (auto* chem = getChemicalStuff()) {
@@ -945,7 +946,7 @@ void Weapon::postSensorCalc() {
         }
 
         if (isParentPlayer() && chem->mElementState == ksys::act::ElementState::Burning &&
-            (chem->mElementFlags & ksys::act::ElementFlag_Disabled)) {
+            (chem->mFlags & (1u << 21))) {
             ui::showRuntimeTip(0xc);
         }
     }
@@ -978,7 +979,7 @@ void Weapon::postSensorCalc() {
 
     if (isWeaponType0Or1Or2() &&
         (!mFlags.isOnBit(ksys::act::WeaponBase::ParentHandlesAttackEvent) ||
-         !WeaponBase::hasParentActor())) {
+         !static_cast<ksys::act::WeaponBase*>(this)->hasParentActor())) {
         if (auto* parent = getParentActor()) {
             if (auto* weapons = parent->getWeapons()) {
                 ksys::act::AttackActionEvent event;
@@ -1010,10 +1011,12 @@ void Weapon::postSensorCalc() {
                 if (slink_event != nullptr &&
                     slink_event->getCreateId() == u32(mAttackSLink.getCreateId())) {
                     xlink2::UserInstance* const user = slink_event->getUserInstance();
-                    user->checkAndErrorCallInCalc("HandleSLink::fade(%s)",
-                                                  slink_event->getAssetCallTable());
-                    user->printLogFadeOrKill(slink_event, "HandleSLink::fade(%s)",
-                                             slink_event->getAssetCallTable());
+                    user->checkAndErrorCallInCalc(
+                        "HandleSLink::fade(%s)",
+                        xlink2::solveOffset<char>(slink_event->getAssetCallTable()->keyNamePos));
+                    user->printLogFadeOrKill(
+                        slink_event, "HandleSLink::fade(%s)",
+                        xlink2::solveOffset<char>(slink_event->getAssetCallTable()->keyNamePos));
                     slink_event->fade(-1);
                 }
             }

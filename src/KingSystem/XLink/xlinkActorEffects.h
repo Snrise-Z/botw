@@ -102,8 +102,6 @@ public:
     /// @a force is false, the property is only set if it is assigned in the actor's XLink
     /// resource.
     void setPropertyValue(u32 property, f32 value, bool force);
-    /// Sets the integer @a property to @a value; see the float overload.
-    void setPropertyValue(u32 property, s32 value, bool force);
 
     /// Returns whether the ELink or SLink user instance is active or still needs to be updated.
     bool isAnyUserInstanceActive();

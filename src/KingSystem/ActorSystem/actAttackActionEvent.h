@@ -14,5 +14,8 @@ struct AttackActionEvent {
     /// no event was found.
     /* 0x38 */ u8 side_index = 0;
 };
+// The string is 0x38 bytes and the side index is stored at 0x38, so the struct is padded to
+// 0x40.
+KSYS_CHECK_SIZE_NX150(AttackActionEvent, 0x40);
 
 }  // namespace ksys::act

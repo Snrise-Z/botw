@@ -435,11 +435,10 @@ public:
     /* 0xee8 */ MessageReceiverWeaponHitNoDamage mWeaponHitNoDamageReceiver;
     /// Receives the "arrow hit the shield" message.
     /* 0xf20 */ MessageReceiverArrowHitShield mArrowHitShieldReceiver;
-    /// Cleared at the start of every postSensorCalc; never set to a non-zero value by any
-    /// decompiled function, so its purpose is unknown.
-    /* 0xf58 */ u16 mResetFlags = 0;
-    /// Fields in [0xf5a, 0xf60) have not been decompiled yet.
-    u8 _f5a[0xf60 - 0xf5a];
+    /// Cleared at the start of every postSensorCalc.
+    /* 0xf58 */ u8 mResetFlag = 0;
+    /// Fields in [0xf59, 0xf60) have not been decompiled yet.
+    u8 _f59[0xf60 - 0xf59];
     /// The link to the weapon's parent at the time the drop was prepared; cleared when the
     /// weapon is equipped or unequipped.
     /* 0xf60 */ ksys::act::BaseProcLink mDropParentLink;
@@ -456,8 +455,8 @@ public:
     /* 0xf98 */ WeaponModifierInfo mWeaponModifierInfo;
     /// Fields in [0xfa0, 0xfca) have not been decompiled yet.
     u8 _fa0[0xfca - 0xfa0];
-    /// Cleared at the start of every postSensorCalc; read by doAttackMaybe. Never set to a
-    /// non-zero value by any decompiled function, so its purpose is unknown.
+    /// Cleared at the start of every postSensorCalc; never set to a non-zero value by any
+    /// decompiled function, so its purpose is unknown.
     /* 0xfca */ bool mPostSensorFlags = false;
     /// Fields in [0xfcb, 0xfd0) have not been decompiled yet.
     u8 _fcb[0xfd0 - 0xfcb];
