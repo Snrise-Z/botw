@@ -181,6 +181,18 @@ public:
     s32 getDepthShadowExClipPlaneNum() const { return mDepthShadowExClipPlaneNum.ref(); }
     /// Returns true if the depth shadows are only used to check for intersections.
     bool isDepthShadowCheckOnly() const { return mDepthShadowCheckOnly.ref(); }
+    /// Returns true if the depth shadow maps keep a hierarchical Z buffer.
+    bool isDepthShadowEnableHiZ() const { return mDepthShadowEnableHiZ.ref(); }
+    /// Returns the bit mask of the depth shadow clip planes that are enabled.
+    s32 getDepthShadowClipPlaneEnable() const { return mDepthShadowClipPlaneEnable.ref(); }
+    /// Returns the clip plane of the given index.
+    const sead::Vector4f& getDepthShadowClipPlane(s32 index) const {
+        return mDepthShadowClipPlanes[index].ref();
+    }
+    /// Returns the distance below which a depth shadow cascade is used.
+    f32 getDepthShadowRefValueThreshold(s32 cascade_index) const {
+        return mDepthShadowRefValueThresholds[cascade_index].ref();
+    }
     /// Returns the number of projection shadows.
     s32 getProjectionShadowNum() const { return mProjectionShadowNum.ref(); }
     /// Returns the cascade settings of the given depth shadow parameter set.
@@ -197,6 +209,8 @@ public:
     bool preWrite_() const override;
 
     static constexpr int cConfig_Max = 32;
+    /// The number of depth shadow clip planes the config declares.
+    static constexpr s32 cDepthShadowClipPlaneNum = 4;
 
 private:
     friend class ModelSceneConfigList;
@@ -276,7 +290,8 @@ private:
     agl::utl::Parameter<bool> mMaskedLightShadowOnly;
     agl::utl::Parameter<int> mDepthShadowClipPlaneEnable;
     agl::utl::Parameter<int> mDepthShadowExClipPlaneNum;
-    sead::SafeArray<agl::utl::Parameter<sead::Vector4f>, 4> mDepthShadowClipPlanes;
+    sead::SafeArray<agl::utl::Parameter<sead::Vector4f>, cDepthShadowClipPlaneNum>
+        mDepthShadowClipPlanes;
     agl::utl::Parameter<float> mDepthShadowPcfOffset;
     agl::utl::Parameter<int> mDepthShadowTexWidth;
     agl::utl::Parameter<int> mDepthShadowTexHeight;

@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    ksys::act::BaseProcLink& getTornadoPartsActor(s32 index) const override;
+    const sead::Vector3f* getTornadoSpawnOffset(s32 index) const override;
+
 protected:
     void calc_() override;
 

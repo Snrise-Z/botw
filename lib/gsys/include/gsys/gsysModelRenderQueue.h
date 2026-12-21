@@ -33,6 +33,7 @@ private:
     friend class XluZPrePass;
     friend class ModelSceneContext;
     friend class ModelRenderContext;
+    friend class ModelSceneShadow;
 
     s32 mSortType;                         // 0x18
     u32 mFlags;                            // 0x1c
