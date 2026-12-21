@@ -19,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+    f32 getWindSpeedY() override;
+    f32 chaseRiseSpeed(f32 current, f32 target, f32 rate) override;
+    void setupRopeContactLayers(ksys::phys::RigidBody* ropeBody, ksys::phys::RigidBody* hungBody,
+                                ksys::act::RopeBase* ropeActor) override;
 
     // static_param at offset 0xf0
     const float* mConnectReleaseTimer_s{};

@@ -483,7 +483,7 @@ bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::Saf
 /// active attack state name on @a as_name. The event is looked up on the sequence at
 /// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 event_id, sead::SafeString* as_name,
-                            bool seq_set_idx, bool seq_idx);
+                            s32 seq_set_idx, s32 seq_idx);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name. @a type is stored as the action argument of the
@@ -729,6 +729,10 @@ void clearBoneControlLookAnglesMaybe(ksys::act::Actor* actor);
 /// Sets the left/right and up/down look-at angles of @a actor's bone control.
 /// The body (0x71005db44c) has not been decompiled yet; only its signature is known.
 void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 angle_ud);
+
+/// Sets the offset that @a actor's bone control adds to the neck's look-at target.
+/// The body (0x71005db594) has not been decompiled yet; only its signature is known.
+void setBoneControlNeckTargetOffset(ksys::act::Actor* actor, const sead::Vector3f& offset);
 
 /// Turns @a cc towards @a dir, blending with @a actor's current velocity by @a ratio.
 /// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
