@@ -232,6 +232,12 @@ bool isPlayerFartherThan100(ksys::act::Actor* actor);
 /// Returns the transformation matrix of the actor's current enemy target.
 const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
 
+/// Writes to @a pos the point at @a dist along the horizontal direction from the anchor object
+/// named @a anchor_name towards @a actor, or the actor's home position if no such anchor exists.
+/// The body (0x71005df270) has not been decompiled yet; only its signature is known.
+void calcAnchorOffsetTargetPos(sead::Vector3f* pos, ksys::act::Actor* actor,
+                               const sead::SafeString& anchor_name, f32 dist);
+
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
@@ -595,6 +601,11 @@ void calcVelocityPlusImpulse(sead::Vector3f* out, ksys::act::Actor* actor,
 /// The body (0x71005dd1cc) has not been decompiled yet; only its signature is known.
 bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
                                      f32 scale);
+
+/// Applies the mimic material @a material to @a actor's model and equipped weapons, faded in by
+/// @a ratio.
+/// The body (0x71005dd27c) has not been decompiled yet; only its signature is known.
+void applyMimicMaterialToModelAndWeapons(ksys::act::Actor* actor, s32 material, f32 ratio);
 
 /// Returns whether the remote bomb @a actor can be destroyed: true when the actor has sensor
 /// attack information with the 0x1000 attack type or the 0xc55b3d2f tag, or when
