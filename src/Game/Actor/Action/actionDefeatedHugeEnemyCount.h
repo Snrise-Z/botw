@@ -20,6 +20,8 @@ protected:
 
     // dynamic_param at offset 0x20
     int* mEnemyType_d{};
+    /* 0x28 */ bool mIsFirstCalc{};
 };
+KSYS_CHECK_SIZE_NX150(DefeatedHugeEnemyCount, 0x30);
 
 }  // namespace uking::action

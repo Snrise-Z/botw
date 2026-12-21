@@ -46,6 +46,9 @@ protected:
     sead::SafeString mIsPlayed_DemoFlagName_s{};
     // map_unit_param at offset 0xc8
     sead::SafeString mUniqueNameMessageLabel_m{};
+
+    /// Not decompiled yet; only its signature is known.
+    void calc_() override;
 };
 
 }  // namespace uking::ai
