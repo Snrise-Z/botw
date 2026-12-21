@@ -290,6 +290,15 @@ void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f3
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
+/// Resets the forced LOD state used for enemy sight checks.
+/// The body (0x71005e21e8) has not been decompiled yet; only its signature is known.
+void resetEnemyLODCount(ksys::act::Actor* actor);
+
+/// Returns whether the enemy is forced to stay in the tired state because it cannot see its
+/// target (used to drop chase actions while LOD forces the actor to look elsewhere).
+/// The body (0x71005e2068) has not been decompiled yet; only its signature is known.
+bool isEnemyForceTiredNoSightLOD(ksys::act::Actor* actor);
+
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
 void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
