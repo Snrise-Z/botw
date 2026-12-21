@@ -4,8 +4,6 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
-// Declaration for the (not yet decompiled) eui animation set type used by the UI code.
-
 namespace sead {
 class Heap;
 }
@@ -24,8 +22,8 @@ public:
     AnimatorSet(const AnimatorSet& other, LayoutEx* layout, sead::Heap* heap);
     virtual ~AnimatorSet();
 
-    void allocBuffer(u32 count, sead::Heap* heap);
-    void setBuffer(u32 count, Animator** animators);
+    void allocBuffer(s32 count, sead::Heap* heap);
+    void setBuffer(s32 count, Animator** animators);
     void setAnimator(u32 index, Animator* animator);
     Animator* select(u32 index);
     void SetSkipFirstFrameAll(bool skip);
@@ -33,8 +31,14 @@ public:
 
     /// Returns the animator at the given index, or the first animator if the index is out of
     /// range.
-    Animator* getAnimator(u32 index) const {
-        if (index < u32(mCount))
+    Animator*& getAnimator(s32 index) {
+        if (u32(index) < u32(mCount))
+            return mAnimators[index];
+        return mAnimators[0];
+    }
+
+    Animator* getAnimator(s32 index) const {
+        if (u32(index) < u32(mCount))
             return mAnimators[index];
         return mAnimators[0];
     }

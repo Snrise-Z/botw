@@ -269,12 +269,15 @@ public:
     u8 mState;                   // 0x294
     u8 _295;                     // 0x295
     /// The type of the failure that made the character enter the failed state.
-    u8 mFailureType;            // 0x296
-    u8 _297[0x2a4 - 0x297];     // 0x297
-    volatile u32 mNavMeshInfo;  // 0x2a4
-    f32 mSearchRadius;          // 0x2a8
-    f32 mSearchRadiusScale;     // 0x2ac
-    u8 _2b0[0xc];               // 0x2b0
+    u8 mFailureType;  // 0x296
+    u8 _297;          // 0x297
+    /// The position on the nav mesh the character is currently on. The Y coordinate is the
+    /// height of the nav mesh surface below the character.
+    sead::Vector3f mNavMeshPos;  // 0x298
+    volatile u32 mNavMeshInfo;   // 0x2a4
+    f32 mSearchRadius;           // 0x2a8
+    f32 mSearchRadiusScale;      // 0x2ac
+    u8 _2b0[0xc];                // 0x2b0
 
 public:
     /// Desired movement speed, applied when bit 10 of mFlags is processed.

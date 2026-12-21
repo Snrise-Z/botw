@@ -751,6 +751,10 @@ public:
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
+    /// Sets the XLink action name to @a name on the actor's effects. The meaning of the two flags
+    /// is unknown; the original function is unnamed in the binary.
+    void setXLinkActionName(const char* name, bool flag1, bool flag2);
+
     /// Sets a property on the actor's SLink user instance. Returns whether it was set.
     bool setXLinkPropertyValue(u32 idx, s32 value);
 

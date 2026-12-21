@@ -57,6 +57,7 @@ bool checkIsGetRune(s32 rune, bool debug = false);
 
 class HeartGauge;
 class HeartGaugeState;
+class MapAppDataMgr;
 class ScreenMainScreen3D;
 
 /// @return whether the main HUD screen is turned on.
@@ -476,6 +477,15 @@ bool isSheikSensorAvailableGlobal(const SheikSensorGaugeState* state);
 /// @return whether the Sheik Sensor's search is enabled. The original ignores @a state.
 /// The body (0x71009682b4) has not been decompiled yet; only its signature is known.
 bool isSheikSensorSearchEnabledGlobal(const SheikSensorGaugeState* state);
+
+/// @return whether the Sheik Sensor currently has a target set. The original ignores @a mgr and
+/// reads the gauge state instead.
+/// The body (0x71009674e8) has not been decompiled yet; only its signature is known.
+bool isSheikSensorTargetSet(MapAppDataMgr* mgr);
+
+/// Shows the runtime tip of the given @a type.
+/// The body (0x7100a95d04) has not been decompiled yet; only its signature is known.
+void showRuntimeTip(s32 type);
 
 /// Updates the cooking-effect icons and text of @a part from @a info.
 /// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.

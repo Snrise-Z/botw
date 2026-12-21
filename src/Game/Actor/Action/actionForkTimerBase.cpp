@@ -1,6 +1,7 @@
 #include "Game/Actor/Action/actionForkTimerBase.h"
 
 #include "Game/Actor/actActorUtil.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -14,6 +15,15 @@ bool ForkTimerBase::init_(sead::Heap* heap) {
 
 void ForkTimerBase::enter_(ksys::act::ai::InlineParamPack* params) {
     Fork::enter_(params);
+
+    const s32 initial_timer = getInitialTimer();
+    if (initial_timer <= 0) {
+        mTimer = 0.0f;
+        setEndState();
+        return;
+    }
+
+    mTimer = static_cast<f32>(initial_timer);
 }
 
 void ForkTimerBase::leave_() {
@@ -26,6 +36,12 @@ void ForkTimerBase::loadParams_() {
 
 void ForkTimerBase::calc_() {
     Fork::calc_();
+
+    if (mTimer > 0.0f) {
+        ksys::Timer::update(&mTimer, -getTimerRate());
+        if (mTimer <= 0.0f)
+            setEndState();
+    }
 }
 
 s32 ForkTimerBase::getInitialTimer() {
