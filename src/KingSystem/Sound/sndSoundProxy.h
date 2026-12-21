@@ -41,6 +41,14 @@ public:
     /// Stops every XLink event emitted by this proxy.
     void stopAllEvents();
 
+    /// Starts fading the proxy out (used when it is no longer needed).
+    void fadeOut();
+
+    /// Sets the offset between the proxy's shape and its home position.
+    void setTranslate(const sead::Vector3f& translate) { mTranslate = translate; }
+    /// Arms the fade-out countdown that job1_2 runs.
+    void setFadingOut(bool fading_out) { mIsFadingOut = fading_out; }
+
     /// Emits the SLink asset `name` and stores the resulting event in `handle`.
     void emitSLink(const sead::SafeString& name, xlink2::HandleSLink* handle);
 
@@ -52,14 +60,14 @@ protected:
     bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
 
 private:
-    aal::Shape* mShape = nullptr;                // 0x840
-    sead::Vector3f _848 = sead::Vector3f::zero;  // 0x848
-    sead::Vector3f _854 = sead::Vector3f::zero;  // 0x854
-    sead::Vector3f _860 = sead::Vector3f::zero;  // 0x860
-    map::Object* mMapObject = nullptr;           // 0x870
-    sead::CriticalSection mCS;                   // 0x878
-    bool mIsFadingOut = false;                   // 0x8b8
-    s32 mFadeOutTimer = 0;                       // 0x8bc
+    aal::Shape* mShape = nullptr;                      // 0x840
+    sead::Vector3f mTranslate = sead::Vector3f::zero;  // 0x848
+    sead::Vector3f _854 = sead::Vector3f::zero;        // 0x854
+    sead::Vector3f _860 = sead::Vector3f::zero;        // 0x860
+    map::Object* mMapObject = nullptr;                 // 0x870
+    sead::CriticalSection mCS;                         // 0x878
+    bool mIsFadingOut = false;                         // 0x8b8
+    s32 mFadeOutTimer = 0;                             // 0x8bc
     /// Node used by SoundProxyMgr to link registered proxies.
     sead::ListNode mListNode;  // 0x8c0
 };

@@ -282,6 +282,10 @@ const sead::Vector3f* getEnemyTargetVelocity(ksys::act::Actor* actor);
 /// Returns whether @a actor is a dungeon enemy that should be annihilated.
 bool isAnnihilateDungeonEnemy(ksys::act::Actor* actor);
 
+/// Emits the "Stop" sound (and vibration) for a dungeon object that finished moving.
+void playDungeonStopSoundAndVibration(ksys::act::Actor* actor, s32 pattern, bool clockwise,
+                                      ksys::map::Object* obj, f32 power, f32 range);
+
 /// Fills @a pos with the world position of the actor referenced by @a link.
 void getActorPos(sead::Vector3f* pos, ksys::act::BaseProcLink* link);
 

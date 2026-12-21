@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -20,6 +21,9 @@ public:
 
     void load(sead::Heap* heap, const sead::SafeString& path);
     void unload();
+
+    /// Applies @a mtx to the nav mesh instance at @a index used for a field body group.
+    void updateNavMeshInstance(s32 index, const sead::Matrix34f& mtx);
 
     /// Loads the nav meshes of the grid cells that surround @a pos and unloads the ones that are
     /// no longer needed.
