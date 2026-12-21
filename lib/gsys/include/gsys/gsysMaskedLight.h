@@ -29,6 +29,8 @@ class Reflexible;
 
 namespace gsys {
 
+class ModelSceneShadow;
+
 /// Shadow-related base of the masked lights. Masked lights are spot or projection lights whose
 /// shadow map is drawn by the model scene instead of the normal light pre-pass.
 class MaskedLight : public agl::env::EnvObj {
@@ -36,7 +38,7 @@ public:
     SEAD_RTTI_OVERRIDE(MaskedLight, ModelRigRttiBase)
 
     MaskedLight();
-    ~MaskedLight() override = default;
+    ~MaskedLight() override;
 
     virtual void initialize(s32 index, sead::Heap* heap) override;
     virtual void update() override;
@@ -62,12 +64,15 @@ public:
     virtual void listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent* event,
                                                 sead::hostio::Reflexible* reflexible);
 
+    /// The type info of the masked light that EnvObjMgr registers through registClass.
+    static const agl::env::TypeInfo* sTypeInfo;
+
     void setToLightPrePass(s32 index, f32 diffuse_scale, f32 specular_scale);
     void getLightViewMtx(sead::Matrix34f* mtx) const;
     void getLightProjectionMtx(sead::Matrix44f* mtx) const;
     void setShadowMap(s32 index, const agl::TextureSampler* sampler,
                       const sead::Matrix44f& mtx) const;
-    void assignModelSceneShadow(bool enable) const;
+    bool assignModelSceneShadow(bool enable) const;
 
     /// Sets the light pre-pass the masked light uploads its data to.
     void setLightPrePass(agl::lght::LightPrePass* pre_pass) { mLightPrePass = pre_pass; }
@@ -75,14 +80,16 @@ public:
 protected:
     /// The light pre-pass the masked light uploads its data to; set by the scene.
     agl::lght::LightPrePass* mLightPrePass;  // 0x110
-    u8 _118[0x10];                           // 0x118
+    ModelSceneShadow* mModelSceneShadow;     // 0x118
+    s32 mIndex;                              // 0x120
 
 public:
     agl::utl::Parameter<bool> mIsEnableShadow;             // 0x128
     agl::utl::Parameter<bool> mIsEnablePCF;                // 0x148
     agl::utl::Parameter<bool> mIsEnableShadowDepthClamp;   // 0x168
     agl::utl::Parameter<s32> mEnableShadowCtx;             // 0x188
-    u8 _1a8[8];                                            // 0x1a8
+    u32 _1a8;                                              // 0x1a8
+    u32 _1ac;                                              // 0x1ac
     agl::utl::Parameter<bool> mIsLightViewOverride;        // 0x1b0
     agl::utl::Parameter<sead::Vector3f> mLightViewTrans;   // 0x1d0
     agl::utl::Parameter<sead::Vector3f> mLightViewRotate;  // 0x1f8
