@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionBindActionUseParentPickInfo.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 BindActionUseParentPickInfo::BindActionUseParentPickInfo(const InitArg& arg)
@@ -13,9 +15,13 @@ bool BindActionUseParentPickInfo::init_(sead::Heap* heap) {
 
 void BindActionUseParentPickInfo::enter_(ksys::act::ai::InlineParamPack* params) {
     BindActionForManyActor::enter_(params);
+
+    if (auto* parent = getBindParentActor())
+        parent->attachModel(mActor->getModel());
 }
 
 void BindActionUseParentPickInfo::leave_() {
+    mActor->attachModel(mActor->getModel());
     BindActionForManyActor::leave_();
 }
 
