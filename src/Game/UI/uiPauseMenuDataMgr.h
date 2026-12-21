@@ -447,6 +447,9 @@ public:
     /// Return every grabbed item to the pouch and clear the grabbed item slots.
     void unholdGrabbedItems();
 
+    /// @return whether the player can currently see enemy health bars (Champion's Tunic etc.).
+    bool canSeeHealthBar() const { return mCanSeeHealthBar; }
+
 private:
     // TODO: rename
     struct GrabbedItemInfo {
