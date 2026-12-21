@@ -777,6 +777,10 @@ ksys::act::WeaponBase* getEquippedWeaponChecked(ksys::act::Actor* actor, s32 ind
 bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index,
                            bool spins, bool from_hand, void* drop_params, bool flag);
 
+/// Enables or disables the chemical power of @a actor, resetting its voltage when disabling.
+/// The body (0x71005dd34c) has not been decompiled yet; only its signature is known.
+void setChemicalPowerEnabledAndResetVoltage(ksys::act::Actor* actor, bool enabled);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
