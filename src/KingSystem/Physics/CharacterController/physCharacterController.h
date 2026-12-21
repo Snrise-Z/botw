@@ -315,7 +315,8 @@ public:
     /* 0x180 */ sead::Vector3f mMoveVelocity{};
 
     /// State used by the prey AI to detect a special motion state.
-    /* 0x18c */ s32 mState;
+    /* 0x18c */ u8 mState;
+    /* 0x18d */ u8 _18d[3];
 
 private:
     u8 _190[0x210 - 0x190];  // 0x190
