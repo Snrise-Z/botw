@@ -158,6 +158,7 @@ target_sources(uking PRIVATE
   actSpeedTerrorEmitter.h
   actSwarm.cpp
   actSwarm.h
+  actSwarmUnitBase.cpp
   actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
