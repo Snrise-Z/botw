@@ -1892,11 +1892,6 @@ bool PlayerBase::isSuperJumpChargedMaybe() {
 f32 PlayerBase::getNoDeathDamage() {
     return 0.0f;
 }
-// NON_MATCHING: the original tail-calls getDummyBaseProcLink() with a single branch; ours calls it
-// and then returns, which is the same call with no other work in between.
-ksys::act::BaseProcLink& PlayerBase::getSpAttackTarget() {
-    return ksys::act::getDummyBaseProcLink();
-}
 bool PlayerBase::getAttentionTargetPosMaybe(sead::Vector3f*) {
     return false;
 }
@@ -1905,9 +1900,6 @@ bool PlayerBase::isChemicalActiveMaybe() {
 }
 f32 PlayerBase::getAtkMultiplier() {
     return 1.0f;
-}
-ksys::act::BaseProc* PlayerBase::getBaseProcChecked() {
-    return this;
 }
 sead::ControllerBase* PlayerBase::getControllerBaseMaybe() {
     return mController ? static_cast<sead::ControllerBase*>(mController) : nullptr;
@@ -1986,12 +1978,6 @@ bool PlayerBase::isSquattingViaIPlayer() const {
 // the memory accesses differ.
 bool PlayerBase::isChargingBowViaIPlayer() const {
     return (mPlayerFlags6.getDirect() >> 7) & 1;
-}
-// NON_MATCHING: getEquipmentTypeName() is not implemented in this translation unit yet, so ours
-// calls it instead of inlining it, and ours reads mEquipmentTypeName relative to PlayerBase
-// instead of the embedded PlayerLink sub-object.
-bool PlayerBase::isBowEquipmentTypeViaIPlayer() {
-    return mEquipmentTypeName == getEquipmentTypeName(3);
 }
 // NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
 // sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
@@ -2164,12 +2150,6 @@ bool PlayerBase::isEnergyBelowTiredValueViaIPlayer() const {
 bool PlayerBase::isRestartPosUpdatedThisFrameViaIPlayer() const {
     return (mPlayerFlags2 >> 17) & 1;
 }
-// NON_MATCHING: the original adjusts its PlayerLink argument to the PlayerBase pointer before
-// returning it; ours returns the PlayerBase pointer directly, so the function is one instruction
-// shorter.
-ksys::act::Actor* PlayerBase::getActorDirect() {
-    return this;
-}
 f32 PlayerBase::getQuietnessEffectValueViaIPlayer() const {
     return 1.0f;
 }
@@ -2177,11 +2157,6 @@ f32 PlayerBase::getQuietnessEffectValueViaIPlayer() const {
 // the PlayerBase-relative offset, so only the immediate offset differs.
 sead::Color4f& PlayerBase::getDamageColorViaIPlayer() {
     return mDamageColor;
-}
-// NON_MATCHING: the original adjusts its PlayerLink argument to the PlayerBase pointer before the
-// virtual call; ours calls the virtual method directly, so the function is one instruction shorter.
-f32 PlayerBase::getModelOpacity() const {
-    return const_cast<PlayerBase*>(this)->getModelOpacity();
 }
 // NON_MATCHING: the original loads the warp effect value relative to the embedded PlayerLink
 // sub-object; ours loads it relative to PlayerBase, so only the load offset differs.

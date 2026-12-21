@@ -522,10 +522,10 @@ public:
     virtual void updateSupportTimerRates();   // 0xad0
     virtual bool isDarukProtectionEnabled();  // 0xad8
     /// Returns whether the super jump charge reached its ready state.
-    virtual bool isSuperJumpChargedMaybe();                // 0xae0
-    virtual sead::Vector3f& getPlayerPosForPostCalc();     // 0xae8
-    virtual f32 getNoDeathDamage();                        // 0xaf0
-    virtual ksys::act::BaseProcLink& getSpAttackTarget();  // 0xaf8
+    virtual bool isSuperJumpChargedMaybe();             // 0xae0
+    virtual sead::Vector3f& getPlayerPosForPostCalc();  // 0xae8
+    virtual f32 getNoDeathDamage();                     // 0xaf0
+    virtual sead::Vector3f& getSpAttackTarget();        // 0xaf8
     /// Returns the position of the current special attack target.
     virtual bool getAttentionTargetPosMaybe(sead::Vector3f* out);  // 0xb00
     /// Returns whether a chemical value of the player is positive.
@@ -602,7 +602,6 @@ public:
     bool isSubjectiveViewViaIPlayer() const;
     bool isSquattingViaIPlayer() const;
     bool isChargingBowViaIPlayer() const;
-    bool isBowEquipmentTypeViaIPlayer();
     bool isSwimmingViaIPlayer() const;
     bool isParagliderOutViaIPlayer() const;
     bool isKokkoGlide() const;
@@ -644,12 +643,8 @@ public:
     bool isInFireContact() const;
     bool isEnergyBelowTiredValueViaIPlayer() const;
     bool isRestartPosUpdatedThisFrameViaIPlayer() const;
-    ksys::act::Actor* getActorDirect();
     f32 getQuietnessEffectValueViaIPlayer() const;
     sead::Color4f& getDamageColorViaIPlayer();
-    /// Keeps Actor's non-const getModelOpacity() visible next to the const PlayerLink overload.
-    using ksys::act::Actor::getModelOpacity;
-    f32 getModelOpacity() const;
     f32 getWarpEffectValueViaIPlayer() const;
     bool isInUpdraft() const;
     void setPlayerStateToUnequipAndWaitViaIPlayer();
