@@ -18,6 +18,14 @@ public:
     /// The body (0x71003b58d4) has not been decompiled yet; only its signature is known.
     bool handleMessage_(const ksys::Message& message) override;
 
+    /// Handles the actor's "Grab" message receiver: switches to the held state when the actor was
+    /// grabbed while it is carried, and otherwise discards a stale grab message once the actor is
+    /// no longer attached to a calc parent. When no grab message is pending and
+    /// @a enable_grab_att_client is set, the "Grab" attention client is enabled.
+    /// Returns whether the actor switched to the held state.
+    /// The body (0x71003b5804) has not been decompiled yet; only its signature is known.
+    bool updateGrab(bool enable_grab_att_client);
+
     // The remaining virtuals are not decompiled yet. Their order matches the original vtable
     // (slots 0x110..0x160) so that virtuals declared by derived classes keep the original slots.
     virtual void changeToInitialState();

@@ -728,6 +728,10 @@ public:
     /// Creates and locks the actor's model bind info from its placement's ModelBind link.
     /// Returns whether the bind info was set up (or was not needed).
     bool initModelBind(sead::Heap* heap);
+    /// Attaches @a model to this actor's model bind system (e.g. when an action re-parents a
+    /// child actor's model to another actor). The body (0x71011c5630) has not been decompiled
+    /// yet; only its signature is known.
+    void attachModel(gsys::Model* model);
 
     /// Advances the actor's pre-delete preparation: detaches it from its physical AI, stops its
     /// effects and bone control and releases its links. Returns whether the actor is ready to be
