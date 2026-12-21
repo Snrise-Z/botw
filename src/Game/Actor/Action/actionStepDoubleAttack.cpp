@@ -4,8 +4,6 @@ namespace uking::action {
 
 StepDoubleAttack::StepDoubleAttack(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-StepDoubleAttack::~StepDoubleAttack() = default;
-
 void StepDoubleAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
 }

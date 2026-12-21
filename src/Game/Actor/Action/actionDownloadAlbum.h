@@ -17,6 +17,10 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Download state machine: 0 before the download is requested, 1 while it is being started,
+    /// and 2 once it has been started.
+    s32 mState{};  // 0x1c
 };
 
 }  // namespace uking::action
