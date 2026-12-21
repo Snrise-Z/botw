@@ -41,6 +41,7 @@ class EnvObjMgr;
 
 namespace gsys {
 
+class MaskedLight;
 class ModelRenderContext;
 class ModelSceneConfig;
 class ModelSceneContext;
@@ -191,6 +192,13 @@ public:
     void calc(sead::WorkerMgr* worker);
     void calcView(ModelSceneContext* context);
     void calcViewMaskedLightShadow(ModelSceneContext* context);
+
+    /// Binds @a light to and releases it from a free masked light shadow, so its shadow map is
+    /// drawn while the model scene shadow of the light's context is calculated.
+    bool enableMaskedLightShadow(const MaskedLight* light);
+    bool disableMaskedLightShadow(const MaskedLight* light);
+    /// True if @a light currently owns one of the scene's masked light shadows.
+    bool isEnableMaskedLightShadow(const MaskedLight* light) const;
 
     /// True if the scene draws the shadow pre-pass.
     bool isShadowPrePassEnabled() const;

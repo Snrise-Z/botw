@@ -17,6 +17,7 @@
 #include "Game/Actor/actWeapon.h"
 #include "Game/Event/EventMgr.h"
 #include "Game/RayCastHelper.h"
+#include "Game/ReplayableController.h"
 #include "Game/RuneMgr.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
@@ -34,6 +35,7 @@
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectPlayer.h"
 #include "KingSystem/System/MaskController.h"
 #include "KingSystem/System/VFR.h"
+#include "gsys/gsysModel.h"
 
 namespace uking::act {
 
@@ -461,67 +463,75 @@ bool PlayerBase::canStartEvent() {
     return mSlowTimeRequesterCooldownTimer.value <= epsilon;
 }
 
+// NON_MATCHING: only the store widths and their ordering differ: ours merges adjacent field
+// initialisations into wider stores; the fields receive the same values.
+PlayerBase::PendingEquipChange::PendingEquipChange() = default;
+
 void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x,
                                  const uintptr_t& y) {
     mPendingEquipChangeLock.lock();
 
     if (slot == "Armor_Default_Upper") {
-        mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)].copy(slot);
-        mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)] = -1;
+        mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)].copy(slot);
+        mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)] = -1;
     } else if (slot == "Armor_Default_Lower") {
-        mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)].copy(slot);
-        mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)] = -1;
+        mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::ArmorLower)].copy(slot);
+        mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)] = -1;
     } else if (slot == "Weapon_Default_Left") {
-        mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)].copy(slot);
-        mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] = 0;
-        mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] = true;
+        mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponShield)].copy(slot);
+        mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] = 0;
+        mPendingEquipChange.weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] =
+            true;
     } else if (slot == "Weapon_Default_Bow") {
-        mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)].copy(slot);
-        mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] = 0;
-        mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] = true;
+        mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponBow)].copy(slot);
+        mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] = 0;
+        mPendingEquipChange.weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] =
+            true;
     } else if (slot == "Weapon_Default_Right") {
-        mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)].copy(slot);
-        mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] = 0;
-        mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] = true;
+        mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponSword)].copy(slot);
+        mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] = 0;
+        mPendingEquipChange.weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] =
+            true;
     } else {
         const char* profile_raw;
         if (ksys::act::InfoData::instance()->getActorProfile(&profile_raw, slot.cstr())) {
             sead::SafeString profile = profile_raw;
             if (profile == "ArmorHead") {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::ArmorHead)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::ArmorHead)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::ArmorHead)] = x;
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::ArmorHead)] = x;
             } else if (profile == "ArmorUpper") {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)] = x;
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::ArmorUpper)] = x;
             } else if (profile == "ArmorLower") {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::ArmorLower)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)] = x;
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::ArmorLower)] = x;
             } else if (profile == "WeaponShield") {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponShield)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] =
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] =
                     frames;
-                mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] =
-                    true;
-                mPendingWeaponChangeValueShield = y;
+                mPendingEquipChange
+                    .weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponShield)] = true;
+                mPendingEquipChange.weaponChangeValueShield = y;
             } else if (profile == "WeaponBow") {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponBow)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] =
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] =
                     frames;
-                mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] = true;
-                mPendingWeaponChangeValueBow = y;
+                mPendingEquipChange
+                    .weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponBow)] = true;
+                mPendingEquipChange.weaponChangeValueBow = y;
             } else {
-                mPendingEquipChangeNames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)].copy(
+                mPendingEquipChange.names[static_cast<s32>(CreateEquipmentSlot::WeaponSword)].copy(
                     slot);
-                mPendingEquipChangeFrames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] =
+                mPendingEquipChange.frames[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] =
                     frames;
-                mPendingWeaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] =
-                    true;
-                mPendingWeaponChangeValueSword = y;
+                mPendingEquipChange
+                    .weaponChangeFlags[static_cast<s32>(CreateEquipmentSlot::WeaponSword)] = true;
+                mPendingEquipChange.weaponChangeValueSword = y;
             }
         }
     }
@@ -1552,6 +1562,623 @@ bool PlayerBase::isNoShieldDamageFloor(const ksys::act::ActorLinkConstDataAccess
 
     accessor.debugLog(1, "isNoShieldDamageFloor");
     return player->isNoShieldDamageFloor();
+}
+
+bool PlayerBase::isDoingChargeAttack() {
+    return false;
+}
+bool PlayerBase::isPlayingWeaponEquipAS() {
+    return false;
+}
+bool PlayerBase::isPlayingItemEquipOrBombReadyAS() {
+    return false;
+}
+bool PlayerBase::isHoldingKatana() {
+    return false;
+}
+void PlayerBase::releaseCarriedObject(bool) {}
+void PlayerBase::stopSlowTime() {}
+bool PlayerBase::isLifeOrStaminaBelowMaybe() {
+    return false;
+}
+f32 PlayerBase::getWeaponBonusRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getAncientAttackRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getWeaponBrakeRate() {
+    return 1.0f;
+}
+s32 PlayerBase::getUpperUseMantleType() {
+    return 0;
+}
+f32 PlayerBase::getTemperature() {
+    return 0.0f;
+}
+f32 PlayerBase::getBoneAttackRate() {
+    return 1.0f;
+}
+bool PlayerBase::isJumpButtonTrig() {
+    return uking::isPlayerActionButtonTrig(mController, 2);
+}
+bool PlayerBase::isJumpButtonHold() {
+    return uking::isPlayerActionButtonHold(mController, 2);
+}
+bool PlayerBase::isAlwaysActiveMaybe() {
+    return true;
+}
+bool PlayerBase::isChargingBowMaybe() {
+    return false;
+}
+bool PlayerBase::isReloadingOrChargingBow() {
+    return false;
+}
+const sead::Vector3f& PlayerBase::getAimDir() {
+    return sead::Vector3f::zero;
+}
+const sead::Vector3f& PlayerBase::getPosCopyMagnesis3Maybe() {
+    return sead::Vector3f::zero;
+}
+const sead::Vector3f& PlayerBase::getAimBasePos() {
+    return sead::Vector3f::zero;
+}
+sead::Vector3f& PlayerBase::getPosCopy2() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+sead::Vector3f& PlayerBase::getPosCopy3() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+sead::Vector3f& PlayerBase::getPosCopy4() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+sead::Vector3f& PlayerBase::getPosCopy5() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+sead::Vector3f& PlayerBase::getPosCopy6() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+sead::Vector3f& PlayerBase::getPosCopy7() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+f32 PlayerBase::getEquippedBowLength() {
+    return 0.0f;
+}
+bool PlayerBase::isPosCopy2ValidMaybe() {
+    return false;
+}
+bool PlayerBase::isPosCopy3ValidMaybe() {
+    return false;
+}
+bool PlayerBase::isItemOrBombStartASPlaying() {
+    return false;
+}
+bool PlayerBase::isItemStartASPlaying() {
+    return false;
+}
+bool PlayerBase::getClimbMoveAngle(f32*) {
+    return false;
+}
+void PlayerBase::setPosCopy2ValidMaybe() {
+    mPlayerFlags6.setBit(22);
+}
+bool PlayerBase::isAlwaysFalseMaybe() {
+    return false;
+}
+bool PlayerBase::getLadderMoveAngle(f32*) {
+    return false;
+}
+PlayerRagdollPhysics* PlayerBase::getRagdollPhysics() {
+    return nullptr;
+}
+PlayerRagdollPhysics* PlayerBase::getRagdollPhysicsConst() {
+    return nullptr;
+}
+sead::Vector3f& PlayerBase::getPosCopy8() {
+    return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+}
+void PlayerBase::equipWeapon() {}
+bool PlayerBase::isWeaponEquipped() {
+    return false;
+}
+bool PlayerBase::isShieldEquipped() {
+    return false;
+}
+bool PlayerBase::isBowEquipped() {
+    return false;
+}
+s32 PlayerBase::getWeaponType() {
+    return mEquippedWeaponCutTypeMaybe;
+}
+void PlayerBase::getArmorNameOrDefault(s32, sead::BufferedSafeString*) {}
+ksys::act::Actor* PlayerBase::getEquippedSword() {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getEquippedShield() {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getEquippedBow() {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getArmorActor() {
+    return nullptr;
+}
+void PlayerBase::acquireArmorActor() {}
+u32 PlayerBase::getArmorDyeColorMaybe(s32) {
+    return 0xffffffff;
+}
+s32 PlayerBase::getNumEquippedDyeableArmors() {
+    return 0;
+}
+bool PlayerBase::isAnyArmorSlotEmpty() {
+    return false;
+}
+bool PlayerBase::isEquippedDyedArmor() {
+    return false;
+}
+void PlayerBase::getArmorSeriesType(sead::SafeStringBase<char>*) {}
+void PlayerBase::getEnemyTeamMaybe(sead::SafeStringBase<char>*) {}
+bool PlayerBase::isFullArmorSeriesSet() {
+    return false;
+}
+bool PlayerBase::isArmorSeriesInSlotMaybe(u32, void*) {
+    return false;
+}
+void PlayerBase::getMaskType(sead::SafeStringBase<char>*) {}
+bool PlayerBase::isUnequipping() {
+    return false;
+}
+s32 PlayerBase::getRiddenHorseGear() {
+    return 0;
+}
+s32 PlayerBase::getRiddenMountEffectiveGear() {
+    return 0;
+}
+bool PlayerBase::isRiddenMountAccelerating() {
+    return false;
+}
+s32 PlayerBase::getRiddenAnimalType() {
+    return 0;
+}
+bool PlayerBase::isDismountRequested() {
+    return mPlayerFlags0 >> 31;
+}
+bool PlayerBase::isAnimHoldActive() {
+    return false;
+}
+s32 PlayerBase::getAnimHoldState() {
+    return 0;
+}
+s32 PlayerBase::getAttackComboCount() {
+    return 0;
+}
+s32 PlayerBase::mapWeaponSlotIndexMaybe(s32) {
+    return 0;
+}
+bool PlayerBase::isGuardianTargetingPlayerMaybe() {
+    return (mPlayerFlags >> 2) & 1;
+}
+f32 PlayerBase::getMovementRateMaybe() {
+    return 1.0f;
+}
+f32 PlayerBase::getArrowChargeRate() {
+    return 1.0f;
+}
+bool PlayerBase::isInBowShootState() {
+    return false;
+}
+bool PlayerBase::isSensorAttackActiveMaybe() {
+    return false;
+}
+bool PlayerBase::isMasterSwordAtFullLife() {
+    return false;
+}
+f32 PlayerBase::getMasterSwordLifeClamped() {
+    return 0.0f;
+}
+bool PlayerBase::isStaminaExhausted() {
+    return false;
+}
+void PlayerBase::setPlayerStateToUnequipAndWait() {
+    mEquipChangeLock.lock();
+    mFlags |= 0x40;
+    mEquipChangeLock.unlock();
+}
+void PlayerBase::setModelOpacityWithEquipment() {}
+void PlayerBase::approachModelOpacity() {}
+void PlayerBase::setActorFlag2_20WithEquipment() {}
+// NON_MATCHING: only the return value extension differs: the original zero-extends the bone index
+// returned by searchBone() to 64 bits, ours returns the 32-bit value directly.
+u32 PlayerBase::getModelBoneIndex(s32) {
+    return static_cast<u32>(getModel()->searchBone("Root"));
+}
+void PlayerBase::doNothingMaybe() {}
+sead::Color4f& PlayerBase::getDamageColor() {
+    return mDamageColor;
+}
+f32 PlayerBase::getModelOpacityForEquipmentMaybe() {
+    return getModelOpacity();
+}
+f32 PlayerBase::getWarpEffectValue() {
+    return mWarpEffectValue;
+}
+void PlayerBase::getBoneAttachedObjectMaybe() {}
+f32 PlayerBase::getNoiseRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getStatusEffectSpeed() {
+    return 1.0f;
+}
+s32 PlayerBase::getExtraLife() {
+    return 0;
+}
+s32 PlayerBase::getExtraEnergy() {
+    return 0;
+}
+void PlayerBase::clearStatusEffects() {}
+void PlayerBase::setExtraLife(s32) {}
+void PlayerBase::setExtraEnergy(f32) {}
+f32 PlayerBase::getResistHotVal() {
+    return 0.0f;
+}
+f32 PlayerBase::getResistColdVal() {
+    return 0.0f;
+}
+bool PlayerBase::isFireHeroActive() {
+    return false;
+}
+bool PlayerBase::returnsFalseMaybe() {
+    return false;
+}
+
+bool PlayerBase::isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess*) {
+    return false;
+}
+bool PlayerBase::isZoraHeroActive(ksys::act::ActorLinkConstDataAccess*) {
+    return false;
+}
+bool PlayerBase::canUseRevaliGale() {
+    return false;
+}
+bool PlayerBase::canUseDarukProtection() {
+    return false;
+}
+bool PlayerBase::canUseUrbosaFury() {
+    return false;
+}
+bool PlayerBase::canUseMiphaGrace() {
+    return false;
+}
+f32 PlayerBase::getWindSupportTime() {
+    return 0.0f;
+}
+f32 PlayerBase::getFireSupportTime() {
+    return 0.0f;
+}
+f32 PlayerBase::getElectricSupportTime() {
+    return 0.0f;
+}
+f32 PlayerBase::getWaterSupportTime() {
+    return 0.0f;
+}
+f32 PlayerBase::getWindSupportTimerRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getFireSupportTimerRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getElectricSupportTimerRate() {
+    return 1.0f;
+}
+f32 PlayerBase::getWaterSupportTimerRate() {
+    return 1.0f;
+}
+s32 PlayerBase::getWindSupportUseNum() {
+    return 0;
+}
+s32 PlayerBase::getFireSupportUseNum() {
+    return 0;
+}
+s32 PlayerBase::getElectricSupportUseNum() {
+    return 0;
+}
+void PlayerBase::updateSupportTimerRates() {}
+bool PlayerBase::isDarukProtectionEnabled() {
+    return false;
+}
+bool PlayerBase::isSuperJumpChargedMaybe() {
+    return false;
+}
+f32 PlayerBase::getNoDeathDamage() {
+    return 0.0f;
+}
+bool PlayerBase::getAttentionTargetPosMaybe(sead::Vector3f*) {
+    return false;
+}
+bool PlayerBase::isChemicalActiveMaybe() {
+    return false;
+}
+f32 PlayerBase::getAtkMultiplier() {
+    return 1.0f;
+}
+sead::ControllerBase* PlayerBase::getControllerBaseMaybe() {
+    return mController ? static_cast<sead::ControllerBase*>(mController) : nullptr;
+}
+sead::Vector3f& PlayerBase::getPosCopy() {
+    return mWaterFallBasePos;
+}
+// NON_MATCHING: the original loads the controller pointer relative to the embedded PlayerLink
+// sub-object at +0xc38; ours loads it from PlayerBase, so only the load offset differs.
+sead::ControllerBase* PlayerBase::getControllerBaseMaybeViaIPlayer() {
+    return mController ? static_cast<sead::ControllerBase*>(mController) : nullptr;
+}
+void PlayerBase::onEventStartViaIPlayer() {}
+void PlayerBase::onEventEndViaIPlayer() {}
+void PlayerBase::onEventCancelViaIPlayer() {}
+void PlayerBase::getSwordNameOrDefaultViaIPlayer(sead::BufferedSafeString*) {}
+void PlayerBase::getShieldNameOrDefaultViaIPlayer(sead::BufferedSafeString*) {}
+void PlayerBase::getBowNameOrDefaultViaIPlayer(sead::BufferedSafeString*) {}
+void PlayerBase::getArmorNameOrDefaultViaIPlayer(s32, sead::BufferedSafeString*) {}
+ksys::act::Actor* PlayerBase::getEquippedSwordViaIPlayer() const {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getEquippedShieldViaIPlayer() const {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getEquippedBowViaIPlayer() const {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getArmorActorViaIPlayer() const {
+    return nullptr;
+}
+PlayerRagdollPhysics* PlayerBase::getRagdollPhysicsViaIPlayer() const {
+    return nullptr;
+}
+const PlayerRagdollPhysics* PlayerBase::getRagdollPhysicsConstMaybeViaIPlayer() const {
+    return nullptr;
+}
+ksys::act::Actor* PlayerBase::getHorseActorViaIPlayer() const {
+    return nullptr;
+}
+s32 PlayerBase::getEquippedArrowCountViaIPlayer() const {
+    return 0;
+}
+bool PlayerBase::isRidingHorseMaybeViaIPlayer() const {
+    return false;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isDashingViaIPlayer() const {
+    return (mPlayerFlags0 >> 1) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isAirborneAction() const {
+    return (mStateFlags >> 1) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isSubjectiveViewViaIPlayer() const {
+    if (mPlayerStateFlags & 0x8)
+        return true;
+
+    return RuneMgr::instance()->isTelescopeActive();
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isSquattingViaIPlayer() const {
+    return (mStateFlags >> 2) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isChargingBowViaIPlayer() const {
+    return (mPlayerFlags6.getDirect() >> 7) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isSwimmingViaIPlayer() const {
+    return (mStateFlags >> 10) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isParagliderOutViaIPlayer() const {
+    return (mStateFlags >> 15) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isKokkoGlide() const {
+    return (mStateFlags >> 16) & 1;
+}
+bool PlayerBase::isCarrying() const {
+    return false;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isOnLadderViaIPlayer() const {
+    return (mPlayerStateFlags >> 5) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isCutShieldRideViaIPlayer() const {
+    return mPlayerStateFlags2 & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isClimbingWaterFall() const {
+    return (mPlayerFlags3High >> 6) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+f32 PlayerBase::getWaterFallClimbHeightViaIPlayerMaybe() const {
+    return mWaterFallTargetY;
+}
+void PlayerBase::updateArmorEffectsViaIPlayer() {}
+bool PlayerBase::isRidingWeaponOrItemActionMaybeViaIPlayer() const {
+    return false;
+}
+f32 PlayerBase::getDeltaFrameViaIPlayer() const {
+    return 1.0f;
+}
+// NON_MATCHING: the original loads the controller pointer relative to the embedded PlayerLink
+// sub-object at +0xc38; ours loads it from PlayerBase, so only the load offset differs.
+bool PlayerBase::isJumpButtonTrigViaIPlayer() const {
+    return uking::isPlayerActionButtonTrig(mController, 2);
+}
+// NON_MATCHING: the original loads the controller pointer relative to the embedded PlayerLink
+// sub-object at +0xc38; ours loads it from PlayerBase, so only the load offset differs.
+bool PlayerBase::isJumpButtonHoldViaIPlayer() const {
+    return uking::isPlayerActionButtonHold(mController, 2);
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isDismountRequestedViaIPlayer() const {
+    return mPlayerFlags0 >> 31;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isInAirAfterLeavingMountViaIPlayerMaybe() const {
+    return (mPlayerFlags7 >> 12) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isInDeadState() const {
+    return (mPlayerFlags7 >> 18) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isGuardianTargetingPlayerViaIPlayerMaybe() const {
+    return (mPlayerFlags >> 2) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isIndoorViaIPlayer() const {
+    return (mPlayerFlags2 >> 2) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isInIndoorPaletteAreaViaIPlayer() const {
+    return (mPlayerFlags2 >> 4) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isInNoMotorcycleIndoorAreaViaIPlayer() const {
+    return (mPlayerFlags2 >> 5) & 1;
+}
+void PlayerBase::setExtraDamageViaIPlayer(s32) {}
+void PlayerBase::decreaseStaminaPerSecondViaIPlayer() {}
+void PlayerBase::decreaseStaminaForActionViaIPlayer() {}
+void PlayerBase::resetEnergyAutoRecoverInvalidTimeViaIPlayer() {}
+bool PlayerBase::isStaminaExhaustedViaIPlayer() const {
+    return false;
+}
+bool PlayerBase::isLifeZeroViaIPlayer() const {
+    return false;
+}
+bool PlayerBase::stillAliveViaIPlayer() const {
+    return false;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isDyingOrRespawningViaIPlayer() const {
+    return (mPlayerFlags4 >> 8) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isRespawnFadedOutViaIPlayerMaybe() const {
+    return (mPlayerFlags4 >> 10) & 1;
+}
+bool PlayerBase::canReviveWithFairyViaIPlayer() const {
+    return false;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isHanging() const {
+    return (mStateFlags >> 6) & 1;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isClimbingViaIPlayer() const {
+    return (mStateFlags >> 7) & 1;
+}
+f32 PlayerBase::getClimbJumpEnergyRateViaIPlayer() const {
+    return 1.0f;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+void PlayerBase::requestDisableHeadLookAtViaIPlayer() {
+    mPlayerFlags6.setBit(22);
+}
+void PlayerBase::showRainSlipperyWallTipViaIPlayer() {}
+void PlayerBase::showCannotGoAnyFartherViaIPlayer() {}
+void PlayerBase::showCannotGoAnyFarther2ViaIPlayer() {}
+bool PlayerBase::shouldReleaseClimbMaybeViaIPlayer() const {
+    return false;
+}
+bool PlayerBase::isInFireContact() const {
+    return false;
+}
+bool PlayerBase::isEnergyBelowTiredValueViaIPlayer() const {
+    return false;
+}
+// NON_MATCHING: the original reads the player members relative to the embedded PlayerLink
+// sub-object at +0xc38; ours reads them relative to PlayerBase, so only the immediate offsets of
+// the memory accesses differ.
+bool PlayerBase::isRestartPosUpdatedThisFrameViaIPlayer() const {
+    return (mPlayerFlags2 >> 17) & 1;
+}
+f32 PlayerBase::getQuietnessEffectValueViaIPlayer() const {
+    return 1.0f;
+}
+// NON_MATCHING: the original adds the PlayerLink-relative offset of the damage colour; ours adds
+// the PlayerBase-relative offset, so only the immediate offset differs.
+sead::Color4f& PlayerBase::getDamageColorViaIPlayer() {
+    return mDamageColor;
+}
+// NON_MATCHING: the original loads the warp effect value relative to the embedded PlayerLink
+// sub-object; ours loads it relative to PlayerBase, so only the load offset differs.
+f32 PlayerBase::getWarpEffectValueViaIPlayer() const {
+    return mWarpEffectValue;
+}
+bool PlayerBase::isInUpdraft() const {
+    return false;
+}
+// NON_MATCHING: the original locks the equipment change lock and sets the flag relative to the
+// embedded PlayerLink sub-object; ours uses the PlayerBase offsets, so only the immediate offsets
+// differ.
+void PlayerBase::setPlayerStateToUnequipAndWaitViaIPlayer() {
+    mEquipChangeLock.lock();
+    mFlags |= 0x40;
+    mEquipChangeLock.unlock();
+}
+s32 PlayerBase::getCharacterFormIdxViaIPlayer() const {
+    return 0;
+}
+s32 PlayerBase::getCrouchingCharacterFormIdxViaIPlayer() const {
+    return 0;
 }
 
 }  // namespace uking::act

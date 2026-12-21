@@ -1,5 +1,6 @@
 #include "Game/UI/uiMapAppDataMgr.h"
 
+#include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
 
 #include "Game/UI/uiManager.h"
@@ -392,6 +393,164 @@ void MapAppDataMgr::createMapMarkers(sead::Heap* heap) {
         if (num_icon_no >= 0x69 && num_icon_pos == num_icon_no)
             mNumMapIcons = num_icon_no;
     }
+}
+
+// Icon kind and type for every marker kind, indexed by MapMarkerData::mKind.
+static const s32 sMarkerIconKinds[][2] = {
+    {0x0, 0x0},   {0x1, 0x1},   {0x2, 0x2},   {0x3, 0x3},   {0x4, 0x4},   {0x5, 0x5},
+    {0x6, 0x6},   {0x7, 0x7},   {0x7, 0x8},   {0x7, 0x9},   {0x7, 0xa},   {0x8, 0xb},
+    {0x8, 0xc},   {0x8, 0xd},   {0x8, 0xe},   {0x8, 0xf},   {0x9, 0x10},  {0xb, 0x12},
+    {0xc, 0x13},  {0xd, 0x14},  {0xe, 0x15},  {0xf, 0x16},  {0x10, 0x17}, {0x11, 0x18},
+    {0x12, 0x19}, {0x13, 0x1a}, {0x14, 0x1b}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c},
+    {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c},
+    {0x15, 0x1c}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d},
+    {0x17, 0x1e}, {0xa, 0x11},  {0x18, 0x1f}, {0x19, 0x21},
+};
+
+// NON_MATCHING: the marker definition list is walked with the front()/next() helpers, which
+// check the list count and are transcribed as extra pointer arithmetic, instead of comparing the
+// node pointer against the end of the list; the icon numbers are also stored in a different
+// order and the marker type is spilled to the stack. The counts that are computed are identical.
+void MapAppDataMgr::initMapMarkerCounts() {
+    mMarkerCounts.fill(0);
+
+    auto* manager = Manager::instance();
+    for (MapMarkerData* data = manager->mMapMarkerDataList.front(); data;
+         data = manager->mMapMarkerDataList.next(data)) {
+        if (data->mKind == -1)
+            continue;
+
+        s32 type = sMarkerIconKinds[sead::Mathi::clamp(data->mKind, 0, 0x2d)][1];
+        if (type >= 34)
+            type = 0;
+        ++mMarkerCounts[type];
+    }
+
+    mMarkerCounts[0x12] = manager->mKorokLocations.size();
+    mMarkerCounts[0x13] = 1;
+    mMarkerCounts[0x14] = 1;
+    mMarkerCounts[0x15] = 1;
+    mMarkerCounts[0x16] = 5;
+    mMarkerCounts[0x17] = 0;
+    mMarkerCounts[0x18] = manager->mLocationInfos.size() + manager->mLocationPointers.size();
+    mMarkerCounts[0x19] = 1;
+    mMarkerCounts[0x1a] = 1;
+    mMarkerCounts[0x1b] = 150;
+    mMarkerCounts[0x1c] = 100;
+    mMarkerCounts[0x1d] = 5;
+    mMarkerCounts[0x1e] = 1;
+    mMarkerCounts[0x1f] = 1;
+
+    mIconNums[0] = mMarkerCounts[0];
+    mIconNums[1] = mMarkerCounts[1];
+    mIconNums[2] = mMarkerCounts[2];
+    mIconNums[3] = mMarkerCounts[3];
+    mIconNums[4] = mMarkerCounts[4];
+    mIconNums[5] = mMarkerCounts[5];
+    mIconNums[6] = mMarkerCounts[6];
+    mIconNums[7] = mMarkerCounts[7];
+    mIconNums[8] = mMarkerCounts[8];
+    mIconNums[9] = mMarkerCounts[9];
+    mIconNums[10] = mMarkerCounts[10];
+    mIconNums[11] = 5;
+    mIconNums[12] = 5;
+    mIconNums[13] = 8;
+    mIconNums[14] = mMarkerCounts[14];
+    mIconNums[15] = mMarkerCounts[15];
+    mIconNums[16] = mMarkerCounts[16];
+    mIconNums[17] = mMarkerCounts[17];
+    mIconNums[18] = mMarkerCounts[18];
+    mIconNums[19] = mMarkerCounts[19];
+    mIconNums[20] = mMarkerCounts[20];
+    mIconNums[21] = mMarkerCounts[21];
+    mIconNums[22] = mMarkerCounts[22];
+    mIconNums[23] = mMarkerCounts[23];
+    mIconNums[24] = 70;
+    mIconNums[25] = mMarkerCounts[25];
+    mIconNums[26] = mMarkerCounts[26];
+    mIconNums[27] = 20;
+    mIconNums[28] = mMarkerCounts[28];
+    mIconNums[29] = mMarkerCounts[29];
+    mIconNums[30] = mMarkerCounts[30];
+    mIconNums[31] = mMarkerCounts[31];
+    mIconNums[32] = 9;
+    mIconNums[33] = 0;
+}
+
+// NON_MATCHING: the two passes over the icon counts are generated differently: this build merges
+// the skipped stamp/pin type test into a single bit test and fully unrolls the location icon
+// total without the array bounds check, while the original branches on each skipped type and
+// reloads every entry through the bounds check; the totals and buffer sizes are identical.
+void MapAppDataMgr::allocMapMarkerBuffers(sead::Heap* heap) {
+    s32 num = 0;
+    for (s32 i = 0; i < 34; ++i) {
+        if (i != 0x1c && i != 0x1d)
+            num += mMarkerCounts[i];
+    }
+    if (num > 0) {
+        mMarkers.allocBuffer(num, heap);
+        mVisibleMarkers.allocBuffer(num, heap);
+        mFocusedMarkers.allocBuffer(num, heap);
+        mChangedMarkers.allocBuffer(num, heap);
+    }
+
+    s32 num_location_markers = 0;
+    for (s32 i = 0; i < 0x12; ++i)
+        num_location_markers += mMarkerCounts[i];
+    if (num_location_markers > 0)
+        mLocationMarkers.allocBuffer(num_location_markers, heap);
+
+    if (mMarkerCounts[2] > 0)
+        mDungeonMarkers.allocBuffer(mMarkerCounts[2], heap);
+    if (mMarkerCounts[0x11] > 0)
+        mHeroDungeonMarkers.allocBuffer(mMarkerCounts[0x11], heap);
+    if (mMarkerCounts[3] > 0)
+        mTowerMarkers.allocBuffer(mMarkerCounts[3], heap);
+    if (mMarkerCounts[0x12] > 0)
+        mKorokMarkers.allocBuffer(mMarkerCounts[0x12], heap);
+    if (mMarkerCounts[0x16] > 0) {
+        mChallengeMarkers.allocBuffer(mMarkerCounts[0x16], heap);
+        mChallengeMarker = nullptr;
+    }
+    if (mMarkerCounts[0x17] > 0)
+        mPointGuideMarkers.allocBuffer(mMarkerCounts[0x17], heap);
+    if (mMarkerCounts[0x18] > 0)
+        mMapNameMarkers.allocBuffer(mMarkerCounts[0x18], heap);
+    if (mMarkerCounts[0x19] > 0)
+        mDeathPlaceMarkers.allocBuffer(mMarkerCounts[0x19], heap);
+
+    if (mMarkerCounts[0x1c] > 0) {
+        mMapStampMarkers.allocBuffer(mMarkerCounts[0x1c], heap);
+        mPlacedStampMarkers.allocBuffer(mMarkerCounts[0x1c], heap);
+    }
+    if (mMarkerCounts[0x1b] > 0) {
+        mGuardianMarkers.allocBuffer(mMarkerCounts[0x1b], heap);
+        mVisibleActorIcons.allocBuffer(mMarkerCounts[0x1b], heap);
+        mFocusedActorIcons.allocBuffer(mMarkerCounts[0x1b], heap);
+    }
+    if (mMarkerCounts[0x1d] > 0) {
+        mMapPinMarkers.allocBuffer(mMarkerCounts[0x1d], heap);
+        mPlacedPinMarkers.allocBuffer(mMarkerCounts[0x1d], heap);
+    }
+
+    const s32 num_placed = mMarkerCounts[0x1c] + mMarkerCounts[0x1d] + mMarkerCounts[0x1e];
+    if (num_placed > 0)
+        mPlacedMarkers.allocBuffer(num_placed, heap);
+}
+
+void MapAppDataMgr::assignMapStateStrings() {
+    mDemoStepNames.mNames[0].mName = "待ち";
+    mDemoStepNames.mNames[1].mName = "オープン前";
+    mDemoStepNames.mNames[2].mName = "光出現";
+    mDemoStepNames.mNames[3].mName = "光待ち";
+    mDemoStepNames.mNames[4].mName = "光消える";
+    mDemoStepNames.mNames[5].mName = "ズームイン";
+    mDemoStepNames.mNames[6].mName = "ガーディアン表示";
+    mDemoStepNames.mNames[7].mName = "マップ塔のワープを有効化";
+    mDemoStepNames.mNames[8].mName = "フローからのクローズ待ち";
+    mDemoStepNames.mNames[9].mName = "シーカーセンサーのダウンロード";
+    mDemoStepNames.mNames[10].mName = "シーカーセンサープラスのダウンロード";
+    mDemoStepNames.mNames[11].mName = "シーカーセンサーアイコンの移動中";
 }
 
 }  // namespace uking::ui
