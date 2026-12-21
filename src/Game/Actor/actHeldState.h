@@ -43,8 +43,11 @@ public:
     /// Set while the actor is thrown by the player; the "Lifted" AI forwards it to the
     /// "投擲" child as the "IsShootByPlayer" parameter.
     /* 0x128 */ bool mIsShootByPlayer{};
-    // 0x129: not modelled yet.
-    u8 _129[0x1c0 - 0x129];
+    /// Set while the carried throw target velocity is valid; read by
+    /// getCarriedThrowTargetImpl, the Thrown action and the carried-data helpers.
+    /* 0x129 */ bool mHasThrowTarget{};
+    // 0x12a: not modelled yet.
+    u8 _12a[0x1c0 - 0x12a];
     /// The carried actor's mass without the actor scale applied. CarriedDataConstraint records it
     /// the first time the actor is carried and reuses it afterwards, so that the scale is only
     /// ever undone once.

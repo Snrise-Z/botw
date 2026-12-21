@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionWaitUntilMapOpenDemoEnd.h"
 
+#include "Game/UI/uiUtils.h"
+
 namespace uking::action {
 
 WaitUntilMapOpenDemoEnd::WaitUntilMapOpenDemoEnd(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +23,16 @@ void WaitUntilMapOpenDemoEnd::leave_() {
 void WaitUntilMapOpenDemoEnd::loadParams_() {}
 
 void WaitUntilMapOpenDemoEnd::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished())
+        return;
+    if (isFailed())
+        return;
+
+    if (!ui::isMapOpenDemoFinished())
+        return;
+
+    setFinished();
+    mFlags.set(Flag::Changeable);
 }
 
 }  // namespace uking::action

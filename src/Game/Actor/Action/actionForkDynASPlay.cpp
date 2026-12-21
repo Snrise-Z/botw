@@ -4,7 +4,11 @@ namespace uking::action {
 
 ForkDynASPlay::ForkDynASPlay(const InitArg& arg) : ForkASPlayBase(arg) {}
 
-ForkDynASPlay::~ForkDynASPlay() = default;
+// The SafeString member is destroyed explicitly so that the class vtable is materialised before
+// the base destructor runs, matching the original; its destructor is otherwise a no-op.
+ForkDynASPlay::~ForkDynASPlay() {
+    mDynASKey_d.~SafeStringBase();
+}
 
 bool ForkDynASPlay::init_(sead::Heap* heap) {
     return ForkASPlayBase::init_(heap);
@@ -21,6 +25,10 @@ void ForkDynASPlay::leave_() {
 void ForkDynASPlay::loadParams_() {
     ForkASPlayBase::loadParams_();
     getDynamicParam(&mDynASKey_d, "DynASKey");
+}
+
+const char* ForkDynASPlay::getASName() {
+    return mDynASKey_d.cstr();
 }
 
 void ForkDynASPlay::calc_() {

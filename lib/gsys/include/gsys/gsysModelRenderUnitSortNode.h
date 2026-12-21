@@ -10,6 +10,14 @@ namespace gsys {
 /// sorted by.
 class ModelRenderUnitSortNode {
 public:
+    /// Bits of mFlags: the render flags of the queued shape, with bits 0-3 replaced by the
+    /// cascades of the dynamic depth shadow the shape is inside of.
+    enum Flag : u32 {
+        /// The shape casts the static depth shadow.
+        Flag_CastsStaticDepthShadow = 1 << 4,
+        /// The shape casts the dynamic depth shadow of the view.
+        Flag_CastsDepthShadow = 1 << 5,
+    };
     /// Bit 7 of mRenderStateBit marks an entry as drawn.
     enum RenderStateFlag {
         RenderStateFlag_Drawn = 1 << 7,

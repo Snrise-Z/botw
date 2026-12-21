@@ -1,14 +1,25 @@
 #include <gsys/gsysModelSceneShadow.h>
 
 #include <basis/seadNew.h>
+#include <common/aglTextureData.h>
+#include <gfx/seadCamera.h>
+#include <gfx/seadProjection.h>
 #include <heap/seadHeap.h>
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 
+#include <gsys/gsysMaskedLight.h>
+#include <gsys/gsysModelDrawObj.h>
+#include <gsys/gsysModelRenderQueue.h>
+#include <gsys/gsysModelRenderUnitSortNode.h>
 #include <gsys/gsysModelSceneConfig.h>
+#include <gsys/gsysModelSceneContext.h>
 #include <gsys/gsysModelSceneEnv.h>
+#include <gsys/gsysModelUnit.h>
+#include <gsys/gsysModelUnitDrawArray.h>
 #include <gsys/gsysORUtil.h>
+#include "KingSystem/Graphics/gsysLayer3D.h"
 
 namespace gsys {
 
@@ -260,7 +271,7 @@ void ModelSceneShadow::initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_
         arg.mShadowMapFormat = mConfig->getStaticDepthShadowDepthShadowMapFormat();
         mStaticDepthShadow.initialize(arg, heap);
 
-        mFlags |= 1;
+        mFlags |= Flag_StaticDepthShadowCreated;
         mStaticDepthShadowTexturePage.setUp(1, sead::SafeString("gsysStaticDepthShadow"), heap);
     }
 
@@ -323,6 +334,257 @@ void ModelSceneShadow::initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_
     }
 
     reset();
+}
+
+// NON_MATCHING: the cascade mask and the depth shadow lookup are allocated to different registers;
+// the logic is identical.
+int ModelSceneShadow::checkInsideAndUpdateBounding(int view_index,
+                                                   const sead::Sphere<sead::Vector3f>& bound,
+                                                   int lod, float distance, u32 cascade) {
+    agl::sdw::DepthShadow& depth_shadow = mDepthShadowInfo.getDepthShadow(view_index);
+
+    // The cascades the bound cannot be inside of are handed to the depth shadow as already
+    // checked: the cascades that are not part of the mask and the cascades that are further away
+    // than their threshold.
+    sead::BitFlag<u32> flag(~cascade);
+    for (s32 i = 0; i < DepthShadowInfo::cMaxCascadeNum; ++i) {
+        if (flag.isOffBit(i) && distance < mConfig->getDepthShadowRefValueThreshold(i))
+            flag.setBit(i);
+    }
+
+    return (depth_shadow.*depth_shadow.mpCheckBoundingSphere)(bound, lod, flag);
+}
+
+// NON_MATCHING: the cascade mask and the depth shadow lookup are allocated to different registers;
+// the logic is identical.
+int ModelSceneShadow::checkInsideAndUpdateBounding(int view_index, const sead::BoundBox3f& bound,
+                                                   int lod, float distance, u32 cascade) {
+    agl::sdw::DepthShadow& depth_shadow = mDepthShadowInfo.getDepthShadow(view_index);
+
+    // The cascades the bound cannot be inside of are handed to the depth shadow as already
+    // checked: the cascades that are not part of the mask and the cascades that are further away
+    // than their threshold.
+    sead::BitFlag<u32> flag(~cascade);
+    for (s32 i = 0; i < DepthShadowInfo::cMaxCascadeNum; ++i) {
+        if (flag.isOffBit(i) && distance < mConfig->getDepthShadowRefValueThreshold(i))
+            flag.setBit(i);
+    }
+
+    return (depth_shadow.*depth_shadow.mpCheckBoundingBox)(bound, lod, flag);
+}
+
+// NON_MATCHING: the floats of the clip plane are loaded as word pairs and moved into floating
+// point registers instead of being loaded directly, and the stack slots of the frame differ; the
+// logic is identical.
+void ModelSceneShadow::updateDepthShadowMatrix_(
+    agl::sdw::DepthShadow* depth_shadow, int index,
+    const sead::UnsafeArray<ModelRenderQueue, 5>& queues, bool param,
+    const sead::Matrix34f& view_matrix, const sead::Matrix44f& projection_matrix) {
+    depth_shadow->updateSceneMatrix(view_matrix, projection_matrix);
+
+    for (s32 i = 0; i < ModelSceneConfig::cDepthShadowClipPlaneNum; ++i) {
+        if ((mConfig->getDepthShadowClipPlaneEnable() & (1 << i)) == 0)
+            continue;
+
+        const sead::Vector4f& clip = mConfig->getDepthShadowClipPlane(i);
+        sead::Plane3f plane(sead::Vector3f(clip.x, clip.y, clip.z), clip.w);
+        plane.mNormal.normalize();
+        depth_shadow->clipByPlane(plane);
+    }
+
+    for (s32 i = 0; i < mClipPlaneNum; ++i) {
+        const ClipPlane& clip_plane = getClipPlane(i);
+        if (clip_plane.mEnabled)
+            depth_shadow->clipByPlane(clip_plane.mPlane);
+    }
+
+    depth_shadow->updatePlaneClipInfo();
+
+    depth_shadow->mBoundingCalcType.ref() = mConfig->isDepthShadowCheckOnly() ? 2 : 1;
+    depth_shadow->updateShadowMatrix();
+}
+
+// NON_MATCHING: the corners of the bounds stay in vector registers instead of the stack slots the
+// original spills them to, the queue pointers are loaded in a different order and the bounds of
+// the draw objects are expanded in a different loop layout; the logic is identical.
+void ModelSceneShadow::calcViewStaticDepthShadow_(ModelSceneContext* context) {
+    if ((mFlags & Flag_StaticDepthShadowEnabled) != 0) {
+        mStaticDepthShadow.mIsEnable = true;
+    } else if (!mStaticDepthShadow.mIsEnable && !mStaticDepthShadow.mIsEnableAlways) {
+        return;
+    }
+
+    if (mStaticDepthShadowLight != nullptr)
+        mStaticDepthShadow.mLightDir =
+            mStaticDepthShadowLight->getBacksideDirection(context->mViewIndex);
+
+    mStaticDepthShadowBounds.setUndef();
+
+    // The static depth shadow covers the shadow casters that are queued for the translucent z
+    // pre-pass of the view.
+    const ModelRenderQueue& queue =
+        (*context->mRenderQueues)[static_cast<s32>(ModelSceneContext::QueueType::XluZPrePass)];
+    const s32 unit_num = queue.mUnitNum;
+    if (unit_num < 1)
+        return;
+
+    for (s32 i = 0; i < unit_num; ++i) {
+        const ModelRenderUnitSortNode* node = queue.mUnits[i];
+        if ((node->mFlags & ModelRenderUnitSortNode::Flag_CastsStaticDepthShadow) == 0)
+            continue;
+
+        ModelRenderUnit* unit = node->mUnit;
+        ModelUnitDrawArray* draw_array = unit->getModelUnit()->getDrawArray();
+        if (draw_array != nullptr) {
+            const s32 draw_obj_num = draw_array->getSize();
+            if (draw_obj_num < 1)
+                continue;
+
+            const ModelDrawObj* const* draw_objs =
+                static_cast<const ModelDrawObj* const*>(draw_array->mDrawData);
+            for (s32 j = 0; j < draw_obj_num; ++j) {
+                const sead::Sphere<sead::Vector3f>& bound = draw_objs[j]->mOcclusionQuery.mSphere;
+                const sead::Vector3f& center = bound.getCenter();
+                const f32 radius = bound.getRadius();
+                expandStaticDepthShadowBounds_(
+                    sead::Vector3f(center.x - radius, center.y - radius, center.z - radius),
+                    sead::Vector3f(center.x + radius, center.y + radius, center.z + radius));
+            }
+        } else {
+            const s32 sub_mesh_num = unit->getSubMeshNum(0);
+            if (sub_mesh_num > 1) {
+                sead::BoundBox3f aabb;
+                for (s32 j = 0; j < sub_mesh_num; ++j) {
+                    if (!unit->getSubMeshBoundAABB(0, j, &aabb))
+                        continue;
+
+                    expandStaticDepthShadowBounds_(aabb.mMin, aabb.mMax);
+                }
+            } else {
+                sead::Sphere<sead::Vector3f> bound(sead::Vector3f::zero, 0.0f);
+                unit->getBoundSphere(&bound);
+                const sead::Vector3f& center = bound.getCenter();
+                const f32 radius = bound.getRadius();
+                expandStaticDepthShadowBounds_(
+                    sead::Vector3f(center.x - radius, center.y - radius, center.z - radius),
+                    sead::Vector3f(center.x + radius, center.y + radius, center.z + radius));
+            }
+        }
+    }
+
+    if (mStaticDepthShadowBounds.isUndef())
+        return;
+
+    mStaticDepthShadow.mShadowBox = mStaticDepthShadowBounds;
+    mStaticDepthShadow.updateShadowMatrix();
+
+    // The static depth shadow draws with the camera and the projection it built into its own view.
+    context->calcView(7, mStaticDepthShadow.mCamera.getMatrix(), mStaticDepthShadow.mProjection,
+                      mStaticDepthShadow.mCamera.getMatrix());
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ: the address of the masked
+// light shadow is recomputed for each of its fields instead of being kept, and the loads of the
+// light matrices and the display type are scheduled around the early out differently; the logic
+// is identical.
+void ModelSceneShadow::calcViewMaskedLightShadow(ModelSceneContext* context) {
+    const s8 display_type = context->mLayer->mDisplayType;
+    const s32 param_index = static_cast<u8>(display_type) < 2 ? display_type : 0;
+
+    if (mMaskedLightShadowNum < 1)
+        return;
+
+    const ModelSceneConfig::DepthShadowParam& param = mConfig->getDepthShadowParam(param_index);
+    const u8 view_index = context->mViewIndex;
+    const s32 view_mask = 1 << view_index;
+
+    for (s32 i = 0; i < mMaskedLightShadowNum; ++i) {
+        MaskedLightShadow& shadow = getMaskedLightShadow(i);
+        const MaskedLight* light = shadow.mLight;
+        if (light == nullptr)
+            continue;
+
+        if ((light->mEnableShadowCtx.ref() & view_mask) <= 0)
+            continue;
+
+        sead::Matrix34f light_view;
+        light->getLightViewMtx(&light_view);
+        if (shadow.mIsLightViewOverride) {
+            sead::Matrix34f rot;
+            rot.makeRT(shadow.mLightViewRotate, shadow.mLightViewTrans);
+            light_view.setMul(rot, light_view);
+        }
+
+        sead::Matrix44f light_projection;
+        if (shadow.mIsLightProjOverride) {
+            sead::PerspectiveProjection projection(shadow.mLightProjNear, shadow.mLightProjFar,
+                                                   shadow.mLightProjFovy, shadow.mLightProjAspect);
+            light_projection = projection.getProjectionMatrix();
+        } else {
+            light->getLightProjectionMtx(&light_projection);
+        }
+
+        agl::sdw::DepthShadow& depth_shadow = shadow.getDepthShadow(view_index);
+        depth_shadow.mShadowMap.mEnableHiZ = mConfig->isDepthShadowEnableHiZ();
+        depth_shadow.mIsDirectional = false;
+        depth_shadow.mLightMatrix.update(light_view, light_projection);
+
+        depth_shadow.mDepthClamp.ref() = light->mIsEnableShadowDepthClamp.ref();
+
+        agl::sdw::DepthShadowUnit& unit = depth_shadow.getUnit(0);
+        unit.mMatrixCalcType.ref() = param.use_uniform_mtx.ref() ? 2 : 0;
+        depth_shadow.mCascadeNear.ref()[0] = param.near[0].ref();
+        depth_shadow.mCascadeNear.ref()[depth_shadow.mCascadeNum.ref()] = param.far.ref();
+
+        sead::Camera* camera;
+        if ((mFlags & Flag_UseRenderCamera) != 0)
+            camera = context->mLayer->mRenderCamera != nullptr ? context->mLayer->mRenderCamera :
+                                                                 &agl::lyr::Layer::sDefaultCamera;
+        else
+            camera = context->mLayer->getRenderCamera();
+
+        updateDepthShadowMatrix_(&depth_shadow, view_index, *context->mRenderQueues, false,
+                                 camera->getMatrix(),
+                                 context->mViews[0].mCulling.mProjectionMatrix);
+
+        sead::DirectCamera& direct_camera = shadow.getCamera(view_index);
+        direct_camera.setMatrix(unit.mViewMatrix);
+        direct_camera.updateViewMatrix();
+
+        sead::DirectProjection& direct_projection = shadow.getProjection(view_index);
+        direct_projection.setProjectionMatrix(unit.mProjectionMatrix,
+                                              sead::Graphics::cDevicePosture_Same);
+
+        context->calcView(i + 8, direct_camera.getMatrix(), direct_projection,
+                          direct_camera.getMatrix());
+
+        light->setShadowMap(view_index, depth_shadow.mShadowMap.mpCurrentSampler,
+                            unit.mShadowProjMatrix);
+    }
+}
+
+// NON_MATCHING: the loads of the view frustum, the shadow mask and the view index are scheduled
+// differently around the call; the logic is identical.
+void ModelSceneShadow::calcViewGPU(const ModelSceneContext& context) {
+    if (mShadowMask == nullptr)
+        return;
+
+    if (!mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowMask))
+        return;
+
+    if ((mShadowMask->mCalcFlags & agl::sdw::ShadowMask::CalcFlag_Enable) == 0)
+        return;
+
+    const agl::TextureData* depth_target = context.mFrameBuffer->getRenderTargetDepth();
+    const s32 width = sead::Mathi::max(static_cast<s32>(depth_target->getWidth()), 1);
+    const s32 min_height = depth_target->getMinHeight_();
+    const s32 height = sead::Mathi::max(min_height, static_cast<s32>(depth_target->getHeight()));
+
+    const ModelRenderContext::View& view = *context.mViews;
+    mShadowMask->calcGPU(context.mViewIndex, view.mCulling.mViewMatrix,
+                         view.mCulling.mProjectionMatrix, view.mCulling.mNearDistance,
+                         view.mCulling.mFarDistance, view.mCulling.mTanHalfFovy,
+                         view.mCulling.mAspect, width, height);
 }
 
 }  // namespace gsys

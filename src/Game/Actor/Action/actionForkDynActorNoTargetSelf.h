@@ -19,7 +19,8 @@ public:
 protected:
     void calc_() override;
 
-    /// The body (0x710014d574) has not been decompiled yet; only its signature is known.
+    /// Returns whether the action should end: it ends once the target actor is no longer a valid
+    /// enemy target.
     bool shouldEnd() override;
 
     // dynamic_param at offset 0x30

@@ -39,6 +39,9 @@ public:
     /// Returns whether the enemy is dead.
     /// The body (0x7100387fa4) has not been decompiled yet; only its signature is known.
     virtual bool isDead();
+    /// Returns whether the enemy should die.
+    /// The body (0x7100387fe4) has not been decompiled yet; only its signature is known.
+    virtual bool shouldDie();
 
 protected:
     // static_param at offset 0x38

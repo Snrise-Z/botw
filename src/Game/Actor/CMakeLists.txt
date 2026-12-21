@@ -100,6 +100,8 @@ target_sources(uking PRIVATE
   actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actGuardianLeggedMoveController.cpp
+  actGuardianLeggedMoveController.h
   actGuardianMoveBase.h
   actGuardianMoveDirCalc.h
   actHeldState.h

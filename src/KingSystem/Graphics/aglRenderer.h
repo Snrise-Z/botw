@@ -214,6 +214,8 @@ public:
     u8 _4df[0x4f0 - 0x4df];    // 0x4df: tail padding
 
 private:
+    friend class Layer;
+
     void lockLayerList_();
     void unlockLayerList_();
 };

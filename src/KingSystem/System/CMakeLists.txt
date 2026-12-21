@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
     GameController.h
     GameToolBase.cpp
     PerformanceMgrNx.h
+    RegisterId.cpp
+    RegisterId.h
     StatisticsMgr.cpp
     StatisticsMgr.h
     SystemState.h
@@ -23,6 +25,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiAlignPane.h
     UI/euiAnimator.cpp
+    UI/euiAnimatorSet.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
     UI/euiBoxCursorControl.cpp
@@ -212,6 +215,7 @@ target_sources(uking PRIVATE
     OverlayArena.h
     OverlayArenaSystem.cpp
     OverlayArenaSystem.h
+    OverlayArenaSystemS1.cpp
     OverlayArenaSystemS1.h
     OverlayArenaSystemS2.h
     Patrol.cpp
@@ -274,4 +278,6 @@ target_sources(uking PRIVATE
     VFRValue.h
     Vibration.cpp
     Vibration.h
+    Worker.cpp
+    Worker.h
 )

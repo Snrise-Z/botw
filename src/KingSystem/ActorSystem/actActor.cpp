@@ -218,6 +218,10 @@ chm::Object* Actor::getChemicalObject(s32 index) {
     return mChemical ? mChemical->getStuff(index) : nullptr;
 }
 
+chm::Object* Actor::getChemicalObject(const sead::SafeString& name) {
+    return mChemical ? mChemical->getStuff(name) : nullptr;
+}
+
 void Actor::onMtxUpdated() {}
 
 void Actor::resetMubinBymlIter() {
