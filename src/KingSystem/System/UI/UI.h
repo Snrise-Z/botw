@@ -52,6 +52,10 @@ public:
     /// Returns whether the message dialog screen the NPCs talk through is currently open.
     /// The body (0x71010a5888) has not been decompiled yet; only its signature is known.
     bool isMessageDialogOpen() const;
+    /// Returns whether the message dialog screen is showing its message and waiting for the
+    /// player to answer.
+    /// The body (0x71010a5c68) has not been decompiled yet; only its signature is known.
+    bool isMessageDialogWaitingForInput() const;
     /// Closes the message dialog screen, unless it is being shown for another actor than
     /// @a actor. A null @a actor closes the dialog unconditionally.
     /// The body (0x71010a6b98) has not been decompiled yet; only its signature is known.

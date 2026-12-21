@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionWaitForStaminaUpDemoEnd.h"
 
+#include "Game/Actor/Player/actPlayerInfo.h"
+
 namespace uking::action {
 
 WaitForStaminaUpDemoEnd::WaitForStaminaUpDemoEnd(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +23,13 @@ void WaitForStaminaUpDemoEnd::leave_() {
 void WaitForStaminaUpDemoEnd::loadParams_() {}
 
 void WaitForStaminaUpDemoEnd::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished())
+        return;
+    if (isFailed())
+        return;
+
+    if (act::isGaugeUpDemoFinishedMaybe())
+        setFinished();
 }
 
 }  // namespace uking::action
