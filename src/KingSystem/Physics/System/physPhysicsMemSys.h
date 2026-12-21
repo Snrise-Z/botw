@@ -14,7 +14,7 @@ class PhysicsMemSys {
 public:
     static PhysicsMemSys* instance() { return sInstance; }
 
-    void runJobsMaybe(const sead::SafeString& name);
+    bool runJobsMaybe(const sead::SafeString& name);
     void destroyThread(sead::Thread* thread, bool x);
 
 private:

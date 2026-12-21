@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <gfx/seadViewport.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadMatrix.h>
@@ -9,6 +10,7 @@
 
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelRenderContext.h"
+#include "gsys/gsysModelRenderQueue.h"
 
 namespace sead {
 class Heap;
@@ -123,6 +125,7 @@ protected:
     friend class ModelScene;
     friend class ModelSceneFx;
     friend class ModelSceneGI;
+    friend class ModelSceneShadow;
     friend class ParticleMgr;
 
     /// Rendering flags; see Flag.
@@ -137,12 +140,12 @@ protected:
     /// The particle draw argument of this context.
     ParticleDrawArg* mParticleDrawArg;  // 0x3a0
     u64 mField3a8;                      // 0x3a8 (zero-initialized, not otherwise used yet)
-    /// The render queues of this context.
-    ModelRenderQueue* mRenderQueues;  // 0x3b0
-    f32 mField3b8;                    // 0x3b8
-    f32 mField3bc;                    // 0x3bc
-    f32 mField3c0;                    // 0x3c0
-    f32 mField3c4;                    // 0x3c4
+    /// The render queues of this context, indexed by QueueType.
+    sead::UnsafeArray<ModelRenderQueue, 5>* mRenderQueues;  // 0x3b0
+    f32 mField3b8;                                          // 0x3b8
+    f32 mField3bc;                                          // 0x3bc
+    f32 mField3c0;                                          // 0x3c0
+    f32 mField3c4;                                          // 0x3c4
     /// The pass texture bits the drawn models of the view need; see RenderFlag.
     u32 mRenderFlags;        // 0x3c8
     u8 _3cc[0x3d0 - 0x3cc];  // 0x3cc

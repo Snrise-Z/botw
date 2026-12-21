@@ -28,6 +28,10 @@ public:
     bool tryStartGlobalNoAtkTime();
     void resetAttackIntervalTimer();
 
+    /// Returns whether the actor's enemy target is currently in a large-damage state.
+    /// The body (0x7100381e7c) has not been decompiled yet; only its signature is known.
+    bool isTargetInLargeDamage();
+
     /// Resets the actor's global no-attack timer to @a seconds. Negative values are ignored.
     void setAttackInterval(s32 seconds);
 

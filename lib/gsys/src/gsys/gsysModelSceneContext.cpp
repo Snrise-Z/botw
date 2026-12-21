@@ -125,20 +125,20 @@ void ModelSceneContext::calc(bool enable_shader_clear, [[maybe_unused]] bool par
     }
 }
 
+const ModelRenderQueue& ModelSceneContext::getRenderQueue(QueueType type) const {
+    return (*mRenderQueues)[static_cast<s32>(type)];
+}
+
 bool ModelSceneContext::isQueueMaskValid(QueueType type, const sead::BitFlag<u32>& mask) const {
     if (mRenderQueues == nullptr)
         return false;
 
-    const ModelRenderQueue& queue = mRenderQueues[static_cast<s32>(type)];
+    const ModelRenderQueue& queue = (*mRenderQueues)[static_cast<s32>(type)];
     if (queue.mUnitNum < 1)
         return false;
 
     u32 maskBits = mask.getDirect();
     return (queue.mFlags & maskBits) != 0;
-}
-
-const ModelRenderQueue& ModelSceneContext::getRenderQueue(QueueType type) const {
-    return mRenderQueues[static_cast<s32>(type)];
 }
 
 void ModelSceneContext::drawQueue(agl::DrawContext* draw_context,

@@ -20,7 +20,12 @@ public:
 private:
     /* 0x83c */ u16 _83c = 0;
     /* 0x83e */ u8 _83e = 0;
-    /* 0x840 */ BaseProcLink _840;
+
+public:
+    /// The actor that this optional weapon is attached to; used as its model bind parent.
+    /* 0x840 */ BaseProcLink mParentLink;
+
+private:
     /* 0x850 */ BaseProcLink _850;
     /* 0x860 */ sead::FixedSafeString<32> _860;
     /* 0x898 */ sead::CriticalSection _898;
