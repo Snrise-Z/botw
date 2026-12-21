@@ -22,5 +22,6 @@ protected:
     // static_param at offset 0x48
     const int* mResetCondition_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkTimerForceResetCondition, 0x50);
 
 }  // namespace uking::action
