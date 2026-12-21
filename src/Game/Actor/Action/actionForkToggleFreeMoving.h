@@ -18,10 +18,14 @@ public:
 protected:
     void calc_() override;
 
+    /// Enables or disables free moving (no gravity, hovering character controller).
+    void setFreeMoving(bool enabled);
+
     // static_param at offset 0x20
     const int* mEnterChoice_s{};
     // static_param at offset 0x28
     const int* mLeaveChoice_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkToggleFreeMoving, 0x30);
 
 }  // namespace uking::action
