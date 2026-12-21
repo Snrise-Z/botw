@@ -17,6 +17,10 @@ public:
     ~RopeBase() override;
 
     void enableContactLayer(phys::ContactLayer layer);
+    /// Enables every contact layer on all of the rope's rigid bodies.
+    void enableAllContactLayers();
+    /// Stops the rope from updating its state based on how far it has been stretched.
+    void disableStretchCheck() { mChecksStretch = false; }
 
     void actorHpStuff() override;
 
@@ -71,7 +75,14 @@ private:
     // 0x970
     bool mIsBurntOut;
     // 0x971
-    u8 _971[0x5f];
+    u8 _971[0x19];
+    /// Cleared by the rope itself once it has been stretched far enough, and by the actors that
+    /// take over the rope (a balloon or the wakeboard). While set, the rope updates its state
+    /// based on how far it has been stretched.
+    // 0x98a
+    bool mChecksStretch;
+    // 0x98b
+    u8 _98b[0x45];
     // 0x9d0
     BaseProcHandle mHandle;
     // 0x9e0
