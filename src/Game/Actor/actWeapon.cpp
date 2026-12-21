@@ -909,10 +909,10 @@ void Weapon::emitAttackSLink(const sead::SafeString& action_name) {
     ksys::snd::SoundMgr::instance()->registerHandle(handle_to_register);
 }
 
-// NON_MATCHING: the logic is identical; only code generation differs. The compiler tests the
-// attack flag bit with a shift-and-test instead of a bit-field extract, devirtualises the
-// resetPayload() calls, and schedules the independent setup blocks (chemical state, attack info,
-// attack event selection, arrow receiver, model options) differently.
+// NON_MATCHING: the logic is identical; only code generation differs. The compiler schedules the
+// independent setup blocks (chemical state, attack info, attack event selection, arrow receiver,
+// model options) in a different order, tests the attack flag bit with a shift-and-test instead of
+// a bit-field extract, and devirtualises the resetPayload() calls.
 void Weapon::postSensorCalc() {
     if (mHolderDeleted)
         return;
@@ -939,10 +939,11 @@ void Weapon::postSensorCalc() {
                         static_cast<void>(dmg->getDamageSourceProcLink()->hasProc());
                     }
                 }
-                ksys::act::ActorLinkConstDataAccess accessor;
-                ksys::act::acquireActor(&mParentLink, &accessor);
-                addChemicalPairs(accessor, chem, 4);
             }
+
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(&mParentLink, &accessor);
+            addChemicalPairs(accessor, chem, 4);
         }
 
         if (isParentPlayer() && chem->mElementState == ksys::act::ElementState::Burning &&

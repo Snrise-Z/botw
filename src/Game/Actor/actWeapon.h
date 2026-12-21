@@ -277,7 +277,7 @@ public:
     /// Emits the attack SLink event that corresponds to @a action_name, or nothing if the
     /// weapon's parent is not the player.
     void emitAttackSLink(const sead::SafeString& action_name);
-    /// Updates the attack SLink event and then refreshes the weapon's effects.
+    /// Updates the weapon's speed XLink property and then refreshes the weapon's effects.
     void refreshEffects() override;
     /// Adds the weapon's AddLife modifier to the actor's max HP.
     s32 getMaxHp() override;
