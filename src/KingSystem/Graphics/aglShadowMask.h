@@ -19,6 +19,10 @@ namespace sead {
 class Heap;
 }
 
+namespace gsys {
+class ModelSceneShadow;
+}
+
 namespace agl {
 class DrawContext;
 class ShaderProgram;
@@ -77,7 +81,17 @@ public:
     /// Flags selecting the shadow mask pass; bit 0 enables it and bits 1-2 select the variant.
     u32 getFlags() const { return mFlags; }
 
+    /// Bits of mCalcFlags.
+    enum CalcFlag : u32 {
+        /// The mask is calculated and drawn.
+        CalcFlag_Enable = 1 << 0,
+        /// Depth testing is disabled while the mask is drawn.
+        CalcFlag_DisableDepthTest = 1 << 1,
+    };
+
 private:
+    friend class gsys::ModelSceneShadow;
+
     void calcGPU(s32 context_index, const sead::Matrix34f& mtx34, const sead::Matrix44f& mtx44,
                  f32 near, f32 far, f32 tan_half_fovy, f32 aspect, s32 width, s32 height) const;
     void calcGPUSphere(s32 index, const Context& context, const sead::Matrix34f& mtx34,

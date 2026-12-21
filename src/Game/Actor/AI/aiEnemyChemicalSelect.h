@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace ksys::act {
+class Chemical;
+}
+
 namespace uking::ai {
 
 class EnemyChemicalSelect : public ksys::act::ai::Ai {
@@ -15,11 +19,19 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsCheckActive_s{};
     // static_param at offset 0x40
     sead::SafeString mChmObjName_s{};
+    /// The chemical object this select uses; resolved from mChmObjName_s in init_.
+    ksys::act::Chemical* mChemical{};  // 0x50
 };
+KSYS_CHECK_SIZE_NX150(EnemyChemicalSelect, 0x58);
 
 }  // namespace uking::ai

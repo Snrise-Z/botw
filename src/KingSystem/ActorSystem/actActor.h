@@ -628,6 +628,8 @@ public:
     world::ActorWorldInfo* getWorldInfo() const { return mWorldInfo; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
+    /// Returns the chemical object with the given name, or null if there is no such object.
+    chm::Object* getChemicalObject(const sead::SafeString& name);
     virtual PlayerArmors* getArmors();
     /// Returns the actor's held (carried) state, or null for actors that cannot be held.
     /// `uking::act::HeldState` is not modelled yet; only the pointer to it is used so far.
