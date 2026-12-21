@@ -38,6 +38,13 @@ public:
 
     /// Returns the animal type of the horse referenced by the accessor (1 if there is no horse).
     static s32 getRiddenAnimalType(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns this horse's ridden animal type (1 if there is none).
+    s32 getRiddenAnimalType();
+
+    /// Returns the amiibo uid hash the horse referenced by the accessor was registered with, or
+    /// the empty string if there is none.
+    static const sead::SafeString&
+    getAmiiboUidHash(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns the familiarity of the horse referenced by the accessor.
     static f32 getFamiliarityMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);

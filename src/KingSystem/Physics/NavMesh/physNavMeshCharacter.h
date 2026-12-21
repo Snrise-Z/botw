@@ -165,6 +165,12 @@ public:
         mCS.unlock();
     }
 
+    /// Sets the velocity the character should move with and requests that it be applied.
+    /// NaN values are ignored.
+    void setDesiredVelocity(const sead::Vector3f& velocity);
+    /// Clears the velocity requested by setDesiredVelocity and restores the goal-based movement.
+    void clearDesiredVelocity();
+
     /// Resets the search goal, result and target positions.
     void resetSearchPositions() {
         mCS.lock();
@@ -221,7 +227,9 @@ public:
     sead::Vector3f mSearchResultPos;  // 0x1a0
     /// The position the character should move to, as resolved by the last nav mesh search.
     sead::Vector3f mSearchTargetPos;  // 0x1ac
-    u8 _1b8[0x1d8 - 0x1b8];           // 0x1b8
+    /// The velocity the character should move with, set by setDesiredVelocity.
+    sead::Vector3f mDesiredVelocity;  // 0x1b8
+    u8 _1c4[0x1d8 - 0x1c4];           // 0x1c4
     /// The type of the animal the character belongs to.
     u8 mCharacterType;        // 0x1d8
     u8 _1d9[0x1db - 0x1d9];   // 0x1d9

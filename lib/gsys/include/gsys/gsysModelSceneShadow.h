@@ -2,8 +2,10 @@
 
 #include <basis/seadTypes.h>
 #include <environment/aglEnvObj.h>
+#include <environment/aglLight.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>
+#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadPlane3.h>
 #include <math/seadQuat.h>
@@ -14,13 +16,13 @@
 #include <utility/aglParameterIO.h>
 #include <utility/aglParameterObj.h>
 
+#include <sdw/aglShadowPrePass.h>
+#include <sdw/aglStaticDepthShadow.h>
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglDepthShadow.h"
 #include "KingSystem/Graphics/aglProjectionShadow.h"
 #include "KingSystem/Graphics/aglSSAO.h"
 #include "KingSystem/Graphics/aglShadowMask.h"
-#include <sdw/aglShadowPrePass.h>
-#include "KingSystem/Graphics/aglStaticDepthShadow.h"
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
 
@@ -233,22 +235,29 @@ private:
     agl::sdw::ShadowPrePass* mShadowPrePass;  // 0x438
     u32 _440;                                 // 0x440
     /// Layout flags; bit 0 marks the static depth shadow as set up.
-    u16 mFlags;                                                // 0x444
-    u16 _446;                                                  // 0x446
-    const ModelSceneEnv* mEnv;                                 // 0x448
-    DepthShadowInfo mDepthShadowInfo;                          // 0x450
-    u32 mDepthShadowCascadeMask;                               // 0x558
-    u32 _55c;                                                  // 0x55c
-    s32 mCascadeParamNum;                                      // 0x560
-    CascadeParam* mCascadeParams;                              // 0x568
-    agl::sdw::StaticDepthShadow mStaticDepthShadow;            // 0x570
-    agl::utl::DebugTexturePage mStaticDepthShadowTexturePage;  // 0x1558
-    s32 mProjectionShadowNum;                                  // 0x1798
-    ProjectionShadowInfo* mProjectionShadows;                  // 0x17a0
-    s32 mMaskedLightShadowNum;                                 // 0x17a8
-    MaskedLightShadow* mMaskedLightShadows;                    // 0x17b0
-    s32 mClipPlaneNum;                                         // 0x17b8
-    ClipPlane* mClipPlanes;                                    // 0x17c0
+    u16 mFlags;                                      // 0x444
+    u16 _446;                                        // 0x446
+    const ModelSceneEnv* mEnv;                       // 0x448
+    DepthShadowInfo mDepthShadowInfo;                // 0x450
+    u32 mDepthShadowCascadeMask;                     // 0x558
+    u32 _55c;                                        // 0x55c
+    s32 mCascadeParamNum;                            // 0x560
+    CascadeParam* mCascadeParams;                    // 0x568
+    agl::sdw::StaticDepthShadow mStaticDepthShadow;  // 0x570
+    /// The bounds of the shadow casters the static depth shadow covers.
+    sead::BoundBox3f mStaticDepthShadowBounds;  // 0x14b8
+    /// The parameter object and the light name of the static depth shadow.
+    agl::utl::IParameterObj mStaticDepthShadowParamObj;                          // 0x14d0
+    agl::utl::Parameter<sead::FixedSafeString<32>> mStaticDepthShadowLightName;  // 0x1500
+    /// The light the static depth shadow belongs to, resolved from its name.
+    const agl::env::DirectionalLight* mStaticDepthShadowLight;  // 0x1550
+    agl::utl::DebugTexturePage mStaticDepthShadowTexturePage;   // 0x1558
+    s32 mProjectionShadowNum;                                   // 0x1798
+    ProjectionShadowInfo* mProjectionShadows;                   // 0x17a0
+    s32 mMaskedLightShadowNum;                                  // 0x17a8
+    MaskedLightShadow* mMaskedLightShadows;                     // 0x17b0
+    s32 mClipPlaneNum;                                          // 0x17b8
+    ClipPlane* mClipPlanes;                                     // 0x17c0
 };
 
 }  // namespace gsys

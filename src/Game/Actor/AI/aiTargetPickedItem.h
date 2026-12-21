@@ -11,12 +11,17 @@ public:
     explicit TargetPickedItem(const InitArg& arg);
     ~TargetPickedItem() override;
 
+    bool isChangeable() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void changeToNormalChild() override;
+
     // dynamic_param at offset 0xe8
     sead::Vector3f* mTargetPos_d{};
 };
