@@ -18,12 +18,12 @@
 namespace uking::ai {
 
 namespace {
-/// Sent when one of the boss's weak points is broken.
-constexpr u32 cWeakPointBrokenMessageType = 0x08000069;
-
 constexpr f32 cPushScaleXZ = 1.0f / 6.0f;
 constexpr f32 cPushScaleY = -1.0f / 12.0f;
 }  // namespace
+
+// Message 0x08000069: sent when one of the boss's weak points is broken.
+static constexpr u32 cWeakPointBrokenMessageType = 0x08000069;
 
 RemainsWaterBattleRoot::RemainsWaterBattleRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
@@ -89,10 +89,10 @@ void RemainsWaterBattleRoot::selectBattleChild() {
     }
 }
 
-// NON_MATCHING: codegen only. clang assigns the callee-saved registers and stack slots
-// differently (the frame is 0x10 smaller and one saved register is not needed) and lays out the
-// inverted branch of the isChangeable check differently; every call, value and branch is
-// identical.
+// NON_MATCHING: codegen only. clang uses a different callee-saved register for the prologue and
+// epilogue, merges the two stores of the timer reset into one pair store and lays out the
+// inverted isChangeable branch block differently; all calls, values and control flow are the
+// same.
 void RemainsWaterBattleRoot::calc_() {
     if (!(mCallClearDemoTimer.getValue() <= sead::Mathf::epsilon()) &&
         !getActor()->getAiInhibitor()) {
@@ -193,10 +193,13 @@ void RemainsWaterBattleRoot::calc_() {
             if (dist > 0.0f)
                 dir *= 1.0f / dist;
 
-            if (dist < 5.0f)
+            if (dist < 5.0f) {
                 dir = sead::Vector3f(0.0f, 0.0f, 0.0f);
-            else
-                dir *= cPushScaleXZ / dir.length();
+            } else {
+                const f32 len = dir.length();
+                if (len > 0.0f)
+                    dir *= cPushScaleXZ / len;
+            }
 
             dir.y = cPushScaleY;
             accessor.applyExtraMoveVec(dir, player_pos, 1.0f);
