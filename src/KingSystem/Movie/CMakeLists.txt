@@ -3,4 +3,6 @@ target_sources(uking PRIVATE
   MovieDecoderMgrMaybe.h
   MoviePlayer.cpp
   MoviePlayer.h
+  VideoRenderer.cpp
+  VideoRenderer.h
 )
