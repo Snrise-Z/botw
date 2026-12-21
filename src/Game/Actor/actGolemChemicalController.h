@@ -11,6 +11,9 @@ namespace uking::act {
 class GolemChemicalController : public AITreeVariableBase {
     SEAD_RTTI_OVERRIDE(GolemChemicalController, AITreeVariableBase)
 public:
+    /// The body (0x7100708d44) has not been decompiled yet; only its signature is known.
+    GolemChemicalController();
+
     struct Part {
         /* 0x00 */ u8 _00[0xb0];
         /* 0xb0 */ u32 mState{};
@@ -28,8 +31,10 @@ public:
     Part* findPartByName(const sead::SafeString& name);
 
     /* 0x08 */ sead::Buffer<Part> mParts;
+    /// Only zeroed by the constructor; no decompiled code reads or writes it yet.
+    /* 0x18 */ u16 _18{};
 };
-KSYS_CHECK_SIZE_NX150(GolemChemicalController, 0x18);
+KSYS_CHECK_SIZE_NX150(GolemChemicalController, 0x20);
 
 /// Returns whether any of @a controller's parts is in the chemical vanished state.
 bool hasGolemPartChemicalVanished(const GolemChemicalController* controller);
