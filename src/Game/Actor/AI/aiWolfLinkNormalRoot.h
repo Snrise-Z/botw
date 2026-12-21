@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actMessageReceiverLink.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -7,6 +8,17 @@ namespace uking::ai {
 class WolfLinkNormalRoot : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(WolfLinkNormalRoot, ksys::act::ai::Ai)
 public:
+    /// Receiver for the messages of type 0 that are addressed to Wolf Link. Such messages carry no
+    /// payload; only the sender is stored.
+    class MessageReceiver : public uking::act::MessageReceiverLink {
+    public:
+        ~MessageReceiver() override;
+
+        bool receive(const ksys::Message& message) override;
+        void resetPayload() override;
+    };
+    KSYS_CHECK_SIZE_NX150(MessageReceiver, 0x38);
+
     explicit WolfLinkNormalRoot(const InitArg& arg);
     ~WolfLinkNormalRoot() override;
 

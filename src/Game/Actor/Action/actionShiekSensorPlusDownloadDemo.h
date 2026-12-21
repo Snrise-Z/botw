@@ -20,6 +20,9 @@ protected:
 
     // dynamic_param at offset 0x20
     bool* mIsPlayerClose_d{};
+    // 0x28
+    /// 0 until the demo has been started, 1 while waiting for the map screen to finish.
+    s32 mState = 0;
 };
 
 }  // namespace uking::action
