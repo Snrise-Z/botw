@@ -27,6 +27,9 @@ KSYS_CHECK_SIZE_NX150(NoticedActorLinks, 0x98);
 /// Registers @a link with the given @a flags.
 void addNoticedActorLink(NoticedActorLinks* links, ksys::act::BaseProcLink* link, u16 flags);
 
+/// Removes every noticed actor link.
+void clearNoticedActorLinks(NoticedActorLinks* links);
+
 /// Registers @a proc with the given @a flags if it has not been registered yet.
 void addNoticedActorLinkByActor(NoticedActorLinks* links, ksys::act::BaseProc* proc, u16 flags);
 

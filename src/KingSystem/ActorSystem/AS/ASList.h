@@ -276,6 +276,11 @@ public:
     /// The body (0x710115c934) has not been decompiled yet; only its signature is known.
     void updateMatrixFromBoneAndResetBone();
 
+    /// Sets the model effect amount of the animation of every sequence of the AS list to @a amount.
+    /// Negative values are ignored.
+    /// The body (0x710115f228) has not been decompiled yet; only its signature is known.
+    void setModelEffectAmountAll(f32 amount);
+
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).

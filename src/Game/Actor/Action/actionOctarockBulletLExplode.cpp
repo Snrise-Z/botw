@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionOctarockBulletLExplode.h"
 
+#include <gsys/gsysModel.h>
+
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 OctarockBulletLExplode::OctarockBulletLExplode(const InitArg& arg) : Explode(arg) {}
@@ -16,6 +20,9 @@ void OctarockBulletLExplode::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void OctarockBulletLExplode::leave_() {
     Explode::leave_();
+
+    if (auto* model = mActor->getModel())
+        model->getUnits()[0]->mFlags |= gsys::ModelInfo::Visible;
 }
 
 void OctarockBulletLExplode::loadParams_() {

@@ -67,6 +67,7 @@ target_sources(uking PRIVATE
   sndSpatialCalculatorFactory.h
   sndSpeakerBalanceSupplier.cpp
   sndSpeakerBalanceSupplier.h
+  sndTutorialDungeonBgmGroup.h
   sndUiSoundMgr.cpp
   sndUiSoundMgr.h
   sndWindEnvSound.cpp

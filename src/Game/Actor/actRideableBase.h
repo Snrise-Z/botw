@@ -303,6 +303,11 @@ void playASByName(RideableBase::ASController* controller, const sead::SafeString
 void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
                               ksys::phys::CharacterController* cc);
 
+/// Syncs the frame of @a as_list to the gear animation on slot @a slot of the rideable accessed by
+/// @a actor. A negative @a gear keeps the gear that is currently playing.
+void syncASFrameToRideableGearSlot(ksys::as::ASList* as_list, ksys::act::Actor* actor, s32 slot,
+                                   s32 seq_bank, s32 gear);
+
 /// Requests the AS the horse should play while the rodeo is being made to stop, and updates the
 /// rideable's ride state flags accordingly. @a force_wait_as skips the check that the wait AS is
 /// already playing; @a is_gear_top and @a was_at_gear_top come from Rideable::ProcLink::mFlags.
