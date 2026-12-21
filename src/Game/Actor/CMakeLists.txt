@@ -131,6 +131,10 @@ target_sources(uking PRIVATE
   actMotorcycleWheelContactListener.h
   actMoveTrigger.h
   actMoveTriggerArray.h
+  actNavMeshUserEdge.h
+  actNavMeshUserEdgeConfig.h
+  actNavMeshUserEdgeEntry.h
+  actNavMeshUserEdgeHolder.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
@@ -161,6 +165,8 @@ target_sources(uking PRIVATE
   actSwarmUnitBase.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
+  actUserEdgeActor.cpp
+  actUserEdgeActor.h
   actVacuumShoot.cpp
   actVacuumShoot.h
   actWaterExitReactionState.cpp
