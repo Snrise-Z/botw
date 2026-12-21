@@ -938,8 +938,7 @@ void ScreenMainScreen3D::updateEnemyHpGauges(bool) {
             continue;
         eui::LayoutEx* layout = mEnemyGaugeLayouts[i];
         if (layout->mAnimState == 0) {
-            if (nn::ui2d::Pane* pane = layout->GetPane())
-                pane->Hide();
+            layout->GetPane()->Hide();
             mClosedGaugePartMask &= ~(1 << i);
         }
     }
@@ -984,7 +983,7 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
     // Shows the NPC name of the actor in the lock attention slot (and the capture that goes with
     // it). Only runs while the lock-on cursor is not shown for a current attention target.
     auto updateNpcName = [&](ksys::act::ActorLinkConstDataAccess& accessor) {
-        if (!mNameColorAnimator)
+        if (!mNpcNameAnimator)
             return;
 
         const s32 name_id = accessor.getId();
@@ -1009,13 +1008,12 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
             if (uking::act::getNpcDispNameFlag(group_name, &disp_name) && disp_name &&
                 message.mLength != 0) {
                 setWidgetString_0(mEnemyHpGaugePart->getLayout(), "T_Name_00", message);
-                if (mNameColorAnimator->mFrame !=
-                    static_cast<f32>(mNameColorAnimator->GetFrameSize()))
-                    mNameColorAnimator->StopAtMax();
+                if (mNpcNameAnimator->mFrame != static_cast<f32>(mNpcNameAnimator->GetFrameSize()))
+                    mNpcNameAnimator->StopAtMax();
                 if (mGaugeCapturePane)
                     mGaugeCapturePane->RequestCapture();
-            } else if (mNameColorAnimator->mFrame != 0.0f) {
-                mNameColorAnimator->StopAtMin();
+            } else if (mNpcNameAnimator->mFrame != 0.0f) {
+                mNpcNameAnimator->StopAtMin();
             }
         }
         mNameActorId = name_id;
@@ -1077,16 +1075,15 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
                 updateNpcName(att_slot);
 
                 // The "N_SetOff_00" pane keeps a constant size regardless of the cursor's scale.
-                if (nn::ui2d::Pane* cursor = mEnemyHpGaugePart->getLayout()->GetPane()) {
-                    if (nn::ui2d::Pane* set_off = cursor->FindPaneByName("N_SetOff_00", true)) {
-                        const sead::Matrix34f& mtx = mProjectionCamera->getMatrix();
-                        const f32 depth = mtx.m[2][0] * mAttentionTargetPos.x +
-                                          mtx.m[2][1] * mAttentionTargetPos.y +
-                                          mtx.m[2][2] * mAttentionTargetPos.z + mtx.m[2][3];
-                        const f32 depth_scale = sead::Mathf::clamp(-8.0f / depth, 1.0f, 1.0f);
-                        const f32 set_off_scale = (1.0f / scale) * depth_scale;
-                        set_off->SetScale({set_off_scale, set_off_scale});
-                    }
+                nn::ui2d::Pane* cursor = mEnemyHpGaugePart->getLayout()->GetPane();
+                if (nn::ui2d::Pane* set_off = cursor->FindPaneByName("N_SetOff_00", true)) {
+                    const sead::Matrix34f& mtx = mProjectionCamera->getMatrix();
+                    const f32 depth = mtx.m[2][0] * mAttentionTargetPos.x +
+                                      mtx.m[2][1] * mAttentionTargetPos.y +
+                                      mtx.m[2][2] * mAttentionTargetPos.z + mtx.m[2][3];
+                    const f32 depth_scale = sead::Mathf::clamp(-8.0f / depth, 1.0f, 1.0f);
+                    const f32 set_off_scale = (1.0f / scale) * depth_scale;
+                    set_off->SetScale({set_off_scale, set_off_scale});
                 }
 
                 mEnemyHpGaugePart->requestOpen(true);
@@ -1139,8 +1136,8 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
         }
         mTargetActorId = -1;
         mNameActorId = -1;
-        if (mNameColorAnimator && mNameColorAnimator->mFrame != 0.0f)
-            mNameColorAnimator->StopAtMin();
+        if (mNpcNameAnimator && mNpcNameAnimator->mFrame != 0.0f)
+            mNpcNameAnimator->StopAtMin();
         return;
     }
 
@@ -1182,8 +1179,8 @@ void ScreenMainScreen3D::updateAttentionCursorAndNpcName() {
 
     // Showing the lock-on cursor hides the NPC name.
     mTargetActorId = id;
-    if (mNameColorAnimator && mNameColorAnimator->mFrame != 0.0f) {
-        mNameColorAnimator->StopAtMin();
+    if (mNpcNameAnimator && mNpcNameAnimator->mFrame != 0.0f) {
+        mNpcNameAnimator->StopAtMin();
         mNameActorId = -1;
     }
 }

@@ -128,8 +128,9 @@ private:
     eui::Animator* mRangeAnimator = nullptr;  // 0x3ee0
     /// The "Pos" animator of the lock-on cursor.
     eui::Animator* mPosAnimator = nullptr;  // 0x3ee8
-    /// The "Name" animator of the lock-on cursor.
-    eui::Animator* mNameAnimator = nullptr;  // 0x3ef0
+    /// The "Name" animator of the enemy gauge part; it shows and hides the name of the actor the
+    /// cursor points at.
+    eui::Animator* mNpcNameAnimator = nullptr;  // 0x3ef0
     /// The id of the actor whose name the gauge currently shows, or -1.
     s32 mNameActorId = -1;  // 0x3ef8
     u32 _3efc = 0;          // 0x3efc
@@ -141,9 +142,9 @@ private:
     /// The part that shows the name of the actor the screen is interested in.
     PartBase* mNpcNamePart = nullptr;  // 0x3f18
     /// The "Color" animator of the NPC name part.
-    eui::Animator* mNameColorAnimator = nullptr;  // 0x3f20
+    eui::Animator* mNpcNameColorAnimator = nullptr;  // 0x3f20
     /// The "Small" animator of the NPC name part.
-    eui::Animator* mNameSmallAnimator = nullptr;  // 0x3f28
+    eui::Animator* mNpcNameSmallAnimator = nullptr;  // 0x3f28
     /// The id of the actor whose gauge is currently shown, or -1.
     s32 mTargetActorId = -1;         // 0x3f30
     s32 mExtraStaminaGaugeId2 = -1;  // 0x3f34
