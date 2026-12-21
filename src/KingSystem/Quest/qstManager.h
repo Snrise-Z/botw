@@ -20,6 +20,9 @@ public:
     void init(sead::Heap* heap);
     void cleanUp();
 
+    /// Runs the quest manager's per-frame update.
+    void calc();
+
     /// Lets every enabled quest acquire @a actor for its indicator.
     void acquireIndicatorActor(act::Actor* actor);
     /// Links @a actor to every enabled quest; returns false if any quest rejects it.

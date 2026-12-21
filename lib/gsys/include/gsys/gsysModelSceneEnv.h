@@ -25,6 +25,10 @@ namespace nn::gfx {
 class ResTexture;
 }
 
+namespace nn::g3d {
+class ResModel;
+}
+
 namespace agl {
 namespace utl {
 struct ResParameterArchive;
@@ -45,6 +49,8 @@ public:
     static constexpr s32 cMaxDefaultPartsPerType = 0x10;
     /// The parts set type of the area environment.
     static constexpr s32 cPartsSetType_AreaEnv = 20;
+    /// The parts set type of the scene's models.
+    static constexpr s32 cPartsSetType_Model = 32;
 
     struct Parts;
     struct DataSet;
@@ -115,7 +121,7 @@ public:
         PartsBinary* mBinary;                // 0x18
         sead::OffsetList<PartsNode> mParts;  // 0x20
         ModelScene* mScene;                  // 0x38
-        u8 _40[0x98 - 0x40];                 // 0x40
+        sead::FixedSafeString<64> mName;     // 0x40
     };
     KSYS_CHECK_SIZE_NX150(PartsSet, 0x98);
 
@@ -127,10 +133,14 @@ public:
         void setExtension(const sead::SafeString& extension);
 
     private:
+        friend class ModelSceneEnv;
+
         sead::FixedSafeString<64> mExtension;  // 0x98
         u32 mExtensionHash;                    // 0xf0
         sead::FixedSafeString<64> mBinName;    // 0xf8
         u32 mBinNameHash;                      // 0x150
+        u32 mAlignment;                        // 0x154
+        bool mIsEnabled;                       // 0x158
     };
 
     /// A parts set that is loaded from a string.
@@ -139,8 +149,18 @@ public:
         ~PartsSetUserStr();
     };
 
+    /// The data and name of the user binary parts set that the applied environment set uses.
+    struct UserBinarySlot {
+        const void* mData;  // 0x00
+        u32 mSize;          // 0x08
+        const char* mName;  // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(UserBinarySlot, 0x18);
+
     /// A resource file the environment loaded, used to detect changes to the file on disk.
     struct ResourceInfo : sead::ListNode {
+        ResourceInfo(sead::Heap* heap, const sead::SafeString& path);
+
         sead::HeapSafeString mPath;  // 0x10
         u64 mFileTime;               // 0x28
         bool mIsFileTimeValid;       // 0x30
@@ -213,34 +233,43 @@ public:
 
     /// The data set of a single environment archive.
     struct DataSet {
-        u8 _00[0x98];                                        // 0x00
-        sead::PtrArray<PartsSet> mPartsSets;                 // 0x98
-        u8 _a8[0x288 - 0xa8];                                // 0xa8
-        PartsSet* mPartsSetsByType[cPartsSetTypeNum];        // 0x288
-        ModelResource* mModelResource;                       // 0x408
-        sead::Buffer<sead::SafeString> mTextureNames;        // 0x410
-        sead::Buffer<agl::TextureSampler> mTextureSamplers;  // 0x420
-        s32 mTextureCount;                                   // 0x430
-        u8 _434[4];                                          // 0x434
+        u8 _00[0x98];                         // 0x00
+        sead::PtrArray<PartsSet> mPartsSets;  // 0x98
+        u8 _a8[0x258 - 0xa8];                 // 0xa8
+        /// The user binary parts sets, indexed by the slot they were pushed for.
+        sead::PtrArray<PartsSetUserBin> mUserBinaryPartsSets;  // 0x258
+        u8 _268[0x288 - 0x268];                                // 0x268
+        PartsSet* mPartsSetsByType[cPartsSetTypeNum];          // 0x288
+        ModelResource* mModelResource;                         // 0x408
+        sead::Buffer<sead::SafeString> mTextureNames;          // 0x410
+        sead::Buffer<agl::TextureSampler> mTextureSamplers;    // 0x420
+        s32 mTextureCount;                                     // 0x430
+        u8 _434[4];                                            // 0x434
         /// The environment sets built from the environment parameter archive.
         sead::Buffer<EnvSet> mEnvSetBuffer;  // 0x438
         /// The environment sets of mEnvSetBuffer, in build order.
         sead::Buffer<EnvSet*> mEnvSets;  // 0x448
         /// The number of environment sets that have been built.
-        s32 mBuiltEnvSetCount;   // 0x458
-        u8 _45c[0x478 - 0x45c];  // 0x45c
+        s32 mBuiltEnvSetCount;  // 0x458
+        u8 _45c[4];             // 0x45c
+        /// The parts that were built from the converted parts array.
+        sead::OffsetList<PartsNode> mConvertParts;  // 0x460
         /// The parts that were built from the environment parameter archive.
         sead::OffsetList<PartsNode> mEnvSetParts;  // 0x478
         /// The index of the environment set applied to this data set, or -1.
         s32 mAppliedEnvSetIndex;  // 0x490
         u8 _494[4];               // 0x494
         /// The binary the environment was loaded from.
-        void* mFileData;         // 0x498
-        u32 mFileSize;           // 0x4a0
-        u8 _4a4[4];              // 0x4a4
-        u8 _4a8[0x5c0 - 0x4a8];  // 0x4a8
-        /// The directory the environment files are looked up in.
-        sead::FixedSafeString<24> mDirectory;  // 0x5c0
+        void* mFileData;  // 0x498
+        u32 mFileSize;    // 0x4a0
+        u8 _4a4[4];       // 0x4a4
+        /// The full path the environment file was loaded from.
+        sead::FixedSafeString<260> mFilename;  // 0x4a8
+        /// The directory of the environment file path.
+        sead::SafeString mDirectory;  // 0x5c0
+        /// The file name of the environment file path.
+        sead::SafeString mFileName;  // 0x5d0
+        u8 _5e0[0x10];               // 0x5e0
     };
     KSYS_CHECK_SIZE_NX150(DataSet, 0x5f0);
 
@@ -326,6 +355,20 @@ public:
     /// Sets the environment map the snapshot pass of the background is drawn with.
     void setSnapshotEnvMap(const nn::gfx::ResTexture* texture, u32 index);
 
+    /// Sets the area environment of the scene from the model \a model.
+    void setAreaEnv(const nn::g3d::ResModel* model);
+
+    /// Registers or updates the user binary parts set of the given \a slot.
+    void pushUserBinarySlot(s32 slot, const sead::SafeString& extension, u32 alignment,
+                            bool enabled, const sead::SafeString& name, u32 data_set_index);
+    /// Returns the binary the applied environment set uses for the parts set of the given \a slot.
+    UserBinarySlot getApplyUserBinarySlot(u32 slot, u32 data_set_index) const;
+
+    /// Checks the environment files for changes and reloads the ones that changed.
+    void calc();
+
+    void drawDebug(agl::DrawContext* draw_context, const ModelSceneContext& context) const override;
+
     /// The scene this environment belongs to.
     ModelScene* mModelScene;  // 0x250
 
@@ -358,6 +401,16 @@ private:
     /// Looks up the environment binary in \a archive; returns true when one was found.
     static bool searchEnvBinary(const void** out_data, u32* out_size, sead::ArchiveRes* archive);
 
+    /// Clears the data set, freeing its resources when \a free is true.
+    void clearImpl(DataSet* data_set, bool free);
+    /// Splits \a filename into the directory and file name of the data set and stores them.
+    void setFilenameImpl(DataSet* data_set, const sead::SafeString& filename);
+    /// Loads the environment file \a filename into the data set.
+    bool load_(DataSet* data_set, const sead::SafeString& filename, const sead::SafeString& arg,
+               bool set_filename);
+    /// Returns the data set whose environment file changed, or null when none did.
+    DataSet* checkUpdate() const;
+
     /// Returns the data set with the given index, or the first data set when it is out of range.
     DataSet* getDataSet(u32 index) const {
         if (index < static_cast<u32>(mNumDataSets))
@@ -384,7 +437,10 @@ private:
     const agl::TextureSampler* mSnapshotTextureSampler;  // 0x508
     /// The environment map the snapshot pass of the background is drawn with.
     EnvMap mSnapshotEnvMap;  // 0x510
-    u8 _7b0[0xb80 - 0x7b0];  // 0x7b0
+    u8 _7b0[0xb40 - 0x7b0];  // 0x7b0
+    /// True while the resources of a data set are freed when it is loaded again.
+    bool mFreeResource;      // 0xb40
+    u8 _b41[0xb80 - 0xb41];  // 0xb41
     /// The head of the free list of the parts nodes.
     PartsNode* mFreePartsNodes;  // 0xb80
     u8 _b88[0xb90 - 0xb88];      // 0xb88
@@ -398,15 +454,29 @@ private:
     u8 _ba8[0xbb8 - 0xba8];  // 0xba8
     /// The parts that are currently applied for each parts set type.
     Parts* mAppliedParts[cPartsSetTypeNum];  // 0xbb8
-    u8 _d38[8];                              // 0xd38
+    /// The alignment the environment files are loaded with.
+    s32 mFileAlignment;  // 0xd38
+    u8 _d3c[4];          // 0xd3c
     /// The callback invoked when an environment set is applied.
     sead::IDelegate1<const ApplyCallbackArg&>* mApplyCallback;  // 0xd40
     /// The number of times an environment set has been applied.
     s32 mApplyCount;  // 0xd48
-    u8 _d4c[4];       // 0xd4c
+    /// True while the environment checks its files for changes.
+    bool mIsCheckUpdateEnabled;  // 0xd4c
+    u8 _d4d[3];                  // 0xd4d
     /// The resource files the environment loaded, used to detect changes to them on disk.
     sead::OffsetList<ResourceInfo> mResources;  // 0xd50
-    u8 _d68[0x1158 - 0xd68];                    // 0xd68
+    /// The interval in milliseconds between checks for changed environment files.
+    u32 mCheckIntervalMs;  // 0xd68
+    /// The maximum number of resources checked per update.
+    s32 mCheckMaxCount;  // 0xd6c
+    /// The tick of the last check for changed environment files.
+    u64 mLastCheckTick;  // 0xd70
+    /// The resource the next check starts at.
+    mutable s32 mCheckCursor;  // 0xd78
+    u8 _d7c[4];                // 0xd7c
+    sead::Heap* mHeap;         // 0xd80
+    u8 _d88[0x1158 - 0xd88];   // 0xd88
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneEnv, 0x1158);
 
