@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadColor.h>
 #include <gfx/seadFrameBuffer.h>
@@ -13,9 +14,6 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
-#include "KingSystem/Graphics/aglDebugTexturePage.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
-#include "KingSystem/Graphics/gsysLayerTexture.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -23,23 +21,12 @@ class Controller;
 class Heap;
 }  // namespace sead
 
-namespace agl {
-class TextureData;
-}
-
-namespace agl::utl {
-class MultiFilter;
-}
-
-namespace gsys {
-class CopyLayerTexture;
-}  // namespace gsys
-
 namespace agl::lyr {
 
 class DrawMethod;
 class LayerJob;
 class RenderInfo;
+class RenderStep;
 class Renderer;
 
 /// A rendering layer.
@@ -48,6 +35,47 @@ class Renderer;
 /// declared here with just the interface and layout the decompiled callers need.
 class Layer : public sead::IDisposer, public sead::hostio::Node {
 public:
+    /// Flags of mFlags.
+    enum Flag : u16 {
+        /// The layer is visible; see setVisible().
+        Flag_Visible = 1 << 0,
+        /// The layer is enabled; see setEnable(). Disabled layers are not calculated.
+        Flag_Enabled = 1 << 1,
+        /// The debug information of the layer is refreshed during the next calc.
+        Flag_UpdateDebugInfo = 1 << 3,
+        /// The layer is skipped by isRenderingEnabled() while this flag is set.
+        Flag_DisableRender = 1 << 4,
+        /// The display that the layer belongs to has to be determined again.
+        Flag_UpdateDisplay = 1 << 5,
+        /// The meta string of the layer's hostio node has to be updated.
+        Flag_UpdateNodeMeta = 1 << 6,
+    };
+
+    /// Flags of mFlags2.
+    enum Flag2 : u16 {
+        /// The debug camera of the renderer is active, so the layer's debug camera follows it.
+        Flag2_DebugCameraActive = 1 << 0,
+        /// The layer supports the debug camera.
+        Flag2_HasDebugCamera = 1 << 1,
+        /// The debug information of the layer describes the debug camera instead of the render
+        /// camera.
+        Flag2_DebugCameraInfo = 1 << 3,
+        /// The debug camera is moved by DebugInfo::mCameraOffset and mRotate.
+        Flag2_DebugCameraOffset = 1 << 4,
+        /// The debug camera is placed at the render camera of the layer.
+        Flag2_FollowRenderCamera = 1 << 5,
+    };
+
+    /// Flags of mFlags3.
+    enum Flag3 : u16 {
+        /// The description of the projection is refreshed periodically.
+        Flag3_UpdateProjectionInfo = 1 << 0,
+        /// The layer renders with DebugInfo::mProjection instead of mRenderProjection.
+        Flag3_DebugProjection = 1 << 1,
+        /// The parameters of the debug projection are copied to mRenderProjection.
+        Flag3_OverrideRenderProjection = 1 << 2,
+    };
+
     Layer();
     virtual ~Layer();
 
@@ -75,14 +103,23 @@ public:
 
     DrawMethod* pushBackDrawMethod(u32 render_step, DrawMethod* method);
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
+    /// Removes every draw method that belongs to \a object and returns how many were removed.
+    s32 removeDrawMethodByObject(const void* object);
 
+    /// Enables or disables the calculation of the layer.
     void setEnable(bool enable);
+    /// Shows or hides the layer.
+    void setVisible(bool visible);
 
     /// Sets the position that the debug camera bound to this layer is placed at.
     void setBoundDebugCameraAt(const sead::Vector3f& pos);
+    /// Sets the rotation of the debug camera around its bound position.
+    void setDebugCameraTwist(f32 twist);
 
+    /// Whether the layer is visible; see setVisible().
+    bool isVisible() const { return (mFlags & Flag_Visible) != 0; }
     /// Whether the layer is enabled; see setEnable().
-    bool isEnabled() const { return (mFlags & 1) != 0; }
+    bool isEnabled() const { return (mFlags & Flag_Enabled) != 0; }
 
     void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
     void postCalcCommand_();
@@ -97,11 +134,11 @@ public:
     /// Records the size of a display list of this layer; the largest size is kept.
     void setLastDisplayListSize(u64 size) const;
 
-    void removeDrawMethodByObject(const void* object);
-
     void setDisplayType(s32 displayType);
     void initialize_(sead::Heap* heap);
 
+    /// Refreshes the debug texts of the layer; \a flags selects what is updated.
+    void updateDebugInfo_(u32 flags);
     void copyCurrentCameraToDebugCamera_();
     void copyCurrentProjectionToDebugProjection_();
 
@@ -110,25 +147,30 @@ public:
 
     /// The camera substituted when a layer does not have a render camera of its own.
     static sead::LookAtCamera sDefaultCamera;
+    /// The projection substituted when a layer does not have a render projection of its own.
+    static sead::PerspectiveProjection sDefaultProjection;
 
     /// A debug camera and the parameters that it can be adjusted with.
     class DebugInfo {
+        friend class Layer;
+
     public:
         DebugInfo();
 
     private:
-        s32 mTimer;                                // 0x000
-        sead::LookAtCamera mCamera;                // 0x008
-        sead::LookAtCamera mCameraBackup;          // 0x068
-        f32 mAtDistance;                           // 0x0c8
-        f32 mRotate;                               // 0x0cc
-        sead::Vector3f mCameraOffset;              // 0x0d0
-        u64 mField0e0;                             // 0x0e0 (left uninitialized)
-        f32 mPitch;                                // 0x0e8
-        f32 mRoll;                                 // 0x0ec
-        f32 mFovY;                                 // 0x0f0
-        f32 mFovX;                                 // 0x0f4
-        f32 mField0f8;                             // 0x0f8
+        s32 mTimer;                        // 0x000
+        sead::LookAtCamera mCamera;        // 0x008
+        sead::LookAtCamera mCameraBackup;  // 0x068
+        f32 mAtDistance;                   // 0x0c8
+        f32 mRotate;                       // 0x0cc
+        /// The offset that the debug camera position and target are moved by.
+        sead::Vector3f mCameraOffset;  // 0x0d0
+        u64 mField0e0;                 // 0x0e0 (left uninitialized)
+        f32 mNear;                     // 0x0e8
+        f32 mFar;                      // 0x0ec
+        /// The vertical field of view of the debug projection, in degrees.
+        f32 mFovy;                                 // 0x0f0
+        sead::Vector2f mOffset;                    // 0x0f4
         f32 mAspect;                               // 0x0fc
         sead::Projection* mProjection;             // 0x100
         sead::PerspectiveProjection mPerspective;  // 0x108
@@ -143,14 +185,14 @@ public:
         f32 mField38c[2];                          // 0x38c
         f32 mScale0394;                            // 0x394
         u64 mField398;                             // 0x398
-        u32 mField3a0;                             // 0x3a0
-        u64 mField3a8;                             // 0x3a8
-        u32 mField3b0;                             // 0x3b0
-        f32 mField3b4[2];                          // 0x3b4
-        u32 mField3bc;                             // 0x3bc
-        f32 mScale03c0;                            // 0x3c0
-        u32 mField3c4;                             // 0x3c4
-        sead::FixedSafeString<256> mText;          // 0x3c8
+        /// The debug texts of the camera and of the projection.
+        sead::Buffer<sead::FixedSafeString<512>> mTexts;  // 0x3a0
+        u32 mField3b0;                                    // 0x3b0
+        f32 mField3b4[2];                                 // 0x3b4
+        u32 mField3bc;                                    // 0x3bc
+        f32 mScale03c0;                                   // 0x3c0
+        u32 mField3c4;                                    // 0x3c4
+        sead::FixedSafeString<256> mText;                 // 0x3c8
     };
     KSYS_CHECK_SIZE_NX150(DebugInfo, 0x4e0);
 
@@ -166,9 +208,9 @@ public:
     sead::Camera* mRenderCamera;          // 0x80
     sead::Projection* mRenderProjection;  // 0x88
 
-    u16 mFlags;       // 0x90
-    u16 mFlags2;      // 0x92
-    u16 mFlags3;      // 0x94
+    u16 mFlags;       // 0x90: see Flag
+    u16 mFlags2;      // 0x92: see Flag2
+    u16 mFlags3;      // 0x94: see Flag3
     u8 mField096;     // 0x96
     u8 mField097;     // 0x97
     u8 mDisplayType;  // 0x98
@@ -191,8 +233,8 @@ public:
     /// The depth the render buffer of the layer is cleared with.
     f32 mClearDepth;  // 0xb4
 
-    // 0xb8: not decompiled yet.
-    u8 _b8[0xc8 - 0xb8];  // 0xb8
+    /// The render steps of the layer.
+    sead::Buffer<RenderStep> mRenderSteps;  // 0xb8
 
     /// The largest display list size that was observed for this layer.
     mutable u32 mLastDisplayListSize;  // 0xc8
@@ -209,78 +251,7 @@ public:
     sead::FixedSafeString<256> mName;  // 0xe8
 
     DebugInfo* mDebugInfo;  // 0x200
-
-    /// Whether the layer renders into its own texture.
-    s32 mHasOwnTexture;  // 0x208
-
-    // 0x20c: not decompiled yet.
-    u8 _20c[4];  // 0x20c
-
-    /// The filter applied to the layer's texture.
-    agl::utl::MultiFilter* mMultiFilter;  // 0x210
-
-    // 0x218: not decompiled yet.
-    void* mField218;  // 0x218
-
-    /// The layer whose texture this layer displays, if any.
-    Layer* mTextureSourceLayer;  // 0x220
-
-    /// The texture coordinate passed to the layer's texture filters.
-    sead::Vector2f mFilterTexCoord;  // 0x228
-
-    /// A texture that is drawn on top of the layer.
-    agl::TextureData* mOverlayTexture;  // 0x230
-
-    /// The sampler for mOverlayTexture.
-    agl::TextureSampler mOverlayTextureSampler;  // 0x238
-
-    // 0x3a8: not decompiled yet.
-    u8 _3a8[8];  // 0x3a8
-
-    /// The name used when the layer is registered with the debug texture page.
-    sead::FixedSafeString<32> mDebugName;  // 0x3b0
-
-    /// The copy layer texture that is currently attached to this layer, if any.
-    gsys::CopyLayerTexture* mCopyLayerTexture;  // 0x3e8
-
-    /// The layer texture that this layer renders into.
-    gsys::LayerTexture mLayerTexture;  // 0x3f0
-
-    /// The render buffer that draws into the layer texture.
-    agl::RenderBuffer mRenderBuffer;  // 0x8e8
-
-    union {
-        /// The render target color that the layer renders into.
-        agl::RenderTargetColor mRenderTargetColor;  // 0x950
-
-        struct {
-            u8 _950[0xa00 - 0x950];
-            /// The bounds that the layer is rendered into. In the original binary this field
-            /// overlaps the render target color's texture data.
-            sead::BoundBox2f* mScreenArea;  // 0xa00
-            u8 _a08[0xac8 - 0xa08];
-        };
-    };
-
-    /// The texture that holds the layer's rendered frame, if any.
-    agl::TextureData* mDynamicTexture;  // 0xac8
-
-    /// The sampler for mDynamicTexture.
-    agl::TextureSampler mDynamicTextureSampler;  // 0xad0
-
-    /// The texture allocator use size that was observed when the layer was last drawn.
-    s32 mLastTextureUseSize;  // 0xc40
-
-    /// Rendering flags; bit 1 forces the layer to be invisible and bit 5 is checked before
-    /// clearing the shader context.
-    u16 mRenderFlags;  // 0xc44
-
-    // 0xc46: not decompiled yet.
-    u8 _c46[0xc48 - 0xc46];  // 0xc46
-
-    /// The debug texture page that the layer's texture is registered with.
-    agl::utl::DebugTexturePage mDebugTexturePage;  // 0xc48
 };
-KSYS_CHECK_SIZE_NX150(Layer, 0xe88);
+KSYS_CHECK_SIZE_NX150(Layer, 0x208);
 
 }  // namespace agl::lyr

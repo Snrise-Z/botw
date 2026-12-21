@@ -35,8 +35,9 @@ public:
     u8 mCallback[0x20];  // 0x3c
 
     /// The callback as the delegate object it was created as.
-    sead::IDelegate1<const RenderInfo&>& getCallback() {
-        return *reinterpret_cast<sead::IDelegate1<const RenderInfo&>*>(mCallback);
+    sead::IDelegate1<const RenderInfo&>& getCallback() const {
+        return *const_cast<sead::IDelegate1<const RenderInfo&>*>(
+            reinterpret_cast<const sead::IDelegate1<const RenderInfo&>*>(mCallback));
     }
 };
 
