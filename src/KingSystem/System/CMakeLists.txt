@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
     GameController.h
     GameToolBase.cpp
     PerformanceMgrNx.h
+    RegisterId.cpp
+    RegisterId.h
     StatisticsMgr.cpp
     StatisticsMgr.h
     SystemState.h
@@ -23,6 +25,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiAlignPane.h
     UI/euiAnimator.cpp
+    UI/euiAnimatorSet.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
     UI/euiBoxCursorControl.cpp
@@ -222,8 +225,6 @@ target_sources(uking PRIVATE
     PlayReportMgr.h
     ProductReporter.cpp
     ProductReporter.h
-    RegisterId.cpp
-    RegisterId.h
     Revision.cpp
     Revision.h
     Rumble.cpp
