@@ -6,4 +6,8 @@ void* MessageSenderLifeRecoverParams::getUserData() {
     return &mParams;
 }
 
+void MessageSenderLifeRecoverParams::setParams(const ksys::act::LifeRecoverParams& params) {
+    mParams = params;
+}
+
 }  // namespace uking::ai
