@@ -301,6 +301,15 @@ void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f3
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
+/// Resets the forced LOD state used for enemy sight checks.
+/// The body (0x71005e21e8) has not been decompiled yet; only its signature is known.
+void resetEnemyLODCount(ksys::act::Actor* actor);
+
+/// Returns whether the enemy is forced to stay in the tired state because it cannot see its
+/// target (used to drop chase actions while LOD forces the actor to look elsewhere).
+/// The body (0x71005e2068) has not been decompiled yet; only its signature is known.
+bool isEnemyForceTiredNoSightLOD(ksys::act::Actor* actor);
+
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
 void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
@@ -474,7 +483,7 @@ bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::Saf
 /// active attack state name on @a as_name. The event is looked up on the sequence at
 /// (@a seq_set_idx, @a seq_idx) of the actor's AS list.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 event_id, sead::SafeString* as_name,
-                            bool seq_set_idx, bool seq_idx);
+                            s32 seq_set_idx, s32 seq_idx);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name. @a type is stored as the action argument of the
