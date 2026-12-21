@@ -37,6 +37,8 @@ public:
     u32 getNumPushedJobQueues() const { return mNumPushedJobQueues; }
 
 private:
+    friend class PushPreCalcJob;
+
     sead::FixedSizeJQ mJobQueue;              // 0x28: shared queue for one-off jobs
     sead::FixedSizeJQ mSecondaryJobQueue;     // 0xc8
     sead::FixedSizeJQ mJobQueues[8];          // 0x168: per-step actor job queues

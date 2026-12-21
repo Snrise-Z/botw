@@ -59,6 +59,8 @@ public:
     void setGroundHit(GroundHit ground_hit);
     GroundHit getGroundHit() const;
 
+    void setSystemGroupHandler(SystemGroupHandler* group_handler) { mGroupHandler = group_handler; }
+
     void setIgnoredGroundHit(GroundHit ground_hit);
     /// Whether collidables that use a ground hit mask should be ignored by the query mask.
     void setIgnoreGroundHitMask(bool value);
