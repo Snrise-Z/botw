@@ -584,6 +584,12 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
 
+/// Writes the velocity that @a actor would get if it were thrown right now to @a velocity: the
+/// carried throw target velocity set by the player, corrected by the actor's gravity.
+/// Returns whether a throw target velocity was set on the actor's held state.
+/// The body (0x71005dc8ac) has not been decompiled yet; only its signature is known.
+bool calcCarriedThrowVelocity(ksys::act::Actor* actor, sead::Vector3f* velocity);
+
 /// Draws the debug text @a format (formatted using the remaining arguments) at @a pos, in
 /// @a color and with the given @a scale.
 /// The body (0x71003c7ad8) is an empty stub in the original binary; only its signature is known,
