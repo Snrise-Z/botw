@@ -4,12 +4,10 @@
 #include <container/seadBuffer.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadColor.h>
-#include <gfx/seadFrameBuffer.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
-#include <math/seadBoundBox.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
