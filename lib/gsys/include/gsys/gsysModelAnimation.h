@@ -22,6 +22,10 @@ namespace sead {
 class Heap;
 }
 
+namespace nn::g3d {
+struct SkeletonData;
+}
+
 namespace gsys {
 
 class Model;
@@ -34,9 +38,11 @@ public:
     struct CreateArg {
         CreateArg();
 
-        s32 mSkeletalAnimNum;  // 0x0
-        s32 mMaterialAnimNum;  // 0x4
-        u64 _8;                // 0x8
+        u32 mSkeletalAnimNum;  // 0x0
+        u32 mMaterialAnimNum;  // 0x4
+        /// The skeleton each animation resource is retargeted to, or null when it is not
+        /// retargeted (in which case the whole array is null).
+        nn::g3d::SkeletonData** mSkeletons;  // 0x8
     };
 
     /// The skeletal animation object builder the animation is created from. The caller fills it in

@@ -20,7 +20,8 @@ ICalculateBlendWeightCallback::~ICalculateBlendWeightCallback() = default;
 
 namespace gsys {
 
-ModelAnimation::CreateArg::CreateArg() : mSkeletalAnimNum(4), mMaterialAnimNum(4), _8(0) {}
+ModelAnimation::CreateArg::CreateArg()
+    : mSkeletalAnimNum(4), mMaterialAnimNum(4), mSkeletons(nullptr) {}
 
 ModelAnimation* ModelAnimation::create(ModelResource** resource, const nn::g3d::ResModel** resModel,
                                        s32 num, const CreateArg& arg, Model* model,

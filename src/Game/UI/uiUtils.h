@@ -197,6 +197,14 @@ bool isThanksScreenOpened();
 /// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
 void notifyAppToolDownloadEnd();
 
+/// Requests the album to start downloading.
+/// The body (0x7100a9f0cc) has not been decompiled yet; only its signature is known.
+void startAlbumDownload();
+
+/// @return whether the album download has finished.
+/// The body (0x7100a9f104) has not been decompiled yet; only its signature is known.
+bool isAlbumDownloadDone();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -913,6 +921,26 @@ bool appearNumKorokNuts(bool count_up);
 /// mode the screen is opened with.
 /// The body (0x7100a976c4) has not been decompiled yet; only its signature is known.
 bool appearNumHeroSeal(s32 relic_pattern, bool mode);
+
+/// Closes the Divine Beast clear seal counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97498) has not been decompiled yet; only its signature is known.
+bool disappearNumDungeonClearSeal();
+
+/// Closes the Korok seed counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97024) has not been decompiled yet; only its signature is known.
+bool disappearNumKorokNuts();
+
+/// Closes the hero seal counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97b14) has not been decompiled yet; only its signature is known.
+bool disappearNumHeroSeal();
+
+/// Closes the mini-game number-of-targets part.
+/// @return whether the screen was found.
+/// The body (0x7100a99a08) has not been decompiled yet; only its signature is known.
+bool closeMiniGameNumTargetsPart();
 
 /// Shows the "pouch is full" info overlay for the given porch item.
 /// The body (0x7100a95b44) has not been decompiled yet; only its signature is known.
