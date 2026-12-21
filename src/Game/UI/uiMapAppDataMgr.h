@@ -45,11 +45,38 @@ bool findNearestMapIconType2Or2B(const sead::Vector3f& pos, sead::Vector3f* out_
 class MapAppDataMgr {
     SEAD_SINGLETON_DISPOSER(MapAppDataMgr)
 public:
+    /// One entry of MapAppDataMgr::mDemoStepNames: the name of a map demo step. The name is held
+    /// in a polymorphic object, so the vtable pointer precedes the string.
+    class DemoStepName {
+    public:
+        virtual ~DemoStepName();
+
+        sead::FixedSafeString<64> mName;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(DemoStepName, 0x60);
+
+    /// The names of the map demo steps, indexed by the step's demo type.
+    class DemoStepNameTable {
+    public:
+        DemoStepName mNames[12];  // 0x00
+    };
+    KSYS_CHECK_SIZE_NX150(DemoStepNameTable, 0x480);
+
     virtual ~MapAppDataMgr();
 
     /// Creates a map marker for every map marker definition, plus the markers of the icons that
     /// the UI manager manages (Koroks, stamps, pins, ...), and sorts them into the icon lists.
     void createMapMarkers(sead::Heap* heap);
+
+    /// Counts how many markers of each icon type have to be created and stores the numbers the
+    /// map app needs to size its buffers.
+    void initMapMarkerCounts();
+
+    /// Allocates the marker buffers for every icon type from @a heap.
+    void allocMapMarkerBuffers(sead::Heap* heap);
+
+    /// Assigns the display names of the map demo steps.
+    void assignMapStateStrings();
 
     /// Returns the node for @a marker in the focused actor icon list, or null if not present.
     MapMarkerGuardian** findActorIconFocusNodeMaybe(MapMarkerGuardian* marker) {
@@ -148,7 +175,11 @@ public:
 
     u32 mTowerMask;  // 0x120
 
-    u8 _124[0x1b8 - 0x124];
+    u8 _124[0x130 - 0x124];  // 0x124
+
+    /// The number of map markers of each icon type that have to be allocated, indexed by the
+    /// icon type (there are 34 icon types).
+    sead::SafeArray<s32, 34> mMarkerCounts;  // 0x130
 
     /// The number of icons of each type that the map shows, indexed by the icon type
     /// (there are 34 icon types).
@@ -208,7 +239,10 @@ public:
     /// The challenge markers.
     sead::PtrArray<MapMarkerChallenge> mChallengeMarkers;  // 0x390
 
-    u8 _3a0[0x448 - 0x3a0];  // 0x3a0
+    /// The challenge marker whose icon is currently focused; reset together with the challenge
+    /// marker buffers (no decompiled function reads it yet).
+    MapMarker* mChallengeMarker;  // 0x3a0
+    u8 _3a8[0x448 - 0x3a8];       // 0x3a8
 
     /// The markers of the point guides set by game data.
     sead::PtrArray<MapMarkerPointGuide> mPointGuideMarkers;  // 0x448
@@ -260,7 +294,8 @@ public:
     /// The stamp markers.
     sead::PtrArray<MapMarkerMapStamp> mMapStampMarkers;  // 0x610
 
-    u8 _620[0x650 - 0x620];  // 0x620
+    /// The stamp markers that are placed on the map and can be edited.
+    sead::ObjList<MapMarkerMapStamp*> mPlacedStampMarkers;  // 0x620
 
     /// The first stamp marker, or null if the player has no stamps.
     MapMarkerMapStamp* mFirstStampMarker;  // 0x650
@@ -268,12 +303,14 @@ public:
     /// The map pin markers.
     sead::PtrArray<MapMarkerMapPin> mMapPinMarkers;  // 0x658
 
-    u8 _668[0x698 - 0x668];  // 0x668
+    /// The map pins that are placed on the map and can be edited.
+    sead::ObjList<MapMarkerMapPin*> mPlacedPinMarkers;  // 0x668
 
     /// The first map pin marker, or null if the player has no map pins.
     MapMarkerMapPin* mFirstMapPinMarker;  // 0x698
 
-    u8 _6a0[0x6d0 - 0x6a0];
+    /// Every marker the player has placed (stamps, pins and the DLC warp destination).
+    sead::ObjList<MapMarker*> mPlacedMarkers;  // 0x6a0
 
     /// The number of map icons whose number and position are stored in the game data.
     s32 mNumMapIcons;  // 0x6d0
@@ -292,7 +329,12 @@ public:
 
     s32 mMapScrollEnabled;  // 0x848
 
-    u8 _84c[0x38a8 - 0x84c];
+    u8 _84c[0x8f8 - 0x84c];  // 0x84c
+
+    /// The names of the map demo steps.
+    DemoStepNameTable mDemoStepNames;  // 0x8f8
+
+    u8 _d78[0x38a8 - 0xd78];  // 0xd78
 
     s32 mSheikSensorSearchMode;  // 0x38a8
 
