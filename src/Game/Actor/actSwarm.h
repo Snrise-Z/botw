@@ -56,6 +56,13 @@ bool updateSwarmMembersMoveDefaultMaybe(ksys::act::Actor* actor, sead::Vector3f*
 /// using @a up as the up direction of the rotation.
 void rotateSwarmUnitsUpToVelocity(ksys::act::Actor* actor, const sead::Vector3f& up);
 
+/// Rotates the models of all of @a actor's swarm units towards the direction they are facing,
+/// using @a up as the up direction of the rotation.
+void rotateSwarmUnitsFrontToVelocity(ksys::act::Actor* actor, const sead::Vector3f& up);
+
+/// Sets a randomly picked acc rate in [@a min, @a max) on every swarm unit of @a actor.
+void setSwarmUnitsRandomAccRate(ksys::act::Actor* actor, f32 min, f32 max);
+
 /// Plays the material animation @a name at @a frame on all of @a actor's swarm units.
 void setAllSwarmUnitsMaterialAnim(ksys::act::Actor* actor, f32 frame, const sead::SafeString& name);
 
