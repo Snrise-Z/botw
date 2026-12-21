@@ -29,11 +29,12 @@ public:
 protected:
     void calc_() override;
 
-    /// Returns whether the attack info says the hit was parried or reflected by a beam.
+    /// Returns whether the attack info says the hit was parried or reflected by a beam
+    /// (AttackInfo::mFlags bits 1 and 3).
     virtual bool shouldReflect(const uking::act::AttackInfo* info);
     /// Reflects the beam away from the hit record in @a info.
     virtual void reflect(uking::act::AttackInfo* info);
-    /// Returns whether the attack info says the hit was guarded.
+    /// Returns whether the attack info says the hit was guarded (AttackInfo::mFlags bit 0).
     virtual bool shouldDeflect(const uking::act::AttackInfo* info);
     /// Writes the direction the beam is reflected towards into @a dir.
     virtual void getReflectDir(sead::Vector3f* dir);

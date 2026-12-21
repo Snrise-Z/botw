@@ -84,6 +84,7 @@ void BeamMove::leave_() {
 bool BeamMove::isFinished() const {
     if (uking::act::hasAttackInfo(mActor)) {
         const auto* info = uking::act::getAttackInfo(mActor, 0);
+        // Any guard-related hit: guarded, parried or reflected by a beam.
         if (info->mFlags & 0xb)
             return ksys::act::ai::ActionBase::isFinished();
     }
@@ -115,11 +116,12 @@ void BeamMove::loadParams_() {
     getAITreeVariable(&mIsReflectThrownBullet_a, "IsReflectThrownBullet");
 }
 
-// NON_MATCHING: codegen differences only. The floating point operations of the random
-// deflection and the register and stack allocation of the iterators differ, the original build
-// folds the comparison against end() into an index comparison while this build constructs the
-// end() iterator, and the original performs the contact point check twice while this version
-// checks once. The calls, values and conditions are the same.
+// NON_MATCHING: the original build folds the iterator comparison against end() into an index
+// comparison and performs the contact point check twice, before and inside the branch that
+// stops the beam; this version constructs the end() iterator and checks once. The state flag
+// is also cleared before branching to the epilogue instead of after the branch, and the
+// registers used for the deflection arithmetic are allocated differently. The calls, values
+// and conditions are the same.
 void BeamMove::calc_() {
     if (!mMainBody || !mAtkBody) {
         setFailed();
@@ -297,10 +299,10 @@ void BeamMove::stopAtHitPos(const sead::Vector3f* pos) {
     setFinished();
 }
 
-// NON_MATCHING: codegen differences only. The original takes the square root of the two
-// horizontal distances before comparing them, this version compares the squared distances,
-// which is the comparison the compiler folds the original's square roots into. The register
-// and stack allocation differ throughout as well.
+// NON_MATCHING: codegen differences only. The velocity scaling and the end point arithmetic are
+// scheduled differently (components are loaded, multiplied and stored one at a time instead of
+// as whole vectors) and the copy of the hit position goes through a pointer to the vector's
+// last component. The calls, values and conditions match.
 bool BeamMove::rayCastMoveSegment(sead::Vector3f* out) {
     auto* body = mActor->getMainBody();
     if (!body)
@@ -315,9 +317,12 @@ bool BeamMove::rayCastMoveSegment(sead::Vector3f* out) {
     delta *= ksys::VFR::instance()->getDeltaFrame();
 
     const f32 length = delta.length();
-    delta.normalize();
-    sead::Vector3f end;
-    end.setScaleAdd(length, delta, start);
+    sead::Vector3f dir = delta;
+    dir.normalize();
+
+    // The segment starts at the body and extends by the distance it moves this frame.
+    sead::Vector3f end = start + delta;
+    end.setScaleAdd(length, dir, end);
 
     auto* physics = mActor->getPhysics();
     if (!physics)
@@ -355,14 +360,17 @@ bool BeamMove::rayCastMoveSegment(sead::Vector3f* out) {
         query.enableLayer(ksys::phys::ContactLayer::SensorObject);
         query.enableLayer(ksys::phys::ContactLayer::SensorTree);
         query.enableLayer(ksys::phys::ContactLayer::SensorRope);
-        query.enableLayer(*mIsReflectThrownBullet_a ? ksys::phys::ContactLayer::SensorEnemy :
-                                                      ksys::phys::ContactLayer::SensorPlayer);
+        if (*mIsReflectThrownBullet_a)
+            query.enableLayer(ksys::phys::ContactLayer::SensorEnemy);
+        else
+            query.enableLayer(ksys::phys::ContactLayer::SensorPlayer);
         query.worldRayCast(ksys::phys::ContactLayerType::Sensor);
         if (query.hasHit()) {
             sead::Vector3f hit_pos;
             query.getHitPosition(&hit_pos);
-            if (!hit ||
-                ksys::util::sqXZDistance(start, hit_pos) <= ksys::util::sqXZDistance(start, *out)) {
+            // Prefer the hit that is closer to where the beam started.
+            if (!hit || sead::Mathf::sqrt(ksys::util::sqXZDistance(start, *out)) >=
+                            sead::Mathf::sqrt(ksys::util::sqXZDistance(start, hit_pos))) {
                 *out = hit_pos;
                 query.getHitNormal(&normal);
             }
