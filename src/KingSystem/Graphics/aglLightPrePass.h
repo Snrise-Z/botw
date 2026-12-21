@@ -188,6 +188,12 @@ public:
     /// Clears the light buffer of the given view.
     void clearLightBuffer(agl::DrawContext* draw_context, s32 view_index) const;
 
+    /// Draws the light volumes of the given view into its light buffer. \a texture0 and
+    /// \a texture1 are the textures the light shaders read as their first and second sampler and
+    /// \a depth_target is the depth target the lights are tested against.
+    void draw(agl::DrawContext* draw_context, s32 view_index, const agl::TextureData& texture0,
+              const agl::RenderTargetDepth& depth_target, const agl::TextureData& texture1) const;
+
     /// Draws the light volumes of the given view with the debug shaders.
     void drawDebug(agl::DrawContext* draw_context, s32 view_index) const;
 
