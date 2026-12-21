@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
 namespace uking::act {
 class PriestBossMetaAIUnit;
 }
@@ -18,6 +22,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Acquires the entry actor with the given index into @a accessor.
+    bool acquireEntryActor(s32 index, ksys::act::ActorLinkConstDataAccess* accessor) const;
 
     /// Returns the AI tree variable the boss's phases share, or nullptr if it is missing.
     uking::act::PriestBossMetaAIUnit* getPriestBossMetaAIUnit();

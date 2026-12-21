@@ -197,6 +197,14 @@ bool isThanksScreenOpened();
 /// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
 void notifyAppToolDownloadEnd();
 
+/// Requests the album to start downloading.
+/// The body (0x7100a9f0cc) has not been decompiled yet; only its signature is known.
+void startAlbumDownload();
+
+/// @return whether the album download has finished.
+/// The body (0x7100a9f104) has not been decompiled yet; only its signature is known.
+bool isAlbumDownloadDone();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -914,6 +922,26 @@ bool appearNumKorokNuts(bool count_up);
 /// The body (0x7100a976c4) has not been decompiled yet; only its signature is known.
 bool appearNumHeroSeal(s32 relic_pattern, bool mode);
 
+/// Closes the Divine Beast clear seal counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97498) has not been decompiled yet; only its signature is known.
+bool disappearNumDungeonClearSeal();
+
+/// Closes the Korok seed counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97024) has not been decompiled yet; only its signature is known.
+bool disappearNumKorokNuts();
+
+/// Closes the hero seal counter screen.
+/// @return whether the screen was found.
+/// The body (0x7100a97b14) has not been decompiled yet; only its signature is known.
+bool disappearNumHeroSeal();
+
+/// Closes the mini-game number-of-targets part.
+/// @return whether the screen was found.
+/// The body (0x7100a99a08) has not been decompiled yet; only its signature is known.
+bool closeMiniGameNumTargetsPart();
+
 /// Shows the "pouch is full" info overlay for the given porch item.
 /// The body (0x7100a95b44) has not been decompiled yet; only its signature is known.
 void appearFullPouchInfo(const sead::SafeString& item_name);
@@ -1008,5 +1036,25 @@ void setDRCAppNoUseTag(s32 cause);
 class UiInitTarget;
 
 extern UiInitTarget* sUiInitTarget;
+
+/// @return whether the app map's Sheikah Sensor download animation has finished.
+/// The body (0x7100a9a938) has not been decompiled yet; only its signature is known.
+bool isAppMapShiekSensorDownloadDone(bool is_move_icon);
+
+/// Starts the Sheikah Sensor Plus download demo.
+/// The body (0x7100a9f27c) has not been decompiled yet; only its signature is known.
+void startShiekSensorPlusDownloadDemo(bool is_player_close);
+
+/// Updates the shop's trade item number and price for the "select all" toggle.
+/// The body (0x7100a98284) has not been decompiled yet; only its signature is known.
+void setShopFixedItemNum(bool is_select_all);
+
+/// Opens the album on the memory photo with the given number.
+/// The body (0x7100a9f048) has not been decompiled yet; only its signature is known.
+void showMemoryPhoto(s32 photo_no);
+
+/// Opens the album on the photo with the given name.
+/// The body (0x7100a9f08c) has not been decompiled yet; only its signature is known.
+void showPhoto(const sead::SafeString& name);
 
 }  // namespace uking::ui

@@ -135,6 +135,15 @@ public:
     /// The body (0x7100f7d1b4) has not been decompiled yet; only its signature is known.
     void setTarget(uking::act::Rideable* target);
 
+    /// Appends @a target to the character's nav mesh target list and returns its index, or -1
+    /// when the list is already full.
+    /// The body (0x7100f7d1cc) has not been decompiled yet; only its signature is known.
+    s32 addTarget(uking::act::Rideable* target);
+
+    /// Replaces the nav mesh target at @a idx with @a target.
+    /// The body (0x7100f7d298) has not been decompiled yet; only its signature is known.
+    void setTargetAt(s32 idx, uking::act::Rideable* target);
+
     /// Clears the character's nav mesh targets.
     /// The body (0x7100f7d350) has not been decompiled yet; only its signature is known.
     void clearTargets();
