@@ -21,8 +21,7 @@ public:
     virtual void changeToAppear();
     /// Returns whether this AI is currently playing its demo.
     virtual bool isDemoPlaying();
-
-protected:
 };
+KSYS_CHECK_SIZE_NX150(EnemyCalledAppear, 0x38);
 
 }  // namespace uking::ai

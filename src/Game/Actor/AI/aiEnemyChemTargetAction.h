@@ -16,9 +16,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isTargetWithinAttackReach() override;
+    void addChildActionParams(ksys::act::ai::InlineParamPack* params) override;
+
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x58
     ksys::act::BaseProcLink* mTargetActor_d{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyChemTargetAction, 0x60);
 
 }  // namespace uking::ai
