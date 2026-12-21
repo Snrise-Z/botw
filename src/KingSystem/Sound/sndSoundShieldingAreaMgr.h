@@ -4,7 +4,12 @@
 
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys::snd {
+namespace ksys {
+namespace act {
+class Actor;
+}
+
+namespace snd {
 
 class SoundShieldingArea;
 
@@ -16,6 +21,9 @@ public:
     SoundShieldingArea* getArea(u32 hash_id);
     /// Removes the given sound shielding area.
     void removeArea(SoundShieldingArea* area);
+    /// Returns the volume scale (1 - fade level) of the area @a actor is inside, or -1 if the actor
+    /// is not shielded by any active area.
+    f32 getVolumeScaleForActor(const act::Actor* actor) const;
 
     // 0x00: bookkeeping of the areas that have been created so far. Not accessed by the
     // decompiled code.
@@ -29,4 +37,5 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(SoundShieldingAreaMgr, 0x4a78);
 
-}  // namespace ksys::snd
+}  // namespace snd
+}  // namespace ksys

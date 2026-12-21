@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::action {
 
@@ -15,8 +16,14 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
 
+    bool isChangeable() const override;
+
 protected:
     void calc_() override;
+
+    /// Bind information for the equipment models this action attaches to the player.
+    ksys::act::ModelBindInfo mModelBindInfo;  // 0x20
 };
+KSYS_CHECK_SIZE_NX150(PlayerUpdateEquip, 0xc0);
 
 }  // namespace uking::action

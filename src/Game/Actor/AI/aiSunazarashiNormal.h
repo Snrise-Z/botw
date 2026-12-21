@@ -12,6 +12,7 @@ public:
     ~SunazarashiNormal() override;
 
 protected:
+    bool isInterestTargetReachable() override;
 };
 
 }  // namespace uking::ai
