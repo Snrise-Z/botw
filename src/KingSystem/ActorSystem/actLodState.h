@@ -32,13 +32,6 @@ public:
     /// Offset added to the frame delta used to update the actor's timers.
     float getTimeScale() const { return mTimeScale; }
 
-    /// Clears the reduced update rate flag and resets the unload timer, so that the actor is
-    /// updated at the normal rate again.
-    void resetUnloadTimer();
-
-private:
-    void initFlags();
-
     /// LOD levels; used for the debug level name and to tweak the update rate.
     enum class LodLevel : u32 {
         Near,
@@ -48,6 +41,16 @@ private:
         Hide,
         OutSideFar,
     };
+
+    /// The actor's current LOD level.
+    LodLevel getLodLevel() const { return mLodLevel; }
+
+    /// Clears the reduced update rate flag and resets the unload timer, so that the actor is
+    /// updated at the normal rate again.
+    void resetUnloadTimer();
+
+private:
+    void initFlags();
 
     /* 0x08 */ sead::BitFlag64 mFlags8;
     /* 0x10 */ sead::BitFlag32 mFlags10;

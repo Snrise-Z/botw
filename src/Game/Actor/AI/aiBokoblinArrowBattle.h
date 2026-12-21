@@ -21,9 +21,15 @@ public:
     void leave_() override;
     void calc_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
+    /// Switches to the standby child, passing the target position to it.
     void changeToStandby();
+    /// Switches to the bow-ready child, passing the adjusted target position to it.
+    void changeToBowReadyChild();
+    /// Switches to the leave child, passing the target position to it.
+    void changeToLeaveChild();
 
     // static_param at offset 0x38
     const int* mHoldInterval_s{};
