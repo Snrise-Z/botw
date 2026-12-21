@@ -499,8 +499,8 @@ public:
     virtual f32 getResistHotVal();                                                   // 0xa30
     virtual f32 getResistColdVal();                                                  // 0xa38
     virtual bool isFireHeroActive();                                                 // 0xa40
-    virtual bool isRevivalFairyActive();                                             // 0xa48
-    virtual bool isZoraHeroActive();                                                 // 0xa50
+    virtual bool isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess* out);     // 0xa48
+    virtual bool isZoraHeroActive(ksys::act::ActorLinkConstDataAccess* out);         // 0xa50
     virtual bool canUseRevaliGale();                                                 // 0xa58
     virtual bool canUseDarukProtection();                                            // 0xa60
     virtual bool canUseUrbosaFury();                                                 // 0xa68
@@ -522,63 +522,21 @@ public:
     virtual void updateSupportTimerRates();   // 0xad0
     virtual bool isDarukProtectionEnabled();  // 0xad8
     /// Returns whether the super jump charge reached its ready state.
-    virtual bool isSuperJumpChargeReady();                 // 0xae0
+    virtual bool isSuperJumpChargedMaybe();                // 0xae0
     virtual sead::Vector3f& getPlayerPosForPostCalc();     // 0xae8
     virtual f32 getNoDeathDamage();                        // 0xaf0
     virtual ksys::act::BaseProcLink& getSpAttackTarget();  // 0xaf8
     /// Returns the position of the current special attack target.
-    virtual bool getSpAttackTargetPos(sead::Vector3f* out);  // 0xb00
+    virtual bool getAttentionTargetPosMaybe(sead::Vector3f* out);  // 0xb00
     /// Returns whether a chemical value of the player is positive.
-    virtual bool hasPositiveChemicalValue();                              // 0xb08
+    virtual bool isChemicalActiveMaybe();                                 // 0xb08
     virtual f32 getAtkMultiplier();                                       // 0xb10
     virtual void acquireAccessor(ksys::act::BaseProcAccessor* accessor);  // 0xb18
     virtual ksys::act::BaseProc* getBaseProcChecked();                    // 0xb20
     virtual sead::Vector3f& getPosCopy();                                 // 0xb28
     /// Returns the controller base of the controller the player uses, or null.
     virtual sead::ControllerBase* getControllerBaseMaybe();  // 0xb30
-
-    // Champion ability queries and support timers. Only isFireHeroActive was declared so far,
-    // which made every later Player virtual land on a wrong slot.
-    virtual bool isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess* out);  // 0xa48
-    virtual bool isZoraHeroActive(ksys::act::ActorLinkConstDataAccess* out);      // 0xa50
-    virtual bool canUseRevaliGale();                                              // 0xa58
-    virtual bool canUseDarukProtection();                                         // 0xa60
-    virtual bool canUseUrbosaFury();                                              // 0xa68
-    virtual bool canUseMiphaGrace();                                              // 0xa70
-    virtual f32 getWindSupportTime();                                             // 0xa78
-    virtual f32 getFireSupportTime();                                             // 0xa80
-    virtual f32 getElectricSupportTime();                                         // 0xa88
-    virtual f32 getWaterSupportTime();                                            // 0xa90
-    virtual f32 getWindSupportTimerRate();                                        // 0xa98
-    virtual f32 getFireSupportTimerRate();                                        // 0xaa0
-    virtual f32 getElectricSupportTimerRate();                                    // 0xaa8
-    virtual f32 getWaterSupportTimerRate();                                       // 0xab0
-    /// Remaining uses of the wind support ability.
-    virtual s32 getWindSupportUseNum();  // 0xab8
-    /// Remaining uses of the fire support ability.
-    virtual s32 getFireSupportUseNum();  // 0xac0
-    /// Remaining uses of the electric support ability.
-    virtual s32 getElectricSupportUseNum();   // 0xac8
-    virtual void updateSupportTimerRates();   // 0xad0
-    virtual bool isDarukProtectionEnabled();  // 0xad8
-    /// @return whether the super jump charge has completed.
-    virtual bool isSuperJumpChargedMaybe();             // 0xae0
-    virtual sead::Vector3f& getPlayerPosForPostCalc();  // 0xae8
-    virtual f32 getNoDeathDamage();                     // 0xaf0
-    virtual sead::Vector3f& getSpAttackTarget();        // 0xaf8
-    /// Writes the tracked attention position when it is valid.
-    virtual bool getAttentionTargetPosMaybe(sead::Vector3f* out);  // 0xb00
-    /// @return whether the player's chemical effect is currently active.
-    virtual bool isChemicalActiveMaybe();  // 0xb08
-    virtual f32 getAtkMultiplier();        // 0xb10
-    /// Acquires this actor through @a accessor.
-    virtual void acquireAccessor(ksys::act::BaseProcAccessor* accessor);  // 0xb18
-    virtual bool getBaseProcChecked();                                    // 0xb20
-    /// Returns the position the player last used for a waterfall climb.
-    virtual sead::Vector3f& getPosCopy();  // 0xb28
-    /// Returns the controller's action sub-object, or null if there is no controller.
-    virtual void* getControllerSubObjectMaybe();  // 0xb30
-    virtual bool returnsFalseMaybe();             // 0xb38
+    virtual bool returnsFalseMaybe();                        // 0xb38
     /// Distance to the end of the waterfall at which the climb ends.
     virtual f32 getWaterFallEndDistance();  // 0xb40
     virtual bool hasFairy();                // 0xb48

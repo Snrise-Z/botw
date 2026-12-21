@@ -1827,10 +1827,14 @@ f32 PlayerBase::getResistColdVal() {
 bool PlayerBase::isFireHeroActive() {
     return false;
 }
-bool PlayerBase::isRevivalFairyActive() {
+bool PlayerBase::returnsFalseMaybe() {
     return false;
 }
-bool PlayerBase::isZoraHeroActive() {
+
+bool PlayerBase::isRevivalFairyActive(ksys::act::ActorLinkConstDataAccess*) {
+    return false;
+}
+bool PlayerBase::isZoraHeroActive(ksys::act::ActorLinkConstDataAccess*) {
     return false;
 }
 bool PlayerBase::canUseRevaliGale() {
@@ -1882,7 +1886,7 @@ void PlayerBase::updateSupportTimerRates() {}
 bool PlayerBase::isDarukProtectionEnabled() {
     return false;
 }
-bool PlayerBase::isSuperJumpChargeReady() {
+bool PlayerBase::isSuperJumpChargedMaybe() {
     return false;
 }
 f32 PlayerBase::getNoDeathDamage() {
@@ -1893,10 +1897,10 @@ f32 PlayerBase::getNoDeathDamage() {
 ksys::act::BaseProcLink& PlayerBase::getSpAttackTarget() {
     return ksys::act::getDummyBaseProcLink();
 }
-bool PlayerBase::getSpAttackTargetPos(sead::Vector3f*) {
+bool PlayerBase::getAttentionTargetPosMaybe(sead::Vector3f*) {
     return false;
 }
-bool PlayerBase::hasPositiveChemicalValue() {
+bool PlayerBase::isChemicalActiveMaybe() {
     return false;
 }
 f32 PlayerBase::getAtkMultiplier() {
