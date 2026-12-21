@@ -51,7 +51,7 @@ void ActorDebug::postCalc() {
                 auto* actor =
                     sead::DynamicCast<Actor>(mDebugCameraProcLink.getProc(nullptr, nullptr));
                 auto* layer = agl::lyr::Renderer::instance()->getLayer(1);
-                if (sead::DynamicCast<gsys::Layer3D>(layer) != nullptr && layer->isEnabled()) {
+                if (sead::DynamicCast<gsys::Layer3D>(layer) != nullptr && layer->isVisible()) {
                     const sead::Vector3f offset{0.0f, 1.3f, 0.0f};
                     const sead::Vector3f pos = actor->getMtx().getTranslation() + offset;
                     layer->setBoundDebugCameraAt(pos);
