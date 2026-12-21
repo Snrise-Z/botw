@@ -12,6 +12,9 @@ namespace sead {
 struct Geometry {
     static f32 calcSquaredDistancePointToSegment(const Vector3f& point,
                                                  const Segment<Vector3f>& segment, f32* t);
+    static f32 calcSquaredDistanceSegmentToSegment(const Segment<Vector3f>& segment1,
+                                                   const Segment<Vector3f>& segment2, f32* t1,
+                                                   f32* t2);
 };
 
 }  // namespace sead

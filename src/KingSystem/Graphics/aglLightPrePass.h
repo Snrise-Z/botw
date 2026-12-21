@@ -188,6 +188,12 @@ public:
     /// Clears the light buffer of the given view.
     void clearLightBuffer(agl::DrawContext* draw_context, s32 view_index) const;
 
+    /// Draws the light volumes of the given view into its light buffer. \a texture0 and
+    /// \a texture1 are the textures the light shaders read as their first and second sampler and
+    /// \a depth_target is the depth target the lights are tested against.
+    void draw(agl::DrawContext* draw_context, s32 view_index, const agl::TextureData& texture0,
+              const agl::RenderTargetDepth& depth_target, const agl::TextureData& texture1) const;
+
     /// Draws the light volumes of the given view with the debug shaders.
     void drawDebug(agl::DrawContext* draw_context, s32 view_index) const;
 
@@ -478,5 +484,26 @@ public:
     /* 0x68 */ Ubo* mUbos = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass::SpotLight, 0x70);
+
+/// The state getSpotLightInfo/getProjLightInfo report to the caller: the light volume that the
+/// masked lights build their shadow camera and projection from.
+class LightPrePass::LightInfo {
+public:
+    /* 0x00 */ u32 mType;
+    /// Set for a projected light whose projection is orthogonal instead of perspective.
+    /* 0x04 */ u32 mIsOrtho;
+    /* 0x08 */ sead::Vector3f mPosition;
+    /* 0x14 */ sead::Vector3f mDirection;
+    /* 0x20 */ sead::Vector3f mUp;
+    /* 0x2c */ f32 mNear;
+    /* 0x30 */ f32 mFar;
+    /* 0x34 */ f32 mFovy;
+    /* 0x38 */ f32 mAspect;
+    /* 0x3c */ f32 mTop;
+    /* 0x40 */ f32 mBottom;
+    /* 0x44 */ f32 mLeft;
+    /* 0x48 */ f32 mRight;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::LightInfo, 0x4c);
 
 }  // namespace agl::lght

@@ -30,8 +30,6 @@ MaskedProjLight::MaskedProjLight()
       mIsEnableTexture(true, "IsEnableTexture", "テクスチャ投影", this), mTemporarySampler(nullptr),
       mIsTempTextureLoaded(false), mTempTextureFile(nullptr) {}
 
-MaskedProjLight::~MaskedProjLight() = default;
-
 // NON_MATCHING: semantically identical; only the stack slots chosen for the colour and vector
 // temporaries and the ordering of the surrounding loads and multiplications differ. The built
 // function is four bytes longer than the original for that reason.
