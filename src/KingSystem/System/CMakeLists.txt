@@ -23,6 +23,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiAlignPane.h
     UI/euiAnimator.cpp
+    UI/euiAnimatorSet.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
     UI/euiBoxCursorControl.cpp
