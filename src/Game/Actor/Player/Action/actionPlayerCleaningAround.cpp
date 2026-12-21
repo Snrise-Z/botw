@@ -19,8 +19,9 @@ bool PlayerCleaningAround::init_(sead::Heap* heap) {
     return PlayerAction::init_(heap);
 }
 
-// NON_MATCHING: only the registers that hold the translation components of the matrix passed to
-// setTransform differ; every stored value and every call is identical.
+// NON_MATCHING: pure codegen. Only the numbering of the registers that hold the translation
+// components of the matrix passed to setTransform differs; every instruction, stored value and
+// call is otherwise identical.
 void PlayerCleaningAround::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 

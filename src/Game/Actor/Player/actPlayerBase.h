@@ -1009,7 +1009,7 @@ public:
         /// drives.
         f32 mAnimSpeedScale;  // 0x1800
         /// Rate the damage actions decay the knock-back speed in mWaterFallClimbSpeed at: they
-        /// keep the "MaxSpeed" parameter here and chase the speed to zero with it.
+        /// keep the "DecSpeed" parameter here and chase the speed to zero with it.
         f32 mClimbSpeedDecRate;  // 0x1800
     };
     u8 _1804[0x1810 - 0x1804];  // 0x1804

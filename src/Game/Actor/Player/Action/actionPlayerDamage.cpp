@@ -12,75 +12,74 @@ namespace uking::action {
 
 PlayerDamage::PlayerDamage(const InitArg& arg) : PlayerAction(arg) {}
 
-// NON_MATCHING: pure codegen. The compiler caches the address of the actor member in an extra
-// callee-saved register and tests the damage reaction cases in a different order; the calls, the
-// stored values and the conditions are identical.
+// NON_MATCHING: pure codegen. The compiler keeps the player pointer alive instead of reloading
+// the actor member for every statement, selects the minimum with the mirrored comparison and
+// lays the damage reaction cases out in a different order; the calls, the stored values and the
+// conditions are identical.
 void PlayerDamage::enter_(ksys::act::ai::InlineParamPack* params) {
+    auto* player = static_cast<uking::act::Player*>(mActor);
+
     // While the player is in the state marked by this flag the rigid body transform takes
     // precedence over the actor transform, so the basis has to be taken from the physics.
-    if (static_cast<uking::act::Player*>(mActor)->mStateFlags & 0x80000) {
+    if (player->mStateFlags & 0x80000) {
         sead::Matrix34f mtx;
         if (auto* controller = mActor->getCharacterController())
             controller->getRigidBodyTransform(&mtx);
-        static_cast<uking::act::Player*>(mActor)->mBasis = mtx;
+        player->mBasis = mtx;
     }
 
     PlayerAction::enter_(params);
 
-    static_cast<uking::act::Player*>(mActor)->mStateFlags |= 0x80000000;
-    static_cast<uking::act::Player*>(mActor)->mPlayerFlags3 |= 0x80;
-    static_cast<uking::act::Player*>(mActor)->mPlayerFlags6.setBit(13);
-    if (!static_cast<uking::act::Player*>(mActor)->stillAliveImpl())
-        static_cast<uking::act::Player*>(mActor)->mPlayerFlags3 |= 0x100;
-    static_cast<uking::act::Player*>(mActor)->mClimbSpeedDecRate = 0.0f;
+    player->mStateFlags |= 0x80000000;
+    player->mPlayerFlags3 |= 0x80;
+    player->mPlayerFlags6.setBit(13);
+    if (!player->stillAliveImpl())
+        player->mPlayerFlags3 |= 0x100;
+    player->mClimbSpeedDecRate = 0.0f;
 
-    // The knock-back speed scales with the accumulated impulse; the damage reaction selects the
-    // matching parameter set.
+    // The knock-back speed scales with the accumulated impulse and is capped by the maximum
+    // speed; the damage reaction selects the matching parameter set. The speed the player has
+    // to bleed off every frame is stored for calc_.
     f32 speed = 0.0f;
     if (auto* dmg = uking::act::getDamageMgrDerived(mActor)) {
         const s32 impulse = dmg->getImpulse();
         switch (dmg->getReactionType()) {
         case 0:
             speed = sead::Mathf::min(*mBaseInitSpeedNSword_s + impulse * *mAddSpeedNSword_s,
-                                     *mDecSpeedNSword_s);
-            static_cast<uking::act::Player*>(mActor)->mClimbSpeedDecRate = *mMaxSpeedNSword_s;
+                                     *mMaxSpeedNSword_s);
+            player->mClimbSpeedDecRate = *mDecSpeedNSword_s;
             break;
         case 1:
             speed = sead::Mathf::min(*mBaseInitSpeedLSword_s + impulse * *mAddSpeedLSword_s,
-                                     *mDecSpeedLSword_s);
-            static_cast<uking::act::Player*>(mActor)->mClimbSpeedDecRate = *mMaxSpeedLSword_s;
+                                     *mMaxSpeedLSword_s);
+            player->mClimbSpeedDecRate = *mDecSpeedLSword_s;
             break;
         case 2:
             speed = sead::Mathf::min(*mBaseInitSpeedSpear_s + impulse * *mAddSpeedSpear_s,
-                                     *mDecSpeedSpear_s);
-            static_cast<uking::act::Player*>(mActor)->mClimbSpeedDecRate = *mMaxSpeedSpear_s;
+                                     *mMaxSpeedSpear_s);
+            player->mClimbSpeedDecRate = *mDecSpeedSpear_s;
             break;
         default:
             speed = sead::Mathf::min(*mBaseInitSpeedOther_s + impulse * *mAddSpeedOther_s,
-                                     *mDecSpeedOther_s);
-            static_cast<uking::act::Player*>(mActor)->mClimbSpeedDecRate = *mMaxSpeedOther_s;
+                                     *mMaxSpeedOther_s);
+            player->mClimbSpeedDecRate = *mDecSpeedOther_s;
             break;
         }
     }
 
-    static_cast<uking::act::Player*>(mActor)->mWaterFallClimbSpeedInit = speed;
-    {
-        auto* player = static_cast<uking::act::Player*>(mActor);
-        player->mWaterFallClimbSpeed.value = speed;
-        player->mWaterFallClimbSpeed.prev_value = speed;
-    }
+    player->mWaterFallClimbSpeedInit = speed;
+    player->mWaterFallClimbSpeed.value = speed;
+    player->mWaterFallClimbSpeed.prev_value = speed;
 
-    static_cast<uking::act::Player*>(mActor)->updateDamageDirectionASKey();
-    static_cast<uking::act::Player*>(mActor)->switchToAnimSequenceMaybe("DamageS", true, -1.0f);
+    player->updateDamageDirectionASKey();
+    player->switchToAnimSequenceMaybe("DamageS", true, -1.0f);
     ksys::Rumble::instance()->start(0, 1);
 }
 
 void PlayerDamage::leave_() {
-    {
-        auto* player = static_cast<uking::act::Player*>(mActor);
-        player->mWaterFallClimbSpeed.value = 0.0f;
-        player->mWaterFallClimbSpeed.prev_value = 0.0f;
-    }
+    auto* player = static_cast<uking::act::Player*>(mActor);
+    player->mWaterFallClimbSpeed.value = 0.0f;
+    player->mWaterFallClimbSpeed.prev_value = 0.0f;
 }
 
 void PlayerDamage::loadParams_() {
