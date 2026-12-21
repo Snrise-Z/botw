@@ -76,13 +76,32 @@ public:
         ViewProj = 1,
     };
 
+    /// Bits of mFlags.
+    enum Flag : u8 {
+        /// The context draws the scene.
+        Flag_DrawEnabled = 1 << 0,
+        /// The context draws its view.
+        Flag_CalcView = 1 << 1,
+        /// The context draws the background of the scene: the cube map, the snapshot and the
+        /// local light map objects.
+        Flag_DrawBackground = 1 << 2,
+        /// The textures the context rendered have to be released.
+        Flag_ReleaseTextures = 1 << 3,
+    };
+
+    /// Bits of mRenderFlags: the pass textures the drawn models of the view need.
+    enum RenderFlag : u32 {
+        /// The models sample the subsurface scattering texture.
+        RenderFlag_SSSSS = 1 << 16,
+    };
+
     ModelSceneContext();
     ~ModelSceneContext() override;
 
     void initializeScene(s32 view_index, s32 num_contexts, sead::Heap* heap, sead::Heap* heap2);
     void calc(bool enable_shader_clear, bool param, s32 view_index);
     /// True if the context draws the scene; the scene only queues jobs for the views that draw.
-    bool isDrawEnabled() const { return (mFlags & 1) != 0; }
+    bool isDrawEnabled() const { return (mFlags & Flag_DrawEnabled) != 0; }
     bool isQueueMaskValid(QueueType type, const sead::BitFlag<u32>& mask) const;
     const ModelRenderQueue& getRenderQueue(QueueType type) const;
     void drawQueue(agl::DrawContext* draw_context, const sead::SafeStringBase<char>& name,
@@ -103,9 +122,10 @@ protected:
     friend class ModelSceneBuffer;
     friend class ModelScene;
     friend class ModelSceneFx;
+    friend class ModelSceneGI;
     friend class ParticleMgr;
 
-    /// Rendering flags; bit 0 enables drawing, bit 4 enables the Z pre-pass.
+    /// Rendering flags; see Flag.
     u8 mFlags;  // 0x390
     /// Particle flags; bits 0 and 1 enable particle drawing, bit 2 forces it.
     u8 mParticleFlags;  // 0x391
@@ -123,7 +143,7 @@ protected:
     f32 mField3bc;                    // 0x3bc
     f32 mField3c0;                    // 0x3c0
     f32 mField3c4;                    // 0x3c4
-    /// Render flags computed from the scene configuration.
+    /// The pass texture bits the drawn models of the view need; see RenderFlag.
     u32 mRenderFlags;        // 0x3c8
     u8 _3cc[0x3d0 - 0x3cc];  // 0x3cc
     /// The viewport of this context; ModelRenderContext::mViewport points at it.

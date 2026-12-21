@@ -11,6 +11,10 @@ public:
     explicit BackStep(const InitArg& arg);
 
 protected:
+    void playStartAS() override;
+    void playLoopAS() override;
+    void playPreLandAS() override;
+    void playEndAS() override;
 };
 
 }  // namespace uking::action

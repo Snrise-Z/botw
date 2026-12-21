@@ -1,9 +1,14 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace ksys::act {
 class AwarenessSource;
+}
+
+namespace ksys::phys {
+class CharacterController;
 }
 
 namespace uking::action {
@@ -25,6 +30,21 @@ protected:
     virtual void calcAvoidNearbyActorsOffset(sead::Vector3f* offset);
     virtual ksys::act::AwarenessSource* getNearbyActor(s32 index) const;
     virtual bool isIgnoredNearbyActor(ksys::act::AwarenessSource* source) const;
+    /// Returns the configured movement speed.
+    virtual f32 getSpeed() const;
+    /// Applies the rotation matrix @a mtx to the actor's character controller.
+    virtual void applyRotationToCharacterController(sead::Matrix33f* mtx);
+    /// Moves the actor's character controller towards its target with @a cc for an actor that is
+    /// @a target_dist units away from its target, in the direction @a dir. Returns whether the
+    /// actor keeps moving.
+    virtual bool moveCharacterController(f32 target_dist, ksys::phys::CharacterController* cc,
+                                         const sead::Vector3f& dir);
+    /// Checks the nav mesh ahead of the actor while it moves at @a speed. Returns 0 when the nav
+    /// mesh ahead is clear, 2 when it ends within min(@a speed, 2) units and 1 when the actor is
+    /// not moving in the direction it is facing.
+    virtual s32 checkNavMeshAhead(f32 speed);
+    /// Returns whether the actor is facing uphill.
+    virtual bool isFacingUphill();
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};

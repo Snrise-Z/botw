@@ -35,4 +35,7 @@ KSYS_CHECK_SIZE_NX150(WeaponChemicalEnergy, 0x20);
 /// Returns the maximum chemical energy of the weapon (from its WeaponCommon parameters).
 f32 getChemicalEnergyMax(WeaponChemicalEnergy* chemical_energy);
 
+/// Drains the weapon's chemical energy by the amount given by its WeaponCommon parameters.
+void drainChemicalEnergy(WeaponChemicalEnergy* chemical_energy);
+
 }  // namespace uking::act
