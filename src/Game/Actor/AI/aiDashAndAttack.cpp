@@ -89,24 +89,26 @@ void DashAndAttack::calc_() {
     }
 }
 
-// NON_MATCHING: codegen only. The compiler keeps the direction and offset components in registers
-// and rematerialises the target position for the final sum, whereas the original spills several
-// intermediates to the stack. The computed vector, call arguments and stored result are identical.
+// NON_MATCHING: codegen only. The sideways direction is built as a cross product with the up
+// vector, which this compiler expands into individual component multiplies (including a load of
+// the up vector) instead of the original's explicit component swap, and it keeps the direction and
+// offset components in registers instead of spilling them. The computed vector, call arguments and
+// stored result are identical.
 void DashAndAttack::isDashPathClear(sead::Vector3f* out) {
-    const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
+    ksys::act::Actor* actor = mActor;
+    const sead::Vector3f actor_pos = actor->getMtx().getTranslation();
 
     sead::Vector3f dir;
     dir.set(mTargetPos_d->x - actor_pos.x, 0.0f, mTargetPos_d->z - actor_pos.z);
     dir.normalize();
 
-    sead::Vector3f offset;
-    offset.set(-dir.z, 0.0f, dir.x);
+    sead::Vector3f offset = dir.cross(sead::Vector3f::ey);
     offset.multScalar(*mOffsetLR_s);
 
     sead::Vector3f dash_pos;
     dash_pos.setAdd(*mTargetPos_d, offset);
 
-    if (uking::act::checkNavMeshLineOfSightFromPosToPos(-1.0f, -1.0f, mActor, *mTargetPos_d,
+    if (uking::act::checkNavMeshLineOfSightFromPosToPos(-1.0f, -1.0f, actor, *mTargetPos_d,
                                                         dash_pos, out, -1)) {
         *out = dash_pos;
     }
