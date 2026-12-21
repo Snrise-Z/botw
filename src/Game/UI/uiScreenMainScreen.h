@@ -67,6 +67,9 @@ public:
 
     /// Tells the player that their life is critically low.
     void notifyPlayerLowHeart();
+
+    /// Notifies the screen that the Sheikah Sensor's target was cleared.
+    void onSheikSensorTargetCleared();
     /// @return the frame of the main screen's heart gauge pinch animation.
     f32 getHeartGaugePinchAnimFrame();
 
