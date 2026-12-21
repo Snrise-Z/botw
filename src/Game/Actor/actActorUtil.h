@@ -199,6 +199,10 @@ bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 /// The body (0x710073697c) has not been decompiled yet; only its signature is known.
 bool getLinkActorAIBool(ksys::act::BaseProcLink* link, const sead::SafeString& name);
 
+/// @return whether the boolean actor parameter @a name of the actor referenced by @a link is set.
+/// The body (0x71007369d0) has not been decompiled yet; only its signature is known.
+bool getLinkActorBoolParam(ksys::act::BaseProcLink* link, const sead::SafeString& name);
+
 /// @return whether the actor referenced by @a link is a warrior NPC.
 /// The body (0x7100736414) has not been decompiled yet; only its signature is known.
 bool isWarriorNpcLinkMaybe(ksys::act::BaseProcLink* link);
@@ -742,6 +746,16 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
 
+/// Rotates @a mtx towards @a dir over time, using the axis derived from @a dir and @a turn_dir
+/// and @a up as the up reference. @a flag is forwarded to the rotation and @a turn_dir_flag
+/// selects the order of the axis operands.
+/// @return whether @a mtx was rotated.
+/// The body (0x7100740d50) has not been decompiled yet; only its signature is known.
+bool rotateMtx33TowardsDirOverTimeWithTurnDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                              const sead::Vector3f& turn_dir,
+                                              const sead::Vector3f& up, bool flag,
+                                              bool turn_dir_flag, f32 speed);
+
 /// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
 /// each step to between @a min_speed and @a max_speed radians.
 /// @return whether @a mtx was rotated.
@@ -1132,6 +1146,11 @@ void* getRootAiTreeVariable(ksys::act::Actor* actor, const sead::SafeString& key
 /// to @a out. @return whether the flag exists.
 /// The body (0x71007131fc) has not been decompiled yet; only its signature is known.
 bool getNpcDispNameFlag(const sead::SafeString& actor_name, bool* out);
+
+/// Returns whether @a actor can eat the actor referenced by @a link; @a type selects which tag
+/// sets are accepted, and a negative value accepts all of them.
+/// The body (0x7100739e24) has not been decompiled yet; only its signature is known.
+bool isEatTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, s32 type);
 
 }  // namespace uking::act
 

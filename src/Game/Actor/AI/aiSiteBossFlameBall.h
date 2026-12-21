@@ -20,7 +20,7 @@ public:
     bool isForceDeleteRequested() override;
     bool shouldExplode() override;
     s32 getAtAttr() override;
-    void addAttackRigidBodyToWorld() override;
+    void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body) override;
 
 protected:
     void calc_() override;
@@ -43,12 +43,15 @@ protected:
     const int* mCount_m{};
     // map_unit_param at offset 0x1b8
     const sead::Vector3f* mPosOffset_m{};
-    // 0x1c0, computed in enter_
-    f32 mMoveSpeed{};
+    // 0x1c0, rotation angle accumulator; computed in enter_ and advanced by calcHold
+    f32 mAngle{};
     // 0x1c4, countdown updated by calc_ through ksys::Timer::update
     f32 mFireTimer{};
-    // 0x1c8, two separate flag bytes (enter_ sets them together, calc_ clears the second)
-    u8 _1c8[0x2]{};
+    // 0x1c8, set by shouldExplode when a sensor attack is recorded
+    bool mIsExploded{};
+    // 0x1c9, set in enter_ and cleared by the first calc_; while set the ball is protected
+    // from force deletes
+    bool mIsHeld{};
 };
 
 }  // namespace uking::ai

@@ -3,6 +3,10 @@
 #include "Game/Actor/AI/aiHorseFollow.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class WolfLink;
+}
+
 namespace uking::ai {
 
 class WolfLinkGoToTarget : public HorseFollow {
@@ -13,10 +17,14 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    // 0xe0
+    uking::act::WolfLink* mWolfLink{};
 };
+KSYS_CHECK_SIZE_NX150(WolfLinkGoToTarget, 0xe8);
 
 }  // namespace uking::ai

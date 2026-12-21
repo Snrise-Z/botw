@@ -40,6 +40,9 @@ public:
     /// Returns the weapon equipped in `index`, if it is a usable weapon.
     WeaponBase* getEquippedWeapon(s32 index) const;
 
+    /// Returns the number of weapon slots an actor has.
+    s32 getNumSlots() const { return cNumSlots; }
+
     /// Returns whether the weapon in the given slot is currently active.
     bool isWeaponActive(s32 index) const { return mLinks[index].mIsActive; }
 
