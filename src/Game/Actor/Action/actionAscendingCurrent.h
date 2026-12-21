@@ -31,7 +31,10 @@ protected:
     // static_param at offset 0x20
     const float* mWindSpeed_s{};
     // 0x28: helper that creates and updates the wind volume (not decompiled yet)
-    u8 _28[0x30];
+    u8 _28[0x2c];
+    // 0x54: whether the wind volume is disabled while a demo is playing; part of the helper
+    bool mDisableInDemo{};
+    u8 _55[0x3];
     // 0x58
     xlink2::HandleELink mEffectHandle;
     // 0x68

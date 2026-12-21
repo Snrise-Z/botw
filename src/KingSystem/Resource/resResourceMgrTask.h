@@ -39,6 +39,8 @@ class DirectResourceFactoryBase;
 namespace ksys {
 class OverlayArena;
 
+struct InitParams;
+
 class TaskMgr;
 class TaskPostRunResult;
 class TaskThread;
@@ -116,6 +118,9 @@ public:
     };
 
     static ResourceMgrTask* instance() { return sInstance; }
+
+    /// Initializes the resource manager task; called from ksys::preInitializeApp.
+    static void init(const ksys::InitParams& params);
 
     void prepare() override;
 

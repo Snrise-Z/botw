@@ -8,6 +8,10 @@ namespace sead {
 class Heap;
 }
 
+namespace uking::act {
+class ActorBodyHitList;
+}
+
 namespace ksys::act {
 
 class ActorParam;
@@ -26,8 +30,12 @@ public:
     virtual void reset();
     virtual void free();
 
+    uking::act::ActorBodyHitList* getBodyHitList() const { return mBodyHitList; }
+
 private:
-    /* 0x08 */ u8 _8[0x48 - 0x08];
+    /* 0x08 */ u8 _8[0x20 - 0x08];
+    /* 0x20 */ uking::act::ActorBodyHitList* mBodyHitList{};
+    /* 0x28 */ u8 _28[0x48 - 0x28];
 };
 KSYS_CHECK_SIZE_NX150(ActorContactCollector, 0x48);
 
