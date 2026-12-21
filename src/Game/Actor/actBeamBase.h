@@ -93,6 +93,8 @@ public:
 
     f32 getBeamLength() const { return mBeamLength; }
 
+    const sead::Vector3f& getTailPos() const { return mTailPos; }
+
 protected:
     /* 0xb90 */ sead::CriticalSection mSourceLock;
     /* 0xbd0 */ ksys::act::BaseProcLink mSourceLink;

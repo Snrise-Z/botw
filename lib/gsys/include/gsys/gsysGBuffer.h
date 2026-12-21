@@ -178,6 +178,7 @@ public:
 private:
     friend class ModelScene;
     friend class ModelSceneBuffer;
+    friend class ModelSceneGI;
     friend class RenderBufferContext;
 
     /// Bit 0 of mFlags: the material ID buffer still has to be cleared before it is used.
