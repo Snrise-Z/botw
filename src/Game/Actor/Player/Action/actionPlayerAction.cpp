@@ -10,10 +10,6 @@ namespace uking::action {
 
 PlayerAction::PlayerAction(const InitArg& arg) : ActionEx(arg) {}
 
-// NON_MATCHING: codegen only. The original merges the four 32-bit state-flag stores into two
-// 8-byte stores starting at mStateFlags and computes their addresses separately, while this build
-// merges them starting at mBeetleState and uses immediate offsets; the fields cleared, the
-// conditions and the calls are identical.
 void PlayerAction::enter_(ksys::act::ai::InlineParamPack* params) {
     mIsASHoldEvent = false;
 
@@ -27,16 +23,16 @@ void PlayerAction::enter_(ksys::act::ai::InlineParamPack* params) {
         player->mPlayerFlags3 = 0;
         player->mPlayerFlags4 = 0;
         player->mPlayerFlags5 = 0;
-        player->mBeetleState = 0;
+        static_cast<uking::act::Player*>(mActor)->mBeetleState = 0;
         if (is_squatting)
-            player->mStateFlags |= 4;
+            static_cast<uking::act::Player*>(mActor)->mStateFlags |= 4;
     } else {
         auto* player = static_cast<uking::act::Player*>(mActor);
         player->mStateFlags = 0;
         player->mPlayerFlags3 = 0;
         player->mPlayerFlags4 = 0;
         player->mPlayerFlags5 = 0;
-        player->mBeetleState = 0;
+        static_cast<uking::act::Player*>(mActor)->mBeetleState = 0;
     }
 
     uking::act::setActorMaxFallSpeed60(mActor);
