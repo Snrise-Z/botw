@@ -229,10 +229,10 @@ private:
 
 public:
     sead::FixedSafeString<128> mArrowName;  // 0x2b0
-
-private:
     /// Number of iron ball hits required to reach the threshold.
     s32 mIronBallHitCountRequired = 0;  // 0x348
+
+private:
     /// Number of times the iron ball has been hit.
     s32 mIronBallHitCount = 0;  // 0x34c
     /// Counts down from the iron ball's wait-thunder time.

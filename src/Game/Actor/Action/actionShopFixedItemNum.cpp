@@ -1,5 +1,11 @@
 #include "Game/Actor/Action/actionShopFixedItemNum.h"
 
+#include <math/seadVector.h>
+
+#include "Game/Actor/actActorUtil.h"
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+
 namespace uking::action {
 
 ShopFixedItemNum::ShopFixedItemNum(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +17,7 @@ bool ShopFixedItemNum::init_(sead::Heap* heap) {
 }
 
 void ShopFixedItemNum::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    uking::ui::setShopFixedItemNum(*mIsSelectAll_d);
 }
 
 void ShopFixedItemNum::leave_() {
@@ -23,7 +29,11 @@ void ShopFixedItemNum::loadParams_() {
 }
 
 void ShopFixedItemNum::calc_() {
-    ksys::act::ai::Action::calc_();
+    uking::act::dampHorizontalLinearVelocity(mActor, -sead::Vector3f::ey, 0.0f);
+    uking::act::reduceAngularVelocityByRatio(mActor, 0.0f);
+
+    if (ksys::gdt::getFlag_Shop_TradeItemNum() >= 1)
+        setFinished();
 }
 
 }  // namespace uking::action

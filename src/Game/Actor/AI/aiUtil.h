@@ -730,6 +730,10 @@ void clearBoneControlLookAnglesMaybe(ksys::act::Actor* actor);
 /// The body (0x71005db44c) has not been decompiled yet; only its signature is known.
 void setBoneControlLookAnglesMaybe(ksys::act::Actor* actor, f32 angle_lr, f32 angle_ud);
 
+/// Sets the offset that @a actor's bone control adds to the neck's look-at target.
+/// The body (0x71005db594) has not been decompiled yet; only its signature is known.
+void setBoneControlNeckTargetOffset(ksys::act::Actor* actor, const sead::Vector3f& offset);
+
 /// Turns @a cc towards @a dir, blending with @a actor's current velocity by @a ratio.
 /// The body (0x71005e2540) has not been decompiled yet; only its signature is known.
 void turnCharacterControllerTowardDir(ksys::phys::CharacterController* cc, ksys::act::Actor* actor,
