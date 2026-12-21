@@ -23,6 +23,10 @@ class Heap;
 class LookAtCamera;
 }  // namespace sead
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
+
 namespace eui {
 class Animator;
 class CapturePane;
@@ -55,6 +59,12 @@ public:
     void onStageChange() override;
     void onStageLoad() override;
     void onUpdate() override;
+    /// Hides the stamina wheels while a screen is in the app camera mode.
+    void updateForCameraMode() override;
+    /// The main screen does not handle direct messages.
+    bool handleDirectMessage() override;
+    /// Broker messages are accepted without being handled.
+    bool handleBrokerMessage() override;
 
     /// Adds one enemy to the list of enemy HP gauges if it is visible to the camera.
     void addEnemyHpGaugeEntry(const EnemyHpGaugeData& entry);
@@ -78,8 +88,11 @@ public:
     void updateEnemyHpGauges(bool);
     /// Updates the attention cursor and the name of the actor it points at.
     void updateAttentionCursorAndNpcName();
-    /// @return the world position the stamina wheels are anchored at. The body (0x7100a1631c)
-    /// has not been decompiled yet; only its signature is known.
+    /// Updates the icon that compares the weapon the player is about to get with the weapon they
+    /// have equipped, so that the icon shows whether the new weapon is worse, better or equal.
+    void updateWeaponCompareIcon(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// @return the world position the stamina wheels are anchored at: the player's position, or a
+    /// point below the camera once the extra stamina wheel has been built.
     sead::Vector3f getStaminaGaugeAnchorWorldPos();
 
 private:
@@ -148,17 +161,20 @@ private:
     /// The id of the actor whose gauge is currently shown, or -1.
     s32 mTargetActorId = -1;         // 0x3f30
     s32 mExtraStaminaGaugeId2 = -1;  // 0x3f34
-    u16 _3f38 = 0;                   // 0x3f38
-    u16 _3f3a = 0;                   // 0x3f3a
-    f32 mGaugeTranslateMinX = 0;     // 0x3f3c
-    f32 mGaugeTranslateMaxX = 0;     // 0x3f40
-    f32 mGaugeTranslateMaxY = 0;     // 0x3f44
-    f32 mGaugeTranslateMinY = 0;     // 0x3f48
-    u32 _3f4c = 0;                   // 0x3f4c
-    u32 _3f50 = 0;                   // 0x3f50
-    u32 _3f54 = 0;                   // 0x3f54
-    u32 _3f58 = 0;                   // 0x3f58
-    u32 _3f5c = 0;                   // 0x3f5c
+    /// Whether the icon that compares the item the player is looking at with the equipped item
+    /// still has to be updated this frame; cleared by updateWeaponCompareIcon.
+    bool mUpdateWeaponCompareIcon = false;  // 0x3f38
+    u8 _3f39 = 0;                           // 0x3f39
+    u16 _3f3a = 0;                          // 0x3f3a
+    f32 mGaugeTranslateMinX = 0;            // 0x3f3c
+    f32 mGaugeTranslateMaxX = 0;            // 0x3f40
+    f32 mGaugeTranslateMaxY = 0;            // 0x3f44
+    f32 mGaugeTranslateMinY = 0;            // 0x3f48
+    u32 _3f4c = 0;                          // 0x3f4c
+    u32 _3f50 = 0;                          // 0x3f50
+    u32 _3f54 = 0;                          // 0x3f54
+    u32 _3f58 = 0;                          // 0x3f58
+    u32 _3f5c = 0;                          // 0x3f5c
 
     MainStaminaGaugePart mMainStaminaGauge;    // 0x3f60
     ExtraStaminaGaugePart mExtraStaminaGauge;  // 0x4090
