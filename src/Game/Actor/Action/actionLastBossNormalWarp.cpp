@@ -41,8 +41,9 @@ bool LastBossNormalWarp::init_(sead::Heap* heap) {
 
 // NON_MATCHING: only the code generation differs: the stack slots of the ground sampling and
 // sphere cast locals are laid out differently (frame size 0x210 instead of 0x1e0), which moves
-// every stack access, and the warp region corners are computed from the rotation matrix with a
-// different operation order and store merging.
+// every stack access and changes which values are kept in registers across the physics queries,
+// and the warp region corners are computed from the rotation matrix with a different operation
+// order and store merging.
 void LastBossNormalWarp::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* cc = getActor()->getCharacterController();
     if (!cc)
@@ -61,6 +62,8 @@ void LastBossNormalWarp::enter_(ksys::act::ai::InlineParamPack* params) {
                     if (auto* handler = ksys::act::acc::getSystemGroupHandler(accessor, 0))
                         physics->setAssignedSystemGroupHandler(handler, 0);
                 }
+
+                physics->getCharacterController()->setContactAll();
             }
         }
 
