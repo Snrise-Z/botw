@@ -1,7 +1,7 @@
 #pragma once
 
-#include <math/seadVector.h>
 #include <prim/seadDelegate.h>
+#include "Game/Actor/System/actAttackImpulseParams.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
 
@@ -12,17 +12,6 @@ class TravelerRoute;
 namespace uking::act {
 
 class RagdollHelper;
-class SensorAttackInfo;
-
-/// Describes an attack impulse before it is applied to an actor. A DynamicActor's impulse
-/// delegate may adjust @a mImpulse before the impulse is applied.
-struct AttackImpulseParams {
-    /* 0x00 */ sead::Vector3f mImpulse = sead::Vector3f::zero;
-    /* 0x0c */ sead::Vector3f mPosition = sead::Vector3f::zero;
-    /* 0x18 */ SensorAttackInfo* mSourceInfo{};
-    /* 0x20 */ bool mIsPlayerAttacker{};
-    /* 0x21 */ bool mAdjustDirection{};
-};
 
 /// Only the parts of DynamicActor that are needed so far are modelled here.
 class DynamicActor : public ksys::act::Actor {
