@@ -73,6 +73,11 @@ public:
     /// The material determines which of the two simulated temperatures to use.
     f32 getTemperature() const;
 
+    /// Wind accumulated for the balloon's lift and horizontal damping calculations.
+    const sead::Vector3f& getAccumulatedWindVelocity() const {
+        return (mFlags & (1u << 24)) ? sead::Vector3f::zero : mAccumulatedWindVelocity;
+    }
+
     /// Both SwitchWindmill and DirectToWindDirection ignore stored wind when bit 24 is set.
     const sead::Vector3f& getWindForRotation() const {
         return (mFlags & (1u << 24)) ? sead::Vector3f::zero : mWindForRotation;
@@ -187,7 +192,8 @@ public:
     /// State of the actor's chemical element; see ElementState.
     ElementState mElementState;  // 0xc0
     // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
-    u8 _c1[0xe4 - 0xc1];  // 0xc1
+    u8 _c1[0xd8 - 0xc1];                      // 0xc1
+    sead::Vector3f mAccumulatedWindVelocity;  // 0xd8
     /// Velocity of the wind that is currently acting on the chemical object.
     sead::Vector3f mWindVelocity;  // 0xe4
     /// Wind vector used by DirectToWindDirection and SwitchWindmill, distinct from mWindVelocity.

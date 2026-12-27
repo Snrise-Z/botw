@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include "Game/UI/uiSlideObjectContent.h"
 #include "Game/UI/uiSlideObjectList.h"
@@ -11,12 +12,23 @@
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace eui {
+class Screen;
+}
+
 namespace uking::ui {
 
 /// A scrollable list control (used by the pause menu, album, etc.).
 class SlideObject : public eui::ControlBase {
 public:
     NN_RUNTIME_TYPEINFO(eui::ControlBase)
+
+    /// A slide event and its callback, both stored by the screen that owns the list.
+    struct SlideSound {
+        sead::Delegate1<eui::Screen, const char*> mCallback;
+        sead::FixedSafeString<128> mEventName;
+    };
+    KSYS_CHECK_SIZE_NX150(SlideSound, 0xb8);
 
     SlideObject();
     virtual ~SlideObject();
@@ -37,6 +49,7 @@ public:
 
     void requestOpen(s32 state);
     void requestClose(s32 state);
+    void setActive(bool active);
 
     bool setPage(s32 row, s32 page, s32 mode);
     void moveCursorKeepRowColMaybe(s32 row, s32 page, s32 mode);

@@ -32,7 +32,7 @@ public:
     virtual bool checkAttackEndASEvent();
 
 public:
-    /// Weapon index loaded from the "DynWeaponIdx" dynamic param.
+    /// The base controller uses WeaponIdx; AttackPartBind uses DynWeaponIdx instead.
     /* 0x18 */ int* mWeaponIdx{};
     // static_param "JustAvoidAngle"
     /* 0x20 */ const f32* mJustAvoidAngle_s{};
@@ -58,6 +58,11 @@ public:
     /* 0x89 */ bool mIsRodDirHosei{};
 };
 KSYS_CHECK_SIZE_NX150(AttackASController, 0x90);
+
+/// Reads a static parameter on the controller's owning action.
+bool loadStaticParam(ASController* controller, const s32** value, const sead::SafeString& key);
+bool loadStaticParam(ASController* controller, const f32** value, const sead::SafeString& key);
+bool loadStaticParam(ASController* controller, const bool** value, const sead::SafeString& key);
 
 /// Reads the dynamic int param @a key into @a value on @a controller's owning action.
 /// The body (0x71002a5908) has not been decompiled yet; only its signature is known.

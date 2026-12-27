@@ -18,6 +18,10 @@ public:
     void resetClerkActor();
     /// Initialises the shop UI's screens.
     void initStubbed();
+    /// Updates the selection and the item information displayed by the shop.
+    void setSelectedShopItemIndex(s32 index);
+    /// Sets @a refresh to true if the caller needs to refresh the chosen item.
+    void onShopItemDecided(bool* refresh);
     /// Applies the horse gear that the shop item list's cursor is currently on.
     void applyHorseGearSelection();
     /// Closes the shop screen of the given kind and forwards the flag to

@@ -76,6 +76,9 @@ public:
     /// Stores the current frame of @a animator in the field the scope guide reads.
     void saveScopeGuideValueMaybe(eui::Animator* animator);
 
+    /// Restores the saved frame to the scanning line's loop animator, if present.
+    void restoreScopeGuideValue(eui::Animator* animator);
+
     /// Runs one frame of the UI manager's update.
     void calcFrame();
 

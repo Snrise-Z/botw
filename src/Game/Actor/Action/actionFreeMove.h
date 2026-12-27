@@ -17,6 +17,7 @@ public:
     explicit FreeMove(const InitArg& arg);
     ~FreeMove() override;
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -39,12 +40,10 @@ protected:
     /// Direction the actor is being moved in.
     /* 0x28 */ sead::Vector3f mDirection;
     /* 0x34 */ ksys::VFRValue mSpeed{};
-    // 0x40: movement state not modelled yet
-    u64 _40{};
-    u64 _48{};
-    u64 _50{};
-    u32 _58{};
-    u32 _5c;
+    /* 0x40 */ u32 mMoveFrame{};
+    /// The requested and adjusted target positions recorded by movement in water.
+    /* 0x44 */ sead::Vector3f mRequestedTargetPos{0.0f, 0.0f, 0.0f};
+    /* 0x50 */ sead::Vector3f mAdjustedTargetPos{0.0f, 0.0f, 0.0f};
     // static_param at offset 0x60
     const float* mSpeed_s{};
     // static_param at offset 0x68
@@ -62,5 +61,6 @@ protected:
     /// Motion type that was active when the action was entered; restored on leave.
     /* 0xa0 */ u32 mSavedMotionType{};
 };
+KSYS_CHECK_SIZE_NX150(FreeMove, 0xa8);
 
 }  // namespace uking::action

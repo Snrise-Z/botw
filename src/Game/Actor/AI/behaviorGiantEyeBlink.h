@@ -9,6 +9,7 @@ class GiantEyeBlink : public EyeBlink {
     SEAD_RTTI_OVERRIDE(GiantEyeBlink, EyeBlink)
 public:
     explicit GiantEyeBlink(const InitArg& arg);
+    ~GiantEyeBlink() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

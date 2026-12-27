@@ -18,6 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    virtual ksys::act::BaseProcHandle* getIgniteHandle();
+    virtual const sead::Vector3f& getIgniteOffset();
+    virtual const sead::Vector3f& getIgniteRotation();
+    virtual f32 getIgniteGravity(ksys::act::Actor* actor);
+
+    void initSpawnedActorTransformAndVelocity(ksys::act::BaseProcHandle* handle);
 
     // static_param at offset 0x48
     const float* mIgniteSpeed_s{};
@@ -42,5 +48,6 @@ protected:
     // dynamic_param at offset 0xa0
     ksys::act::BaseProcHandle** mIgniteHandle_d{};
 };
+KSYS_CHECK_SIZE_NX150(IgniteToTarget, 0xa8);
 
 }  // namespace uking::action

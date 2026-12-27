@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionFreeMove.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+    bool initMove(ksys::phys::CharacterController* cc) override;
+    void calcMove(ksys::phys::CharacterController* cc) override;
+    bool isMoveFinished() override;
 
     // static_param at offset 0xa8
     const float* mRandVertical_s{};
@@ -35,6 +38,14 @@ protected:
     const float* mHeightMin_s{};
     // static_param at offset 0xe0
     const float* mMoveAreaRadius_s{};
+
+    /* 0xe8 */ sead::Vector3f mInitialDirection;
+    /* 0xf4 */ sead::Vector3f mTargetDirection;
+    /* 0x100 */ f32 mMoveSpeed{};
+    /* 0x104 */ f32 mTurnSpeed{};
+    /* 0x108 */ f32 mTargetDistance{};
+    /* 0x10c */ ksys::Timer mHeightCheckTimer;
 };
+KSYS_CHECK_SIZE_NX150(FreeMoveRandom, 0x118);
 
 }  // namespace uking::action

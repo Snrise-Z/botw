@@ -2,6 +2,7 @@
 
 #include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace ksys::act {
 class AwarenessSource;
@@ -33,15 +34,13 @@ protected:
     /// Returns the configured movement speed.
     virtual f32 getSpeed() const;
     /// Applies the rotation matrix @a mtx to the actor's character controller.
-    virtual void applyRotationToCharacterController(sead::Matrix33f* mtx);
+    virtual void applyRotationToCharacterController(sead::Matrix34f* mtx);
     /// Moves the actor's character controller towards its target with @a cc for an actor that is
     /// @a target_dist units away from its target, in the direction @a dir. Returns whether the
     /// actor keeps moving.
     virtual bool moveCharacterController(f32 target_dist, ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& dir);
-    /// Checks the nav mesh ahead of the actor while it moves at @a speed. Returns 0 when the nav
-    /// mesh ahead is clear, 2 when it ends within min(@a speed, 2) units and 1 when the actor is
-    /// not moving in the direction it is facing.
+    /// Returns 0 for a hit, 2 if the nav query reached its endpoint, and 1 otherwise.
     virtual s32 checkNavMeshAhead(f32 speed);
     /// Returns whether the actor is facing uphill.
     virtual bool isFacingUphill();
@@ -61,9 +60,10 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 
-    /* 0x58 */ u8 _58[0x30];
-    /* 0x88 */ sead::Vector3f _88{0.0f, 0.0f, 0.0f};
-    /* 0x94 */ f32 _94{-1.0f};
+    /* 0x58 */ sead::Vector3f mAvoidanceOffset;
+    /* 0x64 */ sead::Matrix33f mRotationMtx;
+    /* 0x88 */ f32 mRotationSpeed{};
+    /* 0x8c */ ksys::Timer mBlockedTimer{0.0f, 0.0f};
 };
 KSYS_CHECK_SIZE_NX150(AvoidingCloseMoveBase, 0x98);
 

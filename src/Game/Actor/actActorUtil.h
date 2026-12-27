@@ -691,6 +691,9 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
 
+/// Damps upward velocity while the character is in the air.
+void dampCharacterUpwardVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
 /// Rotates @a vec towards @a target, limited by @a rate and @a angular_speed_max and by at most
 /// @a max_angle; returns whether @a vec was changed.
 /// The body (0x71011ee70c) has not been decompiled yet; only its signature is known.

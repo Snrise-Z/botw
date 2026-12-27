@@ -28,6 +28,12 @@ protected:
     const float* mScaleTime_m{};
     // map_unit_param at offset 0x40
     const bool* mIsReuseActor_m{};
+
+    f32 mScaleStep{};
+    f32 mTargetScale = 1.0f;
+
+    void sleepIfReuseActorAndLinkAliveElseDelete();
 };
+KSYS_CHECK_SIZE_NX150(ShockWave, 0x50);
 
 }  // namespace uking::action

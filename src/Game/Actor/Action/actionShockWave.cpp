@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionShockWave.h"
 
+#include "Game/Actor/actBullet.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 ShockWave::ShockWave(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -28,6 +31,22 @@ void ShockWave::loadParams_() {
 
 void ShockWave::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void ShockWave::sleepIfReuseActorAndLinkAliveElseDelete() {
+    if (*mIsReuseActor_m) {
+        auto* bullet = sead::DynamicCast<uking::act::Bullet>(mActor);
+        auto& link = bullet ? bullet->mLinkedActorLink : mActor->getCreateArgBaseProcLink();
+        if (link.hasProcInCalcState()) {
+            ksys::act::ActorLinkConstDataAccess parent;
+            ksys::act::acquireActor(&link, &parent);
+            if (!parent.isDeletedOrDeleting()) {
+                mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+                return;
+            }
+        }
+    }
+    mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 }  // namespace uking::action

@@ -1,13 +1,19 @@
 #include "Game/Actor/Action/actionDungeonMoveReset.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 DungeonMoveReset::DungeonMoveReset(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 DungeonMoveReset::~DungeonMoveReset() = default;
 
-bool DungeonMoveReset::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+bool DungeonMoveReset::init_(sead::Heap*) {
+    mBodyGroup = mActor->getFieldBodyGroup();
+    if (!mActor->getMapObjIter().tryGetParamIntByKey(&mFieldBodyGroupIdx, "FieldBodyGroup"))
+        mFieldBodyGroupIdx = -1;
+    mTransformIndex = *mInitDgnPriority_m;
+    return true;
 }
 
 void DungeonMoveReset::enter_(ksys::act::ai::InlineParamPack* params) {

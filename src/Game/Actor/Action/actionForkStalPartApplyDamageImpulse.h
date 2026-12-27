@@ -1,7 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionFork.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -49,6 +51,12 @@ protected:
     const float* mBaseRotRatio_s{};
     // static_param at offset 0xa0
     const bool* mIsViewHitDir_s{};
+
+    bool mTurningToHitSource{};
+    sead::Vector3f mTurnTarget = sead::Vector3f::zero;
+    ksys::VFRValue mRotationSpeed;
+    sead::Matrix33f mRotation;
 };
+KSYS_CHECK_SIZE_NX150(ForkStalPartApplyDamageImpulse, 0xe8);
 
 }  // namespace uking::action

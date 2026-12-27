@@ -4,20 +4,31 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Controller;
+}
+
 namespace uking {
 
-/// Tracks button sequences ("combos") entered by the player.
+/// Counts repetitions of a button combination within a frame window.
 class ButtonComboChecker {
 public:
     ButtonComboChecker();
     virtual ~ButtonComboChecker();
 
+    void setupPadCombo(sead::Controller* controller, u32 mask, u8 count, u8 frame_limit);
+    void resetPadCombo();
+    void updatePadComboCounter();
+    bool isPadComboComplete() const;
+
 private:
-    void* _8 = nullptr;  // 0x08
-    s32 _10 = -1;        // 0x10
-    u32 _14 = 0;         // 0x14
-    u16 _18 = 0;         // 0x18
-    u8 _1a[0xe];         // 0x1a
+    sead::Controller* mController = nullptr;
+    u32 mComboMask = 0xffffffff;
+    u32 mTriggeredButtons = 0;
+    u32 mFrameLimit = 0;
+    u32 mElapsedFrames = 0;
+    u8 mComboCount = 0;
+    u8 mRequiredCount = 0;
 };
 KSYS_CHECK_SIZE_NX150(ButtonComboChecker, 0x28);
 

@@ -28,6 +28,9 @@ protected:
     sead::SafeString mBaseNodeName_s{};
     // static_param at offset 0x48
     const sead::Vector3f* mShootDir_s{};
+
+    s32 mFramesUntilVisibilityUpdate{};
 };
+KSYS_CHECK_SIZE_NX150(ForkStalPartBlownOff, 0x58);
 
 }  // namespace uking::action

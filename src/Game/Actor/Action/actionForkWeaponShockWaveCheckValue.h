@@ -18,9 +18,11 @@ public:
 
 protected:
     void calc_() override;
+    bool isShockWaveEventActive() override;
 
     // static_param at offset 0x50
     sead::SafeString mAtEventValue_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkWeaponShockWaveCheckValue, 0x60);
 
 }  // namespace uking::action

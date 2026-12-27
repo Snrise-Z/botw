@@ -15,11 +15,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsDoRecoverAction_s{};
     // static_param at offset 0x40
     const bool* mIsGuardJust_s{};
 };
+KSYS_CHECK_SIZE_NX150(GanonShockRoot, 0x48);
 
 }  // namespace uking::ai

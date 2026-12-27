@@ -1,6 +1,9 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <xlink2/xlink2HandleSLink.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -14,9 +17,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isFinished() const override;
 
 protected:
     void calc_() override;
+    void updateThrownEffectOnVelocityChange();
 
     // static_param at offset 0x20
     const int* mReactionLevel_s{};
@@ -36,6 +41,17 @@ protected:
     const bool* mIsForceOnly_s{};
     // static_param at offset 0x60
     sead::SafeString mAS_s{};
+
+    bool mFirstFrame = true;
+    bool mRestorePhysicsGroup{};
+    bool mWasElementEnabled{};
+    ksys::Timer mRestorePhysicsGroupTimer;
+    xlink2::HandleSLink mThrownSound;
+    sead::Vector3f mPreviousVelocity = sead::Vector3f::zero;
+    bool mRestartThrownSound{};
+    bool mFirstSoundUpdate{};
+    bool mUseThrownSound{};
 };
+KSYS_CHECK_SIZE_NX150(IgnitedThrown, 0xa0);
 
 }  // namespace uking::action

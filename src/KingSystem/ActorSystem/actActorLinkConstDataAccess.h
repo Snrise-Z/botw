@@ -414,6 +414,9 @@ namespace x {
 /// Returns whether the hung point of the rope accessed by @a accessor has been cut off.
 bool isHungPointCutOff(const ActorLinkConstDataAccess& accessor);
 
+/// Requests a cut at the first (0) or last (1) end of the accessed rope.
+void requestCutOffHungPoint(const ActorLinkConstDataAccess& accessor, s32 end);
+
 /// Returns the position of the hung point of the rope accessed by @a accessor. @a ratio selects
 /// the point along the rope and is clamped to [0, 1].
 sead::Vector3f getHungPointPos(const ActorLinkConstDataAccess& accessor, f32 ratio);

@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::action {
 
@@ -14,12 +15,16 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    bool isChangeable() const override;
 
 protected:
     void calc_() override;
 
     // static_param at offset 0x20
     const float* mEnergyClimb_s{};
+    ksys::act::BaseProcLink mHeldWeaponLink;
 };
+KSYS_CHECK_SIZE_NX150(PlayerClimbRest, 0x38);
 
 }  // namespace uking::action

@@ -32,6 +32,9 @@ protected:
     const sead::Vector3f* mAddVec_s{};
     // static_param at offset 0x58
     const sead::Vector3f* mRotVec_s{};
+
+    s32 mFramesUntilVisibilityUpdate{};
 };
+KSYS_CHECK_SIZE_NX150(ForkStalEnemyHeadShot, 0x68);
 
 }  // namespace uking::action

@@ -6,6 +6,7 @@
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiScreenEx.h"
 #include "Game/UI/uiUtils.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/System/UI/euiScreen.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
@@ -42,6 +43,27 @@ bool SlateAppState::tryResetSelection() {
     setAlbumOpenMode(0, -1, sAlbumOpenName);
     mSelectedIndex = 0;
     return true;
+}
+
+bool SlateAppState::isAppModeAvailable(s32 mode) const {
+    if (mode == mRequestedApp)
+        return true;
+
+    switch (mode) {
+    case 0:
+        for (s32 rune = 0; rune < 8; ++rune) {
+            if (checkIsGetRune(rune))
+                return true;
+        }
+        break;
+    case 1:
+        return true;
+    case 2:
+        return ksys::gdt::getFlag_IsGet_Obj_Album();
+    case 3:
+        return ksys::gdt::getFlag_IsGet_Obj_PictureBook();
+    }
+    return false;
 }
 
 }  // namespace uking::ui

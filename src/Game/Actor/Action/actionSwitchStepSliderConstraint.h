@@ -2,6 +2,7 @@
 
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include <xlink2/xlink2HandleSLink.h>
 
 #include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
@@ -11,10 +12,6 @@ class RigidBody;
 class SliderCs;
 class StaticCompoundRigidBodyGroup;
 }  // namespace ksys::phys
-
-namespace xlink2 {
-class Event;
-}  // namespace xlink2
 
 namespace uking::action {
 
@@ -27,6 +24,7 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void applyParams() override;
     void loadParams_() override;
 
     /// Updates the switch's state; @a dist is the distance between the slider body and the
@@ -41,6 +39,7 @@ public:
 
 protected:
     void calc_() override;
+    void updateMovingSound(f32 pos);
 
     /// Plays the "on" AS (OnASName).
     void playASFromFirstParam();
@@ -83,13 +82,8 @@ protected:
     /// Debounces the switch state changes.
     ActorTimer mTimer{mActor, 0.0f, 0.0f};
     // 0xc0
-    /// The "moving" sound that plays while the slider moves; null while it is not playing.
-    xlink2::Event* mMovingSound{};
-    // 0xc8
-    /// Create id of the "moving" sound that is currently playing.
-    u32 mMovingSoundCreateId{};
-    // 0xcc: never read or written by any of this class's functions.
-    u8 _cc[0x4];
+    /// Handle for the movement event, including its creation ID.
+    xlink2::HandleSLink mMovingSound;
     // 0xd0
     /// Slider position in the previous frame, used to work out the sound's speed.
     f32 mPrevPos{};

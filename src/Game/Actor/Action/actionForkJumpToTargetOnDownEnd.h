@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -36,6 +37,12 @@ protected:
     const bool* mOnGround_s{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
+
+    sead::Vector3f mJumpDir;
+    ksys::VFRValue mJumpSpeed;
+    bool mFirstFrame = true;
+    bool mWasAboveEndSpeed = false;
 };
+KSYS_CHECK_SIZE_NX150(ForkJumpToTargetOnDownEnd, 0x88);
 
 }  // namespace uking::action

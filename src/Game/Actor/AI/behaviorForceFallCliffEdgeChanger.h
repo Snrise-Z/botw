@@ -9,6 +9,7 @@ class ForceFallCliffEdgeChanger : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(ForceFallCliffEdgeChanger, ksys::act::ai::Behavior)
 public:
     explicit ForceFallCliffEdgeChanger(const InitArg& arg);
+    ~ForceFallCliffEdgeChanger() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    const bool* mState = nullptr;
+    bool mPreviousState = false;
 };
 KSYS_CHECK_SIZE_NX150(ForceFallCliffEdgeChanger, 0x38);
 

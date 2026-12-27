@@ -24,6 +24,9 @@ public:
     /// Starts playing the vibration @a pattern for @a length frames.
     void start(u64 pattern, s32 length);
 
+    /// Requests a vibration with a duration in whole seconds rather than a frame count.
+    void startForDuration(u64 pattern, u32 seconds);
+
     void stop();
 
     /// Empty hook called by RootTask before the singleton is destroyed; it has no effect.

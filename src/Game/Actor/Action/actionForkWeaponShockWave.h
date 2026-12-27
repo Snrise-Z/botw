@@ -15,6 +15,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual bool isShockWaveEventActive();
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
@@ -26,6 +27,9 @@ protected:
     const float* mShockWaveRadius_s{};
     // static_param at offset 0x40
     const float* mUnderRayLength_s{};
+
+    bool mShockWaveRequested{};
 };
+KSYS_CHECK_SIZE_NX150(ForkWeaponShockWave, 0x50);
 
 }  // namespace uking::action

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -14,12 +16,26 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isFinished() const override;
 
 protected:
     void calc_() override;
 
-    // static_param at offset 0x20
+private:
+    void restoreDynamicMotion();
+    void findNearestMagneGearAcceptor();
+
+    enum class State {
+        Free,
+        Aligning,
+    };
+
+    State mState = State::Free;
     const float* mConnectDistance_s{};
+    ksys::Timer mConnectDelay;
+    bool mHasAcceptor = false;
+    sead::Matrix34f mAcceptorMtx;
 };
+KSYS_CHECK_SIZE_NX150(MagneGearGrabbed, 0x68);
 
 }  // namespace uking::action

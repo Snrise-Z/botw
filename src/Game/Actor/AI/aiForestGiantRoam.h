@@ -17,8 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0xe0
     const float* mReturnHomeDist_s{};
+    /* 0xe8 */ bool mReturningHome{};
 };
+KSYS_CHECK_SIZE_NX150(ForestGiantRoam, 0xf0);
 
 }  // namespace uking::ai

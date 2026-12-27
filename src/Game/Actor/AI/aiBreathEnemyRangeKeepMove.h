@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiEnemyRangeKeepMove.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -17,6 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
+    void sleepPartsActor();
+    bool isPartsActorActive() const;
+
     // static_param at offset 0x110
     const int* mEnlargeTime_s{};
     // static_param at offset 0x118
@@ -33,6 +39,10 @@ protected:
     const float* mBreathEndDist_s{};
     // static_param at offset 0x158
     const int* mBreathMinTime_s{};
+
+    /* 0x160 */ ksys::Timer mBreathLoopTimer{0.0f, 0.0f};
+    /* 0x16c */ bool mBreathInterrupted{};
 };
+KSYS_CHECK_SIZE_NX150(BreathEnemyRangeKeepMove, 0x170);
 
 }  // namespace uking::ai

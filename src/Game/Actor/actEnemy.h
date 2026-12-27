@@ -115,6 +115,8 @@ public:
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
     const sead::Vector3f& getInterestTargetLookAtPos() const { return mInterestTargetLookAtPos; }
 
+    EnemyEyeLidBones& getEyeLidBones() { return mEyeLidBones; }
+
     /// Returns whether the weapon in slot @a slot is currently held by the player.
     /// The body (0x7100016284) has not been decompiled yet; only its signature is known.
     bool isWeaponSlotTakenByPlayerMaybe(s32 slot);

@@ -21,9 +21,16 @@ public:
     /// The offsets that are applied to the eye lid bones.
     /* 0x160 */ sead::Vector3f mOffset0;
     /* 0x16c */ sead::Vector3f mOffset1;
-    /* 0x178 */ u8 _178[0x18];
-    /* 0x190 */ u8 _190[4];
-    /* 0x194 */ u8 _194[4];
+    /* 0x178 */ f32 mPhaseTimer;
+    /* 0x17c */ s32 mPhase;
+    /* 0x180 */ s32 mRemainingBlinks;
+    /* 0x184 */ sead::Vector3f mCloseOffset;
+    /* 0x190 */ bool mActive;
+    /* 0x191 */ bool mBonesInitialized;
+    /* 0x192 */ bool mUnbindPending;
+    /* 0x193 */ bool mBonesBound;
+
+    void startBlink(s32 count);
 };
 KSYS_CHECK_SIZE_NX150(EnemyEyeLidBones, 0x198);
 

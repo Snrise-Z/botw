@@ -87,21 +87,27 @@ protected:
     // 0xa4: the height the balloon rises from
     f32 mBaseHeight{};
     // 0xa8
-    f32 mHeightLimit{};
+    f32 mRiseSpeed{};
     // 0xac
-    f32 mScaleZ{1.0f};
+    f32 mScaleY{1.0f};
     // 0xb0
-    f32 mScaleZFactor{1.0f};
+    f32 mRiseSpeedScale{1.0f};
     // 0xb4
-    u8 mFlags{};
+    bool mRopeDetached{};
     // 0xb5: use mRemainsHeightLimit_s instead of mHeightLimit_s when checking the height
     bool mUsesRemainsHeightLimit{};
     // 0xb8: the actor this balloon is hanging from
     ksys::act::BaseProcLink mHungActorLink;
     // 0xc8: counts down to when the balloon should break.
     ActorTimer mBreakTimer;
-    // 0xe0
-    sead::Vector3f _e0 = sead::Vector3f::zero;
+    // 0xe0: the position to return to when ReturnToOriginalPos is enabled.
+    sead::Vector3f mInitialPos = sead::Vector3f::zero;
+
+private:
+    void sendMessageToLinkedActor();
+    void cutOffRope();
+    void deleteRopeActor();
+    void releaseHungActor();
 };
 KSYS_CHECK_SIZE_NX150(BalloonBase, 0xf0);
 

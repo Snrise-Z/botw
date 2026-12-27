@@ -2763,6 +2763,7 @@ target_sources(uking PRIVATE
   behaviorEnemyNeckRotateToOffsetAng.h
   behaviorEnemyNoticeMasqueradeFlagSetter.cpp
   behaviorEnemyNoticeMasqueradeFlagSetter.h
+  behaviorEyeBlink.cpp
   behaviorEyeBlink.h
   behaviorFadeLeaf.cpp
   behaviorFadeLeaf.h
@@ -2775,6 +2776,7 @@ target_sources(uking PRIVATE
   behaviorForceConfront.cpp
   behaviorForceConfront.h
   behaviorForceDispLifeGage.h
+  behaviorForceFallCliffEdgeChanger.cpp
   behaviorForceFallCliffEdgeChanger.h
   behaviorForceFixed.h
   behaviorForceSealSilentKill.h
@@ -2783,9 +2785,11 @@ target_sources(uking PRIVATE
   behaviorGelDisableEyeControl.h
   behaviorGiantDownReaction.cpp
   behaviorGiantDownReaction.h
+  behaviorGiantEyeBlink.cpp
   behaviorGiantEyeBlink.h
   behaviorGiantGuardWeakPoint.cpp
   behaviorGiantGuardWeakPoint.h
+  behaviorGiantWeaponGrabAS.cpp
   behaviorGiantWeaponGrabAS.h
   behaviorGreatGoddesStatueLightEffect.cpp
   behaviorGreatGoddesStatueLightEffect.h
@@ -2930,6 +2934,7 @@ target_sources(uking PRIVATE
   behaviorSetChemicalOffensive.h
   behaviorSetChemicalPowerBase.cpp
   behaviorSetChemicalPowerBase.h
+  behaviorSetCollisionImpulseScale.cpp
   behaviorSetCollisionImpulseScale.h
   behaviorSetDamageCallback.cpp
   behaviorSetDamageCallback.h

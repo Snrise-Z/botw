@@ -12,6 +12,9 @@ bool FreeMoveToTargetWithBank::init_(sead::Heap* heap) {
 
 void FreeMoveToTargetWithBank::enter_(ksys::act::ai::InlineParamPack* params) {
     FreeMoveToTarget::enter_(params);
+    mBankAngle.value = 0.0f;
+    mBankAngle.prev_value = 0.0f;
+    mLastBankAngle = 0.0f;
 }
 
 void FreeMoveToTargetWithBank::leave_() {

@@ -104,8 +104,7 @@ void MagneGearEmbeded::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ActorLinkConstDataAccess nearest;
     f32 nearest_dist2 = sead::Mathf::maxNumber();
     s32 index = 0;
-    while (auto* obj =
-               ksys::act::findLinkReferenceObj(actor, "MagneGearAcceptor", "isGuard", &index)) {
+    while (auto* obj = ksys::act::findLinkReferenceObj(actor, "MagneGearAcceptor", "", &index)) {
         ksys::act::ActorLinkConstDataAccess accessor;
         obj->getActorWithAccessor(accessor);
         const sead::Matrix34f& obj_mtx = accessor.getActorMtx();

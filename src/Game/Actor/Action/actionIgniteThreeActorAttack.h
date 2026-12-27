@@ -17,6 +17,7 @@ public:
 
 protected:
     void calc_() override;
+    void initSpawnedActorTransforms();
 
     // dynamic_param at offset 0x48
     ksys::act::BaseProcHandle** mIgniteHandle_d{};
@@ -34,6 +35,9 @@ protected:
     const sead::Vector3f* mIgniteRotate_s{};
     // static_param at offset 0x88
     const sead::Vector3f* mIgniteRotSpeed_s{};
+
+    u8 mIgniteIndex{};
 };
+KSYS_CHECK_SIZE_NX150(IgniteThreeActorAttack, 0x98);
 
 }  // namespace uking::action

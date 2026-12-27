@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+  ButtonComboChecker.cpp
   ButtonComboChecker.h
   ControllerCalcModeSelector.h
   MainFieldDungeonStageBinder.cpp

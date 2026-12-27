@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -10,10 +11,25 @@ public:
     explicit BokoblinRoam(const InitArg& arg);
     ~BokoblinRoam() override;
 
+    bool isChangeable() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
 protected:
+    enum class MoveResult {
+        Moving,
+        TurnTowardCenter,
+        Blocked,
+    };
+
+    void calc_() override;
+    bool isPlayerBehindWithinRange() const;
+    void changeToSearchChild();
+    MoveResult changeToMoveChild(bool skip_checks);
+    bool isObstacleAhead() const;
+    void changeToTurnChild();
+    void changeToRotateChild(bool toward_center);
+
     // static_param at offset 0x38
     const int* mFreeIntervalMin_s{};
     // static_param at offset 0x40
@@ -46,6 +62,15 @@ protected:
     const float* mTurnCheckDist_s{};
     // static_param at offset 0xb0
     const float* mTurnCheckHeight_s{};
+
+    /* 0xb8 */ f32 mSpAttackServiceTime{};
+    /* 0xbc */ s32 mSpAttackServiceTimeMin{};
+    /* 0xc0 */ s32 mSpAttackServiceTimeMax{};
+    /* 0xc4 */ ksys::Timer mMoveTimer;
+    /* 0xd0 */ ksys::Timer mFreeTimer;
+    /* 0xdc */ bool mPauseFreeTimer{};
+    /* 0xdd */ bool mHasTurned{};
 };
+KSYS_CHECK_SIZE_NX150(BokoblinRoam, 0xe0);
 
 }  // namespace uking::ai

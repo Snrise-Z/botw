@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/System/VFRValue.h"
@@ -52,16 +53,19 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x58
+    enum class State : s32 {
+        Inactive = -1,
+        Start = 0,
+        Jumping = 1,
+        Landing = 2,
+    };
+
     ksys::VFRValue mJumpSpeedVFR{0.0f};
-    // 0x64: jump state used by the functions that are not decompiled yet
-    u8 _64[0x88 - 0x64];
-    // 0x88
+    sead::Matrix33f mRotationMtx;
     sead::Vector3f mFrontDir{0.0f, 0.0f, 0.0f};
-    // 0x94
-    f32 _94{};
-    // 0x98
-    s32 mState{-1};
+    f32 mInitialGravity = 0.0f;
+    State mState = State::Inactive;
 };
+KSYS_CHECK_SIZE_NX150(JumpTo, 0xa0);
 
 }  // namespace uking::action

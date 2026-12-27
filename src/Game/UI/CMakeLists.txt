@@ -167,6 +167,7 @@ target_sources(uking PRIVATE
   uiPaAppPictureBookInfo.h
   uiPaAppPictureBookPhotoBtn.cpp
   uiPaAppPictureBookPhotoBtn.h
+  uiPage20_00PAScreen.cpp
   uiPage20_00PAScreen.h
   uiPageScrollPart.cpp
   uiPageScrollPart.h
@@ -221,14 +222,24 @@ target_sources(uking PRIVATE
   uiScreenAkashNum.h
   uiScreenAppCamera.cpp
   uiScreenAppCamera.h
+  uiScreenAppHome.cpp
+  uiScreenAppHome.h
   uiScreenAppMap.h
   uiScreenAppMapDungeon.h
+  uiScreenAppSystemWindowNoBtn.cpp
+  uiScreenAppSystemWindowNoBtn.h
+  uiScreenChallengeWin.cpp
+  uiScreenChallengeWin.h
+  uiScreenControllerWindow.cpp
+  uiScreenControllerWindow.h
   uiScreenEnergyMeterDLC.cpp
   uiScreenEnergyMeterDLC.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
   uiScreenFactory.h
+  uiScreenGameOver.cpp
+  uiScreenGameOver.h
   uiScreenKologNum.cpp
   uiScreenKologNum.h
   uiScreenMainHorse.cpp
@@ -242,6 +253,8 @@ target_sources(uking PRIVATE
   uiScreenMainScreenMS.cpp
   uiScreenMainScreenMS.h
   uiScreenMainShortCut.h
+  uiScreenMamoNum.cpp
+  uiScreenMamoNum.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
   uiScreenMessageTipsRunTime.cpp
@@ -254,6 +267,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuData.h
   uiScreenPauseMenuInfo.cpp
   uiScreenPauseMenuInfo.h
+  uiScreenPauseMenuMantan.cpp
+  uiScreenPauseMenuMantan.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
@@ -261,6 +276,8 @@ target_sources(uking PRIVATE
   uiScreenRupee.cpp
   uiScreenRupee.h
   uiScreenShopBG.h
+  uiScreenShopBtnList.cpp
+  uiScreenShopBtnList.h
   uiScreenShopHorse.cpp
   uiScreenShopHorse.h
   uiScreenShopInfo.cpp
@@ -269,6 +286,10 @@ target_sources(uking PRIVATE
   uiScreenSystemWindow00.h
   uiScreenSystemWindow01.cpp
   uiScreenSystemWindow01.h
+  uiScreenSystemWindowNoBtn.cpp
+  uiScreenSystemWindowNoBtn.h
+  uiScreenTime.cpp
+  uiScreenTime.h
   uiScreenWolfLinkHeartGauge.cpp
   uiScreenWolfLinkHeartGauge.h
   uiSheikSensorGaugeState.cpp

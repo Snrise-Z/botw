@@ -31,6 +31,9 @@ public:
     /// @return whether the selection was reset.
     bool tryResetSelection();
 
+    /// Whether the selected app or an unlocked destination can be shown.
+    bool isAppModeAvailable(s32 mode) const;
+
 private:
     SlateAppState()
         : mCurrentApp(1), mPreviousApp(4), mRequestedApp(4), mSetAppOnOpen(false),

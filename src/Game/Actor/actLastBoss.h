@@ -53,6 +53,12 @@ public:
     bool isGuard() override;
     /// Returns whether the boss just parried.
     bool isGuardJust() override;
+    void setGuardJust(bool enabled) {
+        if (enabled)
+            mDamageCallback.mFlags |= 1;
+        else
+            mDamageCallback.mFlags &= ~1;
+    }
 
     /// Returns whether the boss's life is at or below @a ratio of its maximum life.
     bool isLifeAtOrBelowMaxRatio(f32 ratio);

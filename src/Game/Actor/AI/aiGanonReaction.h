@@ -22,6 +22,9 @@ protected:
                                     s32 damage_type) override;
     bool handleDamageWithoutFlinch(s32 damage_type) override;
     void changeToBlownOff(ksys::act::ai::InlineParamPack* params) override;
+
+    bool mSuppressDamageInCurrentState{};
 };
+KSYS_CHECK_SIZE_NX150(GanonReaction, 0x68);
 
 }  // namespace uking::ai

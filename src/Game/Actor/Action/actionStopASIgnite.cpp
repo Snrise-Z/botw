@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionStopASIgnite.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 StopASIgnite::StopASIgnite(const InitArg& arg) : OnetimeStopASPlay(arg) {}
@@ -29,6 +31,10 @@ void StopASIgnite::loadParams_() {
 
 void StopASIgnite::calc_() {
     OnetimeStopASPlay::calc_();
+}
+
+const sead::Matrix34f& StopASIgnite::getIgniteBaseMtx() {
+    return mActor->getMtx();
 }
 
 }  // namespace uking::action

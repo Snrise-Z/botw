@@ -29,8 +29,11 @@ public:
 protected:
     void calc_() override;
 
-    /// Moves the actor to the next position on the circle. The direction the actor travels in is
-    /// only re-decided unless @a keep_dir is set.
+    void changeToMoveAwayChild();
+    void calcNearestPosOnCircle(sead::Vector3f* pos);
+
+    /// Moves to the next position on the circle, choosing a new direction unless @a keep_dir is
+    /// set.
     void moveToNextCirclePos(bool keep_dir);
 
     // static_param at offset 0x38

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -17,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    virtual void launchIgniteActor(ksys::act::BaseProcHandle* handle);
+    virtual const sead::Matrix34f& getIgniteBaseMtx();
 
     // static_param at offset 0x48
     const float* mIgniteSpeed_s{};

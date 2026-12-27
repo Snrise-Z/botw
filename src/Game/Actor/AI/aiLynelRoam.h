@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,17 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool findClearRoamDir(sead::Vector3f* target);
+    bool findClearDirNear(sead::Vector3f* target, const sead::Vector3f& dir);
+    void changeToMove(const sead::Vector3f& target);
+    bool isPlayerBehindWithinRange() const;
+    void changeToRotateChild();
+    bool tryChangeToMoveInAnyClearDir();
+    void changeToRotateTowardHomeChild();
+    void repathOnTimer();
+    bool pickRoamDirTowardHome(sead::Vector3f* out);
+
     // static_param at offset 0x38
     const int* mFreeIntervalMin_s{};
     // static_param at offset 0x40
@@ -46,6 +58,15 @@ protected:
     const float* mSpAttackServiceAngle_s{};
     // dynamic_param at offset 0xa8
     sead::Vector3f* mCentralPos_d{};
+
+    /* 0xb0 */ f32 mNoSpAttackMoveTime{};
+    /* 0xb4 */ s32 mNoSpAttackMoveTimeMin{};
+    /* 0xb8 */ s32 mNoSpAttackMoveTimeMax{};
+    /* 0xbc */ ksys::Timer mNoMoveTimer;
+    /* 0xc8 */ ksys::Timer mFreeTimer;
+    /* 0xd4 */ ksys::Timer mRepathTimer;
+    /* 0xe0 */ ksys::Timer mMoveTimer;
 };
+KSYS_CHECK_SIZE_NX150(LynelRoam, 0xf0);
 
 }  // namespace uking::ai

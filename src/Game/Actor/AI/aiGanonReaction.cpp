@@ -22,4 +22,8 @@ void GanonReaction::loadParams_() {
     EnemyDefaultReaction::loadParams_();
 }
 
+void GanonReaction::changeToBlownOff(ksys::act::ai::InlineParamPack* params) {
+    changeChild("小ダメージ", nullptr);
+}
+
 }  // namespace uking::ai

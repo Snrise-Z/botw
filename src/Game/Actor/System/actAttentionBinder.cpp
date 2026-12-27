@@ -1,6 +1,7 @@
 #include "Game/Actor/System/actAttentionBinder.h"
 
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/System/actRearmingAttentionBinder.h"
 #include "KingSystem/ActorSystem/Attention/actActorAttention.h"
 #include "KingSystem/ActorSystem/Attention/actAttClient.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -10,6 +11,12 @@ namespace uking::act {
 
 void AttentionBinder::resetPayload() {
     mIsAttending = false;
+}
+
+void RearmingAttentionBinder::resetPayload() {
+    AttentionBinder::resetPayload();
+    mIsGetItemDemoTriggered = false;
+    mIsBuyMessageSent = false;
 }
 
 bool AttentionBinder::receive(const ksys::Message& message) {

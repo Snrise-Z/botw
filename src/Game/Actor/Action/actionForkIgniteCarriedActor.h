@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionConnectIgniteActorASController.h"
 #include "Game/Actor/Action/actionFork.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -18,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    ConnectIgniteActorASController mController;
 };
+KSYS_CHECK_SIZE_NX150(ForkIgniteCarriedActor, 0x70);
 
 }  // namespace uking::action

@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkStalPartApplyDamageImpulse.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 ForkStalPartApplyDamageImpulse::ForkStalPartApplyDamageImpulse(const InitArg& arg) : Fork(arg) {}
@@ -12,6 +14,9 @@ bool ForkStalPartApplyDamageImpulse::init_(sead::Heap* heap) {
 
 void ForkStalPartApplyDamageImpulse::enter_(ksys::act::ai::InlineParamPack* params) {
     Fork::enter_(params);
+    mTurningToHitSource = false;
+    mTurnTarget.set(0.0f, 0.0f, 0.0f);
+    uking::act::getActorRotationMatrix(&mRotation, mActor);
 }
 
 void ForkStalPartApplyDamageImpulse::leave_() {

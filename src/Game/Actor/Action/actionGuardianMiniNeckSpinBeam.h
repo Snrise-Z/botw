@@ -14,6 +14,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    const sead::SafeString& getBeamActorName() const override;
+    const sead::SafeString& getBeamActorKey() const override;
+    s32 getMaxLengthTime() const override;
+    void updateNeckSpin() override;
+
 protected:
     void calc_() override;
 
@@ -23,6 +28,12 @@ protected:
     const int* mMaxLengthTime_s{};
     // static_param at offset 0x188
     const bool* mIsStraight_s{};
+
+    /* 0x190 */ f32 mSpinAngle = 0.0f;
+    /* 0x194 */ f32 mTargetSpinAngle = 0.0f;
+    /* 0x198 */ f32 mInitialNeckAngleLR = 0.0f;
+    /* 0x19c */ sead::Vector3f mBeamDir;
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniNeckSpinBeam, 0x1a8);
 
 }  // namespace uking::action

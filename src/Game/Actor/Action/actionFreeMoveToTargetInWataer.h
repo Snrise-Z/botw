@@ -1,7 +1,7 @@
 #pragma once
 
+#include <limits>
 #include "Game/Actor/Action/actionFreeMoveToTarget.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
 
@@ -18,7 +18,12 @@ public:
 
 protected:
     void calc_() override;
+    bool initMove(ksys::phys::CharacterController* cc) override;
+    void calcMove(ksys::phys::CharacterController* cc) override;
+    bool isMoveFinished() override;
+    virtual void updateTargetPos();
 
+    /* 0xcc */ sead::Vector3f mMoveTargetPos{0.0f, 0.0f, 0.0f};
     // static_param at offset 0xd8
     const float* mAllowMoveWaterDepth_s{};
     // static_param at offset 0xe0
@@ -27,6 +32,10 @@ protected:
     const bool* mIsForceTurnAgainstStream_s{};
     // static_param at offset 0xf0
     const bool* mForceUseFrontDir_s{};
+
+    static constexpr f32 cNaN = std::numeric_limits<f32>::quiet_NaN();
+    /* 0xf8 */ sead::Vector3f mFrontDir{cNaN, cNaN, cNaN};
 };
+KSYS_CHECK_SIZE_NX150(FreeMoveToTargetInWataer, 0x108);
 
 }  // namespace uking::action
