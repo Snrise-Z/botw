@@ -5,10 +5,13 @@
 #include <hostio/seadHostIOContext.h>
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/seadXmlDocument.h"
+#include "Game/seadXmlElement.h"
 #include "aal/AuxBusMgr.h"
 #include "aal/FxDelayInitializeArg.h"
 #include "aal/FxDelayParamSetter.h"
 #include "aal/SimpleTimedFader.h"
+#include "aal/XmlUtil.h"
 
 namespace aal {
 
@@ -22,13 +25,62 @@ const f32 cMinLpfCoeff = 0.05f;
 // The helper classes of the delay FX are implemented in this translation unit, next to FxDelay
 // itself, so that FxDelay's constructor inlines their constructors.
 FxDelayInitializeArg::FxDelayInitializeArg() {
-    mValue = 0.1f;
+    mMaxDelay = 0.1f;
 }
 
 FxDelayParamSetter::FxDelayParamSetter()
     : mDelay(0.1f), mFeedback(0.4f), mOutGain(1.0f), mLpf(1.0f) {
     reset();
 }
+
+void FxDelayParamSetter::resetImpl_() {
+    mDelay = 0.1f;
+    mFeedback = 0.4f;
+    mOutGain = 1.0f;
+    mLpf = 1.0f;
+}
+
+void FxDelayParamSetter::setDelay(f32 value) {
+    mDelay = value;
+    setModifiedFlagBit_(Delay);
+}
+
+void FxDelayParamSetter::setFeedback(f32 value) {
+    mFeedback = value;
+    setModifiedFlagBit_(Feedback);
+}
+
+void FxDelayParamSetter::setOutGain(f32 gain, f32 fade_time) {
+    mOutGain = gain;
+    mFadeTime = fade_time;
+    setModifiedFlagBit_(OutGain);
+}
+
+void FxDelayParamSetter::setLpf(f32 value) {
+    mLpf = value;
+    setModifiedFlagBit_(Lpf);
+}
+
+// NON_MATCHING: The compiler builds each temporary SafeString key with separate stores instead
+// of pairing its two pointers and reusing the first pointer across keys.
+void FxDelayParamSetter::setupByXmlDocument(sead::XmlDocument* doc) {
+    sead::XmlElement* root = doc->getRootElement();
+    if (!root || root->getName() != "FxDelayParam")
+        return;
+
+    if (f32 value; XmlUtil::tryGetF32(&value, root, "Delay"))
+        setDelay(value);
+    if (f32 value; XmlUtil::tryGetF32(&value, root, "Feedback"))
+        setFeedback(value);
+    if (f32 value; XmlUtil::tryGetF32(&value, root, "OutGain"))
+        setOutGain(value, 0.0f);
+    if (f32 value; XmlUtil::tryGetF32(&value, root, "Lpf"))
+        setLpf(value);
+}
+
+void FxDelayParamSetter::save() {}
+
+void FxDelayParamSetter::load() {}
 
 FxDelay::FxDelay()
     : mInitialized(false), mDelayBuffers(nullptr), mDelaySamples(0), mMaxDelaySamples(0),
@@ -68,7 +120,7 @@ void FxDelay::initialize(const FxInitializeArg& arg, const FxParamSetter& setter
     const FxDelayParamSetter* delay_setter = sead::DynamicCast<const FxDelayParamSetter>(&setter);
 
     u32 max_delay_samples =
-        static_cast<u32>(delay_arg->mValue * AuxBusMgr::instance()->getSampleRate());
+        static_cast<u32>(delay_arg->mMaxDelay * AuxBusMgr::instance()->getSampleRate());
     max_delay_samples = sead::Mathi::clampMin(static_cast<s32>(max_delay_samples), 1);
     mMaxDelaySamples = max_delay_samples;
 
@@ -100,7 +152,7 @@ void FxDelay::initialize(const FxInitializeArg& arg, const FxParamSetter& setter
 
     clearBuffer_();
 
-    mInitializeArg.mValue = delay_arg->mValue;
+    mInitializeArg.mMaxDelay = delay_arg->mMaxDelay;
     mParamSetter = *delay_setter;
     mParamSetter.resetModifiedFlag();
     mInitialized = true;
@@ -109,7 +161,7 @@ void FxDelay::initialize(const FxInitializeArg& arg, const FxParamSetter& setter
 void FxDelay::updateParam(const FxParamSetter& setter) {
     const FxDelayParamSetter* delay_setter = sead::DynamicCast<const FxDelayParamSetter>(&setter);
 
-    if (delay_setter->isOnModifiedFlagBit(0)) {
+    if (delay_setter->isOnModifiedFlagBit(FxDelayParamSetter::Delay)) {
         u32 delay_samples =
             static_cast<u32>(delay_setter->mDelay * AuxBusMgr::instance()->getSampleRate());
         delay_samples = sead::Mathi::clampMin(static_cast<s32>(delay_samples), 1);
@@ -122,19 +174,19 @@ void FxDelay::updateParam(const FxParamSetter& setter) {
         mParamSetter.mDelay = delay_setter->mDelay;
     }
 
-    if (delay_setter->isOnModifiedFlagBit(1)) {
+    if (delay_setter->isOnModifiedFlagBit(FxDelayParamSetter::Feedback)) {
         const f32 feedback = delay_setter->mFeedback;
         mFeedback[0] = feedback;
         mFeedback[1] = feedback;
         mParamSetter.mFeedback = delay_setter->mFeedback;
     }
 
-    if (delay_setter->isOnModifiedFlagBit(2)) {
+    if (delay_setter->isOnModifiedFlagBit(FxDelayParamSetter::OutGain)) {
         mFader->moveTo(delay_setter->mOutGain, delay_setter->mFadeTime);
         mParamSetter.mOutGain = delay_setter->mOutGain;
     }
 
-    if (delay_setter->isOnModifiedFlagBit(3)) {
+    if (delay_setter->isOnModifiedFlagBit(FxDelayParamSetter::Lpf)) {
         const f32 lpf = sead::Mathf::clampMin(delay_setter->mLpf, cMinLpfCoeff);
         mLpfCoeffA[0] = lpf;
         mLpfCoeffA[1] = lpf;
@@ -340,13 +392,13 @@ void FxDelay::genMessageImpl_(sead::hostio::Context* context) {
     // hands to the context.
     {
         sead::FixedSafeString<32> value;
-        value.format("%f", mInitializeArg.mValue);
-        context->addF32(value.cstr(), &mInitializeArg.mValue, "Min=0");
+        value.format("%f", mInitializeArg.mMaxDelay);
+        context->addF32(value.cstr(), &mInitializeArg.mMaxDelay, "Min=0");
     }
 
     {
         sead::FixedSafeString<32> meta;
-        meta.format("Min=0, Max=%f", mInitializeArg.mValue);
+        meta.format("Min=0, Max=%f", mInitializeArg.mMaxDelay);
         context->addF32("Delay", &mParamSetter.mDelay, meta);
     }
 }

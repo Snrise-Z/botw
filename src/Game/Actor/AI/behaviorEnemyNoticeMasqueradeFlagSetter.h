@@ -9,6 +9,7 @@ class EnemyNoticeMasqueradeFlagSetter : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(EnemyNoticeMasqueradeFlagSetter, ksys::act::ai::Behavior)
 public:
     explicit EnemyNoticeMasqueradeFlagSetter(const InitArg& arg);
+    ~EnemyNoticeMasqueradeFlagSetter() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,10 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    void setNoticeFlag(bool on);
+
+    /* 0x28 */ const s32* mTiming{};
+    /* 0x30 */ const bool* mIsOn{};
 };
 KSYS_CHECK_SIZE_NX150(EnemyNoticeMasqueradeFlagSetter, 0x38);
 

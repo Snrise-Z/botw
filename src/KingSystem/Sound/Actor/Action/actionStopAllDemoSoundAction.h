@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    f32 mStopTimer = 0.0f;
 };
 
 }  // namespace ksys::snd

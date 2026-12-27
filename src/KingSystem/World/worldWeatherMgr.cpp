@@ -1,11 +1,17 @@
 #include "KingSystem/World/worldWeatherMgr.h"
+#include <cmath>
+#include <gfx/seadCamera.h>
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "KingSystem/ActorSystem/Reaction/actReactionMgr.h"
+#include "KingSystem/Camera/CameraMgr.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/Graphics.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/World/worldManager.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
 
 namespace ksys::world {
 
@@ -104,7 +110,7 @@ WeatherMgr::WeatherMgr() {
     mLightningFadeMin = 0;
     mLightningTimeout = 600.0f;
     mWeatherBlendMaxDelta = 0.02f;
-    mDebugRainIntensity = 1;
+    mRainIntensityOverride = 1;
     mTimeDivision = 0;
     mWeekDay = 0;
     mLightningMode = 0;
@@ -127,11 +133,11 @@ WeatherMgr::WeatherMgr() {
     mLightningPosTimer = 0;
     mLightningTimerDone = 0;
     mBluffThunderOffTimer = 0;
-    mLightningCooldown0 = 0;
-    mLightningCooldown1 = 0;
+    mLightningTargetChangeTimer = 0;
+    mLightningCountdownResetTimer = 0;
     mLastHour = 0xff;
     mBlueskyRainRate = 5;
-    mUseDebugRainIntensity = 0;
+    mRainIntensityOverrideTimer = 0;
     mLightningWeatherType = 0;
     mLightningChance0 = 100;
     mLightningChance1 = 75;
@@ -157,6 +163,32 @@ bool WeatherMgr::isExposureZero() {
     return env_mgr->getExposure() == 0.0f;
 }
 
+void WeatherMgr::saveClimateWeather() {
+    auto* data = gdt::Manager::instance();
+    for (int i = 0; i < int(NumClimates); ++i) {
+        // One day per flag, with the earliest of the six intervals in the high nibble.
+        const auto pack_day = [&](s32& packed, int day) {
+            const auto* slots = &mWeatherTable[i][day * 6];
+            packed = (u8(slots[0]) & 0xf) << 20;
+            for (int j = 1; j < 6; ++j)
+                packed |= (u8(slots[j]) & 0xf) << ((5 - j) * 4);
+        };
+        pack_day(mClimateWeather[i], 0);
+        pack_day(mClimateWeather2[i], 1);
+        pack_day(mClimateWeather3[i], 2);
+
+        data->setS32NoCheck(mClimateWeather[i], "climateWeather", i);
+        data->setS32NoCheck(mClimateWeather2[i], "climateWeather2", i);
+        data->setS32NoCheck(mClimateWeather3[i], "climateWeather3", i);
+    }
+}
+
+WeatherType WeatherMgr::getForecastWeather(s32 index) const {
+    if (index >= mCurrentWeathers.size())
+        return WeatherType::Bluesky;
+    return mCurrentWeathers[index];
+}
+
 // NON_MATCHING: identical shift/roll logic, but the compiler schedules the register moves around
 // the rollNewWeather calls differently.
 void WeatherMgr::calcNewWeathers() {
@@ -172,6 +204,13 @@ void WeatherMgr::calcNewWeathers() {
     }
 
     saveClimateWeather();
+}
+
+void WeatherMgr::rerollClimateWindDirections() {
+    auto* mgr = Manager::instance();
+    const u32 direction = sead::GlobalRandom::instance()->getU32(7);
+    for (int i = 0; i < int(NumClimates); ++i)
+        mgr->mWorldInfo.mClimates[i].WindDirectionType = direction;
 }
 
 // NON_MATCHING: identical arithmetic, but the compiler allocates registers differently.
@@ -192,9 +231,27 @@ void WeatherMgr::rerollClimateWindPowers() {
         mgr->mWorldInfo.mClimates[i].WindPowerMultiplier = value;
 }
 
-// NON_MATCHING: identical logic, but the compiler splits the current-climate lookup into a separate
-// call instead of using the original's wrapper, schedules the effect lerps and timer decrements
-// differently, and materialises some constants from the literal pool instead of with immediates.
+f32 WeatherMgr::getTime() const {
+    const f32 time = Manager::instance()->getTimeMgr()->getTime();
+    if (time >= 60.0f && time < 120.0f)
+        return (time - 60.0f) / 60.0f;
+    if (time >= 120.0f && time < 180.0f)
+        return (time - 120.0f) / 60.0f;
+    if (time >= 180.0f && time < 240.0f)
+        return (time - 180.0f) / 60.0f;
+    if (time >= 240.0f && time < 300.0f)
+        return (time - 240.0f) / 60.0f;
+    if (time >= 300.0f && time < 360.0f)
+        return (time - 300.0f) / 60.0f;
+    return time / 60.0f;
+}
+
+u8 WeatherMgr::getWeatherState() const {
+    return mWeatherState;
+}
+
+// NON_MATCHING: the compiler schedules the effect lerps and timer decrements differently and
+// materialises some constants from the literal pool instead of with immediates.
 void WeatherMgr::calc_() {
     Manager* mgr = Manager::instance();
 
@@ -213,7 +270,7 @@ void WeatherMgr::calc_() {
         break;
     }
 
-    WeatherType new_weather = mgr->getWeatherType(mgr->getCurrentClimate());
+    WeatherType new_weather = mgr->getCurrentClimateWeather();
     const WeatherType old_weather = mWeather;
     const bool timer_active = mgr->mTimer != 0;
 
@@ -331,8 +388,8 @@ void WeatherMgr::calc_() {
 
     if (Graphics* graphics = Graphics::instance()) {
         f32 intensity = mRainIntensity;
-        if (mUseDebugRainIntensity != 0) {
-            intensity = static_cast<f32>(mDebugRainIntensity);
+        if (mRainIntensityOverrideTimer != 0) {
+            intensity = static_cast<f32>(mRainIntensityOverride);
             mRainIntensity = intensity;
         }
         graphics->setRainRatio(mRainRatio, intensity);
@@ -522,6 +579,168 @@ void WeatherMgr::calc_() {
 
     calcLightning();
     calcForecastWeather();
+}
+
+bool WeatherMgr::isBelowFreezing() const {
+    auto* mgr = Manager::instance();
+    const f32 temperature = mgr->getTempMgr()->calcTemperature();
+    const f32 extreme = mgr->getTempMgr()->getTempExtreme();
+    return temperature <= -2.0f || extreme <= -2.0f;
+}
+
+void WeatherMgr::setWeatherEffect(s32 type) {
+    switch (type) {
+    case 0:
+        mEffectTimer2 = 4;
+        break;
+    case 1:
+        mEffectTimer3 = 4;
+        break;
+    case 2:
+        mEffectTimer6 = 4;
+        break;
+    case 3:
+        mEffectTimer7 = 4;
+        break;
+    case 4:
+        mEffectTimer8 = 4;
+        break;
+    case 5:
+        mEffectTimer5 = 4;
+        break;
+    case 6:
+        mEffectTimer9 = 4;
+        break;
+    }
+}
+
+void WeatherMgr::updateLightningRequestTimers() {
+    if (mBluffThunderOffTimer)
+        --mBluffThunderOffTimer;
+    if (mLightningTargetChangeTimer)
+        --mLightningTargetChangeTimer;
+    if (mLightningCountdownResetTimer)
+        --mLightningCountdownResetTimer;
+}
+
+void WeatherMgr::updateRainIntensityOverrideTimer() {
+    if (mRainIntensityOverrideTimer)
+        --mRainIntensityOverrideTimer;
+}
+
+template <s32 Interval>
+WeatherType WeatherMgr::getClimateWeather(Climate climate) const {
+    static_assert(Interval >= 0 && Interval < 6);
+    const auto weather = mWeatherTable[u32(climate) < NumClimates ? int(climate) : 0][Interval];
+    if (u8(weather) >= NumWeatherTypes)
+        return WeatherType::Bluesky;
+    return weather;
+}
+
+template WeatherType WeatherMgr::getClimateWeather<0>(Climate) const;
+template WeatherType WeatherMgr::getClimateWeather<1>(Climate) const;
+template WeatherType WeatherMgr::getClimateWeather<2>(Climate) const;
+template WeatherType WeatherMgr::getClimateWeather<3>(Climate) const;
+template WeatherType WeatherMgr::getClimateWeather<4>(Climate) const;
+template WeatherType WeatherMgr::getClimateWeather<5>(Climate) const;
+
+namespace {
+
+sead::Vector3f getLightningDirection(const sead::Vector3f& from, const sead::Vector3f& to) {
+    const auto direction = to - from;
+    const f32 distance = direction.length();
+    if (distance != 0.0f)
+        return direction * (1.0f / distance);
+    return {1.0f, 0.0f, 0.0f};
+}
+
+}  // namespace
+
+sead::Vector3f WeatherMgr::calcFarLightningPosition(f32 distance, f32 angle_offset) {
+    const auto* camera = CameraMgr::instance()->getLookAtCamera();
+    if (!camera)
+        return {0.0f, 0.0f, 0.0f};
+
+    const auto pos = camera->getPos();
+    auto direction = getLightningDirection(pos, camera->getAt());
+    direction.normalize();
+    if (angle_offset != 0.0f) {
+        const f32 azimuth = std::atan2(direction.x, direction.z) - angle_offset;
+        direction.x = std::sin(azimuth);
+        direction.z = std::cos(azimuth);
+    }
+    return pos + direction * distance;
+}
+
+// NON_MATCHING: the compiler assigns different registers to the horizontal components and
+// schedules the X product's move after the vertical offset instead of before it.
+void WeatherMgr::updateLightningDirection(const sead::Vector3f& target) {
+    const auto* camera = CameraMgr::instance()->getLookAtCamera();
+    if (!camera)
+        return;
+
+    auto projected = target;
+    projected.y = camera->getPos().y;
+    auto direction = getLightningDirection(projected, camera->getPos());
+    direction.y -= 0.6f;
+    mLightningDir = direction;
+}
+
+void WeatherMgr::emitFarLightning() {
+    const f32 offset = sead::GlobalRandom::instance()->getF32Range(-0.65f, 0.65f);
+    auto position = calcFarLightningPosition(2000.0f, offset);
+    auto* actor = reaction::ReactionMgr::instance()->getChemicalProc();
+    if (!actor)
+        return;
+
+    // The distant bolt follows the world camera's height, not the elevation of the view ray.
+    position.y = Manager::instance()->mCameraPos.y;
+    ::eft::Effect effect;
+    xlink::xlinkSearchAndEmit(actor, "Far_Lightning", xlink::SearchType::Both, &effect);
+    auto* event = static_cast<xlink2::EventELink*>(effect.mELink.getEvent());
+    if (!event || event->getCreateId() != u32(effect.mELink.getCreateId()))
+        return;
+
+    auto& param = event->getDelayEmitParam();
+    param.position = position;
+    param.scale = {1.0f, 1.0f, 1.0f};
+    param.flag1.setBit(2);
+}
+
+void WeatherMgr::notifyLightningTargetChanged() {
+    // A new target can extend a nearly expired countdown to half its normal duration.
+    mLightningTargetChangeTimer = 4;
+}
+
+void WeatherMgr::requestLightningCountdownReset() {
+    mLightningCountdownResetTimer = 4;
+}
+
+void WeatherMgr::setLightningStrikeTimer(s32 frames) {
+    if (isLightningStrikePending()) {
+        mLightningTimerMax = frames;
+        mLightningTimer = frames;
+    }
+}
+
+s32 WeatherMgr::getLightningStrikeTimer() const {
+    if (isLightningStrikePending())
+        return mLightningTimer;
+    return 0;
+}
+
+bool WeatherMgr::isRaining() const {
+    bool raining = false;
+    if (!isBelowFreezing() && Manager::instance()->getWeatherMgr()->mEffectValue0 > 0.1f)
+        raining = true;
+    return raining;
+}
+
+bool WeatherMgr::isSnowing() const {
+    bool snowing = false;
+    if (isBelowFreezing() && Manager::instance()->getWeatherMgr()->mEffectValue0 > 0.1f)
+        snowing = true;
+    return snowing;
 }
 
 }  // namespace ksys::world

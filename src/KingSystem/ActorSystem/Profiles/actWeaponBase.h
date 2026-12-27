@@ -54,6 +54,9 @@ public:
     /// The body (0x7100ef3a50) has not been decompiled yet; only its signature is known.
     f32 getNpcEquipmentScale(Actor* npc, s32 slot_index);
 
+    /// Changes the job pause state of the weapon and optionally its extra actor (0x7100ef91b0).
+    void setJobsPaused(bool paused, bool include_extra_actor);
+
     bool areExtraActorsReady() const;
     bool hasCanPullGiantObjectTag();
 
@@ -349,5 +352,11 @@ public:
     /* 0xab0 */ u8 _ab0 = 0;
 };
 KSYS_CHECK_SIZE_NX150(WeaponBase, 0xab8);
+
+namespace acc {
+/// Updates the weapon's model matrix with @a holder as the bind parent (0x7100efb63c).
+void updateWeaponModelMatrix(const ActorLinkConstDataAccess& accessor, Actor* holder,
+                             bool include_extra_actor);
+}  // namespace acc
 
 }  // namespace ksys::act

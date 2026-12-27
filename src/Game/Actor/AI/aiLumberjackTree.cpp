@@ -1,6 +1,12 @@
 #include "Game/Actor/AI/aiLumberjackTree.h"
 
+#include <math/seadMathCalcCommon.h>
 #include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/Shape/physListShape.h"
+#include "KingSystem/Physics/RigidBody/Shape/physPolytopeShape.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyListShape.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyPolytope.h"
 
 namespace uking::ai {
 
@@ -10,6 +16,48 @@ LumberjackTree::~LumberjackTree() = default;
 
 bool LumberjackTree::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
+}
+
+void LumberjackTree::cutRigidBodyAtHeightAndRescaleMass(bool keep_upper) {
+    auto* body = sead::DynamicCast<ksys::phys::RigidBodyFromShape>(mActor->getMainBody());
+    if (!body)
+        return;
+
+    body->setUpdateRequestedFlag();
+    f32 min_y = sead::Mathf::maxNumber();
+    f32 max_y = -sead::Mathf::maxNumber();
+    const f32 old_volume = body->getVolume();
+    bool changed = false;
+    if (auto* list = sead::DynamicCast<ksys::phys::ListShapeRigidBody>(body)) {
+        const auto* shape = list->getListShape();
+        const int count = shape ? shape->getNumShapes() : 0;
+        for (int i = 0; i < count; ++i) {
+            auto* current = list->getListShape();
+            auto* child = current ? current->getShape(i) : nullptr;
+            if (auto* polytope = sead::DynamicCast<ksys::phys::PolytopeShape>(child))
+                changed |= flattenPolytopeShapeAtCutHeight(polytope, keep_upper, &min_y, &max_y);
+        }
+        if (changed) {
+            list->setMotionFlag(ksys::phys::RigidBody::MotionFlag::DirtyShape);
+            if (auto* current = list->getListShape())
+                current->requestHavokShapeUpdate();
+        }
+    } else if (auto* polytope = sead::DynamicCast<ksys::phys::PolytopeRigidBody>(body)) {
+        changed = flattenPolytopeBodyAtCutHeight(polytope, keep_upper, &min_y, &max_y);
+    }
+
+    if (changed) {
+        const f32 ratio = body->getVolume() / old_volume;
+        if (ratio > 0.0f && ratio < 1.0f) {
+            body->setMass(ratio * body->getMass());
+            body->setInertiaLocal(ratio * body->getInertiaLocal());
+            auto center = body->getCenterOfMassInLocal();
+            constexpr f32 cut_height = 1.1f;
+            center.y = ((keep_upper ? max_y : min_y) + cut_height) * 0.5f;
+            body->setCenterOfMassInLocal(center);
+        }
+    }
+    body->processUpdateRequests();
 }
 
 void LumberjackTree::enter_(ksys::act::ai::InlineParamPack* params) {

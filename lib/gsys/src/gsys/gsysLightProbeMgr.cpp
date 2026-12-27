@@ -6,6 +6,7 @@
 #include <gsys/gsysShaderHolder.h>
 #include <lght/aglLocalLightMapObj.h>
 #include <math/seadMathCalcCommon.h>
+#include <utility/aglPrimitiveShape.h>
 
 namespace gsys {
 
@@ -190,6 +191,28 @@ LightProbeMgr::DebugProbeDrawer::DebugProbeDrawer() {
 
 LightProbeMgr::DebugProbeDrawer::~DebugProbeDrawer() {
     finalize();
+}
+
+// NON_MATCHING: The view constructor loop advances its pointer before decrementing the count.
+void LightProbeMgr::DebugProbeDrawer::initialize(u32 num, sead::Heap* heap) {
+    mHeap = heap;
+    const s32 view_count = s32(num);
+    if (view_count > 0) {
+        if (auto* blocks = new (mHeap, 8, std::nothrow) ViewBlock[view_count]) {
+            mNumViewBlocks = num;
+            mViewBlocks = blocks;
+        }
+    }
+    setUpShader_(mHeap);
+
+    const auto& sphere = agl::utl::PrimitiveShape::instance()->getSphereVtxBuffer();
+    mVertexAttribute.create(1, mHeap);
+    mVertexAttribute.setVertexStream(0, &sphere, 0);
+    mVertexAttribute.setVertexStream(1, &sphere, 1);
+    mVertexAttribute.setUp();
+
+    mSH.fillZero();
+    mInterp.initialize(mHeap);
 }
 
 // NON_MATCHING: the loop counter stays in a 32-bit register here (the original keeps it 64-bit) and

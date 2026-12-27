@@ -10,16 +10,17 @@ class Actor;
 
 namespace uking::ai {
 
-/// Matches awareness sources that are enemies of the same race as the filter's actor, or that
-/// have been marked as search targets.
+/// Matches targets allowed by the actor's EnemyRace profile list or target tag settings.
 class IsEnemyRaceSearchTargetFilter : public ksys::act::AwarenessFilter {
 public:
     explicit IsEnemyRaceSearchTargetFilter(ksys::act::Actor* actor) : mActor(actor) {}
 
     bool isMatch(ksys::act::AwarenessSource* source) override;
 
-private:
+protected:
     /* 0x28 */ ksys::act::Actor* mActor{};
+
+private:
     /* 0x30 */ u8 mFlags{};
 };
 KSYS_CHECK_SIZE_NX150(IsEnemyRaceSearchTargetFilter, 0x38);

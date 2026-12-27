@@ -45,23 +45,23 @@ int IsNeedEquipWeapon::doQuery() {
         action_path = npc->mCurrentActionPath;
     }
 
-    sead::SafeString timeline;
+    sead::SafeString equipment;
     if (auto* schedule = mActor->getSchedule()) {
         bool is_rain_shelter = false;
-        if (!npc->mField_1028.isEmpty()) {
-            timeline = schedule->mNodeTimelineName;
+        if (!npc->mArrivedScheduleName.isEmpty()) {
+            equipment = schedule->mNodeParams.mWaitEquipment;
         } else if (act::actionPathHasTimelineNode(action_path, schedule->mTimelineName,
                                                   &is_rain_shelter)) {
             if (is_rain_shelter)
-                timeline = schedule->mRainShelterTimelineName;
+                equipment = schedule->mNodeParams.mWaitRainEquipment;
             else
-                timeline = schedule->mNodeTimelineName;
+                equipment = schedule->mNodeParams.mWaitEquipment;
         } else {
-            timeline = schedule->mDefaultTimelineName;
+            equipment = schedule->mNodeParams.mMoveEquipment;
         }
     }
 
-    return timeline == "Equip";
+    return equipment == "Equip";
 }
 
 void IsNeedEquipWeapon::loadParams(const evfl::QueryArg& arg) {}

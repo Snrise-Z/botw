@@ -49,7 +49,8 @@ public:
                                     bool x);
     virtual bool isInTerritory(const sead::Vector3f& pos, ksys::act::BaseProcLink& link);
     virtual ksys::act::AwarenessSource*
-    findAwarenessEntryInTerritory(ksys::act::AwarenessInstance* awareness, sead::Vector3f* pos);
+    findAwarenessEntryInTerritory(ksys::act::AwarenessInstance* awareness,
+                                  ksys::act::AwarenessFilter* filter);
     virtual void getTerritoryCenterPos(sead::Vector3f* pos);
     virtual void getNoticeResponse(NextState& out, s32 notice_type);
     virtual void getNoticeResponseOnChildEnd(NextState& out, s32 notice_type);
@@ -85,6 +86,9 @@ public:
     ksys::act::AwarenessSource* findAwarenessInstanceForNotice(bool x,
                                                                ksys::act::AwarenessFilter* filter,
                                                                s32 notice_kind, bool y);
+
+    /// Tests the target's position and, unless @a target_only, the actor's own (0x710039db34).
+    bool isTargetOutsideTerritory(bool target_only);
 
     /// Returns the territory radius to use for the actor referenced by @a link, which depends
     /// on whether the target is an NPC, the player or a non-living creature.

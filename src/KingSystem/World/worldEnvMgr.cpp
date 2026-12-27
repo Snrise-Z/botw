@@ -734,6 +734,54 @@ int EnvMgr::getPaletteSet() const {
     return mPaletteSetForClimate;
 }
 
+void EnvMgr::updateOverrideTimers() {
+    if (evt::Manager::instance()->isRunning()) {
+        if (mPaletteSetOverrideTimer) {
+            --mPaletteSetOverrideTimer;
+        } else {
+            mPaletteSetOverride = -1;
+            mPaletteChangeFrame = 1;
+            allowPaletteOverride();
+        }
+    }
+
+    if (mYfogRatioTimer)
+        --mYfogRatioTimer;
+    if (mDiffuseAttenuateTimer)
+        --mDiffuseAttenuateTimer;
+    if (mPaletteSetForClimateTimer)
+        --mPaletteSetForClimateTimer;
+    else
+        mPaletteSetForClimate = -1;
+
+    if (mPaletteSelSpeedTimer) {
+        --mPaletteSelSpeedTimer;
+    } else if (mPaletteSelSpeed) {
+        if (auto* graphics = Graphics::instance()) {
+            if (auto* capture = graphics->getEnvCubeMapCapture())
+                capture->setType(0);
+        }
+        mPaletteSelSpeed = 0;
+    }
+
+    if (mCharAmbientScaleTimer)
+        --mCharAmbientScaleTimer;
+    if (mCharMainLightScaleTimer)
+        --mCharMainLightScaleTimer;
+
+    if (mWarpMistTimer) {
+        --mWarpMistTimer;
+    } else {
+        VFR::lerp(&mWarpMistIntensity, 0.0f, 0.1f, 0.1f, 0.01f);
+        mEventWindAEnded = false;
+        mEventWindBEnded = false;
+        mEventWindActive = false;
+    }
+
+    if (mFogSetDirectTimer)
+        --mFogSetDirectTimer;
+}
+
 bool EnvMgr::isWaterRelicRainOn(Climate climate) const {
     if (climate != Climate::ZoraTemperateClimate)
         return false;

@@ -1,6 +1,10 @@
 #pragma once
 
+#include <time/seadTickSpan.h>
+#include <time/seadTickTime.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Sound/sndBirdChirpSoundPool.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::snd {
 
@@ -17,6 +21,17 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    using Climate = BirdChirpSoundPool::Climate;
+    f32 getPlayRate() const;
+    void scheduleNextChirp();
+
+    sead::TickTime mLastAttempt;
+    sead::TickSpan mInterval;
+    sead::TickTime mResumeTime;
+    Climate mClimate = Climate::Temperate;
 };
+KSYS_CHECK_SIZE_NX150(EnvSeEmitPointBirdPlayAction, 0x40);
 
 }  // namespace ksys::snd

@@ -22,4 +22,8 @@ void ForestGiantFindPlayer::loadParams_() {
     GiantEnemyFindPlayer::loadParams_();
 }
 
+bool ForestGiantFindPlayer::tryChangeChildInThreaten() {
+    return false;
+}
+
 }  // namespace uking::ai

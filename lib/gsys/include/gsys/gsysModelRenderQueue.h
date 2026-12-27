@@ -31,6 +31,7 @@ public:
 
 private:
     friend class XluZPrePass;
+    friend class ModelJobQueue;
     friend class ModelSceneContext;
     friend class ModelRenderContext;
     friend class ModelSceneShadow;

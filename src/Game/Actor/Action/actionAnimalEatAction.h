@@ -1,6 +1,9 @@
 #pragma once
 
+#include <prim/seadBitFlag.h>
+#include <prim/seadEnum.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -25,6 +28,13 @@ protected:
     const float* mMinFramesPlayWaitAS_s{};
     // dynamic_param at offset 0x28
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+private:
+    SEAD_ENUM(EatFlag, ASRequested, AteTarget, Waiting)
+
+    /* 0x30 */ sead::BitFlag8 mEatFlags{};
+    /* 0x34 */ ksys::Timer mWaitTimer{0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(AnimalEatAction, 0x40);
 
 }  // namespace uking::action

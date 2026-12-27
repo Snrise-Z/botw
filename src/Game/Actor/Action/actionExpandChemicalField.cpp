@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionExpandChemicalField.h"
 
+#include "Game/Actor/actBullet.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 ExpandChemicalField::ExpandChemicalField(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -33,6 +36,22 @@ void ExpandChemicalField::loadParams_() {
 
 void ExpandChemicalField::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void ExpandChemicalField::deleteOrSleepActor() {
+    if (*mIsReuseActor_m) {
+        auto* bullet = sead::DynamicCast<uking::act::Bullet>(mActor);
+        auto& link = bullet ? bullet->mLinkedActorLink : mActor->getCreateArgBaseProcLink();
+        if (link.hasProc()) {
+            ksys::act::ActorLinkConstDataAccess parent;
+            ksys::act::acquireActor(&link, &parent);
+            if (!parent.isDeletedOrDeleting()) {
+                mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+                return;
+            }
+        }
+    }
+    mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 }  // namespace uking::action

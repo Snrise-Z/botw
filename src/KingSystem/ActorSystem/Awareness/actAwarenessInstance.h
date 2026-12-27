@@ -55,6 +55,9 @@ public:
     /// system if no sensor remains enabled.
     void disableSensor(s32 index);
 
+    /// Applies a sensor's parameters and updates the instance's detection range on success.
+    bool setSensorParam(const AwarenessSensorParam* param, s32 index);
+
     /// Sets the range scale applied to every awareness sensor.
     void setSensorScale(f32 scale);
     /// Sets the range scale of the sensor at the given index (sight, hearing, sense or worry).

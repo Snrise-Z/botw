@@ -16,7 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToBattle() override;
+    void updateLookAtTarget() override;
+
 protected:
+    void calc_() override;
+
     // aitree_variable at offset 0x140
     int* mLynelAIFlags_a{};
 };

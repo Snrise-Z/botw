@@ -1,5 +1,8 @@
 #include "Game/Actor/NPC/Action/actionNPCTurnAction.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 NPCTurnAction::NPCTurnAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,8 @@ void NPCTurnAction::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void NPCTurnAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* controller = mActor->getCharacterController())
+        controller->setAngularVelocity(sead::Vector3f::zero);
 }
 
 void NPCTurnAction::loadParams_() {

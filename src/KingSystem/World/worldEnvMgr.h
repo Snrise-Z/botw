@@ -193,6 +193,7 @@ public:
     bool isInYigaClanHideoutArea() const;
     float getConcentrationDarkness() const;
 
+    float getPaletteSetTransition() const { return mPaletteSetTransition; }
     bool isPaletteSetTransitionDone() const {
         if (mPaletteSetTransition >= 1.0f)
             return true;
@@ -265,6 +266,7 @@ private:
     void updateBloodMoon();
     void updateBloodMoonFlags();
     void updateForcedBloodMoon();
+    void updateOverrideTimers();
 
     EnvPaletteStatic mEnvPaletteStatic;
     u32 mPrevSkyEnvTimeDivision = 0;

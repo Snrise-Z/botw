@@ -95,6 +95,8 @@ public:
     /// The material of the wrapped file.
     nn::g3d::ResMaterial* getResMaterial() const { return mResMaterial; }
 
+    s16 getParamIndex(ParamIndex param) const { return mParamIndices[param]; }
+
     u32 getFlags() const { return mShader.getShaderOptionFlags(); }
     void setFlags(u32 flags) { mShader.setShaderOptionFlags(flags); }
 

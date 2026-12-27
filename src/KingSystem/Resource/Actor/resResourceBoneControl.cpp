@@ -5,7 +5,7 @@ namespace ksys::res {
 BoneControl::BoneControl() : ParamIO("bonectrl", 0) {}
 
 BoneControl::~BoneControl() {
-    mEyeSets.freeBuffer();
+    mEyeBall.eyeSets.freeBuffer();
     mSpine.spineNodes.freeBuffer();
 
     for (auto& group : mBoneGroups)
@@ -45,37 +45,38 @@ bool BoneControl::parse_(u8* data, size_t size, sead::Heap* heap) {
 
     const int eye_set_num = mEyeBall.eyeSetNum.ref();
     if (eye_set_num > 0) {
-        if (!mEyeSets.tryAllocBuffer(eye_set_num, heap))
+        auto& eye_sets = mEyeBall.eyeSets;
+        if (!eye_sets.tryAllocBuffer(eye_set_num, heap))
             return false;
 
         for (int i = 0; i < eye_set_num; ++i) {
             sead::FormatFixedSafeString<64> name("");
             name.format("EyeSet_%02d", i);
 
-            mEyeSets[i].isControlTexture.init(false, "isControlTexture", "テクスチャ制御する",
-                                              &mEyeSets[i].obj);
-            mEyeSets[i].materialName.init("", "materialName", "マテリアル名", &mEyeSets[i].obj);
-            mEyeSets[i].boneName.init("", "boneName", "ボーン名", &mEyeSets[i].obj);
-            mEyeSets[i].forwardBoneName.init("", "forwardBoneName", "前方方向ボーン名",
-                                             &mEyeSets[i].obj);
-            mEyeSets[i].forwardAxis.init(1, "forwardAxis", "前方方向とする軸", &mEyeSets[i].obj);
-            mEyeSets[i].axisLR.init(0, "axisLR", "左右回転軸", &mEyeSets[i].obj);
-            mEyeSets[i].axisUD.init(0, "axisUD", "上下回転軸", &mEyeSets[i].obj);
-            mEyeSets[i].lTransLimit.init(0.0, "lTransLimit", "左移動量上限", &mEyeSets[i].obj);
-            mEyeSets[i].rTransLimit.init(0.0, "rTransLimit", "右移動量上限", &mEyeSets[i].obj);
-            mEyeSets[i].dTransLimit.init(0.0, "dTransLimit", "下移動量上限", &mEyeSets[i].obj);
-            mEyeSets[i].uTransLimit.init(0.0, "uTransLimit", "上移動量上限", &mEyeSets[i].obj);
-            mEyeSets[i].isCorrectForward.init(false, "isCorrectForward", "前方方向を補正する",
-                                              &mEyeSets[i].obj);
-            mEyeSets[i].axisCorrect.init(0, "axisCorrect", "補正軸", &mEyeSets[i].obj);
-            mEyeSets[i].correctRot.init(0.0, "correctRot", "補正量", &mEyeSets[i].obj);
-            mEyeSets[i].lRotLimit.init(0.0, "lRotLimit", "左向き角上限", &mEyeSets[i].obj);
-            mEyeSets[i].rRotLimit.init(0.0, "rRotLimit", "右向き角上限", &mEyeSets[i].obj);
-            mEyeSets[i].dRotLimit.init(0.0, "dRotLimit", "下向き角上限", &mEyeSets[i].obj);
-            mEyeSets[i].uRotLimit.init(0.0, "uRotLimit", "上向き角上限", &mEyeSets[i].obj);
-            mEyeSets[i].offset.init({0.0, 0.0, 0.0}, "offset", "オフセット", &mEyeSets[i].obj);
+            eye_sets[i].isControlTexture.init(false, "isControlTexture", "テクスチャ制御する",
+                                              &eye_sets[i].obj);
+            eye_sets[i].materialName.init("", "materialName", "マテリアル名", &eye_sets[i].obj);
+            eye_sets[i].boneName.init("", "boneName", "ボーン名", &eye_sets[i].obj);
+            eye_sets[i].forwardBoneName.init("", "forwardBoneName", "前方方向ボーン名",
+                                             &eye_sets[i].obj);
+            eye_sets[i].forwardAxis.init(1, "forwardAxis", "前方方向とする軸", &eye_sets[i].obj);
+            eye_sets[i].axisLR.init(0, "axisLR", "左右回転軸", &eye_sets[i].obj);
+            eye_sets[i].axisUD.init(0, "axisUD", "上下回転軸", &eye_sets[i].obj);
+            eye_sets[i].lTransLimit.init(0.0, "lTransLimit", "左移動量上限", &eye_sets[i].obj);
+            eye_sets[i].rTransLimit.init(0.0, "rTransLimit", "右移動量上限", &eye_sets[i].obj);
+            eye_sets[i].dTransLimit.init(0.0, "dTransLimit", "下移動量上限", &eye_sets[i].obj);
+            eye_sets[i].uTransLimit.init(0.0, "uTransLimit", "上移動量上限", &eye_sets[i].obj);
+            eye_sets[i].isCorrectForward.init(false, "isCorrectForward", "前方方向を補正する",
+                                              &eye_sets[i].obj);
+            eye_sets[i].axisCorrect.init(0, "axisCorrect", "補正軸", &eye_sets[i].obj);
+            eye_sets[i].correctRot.init(0.0, "correctRot", "補正量", &eye_sets[i].obj);
+            eye_sets[i].lRotLimit.init(0.0, "lRotLimit", "左向き角上限", &eye_sets[i].obj);
+            eye_sets[i].rRotLimit.init(0.0, "rRotLimit", "右向き角上限", &eye_sets[i].obj);
+            eye_sets[i].dRotLimit.init(0.0, "dRotLimit", "下向き角上限", &eye_sets[i].obj);
+            eye_sets[i].uRotLimit.init(0.0, "uRotLimit", "上向き角上限", &eye_sets[i].obj);
+            eye_sets[i].offset.init({0.0, 0.0, 0.0}, "offset", "オフセット", &eye_sets[i].obj);
 
-            addObj(&mEyeSets[i].obj, name);
+            addObj(&eye_sets[i].obj, name);
         }
     }
 

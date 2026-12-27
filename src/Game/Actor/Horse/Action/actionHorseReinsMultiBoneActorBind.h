@@ -12,9 +12,8 @@ public:
     HorseReinsMultiBoneActorBind() = default;
 
 private:
-    // 0xe98: bone access keys; what they are used for has not been decompiled yet.
-    gsys::BoneAccessKeyEx _e98;
-    gsys::BoneAccessKeyEx _ed0;
+    gsys::BoneAccessKeyEx mReinsRootKey;
+    gsys::BoneAccessKeyEx mHorseBitKey;
 };
 KSYS_CHECK_SIZE_NX150(HorseReinsMultiBoneActorBind, 0xf08);
 

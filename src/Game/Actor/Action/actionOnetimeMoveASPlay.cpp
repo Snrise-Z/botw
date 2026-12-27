@@ -38,8 +38,8 @@ void OnetimeMoveASPlay::loadParams_() {
 void OnetimeMoveASPlay::calc_() {
     uking::ai::ASHoldEvent event;
     if (uking::ai::checkASHoldEventStart(mActor, 0x2f, &event, 0, 0)) {
-        const f32 speed = sead::StringUtil::parseF32(event.mASName);
-        const f32 duration = sead::Mathf::clampMin(event.mDuration, 1.0f);
+        const f32 speed = sead::StringUtil::parseF32(event.mName);
+        const f32 duration = sead::Mathf::clampMin(event.mValue, 1.0f);
         mSpeedVFR.value = mSpeedVFR.prev_value = speed / duration;
     } else if (uking::ai::checkASHoldEventActive(mActor, 0x2f, nullptr, 0, 0)) {
     } else {

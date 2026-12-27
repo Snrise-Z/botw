@@ -76,6 +76,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Group.h
+  include/aal/GroupCallback.h
   include/aal/GroupDucker.h
   include/aal/GroupFolder.h
   include/aal/GroupLimiter.h
@@ -224,6 +225,7 @@ add_library(aal OBJECT
   src/aal/AttenuationMgr.cpp
   src/aal/AttenuationXml.cpp
   src/aal/Attenuator.cpp
+  src/aal/AttenuatorListReflexer.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
@@ -253,12 +255,14 @@ add_library(aal OBJECT
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
   src/aal/FxDelay.cpp
+  src/aal/FxParamSetter.cpp
   src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp
   src/aal/GroupLimiter.cpp
   src/aal/GroupMgr.cpp
+  src/aal/GroupReader.cpp
   src/aal/IAssetInfoReadable.cpp
   src/aal/IAssetList.cpp
   src/aal/IGroupFactory.cpp
@@ -287,6 +291,7 @@ add_library(aal OBJECT
   src/aal/Settings.cpp
   src/aal/SoundController.cpp
   src/aal/SoundGroup.cpp
+  src/aal/SoundParam.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
   src/aal/SpeakerBalanceUnifierArea.cpp
@@ -312,12 +317,17 @@ add_library(aal OBJECT
   src/Handle.cpp
   src/Interior.cpp
   src/InteriorSet.cpp
+  src/Listener.cpp
   src/ListenerDirectivity.cpp
   src/ListenerMgr.cpp
+  src/Shape.cpp
+  src/ShapeCapsule.cpp
+  src/ShapeCube.cpp
   src/ShapeCylinder.cpp
   src/ShapeMgr.cpp
   src/ShapeSegment.cpp
   src/ShapeSetupper.cpp
+  src/ShapeSphere.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSource.cpp
@@ -330,9 +340,11 @@ add_library(aal OBJECT
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/SpatialSetting.cpp
+  src/SpeakerBalanceCalculator.cpp
   src/StopWatch.cpp
   src/dummy.cpp
   src/System.cpp
+  src/TimedFader.cpp
 )
 
 target_compile_options(aal PRIVATE -fno-exceptions)

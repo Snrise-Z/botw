@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiNPCAvoid.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/NPC/actNpc.h"
+
 namespace uking::ai {
 
 NPCAvoid::NPCAvoid(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,16 @@ void NPCAvoid::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void NPCAvoid::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* npc = sead::DynamicCast<act::NPC>(mActor)) {
+        if (*mTargetTerrorLevel_s != 5)
+            npc->mState = 3;
+        npc->mFlags &= ~(1 << 28);
+    }
+    setNpcThreatReactionEnabledMaybe(mActor, true);
+}
+
+bool NPCAvoid::isChangeable() const {
+    return isCurrentChild("アラート") || isCurrentChild("脅威解除");
 }
 
 void NPCAvoid::loadParams_() {

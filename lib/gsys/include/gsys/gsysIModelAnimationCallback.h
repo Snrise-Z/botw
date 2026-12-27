@@ -42,8 +42,8 @@ public:
     calculateBlendBoneWeight(ModelAnimation* animation, ModelNW* model, u16 skeletal_anm_index,
                              nn::g3d::ICalculateBlendWeightCallback::CallbackArg& arg) = 0;
 
-    /// Called by ModelAnimation::applyMaterialAnm() right after the material animation of @a key,
-    /// @a anim_obj, has been applied to @a model.
+    /// Called when ModelAnimation::applyMaterialAnm() binds @a anim_obj for @a key, before
+    /// calculating and applying the animation.
     virtual void onMaterialAnmApplied(ModelAnimation* animation,
                                       AnimationAccessKey<MaterialAnmType> key, s32 index,
                                       nn::g3d::AnimObj* anim_obj) = 0;

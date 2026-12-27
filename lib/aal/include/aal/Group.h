@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <container/seadPtrArray.h>
 #include <container/seadTreeNode.h>
 #include <hostio/seadHostIONode.h>
@@ -20,6 +21,7 @@ class Heap;
 
 namespace aal {
 
+class GroupCallback;
 class GroupDucker;
 class GroupLimiter;
 
@@ -91,7 +93,7 @@ private:
 
     bool mInitialized;           // 0x88
     GroupDucker* mDucker;        // 0x90
-    u64 _98;                     // 0x98
+    GroupCallback* mCallback;    // 0x98
     SoundParam mDefaultParam;    // 0xa0
     SoundParam mParam;           // 0xe0
     SoundParam* mComputedParam;  // 0x120
@@ -107,8 +109,7 @@ private:
     s32 mVirtualizedSoundNum;    // 0x158
     s32 mMutedSoundNum;          // 0x15c
     s32 mNumSounds;              // 0x160
-    u64 _168;                    // 0x168
-    u64 _170;                    // 0x170
+    sead::ListNode mGroupListNode;  // 0x168
 };
 KSYS_CHECK_SIZE_NX150(Group, 0x178);
 

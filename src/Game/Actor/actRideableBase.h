@@ -224,6 +224,13 @@ public:
         return mASController.getPlayingGearSlotMaybe();
     }
 
+    /// Restores the wait animation flag from the actor's parameters (0x7100e63424).
+    void updateFlagFromGParamMaybe();
+
+    /// Updates movement and turning, limiting both gears to the allowed maximum (0x7100e63560).
+    bool updateMoveToDir(u64 gear_type, s32 gear, s32 min_gear, const sead::Vector3f& dir,
+                         u32 turn_mode);
+
     /// Resets the animation state machine and the motion of this rideable when an action ends.
     void resetASAndMotion();
 
@@ -235,6 +242,8 @@ public:
     /// Clears the pending AS when its name is one of the NULL-terminated names that follow
     /// @a name. Forwards to the AS controller.
     void clearPendingASIfNamedMaybe(const char* name, ...);
+    /// Cancels matching AS requests on the controller. The name list ends with a null pointer.
+    void cancelRequestedASByNames(const char* name, ...);
 
     virtual ~RideableBase();
 
@@ -322,8 +331,6 @@ bool isASHoldEventActiveOnSlot0(ksys::as::ASList* as_list);
 
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
-/// AS name requested when a rideable starts a gear-top ramp.
-extern const sead::SafeString cASNameRideableGearTop;
 /// AS name requested when a rideable starts eating an item the rider is carrying.
 extern const sead::SafeString cASNameRideableEatCarriedItem;
 /// AS name played while a rideable is eating an item off the ground.
@@ -332,12 +339,21 @@ extern const sead::SafeString cASNameRideableEat;
 extern const sead::SafeString cASNameRideableRodeo;
 /// AS name played when a rideable is startled.
 extern const sead::SafeString cASNameRideableSurprised;
+/// AS names used for a rideable backing up or moving sideways.
+extern const sead::SafeString cASNameRideableMoveBack;
+extern const sead::SafeString cASNameRideableMoveShift;
+/// AS name played when the rideable takes damage.
+extern const sead::SafeString cASNameRideableDamage;
+/// AS name played when the rideable rears up.
+extern const sead::SafeString cASNameRideableCourbette;
 /// AS name played while a horse performs the courbette needed to throw off its rider.
 extern const sead::SafeString cASNameRideableCourbetteForRodeo;
 /// AS name played while the rideable is dying.
 extern const sead::SafeString cASNameRideableDead;
 /// AS name played while the rideable is drowning.
 extern const sead::SafeString cASNameRideableDrown;
+/// AS played while the rideable is swimming.
+extern const sead::SafeString cASNameRideableSwim;
 /// AS name played when the rideable has sprained a leg in gear 1.
 extern const sead::SafeString cASNameRideableSprainGear1;
 /// AS name played while the rideable is waiting.

@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+    void updateVelocity() override;
+    void startTurnToTarget(ksys::act::Actor* actor, f32 duration) override;
+    void updateTurnToTarget() override;
 
     // aitree_variable at offset 0x78
     void* mRefPosVibrateChecker_a{};

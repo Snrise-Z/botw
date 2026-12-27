@@ -64,6 +64,7 @@ public:
     s32 getWolfLinkLife();
     s32 getWolfLinkMaxLife();
     sead::Vector3f getWolfLinkPos();
+    bool isActive() const { return mState == State::Active; }
 
     /// The target position the next wolf-link warp uses (stored in mRotation).
     sead::Vector3f& getWarpPos() { return mRotation; }

@@ -8,8 +8,11 @@ void PlayerGuidedMove::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 }
 
-void PlayerGuidedMove::leave_() {
-    PlayerAction::leave_();
+// Guided movement finishes through finishGuidedMove rather than PlayerAction's leave hook.
+void PlayerGuidedMove::leave_() {}
+
+bool PlayerGuidedMove::isChangeable() const {
+    return false;
 }
 
 void PlayerGuidedMove::loadParams_() {

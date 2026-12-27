@@ -3,6 +3,9 @@
 #include <heap/seadHeap.h>
 
 #include <nn/g3d/MaterialObj.h>
+#include <nn/g3d/g3d_ResMesh.h>
+#include <nn/g3d/g3d_ShapeObj.h>
+#include <nn/g3d/g3d_Sphere.h>
 #include <nn/g3d/g3d_SubMeshRange.h>
 
 #include "gsys/gsysG3dResShapeEx.h"
@@ -19,7 +22,7 @@ const int cPriorityHints[] = {0, 6, 5, 7, 2, 3, 4, 1};
 ModelRenderUnitNW::ModelRenderUnitNW() {
     mShapeRenderState = 0;
     mPolygonCtrl = 0;
-    mRenderFlags = 0;
+    mEnvObjSetIndex = 0;
     mShapeData = nullptr;
     mMaterialData = nullptr;
     mBufferNum = 1;
@@ -27,7 +30,7 @@ ModelRenderUnitNW::ModelRenderUnitNW() {
     mDisplayListDirtyMask = 0;
     mFlags = 0;
     mSubMeshInfo = nullptr;
-    mLocalLightMapIndex = -1;
+    mLightMapIndices = -1;
     mSubMeshPriorities[0] = 0;
     mSubMeshPriorities[1] = 0;
 }
@@ -52,6 +55,11 @@ ModelRenderUnitNW::~ModelRenderUnitNW() {
     }
 }
 
+nn::g3d::ShapeObj* ModelRenderUnitNW::getShpObj() const {
+    const auto* model = static_cast<const ModelNW*>(mModelUnit);
+    return &model->getModelObj()->GetShapes()[mShapeIndex];
+}
+
 nn::g3d::MaterialObj* ModelRenderUnitNW::getMatObj() const {
     const nn::g3d::ModelObj* model_obj = static_cast<const ModelNW*>(mModelUnit)->getModelObj();
     return &model_obj->GetMaterials()[mMaterialIndex];
@@ -63,6 +71,34 @@ int ModelRenderUnitNW::getType() const {
 
 sead::SafeString ModelRenderUnitNW::getName() const {
     return mShapeData->getName();
+}
+
+// NON_MATCHING: the bit index and visibility word calculations are scheduled in a different
+// order for both tests. The material test still short-circuits the bone test.
+bool ModelRenderUnitNW::isVisible() const {
+    const auto* model = static_cast<const ModelNW*>(mModelUnit)->getModelObj();
+    const auto* shape = getShpObj();
+    return ModelNW::isVisibilityBitSet(model->mMaterialVisibilityFlags,
+                                       shape->GetResShape()->mMaterialIndex) &&
+           ModelNW::isVisibilityBitSet(model->mBoneVisibilityFlags,
+                                       shape->GetResShape()->mBoundMtxIndex);
+}
+
+int ModelRenderUnitNW::getMeshNum() const {
+    return getShpObj()->GetResShape()->mLod;
+}
+
+int ModelRenderUnitNW::getSubMeshNum(int mesh_index) const {
+    return getShpObj()->GetResShape()->mResMesh[mesh_index].subMeshCount;
+}
+
+void ModelRenderUnitNW::getBoundSphereImpl(sead::Sphere<sead::Vector3f>* sphere) const {
+    const auto& bound = getShpObj()->GetBoundSphereArray()[0];
+    const f32 radius = bound.mRadius;
+    sphere->mCenter.x = bound.mPosition.x;
+    sphere->mCenter.y = bound.mPosition.y;
+    sphere->mCenter.z = bound.mPosition.z;
+    sphere->mRadius = radius;
 }
 
 u32 ModelRenderUnitNW::getPassTextureBit() const {

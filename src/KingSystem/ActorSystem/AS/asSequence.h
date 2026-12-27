@@ -1,21 +1,38 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
+#include <math/seadVector.h>
+#include <nn/g3d/g3d_ICalculateBlendWeightCallback.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/AS/asAnimationAssetHeader.h"
 #include "KingSystem/Resource/Actor/resResourceASSetting.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace gsys {
+struct BoneAccessKey;
+class ModelNW;
+class PartialSkeletalAnmBase;
+}  // namespace gsys
+
 namespace ksys::as {
+
+class AnmBindContext;
 
 // One entry in AnimSequence's sequence pool.
 class Sequence {
     friend class ASList;
+    friend class AnmBindContext;
 
 public:
     Sequence();
     ~Sequence();
+
+    /// Drops the active animations and their blend sources and resets the playback state.
+    void reset();
+    /// Resets only an active animation, optionally starting its outgoing transition first.
+    bool reset(bool transition);
 
     /// Whether the animation on this sequence is currently being played.
     bool isPlaying() const;
@@ -38,9 +55,12 @@ public:
 
     /// Sets the amount of the model effect applied to the sequence's animation.
     void setModelEffectAmount(f32 amount);
+    f32 getModelEffectAmount() const;
 
     /// Sets the frame of the sequence's animation.
     void setFrame(f32 frame);
+    /// When enabled, use the configured duration instead of the normal end of the frame range.
+    void setFrameRatio(f32 ratio, bool use_duration);
 
     /// Resets the frame of the sequence's animation to @a frame.
     /// The body (0x7101163298) has not been decompiled yet; only its signature is known.
@@ -54,7 +74,25 @@ public:
     /// object is bound.
     const sead::SafeString& getASName() const;
 
+    void accumulateAnimDrivenMotion(sead::Vector3f* move, sead::Vector3f* rot,
+                                    const gsys::BoneAccessKey& key);
+
+    /// Submits the current animation and its blend sources to the shared binding context.
+    void collectAnmBindTargets(const gsys::PartialSkeletalAnmBase* partial,
+                               AnmBindContext* context);
+    void setBoneWeightRange(s32 first_slot, s32 split_slot, s32 end_slot, s32 range_index,
+                            res::ASSetting::BoneParams* params);
+    /// Adjusts the weight for arg.mBoneIndex if the animation slot belongs to this sequence.
+    bool applyBoneWeight(nn::g3d::ICalculateBlendWeightCallback::CallbackArg& arg,
+                         gsys::ModelNW* model, s32 skeletal_anm_index) const;
+
 private:
+    enum Flag : u16 {
+        /// A skeletal asset requested a slot, even if no slot was available.
+        SkeletalAnmRequested = 1 << 4,
+        SkeletalAnmBound = 1 << 5,
+    };
+
     /// The animation asset this sequence plays. Only its header is modelled; the work table that
     /// follows it is not decompiled yet.
     AnimationAssetHeader* mSkeletalAnm = nullptr;  // 0x00
@@ -93,14 +131,15 @@ private:
     /// The sequence this one synchronises its animation state with.
     Sequence* mLinkedSequence = nullptr;  // 0x48
 
-    /// Bone index range whose weights come from a resource.
+    /// Skeletal animation slots [first, split) and [split, end) use complementary bone weights.
     struct BoneWeightRange {
-        s16 mBoneIndexMin = 0;                              // 0x00
-        s16 mBoneIndexMid = 0;                              // 0x02
-        s16 mBoneIndexMax = 0;                              // 0x04
+        s16 mFirstSlot = 0;                                 // 0x00
+        s16 mSplitSlot = 0;                                 // 0x02
+        s16 mEndSlot = 0;                                   // 0x04
         res::ASSetting::BoneParams* mBoneParams = nullptr;  // 0x08
     };
-    BoneWeightRange mBoneWeightRanges[3];  // 0x50
+    KSYS_CHECK_SIZE_NX150(BoneWeightRange, 0x10);
+    sead::SafeArray<BoneWeightRange, 3> mBoneWeightRanges;  // 0x50
 
     /// Start and end frame of the animation; the blend weights are derived from them.
     f32 mStartFrame = 0.0f;  // 0x80

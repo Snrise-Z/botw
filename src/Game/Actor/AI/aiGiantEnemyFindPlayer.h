@@ -16,7 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool canAttackTarget() const override;
+    bool isTargetReachable(bool include_weapon_range) const override;
+    bool isNoticePosReachableMaybe() const override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

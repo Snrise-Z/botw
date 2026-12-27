@@ -1,20 +1,16 @@
 #include "Game/Actor/NPC/actNpc.h"
 
 #include <heap/seadHeap.h>
+#include <limits>
 #include <new>
 
+#include "KingSystem/ActorSystem/actActorBoneControl.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actBoneControl.h"
+#include "KingSystem/Mii/miiPartName.h"
 #include "KingSystem/Physics/Rig/physIkController.h"
 
 namespace uking::act {
-
-namespace {
-
-/// Set once the NPC has started riding the actor linked by mRideActorLink, either by attaching
-/// itself to that actor's rideable component or through its ride information.
-constexpr u32 cFlagRideActorAttached = 1 << 16;
-
-}  // namespace
 
 // NON_MATCHING: the compiler merges some redundant stores that the original keeps (the
 // mProcLinkSlots array zeroing, reloading the zero vector) and orders a few stores differently.
@@ -53,9 +49,7 @@ void NPC::preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) {
 
     mShopData.freeItemBuffer();
 
-    delete[] mCurveSpeedParams;
-    mCurveSpeedParams = nullptr;
-    mNumCurveSpeedParams = 0;
+    mCurveSpeedParams.freeBuffer();
 
     if (mIkController) {
         ksys::phys::destroyIkController(mIkController);
@@ -77,6 +71,102 @@ bool NPC::startPreparingForPreDelete_() {
     }
 
     return Actor::prepareForPreDelete();
+}
+
+void NPC::applyModelOpacityToMii(f32 opacity) {
+    const auto* umii = mUMii;
+    if (!umii)
+        return;
+
+    const f32 complement = 1.0f - mHatOpacity;
+    ksys::mii::setUMiiHatOpacity(getModel(), *umii, mHatOpacity * opacity, complement * opacity);
+    ksys::mii::setUMiiBackPackOpacity(getModel(), getASListIfValid(), *umii,
+                                      mBackPackOpacity * opacity);
+    ksys::mii::setUMiiGlassesOpacity(getModel(), *umii, mGlassesOpacity * opacity);
+}
+
+void NPC::postCalcEnd() {
+    if (areAllEquippedWeaponsJobsPaused())
+        updateEquippedWeaponMatrices();
+}
+
+void NPC::onModelOpacityApplied(f32 opacity) {
+    applyModelOpacityToMii(opacity);
+}
+
+void NPC::onDeleteRequested_(DeleteReason reason) {
+    failedDelete();
+    getWeapons()->deleteAllWeapons(DeleteReason::Normal);
+}
+
+f32 NPC::getCurveSpeed(const sead::SafeString& as_name) const {
+    if (mCurveSpeedParams.isBufferReady()) {
+        const s32 count = mCurveSpeedParams.size();
+        for (s32 i = 0; i < count; ++i) {
+            if (mCurveSpeedParams[i].mName == as_name) {
+                const f32 speed = mCurveSpeedParams[i].mSpeed;
+                if (!(speed < std::numeric_limits<f32>::epsilon()))
+                    return speed;
+                break;
+            }
+        }
+    }
+    return as_name.findIndex("Walk") != -1 ? 1.309f : 2.356f;
+}
+
+bool NPC::setLookAt(bool enabled, LookAtType type, const sead::Vector3f& offset,
+                    ksys::act::BaseProcLink* target, const sead::Vector3f& pos) {
+    if (!getActorBoneControl() || !getActorBoneControl()->getBoneControl())
+        return false;
+    getActorBoneControl()->getBoneControl()->clearLookAt();
+    mLookAtEnabled = enabled;
+    mLookAtType = type;
+    mLookAtLink.reset();
+    if (type == LookAtType::Actor) {
+        if (!target)
+            return false;
+        ksys::act::ActorLinkConstDataAccess accessor;
+        ksys::act::acquireActor(target, &accessor);
+        if (!accessor.linkAcquire(&mLookAtLink))
+            return false;
+    }
+    mLookAtOffset = offset;
+    mLookAtPos = pos;
+    return true;
+}
+
+bool NPC::clearLookAt(bool enabled) {
+    if (enabled && mLookAtEnabled)
+        return true;
+    return setLookAt(enabled, LookAtType::None, sead::Vector3f::zero, nullptr,
+                     sead::Vector3f::zero);
+}
+
+void* NPC::getIkController() {
+    return mIkController;
+}
+
+void NPC::requestNoticeUIState(s32 state, f32 duration) {
+    if (mRequestedNoticeUIState > state)
+        return;
+    mRequestedNoticeUIState = state;
+    mRequestedNoticeUIDuration = duration;
+}
+
+s32 NPC::getNoticeUIState() const {
+    return mNoticeUIState;
+}
+
+ksys::act::ActorWeapons* NPC::getWeapons() {
+    return &mWeapons;
+}
+
+ksys::act::ActorContactCollector* NPC::getContactCollector() {
+    return mContactCollector;
+}
+
+ksys::act::IDamageManager* NPC::getDamageMgr() {
+    return &mDamageMgr;
 }
 
 }  // namespace uking::act

@@ -25,6 +25,8 @@ public:
     /// The body (0x7100ebbce4) has not been decompiled yet; only its signature is known.
     void setOnRail(bool is_on_rail);
 
+    u16 getCalcCount() const { return mCalcCount; }
+
 private:
     /* 0x14 */ f32 mLastReactionTime = 0.0f;
     /* 0x18 */ f32 mLastContactTime = 0.0f;
@@ -38,7 +40,7 @@ private:
     /* 0x70 */ f32 mReactionSpeed = 0.0f;
     /* 0x74 */ f32 mLastImpulse = 0.0f;
     /* 0x78 */ u16 mReactionLevel = 0;
-    /// Incremented on every calc(); never read.
+    /// Incremented on every calc(); SLink waits for two updates before applying the actor's mode.
     /* 0x7a */ u16 mCalcCount = 0;
     /// Contact layers this unit has reacted to. The low bits are internal state.
     /* 0x7c */ u32 mContactLayers[3] = {};

@@ -21,6 +21,8 @@ protected:
 
     // static_param at offset 0x30
     sead::SafeString mASKey_s{};
+    u32 mPrevState{};
 };
+KSYS_CHECK_SIZE_NX150(FishOnGround, 0x48);
 
 }  // namespace uking::action

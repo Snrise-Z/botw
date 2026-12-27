@@ -6,10 +6,6 @@
 
 namespace ksys::map {
 
-// Type name hashes, computed by sinit_mapRail().
-extern const u32 sGuideHash;
-extern const u32 sRouteHash;
-extern const u32 sConnectableHash;
 // NavigationMeshRoad rails get their own allocation size; the leading zero is the first entry
 // of the array that sinit_mapPlacementMapMgr() initialises alongside the hash.
 static const u32 sNavigationMeshRoadHashes[] = {
@@ -113,6 +109,62 @@ Rail* Placement18::parseRail(PlacementActors* pa, u32 idx, const sead::SafeStrin
     }
     node->value()->insert(rail->getHashId(), rail);
     return rail;
+}
+
+void Placement18::resolveRailJunctions(sead::Heap* heap) {
+    const u32 route_hash = sRouteHash;
+    const u32 connectable_hash = sConnectableHash;
+    for (s32 square = 0; square < 0x50; ++square) {
+        const auto resolve = [&](sead::PtrArray<Rail>* rails, u32 type_hash) {
+            for (auto it = rails->begin(), end = rails->end(); it != end; ++it) {
+                auto* first = static_cast<RailConnectablePoint*>(it->getPoint(0));
+                first->parseJunctions(this, square, type_hash, heap);
+                auto* last =
+                    static_cast<RailConnectablePoint*>(it->getPoint(it->getNumPoints() - 1));
+                last->parseJunctions(this, square, type_hash, heap);
+            }
+        };
+        resolve(mConnectables->unsafeAt(square), connectable_hash);
+        resolve(mRoutes->unsafeAt(square), route_hash);
+    }
+}
+
+Rail* Placement18::findJunctionRail(s32 square, u32 type_hash, const u32& hash) const {
+    static constexpr s32 offsets[] = {1, -1, 8, -8, 9, -7, 7, -9};
+    auto* rail = findJunctionRailInSquare(square, type_hash, hash);
+    for (s32 i = 0; !rail && i < s32(std::size(offsets)); ++i)
+        rail = findJunctionRailInSquare(square + offsets[i], type_hash, hash);
+    return rail;
+}
+
+// NON_MATCHING: The common null return is placed next to the bounds check instead of
+// after the two searches.
+Rail* Placement18::findJunctionRailInSquare(s32 square, u32 type_hash, const u32& hash) const {
+    if (square < 0 || square >= 0x50)
+        return nullptr;
+    if (type_hash == sConnectableHash) {
+        auto* rails = mConnectables->unsafeAt(square);
+        for (auto it = rails->begin(), end = rails->end(); it != end; ++it) {
+            const u32& rail_id = it->getHashId();
+            if (hash == rail_id)
+                return &*it;
+        }
+    } else if (type_hash == sRouteHash) {
+        auto* rails = mRoutes->unsafeAt(square);
+        for (auto it = rails->begin(), end = rails->end(); it != end; ++it) {
+            const u32& rail_id = it->getHashId();
+            if (hash == rail_id)
+                return &*it;
+        }
+    }
+    return nullptr;
+}
+
+bool RailRoute::matchesRouteIdFilter(const sead::SafeString& filter) const {
+    if (filter.isEmpty())
+        return true;
+    const char* id = getRouteId();
+    return id && filter.include(id);
 }
 
 // Empty in the original; the name is inferred from the call sites that run it once the stage's

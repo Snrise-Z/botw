@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionTurnAndLookToObjNotAnimDriven.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 TurnAndLookToObjNotAnimDriven::TurnAndLookToObjNotAnimDriven(const InitArg& arg)
@@ -17,6 +20,8 @@ void TurnAndLookToObjNotAnimDriven::enter_(ksys::act::ai::InlineParamPack* param
 
 void TurnAndLookToObjNotAnimDriven::leave_() {
     TurnAndLookToObjBase::leave_();
+    if (auto* cc = mActor->getCharacterController())
+        cc->setAngularVelocity(sead::Vector3f::zero);
 }
 
 void TurnAndLookToObjNotAnimDriven::loadParams_() {

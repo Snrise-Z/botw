@@ -16,7 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    s32 getWeaponIdx() const override;
+    virtual bool canStartMagicAttack() const;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x1e8
     const int* mMagicPer_s{};
     // static_param at offset 0x1f0
@@ -27,6 +32,9 @@ protected:
     const float* mMagicAttackDir_s{};
     // static_param at offset 0x208
     const float* mMagicIntervalIntensity_s{};
+
+    /* 0x210 */ f32 mMagicCheckTimer{};
 };
+KSYS_CHECK_SIZE_NX150(RodEnemyFindPlayer, 0x218);
 
 }  // namespace uking::ai

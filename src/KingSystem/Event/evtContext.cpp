@@ -267,6 +267,16 @@ Actor* Context::getActorByName(const sead::SafeString& name,
     return manager->getActorByName(name, "0");
 }
 
+s32 Context::findEventIndex(const sead::SafeString& flow_name,
+                            const sead::SafeString& entry_point) {
+    for (s32 i = 0; i < mEvents.size(); ++i) {
+        if (mEvents[i]->getEventName() == flow_name &&
+            mEvents[i]->getEntryPointName() == entry_point)
+            return i;
+    }
+    return -1;
+}
+
 sead::SafeString Context::getEventName() const {
     return getCurrentEvent()->getEventName();
 }

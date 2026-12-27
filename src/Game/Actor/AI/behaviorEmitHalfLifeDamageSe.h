@@ -9,6 +9,7 @@ class EmitHalfLifeDamageSe : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(EmitHalfLifeDamageSe, ksys::act::ai::Behavior)
 public:
     explicit EmitHalfLifeDamageSe(const InitArg& arg);
+    ~EmitHalfLifeDamageSe() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ bool mWasAtHalfLife{};
 };
 KSYS_CHECK_SIZE_NX150(EmitHalfLifeDamageSe, 0x30);
 

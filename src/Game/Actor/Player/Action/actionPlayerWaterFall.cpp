@@ -1,5 +1,9 @@
 #include "Game/Actor/Player/Action/actionPlayerWaterFall.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 PlayerWaterFall::PlayerWaterFall(const InitArg& arg) : PlayerAction(arg) {}
@@ -11,7 +15,14 @@ void PlayerWaterFall::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PlayerWaterFall::leave_() {
-    PlayerAction::leave_();
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->setMotionType(ksys::act::MotionType::InAir);
+        cc->mFlags2.resetBit(17);
+    }
+}
+
+bool PlayerWaterFall::isChangeable() const {
+    return false;
 }
 
 void PlayerWaterFall::loadParams_() {

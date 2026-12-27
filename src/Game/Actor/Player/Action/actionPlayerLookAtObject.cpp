@@ -10,6 +10,12 @@ bool PlayerLookAtObject::init_(sead::Heap* heap) {
     return TurnAndLookToObjBase::init_(heap);
 }
 
+void PlayerLookAtObject::initLookAtParams() {
+    TurnAndLookToObjBase::initLookAtParams();
+    if (mObjectId == 4)
+        mObjectId = 5;
+}
+
 void PlayerLookAtObject::loadParams_() {
     TurnAndLookToObjBase::loadParams_();
 }

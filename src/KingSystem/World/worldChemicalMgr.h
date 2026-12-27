@@ -20,6 +20,10 @@ public:
     void initBeforeStageGen();
     void unload2();
 
+    void updateChemicalFarObj();
+    void updateChemicalInteractions();
+    void resetChemicalObjects();
+
     /// Unknown; the body (0x71010cbdcc) has not been decompiled yet. It records the pair
     /// (@a object_a, @a object_b) together with its @a type in the manager's pair list, unless the
     /// same pair is already registered with that type. The callers pass the type as a literal.

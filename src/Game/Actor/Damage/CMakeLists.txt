@@ -7,7 +7,12 @@ target_sources(uking PRIVATE
     actBlowOffDamageCallback.cpp
     actBlowOffDamageCallback.h
     actClothReactionBgGround.h
+    actClothReactionDamage.h
+    actClothReactionPlayerMtx.h
+    actClothReactionSubUnit.h
+    actClothReactionUnit.cpp
     actClothReactionUnit.h
+    actClothReactionWall.h
     actClothStiffnessMgr.cpp
     actClothStiffnessMgr.h
     actCommonDamageStatus.h
@@ -32,6 +37,9 @@ target_sources(uking PRIVATE
     actDamageStatus.cpp
     actDamageStatus.h
     actDefenselessDamageCallback.h
+    actIgnoreDrownDamageCallback.cpp
+    actIgnoreDrownDamageCallback.h
+    actIgnoreHorseDamageCallback.h
     actIgnoreSmallHitDamageCallback.h
     actMasterSwordEvilSource.cpp
     actMiniGolemLiftedDamageCallback.cpp
@@ -44,6 +52,7 @@ target_sources(uking PRIVATE
     actRegisteredEnemyList.h
     actSiteBossDamageStatus.h
     actStruct20.h
+    actSwarmDamageStatus.cpp
     actSwarmDamageStatus.h
     actThroughArrowDamageCallback.cpp
     actThroughArrowDamageCallback.h

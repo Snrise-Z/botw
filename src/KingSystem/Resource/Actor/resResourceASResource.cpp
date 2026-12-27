@@ -8,6 +8,7 @@
 #include "KingSystem/ActorSystem/AS/asEventFlagSelector.h"
 #include "KingSystem/ActorSystem/AS/asFloatSelector.h"
 #include "KingSystem/ActorSystem/AS/asIntSelector.h"
+#include "KingSystem/ActorSystem/AS/asStringSelector.h"
 #include "KingSystem/Resource/Actor/resResourceAS.h"
 
 namespace ksys::as {
@@ -394,6 +395,10 @@ BoolSelector* BoolSelector::make(const InitArg& arg, s32 value, res::ASResource*
 
 ClearMatAnmAsset* ClearMatAnmAsset::make(const InitArg& arg, s32 value, res::ASResource* resource) {
     return new (arg.heap) ClearMatAnmAsset(arg, value, resource);
+}
+
+StringSelector* StringSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) StringSelector(arg, value, resource);
 }
 
 ComboSelector* ComboSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {

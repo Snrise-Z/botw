@@ -4,6 +4,7 @@
 #include "Game/Scene/gameStageInfo.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Map/mapRailMover.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 
 namespace uking::ai {
@@ -62,7 +63,7 @@ void RemainsRoot::loadParams_() {
 
 void RemainsRoot::setupRailMove() {
     auto* actor = mActor;
-    auto* rail = actor->getRail(0);
+    auto* rail = ksys::map::findLinkedRail(actor, 0);
     if (!rail || !mIsMainField)
         return;
 

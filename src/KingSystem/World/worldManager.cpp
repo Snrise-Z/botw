@@ -4,13 +4,16 @@
 #include <gfx/seadCamera.h>
 #include <math/seadMathCalcCommon.h>
 #include <mc/seadWorkerMgr.h>
+#include "Game/Actor/Player/actIPlayer.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/Camera/CameraMgr.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Graphics/Graphics.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResource.h"
+#include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/InitTimeInfo.h"
 
 namespace ksys::world {
@@ -135,6 +138,84 @@ bool Manager::isDayLockBlueSky(Climate climate) const {
 
 bool Manager::isNightLockBlueSky(Climate climate) const {
     return mWorldInfo.mClimates[int(climate)].NightLockBlueSky.ref();
+}
+
+WeatherType Manager::getWeatherType(Climate climate) const {
+    const auto get_magic_weather = [this] {
+        switch (mTempExtreme) {
+        case TemperatureExtreme::Storm:
+            return WeatherType::ThunderRain;
+        case TemperatureExtreme::Hot:
+            return WeatherType::Bluesky;
+        case TemperatureExtreme::Cold:
+            return WeatherType::HeavySnow;
+        default:
+            return WeatherType::Bluesky;
+        }
+    };
+
+    if (isAocField()) {
+        if (int(mTempExtreme) >= 0)
+            return get_magic_weather();
+        if (mWeatherType != WeatherType::Invalid)
+            return mWeatherType;
+        return getWeatherMgr()->getWeather();
+    }
+
+    const WeatherType forced_weather = mWeatherType;
+    WeatherType weather = WeatherType::Bluesky;
+    if (mStageType == StageType::OpenWorld && worldInfoHasBeenLoaded()) {
+        const f32 time = getTimeMgr()->getTime();
+        if (time >= 60.0f && time < 120.0f)
+            weather = getWeatherMgr()->getClimateWeather<0>(climate);
+        else if (time >= 120.0f && time < 180.0f)
+            weather = getWeatherMgr()->getClimateWeather<1>(climate);
+        else if (time >= 180.0f && time < 240.0f)
+            weather = getWeatherMgr()->getClimateWeather<2>(climate);
+        else if (time >= 240.0f && time < 300.0f)
+            weather = getWeatherMgr()->getClimateWeather<3>(climate);
+        else if (time >= 300.0f && time < 360.0f)
+            weather = getWeatherMgr()->getClimateWeather<4>(climate);
+        else
+            weather = getWeatherMgr()->getClimateWeather<5>(climate);
+
+        const auto is_day = [time] { return time <= 270.0f && time >= 90.0f; };
+        if (isDayLockBlueSky(climate) && is_day())
+            weather = WeatherType::Bluesky;
+        if (isNightLockBlueSky(climate) && !is_day())
+            weather = WeatherType::Bluesky;
+
+        if (getWeatherMgr()->isGetPlayerStole2()) {
+            if (getEnvMgr()->isWaterRelicRainOn(climate))
+                weather = WeatherType::BlueskyRain;
+
+            const int pattern = mWorldInfo.mClimates[int(climate)].BlueSkyRainPat.ref();
+            if (pattern == 2 && weather == WeatherType::Rain)
+                weather = WeatherType::BlueskyRain;
+            if (pattern == 1)
+                weather = getWeatherMgr()->mBlueskyRainFlag ? WeatherType::BlueskyRain : weather;
+        }
+
+        if (mCurrentClimate == Climate::HyrulePlainClimate &&
+            getEnvMgr()->getConcentrationBM() > 0.0f)
+            weather = WeatherType::Bluesky;
+    }
+
+    if (u8(forced_weather) < NumWeatherTypes)
+        weather = forced_weather;
+    if (int(mTempExtreme) >= 0)
+        weather = get_magic_weather();
+    if (u8(weather) < NumWeatherTypes || weather == WeatherType::Invalid)
+        return weather;
+    return WeatherType::Bluesky;
+}
+
+WeatherType Manager::getCurrentClimateWeather() const {
+    return getWeatherType(mCurrentClimate);
+}
+
+u8 Manager::getWeatherTypeAtPosition(const sead::Vector3f& pos) {
+    return u8(getWeatherType(getClimate(pos)));
 }
 
 bool Manager::isRaining(const sead::Vector3f& pos) const {
@@ -292,6 +373,36 @@ sead::Vector3f Manager::getWindDirection(const sead::Vector3f& pos) const {
     float x = std::sin(mWindDirections[int(getClimate(pos))]);
     float z = std::cos(mWindDirections[int(getClimate(pos))]);
     return {x, 0, z};
+}
+
+bool Manager::isPlayerIndoors() const {
+    if (auto* player = act::ActorSystem::instance()->getPlayerIPlayer())
+        return player->isIndoor();
+    return false;
+}
+
+int Manager::getIgnitedLevel(const sead::Vector3f& pos) const {
+    if (!worldInfoHasBeenLoaded())
+        return 0;
+
+    int level = 0;
+    if (isMainField()) {
+        level = mWorldInfo.mClimates[int(getClimate(pos))].IgnitedLevel.ref();
+    } else if (mStageType == StageType::MainFieldDungeon && mRemainsType == RemainsType::Fire) {
+        if (!isPlayerIndoors())
+            level = 2;
+    }
+
+    if (mIgnitedTimer > 0) {
+        if (mIgnitedRadius >= 0.0f) {
+            auto projected = pos;
+            projected.y = mIgnitedCenter.y;
+            if ((mIgnitedCenter - projected).length() > mIgnitedRadius)
+                return level;
+        }
+        level = mIgnitedLevel;
+    }
+    return level;
 }
 
 int Manager::getPaletteSetSelect() const {
@@ -718,6 +829,31 @@ Manager::~Manager() {
     mWorldInfo.mClimates.freeBuffer();
 }
 
+void Manager::updateGraphicsMap(StageType type) {
+    switch (type) {
+    case StageType::Indoor:
+        Graphics::instance()->setMapType(2);
+        break;
+    case StageType::MainFieldDungeon:
+        if (mInFinalTrialBossBattleArea)
+            Graphics::instance()->setMapType(6);
+        else if (mRemainsType == RemainsType::FinalTrial)
+            Graphics::instance()->setMapType(7);
+        else
+            Graphics::instance()->setMapType(3);
+        break;
+    case StageType::Viewer:
+        Graphics::instance()->setMapType(5);
+        break;
+    default:
+        if (mFieldType == FieldType::AocField)
+            Graphics::instance()->setMapType(1);
+        else
+            Graphics::instance()->setMapType(0);
+        break;
+    }
+}
+
 void Manager::initBeforeStageGen() {
     getChemicalMgr()->initBeforeStageGen();
 }
@@ -768,6 +904,86 @@ void Manager::calcManagers(sead::WorkerMgr* worker_mgr) {
     }
 }
 
+void Manager::updateWindDirections() {
+    sead::Vector3f wind{1.0f, 0.0f, 0.0f};
+    s32 type = 0;
+    for (s32 i = 0; i < int(NumClimates); ++i) {
+        if (worldInfoHasBeenLoaded()) {
+            if (isMainField() || isAocField())
+                type = s32(mWorldInfo.mClimates[i].WindDirectionType);
+            if (mMapEdgeWindEnabled)
+                type = s32(mMapEdgeWindDirectionType);
+            if (mManualWindTimer != 0)
+                type = mWindDirectionType;
+
+            switch (type) {
+            case 0:
+                wind.set(0, 0, 1);
+                break;
+            case 1:
+                wind.set(-1, 0, 1);
+                break;
+            case 2:
+                wind.set(-1, 0, 0);
+                break;
+            case 3:
+                wind.set(-1, 0, -1);
+                break;
+            case 4:
+                wind.set(0, 0, -1);
+                break;
+            case 5:
+                wind.set(1, 0, -1);
+                break;
+            case 6:
+                wind.set(1, 0, 0);
+                break;
+            case 7:
+                wind.set(1, 0, 1);
+                break;
+            case -1:
+                wind = mWindDir;
+                break;
+            }
+        }
+        wind.normalize();
+        f32 angle = std::atan2(wind.x, wind.z);
+        auto& direction = mWindDirections[i];
+        if (mManualWindTimer <= 0 && !mMapEdgeWindEnabled) {
+            VFR::lerp(&direction, angle, 0.1f, 0.005f, 0.001f);
+        } else {
+            // Only forced winds take the shorter path across the angle discontinuity.
+            if (angle - direction > sead::Mathf::pi())
+                angle -= sead::Mathf::pi2();
+            else if (angle - direction < -sead::Mathf::pi())
+                angle += sead::Mathf::pi2();
+            VFR::lerp(&direction, angle, 0.1f, 0.2f, 0.1f);
+        }
+        if (mTimer != 0)
+            direction = angle;
+    }
+}
+
+void Manager::updateChemicalFarObj() {
+    getChemicalMgr()->updateChemicalFarObj();
+}
+
+void Manager::updateChemicalInteractions() {
+    getChemicalMgr()->updateChemicalInteractions();
+}
+
+void Manager::resetChemicalObjects() {
+    getChemicalMgr()->resetChemicalObjects();
+}
+
+const chm::World* Manager::getChemicalWorld() const {
+    return getChemicalMgr()->mChemicalWorld;
+}
+
+void Manager::applySunDirection() {
+    getSkyMgr()->applySunDirection();
+}
+
 void Manager::changeWind(int direction, bool enable_auto_wind, float speed) {
     mManualWindTimer = 10;
     mWindDirectionType = direction;
@@ -796,6 +1012,19 @@ void Manager::setDirectionalLight(float angle_x, float angle_y) {
     mDirectionalLightVecA.y = std::sin(x_rad);
     mDirectionalLightVecA.z = std::cos(x_rad) * std::cos(y_rad);
     mDirectionalLightVecB = mDirectionalLightVecA;
+    mDirectionalLightTimer = 1;
+}
+
+void Manager::setDirectionalLightYang(float value) {
+    const f32 azimuth = sead::Mathf::deg2rad(value);
+    const auto set_azimuth = [azimuth](sead::Vector3f& out, const sead::Vector3f& dir) {
+        const f32 elevation = std::atan2(dir.y, std::sqrt(dir.x * dir.x + dir.z * dir.z));
+        out.x = std::cos(elevation) * std::sin(azimuth);
+        out.y = std::sin(elevation);
+        out.z = std::cos(elevation) * std::cos(azimuth);
+    };
+    set_azimuth(mDirectionalLightVecA, getSkyMgr()->mDirectionalLightVector);
+    set_azimuth(mDirectionalLightVecB, getSkyMgr()->mCelestialBodyVector);
     mDirectionalLightTimer = 1;
 }
 
@@ -903,6 +1132,10 @@ void Manager::setIgnitedLevel(int level, float radius, sead::Vector3f center) {
         mIgnitedCenter = unk_center;
         mIgnitedRadius = 7.0;
     }
+}
+
+void Manager::onEventFlowEnd() {
+    getEnvMgr()->allowPaletteOverride();
 }
 
 bool Manager::isTemperatureSet() const {

@@ -16,10 +16,19 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mTurnDir_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    bool isTargetInSight() const;
+    bool updateChaseKind(bool force);
+    void changeToRotateChild();
+    void changeToChase();
+    void changeToStraightLineChase();
 };
 
 }  // namespace uking::ai

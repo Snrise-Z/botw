@@ -1,7 +1,9 @@
 #pragma once
 
-#include <math/seadVector.h>
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -38,12 +40,13 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
-    // Not used by any decompiled function yet.
-    u8 _60[0x2c];
-    // 0x8c: position of the actor when the action was entered
-    sead::Vector3f mStartPos{};
-    // Not used by any decompiled function yet.
-    u8 _98[0x10];
+
+    /* 0x60 */ f32 mVerticalSpeed{};
+    /* 0x64 */ f32 mRotationSpeed{};
+    /* 0x68 */ sead::Matrix33f mRotation;
+    /* 0x8c */ sead::Vector3f mStartPos{0.0f, 0.0f, 0.0f};
+    /* 0x98 */ ksys::Timer mStuckTimer{};
+    /* 0xa4 */ f32 mLastHeight{};
 };
 KSYS_CHECK_SIZE_NX150(LevelFlyLook, 0xa8);
 

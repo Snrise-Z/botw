@@ -10,7 +10,7 @@
 #include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include <thread/seadEvent.h>
-#include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshLineOfSightRequest.h"
 #include "KingSystem/Utils/Types.h"
 
 class hkaiNavMeshInstance;
@@ -24,8 +24,10 @@ class NavMeshCharacter;
 class NavMeshLoadMgr;
 class NavMeshQueryRequest;
 class NavMeshQueryRequestPool;
+class NavMeshQueryResult;
 class NavMeshResource;
 class NavMeshSystemThread;
+struct NavMeshLineOfSightResult;
 
 /// The Havok AI system singleton. Manages the Havok navigation mesh worlds used by the game.
 class HavokAI {
@@ -72,6 +74,11 @@ public:
     NavMeshQueryResult queryNavMeshLineOfSight(sead::Vector3f* pos, const sead::Vector3f& target,
                                                f32 tolerance);
 
+    /// Tests one path for a character (0x7100f86324). The result pointer may be null.
+    bool queryNavMeshLineOfSight(NavMeshCharacter* character,
+                                 const NavMeshLineOfSightRequest& request,
+                                 NavMeshLineOfSightResult* result);
+
     /// Listener attached to a Havok AI world that forwards world events to HavokAI.
     class WorldListener : public hkaiWorldListener {
     public:
@@ -85,6 +92,8 @@ public:
     };
 
 private:
+    friend class NavMeshQueryResult;
+
     /// A manual-reset event paired with a counter that tracks how many operations are
     /// currently in flight. The event starts out signalled.
     struct StepEvent {

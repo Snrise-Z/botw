@@ -21,7 +21,7 @@ namespace gsys {
 /// every frame.
 class SpotLightRig : public LightRig<SpotLight> {
 public:
-    SEAD_RTTI_OVERRIDE(SpotLightRig, ModelRigRttiBase)
+    SEAD_RTTI_OVERRIDE(SpotLightRig, agl::env::EnvObj)
 
     SpotLightRig();
     ~SpotLightRig() override;

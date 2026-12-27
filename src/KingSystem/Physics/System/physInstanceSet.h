@@ -81,6 +81,8 @@ public:
     const sead::PtrArray<RigidBodySet>& getRigidBodySets() const { return mRigidBodySets; }
     const ParamSet* getParamSet() const { return mParamSet; }
     CharacterController* getCharacterController() const { return mCharacterController; }
+    /// Looks up a character controller form in the instance's parameters (0x7100fbe7f0).
+    int findFormIdx(const sead::SafeString& form_type) const;
     ClothSet* getClothSet() const { return mClothSet; }
     /// The instance's ragdoll, or nullptr if it has no ragdoll.
     RagdollInstance* getRagdollInstance() const { return mRagdollInstance; }
@@ -214,6 +216,8 @@ public:
     }
     /// Adds @a node to the list of the instance's extra rigid bodies.
     void addRigidBodyNode(sead::TListNode<RigidBody*>* node) { mList.pushBack(node); }
+    /// Unlinks and destroys an extra rigid body and its node, if present (0x7100fc0600).
+    void destroyExtraRigidBody(RigidBody* body);
 
     /// Re-applies the configured parameter of every rigid body of the instance to the body
     /// itself (contact layer, masks and collision settings).

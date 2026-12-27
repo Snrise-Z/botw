@@ -11,7 +11,7 @@ namespace uking::act {
 /// parameter value and the actor's name and unique name.
 struct CameraEventMultiTalkTargetInfo {
     // 0x00
-    const s32* mActorSpecify = nullptr;
+    s32* mActorSpecify = nullptr;
     // 0x08
     sead::SafeString mName;
     // 0x18

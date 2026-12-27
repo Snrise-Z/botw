@@ -45,6 +45,7 @@ public:
     virtual bool hasRear() const = 0;
 
 protected:
+    friend class SpeakerBalanceCalculator;
     friend class SpeakerBalanceUnifierArea;
     friend class UnifierSpeakerBalanceTable;
 

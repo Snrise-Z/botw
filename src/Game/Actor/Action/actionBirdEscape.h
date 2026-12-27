@@ -1,6 +1,10 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -44,6 +48,23 @@ protected:
     const float* mTargetUpperAngle_s{};
     // static_param at offset 0x80
     const float* mStartReduceHeightRate_s{};
+
+    /* 0x88 */ ksys::act::CCAccessor mCCAccessor;
+    /* 0x90 */ sead::Vector3f mStartPos;
+    /* 0x9c */ sead::Vector3f mStartDir;
+    /* 0xa8 */ sead::Vector3f mLateralDir;
+    /* 0xb4 */ sead::Vector3f mTargetDir;
+    /* 0xc0 */ f32 mTargetHeight{};
+    /* 0xc4 */ f32 mEscapeWidth{};
+    /* 0xc8 */ f32 mTargetSpeed{};
+    /* 0xcc */ ksys::VFRValue mSpeed{0.0f};
+    /* 0xd8 */ ksys::VFRValue mTurnSpeed;
+    /* 0xe4 */ ksys::Timer mGroundHitDelay;
+    /* 0xf0 */ ksys::Timer mTakeoffTimer;
+    /* 0xfc */ f32 mTakeoffDuration = 1.0f;
+    /* 0x100 */ f32 mPitchLimit{};
+    /* 0x104 */ bool mEaseTakeoff{};
 };
+KSYS_CHECK_SIZE_NX150(BirdEscape, 0x108);
 
 }  // namespace uking::action

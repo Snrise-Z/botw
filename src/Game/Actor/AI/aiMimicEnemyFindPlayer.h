@@ -15,7 +15,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+    bool canAttackTarget() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x140
     const float* mPlayerForceFindDist_s{};
     // aitree_variable at offset 0x148
@@ -23,5 +29,6 @@ protected:
     // aitree_variable at offset 0x150
     bool* mIsStartResetMimicry_a{};
 };
+KSYS_CHECK_SIZE_NX150(MimicEnemyFindPlayer, 0x158);
 
 }  // namespace uking::ai

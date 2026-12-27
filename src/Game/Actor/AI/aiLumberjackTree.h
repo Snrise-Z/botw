@@ -3,6 +3,11 @@
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
 
+namespace ksys::phys {
+class PolytopeRigidBody;
+class PolytopeShape;
+}  // namespace ksys::phys
+
 namespace uking::ai {
 
 class LumberjackTree : public ksys::act::ai::Ai {
@@ -60,6 +65,13 @@ protected:
     sead::Vector3f* mForceSetDropPos_a{};
     // aitree_variable at offset 0x2b8
     sead::Vector3f* mMoveDirection_a{};
+
+private:
+    void cutRigidBodyAtHeightAndRescaleMass(bool keep_upper);
+    bool flattenPolytopeShapeAtCutHeight(ksys::phys::PolytopeShape* shape, bool keep_upper,
+                                         f32* min_y, f32* max_y);
+    bool flattenPolytopeBodyAtCutHeight(ksys::phys::PolytopeRigidBody* body, bool keep_upper,
+                                        f32* min_y, f32* max_y);
 };
 
 }  // namespace uking::ai

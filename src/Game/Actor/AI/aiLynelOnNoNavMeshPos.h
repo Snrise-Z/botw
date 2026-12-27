@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    f32 getTargetDistanceXZ() const;
+    bool isOnSteepSlope() const;
+    bool canJumpToTarget(f32 distance) const;
+    void changeToTargetChild(const char* name);
+
     // static_param at offset 0x38
     const int* mJumpTimer_s{};
     // static_param at offset 0x40
@@ -26,6 +34,8 @@ protected:
     const float* mNoJumpDist_s{};
     // static_param at offset 0x58
     const float* mHyperJumpDist_s{};
+    ActorTimer mJumpTimer;
 };
+KSYS_CHECK_SIZE_NX150(LynelOnNoNavMeshPos, 0x78);
 
 }  // namespace uking::ai

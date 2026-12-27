@@ -1,14 +1,14 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSwarmPatternBase.h"
 
 namespace uking::behavior {
 
-class SwarmPatternHoldHomePos : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SwarmPatternHoldHomePos, ksys::act::ai::Behavior)
+class SwarmPatternHoldHomePos : public SwarmPatternBase {
+    SEAD_RTTI_OVERRIDE(SwarmPatternHoldHomePos, SwarmPatternBase)
 public:
     explicit SwarmPatternHoldHomePos(const InitArg& arg);
+    ~SwarmPatternHoldHomePos() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +17,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x28];
+    void setSwarmPattern(act::Swarm* swarm, f32 speed) override;
+
+    /* 0x48 */ const s32* mRotateType{};
 };
 KSYS_CHECK_SIZE_NX150(SwarmPatternHoldHomePos, 0x50);
 

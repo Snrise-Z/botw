@@ -16,6 +16,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool shouldDelete() override;
+    f32 getRange() override;
+    u32 getAttackType() override;
+    u32 getAttackAttr() override;
+    s32 getAttackPower() override;
+    s32 getAttackDirType() override;
+
 protected:
     void calc_() override;
 
@@ -35,6 +42,11 @@ protected:
     const int* mAttackDirType_m{};
     // aitree_variable at offset 0xb8
     bool* mAttackAttrEventKill_a{};
+
+private:
+    /// Skip grass interaction on the first update after entering the attack.
+    bool mFirstUpdate = false;
 };
+KSYS_CHECK_SIZE_NX150(WindCutter, 0xc8);
 
 }  // namespace uking::action

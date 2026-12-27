@@ -22,6 +22,11 @@ protected:
     sead::SafeString mMstxt_d{};
     // dynamic_param at offset 0x30
     sead::SafeString mLabel_d{};
+
+private:
+    // Tracks the request, not whether the dialog was actually displayed.
+    bool mOpenRequested = false;
 };
+KSYS_CHECK_SIZE_NX150(SimpleOpenMessageDialogAction, 0x48);
 
 }  // namespace uking::action

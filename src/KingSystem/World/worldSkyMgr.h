@@ -150,6 +150,8 @@ public:
 
     void reset();
     void onTimeUpdate();
+    /// Sends the current sun direction to the graphics system.
+    void applySunDirection();
 
     void setCloudShadowPos(sead::Vector2f pos);
     void setCloudShadowMove(sead::Vector2f move);
@@ -204,17 +206,18 @@ private:
     agl::utl::ParameterObj mSunParamObj;
     sead::Vector3f _3ed8;
     sead::Vector3f _3ee4;
-    sead::Vector3f _3ef0;
-    sead::Vector3f _3efc;
+    // The light uses a clamped elevation (or lightning); the sky retains the orbital vector.
+    sead::Vector3f mDirectionalLightVector;
+    sead::Vector3f mCelestialBodyVector;
     sead::Vector3f mSunDir;
     sead::Vector3f mMoonOrbitAxis;
     // 0x3f20: cloud shadow position
     sead::Vector2f mCloudShadowPos;
     // 0x3f28: cloud shadow movement
     sead::Vector2f mCloudShadowMove;
-    int _3f30;
-    int _3f34;
-    float _3f38;
+    float mLightTransitionFade;
+    float mLightTransitionFadeTarget;
+    float mLightTransitionFadeRate;
     /// Blend weight applied to the oscillating sky/cloud parameter values.
     float mSkyAnimWeight;
     float mMoonAnimWeight;
@@ -247,7 +250,7 @@ private:
     int mCloudShadowMoveTimer;
     int mSkyPaletteType;       // 0x3fa4
     int mSkyPaletteTypeTimer;  // 0x3fa8
-    bool _3fac;
+    bool mUseMoonLight;
 
 public:
     /// Countdown that keeps the cloud shadow disabled; written by the weather tag AI.

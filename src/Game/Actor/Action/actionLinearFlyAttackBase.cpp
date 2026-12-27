@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionLinearFlyAttackBase.h"
 
+#include <math/seadMathCalcCommon.h>
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 LinearFlyAttackBase::LinearFlyAttackBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -29,6 +32,23 @@ void LinearFlyAttackBase::loadParams_() {
 
 void LinearFlyAttackBase::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+u32 LinearFlyAttackBase::getAttackType() {
+    return 0x2000;
+}
+
+void LinearFlyAttackBase::getTargetUpDir(sead::Vector3f* out) const {
+    sead::Vector3f gravity;
+    act::getActorGravity(&gravity, mActor);
+    auto up = -gravity;
+    if (up.normalize() < sead::Mathf::epsilon())
+        up.set(sead::Vector3f::ey);
+    out->set(up);
+}
+
+f32 LinearFlyAttackBase::getUpRotateSpeed() const {
+    return 30.0f;
 }
 
 }  // namespace uking::action

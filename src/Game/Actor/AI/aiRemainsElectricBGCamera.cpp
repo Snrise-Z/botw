@@ -49,7 +49,7 @@ f32 RemainsElectricBGCamera::getMoveSpeed() {
         return 0.0f;
 
     auto* as_list = parent->getASList();
-    if (!as_list || as_list->mBoneIndex == -1 || as_list->mBoneIndex2 == -1)
+    if (!as_list || !as_list->mAnimDrivenBone.isValid())
         return 0.0f;
 
     return as_list->getAnimDrivenMoveVec().z;

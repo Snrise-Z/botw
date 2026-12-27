@@ -40,6 +40,7 @@ public:
     void startActors();
     void playActors();
 
+    EventResource* getEventResource() const { return mEventResource; }
     void setEventResource(EventResource* resource) { mEventResource = resource; }
 
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name) const;

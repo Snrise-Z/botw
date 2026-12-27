@@ -73,6 +73,14 @@ bool Behavior::getMapUnitParam(T* value, const sead::SafeString& key) const {
 
 template bool Behavior::getMapUnitParam(const s32**, const sead::SafeString&) const;
 
+template <typename T>
+bool Behavior::getAITreeVariable(T** value, const sead::SafeString& key) const {
+    return mActor->getRootAi()->getAITreeVariable(value, key);
+}
+
+template bool Behavior::getAITreeVariable(s32**, const sead::SafeString&) const;
+template bool Behavior::getAITreeVariable(bool**, const sead::SafeString&) const;
+
 Behaviors::Behaviors() = default;
 
 Behaviors::~Behaviors() {

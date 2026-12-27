@@ -26,13 +26,13 @@ void SwimMoveASHoldEvent::updateMoveSpeed(f32 targetSpeed, f32 speed, f32 maxSpe
         mSpeedVFR *= *mPosReduceRatio_s;
     } else {
         f32 target = maxSpeed;
-        if (!event.mASName.isEmpty())
-            sead::StringUtil::tryParseF32(&target, event.mASName);
+        if (!event.mName.isEmpty())
+            sead::StringUtil::tryParseF32(&target, event.mName);
 
         if (speed * 2.5f < targetSpeed) {
             mSpeedVFR.chase(target * 0.5f, target * 0.05f);
         } else if (minSpeed >= floatDepth) {
-            mSpeedVFR.lerp(target, sead::Mathf::min(2.0f / event.mDuration, 1.0f));
+            mSpeedVFR.lerp(target, sead::Mathf::min(2.0f / event.mValue, 1.0f));
         } else {
             mSpeedVFR.chase(0.0f, target * 0.33f);
         }

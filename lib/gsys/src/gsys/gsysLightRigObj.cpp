@@ -6,15 +6,21 @@
 #include "gsys/gsysLightRig.h"
 #include "gsys/gsysMaskedSpotLight.h"
 #include "gsys/gsysModelUnit.h"
+#include "gsys/gsysPointLight.h"
+#include "gsys/gsysSpotLight.h"
 
 namespace gsys {
 
-// NON_MATCHING: semantically identical; the compiler keeps fewer temporaries live across the
-// function calls (so it needs fewer spills) and arranges the shared specular and animation-case
-// tails differently, which leaves only the register allocation and instruction schedule different.
+template <typename T>
+const agl::env::TypeInfo* LightRigObj<T>::sTypeInfo = nullptr;
+
+// NON_MATCHING: The compiler hoists the offset loads and shares the X translation add instead
+// of Z. Some adds swap operands without reassociating the dot products. The default case reuses
+// the fixed-color specular test, the material color setup is rescheduled and the second phase
+// uses different registers.
 template <typename T>
 void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
-    if (!unit->isBoneVisible(mModelUnitIndex))
+    if (!unit->isBoneVisible(mBoneIndex))
         return;
 
     if (!getRig()->isEnable())
@@ -23,7 +29,7 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
     mDrawFlags = unit->getVisibilityMask() & flags;
 
     sead::Matrix34f mtx;
-    unit->safeGetBoneWorldMatrix(&mtx, mModelUnitIndex);
+    unit->safeGetBoneWorldMatrix(&mtx, mBoneIndex);
 
     sead::Vector3f position;
     if (getRig()->mIsOffsetWorld.ref())
@@ -31,7 +37,7 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
     else
         position.setMul(mtx, getRig()->mOffset.ref());
 
-    sead::Color4f diffuse = sead::Color4f::cBlack;
+    sead::Color4f diffuse;
     sead::Color4f specular = sead::Color4f::cBlack;
 
     const bool individual_specular = getRig()->mSpecular.ref() && getRig()->mIndvSpecCol.ref();
@@ -46,18 +52,17 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
         break;
     case 1: {
         sead::GlobalRandom* random = sead::GlobalRandom::instance();
-        // Scales a radian phase angle into sead's 32-bit angle index space, as
-        // sead::Mathf::rad2idx does, but the phase counters are signed.
+        // Convert signed phase increments before wrapping them into the 32-bit angle indices.
+        const f32 step = value * sead::Mathf::pi();
         const f32 phase_scale = sead::Mathf::cHalfRoundIdx / sead::Mathf::pi();
-        const f32 cycle_a = random->getF32();
-        mFrame += static_cast<s32>(sead::Mathf::pi() * value *
-                                   (getRig()->mCycleA.ref() + getRig()->mCycleAR.ref() * cycle_a) *
-                                   phase_scale);
-        const f32 cycle_b = random->getF32();
-        mFrame2 += static_cast<s32>(sead::Mathf::pi() * value *
-                                    (getRig()->mCycleB.ref() + getRig()->mCycleBR.ref() * cycle_b) *
-                                    phase_scale);
-        const f32 factor = sead::Mathf::sinIdx(mFrame2 + mFrame) * 0.5f + 0.5f;
+        const f32 cycle_a = getRig()->mCycleA.ref() + random->getF32() * getRig()->mCycleAR.ref();
+        mPhaseA += u32(s64(step * cycle_a * phase_scale));
+        const f32 cycle_b = getRig()->mCycleB.ref() + random->getF32() * getRig()->mCycleBR.ref();
+        mPhaseB += u32(s64(step * cycle_b * phase_scale));
+
+        const f32 factor = sead::Mathf::sinIdx(mPhaseB + mPhaseA) * 0.5f + 0.5f;
+        const f32 radius = getRig()->mRadius.ref();
+        const f32 radius_offset = getRig()->mRadiusOffset.ref() * factor;
         // The original scales the colour offset component-wise instead of calling
         // sead::operator*(Color4f, f32).
         const sead::Color4f& color_offset_src = getRig()->mColorOffset.ref();
@@ -66,7 +71,7 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
         diffuse = getRig()->mColor.ref() + offset;
         if (individual_specular)
             specular = getRig()->mSpecularColor.ref() + offset;
-        length = getRig()->mRadius.ref() + getRig()->mRadiusOffset.ref() * factor;
+        length = radius + radius_offset;
         break;
     }
     case 2: {
@@ -74,6 +79,8 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
             const sead::Color4f color(getRig()->mMaterialColor->x, getRig()->mMaterialColor->y,
                                       getRig()->mMaterialColor->z, 1.0f);
             diffuse = getRig()->mColor.ref() * color;
+        } else {
+            diffuse = sead::Color4f::cBlack;
         }
         length = getRig()->mRadius.ref();
         if (individual_specular)
@@ -88,9 +95,8 @@ void LightRigObj<T>::updateFromModel(ModelUnit* unit, u32 flags, f32 value) {
     if (getRig()->mSpecular.ref() && !getRig()->mIndvSpecCol.ref())
         specular = diffuse;
 
-    f32 inv_radius = 1.0f;
-    if (getRig()->mRadius.ref() != 0.0f)
-        inv_radius = 1.0f / getRig()->mRadius.ref();
+    const f32 radius = getRig()->mRadius.ref();
+    const f32 inv_radius = radius == 0.0f ? 1.0f : 1.0f / radius;
 
     getRig()->updateObj_(this, mtx, diffuse, specular, position, length, length * inv_radius);
 }
@@ -100,6 +106,8 @@ s32 LightRigObj<T>::getTypeID() const {
     return sTypeInfo->id;
 }
 
+template class LightRigObj<PointLight>;
+template class LightRigObj<SpotLight>;
 template class LightRigObj<MaskedSpotLight>;
 
 }  // namespace gsys

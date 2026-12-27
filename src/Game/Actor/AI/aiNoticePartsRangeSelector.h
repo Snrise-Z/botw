@@ -17,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    f32 getDistance() override;
+
     // static_param at offset 0x50
     sead::SafeString mPartsName_s{};
 };

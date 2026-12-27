@@ -60,7 +60,7 @@ void WolfLinkSeqAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     auto* navmesh = mActor->getNavMeshCharacter();
-    auto* target = accessor.getRideable();
+    auto* target = accessor.getNavMeshCharacter();
     if (!navmesh) {
         setFailed();
         return;

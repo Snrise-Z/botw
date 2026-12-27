@@ -10,6 +10,7 @@
 namespace ksys::phys {
 
 class RigidBody;
+class RigidBodyAccessor;
 class CollisionInfo;
 class ContactPointInfo;
 class MaterialMask;
@@ -77,6 +78,9 @@ public:
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    /// Returns the controller body's accessor for reading the underlying physics velocities.
+    /// The body (0x7100f635c4) has not been decompiled yet; only its signature is known.
+    const RigidBodyAccessor& getRigidBodyAccessor() const;
     /// Returns the collision info of the controller's rigid body, or null if it has none.
     /// The body (0x7100f635f8) has not been decompiled yet; only its signature is known.
     CollisionInfo* getCollisionInfo() const;
@@ -89,6 +93,8 @@ public:
     /// links. Returns whether every body was removed successfully.
     /// The body (0x7100f5ecc4) has not been decompiled yet; only its signature is known.
     bool removeRigidBodiesFromWorldAndResetLinks();
+    /// Whether the controller's contact listener processed a contact.
+    bool wasContactProcessed() const;
     ContactPointInfo* getContactPointInfo() const;
     /// Writes the position of the rigid body the controller currently uses to @a out. While the
     /// alternate rigid body requested with setRigidBodyState is active, its position is used.
@@ -98,12 +104,17 @@ public:
     /// that form has a shape that exposes a usable radius (capsule, prism or sphere).
     /// The body (0x7100f62e74) has not been decompiled yet; only its signature is known.
     bool getFormRadius(f32* out, s32 form_index) const;
+    /// Writes the form's vertex offset when it has a shape and a valid offset (0x7100f62efc).
+    bool getFormVertexOffset(sead::Vector3f* out, s32 form_index) const;
 
     /// Returns the state of the controller's character context.
     s32 getState() const;
 
     /// Whether the controller's character context reports ground contact.
     bool isTouchingGround() const;
+
+    /// Reads the cached ground hit flag, without testing for ground contact (0x7100f5f128).
+    bool hasGroundHit() const;
 
     /// Writes the normal of the ground the controller is standing on to @a out.
     /// Returns false and leaves @a out untouched if no ground normal is available.
@@ -172,6 +183,11 @@ public:
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
 
+    /// Computes the angular velocity for an orientation with the given up axis (0x7100f60088).
+    /// The forward axis is derived from the requested velocity or the body's current heading.
+    void computeAngularVelocityForUpDirection(sead::Vector3f* out, const sead::Vector3f& up,
+                                              bool use_requested_velocity) const;
+
     /// Resets the state the movement and water code caches in the controller: the stored
     /// velocities, the water depth and the matching state flags. Used when the player respawns
     /// or when the controller is removed from the physics world.
@@ -185,9 +201,19 @@ public:
     /// Writes the linear velocity of the controller's rigid body to @a out.
     /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
     void getVelocity(sead::Vector3f* out) const;
+    sead::Vector3f getVelocity() const {
+        sead::Vector3f velocity;
+        getVelocity(&velocity);
+        return velocity;
+    }
 
     /// Writes the angular velocity of the controller's rigid body to @a out.
     void getAngularVelocity(sead::Vector3f* out) const;
+    sead::Vector3f getAngularVelocity() const {
+        sead::Vector3f velocity;
+        getAngularVelocity(&velocity);
+        return velocity;
+    }
 
     /// Writes the position of the controller's rigid body to @a out.
     void getPosition(sead::Vector3f* out) const;
@@ -222,8 +248,14 @@ public:
     /// not been decompiled yet; only its signature is known.
     bool setForm(s32 form_index);
 
+    /// Requests the standing form (form 0, 0x7100f62bb8).
+    void setStandingForm();
+
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
+
+    /// Sets the slope angle in degrees at which the character starts to slide (0x7100f5f07c).
+    void setSlipAngleDeg(f32 angle);
 
     /// Limits the slopes the controller accepts to 45 degrees when @a use_45_degrees is set;
     /// otherwise the slope angle configured for the actor's form is restored.

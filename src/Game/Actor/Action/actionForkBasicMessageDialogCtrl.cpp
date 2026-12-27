@@ -11,8 +11,8 @@ bool ForkBasicMessageDialogCtrl::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void ForkBasicMessageDialogCtrl::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void ForkBasicMessageDialogCtrl::enter_(ksys::act::ai::InlineParamPack*) {
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkBasicMessageDialogCtrl::leave_() {

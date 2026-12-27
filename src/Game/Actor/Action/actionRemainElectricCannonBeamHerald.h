@@ -1,8 +1,9 @@
 #pragma once
 
-#include <container/seadListImpl.h>
+#include <container/seadTList.h>
 #include <xlink2/xlink2HandleELink.h>
 
+#include "Game/Actor/actEnemy.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Event/evtResidentEvent.h"
@@ -26,20 +27,16 @@ public:
     void loadParams_() override;
 
     /// The effects that are spawned while something is locked on to the herald.
-    class LockOnEffects {
+    class LockOnEffects : public uking::act::Enemy::FrameEndCallback {
     public:
         /// Spawns the lock-on effects.
         void start(ksys::act::Actor* actor);
         /// Fades the lock-on effects.
         void fade(ksys::act::Actor* actor);
         /// Updates the lock-on effects; called through the actor's effect list.
-        virtual void update(ksys::act::Actor* actor);
+        void update(ksys::act::Actor* actor) override;
 
-        /* 0x08 */ sead::ListNode mListNode;
-        /// Back-reference to this object, used by the effect list.
-        /* 0x18 */ LockOnEffects* mSelf = this;
-        /// The list this effect is currently linked into.
-        /* 0x20 */ sead::ListImpl* mList = nullptr;
+        /* 0x08 */ sead::TListNode<uking::act::Enemy::FrameEndCallback*> mListNode{this};
         /* 0x28 */ xlink2::HandleELink mLockOnHandle;
         /* 0x38 */ eft::Effect mCoreEffects;
         /* 0x58 */ eft::Effect mBarrierEffects;
@@ -47,6 +44,7 @@ public:
         /* 0x88 */ f32 mScale = 1.0f;
         /* 0x8c */ bool mIsNotProtected = false;
     };
+    KSYS_CHECK_SIZE_NX150(LockOnEffects, 0x90);
 
 protected:
     void calc_() override;

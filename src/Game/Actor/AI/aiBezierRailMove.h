@@ -19,6 +19,17 @@ public:
     void changeToNextRailMove();
 
 protected:
+    void calc_() override;
+    void changeToMove();
+    void changeToMoveToStopPoint();
+    void changeToMoveByRailType();
+    void changeToStop(f32 wait_frame);
+    void changeToStopAtCurrentPos();
+    bool isRailBezier() const;
+    f32 getRailPointProgress() const;
+    bool getNearestRailPos(f32* progress, sead::Vector3f* rail_pos,
+                           const sead::Vector3f& pos) const;
+
     /// Copies the position the rail mover currently has into @a out.
     void getRailMovePos(sead::Vector3f* out) const;
 

@@ -42,10 +42,10 @@ void AnimMatrixDriven::enter_(ksys::act::ai::InlineParamPack* params) {
 
     // Look up the bone the AS list is currently attached to.
     sead::SafeString current_bone_name("");
-    if (as_list->mBoneIndex != -1 && as_list->mBoneIndex2 != -1) {
+    if (const auto& key = as_list->mAnimDrivenBone; key.isValid()) {
         current_bone_name =
-            mActor->getModel()->getUnits()[as_list->mBoneIndex]->mModelUnit->getBoneName(
-                as_list->mBoneIndex2);
+            mActor->getModel()->getUnits()[key.model_unit_index]->mModelUnit->getBoneName(
+                key.bone_index);
     }
 
     // The anim-driven motion has to be relative to the root bone.
@@ -54,7 +54,7 @@ void AnimMatrixDriven::enter_(ksys::act::ai::InlineParamPack* params) {
         mIsBoneAttached = true;
 
         if (!as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isPlaying) ||
-            as_list->mBoneIndex == -1 || as_list->mBoneIndex2 == -1) {
+            !as_list->mAnimDrivenBone.isValid()) {
             setFailed();
             return;
         }
@@ -85,7 +85,7 @@ void AnimMatrixDriven::loadParams_() {
 // absolute values to integers.
 void AnimMatrixDriven::calc_() {
     auto* as_list = mActor->getASList();
-    if (!as_list || as_list->mBoneIndex == -1 || as_list->mBoneIndex2 == -1) {
+    if (!as_list || !as_list->mAnimDrivenBone.isValid()) {
         setFailed();
         return;
     }

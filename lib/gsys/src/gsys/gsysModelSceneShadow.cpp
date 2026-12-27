@@ -217,9 +217,9 @@ f32 ModelSceneShadow::ProjectionShadowInfo::getDensity(s32 type) const {
     return density * sead::Mathf::clamp(scale, 0.0f, 1.0f);
 }
 
-// NON_MATCHING: the register allocation and instruction scheduling differ, and the two identity
-// matrix members of ProjectionShadowInfo are copied through library calls instead of inline copies.
-// The logic is identical (3144 vs 3160 bytes).
+// NON_MATCHING: ProjectionShadowInfo copies its two identity matrices through library calls
+// before constructing the debug page, rather than inlining the copies after constructing it.
+// Register allocation and scheduling also differ.
 void ModelSceneShadow::initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_mgr,
                                   const ModelSceneEnv* env, sead::Heap* heap, sead::Heap* heap2) {
     mEnvObjMgr = env_obj_mgr;
@@ -289,14 +289,14 @@ void ModelSceneShadow::initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_
         for (u32 i = 0; i < static_cast<u32>(mProjectionShadowNum); ++i) {
             ProjectionShadowInfo& info = mProjectionShadows[i];
             sead::FormatFixedSafeString<32> name("projection_shadow_%d", i);
-            info.mParamIO.removeObj(&info.mParamObj);
-            this->addObj(&info.mParamObj, name);
-            info.mProjName.init(sead::SafeString::cEmptyString, "proj_name", "proj_name",
-                                &info.mParamObj);
-            info.mDensity.init(1.0f, "density", "濃さ", &info.mParamObj);
-            info.mDensityDrc.init(1.0f, "density_drc", "濃さ（DRC）", &info.mParamObj);
-            info.mUseDensityDrc.init(false, "use_density_drc", "濃さとTVとDRCでわける",
-                                     &info.mParamObj);
+            auto& projection = info.mProjectionShadow;
+            auto& params = projection.mParamObj;
+            projection.removeObj(&params);
+            this->addObj(&params, name);
+            info.mProjName.init(sead::SafeString::cEmptyString, "proj_name", "proj_name", &params);
+            info.mDensity.init(1.0f, "density", "濃さ", &params);
+            info.mDensityDrc.init(1.0f, "density_drc", "濃さ（DRC）", &params);
+            info.mUseDensityDrc.init(false, "use_density_drc", "濃さとTVとDRCでわける", &params);
             info.mDebugTexturePage.setUp(cascade_num, name, heap);
         }
     }

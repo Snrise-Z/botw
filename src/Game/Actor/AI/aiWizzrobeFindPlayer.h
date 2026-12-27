@@ -16,6 +16,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    void changeToBattleChild();
+    void changeToNoticeChild();
+    bool isTargetWithinFindRange() const;
+    void updateLookAtAndTargetPos();
+
     // static_param at offset 0x38
     const float* mHomeTerritoryWidth_s{};
     // static_param at offset 0x40

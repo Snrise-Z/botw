@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkSandwormAtkCol.h"
 
+#include "Game/Actor/actSandworm.h"
+
 namespace uking::action {
 
 ForkSandwormAtkCol::ForkSandwormAtkCol(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +17,11 @@ void ForkSandwormAtkCol::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ForkSandwormAtkCol::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* actor = mActor;
+    act::disableAtkRigidBodies(actor);
+    act::clearAttackSensorActiveFlags(actor);
+    if (*mIsColNoHitPlayer_s)
+        act::setSandwormBodyContactNone(actor);
 }
 
 void ForkSandwormAtkCol::loadParams_() {

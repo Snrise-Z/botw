@@ -2,6 +2,7 @@
 
 #include <limits>
 
+#include "Game/Actor/Horse/actHorseBase.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actRideable.h"
 #include "Game/Actor/actRideableBase.h"
@@ -21,12 +22,70 @@ bool HorseFollow::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+// NON_MATCHING: Both the ignore-player and leader flag masks are constant-folded.
 void HorseFollow::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mNavMeshTargetIdx = -1;
+    mFlags.makeAllZero();
+    if (!*mIsAvoidNavMeshActor_s) {
+        if (auto* nav = mActor->getNavMeshCharacter()) {
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(mTargetActor_d, &accessor);
+            if (auto* target = accessor.getNavMeshCharacter())
+                mNavMeshTargetIdx = nav->addTarget(target);
+        }
+    }
+    if (auto* horse = sead::DynamicCast<act::HorseBase>(mActor)) {
+        if (*mCanIgnorePlayer_s && !horse->isIgnoringPlayer()) {
+            horse->setIgnorePlayer(true);
+            mFlags.set(Flag::EnabledIgnorePlayer);
+        }
+        if (horse->mLeaderLink == *mTargetActor_d)
+            mFlags.set(Flag::FollowingLeader);
+    }
+
+    // Derived follow AIs must prepare their own target before choosing the first child.
+    if (getRuntimeTypeInfo() == HorseFollow::getRuntimeTypeInfoStatic()) {
+        updateFollowState();
+        if (!getCurrentChild())
+            changeChild("うろうろする");
+    }
+    mUpdateTargetPosTimer = 0.0f;
+    mSuccessEndTimer = -1.0f;
+    mPrevDistanceSq = 1.0e8f;
 }
 
 void HorseFollow::leave_() {
     ksys::act::ai::Ai::leave_();
+}
+
+// NON_MATCHING: The horizontal projection multiplies the Z component one operation earlier.
+void HorseFollow::calcFollowPos(sead::Vector3f* out, const sead::Vector3f& self_pos,
+                                const sead::Vector3f& target_pos, const sead::Vector3f& target_vel,
+                                const sead::Vector3f& self_dir) {
+    out->set(target_pos);
+    if (*mSideDistance_s > 0.0f) {
+        auto dir = target_pos - self_pos;
+        dir.normalize();
+        auto side = self_dir - dir * dir.dot(self_dir);
+        side.y = 0.0f;
+        if (side.normalize() == 0.0f)
+            side.setCross(self_dir, sead::Vector3f::ey);
+        out->setScaleAdd(*mSideDistance_s, side, *out);
+    }
+    if (*mTargetVelocityDistanceSec_s > 0.0f)
+        out->setScaleAdd(*mTargetVelocityDistanceSec_s * 30.0f, target_vel, *out);
+}
+
+bool HorseFollow::shouldStopOnChildEnd() {
+    return true;
+}
+
+bool HorseFollow::shouldPassTargetPos() {
+    return true;
+}
+
+const sead::Vector3f* HorseFollow::getSelfPositionOffsetLocal() {
+    return mSelfPositionOffsetLocal_s;
 }
 
 // NON_MATCHING: codegen only. clang lays the frame out differently (the accessor and the
@@ -47,7 +106,7 @@ f32 HorseFollow::updateFollowState() {
     }
 
     if (nav_mesh && !*mIsAvoidNavMeshActor_s) {
-        if (auto* target = accessor.getRideable()) {
+        if (auto* target = accessor.getNavMeshCharacter()) {
             if (mNavMeshTargetIdx < 0)
                 mNavMeshTargetIdx = nav_mesh->addTarget(target);
             else
@@ -86,7 +145,7 @@ f32 HorseFollow::updateFollowState() {
             if (*mSuccessEndDelays_s <= 0.0f)
                 setFinished();
             else
-                mUpdateTargetPosTimer.previous_value = 0.0f;
+                mSuccessEndTimer = 0.0f;
             return 1.0e8f;
         }
     }
@@ -97,7 +156,7 @@ f32 HorseFollow::updateFollowState() {
 
     auto* mgr = act::WildHorseMgr::instance();
     bool should_change = false;
-    if (mFlags.isOn(Flag::IsRiddenByTarget)) {
+    if (mFlags.isOn(Flag::FollowingLeader)) {
         if (mgr) {
             if (dist2 < moving_toward2) {
                 mgr->release(&mEntry);
@@ -167,7 +226,7 @@ f32 HorseFollow::updateFollowState() {
 
             if (isCurrentChild("追いかける(遠い)")) {
                 const f32 frames = *mUpdateTargetPosFramesNear_s;
-                if (frames > 0.0f && mUpdateTargetPosTimer.value > frames) {
+                if (frames > 0.0f && mUpdateTargetPosTimer > frames) {
                     ksys::act::ai::InlineParamPack pack;
                     sead::Vector3f pos;
                     if (shouldPassTargetPos())
@@ -178,9 +237,9 @@ f32 HorseFollow::updateFollowState() {
                                 std::numeric_limits<f32>::quiet_NaN());
                     pack.addVec3(pos, "TargetPos", -1);
                     changeChild("追いかける(遠い)", &pack);
-                    mUpdateTargetPosTimer.value = 0.0f;
+                    mUpdateTargetPosTimer = 0.0f;
                 } else if ((nav_mesh->mFlags & 0x41000) == 0) {
-                    ksys::Timer::update(&mUpdateTargetPosTimer.value, 1.0f);
+                    ksys::Timer::update(&mUpdateTargetPosTimer, 1.0f);
                 }
             }
             return dist2;
@@ -192,7 +251,7 @@ f32 HorseFollow::updateFollowState() {
                 update = true;
             } else {
                 const f32 frames = *mUpdateTargetPosFrames_s;
-                update = frames > 0.0f && frames < mUpdateTargetPosTimer.value;
+                update = frames > 0.0f && frames < mUpdateTargetPosTimer;
             }
 
             if (update) {
@@ -207,9 +266,9 @@ f32 HorseFollow::updateFollowState() {
                 pack.addVec3(pos, "TargetPos", -1);
                 pack.addBool(false, "HasToResetAtFirst", -1);
                 changeChild("追いかける(遠い)", &pack);
-                mUpdateTargetPosTimer.value = 0.0f;
+                mUpdateTargetPosTimer = 0.0f;
             } else if ((nav_mesh->mFlags & 0x41000) == 0) {
-                ksys::Timer::update(&mUpdateTargetPosTimer.value, 1.0f);
+                ksys::Timer::update(&mUpdateTargetPosTimer, 1.0f);
             }
             return dist2;
         }
@@ -253,7 +312,7 @@ f32 HorseFollow::updateFollowState() {
                     std::numeric_limits<f32>::quiet_NaN());
         pack.addVec3(pos, "TargetPos", -1);
         changeChild("追いかける(遠い)", &pack);
-        mUpdateTargetPosTimer.value = 0.0f;
+        mUpdateTargetPosTimer = 0.0f;
         return dist2;
     }
 

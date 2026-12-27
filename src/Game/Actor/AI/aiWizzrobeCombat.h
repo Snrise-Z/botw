@@ -31,6 +31,8 @@ protected:
 
     s32 selectMoveHeightLevel();
     void loadSummonActorInfo();
+    bool hasMissingNumberedPartActor() const;
+    bool isSummonActorNearby() const;
     bool checkNearTargetWithRandomRoll();
     void changeToWeaponAttack();
     void changeToMove();

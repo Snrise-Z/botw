@@ -19,7 +19,7 @@ void CameraEventMultiTalkTargetMaybe::setup(const CameraEventMultiTalkTargetInfo
 
     if (info.mActorSpecify) {
         const s32 type = *info.mActorSpecify;
-        mActorSpecify = static_cast<u32>(type + 1) < 6 ? type : -1;
+        mActorSpecify = u32(type) + 1 < 6 ? type : -1;
         mName = info.mName;
         mUniqueName = info.mUniqueName;
     }

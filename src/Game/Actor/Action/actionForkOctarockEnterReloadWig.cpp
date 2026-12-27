@@ -2,16 +2,24 @@
 
 namespace uking::action {
 
-ForkOctarockEnterReloadWig::ForkOctarockEnterReloadWig(const InitArg& arg) : Fork(arg) {}
+ForkOctarockEnterReloadWig::ForkOctarockEnterReloadWig(const InitArg& arg)
+    : Fork(arg), mController(this) {}
 
 ForkOctarockEnterReloadWig::~ForkOctarockEnterReloadWig() = default;
 
 bool ForkOctarockEnterReloadWig::init_(sead::Heap* heap) {
-    return Fork::init_(heap);
+    if (!Fork::init_(heap))
+        return false;
+    ASController& controller = mController;
+    return controller.init(heap);
 }
 
 void ForkOctarockEnterReloadWig::enter_(ksys::act::ai::InlineParamPack* params) {
     Fork::enter_(params);
+    mIsHideStateUpdated = false;
+    mController.resetFlags();
+    ASController& controller = mController;
+    controller.enter(params);
 }
 
 void ForkOctarockEnterReloadWig::leave_() {
@@ -20,7 +28,9 @@ void ForkOctarockEnterReloadWig::leave_() {
 
 void ForkOctarockEnterReloadWig::loadParams_() {
     Fork::loadParams_();
-    // FIXME: CALL _ZN4sead14SafeStringBaseIcEaSERKS1_ @ 0x7100b0caa0
+    ASController& controller = mController;
+    controller.loadParams();
+    mController.mActorPartsName = "Wig";
     getAITreeVariable(&mOctarockFormChangeUnit_a, "OctarockFormChangeUnit");
 }
 

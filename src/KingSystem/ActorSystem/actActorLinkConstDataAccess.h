@@ -177,6 +177,8 @@ public:
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
     uking::act::Rideable* getRideable() const;
+    /// Returns the mount's nav mesh character when available, otherwise the actor's (0x7100d0f57c).
+    phys::NavMeshCharacter* getNavMeshCharacter() const;
 
     /// Returns the gear the accessed rideable is currently in: the requested gear while a gear
     /// change is pending, otherwise the gear that is playing. Returns 0 when there is no rideable.
@@ -316,6 +318,9 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
 bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
 namespace acc {
+/// Tests the actor's special job type override mask (0x7100d0efa4).
+bool hasSpecialJobTypeOverride(const ActorLinkConstDataAccess& accessor, JobType type);
+
 /// Returns the system group handler of the layer @a layer for the accessed actor, or null if
 /// there is none.
 ksys::phys::SystemGroupHandler* getSystemGroupHandler(const ActorLinkConstDataAccess& accessor,

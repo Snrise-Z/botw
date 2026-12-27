@@ -16,6 +16,7 @@
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 #include "KingSystem/Graphics/aglFxOfxBase.h"
+#include "gsys/gsysEffectLensFlareMgr.h"
 #include "gsys/gsysEffectModelDrawMgr.h"
 #include "gsys/gsysEffectRadialBlurMgr.h"
 #include "gsys/gsysModel.h"
@@ -83,6 +84,18 @@ void ModelSceneFx::unbind(Model* model) {
     }
 }
 
+void ModelSceneFx::calcOccludedEffect(ParticleScene* particle_scene) {
+    if (!mOfxMgr || !mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OccludedEffect))
+        return;
+
+    particle_scene->mEffectLensFlareMgr->setLensFlare(*mOfxMgr);
+    mOfxMgr->calc();
+    if (mOfxLensFlareResMgr)
+        mOfxLensFlareResMgr->update();
+    if (mOfxLargeLensFlareResMgr)
+        mOfxLargeLensFlareResMgr->update();
+}
+
 void ModelSceneFx::calc(ParticleScene* particle_scene) {
     if (mRadialBlur != nullptr &&
         mConfig->isFeatureEnabled(ModelSceneConfig::Feature::RadialBlur)) {
@@ -118,14 +131,12 @@ ModelSceneFx::OfxResMgr<Rig, Impl>::~OfxResMgr() {
     mHookBuffer.freeBuffer();
 }
 
-// NON_MATCHING: the compiler merges adjacent zero-initialisations into paired stores and schedules
-// the buffer setup differently; the original emits individual stores. The logic is identical.
 template <typename Rig, typename Impl>
 void ModelSceneFx::OfxResMgr<Rig, Impl>::initialize(int num_objs, int num_hooks,
                                                     agl::env::EnvObjMgr* env_obj_mgr,
                                                     agl::fx::OccludedEffectMgr* ofx_mgr,
                                                     sead::Heap* heap) {
-    mObjBuffer.allocBuffer(num_objs, heap);
+    mObjBuffer.tryAllocBuffer(num_objs, heap);
     mFreeObjs.allocBuffer(num_objs, heap, sizeof(void*));
     mUsedObjs.allocBuffer(num_objs, heap, sizeof(void*));
     for (int i = 0; i < num_objs; ++i) {
@@ -134,22 +145,16 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::initialize(int num_objs, int num_hooks,
         obj->mOfx = ofx_mgr->getOfx<Impl>(i);
         obj->mHook = nullptr;
         mFreeObjs.pushBack(obj);
-        // The real Impl derives from agl::fx::OfxBase; the agl stub does not model that yet.
-        auto* ofx = reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx);
-        ofx->setEnable(false);
-        ofx->setEditable(false);
+        obj->mOfx->setEnable(false);
+        obj->mOfx->setEditable(false);
     }
 
-    mHookBuffer.allocBuffer(num_hooks, heap);
+    mHookBuffer.tryAllocBuffer(num_hooks, heap);
     mFreeHooks.allocBuffer(num_hooks, heap, sizeof(void*));
     mUsedHooks.allocBuffer(num_hooks, heap, sizeof(void*));
     for (int i = 0; i < num_hooks; ++i) {
         Hook* hook = &mHookBuffer[i];
-        hook->mRig = nullptr;
-        hook->mObj = nullptr;
-        hook->mModel = nullptr;
-        hook->mState = -1;
-        hook->mPrevState = 0;
+        hook->clearBinding();
         mFreeHooks.pushBack(hook);
     }
 }
@@ -162,7 +167,7 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
 
     for (int i = 0; i < mObjBuffer.size(); ++i) {
         Obj* obj = &mObjBuffer[i];
-        reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx)->setEnable(false);
+        obj->mOfx->setEnable(false);
         obj->mHook = nullptr;
         mFreeObjs.pushBack(obj);
     }
@@ -177,7 +182,7 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
             Obj* obj = mFreeObjs.popBack();
             if (obj != nullptr) {
                 obj->mHook = hook;
-                reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx)->setEnable(true);
+                obj->mOfx->setEnable(true);
                 hook->mObj = obj;
                 mUsedObjs.pushBack(obj);
             } else {
@@ -191,10 +196,30 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
     for (int i = 0; i < mUsedObjs.size(); ++i) {
         Obj* obj = mUsedObjs[i];
         if (obj->mPresetIndex != obj->mHook->mRig->getPresetIndex()) {
-            auto* ofx = reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx);
+            auto* ofx = obj->mOfx;
             ofx->loadPresetByIndex(obj->mHook->mRig->getPresetIndex(), false);
             obj->mPresetIndex = obj->mHook->mRig->getPresetIndex();
         }
+    }
+}
+
+template <typename Rig, typename Impl>
+void ModelSceneFx::OfxResMgr<Rig, Impl>::release(OfxRig<Impl>* rig, Model* model, s32 index) {
+    for (;;) {
+        bool restart = false;
+        for (auto it = mUsedHooks.begin(), end = mUsedHooks.end(); it != end; ++it) {
+            if (it->mRig != rig || it->mModel != model || it->mKey.model_unit_index != index)
+                continue;
+
+            it->mModel = nullptr;
+            it->mKey.reset();
+            model->erase(index, &*it);
+            freeHook(&*it);
+            restart = true;
+            break;
+        }
+        if (!restart)
+            return;
     }
 }
 
@@ -322,6 +347,47 @@ void ModelSceneFx::drawDecalBG(agl::DrawContext* draw_context, ModelSceneContext
 
     if (mDecalAoMgr != nullptr && mConfig->mUseDecalAo.ref())
         mDecalAoMgr->updateDecal_draw(draw_context);
+}
+
+// NON_MATCHING: the compiler loads the AO and simple decal pointers before calculating
+// the screen buffer address, rather than just before each draw.
+void ModelSceneFx::drawDecal(agl::DrawContext* draw_context, ModelSceneContext* context,
+                             const RenderBufferContext& buffer_context,
+                             const ModelSceneShadow* shadow) const {
+    if (!isDecalEnabled())
+        return;
+
+    const auto get_buffer = [&](s32 resolution) -> const RenderBufferContext::BufferData& {
+        const s32 index = resolution == agl::fx::DecalDrawer::cResolutionMode_Half ? 1 : 0;
+        return buffer_context.getContext(context->mViewIndex).mBufferData[index];
+    };
+    const auto draw = [&](agl::fx::DecalBase* decal) {
+        const auto& buffer = get_buffer(mDecalDrawer->getResolutionMode());
+        mDecalDrawer->draw(draw_context, context->mViewIndex, buffer.mDepth,
+                           &buffer.mSampler1.getTextureData(), &buffer.mSampler2.getTextureData(),
+                           decal);
+    };
+
+    if (mDecalAoMgr && mConfig->mUseDecalAo.ref() &&
+        mConfig->isFeatureEnabled(ModelSceneConfig::Feature::ShadowPrePass) &&
+        shadow->mShadowPrePass->isUseDecalAo()) {
+        const auto* pre_pass = shadow->mShadowPrePass;
+        const auto& texture = pre_pass->getView(context->mViewIndex).mSampler.getTextureData();
+        const auto& buffer = get_buffer(pre_pass->getResolutionMode());
+        mDecalDrawer->preDrawAo(draw_context, context->mViewIndex, buffer.mDepth, &texture);
+        mDecalAoMgr->getDecalAo().setIsAo(1);
+        draw(&mDecalAoMgr->getDecalAo());
+        mDecalDrawer->postDrawAo(draw_context, context->mViewIndex, &texture);
+        mDecalAoMgr->draw(draw_context, context->mViewIndex);
+    }
+
+    if (mConfig->mUseDecalBuffer.ref()) {
+        const auto& buffer = get_buffer(mDecalDrawer->getResolutionMode());
+        mDecalDrawer->preDraw(draw_context, context->mViewIndex, buffer.mDepth);
+        draw(mDecalSimple);
+        mDecalDrawer->postDraw(draw_context, context->mViewIndex);
+        mDecalDrawer->release(context->mViewIndex);
+    }
 }
 
 // NON_MATCHING: the resolution mode of the decal drawer is read before the screen buffer lookup

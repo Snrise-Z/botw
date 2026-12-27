@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/ActorSystem/actActor.h"
@@ -13,17 +14,37 @@ namespace uking::act {
 class HorseReins : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(HorseReins, ksys::act::Actor)
 public:
+    explicit HorseReins(const CreateArg& arg);
+    ~HorseReins() override;
+
+    static HorseReins* construct(const CreateArg& arg, sead::Heap* heap);
+
+    bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
+    void onPreDeleteStart_(PrepareArg& arg) override;
+    ksys::act::Actor* getAttachedActor() override;
+    bool shouldUnload(u32* out_reason) override;
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    void calc() override;
+    void postCalc() override;
+
+    enum Flag : u8 {
+        BindLeft = 1 << 0,
+        BindRight = 1 << 1,
+        ClearFadeIn = 1 << 2,
+        HideAfterCalc = 1 << 3,
+        ShowRequested = 1 << 4,
+        HideRequested = 1 << 5,
+    };
+
     /// Link to the horse this part belongs to.
-    // 0x840
     ksys::act::BaseProcLink mHorseLink;
     /// Link to the actor that is currently holding this part.
-    // 0x850
     ksys::act::BaseProcLink mAttachedActorLink;
-    // 0x860: fields that have not been decompiled yet.
-    u8 _860[0x8];
-    /// Flags set while an actor grabs or holds this part.
-    // 0x868
-    sead::BitFlag8 mFlags;
+    /// Last values copied from the horse to the equipment model.
+    sead::Color4u8 mDamageColor{};
+    f32 mIceRatio{};
+    sead::BitFlag8 mFlags{BindLeft | BindRight};
 };
 KSYS_CHECK_SIZE_NX150(HorseReins, 0x870);
 

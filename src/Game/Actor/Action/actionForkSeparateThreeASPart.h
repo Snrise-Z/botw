@@ -1,6 +1,9 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
+#include <gsys/gsysModelAccessKey.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -24,6 +27,10 @@ protected:
     sead::SafeString mSlot1StartNode_s{};
     // static_param at offset 0x40
     sead::SafeString mSlot2StartNode_s{};
+
+    gsys::BoneAccessKeyEx mRootBone;
+    sead::SafeArray<gsys::BoneAccessKeyEx, 2> mStartBones;
 };
+KSYS_CHECK_SIZE_NX150(ForkSeparateThreeASPart, 0xf8);
 
 }  // namespace uking::action

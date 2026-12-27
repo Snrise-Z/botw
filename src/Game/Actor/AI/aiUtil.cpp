@@ -204,7 +204,7 @@ bool isPosWithinActorFrontAngleOnGravityPlane(f32 angle, const sead::Vector3f* p
 
 void startRailAtPosForward(BezierRailMove* ai, f32 progress) {
     ai->mRailMover.setRail(ai->getRail(), progress);
-    ai->mRailMover.setIsValid(true);
+    ai->mRailMover.setDirection(1);
 }
 
 // NON_MATCHING: pure codegen difference. The compiler assigns the actor pointer, the position

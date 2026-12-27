@@ -29,6 +29,11 @@ protected:
     const float* mHeadTransSmoothRate_s{};
     // static_param at offset 0xe0
     const float* mHeadTransSmoothSklRootRate_s{};
+
+private:
+    // Release and head smoothing are triggered when the timer crosses their respective frames.
+    f32 mElapsedFrames = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(DragonReleaseGrudgeForDemo, 0xf0);
 
 }  // namespace uking::action

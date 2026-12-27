@@ -63,7 +63,7 @@ void PointLightRig::drawDebug(agl::DrawContext* context, const sead::Matrix34f& 
         if (!obj.isEnable())
             continue;
 
-        const s16 draw_flags = obj.mDrawFlags2;
+        const s16 draw_flags = obj.mPrevDrawFlags;
         if (draw_flags == 0 || (draw_flags & mask) == 0)
             continue;
 

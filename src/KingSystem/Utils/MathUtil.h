@@ -46,6 +46,10 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
 void calcRotationAxisAndAngle(sead::Vector3f* out_axis, f32* out_angle, const sead::Vector3f& from,
                               const sead::Vector3f& to, const sead::Vector3f& fallback_axis);
 
+/// Writes the rotation axis scaled by the rotation angle in radians (0x71011ef10c).
+void calcRotationVector(sead::Vector3f* out, const sead::Vector3f& from, const sead::Vector3f& to,
+                        const sead::Vector3f& fallback_axis);
+
 /// Rotates the unit vector @a dir towards the unit vector @a target by at most @a max_angle
 /// radians and writes the result to @a out. Returns whether @a target was reached, i.e. whether
 /// the rotation was not clamped. Parallel vectors are handled as in calcRotationAxisAndAngle with
@@ -65,6 +69,12 @@ void calcCirclePos(sead::Vector3f* out, f32 angle, f32 radius);
 /// below the length of the shorter vector. Returns whether the vector was interpolated.
 /// The body (0x71011ee6fc) has not been decompiled yet; only its signature is known.
 bool slerpVec3(sead::Vector3f* from, const sead::Vector3f* to, f32 t);
+
+/// Wraps a rotation in radians by subtracting whole turns (0x71011ef0cc).
+f32 normalizeAngleRad(f32 angle);
+
+/// Returns the magnitude of the dot product of two directions.
+f32 absDot(const sead::Vector3f& a, const sead::Vector3f& b);
 
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);

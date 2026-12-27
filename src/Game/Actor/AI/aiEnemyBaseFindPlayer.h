@@ -1,6 +1,13 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
+#include "Game/Actor/actActorFrameCounter.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+
+namespace uking::act {
+class NavSearchControl;
+}
 
 namespace uking::ai {
 
@@ -15,10 +22,32 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    virtual f32 getAttackRange() const;
+    virtual bool canAttackTarget() const;
+    virtual bool isTargetReachable(bool include_weapon_range) const;
+    virtual bool isNoticePosReachableMaybe() const;
+    virtual bool isOnImpassableGround() const;
+    virtual bool canReachPos(const sead::Vector3f* pos, bool include_weapon_range) const;
+    virtual void changeToBattle();
+    virtual void changeToSwiftAttack();
+    virtual bool isTargetStateLost(s32 state) const;
+    virtual bool shouldEnd() const;
+    virtual void updateChildTargetPos();
+    virtual bool isThreatening() const;
+    virtual bool canThreaten() const;
+    virtual void updateLookAtTarget();
+    virtual bool tryChangeChildInNotice();
+    virtual bool tryChangeChildInNoticeFallback();
+    virtual bool tryChangeChildInSurpriseAttack();
     /// Returns whether the child that handles the battle state was changed.
     virtual bool tryChangeChildInBattle();
+    virtual bool tryChangeChildInThreaten();
 
 protected:
+    void calc_() override;
+    void resetLostTimer();
+    void changeToNotice();
+
     // static_param at offset 0x38
     const int* mSurpriseAttackPer_s{};
     // static_param at offset 0x40
@@ -61,6 +90,23 @@ protected:
     const float* mNoSearchFromTiredDist_s{};
     // aitree_variable at offset 0xd8
     bool* mIsTryingReturnRestreint_a{};
+
+    /* 0xe0 */ f32 mSurpriseAttackTimer{};
+    /* 0xe4 */ f32 mRerouteTimer{};
+    /* 0xe8 */ sead::BitFlag32 mFindFlags;
+    /* 0xf0 */ uking::act::NavSearchControl* mNavSearchControl{};
+    /* 0xf8 */ f32 mThreatenNavTimer{};
+    /* 0xfc */ s32 mThreatenNavTimeMin{};
+    /* 0x100 */ s32 mThreatenNavTimeMax{};
+    /* 0x108 */ ActorFrameCounter mLostTimer{mActor};
+    /* 0x118 */ s32 mLostTimeMin{};
+    /* 0x11c */ s32 mLostTimeMax{};
+    /* 0x120 */ f32 mReachableTimer{};
+    /* 0x124 */ s32 mReachableTimeMin{};
+    /* 0x128 */ s32 mReachableTimeMax{};
+    /* 0x12c */ f32 mRestreintTimer{};
+    /* 0x130 */ sead::Vector3f mLastThreatenTargetPos{-100000.0f, 0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(EnemyBaseFindPlayer, 0x140);
 
 }  // namespace uking::ai

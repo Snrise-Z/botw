@@ -178,13 +178,14 @@ public:
     KSYS_CHECK_SIZE_NX150(MaskedLightShadow, 0x68);
 
     /// The shadow density settings of one projection shadow.
-    class ProjectionShadowInfo : public agl::sdw::ProjectionShadow {
+    class ProjectionShadowInfo {
     public:
         f32 getDensity(s32 type) const;
 
     private:
         friend class ModelSceneShadow;
 
+        agl::sdw::ProjectionShadow mProjectionShadow;                // 0x000
         void* mpUserData = nullptr;                                  // 0x500
         agl::utl::Parameter<sead::FixedSafeString<32>> mProjName;    // 0x508
         agl::utl::Parameter<float> mDensity;                         // 0x558

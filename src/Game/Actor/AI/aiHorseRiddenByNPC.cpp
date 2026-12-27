@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiHorseRiddenByNPC.h"
+#include "Game/Actor/actActorUtil.h"
 
 namespace uking::ai {
 
@@ -12,6 +13,12 @@ bool HorseRiddenByNPC::init_(sead::Heap* heap) {
 
 void HorseRiddenByNPC::enter_(ksys::act::ai::InlineParamPack* params) {
     HorseRiddenByNPCBase::enter_(params);
+}
+
+bool HorseRiddenByNPC::shouldIgnoreAwarenessSource(ksys::act::AwarenessSource* source,
+                                                   s32 sensor_index) const {
+    sead::Vector3f pos;
+    return !act::isDifferentRideTargetMaybe(&pos, mActor, source, sensor_index);
 }
 
 void HorseRiddenByNPC::leave_() {

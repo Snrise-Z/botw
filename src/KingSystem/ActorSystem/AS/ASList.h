@@ -6,12 +6,12 @@
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadLongBitFlag.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/AS/ASEventList.h"
 #include "KingSystem/ActorSystem/AS/asElement.h"
 #include "KingSystem/ActorSystem/AS/asFrameCtrl.h"
-#include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
 #include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
@@ -21,14 +21,46 @@
 
 namespace gsys {
 class Model;
+class PartialSkeletalAnmEx;
 }  // namespace gsys
 
 namespace ksys {
 namespace res {
 class AS;
+class ModelList;
 }  // namespace res
 
 namespace as {
+
+class PoseBuffer;
+
+/// Blends from the saved pose to the animation of a sequence set.
+class SequenceTransition {
+public:
+    SequenceTransition();
+
+    void clearPoseUpdate();
+    void start(f32 duration);
+    void update(f32 delta);
+
+    /// Fraction of the remaining blend applied this frame, not the elapsed time fraction.
+    f32 getBlendRatio() const { return mBlendRatio; }
+
+private:
+    void finish_() {
+        mProgress = 1.0f;
+        mPreviousWeight = 1.0f;
+        mBlendRatio = 1.0f;
+    }
+
+    f32 mProgress = 1.0f;
+    f32 mPreviousWeight = 1.0f;
+    f32 mRate = 0.0f;
+    f32 mBlendRatio = 1.0f;
+    bool mPoseUpdatePending = false;
+    bool mLinear = false;
+};
+KSYS_CHECK_SIZE_NX150(SequenceTransition, 0x14);
 
 /// One entry of ASList's work table. Holds the animation slots, their frame controllers and the
 /// slot index table of one sequence set.
@@ -37,28 +69,31 @@ public:
     WorkEntry();
     ~WorkEntry();
 
+    /// Per-element state shared by selectors, blenders and animation assets.
+    struct Slot {
+        /// Assets use the second child byte as an unsigned frame controller index.
+        u8 getFrameCtrlIndex() const { return u8(mSecondChild); }
+
+        s8 mFirstChild;
+        s8 mSecondChild;
+        s8 mModelAnmSlot;
+        u8 mFlags = 0;
+        f32 mWeight;
+        f32 mValue;
+    };
+    KSYS_CHECK_SIZE_NX150(Slot, 0x0c);
+
 private:
     friend class ASList;
     friend void finalizeASWorkTable(WorkEntry* entry);
 
-    /// One slot of the work table. Only the size is known so far.
-    struct Slot {
-        u8 _0;   // 0x00
-        u8 _1;   // 0x01
-        u8 _2;   // 0x02
-        u8 _3;   // 0x03
-        u32 _4;  // 0x04
-        u32 _8;  // 0x08
-    };
-    KSYS_CHECK_SIZE_NX150(Slot, 0x0c);
-
-    u32 mSlotNum;            // 0x00
-    Slot* mSlots;            // 0x08
-    u32 mFrameCtrlNum;       // 0x10
-    FrameCtrl* mFrameCtrls;  // 0x18
-    u32 mSlotIndexNum;       // 0x20
-    u8* mSlotIndices;        // 0x28
-    u64 _30;                 // 0x30
+    u32 mSlotNum;              // 0x00
+    Slot* mSlots;              // 0x08
+    u32 mFrameCtrlNum;         // 0x10
+    FrameCtrl* mFrameCtrls;    // 0x18
+    u32 mSlotIndexNum;         // 0x20
+    u8* mSlotIndices;          // 0x28
+    const res::AS* mResource;  // 0x30
 };
 KSYS_CHECK_SIZE_NX150(WorkEntry, 0x38);
 
@@ -130,8 +165,8 @@ public:
                               nn::g3d::SkeletalAnimObj* anim_obj) override;
     void onSkeletalAnmBlended(gsys::ModelAnimation* animation, gsys::ModelNW* model,
                               nn::g3d::SkeletalAnimBlender* blender) override;
-    /// Adds the blend weights that the actor's partial animations assign to the bone
-    /// @a arg.mBoneIndex of the skeletal animation in the slot @a skeletal_anm_index.
+    /// Adjusts the blend weight of @a arg.mBoneIndex using the first sequence that handles
+    /// the skeletal animation slot @a skeletal_anm_index.
     void
     calculateBlendBoneWeight(gsys::ModelAnimation* animation, gsys::ModelNW* model,
                              u16 skeletal_anm_index,
@@ -239,6 +274,9 @@ public:
     /// The body (0x710115d4a4) has not been decompiled yet; only its signature is known.
     void getAnimDrivenMtx(sead::Matrix34f* out, bool use_loop, f32 frame);
 
+    /// Sets the animation-driven bone name and resolves its index without attaching (0x710115baf8).
+    void setAnimDrivenBoneName(const sead::SafeString& bone_name);
+
     /// Resolves the bone named by @a key on the model and stores its name and index.
     void setBone(const gsys::BoneAccessKey& key);
 
@@ -254,9 +292,15 @@ public:
     /// The body (0x710115d0ac) has not been decompiled yet; only its signature is known.
     void resetBone();
 
-    /// Re-resolves #mBoneIndex from the saved bone name, or sets it to -1 if the name is empty.
-    /// The body (0x710115cd0c) has not been decompiled yet; only its signature is known.
+    /// Restores the default animation-driven bone.
     void updateBoneIndex();
+
+    /// Clears the blend callback and prepares the bone motion of each sequence set.
+    void prepareSequenceSetsForCalc();
+    /// Consumes the sequence sets' pending pose requests, saving the pose only when enabled.
+    void processPoseRequests(bool save_pose);
+    /// Refreshes the bone and bind targets and saves the starting pose.
+    void resetPoseForAnimationStart();
 
     /// Collects the animation bind targets of every sequence set, applies them to the model's
     /// animation and drops the bind entries that are no longer targeted. @a force is stored in the
@@ -276,9 +320,11 @@ public:
     /// The body (0x710115c934) has not been decompiled yet; only its signature is known.
     void updateMatrixFromBoneAndResetBone();
 
+    /// Advances all sequence set transitions and drops the saved pose once all have finished.
+    void updatePoseBlendState();
+
     /// Sets the model effect amount of the animation of every sequence of the AS list to @a amount.
-    /// Negative values are ignored.
-    /// The body (0x710115f228) has not been decompiled yet; only its signature is known.
+    /// Negative values are ignored by each sequence.
     void setModelEffectAmountAll(f32 amount);
 
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
@@ -294,6 +340,10 @@ public:
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
 
+    /// Synchronises the frame of the selected sequence and any following sequences linked to it.
+    /// The body (0x710115f5c0) has not been decompiled yet; only its signature is known.
+    void syncSequenceFrame(s32 set_idx, s32 seq_idx, f32 frame);
+
     /// Links the animation of the sequence at (@a anim_set_idx, @a anim_seq_idx) to the frame
     /// range of the sequence at (@a range_set_idx, @a range_seq_idx) of this list.
     void linkSequences(s32 anim_set_idx, s32 range_set_idx, s32 anim_seq_idx, s32 range_seq_idx);
@@ -308,11 +358,11 @@ public:
     /// being out of range.
     bool isFrameInRange(s32 set_idx, s32 seq_idx, f32 frame) const;
 
-    /// Starts the animation @a animation on the sequence at (@a set_idx, @a seq_idx), starting at
-    /// @a start_frame with blend weight @a blend. When @a save_pose is set, the current pose is
-    /// saved before the sequence is reset so the new animation can blend from it.
-    void startAnimationMaybe(f32 start_frame, f32 blend, const sead::SafeString& animation,
-                             int set_idx, int seq_idx, bool save_pose);
+    /// Starts the resolved animation on the selected sequence. Negative blend durations and
+    /// starting frame ratios defer to the animation's transition and playback settings.
+    void startAnimationMaybe(f32 blend_frames, f32 start_frame_ratio,
+                             const sead::SafeString& animation, int set_idx, int seq_idx,
+                             bool transition);
 
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
@@ -327,13 +377,11 @@ public:
     /// Returns whether an animation with the given name exists in the animation list.
     bool hasAS(const sead::SafeString& name);
 
-    /// Resets the animation sequence at the given indices. Returns whether it existed.
-    bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool flag);
+    /// Returns whether an active animation was reset. A negative set index selects the first
+    /// set and requires a nonempty sequence set buffer.
+    bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool transition);
 
-    /// Resets the animation of every sequence of every sequence set to its initial state: the
-    /// animation objects are released, the blend weights are set to 1 and the state flags are
-    /// reset. Used before an action starts a new animation from scratch.
-    /// The body (0x710115a9c0) has not been decompiled yet; only its signature is known.
+    /// Resets every sequence and discards the saved pose before starting a new animation.
     void resetAllSequences();
 
     /// Turns the state flag @a flag on or off on the object registered for the actor's AS state.
@@ -344,7 +392,27 @@ public:
     /// A group of animation sequences belonging to one model.
     class SequenceSet {
     public:
+        SequenceSet();
         ~SequenceSet();
+
+        void resetSequences();
+        void collectAnmBindTargets(AnmBindContext* context);
+        bool isMaterialAnmTarget() const;
+        void applyPartialAnmBoneTargets(const res::ModelList* model_list, s32 anm_target_idx,
+                                        const act::Actor* actor);
+
+        /// Returns whether the transition is still in progress after this update.
+        bool updateTransition(f32 rate_all);
+
+        void accumulateAnimDrivenMotion(sead::Vector3f* move, sead::Vector3f* rot,
+                                        const gsys::BoneAccessKey& key);
+
+        /// Tests whether the bone is currently bound, excluding deferred partial bindings.
+        bool isBoneBound(const gsys::BoneAccessKey& key) const;
+
+        /// Pose blending still uses the previous mask while new bind flags are pending.
+        /// Partial animations require bone indices in the range [0, 1024).
+        bool isBoneInMask(s32 unit_index, s32 bone_index) const;
 
         /// Resets the partial animation bind flag index.
         void resetBindFlags();
@@ -353,25 +421,25 @@ public:
         void setBindFlag(const gsys::BoneAccessKey& key, nn::g3d::AnimObj::BindFlag flag,
                          bool recursible);
 
-        /// Applies the bind flags that were added with setBindFlag().
-        void applyBindFlags(bool recursible);
+        /// Rebuilds the affected bone masks now or defers it until the transition ends.
+        void applyBindFlags(bool defer);
+
+        /// Returns the current frame's blend ratio. A ratio of 1 ends the transition.
+        f32 getProgress() const { return mTransition.getBlendRatio(); }
 
     private:
         friend class ASList;
+        friend class AnmBindContext;
 
-        u8 _0[0x14];  // 0x00
-        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
-        /// reached its end.
-        f32 mProgress = 0.0f;               // 0x14
-        u8 _18[8];                          // 0x18
-        sead::Buffer<Sequence> mSequences;  // 0x20
-        void* _30 = nullptr;                // 0x30
-        u8 _38[0x18];                       // 0x38
-
-    public:
-        /// Progress (0..1) of the animation assigned to this sequence set; 1 means it has
-        /// reached its end.
-        f32 getProgress() const { return mProgress; }
+        gsys::Model* mModel = nullptr;                      // 0x00
+        SequenceTransition mTransition;                     // 0x08
+        sead::Buffer<Sequence> mSequences;                  // 0x20
+        gsys::PartialSkeletalAnmEx* mPartialAnm = nullptr;  // 0x30
+        sead::Buffer<sead::LongBitFlag<1024>> mBoneMasks;   // 0x38
+        f32 mBindWeight = 0.0f;                             // 0x48
+        bool mPoseCaptureRequested = false;                 // 0x4c
+        bool mBindFlagsPending = false;                     // 0x4d
+        u8 mTargetType = 0;                                 // 0x4e
     };
     static_assert(sizeof(SequenceSet) == 0x50);
 
@@ -381,14 +449,29 @@ public:
     /// Resets the partial animation bind flags of the sequence set for @a anm_target_idx.
     void resetPartialBindFlags(s32 anm_target_idx);
 
-    /// Applies the partial animation bone targets defined in the actor's ModelList to every
-    /// sequence set.
-    void applyPartialAnmBoneTargets();
+    /// Returns the accumulated weight of the first sequence set bound to this bone, or zero.
+    f32 getBoneBindWeight(const sead::SafeString& bone_name) const;
 
-    /// Applies the base partial animation bone targets to every sequence set.
-    void applyBasePartialAnmBoneTargets(bool recursible);
+    bool isUsingBasePartialAnmBoneTargets() const {
+        return (mAnimationFlags & UsingBasePartialAnmBoneTargets) != 0;
+    }
+
+    /// Restores the actor's ModelList targets and returns whether base targets were in use.
+    bool applyPartialAnmBoneTargets();
+    void applyPartialAnmBoneTargets(s32 anm_target_idx);
+
+    /// Binds the root recursively for each non-material set. Returns the first such index
+    /// (or zero if none). On the initial bind without resets, returns the last one instead.
+    s32 applyBasePartialAnmBoneTargets(bool reset_other_sequences);
 
 private:
+    enum AnimationFlag : u8 {
+        AnimDrivenMotionCached = 1 << 0,
+        UsingBasePartialAnmBoneTargets = 1 << 1,
+    };
+
+    void updateAnimDrivenMotion_();
+
     /// Resets/tears down the sequence state. Defined out of line in the original.
     void reset(bool skipSequenceSets);
 
@@ -414,6 +497,23 @@ private:
     };
     static_assert(sizeof(ObjectHandle) == 0x18);
 
+    struct StartAnimationArg {
+        ObjectHandle* handle;
+        sead::SafeString name;
+        s32 set_index;
+        s32 sequence_index;
+        bool additional;
+        bool transition;
+        const res::AS* resource;
+        f32 blend_frames;
+        f32 start_frame_ratio;
+    };
+    KSYS_CHECK_SIZE_NX150(StartAnimationArg, 0x38);
+
+    ObjectHandle* findAS_(const sead::SafeString& name, sead::SafeString* resolved_name,
+                          bool* additional, const res::AS** resource, bool check_only);
+    void startAnimation_(const StartAnimationArg& arg);
+
     /// A named slot of the sequence list.
     struct NameEntry {
         void* _0;                         // 0x00
@@ -430,17 +530,16 @@ private:
 public:
     gsys::Model* mModel = nullptr;             // 0x08
     u32 mFlags = 0;                            // 0x10
-    s16 mBoneIndex = -1;                       // 0x14
-    s16 mBoneIndex2 = -1;                      // 0x16
+    gsys::BoneAccessKey mAnimDrivenBone;       // 0x14
     sead::FixedSafeString<16> mBoneName;       // 0x18
     sead::FixedSafeString<16> mNodeName;       // 0x40
-    sead::Vector3f mVecA;                      // 0x68
-    sead::Vector3f mVecB;                      // 0x74
+    sead::Vector3f mAnimDrivenMoveVec;         // 0x68
+    sead::Vector3f mAnimDrivenRotVec;          // 0x74
     sead::Matrix34f mMatrix;                   // 0x80
     PoseBuffer* mPoseBuffer = nullptr;         // 0xb0
     sead::Buffer<SequenceSet> mSequenceSets;   // 0xb8
     sead::Buffer<Sequence*> mSequences;        // 0xc8
-    void* mRes = nullptr;                      // 0xd8
+    act::Actor* mActor = nullptr;              // 0xd8
     sead::Buffer<void*> mObjects;              // 0xe0
     sead::SafeArray<s8, 0x43> mObjectIndices;  // 0xf0
     u8 _133[5];                                // 0x133
@@ -449,7 +548,7 @@ public:
     sead::Buffer<WorkEntry> mWorkTable;        // 0x150
     u16 mFlag160 = 0;                          // 0x160
     u8 mFlag162 = 0;                           // 0x162
-    u8 mFlag163 = 0;                           // 0x163
+    u8 mAnimationFlags = 0;                    // 0x163
     u8 _164[4];                                // 0x164
     void* mList168 = nullptr;                  // 0x168
     u8 mFlag170 = 0;                           // 0x170

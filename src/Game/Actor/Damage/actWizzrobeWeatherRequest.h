@@ -22,6 +22,9 @@ struct WizzrobeWeatherRequest {
 };
 KSYS_CHECK_SIZE_NX150(WizzrobeWeatherRequest, 0xd8);
 
+bool canCurrentClimateHaveWizzrobeWeather(WizzrobeWeatherRequest* request, s32 magic_weather_type);
+void clearWizzrobeWeatherRequestForActor(WizzrobeWeatherRequest* request, ksys::act::Actor* actor);
+
 /// Returns whether the weather magic requested by @a request is active for @a actor.
 bool isWizzrobeWeatherActiveForActor(WizzrobeWeatherRequest* request, ksys::act::Actor* actor);
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -9,6 +10,7 @@ class SetTransBoneForAnimeDriven : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetTransBoneForAnimeDriven, ksys::act::ai::Behavior)
 public:
     explicit SetTransBoneForAnimeDriven(const InitArg& arg);
+    ~SetTransBoneForAnimeDriven() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +19,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    sead::SafeString mTransBoneName;
 };
 KSYS_CHECK_SIZE_NX150(SetTransBoneForAnimeDriven, 0x38);
 

@@ -15,11 +15,19 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isFailed() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mDrownDepth_s{};
     // static_param at offset 0x40
     const bool* mIsForceGetUp_s{};
+    /* 0x48 */ bool mHasTriedChanceGetUp{};
+    /* 0x49 */ bool mFrozenDuringChanceTime{};
 };
+KSYS_CHECK_SIZE_NX150(WizzrobeBlownOff, 0x50);
 
 }  // namespace uking::ai

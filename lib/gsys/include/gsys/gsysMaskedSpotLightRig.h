@@ -21,7 +21,7 @@ namespace gsys {
 /// parameters to them every frame.
 class MaskedSpotLightRig : public LightRig<MaskedSpotLight> {
 public:
-    SEAD_RTTI_OVERRIDE(MaskedSpotLightRig, ModelRigRttiBase)
+    SEAD_RTTI_OVERRIDE(MaskedSpotLightRig, agl::env::EnvObj)
 
     MaskedSpotLightRig();
     ~MaskedSpotLightRig() override;

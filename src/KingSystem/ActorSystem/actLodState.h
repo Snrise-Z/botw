@@ -29,6 +29,8 @@ public:
 
     sead::BitFlag16& getFlags26() { return mFlags26; }
 
+    void setOcclusionCullingEnabled(bool enabled) { mFlags14.change(0x2000000, enabled); }
+
     /// Offset added to the frame delta used to update the actor's timers.
     float getTimeScale() const { return mTimeScale; }
 

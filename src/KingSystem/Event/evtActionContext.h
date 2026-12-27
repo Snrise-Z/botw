@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actAiParam.h"
 
@@ -17,7 +18,8 @@ public:
     void resetParams();
     void reset();
 
-    u8 _00[0x40];                            // 0x00
+    s32 mState;                              // 0x00
+    sead::FixedSafeString<32> mActionName;   // 0x08
     s32 mClipIndex;                          // 0x40
     f32 mDuration;                           // 0x44
     u8 _48[0x8];                             // 0x48

@@ -24,4 +24,12 @@ public:
     virtual void destroyGroup(Group* group) = 0;
 };
 
+/// Default factory used when the caller does not supply a custom group implementation.
+class GroupFactory : public IGroupFactory {
+public:
+    SoundGroup* createSoundGroup(const sead::SafeString& name, sead::Heap* heap) override;
+    GroupFolder* createGroupFolder(const sead::SafeString& name, sead::Heap* heap) override;
+    void destroyGroup(Group* group) override;
+};
+
 }  // namespace aal

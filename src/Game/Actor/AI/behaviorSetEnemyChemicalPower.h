@@ -1,14 +1,14 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSetChemicalPowerBase.h"
 
 namespace uking::behavior {
 
-class SetEnemyChemicalPower : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SetEnemyChemicalPower, ksys::act::ai::Behavior)
+class SetEnemyChemicalPower : public SetChemicalPowerBase {
+    SEAD_RTTI_OVERRIDE(SetEnemyChemicalPower, SetChemicalPowerBase)
 public:
     explicit SetEnemyChemicalPower(const InitArg& arg);
+    ~SetEnemyChemicalPower() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -16,8 +16,8 @@ public:
     void leave() override;
     void loadParams() override;
 
-private:
-    /* 0x28 */ u8 _28[0x10];
+protected:
+    void setChemicalPowerEnabled(bool enabled) override;
 };
 KSYS_CHECK_SIZE_NX150(SetEnemyChemicalPower, 0x38);
 

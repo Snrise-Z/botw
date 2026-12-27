@@ -19,7 +19,8 @@ public:
 protected:
     void calc_() override;
 
-    /// Updates #mFloatSpeedY from the controller's vertical velocity.
+    void updateFloatVerticalVelocity();
+    /// Updates #mFloatSpeedY without applying the velocity to the controller.
     void calcFloatSpeedY();
 
     // static_param at offset 0x20
@@ -40,6 +41,9 @@ protected:
     f32 mFloatSpeedY{};
     // 0x54
     ksys::act::CCAccessor mCCAccessor;
+
+private:
+    void adjustFloatSpeed(ksys::phys::CharacterController* cc, f32* speed) const;
 };
 KSYS_CHECK_SIZE_NX150(WaterFloatBase, 0x60);
 

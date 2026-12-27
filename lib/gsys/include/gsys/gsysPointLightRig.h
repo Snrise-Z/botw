@@ -21,7 +21,7 @@ namespace gsys {
 /// them every frame.
 class PointLightRig : public LightRig<PointLight> {
 public:
-    SEAD_RTTI_OVERRIDE(PointLightRig, ModelRigRttiBase)
+    SEAD_RTTI_OVERRIDE(PointLightRig, agl::env::EnvObj)
 
     PointLightRig();
     ~PointLightRig() override;

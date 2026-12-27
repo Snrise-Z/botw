@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Map/mapRouteRailMover.h"
 
 namespace uking::ai {
 
@@ -16,12 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
-    // static_param at offset 0x38
+    void calc_() override;
+    void changeToMoveToTargetPos(bool reset);
+
     const int* mCount_s{};
-    // static_param at offset 0x40
     const float* mUpdatePosDistance_s{};
-    // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+    ksys::map::RouteRailMover mRailMover;
+    s32 mNumTargetsReached = 0;
 };
+KSYS_CHECK_SIZE_NX150(HorseEscapeRouteRailAI, 0xc8);
 
 }  // namespace uking::ai

@@ -1,8 +1,10 @@
 #include "gsys/gsysModelNW.h"
 
 #include <detail/aglPrivateResource.h>
+#include <driver/aglGraphicsDriverMgr.h>
 #include <g3d/aglMaterialObj.h>
 #include <g3d/aglModelShaderAttribute.h>
+#include <g3d/aglShapeObj.h>
 #include <g3d/aglVertexFormatInfo.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
@@ -17,6 +19,7 @@
 #include <nn/g3d/g3d_ShapeObj.h>
 #include <nn/g3d/g3d_SkeletonObj.h>
 #include <nn/g3d/g3d_Sphere.h>
+#include <nn/g3d/g3d_SubMeshRange.h>
 #include <prim/seadSafeString.h>
 
 #include <nn/g3d/g3d_ResMaterialData.h>
@@ -27,10 +30,22 @@
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
+#include "gsys/gsysModelEnvInfo.h"
+#include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelRenderState.h"
+#include "gsys/gsysModelScene.h"
 #include "gsys/gsysModelShaderAttributeData.h"
+#include "gsys/gsysModelSharedResource.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "gsys/gsysModelViewData.h"
+
+namespace nn::g3d {
+
+// Like ICalculateBlendWeightCallback, this stateless interface declares a pure virtual
+// destructor without a definition. ModelNW has no callback-base cleanup of its own.
+ICalculateWorldCallback::~ICalculateWorldCallback() = default;
+
+}  // namespace nn::g3d
 
 namespace gsys {
 
@@ -41,6 +56,17 @@ const G3dResMaterialEx* getMaterialEx(const nn::g3d::ModelObj& model_obj, int ma
     const auto* data =
         reinterpret_cast<const nn::g3d::MaterialObjData*>(&model_obj.GetMaterials()[material_idx]);
     return static_cast<const G3dResMaterialEx*>(data->mResMaterial->mEx);
+}
+
+/// Updates the packed visibility bit and returns its previous value for change notification.
+bool setVisibilityBit(u32* flags, int index, bool visible) {
+    u32& word = flags[index >> 5];
+    const int shift = index & 31;
+    const u32 mask = 1u << shift;
+    const u32 value = static_cast<u32>(visible) << shift;
+    const bool previous = (word & mask) != 0;
+    word = (word & ~mask) | value;
+    return previous;
 }
 
 /// The shader slots of the vertex position and of the two bone index and bone weight streams that
@@ -78,7 +104,8 @@ void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f
 /// with. The skeleton stores the affine matrix with four-float rows, the layout the SDK's bounding
 /// and shape calculations read it as; the transpose moves the linear part and the translation into
 /// the row-vector layout sead uses. The fourth element of every row is padding and is not copied.
-void copyMtxFromNn(sead::Matrix34f* dst, const nn::util::neon::MatrixRowMajor4x3fType& src) {
+template <typename RowMajorMatrix>
+void copyMtxFromNn(sead::Matrix34f* dst, const RowMajorMatrix& src) {
     const sead::Vector4f row0(src.m[0][0], src.m[0][1], src.m[0][2], src.m[0][3]);
     const sead::Vector4f row1(src.m[1][0], src.m[1][1], src.m[1][2], src.m[1][3]);
     const sead::Vector4f row2(src.m[2][0], src.m[2][1], src.m[2][2], src.m[2][3]);
@@ -100,7 +127,8 @@ void copyMtxFromNn(sead::Matrix34f* dst, const nn::util::neon::MatrixRowMajor4x3
 
 /// Writes a bone world matrix the bone callback changed back into the layout the skeleton stores;
 /// it is the transpose of copyMtxFromNn(). The padding of the skeleton's rows is cleared.
-void copyMtxToNn(nn::util::neon::MatrixRowMajor4x3fType* dst, const sead::Matrix34f& src) {
+template <typename RowMajorMatrix>
+void copyMtxToNn(RowMajorMatrix* dst, const sead::Matrix34f& src) {
     auto& matrix = *dst;
     const sead::Vector4f row0 = src.getRow(0);
     const sead::Vector4f row1 = src.getRow(1);
@@ -141,6 +169,28 @@ ModelNW::ModelNW() {
     mAttributeFlags.set(Attribute::LodCalculation);
 }
 
+ModelNW::~ModelNW() {
+    if (auto* callback = ModelMgr::instance()->getCallback())
+        callback->onRemoveModelUnitNW(this);
+
+    const int shape_num = mModelObj.GetNumShapes();
+    for (int i = 0; i < shape_num; ++i)
+        delete mRenderUnits[i];
+    delete mDynamicEnvInfo;
+
+    // CreateArg can supply an animation owned by another model unit.
+    if (mAutoAnimation && mAutoAnimation->mModel == this)
+        delete mAutoAnimation;
+
+    if (mBlockBuffer.isValid()) {
+        mModelObj.CleanupBlockBuffer(agl::driver::GraphicsDriverMgr::instance()->getDevice());
+        mBlockBuffer.deleteGPUMemBlock();
+    }
+    // The render unit pointer array shares the model object's allocation.
+    if (mModelObj.m_Buffer)
+        operator delete(mModelObj.m_Buffer);
+}
+
 bool ModelNW::initialize(nn::g3d::ResModel* res_model, int lod_level_num, sead::Heap* heap) {
     CreateArg arg;
     arg.mResModel = res_model;
@@ -150,6 +200,21 @@ bool ModelNW::initialize(nn::g3d::ResModel* res_model, int lod_level_num, sead::
 
 int ModelNW::getSubMeshRangeNum(int lod, int num) {
     return lod > 1 ? num + 1 : (num + 1) / 2 + 1;
+}
+
+void ModelNW::setShapeInstanceValue(float value) {
+    for (int i = 0; i < getShapeNum(); ++i) {
+        auto* shape = &mModelObj.GetShapes()[i];
+        for (int view = 0; view < getViewNum(); ++view) {
+            for (int buffer = 0; buffer < mBufferNum; ++buffer) {
+                void* data = agl::g3d::ShapeObj::Map(shape, view, buffer);
+                const float instance_value = value;
+                ModelSharedResource::instance()->mInstanceUBO.setData_(data, 2, &instance_value, 0,
+                                                                       1);
+                agl::g3d::ShapeObj::FlushAndUnmap(shape, view, buffer);
+            }
+        }
+    }
 }
 
 bool ModelNW::createLocalLightMapObj(sead::Heap* heap, bool create_draw_array) {
@@ -190,9 +255,9 @@ void ModelNW::setDisplayListDirty() {
         mRenderUnits[i]->setDisplayListDirty();
 }
 
-void ModelNW::setDisplayListDirty(int lod) {
+void ModelNW::setDisplayListDirty(int shape_index) {
     mDisplayListDirtyMask = calcDisplayListDirtyMask();
-    mRenderUnits[lod]->setDisplayListDirty();
+    mRenderUnits[shape_index]->setDisplayListDirty();
 }
 
 void ModelNW::getMaterialUserData(ModelNW** model, u16* index, const void* user_data) {
@@ -328,8 +393,199 @@ bool ModelNW::initRenderUnit_(ModelRenderUnitNW* unit, int shape_index,
     return true;
 }
 
+void* ModelNW::createSubMeshRangeBuffer(sead::Heap* heap) const {
+    int count = 0;
+    for (int i = 0; i < getShapeNum(); ++i) {
+        const auto* shape = mModelObj.GetShapes()[i].GetResShape();
+        count += getSubMeshRangeNum(shape->mLod, shape->mResMesh->subMeshCount);
+    }
+    return new (heap, 8) u8[count * sizeof(nn::g3d::SubMeshRange)]();
+}
+
+void ModelNW::setSubMeshRangeBufferVisible(int view_index, int shape_index, const bool* visible) {
+    auto* info = mRenderUnits[shape_index]->mSubMeshInfo;
+    if (!info)
+        return;
+    auto* range = info[view_index].mSubMeshRange;
+    if (!range)
+        return;
+
+    range->mSubMeshIndex = 0;
+    range->mSubMeshCount = 0;
+    const int count = getShapeSubMeshNum(shape_index);
+    for (int i = 0; i < count; ++i) {
+        if (!visible || visible[i]) {
+            if (range->mSubMeshCount == 0)
+                range->mSubMeshIndex = u16(i);
+            ++range->mSubMeshCount;
+        } else if (range->mSubMeshCount != 0 || range->mSubMeshIndex != 0) {
+            ++range;
+            range->mSubMeshIndex = 0;
+            range->mSubMeshCount = 0;
+        }
+        range->mLod = 0;
+    }
+
+    // The first empty range terminates the list of visible runs.
+    if (range->mSubMeshCount != 0 || range->mSubMeshIndex != 0) {
+        ++range;
+        range->mSubMeshIndex = 0;
+        range->mSubMeshCount = 0;
+    }
+}
+
+void ModelNW::setSubMeshRangeBuffer(int view_index, void* buffer) {
+    if (buffer) {
+        auto* range = static_cast<nn::g3d::SubMeshRange*>(buffer);
+        for (int i = 0; i < getShapeNum(); ++i) {
+            if (auto* info = mRenderUnits[i]->mSubMeshInfo)
+                info[view_index].mSubMeshRange = range;
+            // Every shape has a slice, even if this render unit does not use sub-mesh culling.
+            const auto* shape = mModelObj.GetShapes()[i].GetResShape();
+            range += getSubMeshRangeNum(shape->mLod, shape->mResMesh->subMeshCount);
+        }
+    } else {
+        for (int i = 0; i < getShapeNum(); ++i) {
+            if (auto* info = mRenderUnits[i]->mSubMeshInfo)
+                info[view_index].mSubMeshRange = nullptr;
+        }
+    }
+}
+
+void ModelNW::bind(const ModelScene* scene) {
+    bool manager_changed = false;
+    if (mLightMapMgr != scene->getGI().getLightMapMgr()) {
+        mLightMapMgr = scene->getGI().getLightMapMgr();
+        manager_changed = true;
+    }
+
+    const sead::Vector4f area_env(static_cast<f32>(scene->getEnv().getEnvMapIndex()), 0.0f, 0.0f,
+                                  1.0f);
+    if (mDynamicEnvInfo)
+        mDynamicEnvInfo->mLightMapIndex = -1;
+
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i) {
+        const auto* material = getMaterialEx(mModelObj, i);
+        const int shape_num = getShapeNum();
+        for (int j = 0; j < shape_num; ++j) {
+            auto* unit = mRenderUnits[j];
+            if (i != unit->mMaterialIndex)
+                continue;
+
+            ModelEnvInfo env;
+            const auto* shape = mModelObj.GetShapes()[j].GetResShape();
+            env.bind(scene, material, static_cast<const G3dResShapeEx*>(shape->mEx));
+            if (unit->mEnvObjSetIndex != env.getEnvObjSetIndex())
+                unit->mEnvObjSetIndex = s8(env.getEnvObjSetIndex());
+
+            const bool maps_changed = unit->mLightMapIndices != env.getLightMapIndices();
+            if (maps_changed)
+                unit->mLightMapIndices = env.getLightMapIndices();
+            if (manager_changed || maps_changed)
+                setDisplayListDirty(j);
+
+            // The model's dynamic lighting follows the first shape's diffuse light map.
+            if (j == 0 && mDynamicEnvInfo)
+                mDynamicEnvInfo->mLightMapIndex = env.getDiffuseLightMapIndex();
+        }
+
+        const int param = material->getParamIndex(G3dResMaterialEx::ParamIndex_AreaEnvData0);
+        if (param != -1)
+            setMaterialParamVector4f(i, param, area_env);
+    }
+
+    if (mDrawArray)
+        mDrawArray->bind(scene);
+}
+
+void ModelNW::syncResource() {
+    auto* skeleton = mModelObj.GetSkeleton();
+    skeleton->SetShapeBoundUpdated(true);
+    mBoneWorldMtxArray = skeleton->GetWorldMtxArray();
+    mModelObj.m_UserData = this;
+    mModelObj.mBoneVisibilityCallback = BoneVisibilityCallback;
+    mModelObj.mMaterialVisibilityCallback = MaterialVisibilityCallback;
+    mModelObj.SetTextureChangeCallback(TextureChangeCallback);
+}
+
+// NON_MATCHING: scalar copies replace the vector transpose. All twelve components and the four
+// zeroes in the last column are written to the same world matrix.
+void ModelNW::setBoneWorldMatrix(const sead::Matrix34f& matrix, int bone_idx) {
+    mFlags |= Flag_BoundsDirty | Flag_LocalMatrixUpdate;
+    auto* skeleton = mModelObj.GetSkeleton();
+    skeleton->SetShapeBoundUpdated(true);
+    copyMtxToNn(&skeleton->GetWorldMtxArray()[bone_idx], matrix);
+}
+
+// NON_MATCHING: the compiler extracts the three used columns with scalar loads instead of
+// shuffling four vectors and storing the same three transposed rows.
+void ModelNW::getBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const {
+    auto* skeleton = mModelObj.GetSkeleton();
+    skeleton->SetShapeBoundUpdated(true);
+    copyMtxFromNn(matrix, skeleton->GetWorldMtxArray()[bone_idx]);
+}
+
+int ModelNW::searchBoneIndex(const sead::SafeString& bone_name) const {
+    return getSkeletonObj()->GetRes()->FindBoneIndex(bone_name.cstr());
+}
+
+sead::SafeString ModelNW::getBoneName(int bone_idx) const {
+    return getSkeletonObj()->GetRes()->GetBoneName(bone_idx);
+}
+
 int ModelNW::getBoneParentIndex(int bone_idx) const {
     return getSkeletonObj()->GetRes()->GetBone(bone_idx)->GetParentIndex();
+}
+
+// NON_MATCHING: the shift and mask are computed in a different order. The bone visibility word
+// is still written before the callback is checked and notified of a changed bit.
+void ModelNW::setBoneVisible(int bone_idx, bool visible) {
+    const bool previous = setVisibilityBit(mModelObj.mBoneVisibilityFlags, bone_idx, visible);
+    if (mModelObj.mBoneVisibilityCallback && previous != visible)
+        mModelObj.mBoneVisibilityCallback(&mModelObj, bone_idx);
+}
+
+bool ModelNW::isBoneVisible(int bone_idx) const {
+    return isVisibilityBitSet(mModelObj.mBoneVisibilityFlags, bone_idx);
+}
+
+int ModelNW::getMaterialNum() const {
+    return mModelObj.GetNumMaterials();
+}
+
+// NON_MATCHING: register allocation and scheduling of the shift and mask differ; the material
+// visibility word is updated before testing the same callback and change conditions.
+void ModelNW::setMaterialVisible(int material_idx, bool visible) {
+    const bool previous =
+        setVisibilityBit(mModelObj.mMaterialVisibilityFlags, material_idx, visible);
+    if (mModelObj.mMaterialVisibilityCallback && previous != visible)
+        mModelObj.mMaterialVisibilityCallback(&mModelObj, material_idx);
+}
+
+bool ModelNW::isMaterialVisible(int material_idx) const {
+    return isVisibilityBitSet(mModelObj.mMaterialVisibilityFlags, material_idx);
+}
+
+int ModelNW::getShapeNum() const {
+    return mModelObj.GetNumShapes();
+}
+
+ModelRenderUnitNW* ModelNW::createRenderUnitNW(int shape_index, sead::Heap* heap) {
+    return allocAndInitRenderUnitNW(shape_index, heap);
+}
+
+ModelRenderUnitNW* ModelNW::allocAndInitRenderUnitNW(int shape_index, sead::Heap* heap) {
+    RenderUnitInitData init_data;
+    init_data.mValid = false;
+    auto* unit = createRenderUnit_(shape_index, &init_data, sizeof(ModelRenderUnitNW), heap);
+    if (!unit)
+        return nullptr;
+
+    new (unit) ModelRenderUnitNW;
+    if (!initRenderUnit_(unit, shape_index, init_data, heap))
+        return nullptr;
+    return unit;
 }
 
 void ModelNW::clearTexture(int material_idx) {
@@ -414,6 +670,29 @@ sead::Matrix34f* ModelNW::getBoneWorldMatrixPtr(int bone_idx) const {
 void ModelNW::calcBounding() {
     if ((mFlags & Flag_BoundsDirty) != 0 && mUnitBoundPtr != &mUnitBound)
         calcBounding_();
+}
+
+// NON_MATCHING: the compiler reverses the operands of the OR that merges the next buffer
+// index into the packed LOD byte.
+void ModelNW::postCalcWorld(const ModelScene* scene, u32 flags, u32, const ModelViewData*, int) {
+    if (flags & 0x10) {
+        mLodLevelNum = u8((mLodLevelNum & 0xfc) | ((getLodLevel() + 1) % mBufferNum));
+        if (scene->isEnvSetApplied() || mDrawLodLevel == 0xff)
+            mPreviousLodLevel = getLodLevel();
+        else
+            mPreviousLodLevel = mDrawLodLevel;
+    }
+
+    if (mDrawArray)
+        mDrawArray->updateLocalMatrix((mFlags & Flag_LocalMatrixUpdate) != 0);
+    calcBounding();
+    mFlags &= ~Flag_LocalMatrixUpdate;
+
+    if (mAutoAnimation) {
+        mAutoAnimation->update_(this, scene->getFadeValue());
+        if (mAutoAnimation->mSkeletalAnims.size() > 0)
+            mFlags |= Flag_SkeletalAnimation;
+    }
 }
 
 void ModelNW::forceCalcDrawSetup() {

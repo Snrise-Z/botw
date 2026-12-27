@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -34,6 +35,19 @@ protected:
     const float* mReachableRadius_s{};
     // static_param at offset 0x78
     const bool* mIsSuccessByLineReachable_s{};
+    f32 mReverseTimer = 0.0f;
+    s32 mReverseCount = 0;
+    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
+
+    void calc_() override;
+
+private:
+    bool calcFrontTargetPos(sead::Vector3f* out) const;
+    void changeToPlayerAvoidMove(const sead::Vector3f& pos, const sead::Vector3f& target);
+    bool isModelOffsetPosVisible() const;
+    void calcPlayerAvoidPos(sead::Vector3f* out, const sead::Vector3f& pos,
+                            const sead::Vector3f& target) const;
 };
+KSYS_CHECK_SIZE_NX150(MoveToCameraFrontXZ, 0x98);
 
 }  // namespace uking::ai

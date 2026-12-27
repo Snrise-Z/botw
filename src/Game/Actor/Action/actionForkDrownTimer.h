@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actActorFrameCounter.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -22,6 +23,11 @@ protected:
     const int* mTime_s{};
     // static_param at offset 0x28
     const float* mInWaterDepth_s{};
+
+    ActorFrameCounter mCounter{mActor};
+    s32 mMinTime{};
+    s32 mMaxTime{};
 };
+KSYS_CHECK_SIZE_NX150(ForkDrownTimer, 0x48);
 
 }  // namespace uking::action

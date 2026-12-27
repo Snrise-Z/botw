@@ -15,4 +15,10 @@ public:
 /// Updates the hide state of the actor that @a unit belongs to.
 void aiOctarockUpdateHideState(OctarockFormChangeUnit* unit);
 
+/// Restores the character form and targeting clients for the current wig (0x7100714918).
+void aiOctarockShow(OctarockFormChangeUnit* unit);
+
+/// Selects the surfaced form and its flying target collision layers (0x7100714b88).
+void setOctarockSurfacedStateMaybe(OctarockFormChangeUnit* unit);
+
 }  // namespace uking::act

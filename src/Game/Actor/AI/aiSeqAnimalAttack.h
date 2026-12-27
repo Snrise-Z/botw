@@ -15,11 +15,19 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isFailed() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsUseAfterAttackState_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
+    /* 0x48 */ sead::Vector3f mTargetPos;
+    /* 0x54 */ bool mAttackHit{};
 };
+KSYS_CHECK_SIZE_NX150(SeqAnimalAttack, 0x58);
 
 }  // namespace uking::ai

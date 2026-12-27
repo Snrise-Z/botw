@@ -19,12 +19,13 @@ class DrawContext;
 class UniformBlock;
 
 namespace lght {
+class LightMapMgr;
 class LocalLightMapObj;
 }  // namespace lght
 }  // namespace agl
 
 namespace nn::util::neon {
-struct MatrixColumnMajor4x4fType;
+struct MatrixRowMajor4x4fType;
 }
 
 namespace gsys {
@@ -93,7 +94,7 @@ public:
     bool createLocalLightMapObj(sead::Heap* heap, bool create_draw_array);
     void setShapeInstanceValue(float value);
     void setDisplayListDirty();
-    void setDisplayListDirty(int lod);
+    void setDisplayListDirty(int shape_index);
 
     static void getMaterialUserData(ModelNW** model, u16* index, const void* user_data);
 
@@ -112,6 +113,7 @@ public:
 
     nn::g3d::ModelObj* getModelObj() { return &mModelObj; }
     const nn::g3d::ModelObj* getModelObj() const { return &mModelObj; }
+    ModelAutoAnimation* getAutoAnimation() const { return mAutoAnimation; }
 
     const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const;
     void edit(const G3dResModelEx* model);
@@ -132,8 +134,14 @@ protected:
               nn::g3d::WorldMtxManip& world_mtx_manip) override;
 
 public:
+    int searchBoneIndex(const sead::SafeString& bone_name) const override;
+    sead::SafeString getBoneName(int bone_idx) const override;
     int getBoneParentIndex(int bone_idx) const override;
+    void setBoneVisible(int bone_idx, bool visible) override;
+    bool isBoneVisible(int bone_idx) const override;
     int getMaterialNum() const override;
+    void setMaterialVisible(int material_idx, bool visible) override;
+    bool isMaterialVisible(int material_idx) const override;
     int getShapeNum() const override;
     void clearTexture(int material_idx) override;
     void setMaterialShaderAssignVariation(int material_idx, ModelEnum::ShaderAssignType assign_type,
@@ -141,10 +149,19 @@ public:
     void enableReverseCulling(int material_idx, bool enable) override;
     bool isReverseCullingEnabled(int material_idx) const override;
     void setLodLevelNum(int lod_level_num) override;
+    void* createSubMeshRangeBuffer(sead::Heap* heap) const override;
+    void setSubMeshRangeBuffer(int view_index, void* buffer) override;
+    void setSubMeshRangeBufferVisible(int view_index, int shape_index,
+                                      const bool* visible) override;
+    void bind(const ModelScene* scene) override;
+    void syncResource() override;
+    void setBoneWorldMatrix(const sead::Matrix34f& matrix, int bone_idx) override;
+    void getBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
     void safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
     void calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const override;
     void calcBounding() override;
+    void postCalcWorld(const ModelScene* scene, u32 flags, u32, const ModelViewData*, int) override;
     void calcBeforeDraw(ModelScene* scene, const ModelViewData* model_view_data, int num) override;
     void forceCalcDrawSetup() override;
     bool isDefaultRenderOptionEnabled(int material_idx,
@@ -155,10 +172,17 @@ public:
     bool check(BoolType type) const override;
 
 private:
+    friend class ModelAnimation;
     friend class ModelAutoAnimation;
     friend class ModelUnitDrawArray;
     friend class ModelDynamicEnvInfo;
     friend class ShaderContext;
+
+    ModelRenderUnitNW* allocAndInitRenderUnitNW(int shape_index, sead::Heap* heap);
+
+    static bool isVisibilityBitSet(const u32* flags, int index) {
+        return (flags[index >> 5] & (1u << (index & 31))) != 0;
+    }
 
     /// Marks every buffer's display list as dirty.
     u8 calcDisplayListDirtyMask() const {
@@ -196,7 +220,8 @@ private:
     mutable u8 mFlags = 0;         // 0x170
     u8 mDisplayListDirtyMask = 0;  // 0x171
     u8 mBufferNum = 2;             // 0x172
-    u8 _173 = 0;                   // 0x173
+    /// LOD to retain across a buffer swap, normally the level selected for the last draw.
+    u8 mPreviousLodLevel = 0;  // 0x173
     /// The lod level the model is drawn at; 0xff while the model is visible in no view.
     u8 mDrawLodLevel = 0xff;  // 0x174
     /// The flags the model's debug detail text reports; the bits are grouped by the LOD, world,
@@ -205,8 +230,8 @@ private:
     ModelRenderUnitNW** mRenderUnits = nullptr;                               // 0x180
     ModelAutoAnimation* mAutoAnimation = nullptr;                             // 0x188
     ModelDynamicEnvInfo* mDynamicEnvInfo = nullptr;                           // 0x190
-    void* _198 = nullptr;                                                     // 0x198
-    nn::util::neon::MatrixColumnMajor4x4fType* mBoneWorldMtxArray = nullptr;  // 0x1a0
+    const agl::lght::LightMapMgr* mLightMapMgr = nullptr;                     // 0x198
+    nn::util::neon::MatrixRowMajor4x4fType* mBoneWorldMtxArray = nullptr;     // 0x1a0
     u64 _1a8;                                                                 // 0x1a8
     BoneCallbackStorage mBoneCallback;                                        // 0x1b0
     agl::GPUMemAddrBase mBlockBuffer;                                         // 0x1d0

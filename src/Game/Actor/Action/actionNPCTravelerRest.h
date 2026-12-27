@@ -16,6 +16,7 @@ public:
 
 protected:
     void calc_() override;
+    void applyWeaponHoldMode();
 
     // dynamic_param at offset 0x20
     bool* mIsWarpHorse_d{};

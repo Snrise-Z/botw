@@ -17,7 +17,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x28 */ const s32* mChangeDuration{};
+    /* 0x30 */ sead::SafeString mFootstepKey;
 };
 KSYS_CHECK_SIZE_NX150(FootstepChanger, 0x40);
 

@@ -173,6 +173,10 @@ private:
     sead::Buffer<AttributeIndexes> mAttributeTable{};  // 0x720
 };
 
+/// 0x71011094a0: samples the terrain at world XZ. A zero status leaves @a height unchanged.
+s32 queryTerrainHeight(f32* height, const sead::Vector2f& xz, System* system, u32 max_level,
+                       u32 layer);
+
 /// Queries the water surface of the current stage at @a pos: the height is written to
 /// @a height and @a is_below is set to whether @a pos lies below the surface. Returns a
 /// status code; zero means the height could not be computed.

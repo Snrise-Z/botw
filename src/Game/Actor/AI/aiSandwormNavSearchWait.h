@@ -16,8 +16,13 @@ public:
     void loadParams_() override;
 
 protected:
-    // dynamic_param at offset 0x38
+    void calc_() override;
+
+private:
+    void changeToMoveChild();
+
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(SandwormNavSearchWait, 0x40);
 
 }  // namespace uking::ai

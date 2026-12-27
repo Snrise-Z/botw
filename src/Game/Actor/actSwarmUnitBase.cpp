@@ -4,10 +4,14 @@
 #include <nn/g3d/g3d_ResModelData.h>
 #include <nn/util/util_ResDic.h>
 
+#include "Game/Actor/actSwarm.h"
+#include "Game/Actor/actSwarmPlainUnit.h"
+#include "Game/Actor/actSwarmUnitBird.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/Resource/Actor/resResourceASList.h"
 #include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/System/VFR.h"
 #include "gsys/gsysModel.h"
 #include "gsys/gsysModelAnimation.h"
 #include "gsys/gsysModelResource.h"
@@ -31,6 +35,132 @@ nn::g3d::ResModelData* findModelData(nn::g3d::ResFile* res_file, const char* nam
 }
 
 }  // namespace
+
+SwarmUnitBase::SwarmUnitBase() = default;
+
+void SwarmUnitBase::setRotation(const sead::Matrix33f& rotation) {
+    for (s32 row = 0; row < 3; ++row) {
+        for (s32 col = 0; col < 3; ++col)
+            mLocalMtx(row, col) = rotation(row, col);
+    }
+}
+
+void SwarmUnitBase::setTranslationFromLocal(const sead::Vector3f& pos) {
+    mLocalMtx.setTranslation(mActor->getMtx() * pos);
+}
+
+void SwarmUnitBase::getLocalPos(sead::Vector3f* pos) const {
+    if (!pos)
+        return;
+    mLocalMtx.getTranslation(*pos);
+    pos->mul(static_cast<Swarm*>(mActor)->mInverseMtx);
+}
+
+bool SwarmUnitBase::initModel(ksys::act::Actor* actor, sead::Heap* heap) {
+    mActor = actor;
+    return allocateAndLoadModelResources(heap);
+}
+
+void SwarmUnitBase::finalizeModel() {
+    for (s32 i = 0; i < mTextureBindings.size(); ++i)
+        mTextureBindings[i].finalize();
+    mTextureBindings.freeBuffer();
+
+    if (mModel) {
+        gsys::Model::destroy(mModel);
+        mModel = nullptr;
+    }
+
+    for (s32 i = 0; i < mModelResources.size(); ++i)
+        mModelResources[i].requestUnload2();
+    mModelResources.freeBuffer();
+}
+
+void SwarmUnitBase::reset() {
+    mFlags.makeAllZero();
+    mScale = 1.0f;
+    mLocalMtx = sead::Matrix34f::ident;
+    mCryTimer = 0.0f;
+    mActor->applyStasisFlagsToModel(mModel);
+    mActor->attachModel(mModel);
+}
+
+void SwarmUnitBase::startFadeIn() {
+    if (!isHidden())
+        return;
+    mFlags.resetBit(1);
+    mFlags.resetBit(3);
+    mFlags.setBit(2);
+    mScale = 0.0f;
+}
+
+void SwarmUnitBase::startFadeOut() {
+    if (isHidden())
+        return;
+    mFlags.resetBit(2);
+    mFlags.setBit(3);
+}
+
+static f32 chaseScale(f32 scale, f32 target) {
+    sead::Mathf::chase(&scale, target, ksys::VFR::instance()->getDeltaFrame() * 0.1f);
+    return scale;
+}
+
+// NON_MATCHING: For both fades the downward chase compares the new and old scales in
+// reverse order, with the corresponding reversed branch condition.
+void SwarmUnitBase::calc() {
+    const auto pos = mLocalMtx.getTranslation();
+    mLocalMtx.makeRT(mLocalMtx.getRotation(), pos);
+    if (isReleased() || isHidden() || !mModel)
+        return;
+
+    if (mFlags.isOnBit(2)) {
+        mScale = chaseScale(mScale, 1.0f);
+        if (mScale >= 1.0f)
+            mFlags.resetBit(2);
+    } else if (isShrinking()) {
+        mScale = chaseScale(mScale, 0.0f);
+        if (mScale <= 0.0f) {
+            mFlags.resetBit(2);
+            mFlags.resetBit(3);
+            mFlags.setBit(1);
+            mScale = 0.0f;
+        }
+    }
+}
+
+void SwarmUnitBase::applyVelocity() {
+    mVelocity.updateStats();
+    for (s32 axis = 0; axis < 3; ++axis)
+        mLocalMtx(axis, 3) += mVelocity.mean.e[axis];
+}
+
+bool SwarmUnitBase::requestModelDelete() {
+    if (mModel) {
+        mModel->clearModelAccesssHandle();
+        mModel->requestDelete();
+        if (mModel->isDrawRequested())
+            return false;
+    }
+    return true;
+}
+
+void SwarmUnitBase::release() {
+    static_cast<Swarm*>(mActor)->releaseUnit(this);
+}
+
+// NON_MATCHING: Saving the frame and preparing the slot-name receiver are scheduled in reverse.
+bool SwarmUnitBase::setMaterialAnim(f32 frame, const sead::SafeString& name) {
+    auto* animation = mAnimation;
+    if (animation->getMaterialAnmSlotName(0) != name ||
+        animation->getMaterialAnmSlots()[0].mAnimObj->mFrameCtrl->mFrame != frame) {
+        const auto key = animation->searchMaterialAnmKey(gsys::MaterialAnmType::Ftp, name);
+        animation->setMaterialAnmByKey(0, key, frame);
+        animation->applyMaterialAnm(mModel);
+        return true;
+    }
+    return false;
+}
 
 SwarmUnitBase::~SwarmUnitBase() {
     // The body is empty; the null statement keeps the destructor non-trivial so that the complete
@@ -115,5 +245,8 @@ bool SwarmUnitBase::createAnimation(sead::Heap* heap, bool flag) {
 
     return true;
 }
+
+SwarmPlainUnit::~SwarmPlainUnit() = default;
+SwarmUnitBird::~SwarmUnitBird() = default;
 
 }  // namespace uking::act

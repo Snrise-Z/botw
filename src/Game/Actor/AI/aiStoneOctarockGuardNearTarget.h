@@ -17,8 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    void setInvincible(bool enable) override;
+    bool shouldEndGuard(f32 distance) override;
+
     // static_param at offset 0xb0
     const int* mNoticeTerrorLevel_s{};
+    /* 0xb8 */ bool mInvincible{};
 };
+KSYS_CHECK_SIZE_NX150(StoneOctarockGuardNearTarget, 0xc0);
 
 }  // namespace uking::ai

@@ -13,6 +13,7 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
+class GraphicsContext;
 class Heap;
 class Projection;
 class Viewport;
@@ -92,7 +93,8 @@ public:
         Timing mTiming;            // 0x00
         s32 mPassIndex;            // 0x04
         ModelRenderCache* mCache;  // 0x08
-        u64 _10;                   // 0x10
+        /// Set only for RenderStateChange, before applying the new graphics state.
+        sead::GraphicsContext* mGraphicsContext;  // 0x10
     };
     KSYS_CHECK_SIZE_NX150(CallbackArg, 0x18);
 
@@ -105,7 +107,7 @@ public:
     void pushPassTexture(PassTextureType type, const agl::TextureSampler* sampler);
     void popPassTexture(PassTextureType type);
 
-    void setPolygonOffset(ModelEnum::PolygonOffsetType type, f32 units, f32 factor);
+    void setPolygonOffset(ModelEnum::PolygonOffsetType type, f32 factor, f32 units);
 
     void calcView(int view_index, const sead::Matrix34f& view_matrix,
                   const sead::Projection& projection, const sead::Matrix34f& view_matrix2);
@@ -119,8 +121,8 @@ public:
 protected:
     /// The polygon offset values of a single offset type.
     struct PolygonOffset {
-        f32 mFactor;  // 0x00
-        f32 mUnits;   // 0x04
+        f32 mUnits;   // 0x00
+        f32 mFactor;  // 0x04
     };
     KSYS_CHECK_SIZE_NX150(PolygonOffset, 0x08);
 
@@ -152,6 +154,7 @@ protected:
     static constexpr s32 cNumPassTextureTypes = 43;
     static constexpr s32 cNumPolygonOffsetTypes = 8;
 
+    friend class ModelRenderCache;
     friend class ModelSceneBuffer;
     friend class ModelScene;
     friend class ModelSceneDebug;
@@ -189,7 +192,7 @@ protected:
     u8 mViewIndex;                                                       // 0x08
     u8 mShaderAssignVariation;                                           // 0x09
     u8 mFlags;                                                           // 0x0a: Flag
-    u8 _0b;                                                              // 0x0b
+    u8 mDepthShadowCascadeIndex;                                         // 0x0b
     u8 mDefaultPassTextureType;                                          // 0x0c
     u8 _0d[0x03];                                                        // 0x0d
     s32 mNumViews;                                                       // 0x10

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -17,6 +19,9 @@ public:
     void applyParams() override;
 
 protected:
+    void calc_() override;
+    void clearFleeFlagsAndChangeToNormal();
+
     /// @returns whether the actor should flee from its current target.
     virtual bool shouldFlee();
     /// @returns whether the actor should switch to its death state.
@@ -62,9 +67,13 @@ protected:
     const bool* mIsCreateDead_m{};
     // aitree_variable at offset 0xb0
     bool* mIsDrop_a{};
-    // Fields set by applyParams/enter_ that are not used by decompiled functions yet.
-    // offsets 0xb8..0xf3
-    u8 _b8[0x3c];
+    /* 0xb8 */ sead::Vector3f mFleeFromPos;
+    /* 0xc4 */ ksys::Timer mInvalidTargetTimer;
+    /* 0xd0 */ ksys::Timer mHitFilterTimer;
+    /* 0xdc */ f32 mFleeCooldown{};
+    /* 0xe0 */ s32 mFleeCooldownMin{};
+    /* 0xe4 */ s32 mFleeCooldownMax{};
+    /* 0xe8 */ ksys::Timer mDeleteTimer;
     // 0xf4
     bool mIsLocatorSpawn{};
     // 0xf5
@@ -72,5 +81,6 @@ protected:
     // 0xf6
     bool mIsAmiibo{};
 };
+KSYS_CHECK_SIZE_NX150(CapturedActorRoot, 0xf8);
 
 }  // namespace uking::ai

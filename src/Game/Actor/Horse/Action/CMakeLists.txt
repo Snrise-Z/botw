@@ -36,6 +36,8 @@ target_sources(uking PRIVATE
   actionHorseSwim.h
   actionHorseSwimAction.cpp
   actionHorseSwimAction.h
+  actionHorseSwimLandSearchQuery.cpp
+  actionHorseSwimLandSearchQuery.h
   actionHorseTurnAction.cpp
   actionHorseTurnAction.h
   actionHorseWaitAction.cpp

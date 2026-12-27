@@ -103,15 +103,15 @@ ModelRenderContext::DrawArg::DrawArg(const sead::SafeStringBase<char>& name,
       mXluZPrePassIndex(xlu_z_pre_pass_index) {}
 
 ModelRenderContext::CallbackArg::CallbackArg(Timing timing)
-    : mTiming(timing), mCache(nullptr), _10(0) {}
+    : mTiming(timing), mCache(nullptr), mGraphicsContext(nullptr) {}
 
 // NON_MATCHING: the previous pass texture array is cleared with a memset instead of the original
 // per-element loop, and the remaining member initialisation is scheduled differently.
 ModelRenderContext::ModelRenderContext()
-    : mViewIndex(0), mShaderAssignVariation(0), mFlags(0), _0b(0), mDefaultPassTextureType(0xff),
-      mNumViews(0), mViews(nullptr), mShaderContext(nullptr), mRenderBuffer(nullptr),
-      mFrameBuffer(nullptr), mViewport(nullptr), mForceBlendColor(1.0f, 1.0f, 1.0f, 1.0f),
-      mLineWidth(1.0f), mPointSize(1.0f) {
+    : mViewIndex(0), mShaderAssignVariation(0), mFlags(0), mDepthShadowCascadeIndex(0),
+      mDefaultPassTextureType(0xff), mNumViews(0), mViews(nullptr), mShaderContext(nullptr),
+      mRenderBuffer(nullptr), mFrameBuffer(nullptr), mViewport(nullptr),
+      mForceBlendColor(1.0f, 1.0f, 1.0f, 1.0f), mLineWidth(1.0f), mPointSize(1.0f) {
     for (s32 i = 0; i < cNumPassTextureTypes; ++i)
         mPassTextures[i] =
             sDefaultPassTextureSamplers[cPassTextureSamplerIndex[i] + cPassTextureSamplerIndexBase];
@@ -191,11 +191,11 @@ void ModelRenderContext::popPassTexture(PassTextureType type) {
     }
 }
 
-void ModelRenderContext::setPolygonOffset(ModelEnum::PolygonOffsetType type, f32 units,
-                                          f32 factor) {
+void ModelRenderContext::setPolygonOffset(ModelEnum::PolygonOffsetType type, f32 factor,
+                                          f32 units) {
     PolygonOffset& offset = mPolygonOffsets[static_cast<s32>(type)];
-    offset.mUnits = units;
     offset.mFactor = factor;
+    offset.mUnits = units;
 }
 
 // NON_MATCHING: the frustum plane and bounding box copies use scalar loads and stores instead

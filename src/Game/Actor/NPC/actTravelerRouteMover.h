@@ -1,6 +1,6 @@
 #pragma once
 
-#include <prim/seadSafeString.h>
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace ksys::act {
 class Actor;
@@ -13,11 +13,12 @@ namespace uking::act {
 ///
 /// Only the parts that the traveler AI needs are modelled; the rest of the class has not been
 /// decompiled yet.
-class TravelerRouteMover {
+class TravelerRouteMover : public ksys::map::RailMover {
 public:
-    /// @return whether the mover is currently following a rail.
-    /// The body (0x7100eebb74) has not been decompiled yet; only its signature is known.
-    bool hasRail() const;
+    /// The route at the start of the current leg, not the rail at its destination.
+    const ksys::map::RailRoute* getStartRoute() const {
+        return static_cast<const ksys::map::RailRoute*>(mState.getConnectableRail());
+    }
 
     /// Returns the entry point name of the route point the NPC is currently on.
     /// The body (0x7100eeee88) has not been decompiled yet; only its signature is known.

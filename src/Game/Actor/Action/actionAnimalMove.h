@@ -18,11 +18,13 @@ public:
 
 protected:
     void calc_() override;
+    bool isGoalReached(f32 distance) override;
 
     // static_param at offset 0x70
     const int* mWeaponIdx_s{};
     // static_param at offset 0x78
     const float* mFinRadius_s{};
 };
+KSYS_CHECK_SIZE_NX150(AnimalMove, 0x80);
 
 }  // namespace uking::action

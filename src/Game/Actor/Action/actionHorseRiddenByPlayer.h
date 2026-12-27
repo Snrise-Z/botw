@@ -1,8 +1,15 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Map/mapRouteRailMover.h"
 
 namespace uking::action {
+
+class HorseTraceRailRouteMover : public ksys::map::RouteRailMover {
+public:
+    bool matchesRouteIdFilter(const ksys::map::RailRoute* route) const override;
+};
+KSYS_CHECK_SIZE_NX150(HorseTraceRailRouteMover, 0x70);
 
 class HorseRiddenByPlayer : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(HorseRiddenByPlayer, ksys::act::ai::Action)

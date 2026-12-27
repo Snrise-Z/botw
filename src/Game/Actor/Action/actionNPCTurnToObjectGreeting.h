@@ -22,5 +22,6 @@ protected:
     // dynamic_param at offset 0x68
     sead::SafeString mGreetingType_d{};
 };
+KSYS_CHECK_SIZE_NX150(NPCTurnToObjectGreeting, 0x78);
 
 }  // namespace uking::action

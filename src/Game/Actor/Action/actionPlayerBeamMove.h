@@ -15,7 +15,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-protected:
+    void updateMove() override;
+    bool shouldDelete() override;
+    f32 getRange() override;
+    s32 getAttackPower() override;
 };
 
 }  // namespace uking::action

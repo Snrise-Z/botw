@@ -18,6 +18,7 @@ public:
     explicit EnemyEscapeMove(const InitArg& arg);
     ~EnemyEscapeMove() override;
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -96,7 +97,12 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(NavMeshEdgeCallback, 0x38);
 
+private:
+    bool isEscapePosReachable(sead::Vector3f* out) const;
+
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
     // static_param at offset 0x40

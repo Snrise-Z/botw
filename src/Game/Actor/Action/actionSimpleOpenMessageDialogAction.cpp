@@ -11,8 +11,8 @@ bool SimpleOpenMessageDialogAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void SimpleOpenMessageDialogAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void SimpleOpenMessageDialogAction::enter_(ksys::act::ai::InlineParamPack*) {
+    mOpenRequested = false;
 }
 
 void SimpleOpenMessageDialogAction::leave_() {

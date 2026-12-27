@@ -41,6 +41,7 @@ public:
 
 private:
     friend class SoundSource;
+    friend class SpatialCalculator;
     friend class SpeakerBalanceUnifier;
 
     /// Intrusive list of listeners. The list node is embedded in Listener, so

@@ -5,6 +5,7 @@
 #include "Game/Actor/Camera/Action/actionCameraEvent.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -45,11 +46,24 @@ protected:
     virtual void enterEventImpl_() override;
     virtual void calcEventImpl_() override;
 
-    // 0x4c
-    // Two vectors, four cached angles and some flags written by calcEventImpl_; not used by the
-    // player variants yet, so the whole region is left unnamed.
-    u8 _4c[0x48];
+    // Smoothed targets and the initial camera's offsets from those targets.
+    sead::Vector3f mTargetAt;
+    sead::Vector3f mAtOffset;
+    f32 mTargetLatitude;
+    f32 mLatitudeOffset;
+    f32 mTargetLongitude;
+    f32 mLongitudeOffset;
+    f32 mTargetRadius = 0.0f;
+    f32 mRadiusOffset = 0.0f;
+    f32 mTargetFovy = 0.0f;
+    f32 mFovyOffset = 0.0f;
+    f32 mTargetTwist = 0.0f;
+    f32 mTwistOffset = 0.0f;
+    s32 mTargetWaitFrames = 0;
+    bool mStarted = false;
+    bool mInterpolating = true;
 };
+KSYS_CHECK_SIZE_NX150(CameraEventPolarCoord, 0x98);
 
 inline CameraEventPolarCoord::~CameraEventPolarCoord() = default;
 

@@ -1,10 +1,16 @@
 #include "Game/Actor/Action/actionChemicalward.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 Chemicalward::Chemicalward(const InitArg& arg) : StopBase(arg) {}
 
 Chemicalward::~Chemicalward() = default;
+
+bool Chemicalward::isChangeable() const {
+    return false;
+}
 
 bool Chemicalward::init_(sead::Heap* heap) {
     return StopBase::init_(heap);
@@ -16,6 +22,8 @@ void Chemicalward::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void Chemicalward::leave_() {
     StopBase::leave_();
+    mBoneHandle.getMtx() = sead::Matrix34f::ident;
+    mActor->unbindBoneHandle(&mBoneHandle);
 }
 
 void Chemicalward::loadParams_() {

@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void initLookAtParams() override;
 
     // dynamic_param at offset 0xc8
     bool* mIsConfront_d{};

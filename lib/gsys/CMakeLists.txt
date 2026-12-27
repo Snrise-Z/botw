@@ -115,6 +115,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelUnitGroup.h
   include/gsys/gsysModelWorkBuffer.h
   include/gsys/gsysOfxLargeLensFlareRig.h
+  include/gsys/gsysOfxLensFlareImpl.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
@@ -200,6 +201,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelNW.cpp
   src/gsys/gsysModelOcclusionQuery.cpp
   src/gsys/gsysModelProceduralShape.cpp
+  src/gsys/gsysModelRenderCache.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderState.cpp
@@ -236,6 +238,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelViewInfo.cpp
   src/gsys/gsysModelWorkBuffer.cpp
   src/gsys/gsysOfxLargeLensFlareImpl.cpp
+  src/gsys/gsysOfxLensFlareImpl.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp

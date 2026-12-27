@@ -9,16 +9,22 @@
 
 namespace gsys {
 
-class ModelResource;
+class PartialSkeletalAnmBase;
 
 /// A slot in which a skeletal animation can be played.
 class SkeletalAnmSlot {
 public:
-    AnimationAccessKey<SkeletalAnmType> mKey;  // 0x00
-    ModelResource* mResource;                  // 0x08
-    u8 _10[0x8];                               // 0x10
-    nn::g3d::SkeletalAnimObj mAnimObj;         // 0x18
-    u8 _a0[0x8];                               // 0xa0
+    enum Flag : u32 {
+        ApplyAfterBlend = 1 << 0,
+        NeedsBind = 1 << 1,
+        Bound = 1 << 2,
+    };
+
+    AnimationAccessKey<SkeletalAnmType> mKey;
+    const PartialSkeletalAnmBase* mPartial;
+    f32 mWeight;
+    nn::g3d::SkeletalAnimObj mAnimObj;
+    u32 mFlags = 0;
 };
 KSYS_CHECK_SIZE_NX150(SkeletalAnmSlot, 0xa8);
 

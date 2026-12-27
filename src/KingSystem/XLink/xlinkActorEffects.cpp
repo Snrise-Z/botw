@@ -318,6 +318,22 @@ void ActorEffects::setMask(s32 reason) {
     mSleepMask.setBit(bit);
 }
 
+bool ActorEffects::areUserInstancesIdle() {
+    if (mELinkUserInstance && !mELinkUserInstance->getEventList()->isEmpty())
+        return false;
+    if (mSLinkUserInstance && !mSLinkUserInstance->getEventList()->isEmpty())
+        return false;
+    return true;
+}
+
+void ActorEffects::setPropertyValue(u32 property, f32 value, bool force) {
+    if (mELinkUserInstance && (force || mELinkUserInstance->isPropertyAssigned(property)))
+        mELinkUserInstance->setPropertyValue(property, value);
+
+    if (mSLinkUserInstance && (force || mSLinkUserInstance->isPropertyAssigned(property)))
+        mSLinkUserInstance->setPropertyValue(property, value);
+}
+
 /// Checks whether the action slot @a slot of the user instance @a instance has an action trigger
 /// controller, i.e. whether the action slot exists in the XLink resource.
 static bool hasActionTriggerCtrl(xlink2::UserInstance* instance, s32 slot) {

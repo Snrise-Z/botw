@@ -21,8 +21,8 @@ protected:
     /// Bindings for the reins and bit bones on the horse.
     // 0x20
     HorseReinsMultiBoneActorBind mBoneActorBind;
-    // 0xf28: state bits used by calc_; not decompiled yet.
-    u8 _f28{};
+    /// Tracks the bindings to the horse and the rider's hands.
+    u8 mBindingFlags{};
 };
 KSYS_CHECK_SIZE_NX150(HorseReinsDefaultAction, 0xf30);
 

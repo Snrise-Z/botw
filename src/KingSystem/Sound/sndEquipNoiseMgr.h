@@ -16,6 +16,10 @@ class EquipNoiseMgr {
     EquipNoiseMgr() = default;
 
 public:
+    void emitLeftFootNoise(f32 intensity);
+    void emitRightFootNoise(f32 intensity);
+    void emitEquipmentNoise(const s32& speed_level);
+
     /// Sets whether the player has their weapon drawn. The weapon effects are marked as dirty so
     /// that they are updated on the next frame.
     void setIsWeaponDrawn(bool is_drawn);

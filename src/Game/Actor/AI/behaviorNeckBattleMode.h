@@ -9,6 +9,7 @@ class NeckBattleMode : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(NeckBattleMode, ksys::act::ai::Behavior)
 public:
     explicit NeckBattleMode(const InitArg& arg);
+    ~NeckBattleMode() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

@@ -362,7 +362,7 @@ void PlacementMapMgr::parseStaticMaps_(sead::Heap* heap) {
     }
 
     if (mMapArray.mP18 != nullptr)
-        mMapArray.mP18->x(heap);
+        mMapArray.mP18->resolveRailJunctions(heap);
 }
 
 // NON_MATCHING: the sort performs the same passes as the original, but this build allocates the

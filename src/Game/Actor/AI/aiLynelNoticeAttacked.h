@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -15,7 +17,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mRepeatMax_s{};
     // static_param at offset 0x40
@@ -26,6 +33,14 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0x58
     int* mLynelNoticeAttackRepeatNum_a{};
+
+private:
+    bool shouldReturnHome() const;
+    void changeToFindChild();
+
+    /* 0x60 */ sead::Vector3f mStartPos{0.0f, 0.0f, 0.0f};
+    /* 0x6c */ ksys::Timer mRepeatResetTimer;
 };
+KSYS_CHECK_SIZE_NX150(LynelNoticeAttacked, 0x78);
 
 }  // namespace uking::ai

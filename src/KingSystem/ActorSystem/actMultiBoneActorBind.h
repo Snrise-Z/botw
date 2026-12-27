@@ -26,6 +26,9 @@ public:
     /// been decompiled yet; only its signature is known.
     bool isReady(Actor* actor);
 
+    /// Releases the link and removes both bone keys, leaving the matrix and flags unchanged.
+    void reset();
+
     enum class Flag : u8 {
         /// Set once the two bone keys have been searched for and the link acquired.
         IsBound = 1 << 0,
@@ -61,6 +64,12 @@ public:
 
     s32 getCount() const { return mCount; }
     MultiBoneActorBindEntry* getEntries() { return mEntries; }
+    /// Requires non-empty entry storage. An out-of-range index selects the first entry.
+    MultiBoneActorBindEntry& getEntry(u32 index) {
+        if (index < u32(mCount))
+            return mEntries[index];
+        return mEntries[0];
+    }
 
 protected:
     /* 0x28 */ s32 mCount = 0;

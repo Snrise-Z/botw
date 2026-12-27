@@ -35,6 +35,8 @@ sead::LookAtCamera* getDefaultCamera();
 
 /// Writes the left/right camera stick input to @a out, or zero if there is none.
 void getCameraStickInput(sead::Vector2f* out);
+f32 getCameraStickYSign();
+f32 getCameraStickXSign();
 
 /// Fills @a projection with the projection of the current camera.
 /// @return whether the default camera exists.
@@ -51,9 +53,18 @@ bool isInvalidVec(const sead::Vector3f& vec);
 
 /// Wraps @a angle (in degrees) into the [-180, 180] range.
 f32 normalizeAngleDeg(f32 angle);
+f32 getOppositeAngleDeg(const f32& angle);
+
+/// Computes the cosine of an angle expressed in degrees.
+f32 calcCosDeg(const f32& angle);
 
 /// Clamps a latitude (in degrees) to the range the polar coordinate camera allows.
 f32 clampLatitudeDeg(f32 latitude);
+
+void sortMinMax(f32 a, f32 b, f32* out_min, f32* out_max);
+
+/// Clamps and orders the two latitude bounds.
+void clampLatitudeRangeDeg(f32 min, f32 max, f32* out_min, f32* out_max);
 
 /// Clamps @a distance to the minimum the polar coordinate camera allows.
 f32 clampMinDistanceMaybe(f32 distance);
@@ -61,9 +72,31 @@ f32 clampMinDistanceMaybe(f32 distance);
 /// Clamps @a fovy (in radians) to the range the polar coordinate camera allows.
 f32 clampFovyRad(f32 fovy);
 
+/// Acquires the player's mount through PlayerInfo's horse link, also used for the motorcycle.
+/// The body (0x7100926a9c) has not been decompiled yet; only its signature is known.
+bool acquirePlayerHorseForCamera(ksys::act::ActorLinkConstDataAccess* accessor);
+bool isPlayerInHorseRideState();
+
 /// Writes the world matrix of @a actor for the camera and returns whether it could be computed.
 /// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
 bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
+
+struct CameraSnapshotState;
+struct CameraState;
+
+/// Copies the saved state only if the snapshot is valid.
+bool getCameraSnapshotStateMaybe(const CameraSnapshotState* snapshot, CameraState* state);
+
+/// Rebuilds the up direction from the line of sight and the camera's twist angle.
+void updateCameraUpFromTwist(CameraState* state);
+
+/// Converts distance, latitude and longitude to a Cartesian vector.
+sead::Vector3f calcVectorFromPolarCoord(const sead::Vector3f& polar);
+
+void initPolarCoord(sead::Vector3f* out, f32 distance, f32 latitude, f32 longitude);
+
+/// Clears the angles and then computes the polar coordinates of the vector.
+void initPolarCoordFromVector(sead::Vector3f* out, const sead::Vector3f& vec);
 
 /// Writes the polar coordinates (distance, latitude, longitude) of @a vec to @a out.
 /// The body (at 0x71009228b0) has not been decompiled yet; only its signature is known.
@@ -78,9 +111,14 @@ void findActorOrPreActorByNameNearCamera(
     sead::IDelegate1<ksys::act::ActorLinkConstDataAccess*>* actor_delegate,
     sead::IDelegate1<ksys::map::Object*>* object_delegate);
 
+s32 getEventCameraWaitTimeoutFramesMaybe();
+
 /// Returns whether @a idx refers to an existing camera save point.
 /// The body (at 0x710079be9c) has not been decompiled yet; only its signature is known.
 bool isValidCameraSavePointIdxMaybe(s32 idx);
+
+void setCameraStateFlags(u32* flags, u32 mask);
+void clearCameraStateFlags(u32* flags, u32 mask);
 
 /// Returns whether none of the bits in @a mask are set in @a flags.
 bool testFlags32None_0(u32* flags, u32 mask);

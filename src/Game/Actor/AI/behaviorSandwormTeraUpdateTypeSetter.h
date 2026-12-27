@@ -9,6 +9,7 @@ class SandwormTeraUpdateTypeSetter : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SandwormTeraUpdateTypeSetter, ksys::act::ai::Behavior)
 public:
     explicit SandwormTeraUpdateTypeSetter(const InitArg& arg);
+    ~SandwormTeraUpdateTypeSetter() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    const s32* mUpdateType{};
 };
 KSYS_CHECK_SIZE_NX150(SandwormTeraUpdateTypeSetter, 0x30);
 

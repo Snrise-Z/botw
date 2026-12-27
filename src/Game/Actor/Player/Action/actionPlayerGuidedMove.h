@@ -11,6 +11,7 @@ class PlayerGuidedMove : public PlayerAction {
 public:
     explicit PlayerGuidedMove(const InitArg& arg);
 
+    bool isChangeable() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
@@ -21,6 +22,11 @@ public:
 
 protected:
     void calc_() override;
+    /// Refreshes the player's world goal and this action's relative target (0x71007e8c34).
+    void updateGuidedTargetPos();
+
+    /// Switches to DemoWait, clears the movement speed and finishes the action (0x71007e8d28).
+    void finishGuidedMove();
 
     // static_param at offset 0x20
     const float* mDecSpdDist_s{};

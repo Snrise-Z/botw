@@ -191,6 +191,9 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ActionRequest, 0x48);
 
+    /// Copies a request into the weapon's pending action under its lock (0x71002eda38).
+    void setActionRequest(const ActionRequest& request);
+
     /// Returns the weapon type of the weapon held by the actor referenced by @a accessor.
     /// The body (0x71002f0258) has not been decompiled yet; only its signature is known.
     static s32 getWeaponType(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -204,9 +207,18 @@ public:
     /// is known.
     static bool checkForbidAttentionSignal(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    using ksys::act::WeaponBase::isShield;
+    /// Tests the weapon accessed through a holder's slot (0x71002efb9c).
+    static bool isShield(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Returns whether the weapon held by the actor referenced by @a accessor has hit an enemy.
     /// The body (0x71002f1324) has not been decompiled yet; only its signature is known.
     static bool isHitEnemy(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Checks whether the weapon's chemical element is burning (0x71002e9a50).
+    bool isBurning();
+
+    bool isBow() override;
 
     /// @return whether the weapon is a multi-shot bow (fires several arrows at once).
     /// The body (0x71002ea0d4) has not been decompiled yet; only its signature is known.
@@ -224,6 +236,9 @@ public:
     /// @return whether a valid arrow name was written.
     /// The body (0x71002ee1f0) has not been decompiled yet; only its signature is known.
     bool bowGetArrowName(sead::BufferedSafeString* out);
+
+    const sead::Vector3f& getAttackDirMaybe() const;
+    const sead::Vector3f& getAttackPosMaybe() const;
 
     /// Sets up the candidate attack rigid bodies of the weapon.
     /// @param use_throw_body whether the weapon may also use its throw attack body.
@@ -243,6 +258,9 @@ public:
     /// Performs the weapon's attack: updates the chemical element state and the attack rigid
     /// body, and cuts grass when the attack body touches it.
     void doAttackMaybe();
+
+    /// Queues a change to the weapon's chemical state.
+    void setChemicalRequest(const s32& request);
 
     /// Syncs the model color, opacity, ice ratio and warp effect of the weapon with the model
     /// state of its parent actor.

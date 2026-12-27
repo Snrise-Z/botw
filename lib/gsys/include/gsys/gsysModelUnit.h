@@ -271,6 +271,7 @@ public:
     void setReferenceLod(const ModelUnit& ref);
     int getShapeSubMeshNum(int shape_idx) const;
 
+    const sead::Sphere<sead::Vector3f>& getUnitBound() const { return *mUnitBoundPtr; }
     u16 getVisibilityMask() const { return mVisibilityMask; }
 
     ModelRenderData* getRenderData() const { return mRenderData; }
@@ -284,6 +285,7 @@ public:
     }
 
 protected:
+    friend class Model;
     friend class ModelMgr;
     friend class ModelProceduralShape;
     friend class ModelRenderUnit;

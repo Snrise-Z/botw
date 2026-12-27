@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiAnimalRndMove.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -18,6 +18,14 @@ public:
 
 protected:
     void calc_() override;
+    bool requestMoveInDir(const sead::Vector3f* dir) override;
+    void updateNavCharOffsetFromSpeed();
+    void changeToEscape();
+    void changeToStuckInTerrainChild();
+    bool tryStartEscape();
+    void changeToPreEscape(const sead::Vector3f& dir);
+    bool findClearSideEscapeDir(sead::Vector3f* out) const;
+
     virtual void changeToEscapeStartChild();
     virtual bool isInEscapeStartChild();
     /// Adds the dynamic parameters the escape child needs to @a params.
@@ -47,8 +55,16 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0x100
     bool* mIsUseTerritory_a{};
-    // FIXME: remove this once the escape/nav mesh state has been modelled
-    u8 _108[0x49];
+
+    /* 0x108 */ sead::Vector3f mStartPos;
+    /* 0x114 */ sead::Vector3f mInitialGoal{0.0f, 0.0f, 0.0f};
+    /* 0x120 */ sead::Vector3f mSavedGoalDir;
+    /* 0x12c */ f32 mSavedRadiusScale{1.0f};
+    /* 0x130 */ ksys::Timer mStuckDecayTimer{150.0f, 150.0f};
+    /* 0x13c */ ksys::Timer mNoEntryTimer{};
+    /* 0x148 */ f32 mEscapeDistance{};
+    /* 0x14c */ s32 mStuckCount{};
+    /* 0x150 */ bool mStartedPreEscape{};
 };
 KSYS_CHECK_SIZE_NX150(AnimalEscapeAI, 0x158);
 

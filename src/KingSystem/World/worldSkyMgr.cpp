@@ -2,6 +2,7 @@
 #include <cmath>
 #include <math/seadMathNumbers.h>
 #include <random/seadGlobalRandom.h>
+#include "KingSystem/World/worldManager.h"
 
 namespace ksys::world {
 
@@ -394,6 +395,13 @@ SkyMgr::SkyMgr() {
 SkyMgr::~SkyMgr() = default;
 
 void SkyMgr::init_(sead::Heap* heap) {}
+
+void SkyMgr::onTimeUpdate() {
+    const f32 time = Manager::instance()->getTimeMgr()->getTimeForSkyEnv();
+    mLightTransitionFade = 0.0f;
+    mLightTransitionFadeTarget = 0.0f;
+    mUseMoonLight = !(time >= 45.0f && time <= 330.0f);
+}
 
 void SkyMgr::setCloudShadowPos(sead::Vector2f pos) {
     mCloudShadowPos = pos;

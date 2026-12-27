@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
+#include "KingSystem/Resource/Actor/resResourceBoneControl.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -11,6 +12,10 @@ class Actor;
 class BoneControlEyeball {
 public:
     explicit BoneControlEyeball(Actor* actor);
+    bool init(const res::BoneControl::EyeBall& settings, sead::Heap* heap);
+
+    bool isEnabled() const { return (mFlags & 1) != 0; }
+    void setRotRate(f32 rate) { mRotRate = rate; }
 
     /// Clears the eyeball's per-bone rotation state.
     /// The body (0x7100d839a8) has not been decompiled yet; only its signature is known.

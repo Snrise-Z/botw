@@ -12,10 +12,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
-protected:
+private:
+    bool hasChemicalContact();
+    void changeToDamageReactionChild();
+    inline bool isDamaged();
+    inline void disableCollisionAndAttention();
+
+    bool mJustEntered{};
 };
+KSYS_CHECK_SIZE_NX150(BeeSwarmReaction, 0x40);
 
 }  // namespace uking::ai

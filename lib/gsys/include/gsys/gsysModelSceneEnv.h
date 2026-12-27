@@ -352,6 +352,7 @@ public:
     /// Sets the environment map the scene is drawn with from \a texture, or selects a default
     /// sampler when \a texture is null.
     void setEnvMap(const nn::gfx::ResTexture* texture, u32 index);
+    u32 getEnvMapIndex() const { return mEnvMap.mIndex; }
     /// Sets the environment map the snapshot pass of the background is drawn with.
     void setSnapshotEnvMap(const nn::gfx::ResTexture* texture, u32 index);
 

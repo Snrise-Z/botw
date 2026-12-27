@@ -1,29 +1,19 @@
 #pragma once
 
-#include <basis/seadTypes.h>
-#include <prim/seadRuntimeTypeInfo.h>
 #include "Game/Actor/actHorseRideInfo.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBoneHandle.h"
-#include "KingSystem/Utils/Types.h"
-
-namespace ksys::act {
-class Actor;
-class ActorLinkConstDataAccess;
-}  // namespace ksys::act
 
 namespace uking::act {
 
-/// Rotation information for an actor that is being ridden, such as the player on a horse.
-///
-/// Only the parts used by already decompiled code are modelled; the remainder of the layout
-/// has not been decompiled yet.
+/// Adjusts the rider's feet for the current mount and returns them to rest after dismounting.
 class FootRotationRideInfo : public HorseRideInfo {
     SEAD_RTTI_OVERRIDE(FootRotationRideInfo, HorseRideInfo)
+
 public:
     explicit FootRotationRideInfo(ksys::act::Actor* owner) : HorseRideInfo(owner) {}
     ~FootRotationRideInfo() override;
 
+    void unbindBoneHandles() override;
     bool onRide(ksys::act::ActorLinkConstDataAccess* access) override;
     void onUnride() override;
     bool init() override;
@@ -31,25 +21,28 @@ public:
     void calc() override;
 
 private:
-    /// Per-foot handle that rotates a bone by an angle relative to a saved rotation.
-    class RotationHandle {
-    public:
-        RotationHandle() = default;
+    struct RotationHandle {
+        enum class State : s32 {
+            Riding,
+            Returning,
+        };
 
-    private:
-        /* 0x00 */ ksys::act::Actor* mOwner = nullptr;
-        /* 0x08 */ ksys::act::BoneHandle mBoneHandle;
-        /* 0xb0 */ const void* _b0 = nullptr;
-        /* 0xb8 */ f32 _b8 = 0.0f;
-        /* 0xc0 */ const void* _c0 = nullptr;
-        /* 0xc8 */ f32 _c8 = 0.0f;
-        /* 0xcc */ f32 mAngle = 1.0f;
-        /* 0xd0 */ f32 _d0 = 0.0f;
-        /* 0xd4 */ s32 mState = 1;
+        void unbind();
+
+        ksys::act::Actor* mOwner = nullptr;
+        ksys::act::BoneHandle mBoneHandle;
+        const sead::SafeString* mNodeName = nullptr;
+        f32 mTargetAngle = 0.0f;
+        const sead::Vector3f* mRotationAxis = nullptr;
+        f32 mCurrentAngle = 0.0f;
+        f32 mRotationRatio = 1.0f;
+        f32 mReturnRotationRatio = 0.0f;
+        State mState = State::Returning;
     };
+    KSYS_CHECK_SIZE_NX150(RotationHandle, 0xd8);
 
-    RotationHandle mRotationHandles[2];  // 0x38, 0x110
-    /* 0x1e8 */ u8 _1e8 = 0;
+    RotationHandle mRotationHandles[2];
+    bool mFootRotationEnabled = false;
 };
 KSYS_CHECK_SIZE_NX150(FootRotationRideInfo, 0x1f0);
 

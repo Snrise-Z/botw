@@ -12,6 +12,8 @@ namespace aal {
 /// Models the directivity of a listener: a cone of a given opening angle plus the distance
 /// dependent rate that scales the sound depending on how far behind the listener a source is.
 class ListenerDirectivity : public sead::hostio::Node {
+    friend class Listener;
+
 public:
     /// The raw parameters read from the attenuation resource. The cone angles are in degrees.
     struct Settings {

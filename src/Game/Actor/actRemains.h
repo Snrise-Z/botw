@@ -1,6 +1,11 @@
 #pragma once
 
 #include "Game/Actor/actDynamicActor.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
+
+namespace ksys::map {
+class RailMover;
+}
 
 namespace uking::act {
 
@@ -9,11 +14,13 @@ namespace uking::act {
 class Remains : public DynamicActor {
     SEAD_RTTI_OVERRIDE(Remains, DynamicActor)
 public:
-    /* 0xb90 */ u8 _b90[0x29];
+    ksys::map::RailMover* mRailMover = nullptr;
+    ksys::act::ActorParts mPartsActorList;
+    ksys::act::Actor* mPartsOwner = this;
+    bool mUpdatePhysicsTransformFromGrid = false;
     /// Set when the boss has to hard-set (snap) its physics transform on the next calc instead of
     /// moving normally; reset by Remains::snapPhysicsTransformToGrid after it has been consumed.
-    /* 0xbb9 */ bool mShouldSnapPhysicsTransform{};
-    /* 0xbba */ u8 _bba[0x6];
+    bool mShouldSnapPhysicsTransform = true;
 };
 KSYS_CHECK_SIZE_NX150(Remains, 0xbc0);
 

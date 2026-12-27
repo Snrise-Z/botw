@@ -16,6 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void onFallStart() override;
+    void onLand() override;
+    void calcInAir(ksys::phys::CharacterController* cc) override;
+    void calcOnGround(ksys::phys::CharacterController* cc) override;
+
 protected:
     void calc_() override;
 

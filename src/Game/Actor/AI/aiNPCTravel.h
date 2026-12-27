@@ -3,6 +3,10 @@
 #include "Game/Actor/AI/aiNPCScheduleMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class NPC;
+}
+
 namespace uking::ai {
 
 class NPCTravel : public NPCScheduleMove {
@@ -21,6 +25,13 @@ protected:
     const float* mWaitHorseReturnDist_s{};
     // static_param at offset 0x80
     const float* mGiveUpWaitHorseTime_s{};
+
+private:
+    void setWeaponHoldASKeyString();
+    bool isNearRouteGoal() const;
+    bool advanceAlongRail();
+
+    /* 0x88 */ act::NPC* mNPC = nullptr;
 };
 
 }  // namespace uking::ai

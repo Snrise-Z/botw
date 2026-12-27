@@ -54,7 +54,7 @@ void DistanceLostCheck::enter_(ksys::act::ai::InlineParamPack* params) {
             ksys::act::AwarenessSightSensorParam param;
             auto* sensor = awareness->mSightSensor;
             if (sensor && sensor->getParam(&param))
-                mAwarenessRange = param.mFarRadius;
+                mAwarenessRange = param.mAlertRadius;
             break;
         }
         default:

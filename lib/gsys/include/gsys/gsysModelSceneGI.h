@@ -153,6 +153,7 @@ public:
     bool isCubeMapReady() const;
     /// The cube map manager of the scene, or nullptr when the scene has no cube maps.
     agl::env::CubeMapMgr* getCubeMapMgr();
+    const agl::lght::LightMapMgr* getLightMapMgr() const { return mLightMapMgr; }
     /// True if the scene renders a planar reflection.
     bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);

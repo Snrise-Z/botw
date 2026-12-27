@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
+#include <resource/seadArchiveRes.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -11,7 +12,6 @@
 
 namespace sead {
 class Heap;
-class ArchiveRes;
 }  // namespace sead
 
 namespace aal {
@@ -28,17 +28,31 @@ public:
     static AudioResource* create(u8* buffer, u32 bufferSize, sead::Heap* heap,
                                  const sead::SafeString& name);
 
-    virtual ~AudioResource();
+    ~AudioResource() override;
 
     void setFilename(const sead::SafeString* filename);
 
     bool readAssetInfo(AssetInfo* info, const sead::SafeString& name) override;
 
+    struct DataRange {
+        const void* data;
+        size_t size;
+    };
+
+    /// Address range used to find waves backed by this resource when it is released.
+    DataRange getDataRange() const {
+        if (mArchiveRes)
+            return {mArchiveRes->getRawData(), mArchiveRes->getRawSize()};
+        if (mBarsData)
+            return {mBarsData, mBarsData->mFileSize};
+        return {};
+    }
+
 private:
     /// Header at the start of a "BARS" metadata blob.
     struct BarsHeader {
         u32 mMagic;     // 0x00
-        u32 _04;        // 0x04
+        u32 mFileSize;  // 0x04
         u16 mBom;       // 0x08
         u16 mVersion;   // 0x0a
         u32 mCount;     // 0x0c

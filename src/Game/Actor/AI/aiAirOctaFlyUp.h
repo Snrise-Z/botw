@@ -36,10 +36,11 @@ protected:
     // is still net progress void* mAirOctaDataMgr_a
     AirOctaDataMgr** mAirOctaDataMgr_a{};
     float AirOctaY{};
-    float mElapsedTime;
-    u32 mUserData;
-    bool mIsEnded;
+    float mElapsedTime{};
+    u32 mUserData{};
+    bool mIsEnded{};
 };
+KSYS_CHECK_SIZE_NX150(AirOctaFlyUp, 0x60);
 
 }  // namespace ai
 }  // namespace uking

@@ -9,6 +9,7 @@ class SandwormTeraShapeChanger : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SandwormTeraShapeChanger, ksys::act::ai::Behavior)
 public:
     explicit SandwormTeraShapeChanger(const InitArg& arg);
+    ~SandwormTeraShapeChanger() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,12 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x20];
+    void changeShape(bool entering);
+
+    const s32* mEnterShapeIdx{};
+    const s32* mLeaveShapeIdx{};
+    const bool* mIsSetCurrentShape{};
+    s32 mSavedShape = 4;
 };
 KSYS_CHECK_SIZE_NX150(SandwormTeraShapeChanger, 0x48);
 

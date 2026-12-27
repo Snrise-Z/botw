@@ -5,6 +5,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys {
 
 namespace act {
@@ -24,6 +28,16 @@ class FirePillar {
 public:
     FirePillar();
     virtual ~FirePillar();
+
+    void init(const sead::Matrix34f& mtx, f32 height, f32 radius, sead::Heap* heap,
+              act::Actor* actor);
+    void setMtx(const sead::Matrix34f& mtx);
+    void setRadius(f32 radius);
+    void setHeight(f32 height);
+    void start(u32 flags);
+    void stop(bool reset_links);
+
+    phys::RigidBody* getRigidBody() const { return mRigidBody; }
 
 private:
     ElementChemiFire* mElement = nullptr;           // 0x08

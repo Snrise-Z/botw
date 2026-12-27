@@ -154,10 +154,12 @@ public:
     void calc2(sead::WorkerMgr* mgr);
     void calc3(sead::WorkerMgr* mgr);
 
-    // TODO: more Chemical functions
     void updateChemicalFarObj();
+    void updateChemicalInteractions();
+    void resetChemicalObjects();
 
     void calcEntryJob();
+    void applySunDirection();
 
     void changeWind(int direction, bool enable_auto_wind, float speed);
     void setManualWind(bool enable_auto_wind, sead::Vector3f dir, float speed);
@@ -169,8 +171,7 @@ public:
     bool isGerudoDesertClimate() const;
 
     /// Returns whether the player is currently indoors.
-    /// The body (0x71010f3a94) has not been decompiled yet; only its signature is known.
-    bool isPlayerIndoors();
+    bool isPlayerIndoors() const;
 
     bool hasCameraOrPlayerMoved(float distance_threshold) const;
 
@@ -188,7 +189,6 @@ public:
     void setIgnitedLevel(int level, float radius, sead::Vector3f center);
 
     void onEventFlowEnd();
-    void __auto1();
 
     bool isTemperatureSet() const;
     sead::Vector3f getPlayerPos() const { return mPlayerPos; }
@@ -197,7 +197,7 @@ public:
     float getRemainsElectricDist() const { return mRemainsElectricDist; }
     u32 getRemainsElectricTimer() const { return mRemainsElectricTimer; }
 
-    enum class TemperatureExtreme { None = -1, Hot = 1, Cold = 2 };
+    enum class TemperatureExtreme { None = -1, Storm = 0, Hot = 1, Cold = 2 };
     TemperatureExtreme getTempExtreme() const { return mTempExtreme; }
 
     // TODO: more functions
@@ -232,14 +232,16 @@ public:
     /// Returns the chemical world the element manager lives in, if it has been created.
     /// (Out-of-line; the original is at 0x71010f7930.)
     chm::World* getElementHolderMaybe() const;
+    /// The name and read-only return type are inferred from the sole caller, which reads
+    /// the world's simulation flags rather than registering elements.
+    const chm::World* getChemicalWorld() const;
 
     bool worldInfoHasBeenLoaded() const {
         return mWorldInfoLoadStatus != WorldInfoLoadStatus::NotLoaded;
     }
     bool worldInfoIsLoaded() const { return mWorldInfoLoadStatus == WorldInfoLoadStatus::Loaded; }
 
-    /// Returns the weather type at @a pos.
-    /// (Out-of-line; the original is at 0x71010f337c.)
+    WeatherType getCurrentClimateWeather() const;
     u8 getWeatherTypeAtPosition(const sead::Vector3f& pos);
 
 private:

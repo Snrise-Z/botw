@@ -1,16 +1,17 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 namespace sead {
+class Heap;
 class XmlDocument;
 }  // namespace sead
 
 namespace aal {
 
-/// Base class for FX parameter setters. Only the layout is relevant here; the implementation
-/// lives in the (currently undecompiled) aal library.
+/// Tracks which effect parameters have changed since the last reset.
 class FxParamSetter {
 public:
     SEAD_RTTI_BASE(FxParamSetter)
@@ -26,10 +27,13 @@ public:
     void reset();
     void resetModifiedFlag();
     bool isOnModifiedFlagBit(s32 bit) const;
+    void setupByResource(void* data, u32 size, sead::Heap* heap);
+
+protected:
     void setModifiedFlagBit_(s32 bit);
 
 private:
-    u32 mFlags;  // 0x08
+    sead::BitFlag32 mModifiedFlags;  // 0x08
 };
 static_assert(sizeof(FxParamSetter) == 0x10, "aal::FxParamSetter size mismatch");
 

@@ -19,7 +19,7 @@ class LocationalLightRigNode;
 
 /// A light rig that is placed in the world.
 class LocationalLightRig : public gsys::ModelRig {
-    SEAD_RTTI_OVERRIDE(LocationalLightRig, gsys::ModelRig)
+    SEAD_RTTI_OVERRIDE(LocationalLightRig, agl::env::EnvObj)
 public:
     LocationalLightRig();
     ~LocationalLightRig() override;

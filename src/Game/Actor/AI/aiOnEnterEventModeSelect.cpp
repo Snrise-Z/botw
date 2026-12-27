@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiOnEnterEventModeSelect.h"
 
+#include "Game/Actor/actArmorBase.h"
+
 namespace uking::ai {
 
 OnEnterEventModeSelect::OnEnterEventModeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,8 +13,13 @@ bool OnEnterEventModeSelect::init_(sead::Heap* heap) {
 }
 
 void OnEnterEventModeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (act::isEventActive())
+        changeChild("デモ中", params);
+    else
+        changeChild("非デモ中", params);
 }
+
+void OnEnterEventModeSelect::calc_() {}
 
 void OnEnterEventModeSelect::leave_() {
     ksys::act::ai::Ai::leave_();

@@ -1,6 +1,9 @@
 #pragma once
 
+#include <container/seadRingBuffer.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -10,20 +13,36 @@ public:
     explicit EnemySearchHorse(const InitArg& arg);
     ~EnemySearchHorse() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
+    bool isHorseRideableAndReachable(ksys::act::BaseProcLink* link);
+
 protected:
-    // static_param at offset 0x38
+    void calc_() override;
+
+private:
+    void changeToAnger();
+    inline void changeToHorseNotFound(ksys::act::ai::InlineParamPack* params = nullptr);
+    void changeToGoStraightOrHorseNotFound();
+    bool tryKeepGoingStraight();
+
     const int* mRepathTime_s{};
-    // static_param at offset 0x40
     const float* mSearchDist_s{};
-    // static_param at offset 0x48
     const float* mRideRadius_s{};
-    // static_param at offset 0x50
     const bool* mNoWeaponRiding_s{};
+    ksys::act::BaseProcLink mHorse;
+    sead::FixedRingBuffer<ksys::act::BaseProcLink, 8> mHorseLinks;
+    ksys::Timer mRepathTimer;
+    ksys::act::BaseProcLink mAngerTarget;
 };
+KSYS_CHECK_SIZE_NX150(EnemySearchHorse, 0x120);
+
+/// Selects a horse from the rider's sight sensor (0x71003ba1c4).
+bool findReachableRideableHorse(EnemySearchHorse* search, ksys::act::BaseProcLink* link);
 
 }  // namespace uking::ai

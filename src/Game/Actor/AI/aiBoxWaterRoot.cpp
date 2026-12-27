@@ -11,6 +11,7 @@
 #include "KingSystem/Physics/RigidBody/physRigidBodyBox.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyBoxWater.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyCylinderWater.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Physics/physMaterialMask.h"
 #include "aal/Shape.h"
 
@@ -33,9 +34,33 @@ f32 calcMaxY(const sead::Matrix34f& mtx, const sead::Vector3f& extents) {
 
 }  // namespace
 
+// NON_MATCHING: The body pointers and sound handle are cleared before the map parameter pointers.
 BoxWaterRoot::BoxWaterRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-BoxWaterRoot::~BoxWaterRoot() = default;
+BoxWaterRoot::~BoxWaterRoot() {
+    if (mWaterShape) {
+        mWaterShape->destroy();
+        mWaterShape = nullptr;
+    }
+    if (mWaterfallShape) {
+        mWaterfallShape->destroy();
+        mWaterfallShape = nullptr;
+    }
+
+    const auto destroy_body = [this](auto*& body) {
+        if (body) {
+            mActor->getPhysics()->destroyExtraRigidBody(body);
+            body = nullptr;
+        }
+    };
+    destroy_body(mWaterfallCylinder);
+    destroy_body(mWaterfallBox);
+    destroy_body(mWaterfallBoxSub);
+}
+
+void BoxWaterRoot::applyParams() {
+    updateWaterBodies();
+}
 
 bool BoxWaterRoot::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);

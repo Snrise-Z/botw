@@ -22,6 +22,8 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Whole, 0x70);
 
+    struct EyeSet;
+
     struct EyeBall {
         agl::utl::ParameterObj obj;
         agl::utl::Parameter<bool> isEyeBallCtrlInvalid;
@@ -32,8 +34,10 @@ public:
         agl::utl::Parameter<float> eyeMinRotPerFrame;
         agl::utl::Parameter<float> eyeMaxRotPerFrame;
         agl::utl::Parameter<int> eyeSetNum;
+        agl::utl::ParameterList eyeSetList;
+        sead::Buffer<EyeSet> eyeSets;
     };
-    KSYS_CHECK_SIZE_NX150(EyeBall, 0x138);
+    KSYS_CHECK_SIZE_NX150(EyeBall, 0x190);
 
     struct EyeSet {
         agl::utl::ParameterObj obj;
@@ -145,7 +149,7 @@ public:
     const Whole& getWhole() const { return mWhole; }
     const Spine& getSpine() const { return mSpine; }
     const EyeBall& getEyeBall() const { return mEyeBall; }
-    const sead::Buffer<EyeSet>& getEyeSets() const { return mEyeSets; }
+    const sead::Buffer<EyeSet>& getEyeSets() const { return mEyeBall.eyeSets; }
     const FootIkController& getFootIkController() const { return mFootIkController; }
     const sead::Buffer<BoneGroup>& getBoneGroups() const { return mBoneGroups; }
 
@@ -155,8 +159,6 @@ private:
     Whole mWhole;
     Spine mSpine;
     EyeBall mEyeBall;
-    agl::utl::ParameterList _650;
-    sead::Buffer<EyeSet> mEyeSets;
     FootIkController mFootIkController;
     agl::utl::ParameterList mBoneGroupsList;
     sead::Buffer<BoneGroup> mBoneGroups;

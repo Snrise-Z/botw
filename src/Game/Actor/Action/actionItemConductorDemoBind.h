@@ -35,6 +35,18 @@ protected:
     sead::SafeString mUniqueName_d{};
     // dynamic_param at offset 0x70
     sead::SafeString mNodeName_d{};
+
+private:
+    enum class BindTarget : s8 {
+        None = -1,
+        EventActor = 0,
+        Waist = 1,
+        Hand = 2,
+    };
+
+    // The most recent binding request, even if the target could not be acquired.
+    BindTarget mBindTarget = BindTarget::None;
 };
+KSYS_CHECK_SIZE_NX150(ItemConductorDemoBind, 0x88);
 
 }  // namespace uking::action

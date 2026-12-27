@@ -2,9 +2,12 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actNavSearchControl.h"
 #include "Game/Actor/actWeapon.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
@@ -22,7 +25,11 @@ void NavMoveTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void NavMoveTarget::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (mSearchControl) {
+        if (auto* nav = mSearchControl->getImpl())
+            nav->resetSearchResult();
+        mSearchControl->setState(-1);
+    }
 }
 
 void NavMoveTarget::loadParams_() {
@@ -296,6 +303,186 @@ void NavMoveTarget::calc_() {
 
         selectMoveChild();
     }
+}
+
+// NON_MATCHING: The state mask is computed after unlocking rather than before, and the goal
+// copy is stored before the control state and timer updates rather than after them.
+void NavMoveTarget::selectMoveChild() {
+    bool valid = false;
+    auto* nav = mActor->getNavMeshCharacter();
+    if (nav && (nav->getNavMeshInfo() & 0xffff) != 0x17) {
+        if (auto* character = mActor->getNavMeshCharacter()) {
+            sead::Vector3f pos;
+            auto result = character->queryNearestTraversablePosition(&pos, *getTargetPos(), 3.5f);
+            valid = result.isValid();
+        }
+    }
+    if (!valid) {
+        changeToLookAround();
+        return;
+    }
+
+    if (auto* character = mActor->getNavMeshCharacter()) {
+        const u8 state = character->getState() | 1;
+        if (state == 5)
+            character->setGoalPosFlag();
+    }
+
+    if (canReachTargetOnNavMeshMaybe()) {
+        if (isCurrentChild("直進")) {
+            auto* child = getCurrentChild();
+            if (!child->isFinished() && !child->isFailed()) {
+                mTimer.reset(*mRepathTime_s);
+                return;
+            }
+        }
+        changeToGoStraight();
+        return;
+    }
+
+    sead::Vector3f goal;
+    if (getFoundPathPos(&goal)) {
+        mSearchControl->setState(-1);
+        mTimer.reset(*mRepathTime_s);
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(goal, "TargetPos", -1);
+        changeChild("移動", &pack);
+        return;
+    }
+
+    mTimer.reset(*mRepathTime_s);
+    trySetGoalToClosestNavMeshPos();
+    if (isCurrentChild("直進") || isCurrentChild("移動")) {
+        if (!getCurrentChild()->isFailed())
+            return;
+    }
+    changeToLookAround();
+}
+
+inline bool NavMoveTarget::getFoundPathPos(sead::Vector3f* out) const {
+    if (mSearchControl->getState() != 1)
+        return false;
+    auto* nav = mActor->getNavMeshCharacter();
+    if (!nav)
+        return false;
+    const auto goal = nav->getSearchGoalPos();
+    if (goal.isNan())
+        return false;
+    nav = mActor->getNavMeshCharacter();
+    if (nav && nav->getSearchResultValue() >= *mTooFarDist_s)
+        return false;
+    *out = goal;
+    return true;
+}
+
+sead::Vector3f* NavMoveTarget::getTargetPos() {
+    return mTargetPos_d;
+}
+
+void NavMoveTarget::copyTargetPos(sead::Vector3f* out) {
+    if (out)
+        out->set(*mTargetPos_d);
+}
+
+bool NavMoveTarget::isChangeable() const {
+    return getCurrentChild()->isChangeable();
+}
+
+bool NavMoveTarget::isTargetReachable() {
+    const auto target = *getTargetPos();
+    auto* nav = mActor->getNavMeshCharacter();
+    const f32 radius = nav ? nav->getSearchRadius() * nav->getSearchRadiusScale() : 0.0f;
+    return act::checkNavMeshLineOfSightToTarget(mActor, &target, nullptr, -1, radius);
+}
+
+bool NavMoveTarget::canReachTargetOnNavMeshMaybe() {
+    const auto target = *getTargetPos();
+    auto* nav = mActor->getNavMeshCharacter();
+    const f32 radius = nav ? nav->getSearchRadius() * nav->getSearchRadiusScale() : 0.0f;
+    return act::checkNavMeshLineOfSightFromActorToTargetWithRadius(mActor, &target, nullptr, radius,
+                                                                   10.0f);
+}
+
+bool NavMoveTarget::isTargetStillValid() {
+    auto* actor = mActor;
+    if (!actor)
+        return false;
+    if (!hasEnemyTarget(actor))
+        return true;
+    if (ksys::act::isEnemyProfile(actor))
+        return act::isEnemyInCombatStateMaybe(actor, false);
+
+    sead::Vector3f pos, forward;
+    actor->getMtx().getTranslation(pos);
+    const f32 range = *mReachTargetArea_s + act::getWeaponAttackRange(actor, *mWeaponIdx_s) + 3.0f;
+    actor->getMtx().getBase(forward, 2);
+    return act::isPosInConeAndUnobstructed(*getEnemyTargetAttentionPos(actor), pos, forward, range,
+                                           -0.6f, 0.6f, sead::Mathf::pi(), sead::Mathf::maxNumber(),
+                                           0.0f);
+}
+
+// NON_MATCHING: The compiler subtracts the X coordinates before fetching the Z coordinates,
+// and assigns different registers to the horizontal components across normalization.
+bool NavMoveTarget::trySetGoalToClosestNavMeshPos() {
+    sead::Vector3f goal;
+    const auto target = *getTargetPos();
+    auto* nav = mActor->getNavMeshCharacter();
+    if (!nav)
+        return false;
+    {
+        auto result = nav->queryNearestPosition(&goal, target, 3.0f);
+        if (!result.isValid())
+            return false;
+    }
+
+    // When the target is off the mesh, move the goal another unit away from the edge.
+    sead::Vector3f dir;
+    dir.setSub(goal, *mTargetPos_d);
+    if (sead::Vector2f(dir.x, dir.z).length() >= 0.5f) {
+        dir.y = 0.0f;
+        dir.normalize();
+        goal += dir;
+    }
+    auto* control = mSearchControl;
+    if (auto* impl = control->getImpl()) {
+        impl->setGoalPos(goal);
+        control->setState(0);
+    }
+    return true;
+}
+
+void NavMoveTarget::changeToLookAround() {
+    resetVibrateCheckers();
+    const auto target = *getTargetPos();
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target, "TargetPos", -1);
+    changeChild("見まわす", &pack);
+}
+
+void NavMoveTarget::changeToGoStraight() {
+    mSearchControl->setState(-1);
+    if (auto* nav = mSearchControl->getImpl())
+        nav->resetSearchResult();
+    mTimer.reset(*mRepathTime_s);
+    const auto target = *getTargetPos();
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target, "TargetPos", -1);
+    changeChild("直進", &pack);
+}
+
+void NavMoveTarget::changeToJumpChild() {
+    resetVibrateCheckers();
+    mSearchControl->clearJumpState();
+    const auto pos = mActor->getMtx().getTranslation();
+    auto target = mSearchControl->getGoalPos();
+    target -= pos;
+    target.y = 0.0f;
+    target.normalize();
+    target *= 3.0f;
+    target += mSearchControl->getGoalPos();
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target, "TargetPos", -1);
+    changeChild("ジャンプ", &pack);
 }
 
 }  // namespace uking::ai

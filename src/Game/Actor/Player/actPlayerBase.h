@@ -382,7 +382,7 @@ public:
     virtual bool isSquatting();                                                      // 0x638
     virtual bool isInAir();                                                          // 0x640
     virtual void isCaught();                                                         // 0x648
-    virtual void isSubjectiveView();                                                 // 0x650
+    virtual bool isSubjectiveView();                                                 // 0x650
     virtual void isGrabPouchUpperASActive();                                         // 0x658
     virtual void isDyingOrRespawning();                                              // 0x660
     virtual void isBlownOffOrDying();                                                // 0x668
@@ -535,7 +535,8 @@ public:
     virtual bool isSuperJumpChargedMaybe();             // 0xae0
     virtual sead::Vector3f& getPlayerPosForPostCalc();  // 0xae8
     virtual f32 getNoDeathDamage();                     // 0xaf0
-    virtual sead::Vector3f& getSpAttackTarget();        // 0xaf8
+    /// Link to the player's current special attack target.
+    virtual ksys::act::BaseProcLink& getSpAttackTarget();  // 0xaf8
     /// Returns the position of the current special attack target.
     virtual bool getAttentionTargetPosMaybe(sead::Vector3f* out);  // 0xb00
     /// Returns whether a chemical value of the player is positive.
@@ -551,6 +552,9 @@ public:
     virtual f32 getWaterFallEndDistance();  // 0xb40
     virtual bool hasFairy();                // 0xb48
 
+    /// Returns the special attack target, or the dummy link if the accessor has no player.
+    static const ksys::act::BaseProcLink&
+    getSpAttackTarget(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns the player position used as the origin for the Magnesis rune.
     static const sead::Vector3f&
     getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);

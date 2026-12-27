@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isOnImpassableGround() const override;
+    bool canReachPos(const sead::Vector3f* pos, bool include_weapon_range) const override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

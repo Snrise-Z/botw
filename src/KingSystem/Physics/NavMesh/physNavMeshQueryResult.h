@@ -1,23 +1,35 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "KingSystem/Physics/NavMesh/physHavokAI.h"
 #include "KingSystem/Utils/Types.h"
+
+class hkaiStreamingCollection;
 
 namespace ksys::phys {
 
-/// The asynchronous result of a nav mesh query. The queries themselves are still undecompiled, so
-/// only the interface used by callers is modelled.
+/// A face in a streaming collection. When the face outlives a query it holds a reference to
+/// the world's step event; faces passed directly to callbacks need not hold one.
 class NavMeshQueryResult {
 public:
-    /// Returns whether the query completed and produced a result.
+    NavMeshQueryResult();  // 0x7100f7e9f0
+    NavMeshQueryResult(const NavMeshQueryResult&) = delete;
+    /// Releases the old event reference before acquiring the source's (0x7100f7ea64).
+    NavMeshQueryResult& operator=(const NavMeshQueryResult& other);
+    ~NavMeshQueryResult();  // 0x7100f7eb14
+
+    /// Returns whether both the collection and the packed face key are valid.
     bool isValid() const;
-    ~NavMeshQueryResult();
+
+    /// A step event protects the lifetime of a face, but is not part of its identity.
+    bool operator==(const NavMeshQueryResult& other) const {
+        return mCollection == other.mCollection && mFaceKey == other.mFaceKey;
+    }
 
 private:
-    void* _0{};   // 0x0
-    s32 _8;       // 0x8
-    u8 _c[0x4];   // 0xc
-    void* _10{};  // 0x10
+    hkaiStreamingCollection* mCollection;
+    u32 mFaceKey;
+    HavokAI::StepEvent* mStepEvent;
 };
 KSYS_CHECK_SIZE_NX150(NavMeshQueryResult, 0x18);
 

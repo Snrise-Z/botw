@@ -13,7 +13,7 @@ bool AscendingCurrentFixedSize::init_(sead::Heap* heap) {
         return false;
 
     if (*mDisableInDemo_s)
-        mDisableInDemo = true;
+        mWindBox.setDisableInDemo(true);
 
     return true;
 }

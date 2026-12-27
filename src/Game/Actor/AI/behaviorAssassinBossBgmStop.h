@@ -9,6 +9,7 @@ class AssassinBossBgmStop : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(AssassinBossBgmStop, ksys::act::ai::Behavior)
 public:
     explicit AssassinBossBgmStop(const InitArg& arg);
+    ~AssassinBossBgmStop() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

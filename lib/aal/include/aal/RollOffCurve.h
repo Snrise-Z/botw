@@ -52,6 +52,15 @@ public:
     bool isIncreaseMode() const { return mIncreaseMode; }
 
 private:
+    void setStartValue_(f32 value) {
+        if (value >= 0.0f && value <= 1.0f)
+            mStartValue = value;
+    }
+    void setCullingStartDistance_(f32 distance) {
+        if (distance >= 0.0f)
+            mCullingStartDistance = distance;
+    }
+
     IRollOffCurveStrategy* mStrategy;  // 0x68
     f32 mRefDistance;                  // 0x70
     f32 mMaxDistance;                  // 0x74

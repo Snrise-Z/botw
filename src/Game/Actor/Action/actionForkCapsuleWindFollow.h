@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/World/worldWindCapsule.h"
 
 namespace uking::action {
 
@@ -13,6 +14,8 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    bool hasUpdateForPreDeleteCb() override;
+    bool updateForPreDelete() override;
     void loadParams_() override;
 
 protected:
@@ -26,6 +29,11 @@ protected:
     const float* mLength_s{};
     // static_param at offset 0x38
     const sead::Vector3f* mDir_s{};
+
+private:
+    ksys::world::WindCapsule mWindCapsule;
+    sead::Matrix33f mWindRotation;
 };
+KSYS_CHECK_SIZE_NX150(ForkCapsuleWindFollow, 0xf0);
 
 }  // namespace uking::action

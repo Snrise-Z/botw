@@ -33,6 +33,7 @@ class DamageCallback;
 namespace ai {
 class ActionBase;
 class Ai;
+struct InlineParamPack;
 }  // namespace ai
 }  // namespace ksys::act
 
@@ -178,6 +179,9 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 /// The body (0x71005daa70) has not been decompiled yet; only its signature is known.
 bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Checks a combat actor's watchman equipment (0x71005d9e68).
+bool combatActorHasWatchmanEquipWeapon(ksys::act::Actor* actor);
+
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
 
@@ -214,9 +218,15 @@ bool checkHoldTimeOver(SiteBossShootNormalArrowRoot* root, bool);
 /// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
 uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
 
+/// Sets the NPC's threat reaction flag, tested by NPCRoot (0x71005d7518).
+void setNpcThreatReactionEnabledMaybe(ksys::act::Actor* actor, bool enabled);
+
 /// Returns whether the NPC referenced by @a link has the NPC flag bit 2000 set.
 /// The body (0x71005d777c) has not been decompiled yet; only its signature is known.
 bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
+
+/// Adds the player's position, or zero if no player is linked. Returns whether a player was linked.
+bool addPlayerPosToParamPack(ksys::act::ai::InlineParamPack* pack, const char* key);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
@@ -263,10 +273,8 @@ ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
 /// The body (0x71005e2bcc) has not been decompiled yet; only its signature is known.
 uking::act::NavSearchControl* getEnemyNavSearchControl(ksys::act::Actor* actor);
 
-/// Requests the nav search control of @a actor, creating it if it is an enemy and it does not
-/// exist yet.
-/// The body (0x71005e2c58) has not been decompiled yet; only its signature is known.
-uking::act::NavSearchControl* requestEnemyNavSearchControl(ksys::act::Actor* actor);
+/// Sets the navigation search request flag if @a actor is an enemy (0x71005e2c58).
+void requestEnemyNavSearchControl(ksys::act::Actor* actor);
 
 /// Returns the position of the actor's current enemy target that the actor should pay attention
 /// to, or the zero vector if there is no target.
@@ -327,6 +335,15 @@ bool shouldAvoidTargetPlayerMaybe(bool* should_avoid, ksys::act::Actor* actor, f
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
+/// Sets the battle look-at target and updates the two spine tracking flags.
+void setBoneControlLookAtPosWithFlags(ksys::act::Actor* actor, const sead::Vector3f& pos, bool,
+                                      bool);
+void clearBoneControlLookAtPosFlag10Maybe(ksys::act::Actor* actor);
+
+/// When requested, compensate the current neck angle for the change in offset.
+void setBoneControlOffsetAngleLR(ksys::act::Actor* actor, f32 angle, bool compensate);
+void setBoneControlOffsetAngleUD(ksys::act::Actor* actor, f32 angle, bool compensate);
+
 /// Makes the actor look at the given world-space position, applying the look-at offset.
 void setBoneControlLookAtPosWithOffset(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
@@ -338,11 +355,17 @@ void setBoneControlNeckOnlyLookAtPosWithOffsetMaybe(ksys::act::Actor* actor,
 /// Stops the actor from looking at a target.
 void clearBoneControlLookAt(ksys::act::Actor* actor);
 
+/// Pauses spine and eye tracking (0x71005db41c).
+void pauseActorBoneControl(ksys::act::Actor* actor);
+
 /// Restores the actor's bone control after the look-at target has been cleared.
 void resumeActorBoneControl(ksys::act::Actor* actor);
 
 /// Stops the actor's neck (without rotating the body) from looking at a target.
 void clearBoneControlNeckOnlyLookAtMaybe(ksys::act::Actor* actor);
+
+/// Changes the keyframed state of the named ragdoll bone, if present.
+void setRagdollBoneKeyframed(ksys::act::Actor* actor, const sead::SafeString& name, bool keyframed);
 
 /// Sends a broadcast message to the actor linked to the given tracked link.
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
@@ -358,10 +381,16 @@ void sendMessageToLinkedActorsByName(ksys::act::Actor* actor, uking::act::Messag
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
                     const sead::Matrix34f* mtx, const sead::Vector3f* pos);
 
+/// Returns the first slot containing a shield, or -1 if none does (0x71005db96c).
+s32 findShieldSlotIndex(ksys::act::Actor* actor);
+
 /// Returns the weapon type id of the weapon the actor has equipped in slot @a slot, or -1 if
 /// there is none.
 /// The body (0x71005dbb60) has not been decompiled yet; only its signature is known.
 s32 getEquippedWeaponTypeBySlot(ksys::act::Actor* actor, s32 slot);
+
+/// Tests the weapon slot's active flag on combat actors and NPCs (0x71005db7e4).
+bool isWeaponHolsteredMaybe(ksys::act::Actor* actor, s32 slot);
 
 /// Deregisters @a callback from @a actor's damage manager if it is still registered.
 /// @return whether the callback was registered and got removed.
@@ -487,6 +516,9 @@ bool checkASAttackEventActiveAny(ksys::act::Actor* actor, const sead::SafeString
 /// Writes the first comma-separated token of @a in to @a out.
 /// @return whether a token was written.
 bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::SafeString& in);
+
+/// Writes the second comma-separated token of @a in to @a out if present.
+bool getSecondCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::SafeString& in);
 
 /// Returns whether the hold attack AS event @a event_id is active for @a actor and stores the
 /// active attack state name on @a as_name. The event is looked up on the sequence at
@@ -780,6 +812,9 @@ ksys::act::WeaponBase* getEquippedWeaponChecked(ksys::act::Actor* actor, s32 ind
 /// The body (0x71005d85c8) has not been decompiled yet; only its signature is known.
 bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index,
                            bool spins, bool from_hand, void* drop_params, bool flag);
+
+/// Disables all attention clients, then enables LockOn and AutoAim (0x71005dd2e8).
+void enableOnlyLockOnAndAutoAimAttClients(ksys::act::Actor* actor);
 
 /// Enables or disables the chemical power of @a actor, resetting its voltage when disabling.
 /// The body (0x71005dd34c) has not been decompiled yet; only its signature is known.

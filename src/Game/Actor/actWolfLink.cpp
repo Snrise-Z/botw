@@ -780,7 +780,7 @@ void WolfLink::updateRestrictedTargets() {
             case 3:
                 target.mTimer.update();
                 if (target.mTimer.value <= sead::Mathf::epsilon()) {
-                    if (!accessor.getRideable() && accessor.getProfile() == "Guardian") {
+                    if (!accessor.getNavMeshCharacter() && accessor.getProfile() == "Guardian") {
                         remove = true;
                     } else {
                         const sead::Vector3f pos = accessor.getActorMtx().getTranslation();

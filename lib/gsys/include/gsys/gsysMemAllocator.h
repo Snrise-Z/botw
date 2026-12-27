@@ -11,6 +11,8 @@ namespace gsys {
 /// A small wrapper around a sead::Heap that invalidates itself when an allocation fails.
 class MemAllocator {
 public:
+    explicit MemAllocator(sead::Heap* heap) : mHeap(heap) {}
+
     void* tryAlloc(size_t size, u32 alignment);
 
 private:

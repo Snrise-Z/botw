@@ -7,7 +7,6 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Physics/NavMesh/physHavokAI.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
-#include "KingSystem/Physics/NavMesh/physNavMeshQueryRequest.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshQueryRequestPool.h"
 #include "KingSystem/Physics/NavMesh/physSafePosNavMeshQuery.h"
 
@@ -22,9 +21,7 @@ bool HorseMoveToSafePos::init_(sead::Heap* heap) {
 }
 
 // NON_MATCHING: clang merges the *mSetEndIfCurrentFaceIsSafe_s and the nav-mesh-type guards into
-// a single comparison, and schedules the stores that initialise the inlined safe-position query
-// in a different order (resetting the query's two state bytes with two byte stores instead of
-// one); the logic and the constructed object are identical.
+// a conditional comparison.
 void HorseMoveToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
     AnimalMoveGuidedBase::enter_(params);
 
@@ -64,7 +61,7 @@ void HorseMoveToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     auto* query = new (buffer) ksys::phys::SafePosNavMeshQuery(nav_mesh);
-    nav_mesh->mQueryRequest = reinterpret_cast<ksys::phys::NavMeshQueryRequest*>(query);
+    nav_mesh->mQueryRequest = query;
     query->mAreaThreshold = *mAreaThreshold_s;
     query->mRadius = *mSearchRadius_s;
     nav_mesh->submitQuery();
@@ -81,8 +78,7 @@ void HorseMoveToSafePos::leave_() {
     }
 
     if (mQuery) {
-        ksys::phys::HavokAI::instance()->destroyQuery(
-            reinterpret_cast<ksys::phys::NavMeshQueryRequest*>(mQuery));
+        ksys::phys::HavokAI::instance()->destroyQuery(mQuery);
         mQuery = nullptr;
     }
 }
@@ -111,10 +107,9 @@ void HorseMoveToSafePos::calc_() {
             if (!mQuery)
                 return AnimalMoveGuidedBase::calc_();
 
-            if (mQuery->mState == 2) {
+            if (mQuery->isFinished()) {
                 nav_mesh->setGoalPos(mQuery->mPosition);
-                ksys::phys::HavokAI::instance()->destroyQuery(
-                    reinterpret_cast<ksys::phys::NavMeshQueryRequest*>(mQuery));
+                ksys::phys::HavokAI::instance()->destroyQuery(mQuery);
                 mQuery = nullptr;
             }
         }

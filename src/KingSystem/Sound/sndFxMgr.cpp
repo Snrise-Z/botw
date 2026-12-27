@@ -3,11 +3,21 @@
 #include <basis/seadNew.h>
 #include <heap/seadExpHeap.h>
 #include <prim/seadSafeString.h>
+#include <resource/seadResource.h>
+#include "KingSystem/Resource/resResourceMgrTask.h"
 #include "aal/AuxBusMgr.h"
 #include "aal/FxDelayInitializeArg.h"
 #include "aal/FxReverbI3DL2InitializeArg.h"
 
 namespace ksys::snd {
+
+namespace {
+
+const sead::SafeString cFxDirectory("Sound/Settings/Fx");
+const sead::SafeString cEnvFxDirectory("EnvFx");
+const sead::SafeString cEnvFxPresets[] = {"MainField", "CDungeon"};
+
+}  // namespace
 
 // NON_MATCHING: clang schedules the zero stores for the parameter block in a different order.
 FxMgr::FxMgr()
@@ -77,10 +87,10 @@ void FxMgr::init(sead::Heap* heap) {
     mReverb1 = new (heap, 8) aal::FxReverbI3DL2;
 
     aal::FxReverbI3DL2InitializeArg reverb_arg;
-    reverb_arg.mValue = 0.05f;
-    reverb_arg.mReflectionsDelay = 0.01f;
-    reverb_arg.mDiffusionPercent = 70.0f;
-    reverb_arg.mDecayTime = 0.11f;
+    reverb_arg.mMaxDelay = 0.05f;
+    reverb_arg.mMaxReverbDelay = 0.01f;
+    reverb_arg.mMinDiffusionPercent = 70.0f;
+    reverb_arg.mMaxEarlyReflectionDelay = 0.11f;
 
     sead::SafeString name("MainField");
     auto* tmp = findResourceLoadTmp(name);
@@ -95,7 +105,7 @@ void FxMgr::init(sead::Heap* heap) {
     mDelay1 = new (heap, 8) aal::FxDelay;
 
     aal::FxDelayInitializeArg delay_arg;
-    delay_arg.mValue = 0.2f;
+    delay_arg.mMaxDelay = 0.2f;
 
     mDelayParamSetter.setDelay(0.1f);
     mDelayParamSetter.setFeedback(0.6f);
@@ -120,6 +130,39 @@ void FxMgr::init(sead::Heap* heap) {
     mIsAocField = 0;
     mFinalTrialFlags = 0;
     mIsCDungeon = 0;
+}
+
+// NON_MATCHING: The two preset names have different relative addresses because the original
+// translation unit also stores the environment reverb overrides before them.
+void FxMgr::loadFxPresets(sead::Heap* heap) {
+    for (const auto& name : cEnvFxPresets) {
+        auto* preset = mResourceLoadTmpList.emplaceBack();
+        preset->mName = name;
+        loadFxPreset(preset, heap);
+    }
+}
+
+// NON_MATCHING: The directory strings have different relative addresses and clang schedules the
+// initial null terminator store for the path buffer differently.
+bool FxMgr::loadFxPreset(FxMgrResourceLoadTmp* preset, sead::Heap* heap) {
+    sead::FixedSafeString<256> path;
+    path.format("%s/%s/%s.fxparam", cFxDirectory.cstr(), cEnvFxDirectory.cstr(),
+                preset->mName.cstr());
+    auto* resource = loadFxResource(path, heap);
+    if (!resource)
+        return false;
+
+    preset->mParamSetter.setupByResource(resource->getRawData(), resource->getRawSize(), heap);
+    res::ResourceMgrTask::instance()->unloadSeadResource(resource);
+    return true;
+}
+
+sead::DirectResource* FxMgr::loadFxResource(const sead::SafeString& path, sead::Heap* heap) {
+    res::ResourceMgrTask::DirectLoadArg arg{};
+    arg.req.mPath = path;
+    arg.req.mLoadDataAlignment = 4;
+    arg.heap = heap;
+    return sead::DynamicCast<sead::DirectResource>(res::ResourceMgrTask::instance()->load(arg));
 }
 
 }  // namespace ksys::snd

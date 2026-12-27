@@ -1,5 +1,6 @@
 #pragma once
 
+#include <xlink2/xlink2HandleSLink.h>
 #include "Game/Actor/Camera/actCameraAccessor.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -30,14 +31,12 @@ protected:
     virtual void updateCameraUpVector();
     virtual void updateFramesSinceEvent();
 
-    // 0x30
-    u64 _30{};
-    // 0x38
-    u32 _38{};
-    // static_param at offset 0x40
+    void emitMoveBackSLink(f32 direction_dot);
+    void fadeMoveBackSLink();
+
+    xlink2::HandleSLink mMoveBackSound;
     const bool* mBowFlag_s{};
-    // 0x48
-    u8 _48{};
+    u8 mSoundFlags{};
 };
 
 }  // namespace uking::action

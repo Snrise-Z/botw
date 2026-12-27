@@ -342,7 +342,7 @@ f32 RideableBase::ASController::getGearSlotFrameRate() {
 // priority sign-extended in a different register. The control flow, the calls and the resulting
 // state are identical.
 bool RideableBase::ASController::requestAS(const sead::SafeString& name, bool flag) {
-    const bool is_gear_top = name == cASNameRideableGearTop;
+    const bool is_gear_top = name == cASNameRideableCourbette;
 
     if (name == cASNameRideableWait) {
         clearRequestedAS(false);

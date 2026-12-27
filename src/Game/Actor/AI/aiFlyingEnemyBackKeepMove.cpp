@@ -23,4 +23,8 @@ void FlyingEnemyBackKeepMove::loadParams_() {
     FlyingEnemyDistanceKeepMove::loadParams_();
 }
 
+void FlyingEnemyBackKeepMove::getKeepDir(sead::Vector3f* dir) {
+    *dir = -sead::Vector3f::ez;
+}
+
 }  // namespace uking::ai

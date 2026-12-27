@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionLynelAttackASPlay.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/System/VFR.h"
+
 namespace uking::action {
 
 LynelAttackASPlay::LynelAttackASPlay(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -39,6 +42,22 @@ void LynelAttackASPlay::loadParams_() {
 
 void LynelAttackASPlay::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void LynelAttackASPlay::clampSpeedByNavMeshLOS(f32* speed, const sead::Vector3f& pos) const {
+    if (*speed <= 0.0f || !*mIsCheckNavMesh_s)
+        return;
+
+    auto dir = *mTargetPos_d - pos;
+    dir.y = 0.0f;
+    const f32 length = dir.normalize();
+    sead::Vector3f hit_pos;
+    if (!act::checkNavMeshLineOfSightFromPosAlongDir2Maybe(length, -1.0f, -1.0f, -1.0f, mActor, pos,
+                                                           dir, &hit_pos, -1)) {
+        const f32 distance = sead::Mathf::max(0.0f, (hit_pos - pos).dot(dir));
+        const f32 max_speed = distance / ksys::VFR::instance()->getDeltaFrame();
+        *speed = *speed > max_speed ? max_speed : *speed;
+    }
 }
 
 }  // namespace uking::action

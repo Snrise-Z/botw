@@ -18,9 +18,6 @@ void SceneSoundCtrlAction::loadParams_() {
     getDynamicParam(&mSeCtrlType_d, "SeCtrlType");
 }
 
-// NON_MATCHING: the original assigns each BGM control type constant in the entry block of the
-// inlined string comparison loop, whereas our build materialises it in a shared successor block;
-// this only changes instruction scheduling and the resulting value register assignment.
 bool SceneSoundCtrlAction::oneShot_() {
     BgmCtrlType bgmCtrlType = BgmCtrlType::None;
     if (mBgmCtrlType_d == "Start")

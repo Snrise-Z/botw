@@ -8,7 +8,9 @@ namespace ksys::as {
 class StringSelector : public Selector {
     SEAD_RTTI_OVERRIDE(StringSelector, Selector)
 public:
-    StringSelector();
+    StringSelector(const InitArg& arg, s32 index, res::ASResource* resource);
+
+    static StringSelector* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
     /// Looks the string returned by getValue() up in the resource.
     s32 select() override;

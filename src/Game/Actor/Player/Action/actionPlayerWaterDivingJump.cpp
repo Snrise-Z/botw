@@ -1,41 +1,11 @@
 #include "Game/Actor/Player/Action/actionPlayerWaterDivingJump.h"
 
-#include <math/seadMathCalcCommon.h>
-
 #include "Game/Actor/Player/actPlayer.h"
+#include "Game/Actor/Player/actYawIdx.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
-
-namespace {
-
-/// Builds the same rotation matrix as sead::Matrix33f::makeRIdx. makeRIdx cannot be instantiated
-/// with this toolchain because it default-initialises const sine/cosine arrays, so the rotation is
-/// built from the fixed-point angle table directly.
-__attribute__((always_inline)) inline void makeRotationIdx(sead::Matrix33f& m, u32 xr, u32 yr,
-                                                           u32 zr) {
-    f32 sin_x, cos_x;
-    f32 sin_y, cos_y;
-    f32 sin_z, cos_z;
-    sead::Mathf::sinCosIdx(&sin_x, &cos_x, xr);
-    sead::Mathf::sinCosIdx(&sin_y, &cos_y, yr);
-    sead::Mathf::sinCosIdx(&sin_z, &cos_z, zr);
-
-    m.m[0][0] = cos_y * cos_z;
-    m.m[1][0] = cos_y * sin_z;
-    m.m[2][0] = -sin_y;
-
-    m.m[0][1] = sin_x * sin_y * cos_z - cos_x * sin_z;
-    m.m[1][1] = sin_x * sin_y * sin_z + cos_x * cos_z;
-    m.m[2][1] = sin_x * cos_y;
-
-    m.m[0][2] = cos_x * cos_z * sin_y + sin_x * sin_z;
-    m.m[1][2] = cos_x * sin_z * sin_y - sin_x * cos_z;
-    m.m[2][2] = cos_x * cos_y;
-}
-
-}  // namespace
 
 PlayerWaterDivingJump::PlayerWaterDivingJump(const InitArg& arg) : PlayerAction(arg) {}
 
@@ -56,9 +26,9 @@ void PlayerWaterDivingJump::enter_(ksys::act::ai::InlineParamPack* params) {
     static_cast<uking::act::Player*>(mActor)->mStateFlags |= 0x2000;
     static_cast<uking::act::Player*>(mActor)->mPlayerFlags4 |= 0x20000;
 
-    makeRotationIdx(static_cast<uking::act::Player*>(mActor)->mYawMtx, 0,
-                    static_cast<uking::act::Player*>(mActor)->mFacingYawIdx, 0);
-    makeRotationIdx(static_cast<uking::act::Player*>(mActor)->mBasisRot, 0, 0, 0);
+    act::makeYawMatrix(static_cast<act::Player*>(mActor)->mYawMtx,
+                       static_cast<act::Player*>(mActor)->mFacingYawIdx);
+    act::makeYawMatrix(static_cast<act::Player*>(mActor)->mBasisRot, 0);
 
     if (static_cast<uking::act::Player*>(mActor)->getASList()->getCurrentASName(0, 0) != "Jump") {
         auto* player = static_cast<uking::act::Player*>(mActor);

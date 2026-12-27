@@ -2,8 +2,12 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadPtrArray.h>
 #include <hostio/seadHostIONode.h>
 #include <mc/seadJob.h>
+#include <mc/seadJobQueue.h>
+#include <prim/seadBitFlag.h>
+#include <thread/seadCriticalSection.h>
 #include <utility/aglAtomicPtrArray.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -30,17 +34,23 @@ public:
         void invoke() override;
 
     private:
-        ModelJobQueue* mQueue;  // 0x18
-        s32 mType;              // 0x20
-        s32 mPhase;             // 0x24
-        s32 mBeginIndex;        // 0x28
-        s32 mEndIndex;          // 0x2c
+        friend class ModelJobQueue;
+
+        ModelJobQueue* mQueue = nullptr;
+        s32 mType;
+        s32 mPhase = -1;
+        s32 mBeginIndex = 0;
+        s32 mEndIndex = 0;
     };
     KSYS_CHECK_SIZE_NX150(Job, 0x30);
 
-    void initialize(ModelScene* scene, u32 num_views, int a, int b, int c, int d, sead::Heap* heap,
-                    sead::Heap* heap2);
-    void update();
+    ModelJobQueue();
+    virtual ~ModelJobQueue();
+
+    void initialize(ModelScene* scene, u32 queue_mask, int model_capacity, int unit_capacity,
+                    int render_unit_capacity, int num_views, sead::Heap* heap,
+                    sead::Heap* debug_heap);
+    void updateModel(bool swap_buffers, sead::WorkerMgr* worker);
 
     /// Updates the model units of every queued model.
     void updateModelUnit(sead::WorkerMgr* worker);
@@ -51,9 +61,9 @@ public:
     void unbind(Model* model);
     void clear();
     void swapDrawList();
-    void changeRequestFlag(bool a, bool b, bool c);
-    void calc(bool param);
-    void calcViewData(const ModelScene& scene, const ModelSceneContext& context);
+    void changeRequestFlag(bool update, bool draw, bool set);
+    void calc(bool cull_frustum);
+    s32 calcViewData(const ModelScene& scene, const ModelSceneContext& context);
 
     /// Returns the bits of the passed textures of the given view render index that the scene's
     /// configuration enables.
@@ -63,15 +73,29 @@ public:
     void invoke_(s32 type, s32 phase, s32 begin_index, s32 end_index);
 
 private:
+    friend class Model;
     friend class ModelScene;
 
-    u8 _8[0xe0 - 0x8];  // 0x08
-    /// Models that requested a draw, in request order; Model::requestDraw appends to it.
-    agl::utl::AtomicPtrArray<Model> mRequestModels;  // 0xe0
-    u8 _f0[0xf8 - 0xf0];                             // 0xf0
-    /// The per-view culling data that calcViewData() fills for the scene's views.
-    sead::Buffer<ModelViewData> mViewData;  // 0xf8
-    u8 _108[0x170 - 0x108];                 // 0x108
+    static constexpr int cNumPhases = 3;
+
+    void pushBackToJobQueue_(sead::WorkerMgr* worker, u32 core_mask, int type, int count,
+                             int granularity);
+
+    sead::FixedSizeJQ mJobQueue;
+    s32 mJobCount = 0;
+    sead::Buffer<Job> mJobs;
+    u16 mModelGranularity = 4;
+    u16 mUnitGranularity = 4;
+    u16 mMaxJobGroups;
+    /// Bit 7 enables a per-request traversal after sorting the models.
+    sead::BitFlag32 mRequestFlags;
+    sead::PtrArray<Model> mModels;
+    /// Models that requested a draw; Model::requestDraw appends to it.
+    agl::utl::AtomicPtrArray<Model> mRequestModels;
+    ModelScene* mScene;
+    sead::Buffer<ModelViewData> mViewData;
+    u8 _108[0x130 - 0x108];
+    sead::CriticalSection mModelListCS;
 };
 KSYS_CHECK_SIZE_NX150(ModelJobQueue, 0x170);
 

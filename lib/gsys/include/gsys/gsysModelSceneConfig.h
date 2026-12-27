@@ -121,6 +121,8 @@ public:
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
     /// Returns true if the Hi-Z buffer is expanded for the scene.
     bool isHizExpandEnable() const { return mHizExpandEnable.ref(); }
+    /// Use the current depth buffer for bloom after the translucent depth pass.
+    bool isBloomCorrectDepth() const { return mBloomCorrectDepth.ref(); }
     /// Returns true if the normalized linear depth buffers are allocated for the scene.
     bool isNldEnable() const { return mNldEnable.ref(); }
     /// Returns true if the G-Buffer depth buffer is allocated for the scene.

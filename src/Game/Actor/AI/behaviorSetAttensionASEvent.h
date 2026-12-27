@@ -9,6 +9,7 @@ class SetAttensionASEvent : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetAttensionASEvent, ksys::act::ai::Behavior)
 public:
     explicit SetAttensionASEvent(const InitArg& arg);
+    ~SetAttensionASEvent() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x28 */ sead::SafeString mAttKey;
+    /* 0x38 */ bool mEnabled{};
 };
 KSYS_CHECK_SIZE_NX150(SetAttensionASEvent, 0x40);
 

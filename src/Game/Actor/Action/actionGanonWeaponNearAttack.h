@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -10,6 +11,7 @@ public:
     explicit GanonWeaponNearAttack(const InitArg& arg);
     ~GanonWeaponNearAttack() override;
 
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -48,6 +50,18 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x98
     sead::Vector3f* mTargetPos_d{};
+
+    /* 0xa0 */ bool mBeforeAttackStart{};
+    /* 0xa1 */ bool mAttackHit{};
+    /* 0xa2 */ bool mCancelRequested{};
+    /* 0xa3 */ bool mLookAtHoldStarted{};
+
+private:
+    s32 getAttackWeaponIndex(const sead::SafeString& as_name) const;
+    void onAttackStart(const sead::SafeString& as_name);
+    void onAttackEnd(const sead::SafeString& as_name);
+    void clearLookAt();
 };
+KSYS_CHECK_SIZE_NX150(GanonWeaponNearAttack, 0xa8);
 
 }  // namespace uking::action

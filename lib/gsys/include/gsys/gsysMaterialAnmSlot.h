@@ -14,21 +14,25 @@ namespace gsys {
 /// A slot in which a material animation can be played.
 class MaterialAnmSlot {
 public:
+    enum Flag : u16 {
+        NeedsBind = 1 << 0,
+        MultipleBindings = 1 << 1,
+    };
+
     /// A slot that is not bound to an animation yet.
-    MaterialAnmSlot() {
-        mKey.reset();
-        mBuffer = nullptr;
-        mAnimObj = nullptr;
-        mState = 0xffff;
-    }
+    MaterialAnmSlot() { mKey.reset(); }
+
+    bool isBound() const { return int(mKey.getType()) != -1 && mKey.getIndex() != -1; }
 
     AnimationAccessKey<MaterialAnmType> mKey;  // 0x00
     u32 _04;                                   // 0x04
     /// Scratch memory the animation object was built in; null for the slots that were not bound.
-    void* mBuffer;                 // 0x08
-    nn::g3d::AnimObj* mAnimObj;    // 0x10
-    u32 mState;                    // 0x18
-    sead::PtrArray<void*> mBinds;  // 0x20
+    void* mBuffer = nullptr;
+    nn::g3d::AnimObj* mAnimObj = nullptr;
+    s16 mModelUnitIndex = -1;
+    u16 mFlags = 0;
+    /// Includes this slot and the extra slots bound to the same animation on other units.
+    sead::PtrArray<MaterialAnmSlot> mBinds;
 };
 KSYS_CHECK_SIZE_NX150(MaterialAnmSlot, 0x30);
 

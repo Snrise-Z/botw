@@ -70,11 +70,10 @@ protected:
     // The remaining fields are not modelled yet.
     u8 _98[0x168];  // 0x98
 
-    /// Difference between the actor's Y position this frame and the previous frame. Negative while
-    /// the actor is falling.
-    f32 mFallDeltaY;  // 0x200
-
-    u8 _204[4];  // 0x204
+    /// Initial airborne height minus current height: positive on a drop, negative on a rise.
+    /* 0x200 */ f32 mFallDeltaY{};
+    /* 0x204 */ bool mCanLift{};
+    /* 0x205 */ bool mIsFalling{};
 };
 KSYS_CHECK_SIZE_NX150(PreyRoot, 0x208);
 

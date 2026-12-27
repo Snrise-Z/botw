@@ -11,6 +11,7 @@ public:
     explicit ForkASPlay(const InitArg& arg);
     ~ForkASPlay() override;
 
+    const char* getASName() override;
     void loadParams_() override;
 
 protected:

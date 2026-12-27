@@ -9,6 +9,7 @@ class BeastGanonBgmStop : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(BeastGanonBgmStop, ksys::act::ai::Behavior)
 public:
     explicit BeastGanonBgmStop(const InitArg& arg);
+    ~BeastGanonBgmStop() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

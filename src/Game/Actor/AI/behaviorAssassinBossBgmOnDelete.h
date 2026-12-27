@@ -9,6 +9,7 @@ class AssassinBossBgmOnDelete : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(AssassinBossBgmOnDelete, ksys::act::ai::Behavior)
 public:
     explicit AssassinBossBgmOnDelete(const InitArg& arg);
+    ~AssassinBossBgmOnDelete() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

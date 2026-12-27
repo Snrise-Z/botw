@@ -1,8 +1,8 @@
 #pragma once
 
-namespace ksys::phys {
+#include "KingSystem/Physics/Rig/physIkControllerBase.h"
 
-class IkControllerBase;
+namespace ksys::phys {
 
 /// Destroys an IK controller and releases the memory it owns.
 /// The body (0x7100e97d8c) has not been decompiled yet; only its signature is known, and the

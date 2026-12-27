@@ -1,10 +1,15 @@
 #include "Game/Actor/AI/aiAirOctaRoot.h"
 
+#include "Game/Actor/AI/aiAirOctaDataMgr.h"
+
 namespace uking::ai {
 
 AirOctaRoot::AirOctaRoot(const InitArg& arg) : Fork2AI(arg) {}
 
-AirOctaRoot::~AirOctaRoot() = default;
+AirOctaRoot::~AirOctaRoot() {
+    delete mAirOctaDataMgr;
+    mAirOctaDataMgr = nullptr;
+}
 
 bool AirOctaRoot::init_(sead::Heap* heap) {
     return Fork2AI::init_(heap);

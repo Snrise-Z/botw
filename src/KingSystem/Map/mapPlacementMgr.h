@@ -137,6 +137,12 @@ public:
     void requestClusteredRendererDraw(
         const sead::Vector3f& pos, f32 dist,
         sead::IDelegate1R<const gsys::ModelUnitCallbackArg&, bool>* callback);
+    /// 0x71011eb428: visits clustered instances in intersecting cells, optionally filtering
+    /// individual instances by their distance from pos.
+    void requestClusteredRendererDraw(const sead::Vector3f& pos, f32 dist, bool check_distance,
+                                      sead::IDelegate1R<void*, bool>* callback);
+    /// 0x71011eb43c: returns the renderer's X and Z cell indices for a world position.
+    void getClusterCell(sead::Vector2i* cell, const sead::Vector3f& pos) const;
     /// Requests a draw from the clustered renderer without letting it forward the draw request to
     /// its model.
     void clusteredRendererRequestDraw();

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -34,6 +36,17 @@ protected:
     sead::SafeString mSmallDamageASName_s{};
     // static_param at offset 0x70
     sead::SafeString mDamageRigidName_s{};
+
+private:
+    bool isBlowOffPathClear(sead::Vector3f* start, sead::Vector3f* spine4, sead::Vector3f* spine8);
+
+    gsys::BoneAccessKeyEx mSpine4;
+    gsys::BoneAccessKeyEx mSpine8;
+    f32 mBlowOffFrames = 0.0f;
+    ksys::Timer mTimer;
+    s32 mInitialLife = 0;
+    bool mFirstFrame = true;
 };
+KSYS_CHECK_SIZE_NX150(SandwormBlownOff, 0x108);
 
 }  // namespace uking::action

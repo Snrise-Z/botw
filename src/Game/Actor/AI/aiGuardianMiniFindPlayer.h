@@ -13,7 +13,8 @@ public:
 
     void loadParams_() override;
 
-protected:
+    bool isTargetStateLost(s32 state) const override;
+    bool shouldEnd() const override;
 };
 
 }  // namespace uking::ai

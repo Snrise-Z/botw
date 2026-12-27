@@ -22,7 +22,7 @@ void SwimNoticeTurn::enter_(ksys::act::ai::InlineParamPack* params) {
     if (actor != nullptr && actor->getASList() != nullptr) {
         uking::ai::ASHoldEvent event;
         if (uking::ai::checkASHoldEventStart(actor, 0x29, &event, 0, 0))
-            setActorAngularVelocityToFacePoint(this, actor, event.mDuration);
+            setActorAngularVelocityToFacePoint(this, actor, event.mValue);
     }
 
     mFlags.reset(Flag::Changeable);
@@ -53,7 +53,7 @@ void SwimNoticeTurn::calc_() {
             sead::Vector3f down;
             uking::ai::ASHoldEvent event;
             if (uking::ai::checkASHoldEventStart(actor, 0x29, &event, 0, 0)) {
-                setActorAngularVelocityToFacePoint(this, actor, event.mDuration);
+                setActorAngularVelocityToFacePoint(this, actor, event.mValue);
             } else if (as_list->invokeSequenceCallback(
                            0x29, nullptr, 0, 0, &ksys::as::getASEventForFourthSlot, 0, true)) {
                 uking::act::reduceAngularVelocityByRatio(mActor, 0.99f);

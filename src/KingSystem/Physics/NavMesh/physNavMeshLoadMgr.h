@@ -29,6 +29,9 @@ public:
     /// no longer needed.
     void loadAroundPosition(const sead::Vector3f& pos);
 
+    /// Whether the nav mesh covering @a pos is loaded and ready for path searches.
+    bool isReadyAt(const sead::Vector3f& pos);
+
 private:
     /// A single nav mesh resource together with the state NavMeshLoadMgr tracks for it.
     struct Entry {

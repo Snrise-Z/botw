@@ -4,7 +4,10 @@
 #include <container/seadBuffer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+#include <xlink2/xlink2HandleSLink.h>
 
 #include "KingSystem/Resource/resModelTextureBinding.h"
 #include "KingSystem/Resource/resResDerived.h"
@@ -30,21 +33,48 @@ namespace uking::act {
 class SwarmUnitBase {
     SEAD_RTTI_BASE(SwarmUnitBase)
 public:
+    SwarmUnitBase();
     virtual ~SwarmUnitBase();
+
+    virtual bool initModel(ksys::act::Actor* actor, sead::Heap* heap);
+    virtual void finalizeModel();
+    virtual void reset();
+    virtual void calc();
+    virtual void applyVelocity();
+    virtual bool requestModelDelete();
+    /// Removes the unit from the swarm's active count without destroying its model.
+    virtual void release();
+
+    bool isReleased() const { return mFlags.isOnBit(0); }
+    bool isHidden() const { return mFlags.isOnBit(1); }
+    bool isShrinking() const { return mFlags.isOnBit(3); }
+    void applyModelOpacity(f32 opacity);
+    void startFadeIn();
+    void startFadeOut();
+
+    void setRotation(const sead::Matrix33f& rotation);
+    void setTranslationFromLocal(const sead::Vector3f& pos);
+    void getLocalPos(sead::Vector3f* pos) const;
+
+    bool allocateAndLoadModelResources(sead::Heap* heap);
+
+    /// Returns true if a new material animation was applied to this unit.
+    bool setMaterialAnim(f32 frame, const sead::SafeString& name);
 
     /// Creates the model animation that plays the sub-models' animations. When @a flag is set the
     /// animation resources are loaded from the actor's AddRes list; otherwise the model resources
     /// that have already been loaded are reused. Returns whether the animation was created.
     bool createAnimation(sead::Heap* heap, bool flag);
 
-    /// The unit's local transform within the swarm; its translation is the unit's position.
-    /* 0x08 */ sead::Matrix34f mLocalMtx;
-    /// The unit's local position, which is smoothed towards its target position.
-    /* 0x38 */ ksys::VFRVec3f mPos;
-    /// How fast mPos follows its target position, as a lerp factor.
-    /* 0x5c */ f32 mSubAccRate{};
-    /* 0x60 */ sead::Vector3f _60;
-    /* 0x6c */ u8 _6c[0xc];
+    /// The unit's transform; its translation is in world space, unlike mPatternPos.
+    /* 0x08 */ sead::Matrix34f mLocalMtx = sead::Matrix34f::ident;
+    /// The mean velocity advances the unit and is inherited by its drop actor.
+    /* 0x38 */ ksys::VFRVec3f mVelocity{sead::Vector3f::zero};
+    /// How fast the unit follows its target, as a lerp factor.
+    /* 0x5c */ f32 mSubAccRate = 0.1f;
+    /// Position in the formation and the displaced target used during damage reactions.
+    /* 0x60 */ sead::Vector3f mPatternPos = sead::Vector3f::zero;
+    /* 0x6c */ sead::Vector3f mNoisedPos;
     /// The model the unit drives.
     /* 0x78 */ gsys::Model* mModel = nullptr;
     /// The number of loaded entries of mModelResources.
@@ -57,13 +87,12 @@ public:
     /* 0xa8 */ gsys::ModelAnimation* mAnimation = nullptr;
     /// The actor whose sub-models the unit drives.
     /* 0xb0 */ ksys::act::Actor* mActor = nullptr;
-    /* 0xb8 */ u16 _b8 = 0;
-    /* 0xba */ u8 _ba[2];
-    /* 0xbc */ f32 _bc = 1.0f;
-    /* 0xc0 */ void* _c0 = nullptr;
-    /* 0xc8 */ s32 _c8 = 0;
-    /* 0xcc */ u8 _cc[4];
-    /* 0xd0 */ s32 _d0 = 0;
+    /* 0xb8 */ sead::BitFlag16 mFlags{};
+    /// Multiplied by the swarm's scale when applying the unit transform to its model.
+    /* 0xbc */ f32 mScale = 1.0f;
+    /// Gull movement schedules the next cry independently for every bird.
+    /* 0xc0 */ xlink2::HandleSLink mCrySound;
+    /* 0xd0 */ f32 mCryTimer{};
 };
 KSYS_CHECK_SIZE_NX150(SwarmUnitBase, 0xd8);
 

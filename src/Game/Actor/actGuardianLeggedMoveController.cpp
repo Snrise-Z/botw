@@ -186,7 +186,9 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
     if (move->mDebugFlags & 1) {
         sead::FormatFixedSafeString<64> text(
             "\nCurrent Speed : %f",
-            move->mGuardian->mImpulseFlags.isOnBit(0) ? 0.0f : current_speed);
+            move->mGuardian->mControllerFlags.isOn(Guardian::ControllerFlag::DisableImpulses) ?
+                0.0f :
+                current_speed);
     }
     if (move->mDebugFlags & 1) {
         sead::FormatFixedSafeString<64> text("\n\nSpeed  Factor : %f", mSpeedFactor);
@@ -207,7 +209,7 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
     param.mFootHeight = sead::lerp(0.2f, 0.2f, mSpeedFactor);
     param.mFlags = mFlags.getDirect();
 
-    if (move->mGuardian->mImpulseFlags.isOnBit(0))
+    if (move->mGuardian->mControllerFlags.isOn(Guardian::ControllerFlag::DisableImpulses))
         param.mStepPhaseRate = cImpulseStepPhaseRate;
 
     mFlags.reset(Flag::ResetRequested);
@@ -345,8 +347,8 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
 
     // Push the leg that the Guardian marked so that it reaches the ground faster.
     const s8 impulse_leg = move->mGuardian->mImpulseLegIndex;
-    if (move->mGuardian->mImpulseFlags.isOnBit(0) && impulse_leg >= 0 &&
-        impulse_leg < move->mNumLegs) {
+    if (move->mGuardian->mControllerFlags.isOn(Guardian::ControllerFlag::DisableImpulses) &&
+        impulse_leg >= 0 && impulse_leg < move->mNumLegs) {
         const sead::Vector2f& leg_offset = move->mGuardian->getLegOffset(impulse_leg);
         sead::Vector3f target(leg_offset.x * cLegOffsetScale, 0.0f, leg_offset.y * cLegOffsetScale);
         target.rotate(move->mBodyMtx);
@@ -398,7 +400,7 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
         updateBodyVelocitySmoother(&mBodyVelocity, mBodyVelocity.mValue, move->mDeltaTime);
 
         // Push the body towards its target velocity, but only along the ground.
-        if (!move->mGuardian->mImpulseFlags.isOnBit(0)) {
+        if (!move->mGuardian->mControllerFlags.isOn(Guardian::ControllerFlag::DisableImpulses)) {
             const f32 stance = 1.0f - stance_factor;
             const sead::Vector3f dir =
                 mBodyVelocity.mOut * cFootImpulseScale * contact_factor * stance * stance;
@@ -464,10 +466,13 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
 
             const bool grounded_contact =
                 move->mHasContact && isStateBitSet() && (leg->mFlags & 0x30) != 0;
-            if (!grounded_contact && move->mGuardian->mControllerFlags.isOnBit(1))
+            if (!grounded_contact &&
+                move->mGuardian->mControllerFlags.isOn(
+                    Guardian::ControllerFlag::RequireGroundContactForLegImpulse))
                 continue;
 
-            if (!move->mGuardian->mImpulseFlags.isOnBit(0)) {
+            if (!move->mGuardian->mControllerFlags.isOn(
+                    Guardian::ControllerFlag::DisableImpulses)) {
                 const f32 blend = 1.0f - leg->mBlend;
                 const f32 scale =
                     velocity_smoother->mOut * cLegImpulseScale * blend * blend * move->mFrameRate;
@@ -509,7 +514,7 @@ void GuardianLeggedMoveController::applyMove(Guardian::MoveCtl* move) {
     const f32 torque_scale = move->mFrameRate * cLegAngularImpulseScale *
                              getOwnerActorRigidBody()->getMass() * contact_factor;
     const sead::Vector3f torque = theta.cross(move->mBodyRight) * torque_scale;
-    if (!move->mGuardian->mImpulseFlags.isOnBit(0))
+    if (!move->mGuardian->mControllerFlags.isOn(Guardian::ControllerFlag::DisableImpulses))
         getOwnerActorRigidBody()->applyAngularImpulse(torque);
 
     updateLegs(move, &param, dir_index);

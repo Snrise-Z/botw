@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadPtrUtil.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "aal/AudioMetaHeader.h"
@@ -17,18 +18,16 @@ public:
     const char* getStringTable() const;
     const void* getData() const { return mData; }
 
-    /// Sample rate of the asset, read from the record's info table entry.
-    u32 getSampleRate() const {
-        const AudioMetaHeader* header = static_cast<const AudioMetaHeader*>(mData);
-        if (header == nullptr)
-            return 0;
-
-        const AudioMetaInfo* info = reinterpret_cast<const AudioMetaInfo*>(
-            header->mInfoOffset + reinterpret_cast<uintptr_t>(header));
-        return info->mSampleRate;
-    }
+    u32 getSampleRate() const { return mData ? getInfo().mSampleRate : 0; }
+    u8 getChannelNum() const { return mData ? getInfo().mChannelNum : 0; }
 
 private:
+    const AudioMetaInfo& getInfo() const {
+        const auto* header = static_cast<const AudioMetaHeader*>(mData);
+        return *static_cast<const AudioMetaInfo*>(
+            sead::PtrUtil::addOffset(header, header->mInfoOffset));
+    }
+
     const void* mData;  // 0x00
 };
 

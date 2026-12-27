@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    virtual void initCenterPos();
+    virtual void setCircleRadii(f32 radius_x, f32 radius_z, f32 rate);
+    virtual void getCenterPos(sead::Vector3f* out) const;
+    virtual void calcCirclePos(sead::Vector3f* out) const;
+    virtual void updateCircleAnglesAndOffsetY();
+
     // static_param at offset 0x38
     const float* mSpeed_s{};
     // static_param at offset 0x40
@@ -44,6 +52,21 @@ protected:
     const float* mReverseMoveRate_s{};
     // static_param at offset 0xa0
     const bool* mIsSetSystemDeleteDistance_s{};
+
+    sead::Vector3f mCenterPos;
+    f32 mRadiusX = 0.0f;
+    f32 mRadiusZ = 0.0f;
+    f32 mAngleX = 0.0f;
+    f32 mAngleZ = 0.0f;
+    f32 mTargetOffsetY = 0.0f;
+    f32 mOffsetY = 0.0f;
+    bool mReverse = false;
+    ksys::Timer mChangeTimer{};
+
+private:
+    void changeToMove();
+    void randomizeHeight();
 };
+KSYS_CHECK_SIZE_NX150(CircleMoveInFluid, 0xe0);
 
 }  // namespace uking::ai

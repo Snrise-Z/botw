@@ -115,7 +115,7 @@ void Enemy::onPreDeleteStart_(PrepareArg& arg) {
 
 void Enemy::refreshEffects() {
     for (auto it = mFrameEndCallbacks.begin(); it != mFrameEndCallbacks.end(); ++it)
-        (*it)->invoke(this);
+        (*it)->update(this);
 
     Actor::refreshEffects();
 }
@@ -129,7 +129,7 @@ bool Enemy::startPreparingForPreDelete_() {
     // The callbacks cannot be invoked anymore once the enemy is deleted.
     auto* end = &*mFrameEndCallbacks.robustEnd();
     for (auto* node = &*mFrameEndCallbacks.robustBegin(); node != end;) {
-        auto* next = static_cast<sead::TListNode<sead::IDelegate1<Enemy*>*>*>(node->next());
+        auto* next = static_cast<sead::TListNode<FrameEndCallback*>*>(node->next());
         mFrameEndCallbacks.erase(node);
         node = next;
     }

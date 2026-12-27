@@ -16,7 +16,10 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x20];
+    /* 0x28 */ const f32* mNoiseValue{};
+    /* 0x30 */ const f32* mMaxSpeed{};
+    /* 0x38 */ const f32* mMaxNoise{};
+    /* 0x40 */ const bool* mIsVec3{};
 };
 KSYS_CHECK_SIZE_NX150(PlayerMoveNoise, 0x48);
 

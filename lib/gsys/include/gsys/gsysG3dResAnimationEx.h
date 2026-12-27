@@ -5,6 +5,11 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace nn::g3d {
+struct ResBoneVisibilityAnimData;
+struct ResMaterialAnimData;
+}  // namespace nn::g3d
+
 namespace gsys {
 
 /// The material animation type encoded in the suffix of a material animation name, used to group
@@ -31,6 +36,13 @@ public:
                                            sead::BufferedSafeStringBase<char>* out_name);
 
     void setResAnimation(void* animation) { mResAnimation = animation; }
+    /// ModelResource stores bone visibility data for Fvb and material data for the other types.
+    const nn::g3d::ResBoneVisibilityAnimData* getBoneVisibilityAnimData() const {
+        return static_cast<const nn::g3d::ResBoneVisibilityAnimData*>(mResAnimation);
+    }
+    const nn::g3d::ResMaterialAnimData* getMaterialAnimData() const {
+        return static_cast<const nn::g3d::ResMaterialAnimData*>(mResAnimation);
+    }
     void updateNameHash(const sead::SafeStringBase<char>& name);
 
     /// Collects the names of the textures the material animation shows at `frame`, skipping the

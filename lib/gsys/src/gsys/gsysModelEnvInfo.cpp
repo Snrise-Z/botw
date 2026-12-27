@@ -4,7 +4,7 @@ namespace gsys {
 
 ModelEnvInfo::ModelEnvInfo() {
     mEnvObjSetIndex = -1;
-    mXluZPrePassID = -1;
+    mLightMapIndices.fill(-1);
 }
 
 ModelEnvInfo::~ModelEnvInfo() {}

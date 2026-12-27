@@ -10,6 +10,9 @@ public:
     explicit NewRangeSelect(const InitArg& arg);
     ~NewRangeSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -19,8 +22,13 @@ public:
     virtual f32 getRangeThreshold();
     /// @return whether the actor should skip the distance check and pick the near child.
     virtual bool shouldForceNear();
+    virtual void onSelectNear();
+    virtual void onSelectFar();
+    virtual f32 getDistance();
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40

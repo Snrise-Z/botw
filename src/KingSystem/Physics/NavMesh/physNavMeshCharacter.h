@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadObjList.h>
+#include <container/seadSafeArray.h>
 #include <heap/seadHeap.h>
 #include <limits>
 #include <math/seadMathCalcCommon.h>
@@ -17,15 +18,11 @@
 
 class hkaiWorld;
 
-namespace uking::act {
-class Rideable;
-}
-
 namespace ksys::phys {
 
 class HavokAI;
 struct NavMeshCharacterParam;
-class NavMeshQueryRequest;
+class SafePosQueryBase;
 
 /// Looks up the value used to decide whether a nav mesh face for the character type
 /// @a character_type on the nav mesh of type @a nav_mesh_type is acceptable.
@@ -39,6 +36,9 @@ s32 getNavMeshFaceType(void* face);
 /// Writes the centroid of the nav mesh face @a face to @a out and returns whether it was computed.
 /// The body (0x7100f7eb60) has not been decompiled yet; only its signature is known.
 bool getNavMeshFaceCentroid(void* face, sead::Vector3f* out);
+
+/// Returns the area of the face and optionally writes its normal (0x7100f7ed6c).
+f32 getNavMeshFaceArea(const NavMeshQueryResult* face, sead::Vector3f* normal);
 
 SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, NPCSwimmer,
           NPCGerudoPassable, Fish, Animal, SmallAnimal, DomesticAnimal, PoorSwimmer, GoodSwimmer,
@@ -60,6 +60,11 @@ public:
     /// writing it to @a out when the query succeeds.
     NavMeshQueryResult queryNearestPosition(sead::Vector3f* out, const sead::Vector3f& pos,
                                             f32 radius);
+
+    /// Like queryNearestPosition, but checks the character's face filter and searches for a
+    /// traversable alternative if the nearest face is rejected (0x7100f760f0).
+    NavMeshQueryResult queryNearestTraversablePosition(sead::Vector3f* out,
+                                                       const sead::Vector3f& pos, f32 radius);
 
     /// The direction the character is currently moving along.
     sead::Vector3f& getMoveDir() { return mMoveDir; }
@@ -89,6 +94,10 @@ public:
     /// The body (0x7100394884) has not been decompiled yet; only its signature is known.
     void setTargetPositions(sead::ObjList<sead::Vector3f>::iterator begin,
                             sead::ObjList<sead::Vector3f>::iterator end);
+
+    /// Stores the valid candidates in the supplied array range (0x71003f76a0).
+    void setTargetPositions(sead::SafeArray<sead::Vector3f, 8>::iterator begin,
+                            sead::SafeArray<sead::Vector3f, 8>::iterator end);
 
     /// Returns the character's state while holding the lock.
     /// The meaning of the state values has not been decompiled yet.
@@ -133,16 +142,22 @@ public:
 
     /// Replaces the character's nav mesh target with @a target.
     /// The body (0x7100f7d1b4) has not been decompiled yet; only its signature is known.
-    void setTarget(uking::act::Rideable* target);
+    void setTarget(NavMeshCharacter* target);
 
     /// Appends @a target to the character's nav mesh target list and returns its index, or -1
     /// when the list is already full.
     /// The body (0x7100f7d1cc) has not been decompiled yet; only its signature is known.
-    s32 addTarget(uking::act::Rideable* target);
+    s32 addTarget(NavMeshCharacter* target);
 
     /// Replaces the nav mesh target at @a idx with @a target.
     /// The body (0x7100f7d298) has not been decompiled yet; only its signature is known.
-    void setTargetAt(s32 idx, uking::act::Rideable* target);
+    void setTargetAt(s32 idx, NavMeshCharacter* target);
+
+    /// Pops the last target if the target list is nonempty (0x7100f7d2c8).
+    void popTarget();
+
+    /// Removes the target at @a idx only if it is still the last entry (0x7100f7d308).
+    void removeLastTarget(s32 idx);
 
     /// Clears the character's nav mesh targets.
     /// The body (0x7100f7d350) has not been decompiled yet; only its signature is known.
@@ -164,6 +179,8 @@ public:
     void setGoalDistance(f32 distance);
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
+
+    void setPathOptimizationDistance(f32 distance) { mPathOptimizationDistance = distance; }
 
     /// Sets the goal direction the character should steer towards. NaN values are ignored.
     void setGoalDir(const sead::Vector3f& dir) {
@@ -288,11 +305,15 @@ public:
 private:
     u8 _2c4[0x2cc - 0x2c4];  // 0x2c4
     f32 mSearchResultValue;  // 0x2cc
-    u8 _2d0[0x2e0 - 0x2d0];  // 0x2d0
+
+    f32 mPathOptimizationDistance = std::numeric_limits<f32>::infinity();  // 0x2d0
+    f32 mDistOnFailure = 0.0f;                                             // 0x2d4
+    f32 mForwardProbeDistance = 0.0f;                                      // 0x2d8
+    f32 mForwardProbeRadius = 0.0f;                                        // 0x2dc
 
 public:
     /// The nav mesh query request that is currently queued for the character, if any.
-    NavMeshQueryRequest* mQueryRequest = nullptr;  // 0x2e0
+    SafePosQueryBase* mQueryRequest = nullptr;  // 0x2e0
 };
 KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 

@@ -21,10 +21,6 @@ public:
 
 protected:
     void calc_() override;
-
-    // The remaining BeeSwarmFindPlayer members are not decompiled yet. This region only keeps the
-    // size of the class correct.
-    /* 0xe0 */ u8 _e0[0x60];
 };
 KSYS_CHECK_SIZE_NX150(BeeSwarmFindPlayer, 0x140);
 

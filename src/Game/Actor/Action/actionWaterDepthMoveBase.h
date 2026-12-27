@@ -31,8 +31,11 @@ protected:
 
     /// Starts an up/down move towards the depth carried by the hold AS event @a event.
     virtual void startUpDownMove(ksys::as::ASEvent* event);
-    /// Calculates the depth rate and limits for an up/down move towards @a depth.
-    void calcUpDownMoveProfile(f32 depth, f32 offset);
+    /// Calculates the speed and braking point for a move lasting @a duration frames.
+    void calcUpDownMoveProfile(f32 depth, f32 duration);
+    f32 getWaterSurfaceHeightBelow();
+    void applyUpDownMoveVelocity(ksys::phys::CharacterController* cc);
+    void applyWaterFloatVelocity(ksys::phys::CharacterController* cc);
     /// Applies the up/down move to @a cc.
     virtual void calcUpDownMove(ksys::phys::CharacterController* cc);
     /// Applies the water float movement to @a cc.
@@ -53,20 +56,20 @@ protected:
     // static_param at offset 0x50
     sead::SafeString mASName_s{};
 
-    // 0x60: the current animation-driven depth rate.
-    f32 mDepthRate = 0.0f;
-    // 0x64: the depth rate used to accelerate the up/down move.
-    f32 mDepthAccel = 0.0f;
-    // 0x68: the water surface height below the actor.
-    f32 mWaterSurfaceHeight = 0.0f;
-    // 0x6c: the depth the move is heading towards.
+    /// Signed cruise speed per frame and the magnitude of the acceleration towards it.
+    f32 mMoveSpeedY = 0.0f;
+    f32 mMoveAccel = 0.0f;
+    f32 mTargetY = 0.0f;
+    /// Depth relative to InWaterDepth, also used while floating between moves.
     f32 mTargetDepth = 0.0f;
-    // 0x70: offset applied to the target depth.
-    f32 mDepthOffset = 0.0f;
+    f32 mBrakeStartY = 0.0f;
     // 0x74: saves and restores the character controller's motion type.
     ksys::act::CCAccessor mCCAccessor;
     // 0x7c: tracks the progress of the water exit reaction.
     uking::act::WaterExitReactionState mWaterExitReactionState;
+
+private:
+    f32 getRelativeDepth();
 };
 KSYS_CHECK_SIZE_NX150(WaterDepthMoveBase, 0x88);
 

@@ -17,6 +17,7 @@ void ForkBeastGanonMessageDialogCtrl::enter_(ksys::act::ai::InlineParamPack* par
 
 void ForkBeastGanonMessageDialogCtrl::leave_() {
     ForkBasicMessageDialogCtrl::leave_();
+    *mInBeastGanonVoiceSequence_a = false;
 }
 
 void ForkBeastGanonMessageDialogCtrl::loadParams_() {

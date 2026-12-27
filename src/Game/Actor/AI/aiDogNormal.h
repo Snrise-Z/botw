@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiDomesticNormal.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -17,6 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool isWandering() override;
+    bool tryChangeToRoam() override;
+    bool isInReactionChild() override;
+
+    void changeToBefriend();
+    bool isInInterruptibleChild() const;
+    void changeToTurnAroundChild(const sead::Vector3f& pos, const sead::Vector3f& velocity);
+
     // static_param at offset 0x3a0
     const int* mNumFriendlyFoodForLeadTreasure_s{};
     // static_param at offset 0x3a8
@@ -51,6 +60,16 @@ protected:
     const float* mFramesStayAfterLead_s{};
     // static_param at offset 0x420
     const float* mAngleTurnToPlayer_s{};
+
+    /* 0x428 */ ksys::Timer mFriendTickTimer{0.0f, 0.0f};
+    /* 0x434 */ sead::Vector3f mPreviousPlayerPos{0.0f, 0.0f, 0.0f};
+    /* 0x440 */ sead::Vector3f mPlayerPos{0.0f, 0.0f, 0.0f};
+    /* 0x44c */ sead::Vector3f mTreasurePos{cNaN, cNaN, cNaN};
+    /* 0x458 */ f32 mTreasureYaw{cNaN};
+    /* 0x45c */ f32 mFriendship{};
+    /* 0x460 */ s32 mNumFriendlyFood{};
+    /* 0x464 */ sead::BitFlag16 mFriendFlags{};
 };
+KSYS_CHECK_SIZE_NX150(DogNormal, 0x468);
 
 }  // namespace uking::ai

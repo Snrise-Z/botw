@@ -1,6 +1,7 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -10,28 +11,35 @@ namespace uking::act {
 
 class Camera;
 
-/// Holds the camera actors. Only the singleton machinery is modelled so far.
+/// Holds a non-owning reference to the active camera actor.
 class CameraActorHolder {
     SEAD_SINGLETON_DISPOSER(CameraActorHolder)
 public:
-    virtual ~CameraActorHolder();
-
     static CameraActorHolder* getInstance();
 
-    /// Returns the current camera actor, or null if there is none.
+    /// Returns null when the current camera cannot safely be accessed.
+    Camera* getCameraActorIfAccessSafe();
     Camera* getCameraActor();
+    bool setCameraActor(Camera* camera);
+    void clearCameraActorIfSame(Camera* camera);
 
     /// Acquires the current camera actor into @a accessor; does nothing if @a accessor is null.
     /// The original binary contains two identical out-of-line copies of this member function;
     /// this copy is the one the free acquireCameraActor() helper below calls, and the one
     /// uking::action::AreaRoot::calc_() and uking::ui::Manager::updateMenuStateAndCameraMode()
     /// call.
-    void acquireCameraActor(ksys::act::ActorLinkConstDataAccess& accessor);
+    void acquireCameraActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
     /// Identical to acquireCameraActor(); the second copy of the member function, emitted by a
     /// different translation unit and only called by the free acquireCameraActorCopy() helper.
-    void acquireCameraActorCopy(ksys::act::ActorLinkConstDataAccess& accessor);
+    void acquireCameraActorCopy(ksys::act::ActorLinkConstDataAccess* accessor);
+
+private:
+    CameraActorHolder() = default;
+
+    Camera* mCamera = nullptr;
 };
+KSYS_CHECK_SIZE_NX150(CameraActorHolder, 0x28);
 
 /// Acquires the camera actor into @p accessor through the camera actor holder. Does nothing if
 /// there is no camera actor. The original binary contains two identical copies of this inline

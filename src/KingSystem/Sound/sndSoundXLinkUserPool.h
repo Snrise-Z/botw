@@ -1,7 +1,12 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys::xlink {
+class PropertyTable;
+}
 
 namespace ksys::snd {
 
@@ -13,12 +18,16 @@ public:
     SoundXLinkUserPool();
     virtual ~SoundXLinkUserPool();
 
-    /// Destroys every entry in the pool and releases the entry buffer.
+    void init(const sead::Buffer<const char*>& names, const xlink::PropertyTable* properties,
+              sead::Heap* heap);
     void finalize();
+    void calc();
+
+    /// The first reference wakes the user and requests its resources.
+    SoundXLinkUserEntry* acquireUser(const sead::SafeString& name);
 
 private:
-    s32 mNumEntries = 0;                      // 0x08
-    SoundXLinkUserEntry* mEntries = nullptr;  // 0x10
+    sead::Buffer<SoundXLinkUserEntry> mEntries;
 };
 KSYS_CHECK_SIZE_NX150(SoundXLinkUserPool, 0x18);
 

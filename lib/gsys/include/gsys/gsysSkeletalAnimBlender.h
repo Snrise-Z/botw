@@ -6,6 +6,7 @@
 
 namespace nn::g3d {
 
+class ICalculateBlendWeightCallback;
 class SkeletalAnimObj;
 class SkeletonObj;
 
@@ -35,6 +36,9 @@ public:
     void ClearResult();
     void Blend(SkeletalAnimObj* animObj, f32 weight);
     void ApplyTo(SkeletonObj* skeleton) const;
+    void SetCalculateBlendWeightCallback(ICalculateBlendWeightCallback* callback) {
+        mCalculateBlendWeightCallback = callback;
+    }
 
 private:
     void* mBuffer;                       // 0x00
@@ -42,7 +46,7 @@ private:
     u16 mBoneCount;                      // 0x0a
     u32 mFlags;                          // 0x0c
     void* mBlendWeightBuffer = nullptr;  // 0x10
-    u64 _18 = 0;                         // 0x18
+    ICalculateBlendWeightCallback* mCalculateBlendWeightCallback = nullptr;  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(SkeletalAnimBlender, 0x20);
 

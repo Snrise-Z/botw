@@ -16,7 +16,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const s32* mMode{};
+    /* 0x30 */ const f32* mOffsetY{};
 };
 KSYS_CHECK_SIZE_NX150(ShortRangeBattleAlignment, 0x38);
 

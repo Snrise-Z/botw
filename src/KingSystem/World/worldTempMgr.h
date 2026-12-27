@@ -18,6 +18,7 @@ public:
     /// Resets the fog correction and starts the moisture-change timer.
     void x();
 
+    f32 getTemperature() const { return mTemperature; }
     f32 getTempExtreme() const { return mTempExtreme; }
     float calcTemperature();
 

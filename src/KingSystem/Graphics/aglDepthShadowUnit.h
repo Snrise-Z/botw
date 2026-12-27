@@ -54,6 +54,11 @@ public:
                                               const sead::Sphere<sead::Vector3f>& bounding) const;
     void convBoundingToLightSpaceDirectional_(sead::BoundBox3f* box,
                                               const sead::BoundBox3f& bounding) const;
+    void
+    convBoundingToLightSpaceNotDirectional_(sead::BoundBox3f* box,
+                                            const sead::Sphere<sead::Vector3f>& bounding) const;
+    void convBoundingToLightSpaceNotDirectional_(sead::BoundBox3f* box,
+                                                 const sead::BoundBox3f& bounding) const;
     /// Converts a sphere into the bounding box that contains it.
     void convBoundingSphereToBox(sead::BoundBox3f* box,
                                  const sead::Sphere<sead::Vector3f>& bounding) const;
@@ -104,6 +109,14 @@ public:
     sead::Vector2f mShadowMapOffset;  // 0x5c8
     /// The size of the area the cascade is drawn into, in shadow map texture coordinates.
     sead::Vector2f mShadowMapSize;  // 0x5d0
+
+private:
+    void addCasterClipPlanes_(const sead::Matrix34f& view, const sead::Matrix44f& projection,
+                              const sead::Vector3f* light_dir, f32 near_z, f32 far_z, bool sweep);
+    void addCasterClipPlanesSweepDir_(const sead::Vector3f& light_dir,
+                                      const sead::Vector3f* corners, s32 face,
+                                      const sead::Vector3f& face_normal);
+    void commitClipPlane_(const sead::Plane3f& candidate);
 };
 KSYS_CHECK_SIZE_NX150(DepthShadowUnit, 0x5d8);
 

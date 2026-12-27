@@ -649,4 +649,17 @@ bool Actor::isInInvalidTimeAndWeather() const {
     return life_condition->contains(weather, life_condition->mInvalidWeathersBuffer);
 }
 
+void Actor::setXLinkPropertyValue(u32 idx, f32 value, bool force) {
+    if (!mXLink)
+        return;
+
+    auto* elink = mXLink->mELinkUserInstance;
+    if (elink && (force || elink->isPropertyAssigned(idx)))
+        elink->setPropertyValue(idx, value);
+
+    auto* slink = mXLink->mSLinkUserInstance;
+    if (slink && (force || slink->isPropertyAssigned(idx)))
+        slink->setPropertyValue(idx, value);
+}
+
 }  // namespace ksys::act

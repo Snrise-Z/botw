@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionEmitAttackBase.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 EmitAttackBase::EmitAttackBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +18,9 @@ void EmitAttackBase::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void EmitAttackBase::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* actor = mActor;
+    uking::act::setAtkBodiesNoHit(actor, nullptr);
+    uking::act::removeAtkRigidBodiesFromWorld(actor);
 }
 
 void EmitAttackBase::loadParams_() {
@@ -30,6 +35,43 @@ void EmitAttackBase::loadParams_() {
 
 void EmitAttackBase::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+f32 EmitAttackBase::getRange() {
+    return *mRange_m;
+}
+
+u32 EmitAttackBase::getAttackType() {
+    return 0x2000;
+}
+
+u32 EmitAttackBase::getAttackAttr() {
+    switch (*mAttackIntensity_s) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 4;
+    default:
+        return 0;
+    }
+}
+
+s32 EmitAttackBase::getAttackPower() {
+    return *mAttackPower_m;
+}
+
+s32 EmitAttackBase::getAttackPowerForPlayer() {
+    return *mAttackPowerForPlayer_m;
+}
+
+s32 EmitAttackBase::getAttackDirType() {
+    return -1;
+}
+
+ksys::phys::RigidBody* EmitAttackBase::findAtkPhysicsBody() {
+    return mActor->findPhysicsBodyByName(uking::act::getStr_Atk().cstr(), mRigidBodyName_m.cstr());
 }
 
 }  // namespace uking::action

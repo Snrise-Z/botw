@@ -17,6 +17,8 @@ public:
 
 protected:
     void calc_() override;
+    virtual void getShootDir(sead::Vector3f* dir);
+    virtual void shootArrow(const sead::Vector3f* target_pos, const sead::Vector3f* origin);
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
@@ -38,6 +40,8 @@ protected:
     const float* mOffsetRangeMaxOutOfScreen_s{};
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
+    /* 0x70 */ bool mHasShot = false;
 };
+KSYS_CHECK_SIZE_NX150(ForkASTrgShootArrow, 0x78);
 
 }  // namespace uking::action

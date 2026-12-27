@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void getKeepDir(sead::Vector3f* dir) override;
 };
 
 }  // namespace uking::ai

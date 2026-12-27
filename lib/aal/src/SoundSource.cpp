@@ -1232,7 +1232,7 @@ void SoundSource::updateMixBalance_(s32 channel_index, f32 volume) {
         Settings* settings = SystemAccessor::getSettings();
         f32 gain = 0.0f;
         if (settings->mOutputDevice != nullptr) {
-            f32 device_volume = mComputedParam->mDeviceVolume;
+            f32 device_volume = mComputedParam->mDeviceVolume[DeviceType::TV];
             if (device_volume < 0.0f)
                 device_volume = 1.0f;
             gain = settings->mOutputDevice->mVolumeScale * device_volume;
@@ -1303,7 +1303,7 @@ void SoundSource::updateMixBalancePositional_(sead::SafeArray<SpeakerChannelVolu
         const SpeakerBalanceMode balance_mode =
             settings->getCurrentSpeakerBalanceMode(DeviceType::TV);
 
-        f32 device_volume = mComputedParam->mDeviceVolume;
+        f32 device_volume = mComputedParam->mDeviceVolume[DeviceType::TV];
         const f32 channel_volume = listener->mChannelVolume[0];
         if (channel_volume >= 0.0f) {
             if (device_volume < 0.0f)
@@ -1360,7 +1360,7 @@ void SoundSource::updateMixBalanceUnpositional_(sead::SafeArray<SpeakerChannelVo
         return;
 
     const SpeakerBalanceMode balance_mode = settings->getCurrentSpeakerBalanceMode(DeviceType::TV);
-    const f32 device_volume = mComputedParam->mDeviceVolume;
+    const f32 device_volume = mComputedParam->mDeviceVolume[DeviceType::TV];
     const f32 spread = mComputedParam->mSpread;
     const u32 angle_base = mComputedParam->mAngleIdx;
     f32 lfe = mComputedParam->mLfe;

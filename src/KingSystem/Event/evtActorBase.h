@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadPtrArray.h>
+#include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
@@ -64,6 +65,11 @@ public:
     /// Returns the event action that was created from `action`, if there is one.
     ActionBase* getActionByName(const evfl::ResAction* action);
 
+    /// Returns the completion status reported at the end of updateSetup().
+    bool isSetupComplete() const;
+    void sleepActor();
+    bool areActionsFinished() const;
+
     virtual bool updateSetup();
     /// Removes the actor that this event actor is linked to, either by deleting it (for actors
     /// spawned by the event) or by putting it back to sleep (for borrowed world actors).
@@ -83,6 +89,8 @@ public:
     virtual void wakeUpActor();
 
 private:
+    void applyEventPlacement();
+
     act::BaseProcLink mProcLink;                // 0x08
     act::BaseProcHandle mProcHandle;            // 0x18
     sead::FixedSafeString<64> mName;            // 0x28
@@ -93,7 +101,9 @@ private:
     sead::PtrArray<Query> mQueries;             // 0xf8
     const evfl::ResActor* mResActor = nullptr;  // 0x108
     ActorManager* mManager = nullptr;           // 0x110
-    u8 _118[0x1a8 - 0x118];                     // 0x118
+    sead::Matrix34f mRootMtx;                   // 0x118
+    sead::Matrix34f mPreEventMtx;               // 0x148
+    sead::Matrix34f mPlacementMtx;              // 0x178
     ksys::map::Object* mObject = nullptr;       // 0x1a8
     u8 _1b0 = 0;                                // 0x1b0
     u8 _1b1 = 0;                                // 0x1b1

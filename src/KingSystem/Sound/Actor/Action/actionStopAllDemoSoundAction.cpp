@@ -1,4 +1,6 @@
 #include "KingSystem/Sound/Actor/Action/actionStopAllDemoSoundAction.h"
+#include "KingSystem/Sound/sndGroupControl.h"
+#include "KingSystem/System/Timer.h"
 
 namespace ksys::snd {
 
@@ -10,8 +12,8 @@ bool StopAllDemoSoundAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void StopAllDemoSoundAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void StopAllDemoSoundAction::enter_(ksys::act::ai::InlineParamPack*) {
+    mStopTimer = 1.0f;
 }
 
 void StopAllDemoSoundAction::leave_() {
@@ -21,7 +23,15 @@ void StopAllDemoSoundAction::leave_() {
 void StopAllDemoSoundAction::loadParams_() {}
 
 void StopAllDemoSoundAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    if (mStopTimer <= 0.0f) {
+        stopAllDemoSound();
+        setFinished();
+        mFlags.set(Flag::Changeable);
+    }
+    Timer::update(&mStopTimer, -1.0f);
 }
 
 }  // namespace ksys::snd

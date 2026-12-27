@@ -3,6 +3,10 @@
 #include "Game/Actor/Action/actionStopBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::phys {
+class RigidBody;
+}
+
 namespace uking::action {
 
 class HorseElectricParalysis : public StopBase {
@@ -29,6 +33,10 @@ protected:
     sead::SafeString mThrowOffAttackRigidBodyName_s{};
     // dynamic_param at offset 0x60
     bool* mIsEnableThrowOffAttack_d{};
+
+    /* 0x68 */ f32 mPauseTimer{};
+    /* 0x70 */ ksys::phys::RigidBody* mThrowOffAttackRigidBody{};
 };
+KSYS_CHECK_SIZE_NX150(HorseElectricParalysis, 0x78);
 
 }  // namespace uking::action

@@ -1,7 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/AI/aiKorokRailMove.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::ai {
 
@@ -17,14 +19,29 @@ public:
     void loadParams_() override;
 
 protected:
-    // static_param at offset 0xc0
+    enum class State { Appearing, Visible, Hidden };
+
+    void calc_() override;
+    void calcFacePlayerAndRailMove();
+    void updateAppearVanish();
+    void hideTarget(bool stop);
+    void enableTargetContacts();
+
     const float* mRotSpd_s{};
-    // map_unit_param at offset 0xc8
     const int* mKorokTargetAppearFrame_m{};
-    // map_unit_param at offset 0xd0
     const int* mKorokTargetVanishFrame_m{};
-    // map_unit_param at offset 0xd8
     const bool* mIsNoAppearEffect_m{};
+    bool mIsHit = false;
+    State mState = State::Hidden;
+    eft::Effect mEffect{};
+    bool mHasRail = false;
+    ksys::VFRValue mRotSpd;
+    sead::Matrix33f mRotationMtx;
+    bool mHasAppeared = false;
+    s32 mStateFrame = 0;
+    bool mIsActive = true;
+    f32 mStopFrame = -1.0f;
 };
+KSYS_CHECK_SIZE_NX150(KorokTargetRailMove, 0x150);
 
 }  // namespace uking::ai

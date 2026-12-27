@@ -2,43 +2,102 @@ add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
   sndActorVoice.h
+  sndAudioResource.cpp
+  sndAudioResource.h
+  sndBarslistArchive.cpp
+  sndBarslistArchive.h
   sndBattleTensionState.h
   sndBgm.cpp
   sndBgm.h
   sndBattleBgmGroup.h
   sndBgmArg.h
+  sndBgmCtrlBehavior.cpp
   sndBgmCtrlBehavior.h
+  sndBgmEntry.h
+  sndBgmEntryList.cpp
   sndBgmEntryList.h
+  sndBgmFadeSLinkUser.cpp
+  sndBgmFadeSLinkUser.h
   sndBgmGroup.h
+  sndBgmGroupMembers.cpp
+  sndBgmGroupMembers.h
+  sndBgmInstance.cpp
   sndBgmMgr.cpp
   sndBgmMgr.h
+  sndBgmPriorityList.cpp
   sndBgmPriorityList.h
   sndBgmSLinkMgr.h
+  sndBgmSLinkUser.cpp
+  sndBgmSLinkUser.h
+  sndBgmType.h
+  sndBirdChirpSoundEmitter.cpp
+  sndBirdChirpSoundEmitter.h
+  sndBirdChirpSoundPool.h
   sndBossBgmState.h
+  sndDuckingMgr.cpp
+  sndDuckingMgr.h
+  sndEnvBgmPartNode.cpp
+  sndEnvBgmPartNode.h
+  sndEnvBgmTimePlayer.cpp
+  sndEnvBgmTimePlayer.h
+  sndEnvSeEmitPoint.cpp
   sndEnvSeEmitPoint.h
+  sndEnvSeEmitPointList.cpp
   sndEnvSeEmitPointList.h
+  sndEnvSePointMgr.cpp
   sndEnvSePointMgr.h
+  sndEnvSoundChannel.h
+  sndEquipNoise.cpp
+  sndEquipNoise.h
+  sndEquipNoiseAsset.h
+  sndEquipNoiseAssetCache.h
+  sndEquipNoiseBase.h
   sndEquipNoiseMgr.h
+  sndEquipNoiseQuiver.h
   sndEventBgm.h
   sndEventBgmRemainsBattleBase.h
   sndEventBgmRemainsElecBattle.h
+  sndEventBgmRemainsFireBattle.h
+  sndEventBgmRemainsWindBattle.h
+  sndExpressionSoundCtrl.cpp
   sndExpressionSoundCtrl.h
   sndFxMgr.cpp
   sndFxMgr.h
   sndFxMgrResourceLoadTmp.h
+  sndGanonGrudgeBgmGroup.cpp
+  sndGanonGrudgeBgmGroup.h
+  sndGroupControl.h
   sndInfoData.cpp
   sndInfoData.h
+  sndInsectSoundUserPool.cpp
+  sndInsectSoundUserPool.h
   sndMusicDefinition.cpp
   sndMusicDefinition.h
   sndMusicInfo.cpp
   sndMusicInfo.h
   sndMusicInfoMgr.h
   sndMusicMgr.h
+  sndMusicPartChain.cpp
+  sndMusicPartChain.h
+  sndMusicTransitionSetting.h
+  sndOcclusionMgr.cpp
   sndOcclusionMgr.h
+  sndPlantSoundPointGrid.cpp
+  sndPlantSoundPointGrid.h
+  sndRainEnvSound.cpp
+  sndRainEnvSound.h
+  sndResourceList.cpp
   sndResourceList.h
+  sndResourceManager.cpp
   sndResourceManager.h
+  sndSceneBgmEmitter.cpp
   sndSceneBgmEmitter.h
+  sndSceneSoundCtrl.cpp
   sndSceneSoundCtrl.h
+  sndSLinkSoundEmitter.cpp
+  sndSLinkSoundEmitter.h
+  sndShrineBgmGroup.cpp
+  sndShrineBgmGroup.h
   sndSound.cpp
   sndSound.h
   sndSoundCalcThread2.cpp
@@ -47,6 +106,7 @@ target_sources(uking PRIVATE
   sndSoundDebug.h
   sndSoundDuckingGroup.cpp
   sndSoundDuckingGroup.h
+  sndSoundDuckingGroupSet.h
   sndSoundProxy.cpp
   sndSoundProxy.h
   sndSoundProxyMgr.h
@@ -67,9 +127,13 @@ target_sources(uking PRIVATE
   sndSpatialCalculatorFactory.h
   sndSpeakerBalanceSupplier.cpp
   sndSpeakerBalanceSupplier.h
+  sndTestOfStrengthBgmGroup.cpp
+  sndTestOfStrengthBgmGroup.h
+  sndTutorialDungeonBgmGroup.cpp
   sndTutorialDungeonBgmGroup.h
   sndUiSoundMgr.cpp
   sndUiSoundMgr.h
+  sndWaterObjSound.h
   sndWindEnvSound.cpp
   sndWindEnvSound.h
 )

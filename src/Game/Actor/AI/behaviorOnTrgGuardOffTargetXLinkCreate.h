@@ -1,14 +1,15 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorOnTrgGuardOffTargetXLinkCreateBase.h"
 
 namespace uking::behavior {
 
-class OnTrgGuardOffTargetXLinkCreate : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(OnTrgGuardOffTargetXLinkCreate, ksys::act::ai::Behavior)
+/// Faces the guard-off effect towards the actor's current enemy target.
+class OnTrgGuardOffTargetXLinkCreate : public OnTrgGuardOffTargetXLinkCreateBase {
+    SEAD_RTTI_OVERRIDE(OnTrgGuardOffTargetXLinkCreate, OnTrgGuardOffTargetXLinkCreateBase)
 public:
     explicit OnTrgGuardOffTargetXLinkCreate(const InitArg& arg);
+    ~OnTrgGuardOffTargetXLinkCreate() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -16,8 +17,8 @@ public:
     void leave() override;
     void loadParams() override;
 
-private:
-    /* 0x28 */ u8 _28[0x10];
+protected:
+    void setXLinkMtx(eft::Effect* effect) override;
 };
 KSYS_CHECK_SIZE_NX150(OnTrgGuardOffTargetXLinkCreate, 0x38);
 

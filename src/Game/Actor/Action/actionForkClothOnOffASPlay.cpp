@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionForkClothOnOffASPlay.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actLodState.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+
 namespace uking::action {
 
 ForkClothOnOffASPlay::ForkClothOnOffASPlay(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +19,10 @@ void ForkClothOnOffASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ForkClothOnOffASPlay::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* physics = mActor->getPhysics())
+        physics->disableModelEffect();
+    if (auto* lod = mActor->getLodState())
+        lod->getFlags10().resetBit(1);
 }
 
 void ForkClothOnOffASPlay::loadParams_() {

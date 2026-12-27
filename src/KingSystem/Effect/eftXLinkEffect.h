@@ -25,14 +25,16 @@ public:
     void setPos(const sead::Vector3f& pos);
 
     /// Places the ELink emitter at @a mtx without touching the SLink emitter.
-    void setMtxELink(const sead::Matrix34f& mtx) {
+    void setMtxELink(const sead::Matrix34f& mtx) { setMtxELink(mtx, {1.0f, 1.0f, 1.0f}); }
+
+    void setMtxELink(const sead::Matrix34f& mtx, const sead::Vector3f& scale) {
         auto* event = static_cast<xlink2::EventELink*>(mELink.getEvent());
         if (event == nullptr || event->getCreateId() != u32(mELink.getCreateId()))
             return;
 
         auto& param = event->getDelayEmitParam();
         param.matrix34f = mtx;
-        param.scale.set(1.0f, 1.0f, 1.0f);
+        param.scale = scale;
         param.flag1.setBit(3);
     }
 

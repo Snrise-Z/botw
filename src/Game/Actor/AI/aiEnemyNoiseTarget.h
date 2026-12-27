@@ -20,6 +20,11 @@ protected:
     friend bool getAvailableEnemyWeaponLink(EnemyNoiseTarget* ai, ksys::act::BaseProcLink* out);
     friend bool findNearbyUnheldShield(EnemyNoiseTarget* ai);
 
+    /// Whether the enemy is missing a shield it can use with its current weapon.
+    bool isEnemyUnarmed();
+    void changeToPickUpShield();
+    bool updateNavSearchAndCheckUnreachable();
+
     // aitree_variable at offset 0x38
     bool* mIsTrgChangeUnderWaterState_a{};
     // static_param at offset 0x40

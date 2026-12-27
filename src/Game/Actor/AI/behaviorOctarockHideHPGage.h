@@ -9,6 +9,7 @@ class OctarockHideHPGage : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(OctarockHideHPGage, ksys::act::ai::Behavior)
 public:
     explicit OctarockHideHPGage(const InitArg& arg);
+    ~OctarockHideHPGage() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ void* mOctarockFormChangeUnit_a{};
 };
 KSYS_CHECK_SIZE_NX150(OctarockHideHPGage, 0x30);
 

@@ -135,8 +135,9 @@ void EnvSeEmitPointInsectPlayAction::calc_() {
             EnvSeEmitPoint* point = sead::DynamicCast<EnvSeEmitPoint>(mActor);
             const bool point_ready = point != nullptr && point->mIsInitialized;
             EnvSePointMgr* mgr = SoundMgr::instance()->mEnvSePointMgr;
-            if ((mgr == nullptr || (!mgr->mIsChanging && mgr->mFadeLevel > 0.51f)) && point_ready &&
-                !point->mIsPlaying)
+            if ((mgr == nullptr ||
+                 (!mgr->mOutdoorLifeDucked && mgr->mWeatherFade.getValue() > 0.51f)) &&
+                point_ready && !point->mIsCulled)
                 can_play = true;
         }
 

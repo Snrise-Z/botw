@@ -21,6 +21,8 @@ public:
     Graphics();
     ~Graphics();
 
+    /// Sets the graphics map mode selected during stage initialization.
+    void setMapType(u8 type);
     void setRainRatio(float rain_ratio, float rain_intensity);
 
     /// Sets the lens flare preset to @a preset_index. A negative index disables the lens flare,

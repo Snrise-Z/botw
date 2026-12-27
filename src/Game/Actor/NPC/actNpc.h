@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadBuffer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -9,11 +10,13 @@
 #include "Game/Actor/System/actActorAtk.h"
 #include "Game/Actor/actHorseRideInfo.h"
 #include "Game/Actor/actNpcShopData.h"
+#include "Game/Actor/actWeapon.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
@@ -69,10 +72,50 @@ public:
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
     bool startPreparingForPreDelete_() override;
 
+    void postCalcEnd() override;
+    void onModelOpacityApplied(f32 opacity) override;
+    void onDeleteRequested_(DeleteReason reason) override;
+    void requestNoticeUIState(s32 state, f32 duration) override;
+    s32 getNoticeUIState() const override;
+    ksys::act::ActorWeapons* getWeapons() override;
+    void* getIkController() override;
+    ksys::act::ActorContactCollector* getContactCollector() override;
+    ksys::act::IDamageManager* getDamageMgr() override;
+
+    virtual bool equipWeapon(s32 slot, ksys::act::WeaponBase* weapon, bool delegate_damage,
+                             bool drop_pending);
+    bool dropWeapon(s32 slot, const sead::Vector3f* pos, bool spins, bool from_hand,
+                    void* drop_params, bool flag);
+    bool dropAllWeapons(const sead::Vector3f* pos, bool spins, bool from_hand, void* drop_params,
+                        bool flag);
+    void requestEquippedWeaponAction(s32 slot, const Weapon::ActionRequest& request);
+    void forwardEventJoinRequest(void* request) override;
+    bool isAnyEquippedWeaponFading();
+    bool areAllEquippedWeaponsSpecialJobType();
+    void setEquippedWeaponsJobsPaused(bool paused);
+    void syncEquippedWeaponsPhysicsFromMtx();
+    void updateEquippedWeaponMatrices();
+    bool hasEquippedShield();
+    bool isHoldingShield();
+
     /// Loads the NPC's curve speed parameters from the NPC's curve speed resource.
     void loadCurveSpeedParams(sead::Heap* heap);
+    f32 getCurveSpeed(const sead::SafeString& as_name) const;
+
+    enum class LookAtType : s32 { None, Player, Actor, Position, RelativePosition };
+    bool setLookAt(bool enabled, LookAtType type, const sead::Vector3f& offset,
+                   ksys::act::BaseProcLink* target, const sead::Vector3f& pos);
+    bool clearLookAt(bool enabled);
 
 private:
+    /// Requires at least one equipped weapon (0x7100020f44).
+    bool areAllEquippedWeaponsJobsPaused();
+    void applyModelOpacityToMii(f32 opacity);
+
+    /// Set once the NPC has started riding the actor linked by mRideActorLink, either by attaching
+    /// itself to that actor's rideable component or through its ride information.
+    static constexpr u32 cFlagRideActorAttached = 1 << 16;
+
     /// A named speed parameter of the NPC's curve speed table.
     struct CurveSpeedParam {
         /* 0x00 */ sead::SafeString mName;
@@ -121,7 +164,10 @@ private:
     /* 0xfd8 */ ksys::act::BaseProcLink mField_fd8;
 
 public:
-    /// NPC state flags. Bit 19 marks the NPC as asleep, bit 20 as awakened.
+    static constexpr u32 cFlagAsleep = 1 << 19;
+    static constexpr u32 cFlagAwakened = 1 << 20;
+    static constexpr u32 cFlagSleepingOnBed = 1 << 21;
+    static constexpr u32 cFlagWanderPathIndexSet = 1 << 22;
     /* 0xfe8 */ u32 mFlags = 0;
 
 private:
@@ -129,11 +175,13 @@ private:
     /* 0xff0 */ sead::FixedSafeString<32> mField_ff0;
 
 public:
-    /// A string owned by the NPC. While it is non-empty the AI keeps its scheduled node.
-    /* 0x1028 */ sead::SafeString mField_1028;
+    /// The schedule AI that reached its destination. Cleared on departure and on entering wander.
+    /* 0x1028 */ sead::SafeString mArrivedScheduleName;
+
+    /// Rank of the enemy that attacked the NPC, used by CheckRankOfEnemyAttackedNPC.
+    /* 0x1038 */ s32 mAttackingEnemyRank = 0;
 
 private:
-    /* 0x1038 */ u32 _1038 = 0;
     /* 0x103c */ u32 _103c;
     /* 0x1040 */ u64 _1040;
 
@@ -142,25 +190,34 @@ public:
     /// may stay in its rest position. A value of 4 is the ordinary state.
     /* 0x1048 */ u32 mState = 4;
 
+    /// Positive while returning to a scheduled action after an interaction. NPCMove uses the
+    /// node's ReturnActionTimeAfterTalk to decide when to restore the destination posture.
+    /* 0x104c */ s32 mScheduleReturnState = 0;
+    /// Cleared by schedule reaction types 1, 2 and 6, independently of the sense sensor.
+    /* 0x1050 */ u8 mScheduleReactionEnabled = 1;
+
 private:
-    /* 0x104c */ u32 _104c = 0;
-    /* 0x1050 */ u8 _1050 = 1;
     /* 0x1051 */ u8 _1051[3];
-    /* 0x1054 */ u32 _1054 = 0;
-    /* 0x1058 */ s32 _1058 = -1;
-    /* 0x105c */ u32 _105c = 0;
+    /* 0x1054 */ s32 mNoticeUIState = 0;
+    /* 0x1058 */ s32 mRequestedNoticeUIState = -1;
+    /* 0x105c */ f32 mRequestedNoticeUIDuration = 0.0f;
 
 public:
     /// Non-zero while the NPC must not equip a weapon.
     /* 0x1060 */ s32 mWeaponEquipState = 2;
 
 private:
-    /* 0x1064 */ f32 _1064 = -1.0f;
-    /* 0x1068 */ f32 _1068 = -1.0f;
-    /* 0x106c */ sead::Vector2f _106c{0.0f, 0.0f};
-    /* 0x1074 */ sead::Vector2f _1074{0.0f, 0.0f};
-    /* 0x107c */ sead::Vector2f _107c{0.0f, 0.0f};
-    /* 0x1084 */ sead::Vector2f _1084{0.0f, 0.0f};
+    /// Reset for five frames when an AS event changes an equipped weapon slot's active state.
+    /* 0x1064 */ ksys::Timer mWeaponSwitchTimer{-1.0f, -1.0f, 0.0f};
+
+public:
+    /* 0x1070 */ s32 mScheduleReactionType = 0;
+
+private:
+    /* 0x1074 */ f32 mBackPackOpacity = 0.0f;
+    /* 0x1078 */ f32 mGlassesOpacity = 0.0f;
+    /* 0x107c */ f32 mHatOpacity = 0.0f;
+    /* 0x1080 */ ksys::Timer mHatFadeTimer;
     /* 0x108c */ f32 _108c = 5.0f;
     /* 0x1090 */ f32 _1090 = 5.0f;
     /* 0x1094 */ f32 _1094 = -1.0f;
@@ -175,9 +232,7 @@ public:
 
 private:
     /* 0x10a8 */ u64 _10a8;
-    /* 0x10b0 */ s32 mNumCurveSpeedParams = 0;
-    /* 0x10b4 */ u32 _10b4;
-    /* 0x10b8 */ CurveSpeedParam* mCurveSpeedParams = nullptr;
+    /* 0x10b0 */ sead::Buffer<CurveSpeedParam> mCurveSpeedParams;
     /* 0x10c0 */ u64 _10c0 = 0;
     /* 0x10c8 */ u32 _10c8 = 0;
     /* 0x10cc */ u32 _10cc;
@@ -207,14 +262,32 @@ private:
     /* 0x11b0 */ ksys::act::BaseProcLink mField_11b0;
     /* 0x11c0 */ u16 _11c0 = 0;
     /* 0x11c2 */ u8 _11c2[6];
-    /* 0x11c8 */ u64 _11c8 = 0;
-    /* 0x11d0 */ sead::Vector3f mField_11d0 = sead::Vector3f::zero;
+    /* 0x11c8 */ bool mLookAtEnabled = false;
+    /* 0x11cc */ LookAtType mLookAtType = LookAtType::None;
+    /// Added to the player or linked actor's position.
+    /* 0x11d0 */ sead::Vector3f mLookAtOffset = sead::Vector3f::zero;
     /* 0x11dc */ u32 _11dc;
-    /* 0x11e0 */ ksys::act::BaseProcLink mField_11e0;
-    /* 0x11f0 */ sead::Vector3f mField_11f0 = sead::Vector3f::zero;
+    /* 0x11e0 */ ksys::act::BaseProcLink mLookAtLink;
+    /// Absolute target or a displacement relative to this NPC's position.
+    /* 0x11f0 */ sead::Vector3f mLookAtPos = sead::Vector3f::zero;
     /* 0x11fc */ u32 _11fc;
 };
 KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
+
+/// Tests the NPC's UMii race (0x7100712444).
+bool isZoraNPC(ksys::act::Actor* actor);
+
+/// Tests the NPC's current animation for locomotion (0x7100712ad8).
+bool npcIsPlayingMoveAS(ksys::act::Actor* actor);
+
+/// Disables Talk/LockOn or restores them according to the actor's schedule (0x71007130bc).
+void setTalkAndLockOnEnabled(ksys::act::Actor* actor, bool enabled);
+
+/// Selects the equipped weapon's profile as the NPC's weapon AS key (0x7100712e00).
+bool npcSetWeaponProfileASKey(ksys::act::Actor* actor);
+
+/// Returns the AS key for the posture selected by the current schedule node (0x710071300c).
+const sead::SafeString& getNPCPostureASKeyString(s32 posture);
 
 /// Returns whether the NPC accessed by @a accessor can guard with its shield.
 bool accNpcCanGuardWithShield(const ksys::act::ActorLinkConstDataAccess& accessor);

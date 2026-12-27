@@ -1,5 +1,8 @@
 #include "Game/Actor/Horse/Action/actionHorseWaitAction.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+
 namespace uking::action {
 
 HorseWaitAction::HorseWaitAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +18,8 @@ void HorseWaitAction::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void HorseWaitAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* nav_mesh = mActor->getNavMeshCharacter())
+        nav_mesh->clearDesiredVelocity();
 }
 
 void HorseWaitAction::loadParams_() {

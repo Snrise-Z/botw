@@ -18,10 +18,10 @@ public:
     /* 0x14 */ f32 _14{};
     /* 0x18 */ f32 _18{};
     /* 0x1c */ f32 _1c{};
-    /* 0x20 */ f32 mFarRadius{};
-    /* 0x24 */ s32 _24{};
-    /* 0x28 */ f32 _28{};
-    /* 0x2c */ f32 _2c{};
+    /* 0x20 */ f32 mAlertRadius{};
+    /* 0x24 */ f32 mAlertAngle{};
+    /* 0x28 */ f32 mAlertHeightMax{};
+    /* 0x2c */ f32 mAlertHeightMin{};
     /* 0x30 */ f32 _30{};
     /* 0x34 */ f32 _34{};
     /* 0x38 */ f32 _38{};

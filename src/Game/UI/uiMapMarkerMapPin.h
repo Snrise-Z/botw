@@ -15,6 +15,8 @@ public:
         initDurationTimerSeconds(&mTimerB, 0.0f);
     }
 
+    ~MapMarkerMapPin() override;
+
     void refreshVisibilityOnFlagChange() override;
     s32 getKind() override;
     void updateFocusInMapRect() override;

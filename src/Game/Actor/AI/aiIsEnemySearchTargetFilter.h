@@ -20,6 +20,8 @@ public:
 
 private:
     /* 0x28 */ ksys::act::Actor* mActor{};
+
+protected:
     /* 0x30 */ u8 mFlags{};
     /* 0x38 */ const ksys::act::BaseProcLink* mTargetLink{};
 };

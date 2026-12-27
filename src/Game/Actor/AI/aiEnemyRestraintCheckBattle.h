@@ -2,6 +2,8 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+#include "KingSystem/System/Timer.h"
+
 namespace uking::ai {
 
 class EnemyRestraintCheckBattle : public ksys::act::ai::Ai {
@@ -14,7 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
+private:
+    bool shouldStartRestraint();
+    bool isTargetInRestraintRange() const;
+
     // static_param at offset 0x38
     const int* mCheckInterval_s{};
     // static_param at offset 0x40
@@ -29,6 +40,10 @@ protected:
     const float* mCheckAngle_s{};
     // static_param at offset 0x68
     const bool* mIsResetInterval_s{};
+
+    ksys::Timer mCheckInterval{0.0f, 0.0f};
+    ksys::Timer mTimeInRangeRemaining{0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(EnemyRestraintCheckBattle, 0x88);
 
 }  // namespace uking::ai

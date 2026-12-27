@@ -4,10 +4,13 @@ namespace uking::action {
 
 ForkCapsuleWindFollow::ForkCapsuleWindFollow(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-ForkCapsuleWindFollow::~ForkCapsuleWindFollow() = default;
+ForkCapsuleWindFollow::~ForkCapsuleWindFollow() {
+    mWindCapsule.deinit(false);
+}
 
 bool ForkCapsuleWindFollow::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    mWindCapsule.init(heap);
+    return true;
 }
 
 void ForkCapsuleWindFollow::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -15,7 +18,7 @@ void ForkCapsuleWindFollow::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ForkCapsuleWindFollow::leave_() {
-    ksys::act::ai::Action::leave_();
+    mWindCapsule.deinit(false);
 }
 
 void ForkCapsuleWindFollow::loadParams_() {
@@ -27,6 +30,14 @@ void ForkCapsuleWindFollow::loadParams_() {
 
 void ForkCapsuleWindFollow::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+bool ForkCapsuleWindFollow::hasUpdateForPreDeleteCb() {
+    return true;
+}
+
+bool ForkCapsuleWindFollow::updateForPreDelete() {
+    return mWindCapsule.updateForPreDelete();
 }
 
 }  // namespace uking::action

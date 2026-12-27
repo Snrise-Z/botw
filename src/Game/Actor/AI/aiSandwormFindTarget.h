@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mLostTimer_s{};
     // static_param at offset 0x40
@@ -26,6 +29,18 @@ protected:
     const float* mLostRange_s{};
     // static_param at offset 0x58
     const float* mAttackRange_s{};
+
+private:
+    bool isBeyondAttackRange(ksys::act::Actor* actor) const;
+    bool isTargetLost(ksys::act::Actor* actor) const;
+    void changeToMove();
+    void changeToThreaten();
+    void changeToBattle();
+
+    /* 0x60 */ f32 mLostTimer{};
+    /* 0x64 */ s32 mLostTimerMin{};
+    /* 0x68 */ s32 mLostTimerMax{};
 };
+KSYS_CHECK_SIZE_NX150(SandwormFindTarget, 0x70);
 
 }  // namespace uking::ai

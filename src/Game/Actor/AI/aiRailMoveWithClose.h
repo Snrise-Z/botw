@@ -18,7 +18,9 @@ public:
 
 protected:
     void calc_() override;
+    void startRailMove() override;
     f32 calcRailMoveSpeed() override;
+    void changeToHeadForRail(const sead::Vector3f& target, const sead::Vector3f& start);
 
     // static_param at offset 0xa0
     const float* mOnRailDistance_s{};

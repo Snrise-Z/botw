@@ -11,6 +11,8 @@
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
 #include "Game/Actor/Damage/actWeaponLinkTimers.h"
 #include "Game/Actor/Damage/actWizzrobeWeatherRequest.h"
+#include "Game/Sound/BattleTensionMgr.h"
+#include "Game/Sound/BossBgmMgr.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::act {
@@ -62,6 +64,14 @@ public:
     void setMasterSwordDisableTrueForm(bool disable) { mMasterSwordDisableTrueForm = disable; }
     bool isOneHitObliteratorActive() const { return mOneHitObliteratorActive; }
 
+    void updateForceConfrontCount(s32 core, bool entering) {
+        auto& count = mForceConfrontCounts[u32(core) < 4 ? core : 0];
+        if (entering)
+            ++count;
+        else
+            --count;
+    }
+
     RegisteredEnemyList& getRegisteredEnemyList() { return mRegisteredEnemyList; }
     const RegisteredEnemyList& getRegisteredEnemyList() const { return mRegisteredEnemyList; }
 
@@ -75,6 +85,9 @@ public:
     DamageInfoProcLinks4& getProcLinks() { return mProcLinks; }
     const DamageInfoProcLinks4& getProcLinks() const { return mProcLinks; }
 
+    BattleTensionMgr& getBattleTensionMgr() { return mBattleTensionMgr; }
+    BossBgmMgr& getBossBgmMgr() { return mBossBgmMgr; }
+
     EnemyNoticeLimitList& getEnemyNoticeLimitList() { return mEnemyNoticeLimitList; }
     const EnemyNoticeLimitList& getEnemyNoticeLimitList() const { return mEnemyNoticeLimitList; }
 
@@ -82,7 +95,8 @@ public:
     const WeaponLinkTimers& getWeaponLinkTimers() const { return mWeaponLinkTimers; }
 
 private:
-    /* 0x0028 */ u8 TEMP_8[0x4f8 - 0x28];
+    /* 0x0028 */ BattleTensionMgr mBattleTensionMgr;
+    /* 0x0450 */ BossBgmMgr mBossBgmMgr;
     /* 0x04f8 */ EnemyNoticeLimitList mEnemyNoticeLimitList;
     /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0x790 - 0x630];
@@ -97,6 +111,8 @@ private:
     /* 0x11e8 */ bool mMasterSwordDetectedEvil;
     /* 0x11e9 */ bool mMasterSwordDisableTrueForm;
     /* 0x11ea */ bool mOneHitObliteratorActive;
+    // Per-core counts followed by the total computed in postCalc.
+    /* 0x11eb */ u8 mForceConfrontCounts[4]{};
     /* 0x11f0 */ DamageInfoProcLinks4 mProcLinks;
 };
 KSYS_CHECK_SIZE_NX150(DamageInfoMgr, 0x12F0);

@@ -1,7 +1,10 @@
 #pragma once
 
 #include "Game/Actor/Action/actionSwarmDamagedBase.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+
+namespace uking::act {
+class DamageManagerBase;
+}
 
 namespace uking::action {
 
@@ -18,9 +21,13 @@ public:
 
 protected:
     void calc_() override;
+    virtual void createSwarmDropActors(act::Swarm* swarm);
+    virtual void calcDropSpawnPosAndDir(act::DamageManagerBase* damage_mgr, sead::Vector3f* pos,
+                                        sead::Vector3f* dir);
 
     // static_param at offset 0x1b8
     const int* mDeadSubActorMax_s{};
 };
+KSYS_CHECK_SIZE_NX150(SwarmDamaged, 0x1c0);
 
 }  // namespace uking::action

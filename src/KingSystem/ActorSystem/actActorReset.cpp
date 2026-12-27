@@ -145,7 +145,7 @@ void deleteAllActors(s32 reset_type, const sead::SafeString& actor_names, bool u
     }
 
     if (auto* world_mgr = world::Manager::instance())
-        world_mgr->__auto1();
+        world_mgr->resetChemicalObjects();
 
     if (reset_type == 0) {
         if (eft::System::instance() != nullptr)

@@ -53,9 +53,13 @@ public:
     /// (StagePreActorCache::loadMaps and PlacementMgr::initAndStartPlacementThread).
     void onMapsLoaded();
 
-    void x(sead::Heap* heap);
+    /// Resolve links at both ends once all of the stage's rails have been loaded.
+    void resolveRailJunctions(sead::Heap* heap);
+    Rail* findJunctionRail(s32 square, u32 type_hash, const u32& hash) const;
 
 private:
+    Rail* findJunctionRailInSquare(s32 square, u32 type_hash, const u32& hash) const;
+
     /// Maps the hash of a rail's unit config name to the rails of that type.
     sead::TreeMap<u32, RailMapPtr>* mRailMaps = nullptr;  // 0x00
     /// Route and connectable rails, stored per map square.

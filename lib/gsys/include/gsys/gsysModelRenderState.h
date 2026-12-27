@@ -39,7 +39,6 @@ public:
     /// in the low three bits of the field.
     Mode getMode() const { return static_cast<Mode>(static_cast<u8>(mMode) & 0x7); }
 
-private:
     /// The faces a material is drawn for. Note that this is a different ordering from
     /// ModelEnum::DisplayFaceType, which only names the render info values.
     enum class FaceType : u8 {
@@ -49,6 +48,7 @@ private:
         None = 3,
     };
 
+private:
     /// The mode the material is drawn with, after its pass override was applied.
     Mode mMode;  // 0x08
     /// The render state mode the material was configured with.

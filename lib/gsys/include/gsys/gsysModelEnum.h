@@ -8,6 +8,17 @@ namespace gsys {
 /// .bfres material.
 namespace ModelEnum {
 
+/// Per-material rendering options selected by ModelUnit::enableRenderOption.
+enum class RenderOption {
+    ToolRendering = 16,
+};
+
+/// Per-view rendering options selected by ModelUnit::enableRenderViewOption.
+enum class RenderViewOption {
+    RenderToDepthShadow = 0,
+    RenderToDepthShadowOnly = 1,
+};
+
 /// The kind of light data a render info light parameter refers to.
 enum class LightMapType {
     Diffuse,

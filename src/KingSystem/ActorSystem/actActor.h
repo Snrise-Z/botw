@@ -208,6 +208,8 @@ public:
         IsMessageTransceiverDisabled = 0x2e,
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
+        /// Set by NPC movement while a door is nearby, even before it can be opened.
+        IsNearDoor = 0x34,
         UseOcclusionQuery = 0x39,
         /// Set while the actor must keep an upright standing posture (KeepStandingPosture).
         KeepStandingPosture = 0x3a,
@@ -306,6 +308,7 @@ public:
     as::ASList* getASListIfValid() const;
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
+    bool isRegisteredVillager() const { return mVillagerListNode.isLinked(); }
 
     /// Restores the actor's Talk and LockOn attention clients, enabling them when the schedule
     /// allows the NPC to be talked to and disabling them otherwise.
@@ -354,6 +357,8 @@ public:
     /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
     /// transform as updated (0x71011c88c0).
     void setMtxAndFlag(const sead::Matrix34f& mtx);
+    /// Synchronizes physics using the current transform and binding (0x71011cb390).
+    void syncPhysicsFromMtx();
     /// Marks the matrix of the actor's physics instance set as dirty (0x71011d6c14).
     void actorPhysicsSetFlag2();
     /// Moves the actor to @a pos.
@@ -440,7 +445,9 @@ public:
     phys::InstanceSet* getPhysics() const { return mPhysics; }
     /// Returns the transform that the actor's animation drives, or null if the actor's transform
     /// is not animation-driven.
-    void* getAnimDrivenTransform() const { return mAnimDrivenTransform; }
+    sead::Matrix34f* getAnimDrivenTransform() const { return mAnimDrivenTransform; }
+    /// Borrows the event actor's root matrix until the actor is restored after the event.
+    void setAnimDrivenTransform(sead::Matrix34f* mtx) { mAnimDrivenTransform = mtx; }
 
     /// Removes the actor's physics from the world. When @a reset_links is set the rigid bodies'
     /// links are reset as well. Returns whether anything was removed.
@@ -467,6 +474,8 @@ public:
 
     /// Attaches the event that this actor belongs to.
     void setEvent(evt::Event* event, void* arg);
+    /// Forwards an event leave request to the connected actors.
+    void leaveEvent();
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
@@ -537,16 +546,16 @@ public:
     virtual Actor* getAttachedActor();
     /// Forwards the job push to the second-stage job push callback.
     virtual void forwardJobPush();
-    virtual bool isRideableAttached();
+    virtual bool hasCustomBoundingSphere();
     /// Writes the world-space center and the radius of the actor's bounding sphere.
     virtual void getBoundingSphere(sead::Vector3f* out_center, f32* out_radius) {}
     virtual void releaseImpulseBaseProcLink();
     virtual void setupPhysicsUserTag();
     virtual f32 getGuardableAngle();
     virtual f32 getMass();
-    virtual bool isMassInfinite();
-    /// Returns the actor's active rigid body, or null if there is none.
-    virtual phys::RigidBody* getActiveRigidBody();
+    virtual s32 getSubModelNum();
+    /// Returns the sub-model at @a index. Actors without sub-models return null.
+    virtual gsys::Model* getSubModel(s32 index);
     /// Writes the matrix the actor is positioned with into @a out.
     virtual void getPhysicsMtx(sead::Matrix34f* out);
     /// Called at the end of setMtx with the matrix the actor was just positioned with.
@@ -628,6 +637,8 @@ public:
     world::ActorWorldInfo* getWorldInfo() const { return mWorldInfo; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
+    /// Read-only access by index (0x71011d8a34).
+    const chm::Object* getChemicalObject(s32 index) const;
     /// Returns the chemical object with the given name, or null if there is no such object.
     chm::Object* getChemicalObject(const sead::SafeString& name);
     virtual PlayerArmors* getArmors();
@@ -738,6 +749,8 @@ public:
     /// child actor's model to another actor). The body (0x71011c5630) has not been decompiled
     /// yet; only its signature is known.
     void attachModel(gsys::Model* model);
+    /// Applies the actor's stasis flags and corresponding actor reference to a sub-model.
+    void applyStasisFlagsToModel(gsys::Model* model);
 
     /// Advances the actor's pre-delete preparation: detaches it from its physical AI, stops its
     /// effects and bone control and releases its links. Returns whether the actor is ready to be
@@ -753,9 +766,8 @@ public:
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
-    /// Sets the XLink action name to @a name on the actor's effects. The meaning of the two flags
-    /// is unknown; the original function is unnamed in the binary.
-    void setXLinkActionName(const char* name, bool flag1, bool flag2);
+    /// Queues an action name borrowed until the actor's next effects refresh.
+    void setXLinkActionName(const char* name, bool apply_speaker_balance, bool scale_priority);
 
     /// Sets a property on the actor's SLink user instance. Returns whether it was set.
     bool setXLinkPropertyValue(u32 idx, s32 value);
@@ -900,6 +912,8 @@ public:
     /// Returns the object currently bound to this actor's model, or null if there is none.
     ActorBind* getModelBindInfo() const { return mModelBindInfo; }
 
+    const mii::UMii* getUMii() const { return mUMii; }
+
     void onAiEnter(const char* name, const char* context);
 
     static constexpr size_t getCreatorListNodeOffset() {
@@ -910,6 +924,9 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    bool isUMii() const;
+    /// Scale applied to animation-driven movement for UMii actors.
+    f32 getUMiiMoveScale() const { return mUMiiMoveScale; }
     /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
     s32 getMiiColorIndex() const;
 
@@ -1108,7 +1125,7 @@ protected:
     /* 0x7b8 */ sead::ListNode mCreatorActorListNode;
     /* 0x7c8 */ map::Object* mMapObject{};
 
-    /* 0x7d0 */ void* mAnimDrivenTransform = nullptr;
+    /* 0x7d0 */ sead::Matrix34f* mAnimDrivenTransform = nullptr;
     /* 0x7d8 */ bool _7d8 = false;
 
     /* 0x7e0 */ ActorEditorNode mActorEditorNode;
@@ -1116,7 +1133,7 @@ protected:
     /* 0x820 */ mii::UMii* mUMii = nullptr;
     /* 0x828 */ mii::HylianInfo* mUMiiHylianInfo = nullptr;
 
-    /* 0x830 */ float _830 = 1.0;
+    /* 0x830 */ float mUMiiMoveScale = 1.0;
     /* 0x834 */ int mMiiMouthType = 0;
     /* 0x838 */ int mMiiEyebrowType = 0;
 

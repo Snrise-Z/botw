@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionRideHorse.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+
 namespace uking::action {
 
 RideHorse::RideHorse(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -32,6 +35,14 @@ void RideHorse::loadParams_() {
 
 void RideHorse::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+bool RideHorse::isConnectedCalcParent(const ksys::act::BaseProcLink& link) const {
+    if (!link.hasProc() || link.isAccessingSpecifiedProcUnsafe(mActor))
+        return false;
+
+    auto* target = sead::DynamicCast<ksys::act::Actor>(link.getProc(nullptr, mActor));
+    return target && mActor->getConnectedCalcParent() == target;
 }
 
 }  // namespace uking::action

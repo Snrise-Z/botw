@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actActorFrameCounter.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,19 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    void changeToBattle();
+    void changeToAlert();
+    void changeToObserve();
+    void changeToNoticeChild();
+    void changeToBattleStartChild();
+    bool shouldChangeToReturnChild() const;
+    void changeToReturnChild();
+    void changeToForcedBattleStartChild();
+    void changeWithTargetPos(const char* name);
+
     // static_param at offset 0x38
     const int* mAttensionStartPoint_s{};
     // static_param at offset 0x40
@@ -62,6 +76,13 @@ protected:
     int* mLynelAIFlags_a{};
     // aitree_variable at offset 0xe8
     int* mLynelAreaAlarmPoint_a{};
+
+    /* 0xf0 */ s32 mSuspicionPoints{};
+    /* 0xf4 */ bool mProvoked{};
+    /* 0xf8 */ f32 mNoticeUITimer{};
+    /* 0x100 */ ActorFrameCounter mTiredTimer{mActor};
+    /* 0x110 */ ActorFrameCounter mForceBattleStartTimer{mActor};
 };
+KSYS_CHECK_SIZE_NX150(LynelRecognizeTarget, 0x120);
 
 }  // namespace uking::ai

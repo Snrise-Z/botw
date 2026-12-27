@@ -9,6 +9,7 @@ class SealNoticePlayerSound : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SealNoticePlayerSound, ksys::act::ai::Behavior)
 public:
     explicit SealNoticePlayerSound(const InitArg& arg);
+    ~SealNoticePlayerSound() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    s32* mPlayerSoundSealRefCount{};
 };
 KSYS_CHECK_SIZE_NX150(SealNoticePlayerSound, 0x30);
 

@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace uking::act {
+class RideableBase;
+}
+
 namespace uking::action {
 
 class AnimalMoveBase : public ksys::act::ai::Action {
@@ -17,6 +21,12 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual sead::Vector3f* getTargetPos();
+    virtual bool isGoalReached(f32 distance);
+    virtual bool isMoveDirClear(const sead::Vector3f& dir, f32 speed);
+    virtual bool updateMoveToDir(act::RideableBase* rideable, s32 gear_type, s32 gear, s32 min_gear,
+                                 const sead::Vector3f& dir);
 
     // static_param at offset 0x20
     const int* mMinUseGear_s{};
@@ -36,6 +46,8 @@ protected:
     const bool* mHasToDecelerateNearGoal_s{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
+    /* 0x68 */ s32 mGear = 1;
 };
+KSYS_CHECK_SIZE_NX150(AnimalMoveBase, 0x70);
 
 }  // namespace uking::action

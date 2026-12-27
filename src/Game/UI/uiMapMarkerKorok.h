@@ -11,8 +11,11 @@ class KorokLocation;
 class MapMarkerKorok : public MapMarker {
     SEAD_RTTI_OVERRIDE(MapMarkerKorok, MapMarker)
 public:
+    ~MapMarkerKorok() override;
+
     /// Resolves the handle of the game data flag that records whether the Korok was found.
-    void resolveFlagHandle();
+    virtual void resolveFlagHandle();
+    virtual void calcVisibleWithFlag8();
 
     void updateVisibility() override;
     void updateVisibilityOnFlagChange() override;

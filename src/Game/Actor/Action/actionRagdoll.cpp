@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionRagdoll.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 Ragdoll::Ragdoll(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -41,6 +45,29 @@ void Ragdoll::loadParams_() {
 
 void Ragdoll::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+s32 Ragdoll::getForceFinishTime() {
+    return *mForceFinishTime_s;
+}
+
+void Ragdoll::setCharacterControllerRagdollMode() {
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->resetMovementState();
+        cc->setMotionType(ksys::act::MotionType::Hover);
+        cc->clearIgnoreImpulses(false);
+    }
+}
+
+void Ragdoll::resetCharacterControllerOnLeave() {
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->setContactNone();
+        cc->clearIgnoreImpulses(true);
+    }
+}
+
+bool Ragdoll::dropAllWeapons(const sead::Vector3f* velocity) {
+    return ai::dropAllWeapons(mActor, velocity, true, false, nullptr, false);
 }
 
 }  // namespace uking::action

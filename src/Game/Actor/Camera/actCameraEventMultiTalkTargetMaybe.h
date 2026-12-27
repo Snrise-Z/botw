@@ -27,6 +27,9 @@ public:
     /// Copies the transform of the actor accessed by @a accessor.
     bool setFromActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
+    bool isSpecified() const { return mActorSpecify != -1; }
+    bool isFound() const { return mState != 0; }
+
 private:
     // 0x00
     s32 mActorSpecify = -1;

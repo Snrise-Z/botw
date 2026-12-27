@@ -8,6 +8,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglParameter.h>
+#include "gsys/gsysIModelRigObj.h"
 #include "gsys/gsysModelRig.h"
 
 namespace agl {
@@ -43,15 +44,30 @@ public:
     };
 
     /// The object that attaches an Ofx to a bone of a model unit.
-    class OfxHook {
+    class OfxHook : public IModelRigObj {
     public:
-        OfxHook()
-            : mListNode(), mObj(nullptr), mModel(nullptr), mKey(), mBindNode(), mRig(nullptr),
-              mState(-1), mPrevState(0) {}
-        virtual ~OfxHook() {}
-        virtual void updateFromModel(ModelUnit* unit, u32 flags, f32);
+        OfxHook() { clearBinding(); }
+        virtual ~OfxHook() = default;
+        void updateFromModel(ModelUnit* unit, u32 flags, f32 value) override;
+        void bind(OfxRig* rig, Model* model, const BoneAccessKey& key);
 
-        sead::ListNode mListNode;  // 0x08
+        void unbind() {
+            if (mObj)
+                mObj->mHook = nullptr;
+            if (mRig)
+                mRig->mHooks.erase(this);
+            clearBinding();
+        }
+
+        /// Reset a detached hook before returning it to the free list.
+        void clearBinding() {
+            mRig = nullptr;
+            mObj = nullptr;
+            mModel = nullptr;
+            mState = -1;
+            mPrevState = 0;
+        }
+
         OfxObj* mObj;              // 0x18
         Model* mModel;             // 0x20
         BoneAccessKey mKey;        // 0x28

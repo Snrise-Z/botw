@@ -9,6 +9,7 @@ class WeaponChemicalReset : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(WeaponChemicalReset, ksys::act::ai::Behavior)
 public:
     explicit WeaponChemicalReset(const InitArg& arg);
+    ~WeaponChemicalReset() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

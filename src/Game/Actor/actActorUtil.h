@@ -23,9 +23,11 @@ class Model;
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class AwarenessSource;
 class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
+class BoneControlSpine;
 class Chemical;
 class InstParamPack;
 }  // namespace ksys::act
@@ -63,6 +65,7 @@ enum class ContactLayerType;
 
 namespace uking::act {
 
+class Enemy;
 class Guardian;
 /// Held state of a DynamicActor; not modelled yet (only pointers to it are passed around).
 class HeldState;
@@ -72,6 +75,10 @@ struct WeaponModifierInfo;
 /// Applies @a setter's time rate to the automatic animation frame rate of @a actor's model.
 /// The body (0x7100ee9b68) has not been decompiled yet; only its signature is known.
 void updateModelAnimationFrameRate(ksys::act::Actor* actor, ksys::VFR::ScopedDeltaSetter* setter);
+
+/// Tests a ride target and writes its position when @a source is non-null (0x7100e804e4).
+bool isDifferentRideTargetMaybe(sead::Vector3f* pos, ksys::act::Actor* actor,
+                                ksys::act::AwarenessSource* source, s32 sensor_index);
 
 /// @return the actor that is currently riding @a actor, or nullptr if there is none.
 /// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
@@ -86,10 +93,20 @@ ksys::act::Actor* getRideInfoActor(ksys::act::Actor* actor);
 /// The body (0x710073d3c8) has not been decompiled yet; only its signature is known.
 Rideable* getRideInfoActorHorseOptionsMaybe(ksys::act::Actor* actor);
 
+/// Returns the link to the mount, or the empty link if @a actor has no ride info (0x7100e811f0).
+const ksys::act::BaseProcLink& getRideActorLink(ksys::act::Actor* actor);
+
 /// Acquires the actor that is currently riding @a actor into @a accessor.
 /// @return whether the actor was acquired.
 /// The body (0x7100e81220) has not been decompiled yet; only its signature is known.
 bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAccess* accessor);
+
+/// Tests the burnout transformation setting, tolerating a missing actor or parameters
+/// (0x71006e8610).
+bool isMetamorBurnout(const ksys::act::Actor* actor);
+
+/// Returns the spine controller, or nullptr if bone control is unavailable (0x71007398c0).
+ksys::act::BoneControlSpine* getBoneControlSpine(ksys::act::Actor* actor);
 
 /// Writes the actor's gravity (scaled by its gravity factor) to @a out.
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
@@ -183,9 +200,22 @@ bool hasSteepContact(ksys::act::Actor* actor, bool ignore);
 /// The body (0x71007a274c) has not been decompiled yet; only its signature is known.
 bool hasSensorAttackOfType(ksys::act::Actor* actor);
 
+/// Resumes the actor's bone control (0x7100739918).
+void resumeBoneControl(ksys::act::Actor* actor);
+
 /// @return whether @a actor has the type of the enemy the target of @a link escaped from.
 /// The body (0x7100739930) has not been decompiled yet; only its signature is known.
 bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
+/// Whether @a actor can use the EnemyTarget tag to target the actor referenced by @a accessor.
+bool isEnemyRaceTargetByTag(ksys::act::Actor* actor,
+                            const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Tests the profile against the EnemyRace TargetActorType list.
+bool isInEnemyRaceTargetActorType(ksys::act::Actor* actor, const sead::SafeString& profile);
+
+/// Whether @a actor belongs to the enemy team of the actor referenced by @a link.
+bool isActorInEnemyTeamOfLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
@@ -234,6 +264,12 @@ s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& acce
 
 /// @return whether the horse accessed by @a accessor should be shown on the map.
 bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Returns whether a linked horse has any of the specified flags (0x7100081354).
+bool isHorseWithFlags(const ksys::act::ActorLinkConstDataAccess& accessor, u16 flags);
+
+/// Returns whether the current location prevents use of the Wolf Link amiibo (0x7100742e30).
+bool cannotUseWolfLinkAmiibo();
 
 /// @return the ground contact with the given index of @a actor, or nullptr.
 OnGroundContact* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
@@ -343,6 +379,15 @@ bool checkNavMeshLineOfSightFromPosAlongDir2Maybe(f32 length, f32 angle, f32 ang
                                                   const sead::Vector3f& dir,
                                                   sead::Vector3f* hit_pos, s32 flag);
 
+/// Returns the scaled agent radius, or zero if the actor has no nav mesh character.
+f32 getNavMeshAgentRadius(ksys::act::Actor* actor);
+
+/// Starts the line check @a start_offset units along @a dir, using the actor's agent radius
+/// for negative offsets. The third float and the flag are unused in this variant.
+bool checkNavMeshLineOfSightAlongDirBeyondAgentRadiusMaybe(
+    f32 length, f32 tolerance, f32, f32 start_offset, ksys::act::Actor* actor,
+    const sead::Vector3f& pos, const sead::Vector3f& dir, sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
 /// @a out_pos is written when it is not null.
 /// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
@@ -366,9 +411,20 @@ bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
 
+/// Returns true for non-Stal actors and for Stal actors with a left arm (0x7100726f20).
+bool isStalLeftArmActorPresent(ksys::act::Actor* actor);
+
+/// Tests the distance between the actors' current positions (0x71007302cc).
+bool isActorWithinDistOfActor(ksys::act::Actor* actor, ksys::act::Actor* other, f32 dist);
+
 /// Checks whether @a actor is within @a dist of the actor referenced by @a link.
 /// The body (0x710073033c) has not been decompiled yet; only its signature is known.
 bool isActorWithinDistOfLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, f32 dist);
+
+/// Checks the path from @a from to @a to against @a pos and the enemy's threats (0x710001a204).
+bool isSegmentAwayFromPosAndEnemyThreats(Enemy* enemy, const sead::Vector3f& to,
+                                         const sead::Vector3f& from, const sead::Vector3f& pos,
+                                         f32 dist);
 
 /// Checks whether the segment from @a from to @a to is far enough (at least @a dist) away from
 /// the enemy threats of @a actor.
@@ -608,6 +664,9 @@ void disableActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState*
 void restoreActorPhysicsAndTargeting(ksys::act::Actor* actor, ActorPhysicsState* state,
                                      bool keep_life_gage);
 
+/// Returns the linked actor's previous position, or zero if unavailable (0x7100736a24).
+sead::Vector3f getLinkAttentionPos(ksys::act::BaseProcLink* link);
+
 /// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
 /// accessor does not hold an actor.
 sead::Vector3f& getActorScale(ksys::act::ActorLinkConstDataAccess* accessor);
@@ -620,6 +679,9 @@ void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
 
 /// @return whether @a actor and the actor linked by @a link are of the same wolf/bear type.
 bool isSameAnimalTypeWolfOrBear(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
+/// Checks for a non-domestic rideable inside a non-auto-placement area (0x71006f1df0).
+bool isNonDomesticNonAutoPlacementAnimalMaybe(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
 /// Sends the prey-dead message to all prey in range of @a actor.
 void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
@@ -638,6 +700,9 @@ bool chaseVec(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate, f32 a
 /// Sets @a body's linear velocity to @a velocity, which is a distance per frame.
 /// The body (0x7100ee6268) has not been decompiled yet; only its signature is known.
 void setRigidBodyFrameVelocity(ksys::phys::RigidBody* body, const sead::Vector3f& velocity);
+
+/// Converts a per-frame angular velocity to the rigid body's per-second units (0x710073771c).
+void setRigidBodyFrameAngularVelocity(ksys::phys::RigidBody* body, const sead::Vector3f& velocity);
 
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
 /// @param scale scales the anim-driven motion before it is applied.
@@ -666,6 +731,15 @@ void setCharacterControllerMoveSpeedPerFrame(ksys::phys::CharacterController* cc
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
+
+/// Converts a per-frame angular velocity to the controller's per-second units (0x7100737714).
+void setCharacterControllerFrameAngularVelocity(ksys::phys::CharacterController* cc,
+                                                const sead::Vector3f& velocity);
+
+/// Character-controller state helpers taking the owner rather than the controller.
+void ensureActorFreeMovingState(ksys::act::Actor* actor);  // 0x71006f5584
+void ensureActorInAirState(ksys::act::Actor* actor);       // 0x71006f55d8
+bool isActorInFreeMovingState(ksys::act::Actor* actor);    // 0x71006f566c
 
 /// Switches @a cc to the "in air" character state.
 /// The body (0x71006f5538) has not been decompiled yet; only its signature is known.
@@ -757,6 +831,10 @@ void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterControll
 bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
                                   const sead::Vector3f& to, bool flag, f32 speed);
 
+/// Rotates toward an orientation built from @a dir and @a up, at most @a speed per step.
+bool rotateMtx33TowardsDirAtSpeed2(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                                   const sead::Vector3f& up, bool use_front, f32 speed);
+
 /// Rotates @a mtx towards @a dir over time, using the axis derived from @a dir and @a turn_dir
 /// and @a up as the up reference. @a flag is forwarded to the rotation and @a turn_dir_flag
 /// selects the order of the axis operands.
@@ -766,6 +844,10 @@ bool rotateMtx33TowardsDirOverTimeWithTurnDir(sead::Matrix33f* mtx, const sead::
                                               const sead::Vector3f& turn_dir,
                                               const sead::Vector3f& up, bool flag,
                                               bool turn_dir_flag, f32 speed);
+
+/// Chases @a dir with the Y axis of @a mtx, adjusting the rate and step limits for VFR.
+bool chaseMtx33YAxisVFR(sead::Matrix33f* mtx, const sead::Vector3f& dir, f32 rate, f32 max_speed,
+                        f32 min_speed);
 
 /// Rotates @a mtx's Y axis towards @a dir, easing the rotation by @a rotate_rate and limiting
 /// each step to between @a min_speed and @a max_speed radians.
@@ -794,6 +876,10 @@ const sead::SafeString& getStr_Tgt();
 /// Returns the "Body" physics body group name.
 /// The body (0x71007a24e4) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Body();
+
+/// Returns the "EntitySensor" physics body group name.
+/// The body (0x71007a250c) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_EntitySensor();
 
 /// Returns the "GeneralSensor" physics body group name.
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
@@ -831,6 +917,12 @@ void setBodyContactLayerSensorNoHit(ksys::phys::RigidBody* body,
 /// Removes the attack rigid body @a body from the physics world if it is in it.
 /// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
+
+/// Applies SensorNoHit and @a handler to each body in the actor's Atk group.
+void setAtkBodiesNoHit(ksys::act::Actor* actor, ksys::phys::SystemGroupHandler* handler);
+
+/// Removes the actor's Atk bodies that are in the world or being added to it.
+void removeAtkRigidBodiesFromWorld(ksys::act::Actor* actor);
 
 /// Adds every attack rigid body of @a actor to the physics world.
 /// The body (0x7100729ea8) has not been decompiled yet; only its signature is known.
@@ -1076,6 +1168,9 @@ bool isChemicalFlag2Set(ksys::chm::Object* obj);
 /// Adds the chemical object @a obj to the chemical world. Does nothing if @a obj is null.
 /// The body (0x71006f5a80) has not been decompiled yet; only its signature is known.
 void addChemicalToWorld(ksys::chm::Object* obj);
+
+void disableAllChemicalPowers(ksys::act::Actor* actor);
+void enableAllChemicalPowers(ksys::act::Actor* actor);
 
 /// Returns the chemical type that @a actor's GParamList configures, or 0 if it has none.
 /// The body (0x71006f5694) has not been decompiled yet; only its signature is known.

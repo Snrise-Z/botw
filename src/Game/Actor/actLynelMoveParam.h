@@ -1,5 +1,6 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include "Game/Actor/actAITreeVariableBase.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -11,7 +12,17 @@ class LynelMoveParam : public AITreeVariableBase {
 
 public:
     ~LynelMoveParam() override;
+
+    const f32* mStartRotBoostAngle{};
+    const f32* mMaxRotBoostAngle{};
+    const f32* mRotBoostScale{};
+    const f32* mRotBoostScaleGearTop{};
+    const f32* mMoveStraightAngle{};
+    const f32* mFrontCheckStartOffset{};
+    const f32* mFrontCheckDist{};
+    const f32* mSideCheckAngle{};
+    const f32* mFrontCheckNavRadius{};
 };
-KSYS_CHECK_SIZE_NX150(LynelMoveParam, 0x8);
+KSYS_CHECK_SIZE_NX150(LynelMoveParam, 0x50);
 
 }  // namespace uking::act

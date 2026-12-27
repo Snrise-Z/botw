@@ -23,6 +23,9 @@ public:
     virtual bool search(const gsys::Model* model);
     virtual gsys::BoneAccessKey* getKey() { return &mKey.getKey(); }
 
+    sead::Matrix34f& getMtx() { return mMtx; }
+    void setApplyToChildren(bool apply) { mApplyToChildren = apply; }
+
 protected:
     /* 0x20 */ sead::Matrix34f mMtx = sead::Matrix33f::ident;
     /* 0x50 */ sead::SafeString mName;

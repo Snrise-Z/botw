@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace ksys::phys {
 class CharacterController;
@@ -30,6 +33,9 @@ protected:
     virtual void applyMoveVelocity(ksys::phys::CharacterController* cc, const sead::Vector3f& dir,
                                    f32 speed);
 
+    virtual void setRotationMtx(const sead::Matrix34f& mtx);
+
+    bool isTargetInAttackRange();
     f32 getSpeed() const;
     f32 getRotSpd() const;
 
@@ -50,9 +56,12 @@ protected:
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x60: movement state used by the functions that are not decompiled yet
-    // (a time-scaled speed value, a rotation matrix and a few counters).
-    u8 _60[0xa8 - 0x60];
+    ksys::VFRValue mMoveSpeed{0.0f};
+    sead::Matrix33f mRotationMtx;
+    ksys::Timer mCliffTimer{0.0f, 0.0f};
+    f32 mSavedDesiredSpeed = 0.0f;
+    f32 mSavedMaxSpeed = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(NavMeshMoveBase, 0xa8);
 
 }  // namespace uking::action

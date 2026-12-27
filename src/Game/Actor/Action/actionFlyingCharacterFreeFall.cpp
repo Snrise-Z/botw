@@ -13,6 +13,7 @@ bool FlyingCharacterFreeFall::init_(sead::Heap* heap) {
 
 void FlyingCharacterFreeFall::enter_(ksys::act::ai::InlineParamPack* params) {
     FlyingCharacterFreeFallBase::enter_(params);
+    playAS("Fall", false, 0, 0, -1.0f);
 }
 
 void FlyingCharacterFreeFall::leave_() {
@@ -25,6 +26,12 @@ void FlyingCharacterFreeFall::loadParams_() {
 
 void FlyingCharacterFreeFall::calc_() {
     FlyingCharacterFreeFallBase::calc_();
+    if (!isFinished() && !isFailed() && act::isBgGroundHit(mActor, false))
+        setFinished();
+}
+
+bool FlyingCharacterFreeFall::isFinished() const {
+    return FlyingCharacterFreeFallBase::isFinished() || act::isBgGroundHit(mActor, false);
 }
 
 }  // namespace uking::action

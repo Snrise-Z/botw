@@ -1,5 +1,8 @@
 #include "KingSystem/Sound/Actor/AI/aiSignaledSpotBgmTrigger.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Sound/Actor/AI/aiSpotBgmTriggerParams.h"
+
 namespace ksys::snd {
 
 SignaledSpotBgmTrigger::SignaledSpotBgmTrigger(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -10,8 +13,25 @@ bool SignaledSpotBgmTrigger::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-void SignaledSpotBgmTrigger::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+void SignaledSpotBgmTrigger::enter_(act::ai::InlineParamPack*) {
+    changeChild("待機", nullptr);
+}
+
+void SignaledSpotBgmTrigger::calc_() {
+    const bool signal = getActor()->checkBasicSig();
+    if (mBasicSig == signal)
+        return;
+
+    if (signal) {
+        act::ai::InlineParamPack params;
+        params.addInt(0, "SoundDelay", -1);
+        addSpotBgmString(params, "Sound", mSound_m);
+        addSpotBgmString(params, "SLinkInst", "SpotBgm");
+        changeChild("再生", &params);
+    } else {
+        changeChild("待機", nullptr);
+    }
+    mBasicSig = signal;
 }
 
 void SignaledSpotBgmTrigger::leave_() {

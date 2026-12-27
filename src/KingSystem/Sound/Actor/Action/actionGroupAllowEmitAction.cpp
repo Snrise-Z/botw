@@ -1,5 +1,9 @@
 #include "KingSystem/Sound/Actor/Action/actionGroupAllowEmitAction.h"
 
+#include <aal/GroupFolder.h>
+#include <aal/GroupMgr.h>
+#include <aal/SystemAccessor.h>
+
 namespace ksys::snd {
 
 GroupAllowEmitAction::GroupAllowEmitAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -8,6 +12,17 @@ GroupAllowEmitAction::~GroupAllowEmitAction() = default;
 
 bool GroupAllowEmitAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool GroupAllowEmitAction::oneShot_() {
+    auto* group = aal::SystemAccessor::getGroupMgr()->findGroup(mGroupName_d);
+    if (!group)
+        group = aal::SystemAccessor::getGroupMgr()->findGroupFolder(mGroupName_d);
+    if (!group)
+        return false;
+
+    group->allowEmit(true);
+    return true;
 }
 
 void GroupAllowEmitAction::loadParams_() {

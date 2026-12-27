@@ -10,7 +10,7 @@ namespace ksys::snd {
 /// resource list while a stage is being loaded.
 class FxMgrResourceLoadTmp {
 public:
-    sead::SafeString mName;                         // 0x00
+    sead::SafeString mName = sead::SafeString::cEmptyString;  // 0x00
     aal::FxReverbI3DL2ExpParamSetter mParamSetter;  // 0x10
 };
 KSYS_CHECK_SIZE_NX150(FxMgrResourceLoadTmp, 0x58);

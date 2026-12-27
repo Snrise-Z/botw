@@ -11,6 +11,10 @@
 #include "aal/FxDelayParamSetter.h"
 #include "aal/FxReverbI3DL2.h"
 
+namespace sead {
+class DirectResource;
+}
+
 namespace ksys::snd {
 
 /// Manages the reverb and delay effects used by the sound system.
@@ -65,6 +69,8 @@ public:
 private:
     FxMgrResourceLoadTmp* findResourceLoadTmp(const sead::SafeString& name);
     void loadFxPresets(sead::Heap* heap);
+    bool loadFxPreset(FxMgrResourceLoadTmp* preset, sead::Heap* heap);
+    sead::DirectResource* loadFxResource(const sead::SafeString& path, sead::Heap* heap);
 };
 KSYS_CHECK_SIZE_NX150(FxMgr, 0xd8);
 

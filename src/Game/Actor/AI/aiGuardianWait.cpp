@@ -2,6 +2,7 @@
 
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::ai {
 
@@ -16,7 +17,7 @@ bool GuardianWait::init_(sead::Heap* heap) {
 void GuardianWait::enter_(ksys::act::ai::InlineParamPack* params) {
     GuardianAI::enter_(params);
 
-    if (getActor()->getRail(0) != nullptr) {
+    if (ksys::map::findLinkedRail(getActor(), 0)) {
         changeChild("レール移動");
         return;
     }

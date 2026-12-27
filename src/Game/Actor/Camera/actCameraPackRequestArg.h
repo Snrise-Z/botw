@@ -14,6 +14,9 @@ public:
     /// The body (0x7100791b1c) has not been decompiled yet; only its signature is known.
     CameraPackRequestArg();
 
+    /// Clears the pack name and requesting actor, and restores the lowest priority.
+    void reset();
+
     // 0x00
     sead::FixedSafeString<64> mName;
     // 0x58

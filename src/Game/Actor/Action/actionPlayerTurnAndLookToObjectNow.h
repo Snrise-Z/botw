@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void initLookAtParams() override;
 };
 
 }  // namespace uking::action

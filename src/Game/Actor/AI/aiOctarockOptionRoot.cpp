@@ -1,5 +1,12 @@
 #include "Game/Actor/AI/aiOctarockOptionRoot.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actPhysicsUserTag.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+
 namespace uking::ai {
 
 OctarockOptionRoot::OctarockOptionRoot(const InitArg& arg) : SimpleLiftable(arg) {}
@@ -18,7 +25,22 @@ void OctarockOptionRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void OctarockOptionRoot::leave_() {
-    SimpleLiftable::leave_();
+    if (auto* physics = mActor->getPhysics())
+        physics->disableAllContactLayers();
+}
+
+// NON_MATCHING: after releasing the accessor, the compiler masks the saved profile result to one
+// bit instead of branching to separate true and false returns.
+bool OctarockOptionRoot::RigidBodyFilter::invoke(ksys::phys::RigidBody* body,
+                                                 ksys::phys::RigidBody* candidate) {
+    if (!candidate)
+        return false;
+    auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(candidate->getUserTag());
+    if (!tag)
+        return false;
+    ksys::act::ActorLinkConstDataAccess accessor;
+    tag->acquireActor(&accessor);
+    return ksys::act::isPlayerProfile(accessor);
 }
 
 void OctarockOptionRoot::loadParams_() {

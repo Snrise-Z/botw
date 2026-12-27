@@ -5,28 +5,28 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "gsys/gsysModelRigRttiBase.h"
+#include "gsys/gsysOfxLensFlareImpl.h"
 #include "gsys/gsysOfxRig.h"
 
 namespace gsys {
 
-// TODO
-class OfxLensFlareImpl {
-public:
-    // TODO
-    class Preset {
-    public:
-        static const agl::env::TypeInfo* sTypeInfo;
-    };
-
-    static const agl::env::TypeInfo* sTypeInfo;
-};
-
 class OfxLensFlareRig : public OfxRig<OfxLensFlareImpl> {
 public:
-    SEAD_RTTI_OVERRIDE(OfxLensFlareRig, ModelRigRttiBase)
+    SEAD_RTTI_OVERRIDE(OfxLensFlareRig, agl::env::EnvObj)
+
+    ~OfxLensFlareRig() override;
+
+    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& view,
+                   const sead::Matrix44f& projection, s32 index) const override;
+    s32 getTypeID() const override;
 
     static const agl::env::TypeInfo* sTypeInfo;
+
+protected:
+    void bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name) override;
+    void release_(Model* model, int index) override;
+    void updateObj_(OfxObj* obj, const sead::Matrix34f& mtx, const sead::Vector3f& position,
+                    const sead::Vector3f& direction) const override;
 };
 KSYS_CHECK_SIZE_NX150(OfxLensFlareRig, 0x2f0);
 

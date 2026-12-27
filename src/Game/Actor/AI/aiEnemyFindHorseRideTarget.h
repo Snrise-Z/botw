@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mSurpriseAttackPer_s{};
     // static_param at offset 0x40
@@ -42,6 +45,21 @@ protected:
     const float* mAttackTargetSpeed_s{};
     // static_param at offset 0x98
     const float* mReChaseDist_s{};
+
+private:
+    void changeToBattle();
+
+    f32 mLostTimer{};
+    s32 mLostTimerMin{};
+    s32 mLostTimerMax{};
+    f32 mChaseTimer{};
+    enum class SurpriseAttackFlag : u32 {
+        Tried = 1 << 0,
+        CoolingDown = 1 << 1,
+    };
+    f32 mSurpriseAttackCooldown{};
+    sead::TypedBitFlag<SurpriseAttackFlag> mSurpriseAttackFlags;
 };
+KSYS_CHECK_SIZE_NX150(EnemyFindHorseRideTarget, 0xb8);
 
 }  // namespace uking::ai

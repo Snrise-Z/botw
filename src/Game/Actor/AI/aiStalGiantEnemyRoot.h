@@ -1,12 +1,8 @@
 #pragma once
 
 #include "Game/Actor/AI/aiStalEnemyRoot.h"
+#include "Game/Actor/actBonePairLink.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
-
-namespace uking::act {
-class BonePairLink;
-void initBonePairLink(BonePairLink* link);
-}  // namespace uking::act
 
 namespace uking::ai {
 
@@ -20,15 +16,10 @@ public:
         s32 _18 = -1;                          // 0x18
         sead::FixedSafeString<64> mBoneName0;  // 0x20
         sead::FixedSafeString<64> mBoneName1;  // 0x78
-        // The link between the two bones. BonePairLink has not been decompiled yet, so it is stored
-        // as raw storage here and initialised by initBonePairLink.
-        u8 mBonePairLink[0xb0];  // 0xd0
-
-        HookBoneLink() {
-            uking::act::initBonePairLink(
-                reinterpret_cast<uking::act::BonePairLink*>(mBonePairLink));
-        }
+        // HookBase follows the world transform of HookPos.
+        act::BonePairLink mBonePairLink;  // 0xd0
     };
+    KSYS_CHECK_SIZE_NX150(HookBoneLink, 0x180);
 
     explicit StalGiantEnemyRoot(const InitArg& arg);
     ~StalGiantEnemyRoot() override;

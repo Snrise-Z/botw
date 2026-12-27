@@ -41,7 +41,22 @@ public:
     const char* getStatusStr() override;
     void init(void* meta_data_pack, void* link) override;
 
+protected:
+    void registerEventIfNeeded();
+    void unregisterEventIfNeeded();
+
+    void setDemoIsPlayedFlag();
+    void resetFadeDemoScreen();
+    void closeFadeDemoScreen();
+    void closeFadeScreen();
+    bool isFadeDemoScreenOpened() const;
+    bool isFadeScreenOpened() const;
+    bool isFadeDemoScreenOpenedOrOpening() const;
+    bool isFadeScreenOpenedOrOpening() const;
+    bool isFadeScreenClosed() const;
+
 private:
+    static constexpr u32 Registered = 1;
     ksys::evt::Event* mEvent = nullptr;  // 0x08
 
     /// State of the event skip UI; 0 is idle and setSkippable sets 4 when skipping is enabled.

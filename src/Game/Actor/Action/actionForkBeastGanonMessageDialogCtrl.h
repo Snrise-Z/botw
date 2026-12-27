@@ -24,5 +24,6 @@ protected:
     // aitree_variable at offset 0x38
     bool* mInBeastGanonVoiceSequence_a{};
 };
+KSYS_CHECK_SIZE_NX150(ForkBeastGanonMessageDialogCtrl, 0x40);
 
 }  // namespace uking::action

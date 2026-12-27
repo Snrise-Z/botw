@@ -18,6 +18,8 @@ public:
 protected:
     void calc_() override;
 
+    bool traceRailPointRotation();
+
     // static_param at offset 0x20
     const float* mRotateAngleMax_s{};
     // static_param at offset 0x28

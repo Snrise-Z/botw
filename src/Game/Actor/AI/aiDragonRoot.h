@@ -22,6 +22,9 @@ public:
 
 protected:
     void calc_() override;
+    f32 getRailMoveSpeed() override;
+    void startRailMove() override;
+    void onReachRailPoint() override;
     virtual void updateNearPlayerEffects();
     virtual void updateDropDisabled();
     virtual void createElementBall(const sead::Vector3f& pos);

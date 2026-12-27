@@ -123,8 +123,7 @@ bool MotorcycleMgr::startSpawnNavMeshQuery(const sead::Vector3f& spawn_pos,
     mQuery->mMaxDistance = 2.0f;
     mQuery->mRadius = 2.0f;
     mQuery->mCharacterType = 1;
-    ksys::phys::HavokAI::instance()->submitQuery(
-        reinterpret_cast<ksys::phys::NavMeshQueryRequest*>(mQuery));
+    ksys::phys::HavokAI::instance()->submitQuery(mQuery);
 
     mSpawnMtx.setTranslation(spawn_pos);
 

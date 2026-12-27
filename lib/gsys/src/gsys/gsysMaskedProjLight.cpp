@@ -104,8 +104,33 @@ void MaskedProjLight::setShadowMapImpl_(s32 index, agl::lght::LightPrePass* pre_
 void MaskedProjLight::drawDebugImpl_(agl::DrawContext*, const sead::Matrix34f&,
                                      const sead::Matrix44f&, s32) const {}
 
-// genMessageMaskedLight is declared but left undefined for now: it needs
-// agl::utl::ParameterBase::genMessageParameter, which lib/agl hides behind SEAD_DEBUG.
+void MaskedProjLight::genMessageMaskedLight(sead::hostio::Context* context) {
+    mIsEnableSpecular.genMessageParameter(context, mIsEnableSpecular.getMeta());
+    mIsEnableTexture.genMessageParameter(context, mIsEnableTexture.getMeta());
+    mPosition.genMessageParameter(context, mPosition.getMeta());
+    mDirection.genMessageParameter(context, mDirection.getMeta());
+    mUp.genMessageParameter(context, mUp.getMeta());
+    mDiffuseColor.genMessageParameter(context, mDiffuseColor.getMeta());
+    mSpecularColor.genMessageParameter(context, mSpecularColor.getMeta());
+    mIsSpecColIsDiffCol.genMessageParameter(context, mIsSpecColIsDiffCol.getMeta());
+    mIntensity.genMessageParameter(context, "Min=0");
+    mNear.genMessageParameter(context, mNear.getMeta());
+    mFar.genMessageParameter(context, mFar.getMeta());
+    mDistDamp.genMessageParameter(context, "Min=0");
+
+    switch (mProjectionMode.ref()) {
+    case 0:
+        mFovy.genMessageParameter(context, "Min=0.01, Max=3.14");
+        mAspect.genMessageParameter(context, "Min=0.01");
+        break;
+    case 1:
+        mTop.genMessageParameter(context, "Min=0.01");
+        mBottom.genMessageParameter(context, "Max=-0.01");
+        mRight.genMessageParameter(context, "Min=0.01");
+        mLeft.genMessageParameter(context, "Max=-0.01");
+        break;
+    }
+}
 
 // NON_MATCHING: semantically identical; the compiler lays the two branches out in a different
 // block order from the original, so only the branch layout differs.

@@ -1,12 +1,11 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorNoSensorNoiseBase.h"
 
 namespace uking::behavior {
 
-class NoSensorWaterInNoise : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(NoSensorWaterInNoise, ksys::act::ai::Behavior)
+class NoSensorWaterInNoise : public NoSensorNoiseBase {
+    SEAD_RTTI_OVERRIDE(NoSensorWaterInNoise, NoSensorNoiseBase)
 public:
     explicit NoSensorWaterInNoise(const InitArg& arg);
 
@@ -14,7 +13,7 @@ public:
     void calc() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x39 */ bool mWasInWater{};
 };
 KSYS_CHECK_SIZE_NX150(NoSensorWaterInNoise, 0x40);
 

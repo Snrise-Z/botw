@@ -17,13 +17,17 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
-    // static_param at offset 0x20
-    const int* mDyingFrames_s{};
-    // static_param at offset 0x28
+private:
+    const s32* mDyingFrames_s{};
     const bool* mCheckIfStable_s{};
-    // static_param at offset 0x30
     sead::SafeString mASName_s{};
+    f32 mDyingTimer = 0.0f;
+    s32 mRagdollBlendWeightStateIdx = -1;
+    f32 mInitialRagdollEventValue = 0.0f;
+    bool mFirstFrame = true;
 };
+KSYS_CHECK_SIZE_NX150(HorseDie, 0x50);
 
 }  // namespace uking::action

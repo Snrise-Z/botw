@@ -1,6 +1,8 @@
 #pragma once
 
+#include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -26,6 +28,14 @@ protected:
     int* mmeshReso_d{};
     // dynamic_param at offset 0x38
     sead::Vector3f* mpos_d{};
+
+    enum class CenterFlag : u32 {
+        Enabled = 1 << 0,
+        SettingsRestored = 1 << 1,
+        FirstCenterUpdate = 1 << 2,
+    };
+    sead::TypedBitFlag<CenterFlag> mCenterFlags{};
 };
+KSYS_CHECK_SIZE_NX150(TerrainCalcCenter, 0x48);
 
 }  // namespace uking::action

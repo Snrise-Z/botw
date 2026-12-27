@@ -3,6 +3,7 @@
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Map/mapRail.h"
+#include "KingSystem/Map/mapRailMover.h"
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
 #include "KingSystem/Physics/physDefines.h"
 
@@ -32,7 +33,7 @@ void BackToRailFromLava::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    if (auto* rail = mActor->getRail(0)) {
+    if (auto* rail = ksys::map::findLinkedRail(mActor, 0)) {
         const s32 num_points = rail->getNumPoints();
         if (num_points <= 0) {
             setFailed();

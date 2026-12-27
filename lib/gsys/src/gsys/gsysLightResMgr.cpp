@@ -33,10 +33,10 @@ bool LightResMgr<T>::free(LightRigObj<Light>* rig) {
     mUsedList.erase(index);
     if (!rig)
         return false;
-    rig->mModelUnitIndex = -1;
-    rig->mDrawFlags2 = 0;
+    rig->mBoneIndex = -1;
+    rig->mPrevDrawFlags = 0;
     rig->mDrawFlags = -1;
-    rig->mFrame = 0;
+    rig->mPhaseA = 0;
     mFreeList.pushBack(rig);
     return true;
 }

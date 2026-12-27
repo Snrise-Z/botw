@@ -1,5 +1,6 @@
 #pragma once
 
+#include "KingSystem/ActorSystem/Reaction/actReactionTypes.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -17,7 +18,11 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x30];
+    /* 0x28 */ const s32* mChangeDuration{};
+    /* 0x30 */ sead::SafeString mReactionTypeName;
+    /* 0x40 */ sead::SafeString mScaleTypeName;
+    /* 0x50 */ ksys::reaction::ReactionType mReactionType{ksys::reaction::ReactionType::Default};
+    /* 0x54 */ ksys::reaction::ScaleType mScaleType{ksys::reaction::ScaleType::Normal};
 };
 KSYS_CHECK_SIZE_NX150(FootstepReactionChanger, 0x58);
 

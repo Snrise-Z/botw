@@ -4,6 +4,7 @@
 #include "KingSystem/Event/evtEvent.h"
 #include "KingSystem/Event/evtEventXlinkInfo.h"
 #include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Sound/sndExpressionSoundCtrl.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
 #include "xlink2/xlink2Event.h"
@@ -74,10 +75,8 @@ bool SoundTrigger::emitSound() {
         }
     }
 
-    // Finally fall back to the global sound user.
-    auto* sound_mgr = ksys::snd::SoundMgr::instance();
-    if (sound_mgr->mSLinkUserInstance != nullptr) {
-        auto* user = sound_mgr->mSLinkUserInstance;
+    // Finally fall back to the ExpressionSound user.
+    if (auto* user = ksys::snd::ExpressionSoundCtrl::instance()->getUserInstanceSLink()) {
         xlink2::Locator locator;
         if (user->searchAsset(&locator, mSound_d.cstr())) {
             user->emit(locator, &mHandle);

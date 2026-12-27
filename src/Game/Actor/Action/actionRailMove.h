@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionDestPointMoveBase.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::action {
 
@@ -18,9 +18,11 @@ public:
 
 protected:
     void calc_() override;
+    void updateMoveDir() override;
 
-    // dynamic_param at offset 0x58
     sead::SafeString mRailName_d{};
+    ksys::map::RailMover mRailMover;
 };
+KSYS_CHECK_SIZE_NX150(RailMove, 0xc8);
 
 }  // namespace uking::action

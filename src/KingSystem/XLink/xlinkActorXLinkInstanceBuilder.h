@@ -6,6 +6,9 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
 namespace ksys::act {
 class Actor;
 }
@@ -14,9 +17,14 @@ class Model;
 }
 
 namespace ksys::xlink {
+class ActorEffects;
+
 class ActorXLinkInstanceBuilder {
 public:
     ActorXLinkInstanceBuilder();
+
+    /// Returns null when both resolved user names are "Dummy".
+    ActorEffects* build(sead::Heap* heap) const;
 
     // Public so that ActorEffects can read the data it needs to build its user instances.
     /* 0x00 */ act::Actor* mActor;

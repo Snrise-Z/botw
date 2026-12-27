@@ -9,6 +9,7 @@
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapRail.h"
+#include "KingSystem/Map/mapRailMover.h"
 #include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
@@ -33,7 +34,7 @@ void DomesticNormal::leave_() {
 // callee-saved register instead of reloading the member, and copies the rail point vector in a
 // different order. The control flow, the calls and every stored value are identical.
 bool DomesticNormal::findRailTargetPos() {
-    mRail = mActor->getRail(*mDomesticAnimalRailName_a);
+    mRail = ksys::map::findLinkedRail(mActor, *mDomesticAnimalRailName_a);
     if (!mRail) {
         if (auto* map_object = mActor->getMapObject()) {
             if (map_object->getRails() != nullptr)

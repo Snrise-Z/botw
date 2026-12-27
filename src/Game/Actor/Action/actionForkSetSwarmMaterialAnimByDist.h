@@ -18,6 +18,9 @@ public:
 protected:
     void calc_() override;
 
+private:
+    void updateSwarmMaterialAnim();
+
     // static_param at offset 0x20
     const int* mApplyMaterialAnimNumPerFrame_s{};
     // static_param at offset 0x28
@@ -31,5 +34,6 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(ForkSetSwarmMaterialAnimByDist, 0x58);
 
 }  // namespace uking::action

@@ -19,7 +19,8 @@ public:
     bool updateForPreDelete() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const s32* mLevel = nullptr;
+    /* 0x30 */ bool mLevelProcessed = false;
 };
 KSYS_CHECK_SIZE_NX150(BeastGanonBgmCtrl, 0x38);
 

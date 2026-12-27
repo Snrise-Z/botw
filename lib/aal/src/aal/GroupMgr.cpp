@@ -4,7 +4,9 @@
 #include <cstddef>
 
 #include "aal/ActiveSoundLimiter.h"
+#include "aal/Arbiter.h"
 #include "aal/Group.h"
+#include "aal/GroupCallback.h"
 #include "aal/GroupDucker.h"
 #include "aal/GroupFolder.h"
 #include "aal/GroupLimiter.h"
@@ -14,6 +16,7 @@
 #include "aal/RequestSoundLimiter.h"
 #include "aal/SoundGroup.h"
 #include "aal/SoundParam.h"
+#include "aal/SystemAccessor.h"
 
 namespace aal {
 
@@ -21,8 +24,211 @@ namespace {
 
 /// Name of the root group folder that is created when no group resource is available.
 const sead::SafeStringBase<char> cRootGroupFolderName("Root");
+const sead::SafeString cDefaultGroupName("Default");
+const sead::SafeString cDummyGroupName("@aalDummy");
 
 }  // namespace
+
+inline void GroupMgr::createDefaultGroupFolder_(sead::Heap* heap) {
+    if (mIsSetup || mDefaultGroupFolder)
+        return;
+
+    GroupFolder* root = nullptr;
+    if (!cRootGroupFolderName.isEmpty()) {
+        root = mFactory->createGroupFolder(cRootGroupFolderName, heap);
+        if (root)
+            root->initialize(cRootGroupFolderName, heap);
+    }
+    mDefaultGroupFolder = root;
+    if (root)
+        mGroupList.pushBack(root);
+}
+
+void GroupMgr::setup(const void* data, sead::Heap* heap) {
+    if (mIsSetup) {
+        destroyGroupAll_();
+        mIsSetup = false;
+    }
+    if (!setupWithResource_(data, heap)) {
+        destroyGroupAll_();
+        createDefaultGroupFolder_(heap);
+        createDefaultGroup_(heap);
+    }
+    mIsSetup = true;
+}
+
+void GroupMgr::destroyGroupAll_() {
+    if (Arbiter* arbiter = SystemAccessor::getArbiter()) {
+        arbiter->detachGroupFromSoundSourceAll();
+        arbiter->stopAllSound();
+    }
+    for (Group& group : mGroupList.robustRange()) {
+        mGroupList.erase(&group);
+        mFactory->destroyGroup(&group);
+    }
+    mGroupList.clear();
+    mDefaultGroupFolder = nullptr;
+    mDefaultGroup = nullptr;
+}
+
+bool GroupMgr::setupWithResource_(const void* data, sead::Heap* heap) {
+    if (!data)
+        return false;
+    GroupReader reader(data);
+    if (!reader.isValid() || !createGroupWithResource_(reader, nullptr, nullptr, 0, heap))
+        return false;
+
+    // The full tree must exist before the parameters can resolve ducking targets by name.
+    setupGroupParamWithResource_(reader, nullptr, 0, heap);
+    SoundGroup* group = findSoundGroup(reader.getDefaultGroupName());
+    if (!group)
+        return false;
+    mDefaultGroup = group;
+    return true;
+}
+
+void GroupMgr::createDefaultGroup_(sead::Heap* heap) {
+    if (mIsSetup || mDefaultGroup)
+        return;
+
+    SoundGroup* group = nullptr;
+    if (!cDefaultGroupName.isEmpty()) {
+        group = mFactory->createSoundGroup(cDefaultGroupName, heap);
+        if (group)
+            group->initialize(cDefaultGroupName, heap);
+    }
+    mDefaultGroup = group;
+    if (group && mDefaultGroupFolder) {
+        mDefaultGroupFolder->pushBackChild_(group);
+        mGroupList.pushBack(mDefaultGroup);
+        sortGroupsBreadthFirst_();
+    }
+}
+
+// NON_MATCHING: The reverse passes keep the list node instead of the group in a register,
+// reloading the node offset at each call rather than caching it for the whole pass.
+void GroupMgr::calc() {
+    if (!mInitialized)
+        return;
+
+    for (Group& group : mGroupList) {
+        if (group.mCallback)
+            group.mCallback->preCalc();
+    }
+    for (Group& group : mGroupList)
+        group.calcInit_();
+
+    // Each child contributes to its parent, so these passes run from the leaves up.
+    mGroupList.forEachReverse([](Group& group) { group.calcRequestSoundLimit(); });
+    mGroupList.forEachReverse([](Group& group) { group.calcActiveSoundLimit(); });
+    mGroupList.forEachReverse([](Group& group) { group.calcNumSounds(); });
+
+    for (Group& group : mGroupList) {
+        group.calcParam_();
+        group.calcDucker_();
+    }
+    for (Group& group : mGroupList)
+        group.calcDuckingVolume_();
+    for (Group& group : mGroupList) {
+        if (group.mCallback)
+            group.mCallback->postCalc();
+    }
+}
+
+void GroupMgr::resetDuckingVolume() {
+    for (Group& group : mGroupList)
+        group.mDuckingVolume = 1.0f;
+}
+
+GroupFolder* GroupMgr::findGroupFolder(const sead::SafeString& name) const {
+    if (!mInitialized)
+        return nullptr;
+    Group* group = findGroup(name);
+    if (!group)
+        return nullptr;
+    return sead::DynamicCast<GroupFolder>(group);
+}
+
+// NON_MATCHING: The public list operations decrement and restore the count during a move,
+// and the compiler reloads the group node offset during the depth comparisons.
+void GroupMgr::sortGroupsBreadthFirst_() {
+    if (!mInitialized || mGroupList.size() < 2)
+        return;
+
+    // The original uses stable insertion by depth, not the merge sort in this version of sead.
+    auto* node = mGroupList.nodeAt(1);
+    while (node != mGroupList.endNode()) {
+        auto* next = node->next();
+        const Group* group = mGroupList.groupOf(node);
+        auto* position = node->prev();
+        const Group* prev = mGroupList.groupOf(position);
+        if (group && prev && prev->calcTreeDepth() > group->calcTreeDepth()) {
+            position = position->prev();
+            while (position != mGroupList.endNode()) {
+                prev = mGroupList.groupOf(position);
+                if (!prev || prev->calcTreeDepth() <= group->calcTreeDepth())
+                    break;
+                position = position->prev();
+            }
+            mGroupList.moveNodeAfter(position, node);
+        }
+        node = next;
+    }
+}
+
+// NON_MATCHING: The compiler selects the result of the RTTI check directly instead of testing
+// the already non-null group pointer a second time.
+SoundGroup* GroupMgr::findSoundGroup(const sead::SafeString& name) const {
+    if (!mInitialized || name.isEmpty())
+        return nullptr;
+    Group* group = findGroup(name);
+    if (!group)
+        return nullptr;
+    return sead::DynamicCast<SoundGroup>(group);
+}
+
+SoundGroup* GroupMgr::findSoundGroupOrDefault(const sead::SafeString& name) const {
+    SoundGroup* group = findSoundGroup(name);
+    return group ? group : mDefaultGroup;
+}
+
+const sead::SafeString& GroupMgr::getDummyGroupName() {
+    return cDummyGroupName;
+}
+
+void GroupMgr::pushDescendantsAndSelfGroupArray(sead::PtrArray<Group>* array, Group* group) {
+    if (!array || !group)
+        return;
+    array->pushBack(group);
+    group->pushDescendantGroupArray(array);
+}
+
+bool GroupMgr::isUnderAncestorOrSelf(const Group* group, const Group* ancestor) {
+    if (group == ancestor)
+        return true;
+    if (!group || !ancestor)
+        return false;
+    while ((group = group->getParent())) {
+        if (group == ancestor)
+            return true;
+    }
+    return false;
+}
+
+void GroupMgr::updateActiveSoundLimiterStructure() {
+    for (Group& group : mGroupList)
+        group.mLimiter->updateUpperActiveSoundLimitList();
+}
+
+void GroupMgr::updateRequestSoundLimiterStructure() {
+    for (Group& group : mGroupList)
+        group.mLimiter->updateUpperRequestSoundLimitList();
+}
+
+void GroupMgr::updateRequestIntervalLimiterStructure() {
+    for (Group& group : mGroupList)
+        group.mLimiter->updateUsingRequestIntervalLimiter();
+}
 
 void GroupMgr::setupWithResourceDefaultSoundParam_(
     Group* group, const GroupReader::GroupParam::DefaultSoundParam& default_param) {
@@ -191,17 +397,7 @@ bool GroupMgr::createGroupWithResource_(const GroupReader& reader, GroupFolder* 
     Group* group = nullptr;
     GroupFolder* folder = nullptr;
     if (!node) {
-        if (!mIsSetup && !mDefaultGroupFolder) {
-            GroupFolder* root = nullptr;
-            if (!cRootGroupFolderName.isEmpty()) {
-                root = mFactory->createGroupFolder(cRootGroupFolderName, heap);
-                if (root)
-                    root->initialize(cRootGroupFolderName, heap);
-            }
-            mDefaultGroupFolder = root;
-            if (root)
-                mGroupList.pushBack(root);
-        }
+        createDefaultGroupFolder_(heap);
         folder = mDefaultGroupFolder;
     } else if (param->mType == GroupReader::GroupParam::Type::SoundGroup) {
         const sead::SafeStringBase<char> name(reader.getString(param->mNameStringIndex));

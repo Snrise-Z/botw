@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadOffsetList.h>
+#include <container/seadBuffer.h>
 #include <environment/aglEnvObj.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -30,44 +30,32 @@ class LightPrePass;
 
 namespace agl::env {
 
-// TODO: this type is nested inside agl::env::EnvObj, which has not been decompiled yet.
-struct ViewData;
-
-// TODO: this class has not been decompiled yet. Only the interface and members that
-// gsys::SpotLight uses are declared here.
 class SpotLight : public EnvObj {
 public:
+    SEAD_RTTI_OVERRIDE(SpotLight, EnvObj)
+
     SpotLight();
     ~SpotLight() override;
 
-    virtual bool
-    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const override;
-    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override;
-    virtual void initialize(int, sead::Heap*) override;
-    virtual void update() override;
-    virtual void updateView(const ViewData& view, int index) override;
-    virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                           const sead::Matrix44f& mtx2, int index) const override;
-    virtual void callbackLoadData() override;
-    virtual const sead::SafeString& getEnvObjName() const override;
-    virtual const sead::SafeString& getGroupName() const override;
-    virtual const sead::SafeString& getObjName() const override;
-    virtual bool isHostIOEnabled() const override;
-    virtual s32 getObjType() const override;
-    virtual void copyFromImpl_(const EnvObj& other) override;
+    void initialize(s32 num_views, sead::Heap* heap) override;
+    void updateView(const ViewData& view, s32 index) override;
+    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                   const sead::Matrix44f& mtx2, s32 index) const override;
     virtual s32 getTypeID() const;
 
-public:
+    static const TypeInfo* sTypeInfo;
+
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<f32> mIntensity;                // 0x160
     agl::utl::Parameter<f32> mLength;                   // 0x180
-    agl::utl::Parameter<sead::Vector3f> mDirection;     // 0x1a0
+    agl::utl::ParameterDirection3f mDirection;          // 0x1a0
     agl::utl::Parameter<sead::Vector3f> mPosition;      // 0x1c8
     agl::utl::Parameter<f32> mAngle;                    // 0x1f0
     agl::utl::Parameter<f32> mDistDamp;                 // 0x210
     agl::utl::Parameter<f32> mAngleDamp;                // 0x230
-    u8 _250[0x20];                                      // 0x250
+    sead::Buffer<sead::Vector3f> mViewDirections;       // 0x250
+    sead::Buffer<sead::Vector3f> mViewPositions;        // 0x260
 };
 KSYS_CHECK_SIZE_NX150(SpotLight, 0x270);
 
@@ -80,7 +68,7 @@ namespace gsys {
 class SpotLight : public agl::env::SpotLight {
 public:
     SpotLight();
-    ~SpotLight() override;
+    ~SpotLight() override = default;
 
     virtual void setToLightPrePass(agl::lght::LightPrePass* pre_pass, s32 index, f32 diffuse_scale,
                                    f32 specular_scale) const;

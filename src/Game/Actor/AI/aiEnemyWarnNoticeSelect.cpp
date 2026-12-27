@@ -217,7 +217,7 @@ bool EnemyWarnNoticeSelect::updateWarnTimer() {
 
             f32 f = 0.0f;
             if (distance > 0.0f) {
-                f = sead::Mathf::clamp((param.mFarRadius - distance) / param.mFarRadius, 0.0f,
+                f = sead::Mathf::clamp((param.mAlertRadius - distance) / param.mAlertRadius, 0.0f,
                                        1.0f);
             }
             factor = 1.0f + f * (*mMaxCountUp_s - 1.0f);

@@ -4,6 +4,10 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/Sound/sndMusicMgr.h"
 
+namespace aal {
+class AudioResource;
+}
+
 namespace sead {
 class Heap;
 }
@@ -34,6 +38,9 @@ public:
 
     /// Releases a resource list that was loaded with `loadBars`.
     void releaseResource(ResourceList* list);
+
+    void onAudioResourceCreated(aal::AudioResource* resource);
+    void onAudioResourceDestroyed(aal::AudioResource* resource);
 
 private:
     u8 _00[0x828];

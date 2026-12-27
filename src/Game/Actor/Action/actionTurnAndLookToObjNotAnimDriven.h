@@ -1,8 +1,13 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionTurnAndLookToObjBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/System/VFRValue.h"
+
+namespace ksys::phys {
+class CharacterController;
+}
 
 namespace uking::action {
 
@@ -19,6 +24,8 @@ public:
 
 protected:
     void calc_() override;
+    virtual void startTurn();
+    virtual void updateTurn(ksys::phys::CharacterController* cc);
 
     // dynamic_param at offset 0xc8
     float* mRotSpdMax_d{};
@@ -37,7 +44,7 @@ protected:
     /* 0xf1 */ bool mTurnInterrupted = false;
     /// The current rotation speed, interpolated towards the configured speed.
     /* 0xf4 */ ksys::VFRValue mRotSpeedVFR;
-    /* 0x100 */ u8 _100[0x28];
+    /* 0x100 */ sead::Matrix33f mRotationMtx;
 };
 
 KSYS_CHECK_SIZE_NX150(TurnAndLookToObjNotAnimDriven, 0x128);

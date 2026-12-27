@@ -26,4 +26,8 @@ void GiantNavMeshWalk::calc_() {
     GiantNavMeshMoveWithVibration::calc_();
 }
 
+void GiantNavMeshWalk::playMoveAS() {
+    playAS("Walk", true, 0, 0, -1.0f);
+}
+
 }  // namespace uking::action

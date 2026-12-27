@@ -1,8 +1,11 @@
 #include "KingSystem/Event/evtActorBase.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Event/evtActionBase.h"
 #include "KingSystem/Event/evtActorBinding.h"
 #include "KingSystem/Event/evtActorFactory.h"
+#include "KingSystem/Event/evtActorManager.h"
+#include "KingSystem/Event/evtEventResource.h"
 #include "KingSystem/Event/evtManager.h"
 
 namespace ksys::evt {
@@ -41,6 +44,64 @@ ActionBase* ActorBase::getActionByName(const evfl::ResAction* action) {
     }
 
     return nullptr;
+}
+
+bool ActorBase::isSetupComplete() const {
+    if (mState >= 9 && mState <= 13)
+        return true;
+
+    switch (mState) {
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 27:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool ActorBase::isActorRemoved() {
+    if (mState == 21)
+        mState = 22;
+    return true;
+}
+
+void ActorBase::prepareActorForEvent() {
+    mFlags |= 1;
+    applyEventPlacement();
+}
+
+void ActorBase::applyEventPlacement() {
+    auto* actor = sead::DynamicCast<act::Actor>(mProcLink.getProc(nullptr));
+    if (!actor)
+        return;
+
+    if (mFlags & (1 << 3)) {
+        actor->setMtx(mPlacementMtx, true, true);
+        actor->onMtxUpdated();
+    }
+    if (mManager->getEventResource()->getDemoInfo().isWithTransAnimation())
+        actor->setAnimDrivenTransform(&mRootMtx);
+}
+
+void ActorBase::sleepActor() {
+    if (mState != 9 && mState != 10)
+        return;
+    if (auto* actor = sead::DynamicCast<act::Actor>(mProcLink.getProc(nullptr)))
+        actor->sleep(act::BaseProc::SleepWakeReason::Normal);
+}
+
+bool ActorBase::areActionsFinished() const {
+    for (s32 i = 0; i < mActions.size(); ++i) {
+        if (!mActions[i]->isFinished())
+            return false;
+    }
+    return true;
 }
 
 void ActorBase::play() {

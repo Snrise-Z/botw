@@ -27,4 +27,9 @@ void FlyingCharacterFreezeDie::calc_() {
     FlyingCharacterFreeze::calc_();
 }
 
+bool FlyingCharacterFreezeDie::isFinished() const {
+    auto* actor = mActor;
+    return act::hasSteepContact(actor, false) || act::isBgGroundHit(actor, false);
+}
+
 }  // namespace uking::action

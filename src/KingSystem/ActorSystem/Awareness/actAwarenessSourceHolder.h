@@ -40,10 +40,20 @@ public:
     /// Returns the awareness source owned by this holder.
     virtual AwarenessSource* getSource();
 
+    /// Keep the highest level, but include every emitter's target flags.
+    void emitInterest(s32 level, bool target_npc) {
+        if (mInterestLevel < level)
+            mInterestLevel = level;
+        mInterestTargetFlags |= u32(target_npc);
+    }
+
 private:
     /* 0x08 */ BaseProcLink _8;
-    // 0x18: not modelled yet
-    u8 _18[0x50];
+    // Only the following fields of the embedded source are modelled here.
+    u8 _18[0x5c - 0x18];
+    /* 0x5c */ u32 mInterestTargetFlags{};
+    /* 0x60 */ s32 mInterestLevel{};
+    /* 0x64 */ f32 mSensorRadius{-1.0f};
 
 public:
     /// Set while the actor is frozen solid; suspends the actor's awareness.

@@ -2,7 +2,27 @@
 
 #include <prim/seadSafeString.h>
 
+namespace ksys::reaction {
+class ReactionType;
+class ScaleType;
+}  // namespace ksys::reaction
+
 namespace ksys::xlink {
+
+class FootStepProc;
+
+/// Overrides the reaction and scale used by an actor's footstep processor (0x7101236520).
+void changeFootStepReaction(FootStepProc* proc, reaction::ReactionType type,
+                            reaction::ScaleType scale, s32 duration);
+
+/// Restores the processor's configured reaction and clears the override (0x71012370a8).
+void resetFootStepReaction(FootStepProc* proc);
+
+/// Copies a temporary footstep key into the actor's footstep processor (0x71012381a8).
+void changeFootStepKey(FootStepProc* proc, const char* key, s32 duration);
+
+/// Clears the temporary key override (0x71012372ec).
+void resetFootStepKey(FootStepProc* proc);
 
 /// Returns whether the given string is not the "Dummy" placeholder.
 bool isNotDummy(const sead::SafeString& name);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionActionEx.h"
+#include "Game/Actor/Player/actPlayer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,8 @@ public:
 
 protected:
     void calc_() override;
+
+    act::Player* getPlayer() const { return static_cast<act::Player*>(getActor()); }
 
     /// Checks whether the current animation sequence has finished or reached an AS hold event,
     /// handling the state transition in the latter case.

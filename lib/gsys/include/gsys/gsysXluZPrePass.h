@@ -30,11 +30,15 @@ public:
     void initialize(sead::Heap* heap);
     void clear();
     bool isValid(const sead::BitFlag<u32>& flags) const;
+    bool needsIndirectBuffer() const {
+        return mXluQueue.mUnitNum >= 1 && (mXluQueue.mFlags & 0x81) != 0;
+    }
     void sort();
     void draw(agl::DrawContext* draw_context, const ModelSceneContext& context,
               const sead::BitFlag<u32>& flags, bool a) const;
 
 private:
+    friend class ModelJobQueue;
     friend class ModelUnit;
 
     /// One XluZPrePass group: the deepest depth of its member render units and the group's slot.

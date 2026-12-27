@@ -12,6 +12,8 @@ namespace aal {
 /// Parameter setter for a delay FX.
 class FxDelayParamSetter : public FxParamSetter {
 public:
+    SEAD_RTTI_OVERRIDE(FxDelayParamSetter, FxParamSetter)
+
     FxDelayParamSetter();
 
     void resetImpl_() override;
@@ -26,6 +28,8 @@ public:
 
 private:
     friend class FxDelay;
+
+    enum ModifiedBit { Delay, Feedback, OutGain, Lpf };
 
     /// Delay time in seconds.
     f32 mDelay;  // 0x0c

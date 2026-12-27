@@ -1,6 +1,12 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace uking::action {
 
@@ -32,6 +38,15 @@ protected:
     const float* mFrequency_s{};
     // static_param at offset 0x50
     const float* mIgnoreHitFrame_s{};
+
+    ksys::Timer mIgnoreHitTimer;
+    ksys::Timer mDeleteTimer;
+    f32 mAmplitude = 0.0f;
+    sead::Matrix33f mStartRotation;
+    sead::Vector3f mStartPos;
+    ksys::Timer mElapsedTimer;
+    ksys::phys::RigidBody* mBgSensor = nullptr;
 };
+KSYS_CHECK_SIZE_NX150(TornadoMove, 0xb8);
 
 }  // namespace uking::action

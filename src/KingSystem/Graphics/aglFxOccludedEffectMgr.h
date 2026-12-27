@@ -25,6 +25,7 @@ namespace agl {
 class DrawContext;
 class RenderBuffer;
 class RenderTargetDepth;
+class VertexAttribute;
 }  // namespace agl
 
 namespace gsys {
@@ -127,6 +128,23 @@ public:
     template <typename T>
     T* getOfx(int index);
 
+    s32 searchOfxTypeIndex(s32 type_id) const {
+        for (s32 i = 0; i < mNumOfxTypes; ++i) {
+            if (mOfxType[i] == type_id)
+                return i;
+        }
+        return -1;
+    }
+
+    s32 getPresetType(int type_index) const { return mPresetType[type_index]; }
+    const OfxBase::PresetBase* getPresetByIndex(int type_index, int index) const;
+
+    void getVertexAttrQuad(VertexAttribute* attr, sead::Heap* heap) const;
+    void getVertexAttrQuadDouble(VertexAttribute* attr, sead::Heap* heap) const;
+    void getVertexAttrOctagon(VertexAttribute* attr, sead::Heap* heap) const;
+    void getVertexAttrOctagonDouble(VertexAttribute* attr, sead::Heap* heap) const;
+
+    void calc();
     void calcView(int view_index, const sead::Matrix34f& view_matrix,
                   const sead::Matrix44f& projection_matrix, f32 near_distance, f32 far_distance,
                   f32 fovy, f32 aspect, const sead::Vector2f& offset);
@@ -152,7 +170,8 @@ private:
     u8 _31c[0x324 - 0x31c];  // 0x31c
     /// The EnvObj type id of every effect type.
     sead::SafeArray<s32, 0x80> mOfxType;  // 0x324
-    u8 _524[0x724 - 0x524];               // 0x524
+    /// The preset type paired with each registered effect type.
+    sead::SafeArray<s32, 0x80> mPresetType;  // 0x524
     /// The number of registered effect instances of every effect type.
     sead::SafeArray<s32, 0x80> mNumOfx;  // 0x724
     u8 _924[0x2120 - 0x924];             // 0x924

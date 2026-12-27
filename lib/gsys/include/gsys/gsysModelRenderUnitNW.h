@@ -18,6 +18,7 @@ class ModelShaderSampler;
 
 namespace nn::g3d {
 class MaterialObj;
+class ShapeObj;
 class SubMeshRange;
 }  // namespace nn::g3d
 
@@ -53,6 +54,7 @@ public:
     bool resetShader(sead::Heap* heap) override;
     void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
 
+    nn::g3d::ShapeObj* getShpObj() const;
     nn::g3d::MaterialObj* getMatObj() const;
     void setPolygonCtrl(u32 polygon_ctrl);
     u8 calcDisplayList(int lod);
@@ -79,7 +81,7 @@ protected:
     G3dResShapeEx* mShapeData;                                    // 0x20
     G3dResMaterialEx* mMaterialData;                              // 0x28
     u8 mPolygonCtrl;                                              // 0x30
-    u8 mRenderFlags;                                              // 0x31
+    s8 mEnvObjSetIndex;                                           // 0x31
     u8 mShapeRenderState;                                         // 0x32
     u8 mBufferNum;                                                // 0x33
     u8 _34[0x4];                                                  // 0x34
@@ -94,7 +96,7 @@ protected:
     /// The user uniform blocks that are set on the unit's material; bit N is for block N.
     u8 mUserUniformBlockMask;  // 0x232
     u8 _233;                   // 0x233
-    int mLocalLightMapIndex;   // 0x234
+    s32 mLightMapIndices;      // 0x234
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnitNW, 0x238);
 

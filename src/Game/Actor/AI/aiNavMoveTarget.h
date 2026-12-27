@@ -19,6 +19,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
     virtual sead::Vector3f* getTargetPos();
     virtual void copyTargetPos(sead::Vector3f* out);
@@ -38,8 +39,10 @@ protected:
     /// Returns whether the actor is close enough to the target position to attack it.
     bool isTargetWithinReach();
     bool isTargetStillValid();
-    void trySetGoalToClosestNavMeshPos();
+    bool trySetGoalToClosestNavMeshPos();
+    bool getFoundPathPos(sead::Vector3f* out) const;
     void changeToLookAround();
+    void changeToGoStraight();
     void selectMoveChild();
     void changeToJumpChild();
 

@@ -16,7 +16,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const f32* mNoiseValue{};
+    /* 0x30 */ bool mFirstFrame{true};
 };
 KSYS_CHECK_SIZE_NX150(PlayerTriggerNoise, 0x38);
 

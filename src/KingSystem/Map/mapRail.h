@@ -8,18 +8,20 @@ namespace ksys::map {
 
 class Placement18;
 
+extern const u32 sGuideHash;
+extern const u32 sRemainGuideHash;
+extern const u32 sRouteHash;
+extern const u32 sConnectableHash;
+
 class RailPoint {
     friend class Rail;
 
 public:
-    RailPoint() {
-        mSRT.scale = sead::Vector3f::ones;
-        mSRT.rotate = sead::Vector3f::zero;
-        mSRT.translate = sead::Vector3f::zero;
-        mCtrlPoints[0] = sead::Vector3f::zero;
-        mCtrlPoints[1] = sead::Vector3f::zero;
-        mPrevDistance = 0.0;
-        mNextDistance = 0.0;
+    RailPoint()
+        : mSRT{sead::Vector3f::ones, sead::Vector3f::zero, sead::Vector3f::zero},
+          mCtrlPoints{{sead::Vector3f::zero, sead::Vector3f::zero}} {
+        mPrevDistance = 0.0f;
+        mNextDistance = 0.0f;
     }
     virtual ~RailPoint();
     virtual bool parse(MubinIter* iter, sead::Heap* heap);
@@ -39,6 +41,8 @@ protected:
 };
 
 class Rail {
+    friend class RailConnectablePoint;
+
 public:
     Rail();
     virtual ~Rail();
@@ -65,6 +69,11 @@ public:
     /// Returns the index of the rail point closest to @a pos.
     s32 getNearestPointIndex(const sead::Vector3f& pos) const;
 
+    /// Requires at least one point. The search always samples in fifths, regardless of step.
+    f32 getNearestProgress(const sead::Vector3f& pos, f32 step, f32 min_distance,
+                           bool reverse) const;
+
+    /// Sampling requires a nonempty point array. Open rails take progress in [0, count - 1].
     sead::Vector3f calcTranslate(float progress) const;
     void calcTranslate(sead::Vector3f* pos_out, float progress) const;
     void calcTranslateRotate(sead::Vector3f* pos_out, sead::Vector3f* rot_out,
@@ -77,9 +86,16 @@ public:
     /// @return the "WaitASKeyName" of the rail point @a idx, or an empty string if the point
     /// does not specify one.
     const char* getPointWaitASKeyName(s32 idx) const;
+    const char* getPointMoveASKeyName(s32 idx) const;
+    const char* getPointOnFlagName(s32 idx) const;
+    const char* getPointOffFlagName(s32 idx) const;
+    bool shouldAdjustPosAndDirToPoint(s32 idx) const;
 
     /// @return the "WaitFrame" of the rail point @a idx, or 0 if the point does not specify one.
     f32 getPointWaitFrame(s32 idx) const;
+
+    /// Returns the point's MoveSpeed, or zero if the point does not specify one.
+    f32 getPointMoveSpeed(s32 idx) const;
 
     enum class Flag : u32 {
         Closed = 1 << 0,
@@ -91,7 +107,7 @@ public:
     };
 
 protected:
-    static constexpr u32 sHashBase = 0;
+    static u32 sHashBase;
 
     sead::TypedBitFlag<Flag> mFlags{};
     u32 mHashId = sHashBase;
@@ -110,7 +126,7 @@ public:
     bool parse(MubinIter* iter, sead::Heap* heap) override;
 
 protected:
-    float mWaitFrame;
+    float mWaitFrame = 0.0f;
 };
 
 class RailRemainGuidePoint : public RailGuidePoint {
@@ -123,13 +139,15 @@ public:
     bool parse(MubinIter* iter, sead::Heap* heap) override;
 
 protected:
-    float mMoveSpeed;
+    float mMoveSpeed = 0.0f;
 };
 
 class RailGuide : public Rail {
 public:
     RailGuide();
     ~RailGuide() override;
+
+    RailPoint* allocPoint(sead::Heap* heap) override;
 };
 
 class RailRemainGuide : public RailGuide {
@@ -144,18 +162,25 @@ class RailConnectablePoint : public RailPoint {
     friend class RailConnectable;
 
 public:
-    RailConnectablePoint();
+    explicit RailConnectablePoint(Rail* rail);
     ~RailConnectablePoint() override;
 
     bool parse(MubinIter* iter, sead::Heap* heap) override;
 
+    /// The rail that owns this point, also used to follow a link from another rail.
     Rail* getJunctionRail() const;
-    RailPoint* getJunctionPoint() const;
-    void parseJunctions(Placement18 p18, s32 idx, u32 hash, sead::Heap* heap);
+    s32 getIndexInRail() const;
+    /// Null-terminated array of links to points on other rails, or nullptr if none was allocated.
+    RailConnectablePoint* const* getJunctionPoint() const;
+    /// Each Junctions entry must specify a valid HashId and Index naming a point on a rail
+    /// of the same type in this square or one of its eight neighbours. Only the terminator
+    /// is initialized up front: malformed entries can leave slots unwritten, and the rail
+    /// lookup must succeed before the point index can be resolved.
+    void parseJunctions(Placement18* placement, s32 square, u32 type_hash, sead::Heap* heap);
 
 protected:
     Rail* mJunctionRail;
-    RailPoint* mJunctionPoint;
+    RailConnectablePoint** mJunctionPoint = nullptr;
 };
 
 class RailConnectable : public Rail {
@@ -165,6 +190,7 @@ public:
 
     bool hasJunctions() override { return true; }
     bool isConnectable() override { return true; }
+    RailPoint* allocPoint(sead::Heap* heap) override;
     void postInit() override {}
 };
 
@@ -172,15 +198,15 @@ class RailRoutePoint : public RailConnectablePoint {
     friend class RailRoute;
 
 public:
-    RailRoutePoint();
+    using RailConnectablePoint::RailConnectablePoint;
     ~RailRoutePoint() override;
 
     bool parse(MubinIter* iter, sead::Heap* heap) override;
     const char* getCheckPointName() const;
 
 protected:
-    const char* mEntryPointName;
-    const char* mCheckPointName;
+    const char* mEntryPointName = nullptr;
+    const char* mCheckPointName = nullptr;
 };
 
 class RailRoute : public RailConnectable {
@@ -188,6 +214,7 @@ public:
     RailRoute();
     ~RailRoute() override;
 
+    RailPoint* allocPoint(sead::Heap* heap) override;
     bool parse(MubinIter* iter) override;
 
     bool isRenderEnabled() const;
@@ -195,6 +222,7 @@ public:
     bool isWalkable() const;
     bool isHorseTraceEnabled() const;
     const char* getRouteId() const;
+    bool matchesRouteIdFilter(const sead::SafeString& filter) const;
     const char* getCheckPointName(s32 idx) const;
 
 protected:

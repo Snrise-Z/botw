@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Horse/AI/aiRideHorseNonPlayer.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
 
 namespace uking::ai {
 
@@ -17,10 +17,36 @@ public:
     void loadParams_() override;
 
 protected:
-    // static_param at offset 0xe0
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    void clearHorseBind() override;
+
+private:
+    class MinDamageTypeCallback : public ksys::act::DamageCallback {
+    public:
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
+    };
+
+    class RemapDamageTypeCallback : public ksys::act::DamageCallback {
+    public:
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
+    };
+
+    class ForceDamageTypeCallback : public ksys::act::DamageCallback {
+    public:
+        void call(u32* damage, s32* impulse, u32* min_damage, u32* reaction_type, u32* damage_type,
+                  u64 damage_info) override;
+    };
+
     const int* mUpperBodyASSlot_s{};
-    // static_param at offset 0xe8
     const int* mLowerBodyASSlot_s{};
+    bool mRiderASBonesSet{};
+    MinDamageTypeCallback mMinDamageType;
+    RemapDamageTypeCallback mRemapDamageType;
+    ForceDamageTypeCallback mForceDamageType;
 };
+KSYS_CHECK_SIZE_NX150(EnemyHorseRide, 0x170);
 
 }  // namespace uking::ai

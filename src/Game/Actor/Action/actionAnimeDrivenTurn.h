@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -17,6 +19,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual void updateTurnTimer();
 
     // static_param at offset 0x20
     const int* mAllowChangeableFrame_s{};
@@ -36,6 +39,10 @@ protected:
     sead::SafeString mTargetBone_s{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
+
+    ksys::Timer mTurnTimer{0.0f, 0.0f};
+    bool mFinishPending = false;
 };
+KSYS_CHECK_SIZE_NX150(AnimeDrivenTurn, 0x88);
 
 }  // namespace uking::action

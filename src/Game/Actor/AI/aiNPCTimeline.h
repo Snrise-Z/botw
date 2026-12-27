@@ -16,7 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-protected:
+    void calc_() override;
+    void addTimelineParams(const sead::SafeString& name,
+                           ksys::act::ai::InlineParamPack* params) const override;
 };
 
 }  // namespace uking::ai

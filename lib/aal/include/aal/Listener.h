@@ -2,50 +2,61 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadMatrix.h>
-#include <math/seadVectorFwd.h>
+#include <math/seadVector.h>
 
+#include "aal/FixedNamedObj.h"
 #include "aal/ListenerDirectivity.h"
-#include "aal/NamedObj.h"
 
 namespace aal {
 
+class ListenerPoser;
+class SpatialCalculator;
 class UnifiablePosition;
 
-/// A listener. Only the members used by decompiled code are modelled.
-class Listener : public NamedObj {
+/// The listener used for attenuation and panning. The camera can supply a separate view for angles.
+class Listener : public FixedNamedObj<32>, public sead::hostio::Node {
+    friend class Shape;
+    friend class SpatialCalculator;
     friend class UnifiablePosition;
 
-private:
-    u8 _18[0x40];  // 0x018 (members not modelled yet)
-
 public:
+    Listener();
+    ~Listener() override;
+    void setObjName(const sead::SafeStringBase<char>& name) override;
+
+    void calc();
+    void setPoser(ListenerPoser* poser);
+    void calcLocalPosition(sead::Vector3f* out, const sead::Vector3f& pos) const;
+    f32 calcLocalDistance(const sead::Vector3f& pos) const;
+    void calcLocalPositionForAngle(sead::Vector3f* out, const sead::Vector3f& pos) const;
+    void calcLocalMatrixForAngle(sead::Matrix34f* out, const sead::Matrix34f& matrix) const;
+
     f32 mVolume;                       // 0x58
     f32 mChannelVolume[3];             // 0x5c
     ListenerDirectivity mDirectivity;  // 0x68
 
 private:
-    u8 _e8[0xf0 - 0xe8];         // 0x0e8 (members not modelled yet)
-    bool mIsDirectivityEnabled;  // 0x0f0
-    u8 _f1[0x130 - 0xf1];        // 0x0f1 (members not modelled yet)
+    bool mIgnoreDepth;            // 0xe8
+    f32 mPlanarDistanceScale;     // 0xec
+    bool mUseCameraForAngle;      // 0xf0
+    ListenerPoser* mPoser;        // 0xf8
+    sead::Matrix34f mViewMatrix;  // 0x100
 
 public:
     /// The listener's world transform; its translation is the listener's position.
     sead::Matrix34f mMatrix;  // 0x130
 
 private:
-    u8 _160[0x1b0 - 0x160];  // 0x160 (members not modelled yet)
+    sead::Matrix34f mCameraMatrix;   // 0x160
+    sead::Vector3f mCameraPosition;  // 0x190
+    sead::Vector3f mVelocity;        // 0x19c
+    bool mResetVelocity;             // 0x1a8
+    /// Zero derives velocity from the change in position each frame.
+    u32 mVelocityMode;  // 0x1ac
 
 public:
-    Listener();
-    virtual ~Listener();
-    void setObjName(const sead::SafeStringBase<char>& name) override;
-
-    /// Writes the position relative to the listener to @p out.
-    void calcLocalPosition(sead::Vector3f* out, const sead::Vector3f& pos) const;
-    /// Writes the position relative to the listener, rotated by the listener's angle, to @p out.
-    void calcLocalPositionForAngle(sead::Vector3f* out, const sead::Vector3f& pos) const;
-
     sead::ListNode mListNode;  // 0x1b0
 };
 

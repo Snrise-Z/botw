@@ -128,7 +128,7 @@ bool SiteBoss::playHPDemoIfNeeded(const sead::SafeString& demo_name,
     if (mFlags.isOffBit(6)) {
         mFlags.setBit(6);
         if (auto* bgm_mgr = ksys::snd::getBgmMgr())
-            bgm_mgr->stop(1);
+            bgm_mgr->stop(ksys::snd::BgmFadeType::Normal);
     }
 
     if (mStateFlags.isOnBit(9) && mFlags.isOnBit(27)) {

@@ -3,6 +3,7 @@
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/Map/mapRailMover.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -14,8 +15,10 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    bool reenter_(ksys::act::ai::ActionBase* other, bool x) override;
     void leave_() override;
     void loadParams_() override;
+    void applyParams() override;
 
     virtual ksys::map::Rail* getRail();
     virtual void changeToPause();
@@ -29,30 +32,22 @@ public:
     virtual f32 getMoveSpeed();
     virtual void updateRailMove();
     virtual ksys::map::RailMover* getRailMover();
-    virtual void setActorTransform();
+    virtual void setActorTransform(const sead::Vector3f& pos, const sead::Vector3f& front_dir);
     virtual void getCurrentRailPos(sead::Vector3f* pos);
 
 protected:
     void calc_() override;
+    bool calcRailPosAndDir(const ksys::map::Rail* rail, f32 progress, sead::Vector3f* pos,
+                           sead::Vector3f* front_dir) const;
 
-    // static_param at offset 0x38
     const float* mReactivateTime_s{};
-    // static_param at offset 0x40
     const float* mFrontCheckMinDist_s{};
-    // static_param at offset 0x48
     const float* mFrontDirUpdateInterval_s{};
-    // static_param at offset 0x50
     const float* mSpeedScale_s{};
-    // static_param at offset 0x58
     const float* mInitPosByRailRatio_s{};
-    // 0x60
     ksys::map::RailMover* mRailMover{};
-    // 0x68
-    sead::Vector3f mRailPos{};
-    // 0x74
-    f32 mRailDirX{};
-    f32 mRailDirY{};
-    f32 mRailDirZ{};
+    sead::Vector3f mFrontDir{};
+    ksys::Timer mFrontDirUpdateTimer;
 };
 KSYS_CHECK_SIZE_NX150(RailMoveRemains, 0x80);
 

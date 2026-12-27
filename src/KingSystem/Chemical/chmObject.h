@@ -34,6 +34,15 @@ public:
     /// The body (0x7100d91098) has not been decompiled yet; only its signature is known.
     void setElementEnabled(bool enabled);
 
+    /// Restores this object to its initial chemical state.
+    void reset();
+    void setElementState(s32 blue_fire, s32 state, bool fire, bool make_element, bool arrow_fire);
+    void resetElementState();
+
+    /// Energy requested when discharging an object after a shock.
+    f32 getDischargeEnergy() const;
+    f32 updateEnergyDensity(f32 elec_req, f32 vol_req, f32 delta_frame);
+
     /// Clears the element level.
     /// The body (0x7100d93b84) has not been decompiled yet; only its signature is known: it
     /// zeroes the element level along with the four bytes that precede it.
@@ -51,6 +60,9 @@ public:
     /// The scale applied to the chemical object's buoyancy. 1.0 means normal buoyancy.
     f32 getBuoyancy() const { return mBuoyancy; }
     void setBuoyancy(f32 buoyancy) { mBuoyancy = buoyancy; }
+
+    /// The wind force scale shares storage with the existing getBuoyancy/setBuoyancy accessors.
+    void setWindForceScale(f32 scale) { mBuoyancy = scale; }
 
     /// Returns how strongly the object's element is currently active; positive when it is active.
     f32 getElementLevel() const { return mElementLevel; }

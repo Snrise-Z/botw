@@ -18,6 +18,11 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    // The clip must update and close the screen selected on entry.
+    bool mUseRegularFade = false;
 };
+KSYS_CHECK_SIZE_NX150(EventVariableFadeIn, 0x48);
 
 }  // namespace uking::action

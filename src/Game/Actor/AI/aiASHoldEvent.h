@@ -1,14 +1,10 @@
 #pragma once
 
-#include <basis/seadTypes.h>
-#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/AS/ASEvent.h"
 
 namespace uking::ai {
 
-/// A hold event found in the actor's animation sequence.
-struct ASHoldEvent {
-    sead::SafeString mASName;
-    f32 mDuration;
-};
+/// A hold event uses the sequence event's name and carries its duration in mValue.
+using ASHoldEvent = ksys::as::ASEvent;
 
 }  // namespace uking::ai

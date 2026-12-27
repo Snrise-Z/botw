@@ -1,5 +1,7 @@
 #pragma once
 
+#include <container/seadBuffer.h>
+
 #include "KingSystem/ActorSystem/AS/asElement.h"
 
 namespace ksys::as {
@@ -39,8 +41,9 @@ public:
     void appendDebugInfo() override;
 
 private:
-    u32 mNumChildren = 0;        // 0x08
-    void** mChildren = nullptr;  // 0x10
+    /// The elements belong to the AS list; this buffer only owns the array of pointers.
+    sead::Buffer<Element*> mChildren;  // 0x08
 };
+KSYS_CHECK_SIZE_NX150(SelectorBase, 0x18);
 
 }  // namespace ksys::as

@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    f32 getDistanceKept() override;
+    ksys::act::BaseProcLink* getLeaderLink() override;
 
     // static_param at offset 0xc0
     const float* mDistanceKept_s{};

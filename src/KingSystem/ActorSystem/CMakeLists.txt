@@ -1,6 +1,7 @@
 target_sources(uking PRIVATE
     actActorBind.cpp
     actActorBind.h
+    actActorBoneControl.cpp
     actActorBoneControl.h
     actActorContactCollector.h
     actActorInitArg.h
@@ -60,6 +61,9 @@ target_sources(uking PRIVATE
     AS/asAnimationAssetHeader.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asAnmBindContext.cpp
+    AS/asAnmBindContext.h
+    AS/asAsset.cpp
     AS/asAsset.h
     AS/asBoolSelector.cpp
     AS/asBoolSelector.h
@@ -76,6 +80,7 @@ target_sources(uking PRIVATE
     AS/asFloatSelector.h
     AS/asFrameCtrl.cpp
     AS/asFrameCtrl.h
+    AS/asPoseBuffer.cpp
     AS/asPoseBuffer.h
     AS/asElement.h
     AS/ASEvent.h
@@ -84,10 +89,14 @@ target_sources(uking PRIVATE
     AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asSelector.cpp
     AS/asSelector.h
+    AS/asSelectorBase.cpp
     AS/asSelectorBase.h
     AS/asSequence.cpp
     AS/asSequence.h
+    AS/asSequenceSet.cpp
+    AS/asStringSelector.cpp
     AS/asStringSelector.h
     Attention/actActorAttention.cpp
     Attention/actActorAttention.h
@@ -114,6 +123,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessMiscUtils.h
     Awareness/actAwarenessSenseSensor.cpp
     Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensor.cpp
     Awareness/actAwarenessSensor.h
     Awareness/actAwarenessSensorParam.h
     Awareness/actAwarenessSightSensor.h
@@ -123,6 +133,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSourceHolder.h
     Awareness/actAwarenessSourcePool.cpp
     Awareness/actAwarenessSourcePool.h
+    Awareness/actAwarenessWorrySensor.cpp
     Awareness/actAwarenessWorrySensor.h
     Awareness/actAwarenessWorrySensorParam.h
     Awareness/actIsActorAwarenessSourceFilter.cpp
@@ -287,6 +298,7 @@ target_sources(uking PRIVATE
     Reaction/actReactionPhysPtrArrayBase.h
     Reaction/actReactionSLinkEmitter.cpp
     Reaction/actReactionSLinkEmitter.h
+    Reaction/actReactionTypes.h
     Reaction/actSLinkEmitter.cpp
     Reaction/actSLinkEmitter.h
     )

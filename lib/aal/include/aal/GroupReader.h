@@ -96,6 +96,7 @@ public:
     };
 
     GroupReader(const void* data);
+    bool isValid() const { return mData != nullptr; }
 
     /// Name of the group that sound sources fall back to when they are not assigned to one.
     const char* getDefaultGroupName() const;
@@ -110,10 +111,42 @@ public:
     const GroupParam* getGroupParam(s32 index) const;
 
 private:
-    const void* mData;             // 0x00
-    const void* mGroupTree;        // 0x08
-    const void* mGroupParamTable;  // 0x10
-    const void* mStringTable;      // 0x18
+    struct Header {
+        u8 mMagic[4];
+        u16 mBom;
+        u16 mVersion;
+        u32 mFileSize;
+        u32 mGroupTreeOffset;
+        u32 mGroupParamTableOffset;
+        u32 mStringTableOffset;
+    };
+
+    struct BlockHeader {
+        u32 mMagic;
+        u32 mSize;
+    };
+
+    struct GroupTree {
+        BlockHeader mHeader;
+        s32 mDefaultGroupNameIndex;
+        GroupTreeNode mRoot;
+    };
+
+    struct GroupParamTable {
+        BlockHeader mHeader;
+        s32 mCount;
+        s32 mOffsets[];
+    };
+
+    struct StringTable {
+        BlockHeader mHeader;
+        char mStrings[];
+    };
+
+    const Header* mData;                      // 0x00
+    const GroupTree* mGroupTree;              // 0x08
+    const GroupParamTable* mGroupParamTable;  // 0x10
+    const StringTable* mStringTable;          // 0x18
 };
 KSYS_CHECK_SIZE_NX150(GroupReader, 0x20);
 

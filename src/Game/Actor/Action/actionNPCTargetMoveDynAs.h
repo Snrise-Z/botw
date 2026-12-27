@@ -14,6 +14,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void playMoveAS() override;
+    sead::SafeString getMoveASName() const override;
+
     // dynamic_param at offset 0x178
     sead::SafeString mDynASKeyName_d{};
 };

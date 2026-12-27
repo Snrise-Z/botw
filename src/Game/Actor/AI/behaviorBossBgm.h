@@ -9,6 +9,7 @@ class BossBgm : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(BossBgm, ksys::act::ai::Behavior)
 public:
     explicit BossBgm(const InitArg& arg);
+    ~BossBgm() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ const s32* mBossType = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(BossBgm, 0x30);
 

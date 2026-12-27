@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadOffsetList.h>
+#include <container/seadBuffer.h>
 #include <environment/aglEnvObj.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -30,38 +30,28 @@ class LightPrePass;
 
 namespace agl::env {
 
-// TODO: this class has not been decompiled yet. Its interface is declared here so that
-// gsys::PointLight has the correct vtable layout; the members that gsys::PointLight uses are
-// declared as well.
 class PointLight : public EnvObj {
 public:
+    SEAD_RTTI_OVERRIDE(PointLight, EnvObj)
+
     PointLight();
     ~PointLight() override;
 
-    virtual bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const;
-    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const;
-    virtual void initialize(int, sead::Heap*);
-    virtual void update();
-    virtual void updateView(const ViewData& view, int index);
-    virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                           const sead::Matrix44f& mtx2, int index) const;
-    virtual void callbackLoadData();
-    virtual const sead::SafeString& getEnvObjName() const;
-    virtual const sead::SafeString& getGroupName() const;
-    virtual const sead::SafeString& getObjName() const;
-    virtual bool isHostIOEnabled() const;
-    virtual s32 getObjType() const;
-    virtual void copyFromImpl_(const EnvObj& other);
+    void initialize(s32 num_views, sead::Heap* heap) override;
+    void updateView(const ViewData& view, s32 index) override;
+    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                   const sead::Matrix44f& mtx2, s32 index) const override;
     virtual s32 getTypeID() const;
 
-public:
+    static const TypeInfo* sTypeInfo;
+
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<sead::Vector3f> mPosition;      // 0x160
     agl::utl::Parameter<f32> mRadius;                   // 0x188
     agl::utl::Parameter<f32> mIntensity;                // 0x1a8
     agl::utl::Parameter<f32> mDampParam;                // 0x1c8
-    u8 _1e8[0x10];                                      // 0x1e8
+    sead::Buffer<sead::Vector3f> mViewPositions;        // 0x1e8
 };
 KSYS_CHECK_SIZE_NX150(PointLight, 0x1f8);
 
@@ -74,7 +64,7 @@ namespace gsys {
 class PointLight : public agl::env::PointLight {
 public:
     PointLight();
-    ~PointLight() override;
+    ~PointLight() override = default;
 
     virtual void setToLightPrePass(agl::lght::LightPrePass* pre_pass, s32 index, f32 diffuse_scale,
                                    f32 specular_scale) const;

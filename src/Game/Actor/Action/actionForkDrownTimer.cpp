@@ -7,7 +7,9 @@ ForkDrownTimer::ForkDrownTimer(const InitArg& arg) : ksys::act::ai::Action(arg) 
 ForkDrownTimer::~ForkDrownTimer() = default;
 
 bool ForkDrownTimer::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    mMinTime = mMaxTime = *mTime_s;
+    mCounter.reset(mMinTime);
+    return true;
 }
 
 void ForkDrownTimer::enter_(ksys::act::ai::InlineParamPack* params) {

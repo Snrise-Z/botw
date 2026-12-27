@@ -7,4 +7,9 @@ ModelCubeMapDrawer::CreateArg::CreateArg()
 
 ModelCubeMapDrawer::CreateArg::~CreateArg() = default;
 
+void ModelCubeMapDrawer::update() {
+    for (auto& queue : mRenderQueues)
+        queue.sort();
+}
+
 }  // namespace gsys

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -27,6 +29,8 @@ protected:
     s32 getTargetIndex() const;
     /// Returns the sequence index for the demo AS, or 0 if no target index was set.
     s32 getSeqBank() const;
+    /// An explicit sequence target disables the per-action morphing frame.
+    f32 getMorphingFrame() const;
 
     // static_param at offset 0x20
     const int* mAnimeDrivenSettings_s{};
@@ -44,9 +48,14 @@ protected:
     bool* mIsIgnoreSame_d{};
     // dynamic_param at offset 0x58
     sead::SafeString mASName_d{};
-    // 0x68: fields that have not been decompiled yet (a CCAccessor and the animation-driven
-    // motion state live here).
-    u8 _68[0x48];  // 0x68
+
+    ksys::act::CCAccessor mCCAccessor;
+    bool mHasAnimDrivenTransform = false;
+    bool mFreeMovementRequested = false;
+    // Computed on entry from the actor's borrowed event transform.
+    sead::Matrix34f mAnimDrivenBaseMtx;
+    s32 mSequenceSetIndex = 0;
+    bool mSequenceAllowsMotionTypeChange = false;
 };
 KSYS_CHECK_SIZE_NX150(PlayASForDemo, 0xb0);
 

@@ -13,11 +13,10 @@ class BaseProc;
 
 namespace ksys::phys {
 class HavokAI;
+class NavMeshCharacter;
 }
 
 namespace uking::act {
-
-class Rideable;
 
 /// Ride information for a rider: tracks and controls the actor that is being ridden (a horse or
 /// a Motorcycle) and detaches the rider from it again. Riders such as the player and NPCs own
@@ -54,12 +53,12 @@ public:
 
     /// The rider that owns this ride information.
     /* 0x08 */ ksys::act::Actor* mOwner;
-    /// The Havok AI system the mount's nav mesh character is registered with.
+    /// The rider's Havok AI system, saved while the rider is attached to the mount.
     /* 0x10 */ ksys::phys::HavokAI* mHavokAI = nullptr;
     /// Link to the actor that is being ridden.
     /* 0x18 */ ksys::act::BaseProcLink mRiddenActorLink;
-    /// The mount's rideable component, if any.
-    /* 0x28 */ Rideable* mRideable = nullptr;
+    /// The nav mesh character used by the mount, if any.
+    /* 0x28 */ ksys::phys::NavMeshCharacter* mMountNavMeshCharacter = nullptr;
     /// Ride state; bit 0 is set while the rider is attached to the mount.
     /* 0x30 */ u16 mRideState = 0;
 

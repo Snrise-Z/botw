@@ -159,7 +159,7 @@ void AreaRoot::calc_() {
                 arg.mCameraPriority = *mCameraPriority_m;
 
                 ksys::act::ActorLinkConstDataAccess camera_accessor;
-                holder->acquireCameraActor(camera_accessor);
+                holder->acquireCameraActor(&camera_accessor);
                 uking::act::Camera::requestCameraPack(camera_accessor, &arg);
             }
         }

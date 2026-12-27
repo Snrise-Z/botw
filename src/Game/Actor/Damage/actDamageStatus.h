@@ -7,9 +7,15 @@ namespace sead {
 class Heap;
 }
 
-namespace ksys::act {
+namespace ksys {
+class Message;
+namespace act {
 class Actor;
 }
+namespace res {
+class DamageParam;
+}
+}  // namespace ksys
 
 namespace uking::act {
 
@@ -17,7 +23,7 @@ namespace uking::act {
 /// The body (0x71006e8644) has not been decompiled yet; only its signature is known.
 bool hasAnyStatusDamageParam(ksys::act::Actor* actor);
 
-/// Damage status of an actor. Only the virtuals needed to model the vtable are declared.
+/// Tracks the damage states affecting an actor.
 class DamageStatus {
     SEAD_RTTI_BASE(DamageStatus)
 public:
@@ -29,12 +35,24 @@ public:
     virtual void reset();                    // 0x28
     virtual void update();                   // 0x30
     virtual void updateFromActor();          // 0x38
-    virtual void receiveMessage();           // 0x40
+    virtual bool receiveMessage(const ksys::Message& message);  // 0x40
     virtual bool isStatusUpdateSuspended();  // 0x48
     virtual void updateStatus();             // 0x50
-    virtual void setChemicalImmune();        // 0x58
-    virtual void startStatus();              // 0x60
-    virtual void endStatus(s32 status);      // 0x68
+    virtual void setChemicalImmune(bool immune);  // 0x58
+    virtual void startStatus(s32 status);         // 0x60
+    virtual void endStatus(s32 status);           // 0x68
+
+protected:
+    struct DamageRequest {
+        s32 status{};
+        s32 damage{};
+        u32 attackAttr{};
+        u32 causeFlags{};
+        s32 attackInfoIndex = -1;
+    };
+
+    const ksys::res::DamageParam* getDamageParam() const;
+    void requestDamage(const DamageRequest& request);
 };
 
 }  // namespace uking::act

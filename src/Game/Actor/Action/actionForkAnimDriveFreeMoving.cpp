@@ -27,17 +27,17 @@ void ForkAnimDriveFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
 
     if (!mTargetBone.isEmpty()) {
         sead::SafeString current_bone_name("");
-        if (as_list->mBoneIndex != -1 && as_list->mBoneIndex2 != -1) {
+        if (const auto& key = as_list->mAnimDrivenBone; key.isValid()) {
             current_bone_name =
-                mActor->getModel()->getUnits()[as_list->mBoneIndex]->mModelUnit->getBoneName(
-                    as_list->mBoneIndex2);
+                mActor->getModel()->getUnits()[key.model_unit_index]->mModelUnit->getBoneName(
+                    key.bone_index);
         }
 
         if (current_bone_name != mTargetBone) {
             as_list->setBone(mTargetBone);
             mIsBoneAttached = true;
             if (!as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isPlaying) ||
-                as_list->mBoneIndex == -1 || as_list->mBoneIndex2 == -1) {
+                !as_list->mAnimDrivenBone.isValid()) {
                 setFailed();
                 return;
             }

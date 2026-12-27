@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    virtual void clearHorseBind();
+    virtual bool shouldClearModelBindInfo();
+    virtual void changeToRide();
+
+    ksys::act::ModelBindInfo mModelBindInfo;
+    s32 mFramesSinceEnter{};
 };
+KSYS_CHECK_SIZE_NX150(RideHorseNonPlayer, 0xe0);
 
 }  // namespace uking::ai

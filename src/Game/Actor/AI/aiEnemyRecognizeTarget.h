@@ -16,6 +16,9 @@ public:
     void loadParams_() override;
 
 protected:
+    bool shouldSummon() const override;
+    bool summon() override;
+
     friend void requestCreateEquippedActor(EnemyRecognizeTarget* ai, const sead::Vector3f& pos,
                                            const sead::Vector3f& dir);
 

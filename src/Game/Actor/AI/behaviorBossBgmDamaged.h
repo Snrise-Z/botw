@@ -18,7 +18,7 @@ public:
     void onChangeChild() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ const s32* mDieType = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(BossBgmDamaged, 0x30);
 

@@ -793,6 +793,9 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+/// @return whether the current shop is sold out.
+/// The body (0x7100a982a4) has not been decompiled yet; only its signature is known.
+bool isCurrentShopSoldOut();
 /// @return whether the shop's armor processing screen is open.
 /// The body (0x7100a98498) has not been decompiled yet; only its signature is known.
 bool isShopArmorProcessing();
@@ -908,6 +911,10 @@ void selectPictureBookEntryByName(const sead::SafeString& name);
 /// Sets the open mode of the picture book screen.
 /// The body (0x71009f8420) has not been decompiled yet; only its signature is known.
 void setPictureBookOpenMode(s32 mode);
+
+/// @return whether the picture album contains a photo of the named actor.
+/// The body (0x7100a9e9ec) has not been decompiled yet; only its signature is known.
+bool isActorNameInPictureAlbum(const sead::SafeString& actor_name);
 
 /// The album name that the album open mode resets to.
 /// The object lives at 0x71024beda8 in the original binary.

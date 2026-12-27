@@ -9,6 +9,7 @@ class AwarenessScaleByASEvent : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(AwarenessScaleByASEvent, ksys::act::ai::Behavior)
 public:
     explicit AwarenessScaleByASEvent(const InitArg& arg);
+    ~AwarenessScaleByASEvent() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

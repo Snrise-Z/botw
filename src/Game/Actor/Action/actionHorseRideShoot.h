@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void calcShootTargetPosWithRandomSideOffset(sead::Vector3f* out);
+
     // static_param at offset 0x30
     const int* mWeaponIdx_s{};
     // static_param at offset 0x38
@@ -35,6 +37,8 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
+    bool mHasShotArrow = false;
 };
+KSYS_CHECK_SIZE_NX150(HorseRideShoot, 0x80);
 
 }  // namespace uking::action

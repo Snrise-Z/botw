@@ -1,16 +1,30 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Sound/sndBgmGroupMembers.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::snd {
 
-/// Manages the BGM instances that belong to one BGM group.
-// FIXME: incomplete. Only the parts needed by the Kokko event BGM are modelled.
+class BgmGroupType;
+
+/// Common group layout and the virtual interface through group playback control.
 class BgmGroup {
 public:
-    /// Enables or disables the group's BGM instance.
-    /// The body (0x7100ffbea8) has not been decompiled yet; only its signature is known.
+    virtual ~BgmGroup();
+    SEAD_RTTI_BASE(BgmGroup)
+
+    virtual void init(sead::Heap* heap) = 0;
+    virtual void calc() = 0;
+    virtual void start(f32 fade_sec) = 0;
+    virtual void stop(f32 fade_sec) = 0;
+
+    /// Used by the Kokko event to toggle the environment group's SilenceBgm.
     void setBgmEnabled(bool enabled);
+
+protected:
+    BgmGroupMembers mMembers;
 };
+KSYS_CHECK_SIZE_NX150(BgmGroup, 0x90);
 
 }  // namespace ksys::snd

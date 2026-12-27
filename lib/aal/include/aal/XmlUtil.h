@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
+#include <prim/seadStringUtil.h>
 
 namespace sead {
 class Heap;
@@ -36,6 +37,17 @@ public:
     /// Return the content of the element at the given absolute path, or an empty string.
     static sead::SafeString getElementContentString(sead::XmlElement* element,
                                                     const sead::SafeString& path);
+
+    static bool tryGetF32(f32* out, sead::XmlElement* element, const char* path) {
+        const auto text = getElementContentString(element, path);
+        return !text.isEmpty() && sead::StringUtil::tryParseF32(out, text);
+    }
+
+    static bool tryGetS32(s32* out, sead::XmlElement* element, const char* path) {
+        const auto text = getElementContentString(element, path);
+        return !text.isEmpty() &&
+               sead::StringUtil::tryParseS32(out, text, sead::StringUtil::CardinalNumber::BaseAuto);
+    }
 };
 
 }  // namespace aal

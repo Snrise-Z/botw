@@ -2,7 +2,7 @@
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
-#include <prim/seadBitFlag.h>
+#include <prim/seadTypedBitFlag.h>
 
 #include "Game/Actor/actEnemy.h"
 
@@ -83,14 +83,12 @@ public:
     void setMode(s32 mode);
 
 public:
-    /// Flags that the Guardian sets to freeze parts of the movement controller.
-    /// Bit 1 of mControllerFlags stops the legs whose feet are off the ground from receiving
-    /// their point impulse, and bit 0 of mImpulseFlags disables all impulses of the movement
-    /// controller.
-    /* 0x14c8 */ sead::BitFlag8 mControllerFlags;
-    /* 0x14c9 */ u8 _14c9;
-    /* 0x14ca */ sead::BitFlag8 mImpulseFlags;
-    /* 0x14cb */ u8 _14cb;
+    enum class ControllerFlag : u32 {
+        RequireGroundContactForLegImpulse = 1 << 1,
+        BezierRailMove = 1 << 12,
+        DisableImpulses = 1 << 16,
+    };
+    /* 0x14c8 */ sead::TypedBitFlag<ControllerFlag> mControllerFlags;
     /* 0x14cc */ u16 _14cc;
     /// Index of the leg that receives a point impulse, or -1 if no leg is pushed.
     /* 0x14ce */ s8 mImpulseLegIndex = -1;

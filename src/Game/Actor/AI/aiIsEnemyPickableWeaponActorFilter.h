@@ -1,16 +1,12 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/Awareness/actAwarenessFilter.h"
+#include "Game/Actor/AI/aiIsUnheldAttentionWeaponFilter.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace ksys::act {
-class AwarenessSource;
-}  // namespace ksys::act
 
 namespace uking::ai {
 
 /// Matches awareness sources whose actor is a weapon that an enemy is able to pick up.
-class IsEnemyPickableWeaponActorFilter : public ksys::act::AwarenessFilter {
+class IsEnemyPickableWeaponActorFilter : public IsUnheldAttentionWeaponFilter {
 public:
     IsEnemyPickableWeaponActorFilter() = default;
 

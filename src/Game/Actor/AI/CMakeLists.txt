@@ -773,6 +773,8 @@ target_sources(uking PRIVATE
   aiGanonBeastSufferChanger.h
   aiGanonBeastWait.cpp
   aiGanonBeastWait.h
+  aiGanonBeastWeakPointXLinkHandle.cpp
+  aiGanonBeastWeakPointXLinkHandle.h
   aiGanonDemoMoveSeqTwoAction.cpp
   aiGanonDemoMoveSeqTwoAction.h
   aiGanonFarAttackRootOnWall.cpp
@@ -1079,15 +1081,27 @@ target_sources(uking PRIVATE
   aiInWaterSelect.cpp
   aiInWaterSelect.h
   aiIsAliveEnemyOrWolfOrBearActorFilter.h
+  aiIsDoorSearchTargetFilter.cpp
+  aiIsDoorSearchTargetFilter.h
   aiIsDroppedEatSearchTargetFilter.h
+  aiIsEnemyOrAwarenessSearchTargetFilter.cpp
   aiIsEnemyOrAwarenessSearchTargetFilter.h
+  aiIsEnemyPickableWeaponActorFilter.cpp
   aiIsEnemyPickableWeaponActorFilter.h
+  aiIsEnemyRaceSearchTargetFilter.cpp
   aiIsEnemyRaceSearchTargetFilter.h
+  aiIsEnemyRaceSearchTargetNotSpAttackingFilter.cpp
   aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
   aiIsEnemySearchTargetFilter.h
+  aiIsEnemySearchTargetOrKokkoFilter.cpp
+  aiIsEnemySearchTargetOrKokkoFilter.h
   aiIsExplosivesEnemyAIActorFilter.h
+  aiIsFlaggedPreyOrSwarmActorFilter.cpp
+  aiIsFlaggedPreyOrSwarmActorFilter.h
   aiIsFlyingBalloonActorFilter.cpp
   aiIsFlyingBalloonActorFilter.h
+  aiIsNotLivingOrEnemyRaceSearchTargetFilter.cpp
+  aiIsNotLivingOrEnemyRaceSearchTargetFilter.h
   aiIsPickableWeaponOrGrabbableActorFilter.cpp
   aiIsPickableWeaponOrGrabbableActorFilter.h
   aiIsPlacedItemEatSearchTargetFilter.cpp
@@ -1559,6 +1573,8 @@ target_sources(uking PRIVATE
   aiMoveToCameraFrontXZ.h
   aiMoveToTargetCollisionFeedback.cpp
   aiMoveToTargetCollisionFeedback.h
+  aiNavMeshFaceQueryFilter.cpp
+  aiNavMeshFaceQueryFilter.h
   aiNavMeshTurnAwayFromHitPos.cpp
   aiNavMeshTurnAwayFromHitPos.h
   aiNavMove.cpp
@@ -1621,6 +1637,7 @@ target_sources(uking PRIVATE
   aiNpcMoveToAnchor.h
   aiNPCMoveToRailPoint.cpp
   aiNPCMoveToRailPoint.h
+  aiNPCMoveUtils.h
   aiNPCReaction.cpp
   aiNPCReaction.h
   aiNPCReturnAnchor.cpp
@@ -1647,6 +1664,7 @@ target_sources(uking PRIVATE
   aiNpcTebaRoot.h
   aiNpcTebaTrainingRoot.cpp
   aiNpcTebaTrainingRoot.h
+  aiNPCThreatUtils.h
   aiNPCTimeline.cpp
   aiNPCTimeline.h
   aiNPCTravel.cpp
@@ -1888,6 +1906,7 @@ target_sources(uking PRIVATE
   aiRailMoveRemainsBGCamera.h
   aiRailMoveRndIgnrStopPlayAS.cpp
   aiRailMoveRndIgnrStopPlayAS.h
+  aiRailMoveTarget.h
   aiRailMoveWithClose.cpp
   aiRailMoveWithClose.h
   aiRandomSelectThreeAction.cpp
@@ -2640,6 +2659,7 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
   behaviorAcceptLSwordDamageDCCallback.h
+  behaviorActorFlagSetterAttensionNotice.cpp
   behaviorActorFlagSetterAttensionNotice.h
   behaviorAddRigidBodyToWorld.h
   behaviorAirWallCollisionSpecify.cpp
@@ -2647,37 +2667,56 @@ target_sources(uking PRIVATE
   behaviorAirWallMaterialSpecify.h
   behaviorAnimalAttack.cpp
   behaviorAnimalAttack.h
+  behaviorAnimalCounterFlagOn.cpp
   behaviorAnimalCounterFlagOn.h
+  behaviorAnimalNeckRotate.cpp
   behaviorAnimalNeckRotate.h
+  behaviorAnimalUnitIgnoreStickXLimit.cpp
   behaviorAnimalUnitIgnoreStickXLimit.h
   behaviorAssassinBossBgmControl.h
+  behaviorAssassinBossBgmOnDelete.cpp
   behaviorAssassinBossBgmOnDelete.h
   behaviorAssassinBossBgmRegist.h
+  behaviorAssassinBossBgmStop.cpp
   behaviorAssassinBossBgmStop.h
+  behaviorAwarenessDarkAreaIgnore.cpp
   behaviorAwarenessDarkAreaIgnore.h
+  behaviorAwarenessScale.cpp
   behaviorAwarenessScale.h
+  behaviorAwarenessScaleByASEvent.cpp
   behaviorAwarenessScaleByASEvent.h
+  behaviorAwnHearingParamChange.cpp
   behaviorAwnHearingParamChange.h
   behaviorBalloonBehavior.h
+  behaviorBattleTensionUp.cpp
   behaviorBattleTensionUp.h
+  behaviorBeastGanonBgmCtrl.cpp
   behaviorBeastGanonBgmCtrl.h
+  behaviorBeastGanonBgmStop.cpp
   behaviorBeastGanonBgmStop.h
   behaviorBeastGanonLastBlowOffMes.cpp
   behaviorBeastGanonLastBlowOffMes.h
   behaviorBeastGanonWPPrincessShout.h
+  behaviorBossBgm.cpp
   behaviorBossBgm.h
+  behaviorBossBgmDamaged.cpp
   behaviorBossBgmDamaged.h
   behaviorBreakIceBlockAtAttackHit.h
+  behaviorCameraIndoorFlag.cpp
   behaviorCameraIndoorFlag.h
   behaviorCameraNotify2Sound.h
+  behaviorCameraTalkFlag.cpp
   behaviorCameraTalkFlag.h
   behaviorCancelMessageSendToParts.h
   behaviorCanRideAnimalTerror.h
   behaviorCastleBarrierCollisionSpecify.h
   behaviorChangeCharacterStandingOnFlag.h
+  behaviorChangeEnableNearTrigger.cpp
   behaviorChangeEnableNearTrigger.h
+  behaviorChangeEnemyNoticeUIState.cpp
   behaviorChangeEnemyNoticeUIState.h
   behaviorCharacterControllerFormChange.h
+  behaviorClearFadeInCreate.cpp
   behaviorClearFadeInCreate.h
   behaviorCloseEye.h
   behaviorConditionReset.h
@@ -2685,40 +2724,58 @@ target_sources(uking PRIVATE
   behaviorCreateEasel.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorCurseGanonBGMApplyLPF.cpp
   behaviorCurseGanonBGMApplyLPF.h
   behaviorCutGrass.h
   behaviorDeleteConnectedCalcChild.h
   behaviorDieEye.h
+  behaviorDisableBoneController.cpp
   behaviorDisableBoneController.h
   behaviorDisableCloth.h
   behaviorDisableContactLayer.cpp
   behaviorDisableContactLayer.h
   behaviorDisableForbidJob.h
   behaviorDisableGiantArmorWeakPoint.h
+  behaviorDisableSkipCalcCloth.cpp
   behaviorDisableSkipCalcCloth.h
   behaviorDisableWeakPointActor.h
+  behaviorElevatorBaseEmitPassingSe.cpp
   behaviorElevatorBaseEmitPassingSe.h
+  behaviorEmitCreateDeleteEffect.cpp
   behaviorEmitCreateDeleteEffect.h
+  behaviorEmitGanonHalfLifeDamageSe.cpp
   behaviorEmitGanonHalfLifeDamageSe.h
+  behaviorEmitHalfLifeDamageSe.cpp
   behaviorEmitHalfLifeDamageSe.h
+  behaviorEmitInterest.cpp
   behaviorEmitInterest.h
   behaviorEnemyFrontNeckRotate.h
+  behaviorEnemyGanonBgmStop.cpp
   behaviorEnemyGanonBgmStop.h
+  behaviorEnemyKeepAnimeDriven.cpp
   behaviorEnemyKeepAnimeDriven.h
+  behaviorEnemyNeckRotate.cpp
   behaviorEnemyNeckRotate.h
+  behaviorEnemyNeckRotateToOffsetAng.cpp
   behaviorEnemyNeckRotateToOffsetAng.h
+  behaviorEnemyNoticeMasqueradeFlagSetter.cpp
   behaviorEnemyNoticeMasqueradeFlagSetter.h
   behaviorEyeBlink.h
   behaviorFadeLeaf.cpp
   behaviorFadeLeaf.h
+  behaviorFootstepChanger.cpp
   behaviorFootstepChanger.h
+  behaviorFootstepReactionChanger.cpp
   behaviorFootstepReactionChanger.h
+  behaviorFootstepSilencer.cpp
   behaviorFootstepSilencer.h
+  behaviorForceConfront.cpp
   behaviorForceConfront.h
   behaviorForceDispLifeGage.h
   behaviorForceFallCliffEdgeChanger.h
   behaviorForceFixed.h
   behaviorForceSealSilentKill.h
+  behaviorGanonBeastFirstMessage.cpp
   behaviorGanonBeastFirstMessage.h
   behaviorGelDisableEyeControl.h
   behaviorGiantDownReaction.cpp
@@ -2727,71 +2784,108 @@ target_sources(uking PRIVATE
   behaviorGiantGuardWeakPoint.cpp
   behaviorGiantGuardWeakPoint.h
   behaviorGiantWeaponGrabAS.h
+  behaviorGreatGoddesStatueLightEffect.cpp
   behaviorGreatGoddesStatueLightEffect.h
   behaviorGuardFrontBarrier.cpp
   behaviorGuardFrontBarrier.h
+  behaviorGuardFrontBarrierBase.cpp
   behaviorGuardFrontBarrierBase.h
+  behaviorGuardTgtControl.cpp
   behaviorGuardTgtControl.h
+  behaviorGuardToTargetBarrier.cpp
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
   behaviorHitIceBlockBreak.cpp
   behaviorHitIceBlockBreak.h
   behaviorHorseAttackBehavior.cpp
   behaviorHorseAttackBehavior.h
+  behaviorHorseNoise.cpp
   behaviorHorseNoise.h
+  behaviorHorseSetCollarBehavior.cpp
   behaviorHorseSetCollarBehavior.h
+  behaviorHorseSlipBehavior.cpp
   behaviorHorseSlipBehavior.h
+  behaviorHorseSwitchAttRideBehavior.cpp
   behaviorHorseSwitchAttRideBehavior.h
   behaviorHorseTerrorBehavior.h
   behaviorIgnoreGiantArmorCondition.h
+  behaviorInterestNeckControl.cpp
   behaviorInterestNeckControl.h
   behaviorInvalidateCondition.h
   behaviorInvincible.h
   behaviorInWaterNoise.h
+  behaviorLookAtOwnedHorse.cpp
   behaviorLookAtOwnedHorse.h
   behaviorLowCeilingController.h
   behaviorLynelBodyFitToGroundNormal.h
   behaviorLynelGearAttackCollision.h
   behaviorLynelStandBody.h
   behaviorMessageSenderMagneFollowRatio.h
+  behaviorNavMeshNonAvoidPlayer.cpp
   behaviorNavMeshNonAvoidPlayer.h
+  behaviorNeckBattleMode.cpp
   behaviorNeckBattleMode.h
+  behaviorNeckControlBase.cpp
+  behaviorNeckControlBase.h
   behaviorNeckParamChange.h
+  behaviorNeckRotateToPlayer.cpp
   behaviorNeckRotateToPlayer.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorNoSensorBombLandNoise.h
+  behaviorNoSensorHoldNoise.cpp
   behaviorNoSensorHoldNoise.h
+  behaviorNoSensorNoiseBase.cpp
+  behaviorNoSensorNoiseBase.h
+  behaviorNoSensorWaterInNoise.cpp
   behaviorNoSensorWaterInNoise.h
+  behaviorNoisySwarmPattern.cpp
+  behaviorNoisySwarmPattern.h
   behaviorNpcClerkCheck.h
   behaviorNPCTerrorNeckControl.h
+  behaviorOctarockConstraint.cpp
   behaviorOctarockConstraint.h
+  behaviorOctarockHideForm.cpp
   behaviorOctarockHideForm.h
+  behaviorOctarockHideHPGage.cpp
   behaviorOctarockHideHPGage.h
+  behaviorOffOcculutionCulling.cpp
   behaviorOffOcculutionCulling.h
+  behaviorOffSmallRagdollReaction.cpp
   behaviorOffSmallRagdollReaction.h
+  behaviorOnAnimalSupportNrmCalcFrontRay.cpp
   behaviorOnAnimalSupportNrmCalcFrontRay.h
+  behaviorOnChangeXLinkCreate.cpp
   behaviorOnChangeXLinkCreate.h
   behaviorOnChangeXLinkCreateAtTarget.cpp
   behaviorOnChangeXLinkCreateAtTarget.h
   behaviorOnChangeXLinkCreateForLocator.cpp
   behaviorOnChangeXLinkCreateForLocator.h
+  behaviorOnChangeXLinkCreateTrgDrop.cpp
   behaviorOnChangeXLinkCreateTrgDrop.h
   behaviorOnLeaveResetAttackInterval.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
+  behaviorOnTrgGuardOffTargetXLinkCreate.cpp
   behaviorOnTrgGuardOffTargetXLinkCreate.h
+  behaviorOnTrgGuardOffTargetXLinkCreateBase.cpp
+  behaviorOnTrgGuardOffTargetXLinkCreateBase.h
   behaviorPartsMagneFollowRatioChanger.cpp
   behaviorPartsMagneFollowRatioChanger.h
   behaviorPlayASWithBurnState.cpp
   behaviorPlayASWithBurnState.h
+  behaviorPlayerEmitInterest.cpp
   behaviorPlayerEmitInterest.h
+  behaviorPlayerHoldNoise.cpp
   behaviorPlayerHoldNoise.h
   behaviorPlayerLandNoise.h
+  behaviorPlayerMoveNoise.cpp
   behaviorPlayerMoveNoise.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
+  behaviorPlayerSlipXLinkEventBehavior.cpp
   behaviorPlayerSlipXLinkEventBehavior.h
+  behaviorPlayerTriggerNoise.cpp
   behaviorPlayerTriggerNoise.h
   behaviorPosControl.h
   behaviorPriestBossUrbosasFuryEShock.h
@@ -2802,32 +2896,49 @@ target_sources(uking PRIVATE
   behaviorRumbleController.h
   behaviorSandwormBgmControl.h
   behaviorSandwormTeraPach.h
+  behaviorSandwormTeraShapeChanger.cpp
   behaviorSandwormTeraShapeChanger.h
+  behaviorSandwormTeraUpdateTypeSetter.cpp
   behaviorSandwormTeraUpdateTypeSetter.h
+  behaviorSealNoPlayerNotice.cpp
   behaviorSealNoPlayerNotice.h
+  behaviorSealNoticePlayerSound.cpp
   behaviorSealNoticePlayerSound.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
   behaviorSetAcceptOnlyBombDCCallback.h
   behaviorSetAllNoDamageDCCallback.h
   behaviorSetAllOneDamageDCCallback.h
+  behaviorSetAnimalSupportNormalCalc.cpp
   behaviorSetAnimalSupportNormalCalc.h
+  behaviorSetAttension.cpp
   behaviorSetAttension.h
+  behaviorSetAttensionASEvent.cpp
   behaviorSetAttensionASEvent.h
   behaviorSetBasicThrownEnemyDCCallback.h
   behaviorSetBattleNodeBasisSelfPosBattle.h
+  behaviorSetBoneControlNoSlow.cpp
   behaviorSetBoneControlNoSlow.h
+  behaviorSetChemicalOffensive.cpp
   behaviorSetChemicalOffensive.h
+  behaviorSetChemicalPowerBase.cpp
+  behaviorSetChemicalPowerBase.h
   behaviorSetCollisionImpulseScale.h
+  behaviorSetDamageCallback.cpp
+  behaviorSetDamageCallback.h
   behaviorSetDefenselessDCCallback.h
   behaviorSetDefenselessInAirDCCallback.h
   behaviorSetEnableResetToInitialState.h
+  behaviorSetEnemyChemicalPower.cpp
   behaviorSetEnemyChemicalPower.h
   behaviorSetFixedNoActionDCCallBack.h
+  behaviorSetForceSmallRagdoll.cpp
   behaviorSetForceSmallRagdoll.h
   behaviorSetGuardJustDamageCallback.h
+  behaviorSetIgnoreDrownDCCallBack.cpp
   behaviorSetIgnoreDrownDCCallBack.h
   behaviorSetIgnoreGustDCCallback.h
+  behaviorSetIgnoreHorseDamage.cpp
   behaviorSetIgnoreHorseDamage.h
   behaviorSetIgnoreMultiDamageDCCallback.h
   behaviorSetIgnoreReboundDCCallback.h
@@ -2836,6 +2947,7 @@ target_sources(uking PRIVATE
   behaviorSetIsAffectWeak.h
   behaviorSetIsCalcSkipProhibited.h
   behaviorSetJustAvoidHit1DamageDCCB.h
+  behaviorSetLocalBoneOffset.cpp
   behaviorSetLocalBoneOffset.h
   behaviorSetLocalBoneOffsetRandom.cpp
   behaviorSetLocalBoneOffsetRandom.h
@@ -2844,35 +2956,56 @@ target_sources(uking PRIVATE
   behaviorSetNoWeakHitReactionDCCallBack.h
   behaviorSetPlayerLargeAttackDeathDCCB.h
   behaviorSetPopPoolDamageAttrDCCallback.h
+  behaviorSetRagdollBodyForceKeyframed.cpp
   behaviorSetRagdollBodyForceKeyframed.h
   behaviorSetReceivedImpulseRate.h
   behaviorSetStaticSystemGroupHandler.h
   behaviorSetThroughArrow.h
   behaviorSetThroughCloseWeapon.h
+  behaviorSetTransBoneForAnimeDriven.cpp
   behaviorSetTransBoneForAnimeDriven.h
+  behaviorSetWindForceScale.cpp
   behaviorSetWindForceScale.h
+  behaviorSetXLinkProperty.cpp
   behaviorSetXLinkProperty.h
+  behaviorShortRangeBattleAlignment.cpp
   behaviorShortRangeBattleAlignment.h
   behaviorShowMessage3D.h
   behaviorShowRandomMessage3D.h
   behaviorSignalControl.h
   behaviorSimpleAtvUnitDlgStop.h
+  behaviorSimpleAtvUnitOpDlgRestWpTimeR3.cpp
   behaviorSimpleAtvUnitOpDlgRestWpTimeR3.h
+  behaviorSimpleAtvUnitOpDlgRestWpTimeR3Base.h
+  behaviorSimpleAtvUnitOpenDlgBase.cpp
   behaviorSimpleAtvUnitOpenDlgBase.h
+  behaviorSimpleAtvUnitOpenDlgRnd3.cpp
   behaviorSimpleAtvUnitOpenDlgRnd3.h
+  behaviorSimpleAtvUnitOpenSimpleDialog.cpp
   behaviorSimpleAtvUnitOpenSimpleDialog.h
   behaviorSiteBossSetFlinchFlag.h
   behaviorSoundStateLoad.h
+  behaviorSpeedEmitInterest.cpp
   behaviorSpeedEmitInterest.h
   behaviorSpeedTerror.h
+  behaviorStopUpdateAwarenessBasePos.cpp
   behaviorStopUpdateAwarenessBasePos.h
   behaviorSubAS.h
+  behaviorSwarmPatternBase.cpp
+  behaviorSwarmPatternBase.h
+  behaviorSwarmPatternBeeAttack.cpp
   behaviorSwarmPatternBeeAttack.h
+  behaviorSwarmPatternCross.cpp
   behaviorSwarmPatternCross.h
+  behaviorSwarmPatternDisc.cpp
   behaviorSwarmPatternDisc.h
+  behaviorSwarmPatternDoubleRing.cpp
   behaviorSwarmPatternDoubleRing.h
+  behaviorSwarmPatternHoldHomePos.cpp
   behaviorSwarmPatternHoldHomePos.h
+  behaviorSwarmPatternMovingSphere.cpp
   behaviorSwarmPatternMovingSphere.h
+  behaviorSyncASFrameToAnimalUnit.cpp
   behaviorSyncASFrameToAnimalUnit.h
   behaviorSyncBodyASAndAnimalUnitAS.h
   behaviorTargetFindSpreadToTag.cpp
@@ -2880,11 +3013,17 @@ target_sources(uking PRIVATE
   behaviorTerrorBehavior.h
   behaviorTriggerNoise.h
   behaviorUnderSelectedReactionNoAction.h
+  behaviorViewLastAttackerPos.cpp
   behaviorViewLastAttackerPos.h
+  behaviorWeaponChemicalReset.cpp
   behaviorWeaponChemicalReset.h
+  behaviorXLinkCreateBase.cpp
+  behaviorXLinkCreateBase.h
   behaviorXLinkCreateForSandworm.cpp
   behaviorXLinkCreateForSandworm.h
+  behaviorXLinkCreateModelTracks.cpp
   behaviorXLinkCreateModelTracks.h
+  behaviorXLinkCreateToParts.cpp
   behaviorXLinkCreateToParts.h
   behaviorYunBoIconInfo.h
 )

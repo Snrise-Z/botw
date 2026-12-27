@@ -263,6 +263,88 @@ void ParticleMgr::manualCalcEmitter() {
     mEmitterJob.invoke();
 }
 
+// NON_MATCHING: the placement pass walks group pointers instead of counting indices, and the
+// worker loop counts trips. The two pause paths share the model-group test and Calculate calls;
+// this build also reuses the draw slot address across the two independent core scans.
+void ParticleMgr::ParticleCalcJob::invoke() {
+    ParticleMgr* timer = mMgr;
+    const s32 timing_kind = mTimingKind;
+    u32 time_core = sCoreIndexTable[s32(sead::CoreInfo::getCurrentCoreId())];
+    if (!timer->mCoreTimeSuspended[time_core]) {
+        timer->mCoreTimeKind[time_core] = timing_kind + 5;
+        timer->mCoreStartTick[time_core] = nn::os::GetSystemTick().GetInt64Value();
+    }
+
+    const s32 core_id = s32(sead::CoreInfo::getCurrentCoreId());
+    if (mTimingKind == 0 && mMgr->mFirstCalcGroup != cNumGroups) {
+        if (!mMgr->mGroupInfoFixed) {
+            for (const GroupInfo& info : mMgr->mGroupInfo) {
+                for (s32 i = 0; i < info.mSceneCount; ++i)
+                    info.mScenes[i]->clearPlacementData();
+            }
+        }
+
+        // preCalc has already handled the groups assigned to the main thread.
+        for (s32 group = mMgr->mFirstCalcGroup; group < cNumGroups; ++group) {
+            ParticleMgr& mgr = *mMgr;
+            const s32 word = group >> 5;
+            const u32 bit = 1u << (group & 0x1f);
+            if (mgr.mMainThreadGroupMask[word] & bit)
+                continue;
+
+            const bool advancing = (mgr.mParticleGroupMask[word] & bit) != 0 &&
+                                   (mgr.mPauseType != PauseType::PartiallyPaused ||
+                                    (mgr.mPausedGroupMask[word] & bit) == 0);
+            f32 scale = 0.0f;
+            if (advancing)
+                scale = sCalcScaleOverride >= 0.0f ? sCalcScaleOverride : mgr.mGroupScales[group];
+
+            // The model scene controls its own buffer swaps, even during a partial pause.
+            const u8 group_id = u8(group);
+            auto* system = mgr.mPtclSystem;
+            if (group_id != 0x3f) {
+                system->Calculate(
+                    group_id, scale,
+                    static_cast<nn::vfx::BufferSwapMode>(advancing && mgr.mSwapBuffer));
+            } else if (system->mModelEmitterSet) {
+                if (system->mFreezeModelEmitterSet)
+                    system->Calculate(group_id, 0.0f, static_cast<nn::vfx::BufferSwapMode>(0));
+                else
+                    system->Calculate(group_id, scale, static_cast<nn::vfx::BufferSwapMode>(1));
+            }
+
+            for (auto& draw_info : mgr.mGroupInfo[group].mCoreDrawInfo)
+                draw_info = static_cast<ParticleDrawInfo>(0);
+
+            // Each worker records the union of the system cores' results in its own slot.
+            auto& result = mMgr->mGroupInfo[group].mCoreDrawInfo[sCoreIndexTable[core_id]];
+            for (s32 i = 0; i < mMgr->mPtclSystem->GetCoreCount(); ++i) {
+                const auto& state = getCoreState(mMgr->mPtclSystem, i)->mGroupStates[group];
+                if (state.mBytes.mEmitterSetFlagsHigh & cEmitterSetHighFlagMask) {
+                    result = static_cast<ParticleDrawInfo>(result | ParticleDrawInfo_Flags);
+                    break;
+                }
+            }
+            for (s32 i = 0; i < mMgr->mPtclSystem->GetCoreCount(); ++i) {
+                const auto& state = getCoreState(mMgr->mPtclSystem, i)->mGroupStates[group];
+                if (state.mEmitterSetFlags & cEmitterSetFlagMask) {
+                    result = static_cast<ParticleDrawInfo>(result | ParticleDrawInfo_Particles);
+                    break;
+                }
+            }
+        }
+    }
+
+    timer = mMgr;
+    time_core = sCoreIndexTable[s32(sead::CoreInfo::getCurrentCoreId())];
+    if (!timer->mCoreTimeSuspended[time_core]) {
+        const u64 tick = nn::os::GetSystemTick().GetInt64Value();
+        timer->mCoreTimes[timer->mCoreTimeKind[time_core]] +=
+            tick - timer->mCoreStartTick[time_core];
+        timer->mCoreTimeKind[time_core] = -1;
+    }
+}
+
 namespace {
 
 /// The display a layer is rendered on: the display that was forced for it, or its own display.

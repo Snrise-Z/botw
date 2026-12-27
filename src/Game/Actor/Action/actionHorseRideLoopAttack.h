@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionHorseRideBase.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -31,6 +31,15 @@ protected:
     sead::SafeString mFinishAS_s{};
     // static_param at offset 0x60
     sead::SafeString mASName_s{};
+
+    enum class State : s32 {
+        Attacking,
+        Finishing,
+    };
+
+    ksys::Timer mAttackTimer;
+    State mState = State::Attacking;
 };
+KSYS_CHECK_SIZE_NX150(HorseRideLoopAttack, 0x80);
 
 }  // namespace uking::action

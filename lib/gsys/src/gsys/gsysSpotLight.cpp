@@ -12,8 +12,6 @@ SpotLight::SpotLight()
       mGlareIntensity(1.0, "GlareIntensity", "グレア強度", this),
       mGlareDepthOfs(0.0, "GlareDepthOfs", "グレア深度オフセット", this) {}
 
-SpotLight::~SpotLight() = default;
-
 void SpotLight::setToLightPrePass(agl::lght::LightPrePass* pre_pass, s32 index, f32 diffuse_scale,
                                   f32 specular_scale) const {
     const f32 intensity = mIntensity.ref();

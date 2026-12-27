@@ -14,6 +14,16 @@ void WizzrobeCombatMove::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 }
 
+bool WizzrobeCombatMove::isFinished() const {
+    if (isCurrentChild("現れる") && getCurrentChild()->isFinished())
+        return true;
+    return ksys::act::ai::Ai::isFinished();
+}
+
+bool WizzrobeCombatMove::isChangeable() const {
+    return false;
+}
+
 void WizzrobeCombatMove::leave_() {
     ksys::act::ai::Ai::leave_();
 }

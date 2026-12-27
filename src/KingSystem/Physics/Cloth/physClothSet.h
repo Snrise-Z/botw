@@ -1,6 +1,7 @@
 #pragma once
 
 #include <hostio/seadHostIONode.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
@@ -15,6 +16,9 @@ class ClothSet : public sead::hostio::Node {
 public:
     ClothResource* getClothResource() const { return mClothResource; }
     ClothSetParam* getParam() const { return mParam; }
+
+    void enableCollidable(const sead::SafeString& name);
+    void disableCollidable(const sead::SafeString& name);
 
 private:
     /* 0x08 */ ClothResource* mClothResource{};

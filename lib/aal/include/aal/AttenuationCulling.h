@@ -35,6 +35,7 @@ public:
 
     f32 getCullingDistance() const { return mCullingDistance; }
     f32 getCullingMargin() const { return mCullingMargin; }
+    bool isPriorityDownEnabled() const { return mPriorityDownEnabled; }
 
 private:
     friend class SpeakerBalanceUnifierArea;

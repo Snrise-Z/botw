@@ -27,7 +27,7 @@ bool BaseProcLink::operator==(const BaseProcLink& rhs) const {
 }
 
 bool BaseProcLink::hasProc() const {
-    return getProc();
+    return mId != cInvalidId && getProc();
 }
 
 bool BaseProcLink::hasProcInCalcState() const {

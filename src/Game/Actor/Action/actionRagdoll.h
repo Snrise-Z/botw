@@ -18,7 +18,7 @@ public:
     /// Updates the character controller from the ragdoll's bone transforms.
     virtual void updateCharacterControllerFromRagdoll();
     /// Drops every weapon the actor is holding.
-    virtual bool dropAllWeapons();
+    virtual bool dropAllWeapons(const sead::Vector3f* velocity);
     /// Returns whether the ragdoll is lying on ground it can get up from.
     virtual bool isOnGetUpGround();
     /// Returns whether the ragdoll is ready to get up.
@@ -36,6 +36,7 @@ public:
 
 protected:
     void calc_() override;
+    void setCharacterControllerRagdollMode();
 
     // static_param at offset 0x20
     const int* mTime_s{};

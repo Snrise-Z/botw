@@ -14,8 +14,11 @@ public:
     void loadParams_() override;
 
 protected:
+    bool getApproachDist(f32* distance) override;
+
     // static_param at offset 0x3a0
     const float* mSearchRadius_s{};
 };
+KSYS_CHECK_SIZE_NX150(NavMoveTargetClosestPoint, 0x3a8);
 
 }  // namespace uking::ai

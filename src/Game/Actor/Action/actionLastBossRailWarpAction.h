@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -32,6 +34,15 @@ protected:
     bool* mIsPartsActorTgOn_d{};
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
+
+    ksys::Timer mWarpTimer;
+    sead::Matrix33f mRotationMtx;
+    sead::Vector3f mWarpPos;
+    sead::Vector3f mWarpRotate;
+    f32 mWarpProgress = 0.0f;
+    s32 mRailPointIndex = 0;
+    bool mIsWarping = false;
 };
+KSYS_CHECK_SIZE_NX150(LastBossRailWarpAction, 0xb0);
 
 }  // namespace uking::action

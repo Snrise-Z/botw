@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::action {
 
@@ -11,6 +12,7 @@ public:
     explicit PlayerWaterFall(const InitArg& arg);
     ~PlayerWaterFall() override;
 
+    bool isChangeable() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
@@ -24,6 +26,9 @@ protected:
     ksys::Rail** mRailPtr_d{};
     // dynamic_param at offset 0x30
     sead::Vector3f* mFrontDir_d{};
+
+    ksys::map::RailMover mRailMover;
 };
+KSYS_CHECK_SIZE_NX150(PlayerWaterFall, 0x98);
 
 }  // namespace uking::action

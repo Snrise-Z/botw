@@ -9,6 +9,7 @@ class AwarenessDarkAreaIgnore : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(AwarenessDarkAreaIgnore, ksys::act::ai::Behavior)
 public:
     explicit AwarenessDarkAreaIgnore(const InitArg& arg);
+    ~AwarenessDarkAreaIgnore() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

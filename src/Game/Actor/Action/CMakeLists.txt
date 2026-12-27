@@ -959,6 +959,7 @@ target_sources(uking PRIVATE
   actionExpandSensor.h
   actionExpandSensorSlowly.cpp
   actionExpandSensorSlowly.h
+  actionExpandSensorUtil.h
   actionExplode.cpp
   actionExplode.h
   actionExplodeReserved.cpp

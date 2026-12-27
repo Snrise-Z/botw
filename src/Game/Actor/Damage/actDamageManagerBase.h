@@ -53,6 +53,9 @@ bool isSideAttackDirTypeMaybe(s32 dirType);
 /// Returns the derived damage manager of @a actor, or nullptr if the actor has none.
 DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
 
+/// Impact multiplier for the weapon that caused the damage (0x71006d8de8).
+f32 getAttackerWeaponImpactScale(DamageManagerBase* damage_mgr);
+
 // FIXME: Unknown base 2. Helper functions maybe? Might also contain some of the fields from
 // DamageManagerBase.
 class DamageManagerBase_UnknownBase2 {

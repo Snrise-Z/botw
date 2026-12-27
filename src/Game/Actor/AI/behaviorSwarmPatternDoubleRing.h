@@ -1,14 +1,14 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorNoisySwarmPattern.h"
 
 namespace uking::behavior {
 
-class SwarmPatternDoubleRing : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SwarmPatternDoubleRing, ksys::act::ai::Behavior)
+class SwarmPatternDoubleRing : public NoisySwarmPattern {
+    SEAD_RTTI_OVERRIDE(SwarmPatternDoubleRing, NoisySwarmPattern)
 public:
     explicit SwarmPatternDoubleRing(const InitArg& arg);
+    ~SwarmPatternDoubleRing() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +17,10 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x38];
+    void setSwarmPattern(act::Swarm* swarm, f32 speed) override;
+
+    /* 0x50 */ const f32* mRadius{};
+    /* 0x58 */ const f32* mCenterOffsetHalf{};
 };
 KSYS_CHECK_SIZE_NX150(SwarmPatternDoubleRing, 0x60);
 

@@ -60,6 +60,9 @@ public:
     u32 getPowerLevel() override;
 
 private:
+    void doEmitSLink();
+    void updateSLink();
+
     phys::RigidBody* mRigidBody = nullptr;  // 0x48
     /// Whether the effect link (ELink) should currently be emitted; `mParams` flag bit 3
     /// suppresses it.

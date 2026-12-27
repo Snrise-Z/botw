@@ -3,6 +3,9 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
   uiAddOnContentShop.h
+  uiAlbumPhotoContent.cpp
+  uiAlbumPhotoContent.h
+  uiAlbumPictureLoader.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiArmorInfo.h
@@ -10,6 +13,7 @@ target_sources(uking PRIVATE
   uiCheckAnimPart.h
   uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
+  uiCountSoundLinkEventPairMaybe.cpp
   uiCountSoundLinkEventPairMaybe.h
   uiDropMaterialList.h
   uiDungeonMapState.cpp
@@ -78,11 +82,16 @@ target_sources(uking PRIVATE
   uiMapAppDataMgr.cpp
   uiMapAppDataMgr.h
   uiMapArea.h
+  uiMapIconEntry.cpp
   uiMapIconEntry.h
+  uiMapIconLocationNameEntry.h
+  uiMapIconMapNameEntry.h
   uiMapMarker.cpp
   uiMapMarker.h
+  uiMapMarkerChallenge.cpp
   uiMapMarkerChallenge.h
   uiMapMarkerData.h
+  uiMapMarkerDeathPlace.cpp
   uiMapMarkerDeathPlace.h
   uiMapMarkerDungeon.h
   uiMapMarkerGuardian.cpp
@@ -91,13 +100,18 @@ target_sources(uking PRIVATE
   uiMapMarkerHeroDungeon.h
   uiMapMarkerHorse.cpp
   uiMapMarkerHorse.h
+  uiMapMarkerKorok.cpp
   uiMapMarkerKorok.h
   uiMapMarkerLabo.cpp
   uiMapMarkerLabo.h
+  uiMapMarkerMapName.cpp
   uiMapMarkerMapName.h
   uiMapMarkerMapPin.h
   uiMapMarkerMapStamp.h
+  uiMapMarkerMotorcycle.cpp
   uiMapMarkerMotorcycle.h
+  uiMapMarkerPlacement.cpp
+  uiMapMarkerPlayer.cpp
   uiMapMarkerPlayer.h
   uiMapMarkerPointGuide.cpp
   uiMapMarkerPointGuide.h
@@ -109,6 +123,7 @@ target_sources(uking PRIVATE
   uiMapMarkerTower.h
   uiMapMarkerWarpDLC.h
   uiMapMarkerWithLocation.h
+  uiMapMarkerWolfLink.cpp
   uiMapMarkerWolfLink.h
   uiMapMarkerYunBo.cpp
   uiMapMarkerYunBo.h
@@ -140,6 +155,8 @@ target_sources(uking PRIVATE
   uiNumGhostPart.h
   uiPaAppPictureBookInfo.cpp
   uiPaAppPictureBookInfo.h
+  uiPaAppPictureBookPhotoBtn.cpp
+  uiPaAppPictureBookPhotoBtn.h
   uiPage20_00PAScreen.h
   uiPageScrollPart.cpp
   uiPageScrollPart.h

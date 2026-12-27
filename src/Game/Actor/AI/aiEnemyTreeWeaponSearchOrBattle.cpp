@@ -1,9 +1,13 @@
 #include "Game/Actor/AI/aiEnemyTreeWeaponSearchOrBattle.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 EnemyTreeWeaponSearchOrBattle::EnemyTreeWeaponSearchOrBattle(const InitArg& arg)
-    : ksys::act::ai::Ai(arg) {}
+    : ksys::act::ai::Ai(arg), mDisableDeleteByDistance(&mActor->getMessageTransceiver()),
+      mEnableDeleteByDistance(&mActor->getMessageTransceiver()) {}
 
 EnemyTreeWeaponSearchOrBattle::~EnemyTreeWeaponSearchOrBattle() = default;
 
@@ -16,7 +20,9 @@ void EnemyTreeWeaponSearchOrBattle::enter_(ksys::act::ai::InlineParamPack* param
 }
 
 void EnemyTreeWeaponSearchOrBattle::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (mTargetLink.hasProc())
+        mEnableDeleteByDistance.sendMessageToProcLink(&mTargetLink, true);
+    clearBoneControlLookAt(mActor);
 }
 
 void EnemyTreeWeaponSearchOrBattle::loadParams_() {

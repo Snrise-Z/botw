@@ -16,8 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void playFallAS() override;
+    void playOnGroundAS() override;
+    void calcInAir(ksys::phys::CharacterController* cc) override;
+    void calcOnGround(ksys::phys::CharacterController* cc) override;
+
 protected:
     void calc_() override;
+
+    void applyHitImpactVelocity(ksys::phys::CharacterController* cc, const sead::Vector3f& dir);
+    f32 getHitImpactForce() const;
 
     // static_param at offset 0x70
     const float* mHitImpactForceSmallSwordS_s{};
@@ -50,5 +58,6 @@ protected:
     // static_param at offset 0xe8
     sead::SafeString mOnGroundAS_s{};
 };
+KSYS_CHECK_SIZE_NX150(FlyingActorDamageBase, 0xf8);
 
 }  // namespace uking::action

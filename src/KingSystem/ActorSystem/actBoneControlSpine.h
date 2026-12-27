@@ -4,6 +4,7 @@
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actBoneHandle.h"
+#include "KingSystem/Resource/Actor/resResourceBoneControl.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -13,6 +14,40 @@ class Actor;
 class BoneControlSpine {
 public:
     explicit BoneControlSpine(Actor* actor);
+    bool init(const res::BoneControl::Spine& settings, sead::Heap* heap);
+
+    bool isEnabled() const { return (mStateFlags & 1) != 0; }
+    void setRateScale(f32 rate) { mRateScale = rate; }
+
+    void setLookAtPos(const sead::Vector3f& pos) { mLookAtPos = pos; }
+
+    void setBattleMode(bool enabled) {
+        if (enabled)
+            mFlags |= 0x10;
+        else
+            mFlags &= ~0x10;
+    }
+
+    void beginShortRangeAlignment() {
+        mStateFlags |= 0x2;
+        setBattleMode(true);
+    }
+
+    void setShortRangeAlignmentMode(s32 mode) {
+        switch (mode) {
+        case 1:
+            mStateFlags |= 0x80;
+            break;
+        case 2:
+            mStateFlags = (mStateFlags & ~0xc40) | 0x40;
+            break;
+        }
+    }
+
+    void endShortRangeAlignment() {
+        setBattleMode(false);
+        mStateFlags &= ~0xc0;
+    }
 
     /// Clears the spine's per-bone rotation state.
     /// The body (0x7100d86bd8) has not been decompiled yet; only its signature is known.
@@ -26,6 +61,12 @@ public:
     /// in (0, 1] are ignored.
     /// The body (0x7100d8a9ec) has not been decompiled yet; only its signature is known.
     void setSpineRetRotRateUD(const f32* rate);
+
+    void resetSpineRotRateUD() { mSpineRotRateUD = mSpineRotRateLR; }
+    void resetSpineRetRotRateUD() { mSpineRetRotRateUD = mSpineRetRotRateLR; }
+
+    /// Sets the horizontal offset and optionally compensates the existing rotation (0x7100d8a830).
+    void setNeckAngleOffsetLR(const f32* angle, bool compensate);
 
 private:
     /// One entry of mBoneHandles. The array is allocated with a 0x180-byte stride; every entry
@@ -125,5 +166,8 @@ private:
     /* 0xd4 */ u32 mStateFlags = 0;
 };
 KSYS_CHECK_SIZE_NX150(BoneControlSpine, 0xd8);
+
+/// Returns the actor's spine controller, or nullptr if unavailable (0x71011d8a10).
+BoneControlSpine* getBoneControlSpine(Actor* actor);
 
 }  // namespace ksys::act

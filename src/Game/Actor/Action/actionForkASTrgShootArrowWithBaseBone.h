@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void getShootDir(sead::Vector3f* dir) override;
 
     // static_param at offset 0x78
     const float* mFrontDirAngle_s{};
@@ -28,5 +29,6 @@ protected:
     // static_param at offset 0x98
     const sead::Vector3f* mFrontDirOfBaseBone_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkASTrgShootArrowWithBaseBone, 0xa0);
 
 }  // namespace uking::action

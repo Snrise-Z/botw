@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class Actor;
@@ -23,7 +24,7 @@ protected:
     void calc_() override;
 
     virtual void updateVelocity();
-    virtual void startTurnToTarget(ksys::act::Actor* actor, f32 angle);
+    virtual void startTurnToTarget(ksys::act::Actor* actor, f32 duration);
     virtual void updateTurnToTarget();
 
     // static_param at offset 0x20
@@ -36,10 +37,14 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
-    // Fields not decompiled yet.
-    sead::Vector3f _50 = sead::Vector3f::zero;  // 0x50
-    u8 _5c[0x15]{};                             // 0x5c
-    u8 _71[0x7];                                // 0x71
+
+    sead::Vector3f mTurnAxis = sead::Vector3f::ey;  // 0x50
+    u8 _5c[0xc]{};                                  // 0x5c
+    f32 mRemainingFrames = 0.0f;                    // 0x68
+    f32 mTurnRate = 0.0f;                           // 0x6c
+    bool mPassedTarget = false;                     // 0x70
+    u8 _71[0x7];                                    // 0x71
 };
+KSYS_CHECK_SIZE_NX150(ASPlayRotateTurnToTarget, 0x78);
 
 }  // namespace uking::action

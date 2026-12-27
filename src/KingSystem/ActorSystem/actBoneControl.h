@@ -14,6 +14,13 @@ class BoneControl {
 public:
     explicit BoneControl(Actor* actor);
 
+    void setNeckAndEyeRatio(const f32& ratio);
+    bool initSpine(const res::BoneControl::Spine& settings, sead::Heap* heap);
+    bool initEyeball(const res::BoneControl::EyeBall& settings, sead::Heap* heap);
+
+    /// Clears the look-at flags of both the spine and eyeballs (0x7100d85774).
+    void clearLookAt();
+
     /// Stops moving the actor's spine and eyeballs.
     /// The body (0x7100d85794) has not been decompiled yet; only its signature is known.
     void stop();

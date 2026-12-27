@@ -17,7 +17,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x28];
+    const f32* mFadeTime = nullptr;
+    sead::SafeString mCtrlType;
+    sead::SafeString mBgmName;
 };
 KSYS_CHECK_SIZE_NX150(BgmCtrlBehavior, 0x50);
 

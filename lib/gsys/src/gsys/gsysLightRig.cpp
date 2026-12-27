@@ -33,8 +33,6 @@ void LightRig<T>::initialize(int index, sead::Heap* heap) {
     ModelRig::initialize(index, heap);
 }
 
-// NON_MATCHING: the register allocator swaps the two callee-saved registers holding the access
-// key and the created rig object.
 template <typename T>
 void LightRig<T>::bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name) {
     LightRigObj<T>* obj = alloc_(model);
@@ -43,7 +41,7 @@ void LightRig<T>::bindBone_(Model* model, const BoneAccessKey& key, const sead::
 
     obj->setEnvObjNameCopy(name);
     obj->setGroupNameCopy(getEnvObjName());
-    obj->mModelUnitIndex = key.bone_index;
+    obj->mBoneIndex = key.bone_index;
     model->pushBack(key.model_unit_index, obj);
     mInstances.pushBack(obj);
 }

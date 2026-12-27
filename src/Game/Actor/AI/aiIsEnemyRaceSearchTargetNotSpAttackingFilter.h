@@ -8,8 +8,7 @@ class Actor;
 
 namespace uking::ai {
 
-/// Like IsEnemyRaceSearchTargetFilter, but rejects sources whose actor is currently the target of
-/// the player's spin attack.
+/// Excludes a player whose special attack already targets the searching actor.
 class IsEnemyRaceSearchTargetNotSpAttackingFilter : public IsEnemyRaceSearchTargetFilter {
 public:
     explicit IsEnemyRaceSearchTargetNotSpAttackingFilter(ksys::act::Actor* actor)

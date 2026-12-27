@@ -17,7 +17,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ sead::SafeString mFlagName;
 };
 KSYS_CHECK_SIZE_NX150(GreatGoddesStatueLightEffect, 0x38);
 

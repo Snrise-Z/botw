@@ -25,7 +25,7 @@ void PlayerWakeBoardGoal::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void PlayerWakeBoardGoal::leave_() {
     if (auto* as_list = mActor->getASList()) {
-        if (as_list->mFlag163 & 2)
+        if (as_list->isUsingBasePartialAnmBoneTargets())
             as_list->applyPartialAnmBoneTargets();
     }
 }

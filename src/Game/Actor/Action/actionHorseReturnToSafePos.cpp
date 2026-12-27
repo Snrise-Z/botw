@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionHorseReturnToSafePos.h"
 
+#include "Game/Actor/actRideable.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::action {
 
 HorseReturnToSafePos::HorseReturnToSafePos(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +15,23 @@ bool HorseReturnToSafePos::init_(sead::Heap* heap) {
 }
 
 void HorseReturnToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (!mASName_s.isEmpty()) {
+        if (auto* rideable = mActor->getRideable()) {
+            rideable->mASController.requestAS(mASName_s, false);
+            act::disableRideAttentionClients(&rideable->mProcLink);
+            rideable->mProcLink.mRideState = 0x200;
+        }
+    }
+    mHiddenTimer = -1.0f;
+    mFirstFrame = true;
+}
+
+bool HorseReturnToSafePos::handleMessage_(const ksys::Message& message) {
+    if (message.getType().value != 0x03000010)
+        return false;
+
+    mHiddenTimer = 0.0f;
+    return true;
 }
 
 void HorseReturnToSafePos::leave_() {

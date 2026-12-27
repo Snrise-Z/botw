@@ -20,6 +20,7 @@ public:
     virtual ~UiSoundMgr();
 
     void init(sead::Heap* heap);
+    void finalize();
 
     /// Emits the sound for the given sound name and stores the resulting handle in @p out.
     bool playSound(const sead::SafeString& name, xlink2::HandleSLink* out);

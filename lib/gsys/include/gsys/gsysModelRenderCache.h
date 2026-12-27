@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <common/aglShaderLocation.h>
 #include <gfx/seadColor.h>
 #include <gfx/seadGraphicsContext.h>
 #include <prim/seadBitFlag.h>
@@ -10,6 +11,7 @@
 namespace agl {
 class DrawContext;
 class TextureSampler;
+class UniformBlock;
 }  // namespace agl
 
 namespace agl::cull {
@@ -44,7 +46,10 @@ public:
     /// query the validity of the shape's display list.
     enum Flag {
         Flag_LoadOcclusionQuery = 1 << 0,
+        Flag_UseMaterialRenderState = 1 << 1,
+        Flag_UseMaterialDepth = 1 << 4,
         Flag_UseDisplayList = 1 << 5,
+        Flag_ForceBlend = 1 << 6,
     };
 
     ModelRenderCache(agl::DrawContext* draw_context, const ModelRenderContext* context,
@@ -65,6 +70,8 @@ public:
     void setRenderStateBit(u32 bit);
     void loadOcclusionQuery(const agl::cull::OcclusionQuery* query);
 
+    static void setGraphicsContextToPolygonCtrl(sead::GraphicsContext* context, u32 polygon_ctrl);
+
     /// The shader assignment the cache was created for. It selects the priority hint that is used
     /// together with the render unit's per-shape hints.
     u8 getShaderAssignType() const { return mShaderAssignType; }
@@ -73,6 +80,15 @@ public:
     u8 getPassViewProjIndex() const { return mPassViewProjIndex; }
 
 private:
+    enum PassFlag : u32 {
+        PassFlag_IgnoreDrawn = 1 << 1,
+        PassFlag_ForceDepthWrite = 1 << 11,
+        PassFlag_SkipApply = 1 << 15,
+        PassFlag_IgnoreMaterialState = 1 << 16,
+        PassFlag_DisableDepthWrite = 1 << 17,
+        PassFlag_DepthClamp = 1 << 21,
+    };
+
     /// The pass option flags the cache was created for.
     u32 mPassFlags;                      // 0x00
     sead::BitFlag<u32> mMask;            // 0x04
@@ -84,10 +100,13 @@ private:
     u8 mShaderAssignType;                // 0x21
     u8 mOptionFlags;                     // 0x22
     u8 mPriority;                        // 0x23
-    u8 _24[0x32 - 0x24];                 // 0x24
+    agl::UniformBlock* mContextRenderUBO;  // 0x28
+    u8 mPolygonOffsetIndex;                // 0x30
+    u8 mPolygonCtrl;                       // 0x31
     u8 mRenderStateBit;                  // 0x32
     s8 mShaderVariation;                 // 0x33
-    u8 _34[0x36 - 0x34];                 // 0x34
+    s8 mEnvObjSetIndex;                  // 0x34
+    u8 mBlendMask;                       // 0x35
     u16 mRenderFlags;                    // 0x36: ModelRenderCache::Flag
     s8 mLodLevel;                        // 0x38
     u8 mPassViewProjIndex;               // 0x39
@@ -95,12 +114,15 @@ private:
     /// The colour channel mask of the current render state; setRenderStateBit() copies it into
     /// mGraphicsContext.
     u32 mChannelMask;     // 0x3c
-    u8 _40[0x48 - 0x40];  // 0x40
+    s32 mSamplerHash;     // 0x40
     /// The pass textures that were pushed when the cache was created.
     const agl::TextureSampler* mPassTextures[29];  // 0x48
-    u8 _130[0x188 - 0x130];                        // 0x130
+    u8 _130[0x148 - 0x130];                        // 0x130
+    s32 mUniformBlockHash;                         // 0x148
+    agl::ShaderLocation mUniformBlockLocations[15];  // 0x14c
     s32 mPassIndex;                                // 0x188
-    u8 _18c[0x1a0 - 0x18c];                        // 0x18c
+    /// Constant blend colour, with RGB premultiplied by alpha.
+    sead::Color4f mForceBlendColor;  // 0x18c
     /// The occlusion query the current draw tests, or nullptr.
     const agl::cull::OcclusionQuery* mOcclusionQuery;  // 0x1a0
     /// The shape data of the render unit loadResource() last loaded.

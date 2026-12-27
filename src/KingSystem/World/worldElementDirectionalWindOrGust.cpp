@@ -10,11 +10,13 @@
 #include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/Chemical/chmElementName.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Sound/sndEnvSoundChannel.h"
 #include "KingSystem/World/worldManager.h"
 #include "aal/Handle.h"
 #include "aal/Shape.h"
 #include "aal/SoundSource.h"
 #include "aal/SpatialCalculator.h"
+#include "aal/SpeakerBalanceUnifier.h"
 
 namespace ksys::world {
 
@@ -125,6 +127,46 @@ ElementDirectionalWindOrGust::~ElementDirectionalWindOrGust() {
     if (mShape != nullptr) {
         mShape->destroy();
         mShape = nullptr;
+    }
+}
+
+void ElementDirectionalWindOrGust::updateSLink() {
+    if (mParams.mFlags & (1 << 5))
+        return;
+    if (!snd::env::getChannelEvent(mSLink) && mShouldEmitSLink)
+        doEmitSLink();
+
+    auto* event = snd::env::getChannelEvent(mSLink);
+    if (!event)
+        return;
+    if (mUseShapeForSound) {
+        if (mShape) {
+            const auto origin = mShape->mMatrix.getTranslation();
+            const auto axis = mPosition - origin;
+            mShape->setVector(axis);
+        }
+    } else {
+        event->setPos(mPosition);
+    }
+
+    event = snd::env::getChannelEvent(mSLink);
+    if (!event)
+        return;
+    auto* executor = event->getAliveAssetExecutor();
+    if (!executor)
+        return;
+    auto* source = executor->getHandle()->getSoundSource();
+    if (!source)
+        return;
+    auto* unified = source->getUnifiedSoundHandle().getSoundSource();
+    if (!unified)
+        return;
+
+    if (unified->getState() <= aal::SoundSource::State::Playing)
+        unified->setReleaseTime(2.0f);
+    if (auto* supplier = unified->getSpeakerBalanceSupplier()) {
+        if (auto* unifier = sead::DynamicCast<aal::SpeakerBalanceUnifier>(supplier))
+            unifier->setSpeakerBalanceMoveStep(0.25f);
     }
 }
 

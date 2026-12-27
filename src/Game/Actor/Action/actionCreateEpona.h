@@ -7,7 +7,7 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
-class NavMeshQueryRequest;
+class NavMeshAreaSearchQuery;
 }
 
 namespace uking::action {
@@ -38,7 +38,7 @@ protected:
     /// The amiibo data copied from AmiiboMgr when the action is entered.
     AmiiboHistory mHistory{};                           // 0x40
     ksys::act::BaseProcHandle mHandle;                  // 0x198
-    ksys::phys::NavMeshQueryRequest* mQuery = nullptr;  // 0x1a8
+    ksys::phys::NavMeshAreaSearchQuery* mQuery = nullptr;  // 0x1a8
 };
 KSYS_CHECK_SIZE_NX150(CreateEpona, 0x1b0);
 

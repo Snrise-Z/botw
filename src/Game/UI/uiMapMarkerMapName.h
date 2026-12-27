@@ -13,8 +13,10 @@ class LocationPointer;
 class MapMarkerMapName : public MapMarker {
     SEAD_RTTI_OVERRIDE(MapMarkerMapName, MapMarker)
 public:
+    ~MapMarkerMapName() override;
+
     /// Resolves the handle of the game data flag of the location pointer.
-    void resolveFlagHandle();
+    virtual void resolveFlagHandle();
 
     /// Whether the location the marker shows is part of the current view.
     bool isShownInCurrentView() const;

@@ -16,8 +16,8 @@ public:
 
 protected:
     int* mValidInput{};
-    u32 _28{};
-    u32 _2c{};
+    u32 mPadTrigMask{};
+    u32 mWrapperTrigMask{};
 };
 
 }  // namespace uking::query

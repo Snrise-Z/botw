@@ -10,12 +10,20 @@ public:
     explicit EnemyRecognizeTargetBase(const InitArg& arg);
     ~EnemyRecognizeTargetBase() override;
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    bool handleMessage_(const ksys::Message& message) override;
+    void calc_() override;
+    virtual bool shouldSummon() const;
+    virtual bool summon();
+
+    bool shouldBlowHorn() const;
+
     friend void changeToContactState(EnemyRecognizeTargetBase* ai);
     friend void changeToDiscoverState(EnemyRecognizeTargetBase* ai);
 

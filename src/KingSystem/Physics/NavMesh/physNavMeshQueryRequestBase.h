@@ -4,13 +4,16 @@
 
 namespace ksys::phys {
 
-/// Base of a nav-mesh query request: a task that is submitted to the Havok AI system.
+/// Queue state shared by the requests processed by NavMeshQueryRequestPool.
 class NavMeshQueryRequestBase {
 public:
+    enum class State : u8 { Idle, Queued, Finished };
+
     virtual ~NavMeshQueryRequestBase() = default;
 
-    u8 mState = 0;  // 0x8
-    u8 _9 = 0;
+    State mState = State::Idle;
+    /// Destruction is deferred until the pool consumes the request.
+    bool mDestroyRequested = false;
 };
 
 }  // namespace ksys::phys

@@ -29,6 +29,7 @@ class Heap;
 
 namespace agl {
 class DrawContext;
+class ShaderProgram;
 class TextureSampler;
 }  // namespace agl
 
@@ -81,8 +82,16 @@ public:
         Flag_TiledCaching = 1 << 21,
     };
 
-    /// How the shadow of a spot light is filtered.
+    /// The built-in light manager and shader families.
+    enum class LightType : u32 {
+        Point = 0,
+        Spot = 1,
+        Projected = 2,
+    };
+
+    /// The shadow mode sent to the spot and projected light shaders.
     enum class ShadowType {
+        None = 0,
         Normal = 1,
         PCF = 2,
     };
@@ -138,14 +147,14 @@ public:
 
     void setSpotLight(s32 index, const sead::Vector3f& position, const sead::Vector3f& direction,
                       f32 angle, f32 length, const sead::Color4f& diffuse, f32 distDamp,
-                      f32 angleDamp, bool enable, const sead::Color4f& specular);
+                      f32 angleDamp, bool enable_specular, const sead::Color4f& specular);
     void setPointLight(s32 index, const sead::Vector3f& position, f32 radius,
                        const sead::Color4f& diffuse, f32 damp, bool enable,
                        const sead::Color4f& specular, f32 specularSize);
 
-    void setSpotLightShadowType(s32 index, ShadowType type, f32 param);
-    void setSpotLightShadowMap(s32 index, s32 shadowIndex, const agl::TextureSampler* sampler,
-                               const sead::Matrix44f& mtx, bool enable);
+    void setSpotLightShadowType(s32 index, ShadowType type, f32 sample_offset);
+    void setSpotLightShadowMap(s32 index, s32 view_index, const agl::TextureSampler* sampler,
+                               const sead::Matrix44f& matrix, bool black_border);
     void getSpotLightInfo(s32 index, LightInfo* info) const;
 
     void setProjLight(s32 index, const sead::Vector3f& position, const sead::Vector3f& direction,
@@ -160,10 +169,15 @@ public:
                             const sead::Color4f& specular, agl::TextureSampler* sampler,
                             bool use_texture, const sead::Vector2f& texture_offset,
                             const sead::Vector2f& texture_scale);
-    void setProjLightShadowType(s32 index, ShadowType type, f32 param);
-    void setProjLightShadowMap(s32 index, s32 shadowIndex, const agl::TextureSampler* sampler,
-                               const sead::Matrix44f& mtx, bool enable);
+    void setProjLightShadowType(s32 index, ShadowType type, f32 sample_offset);
+    void setProjLightShadowMap(s32 index, s32 view_index, const agl::TextureSampler* sampler,
+                               const sead::Matrix44f& matrix, bool black_border);
     void getProjLightInfo(s32 index, LightInfo* info) const;
+
+    /// Selects a shader variation for a built-in light volume.
+    static const ShaderProgram* getShader(LightType type, bool specular, bool has_specular_size,
+                                          bool has_texture, bool transform_texture,
+                                          ShadowType shadow, bool ortho, bool hdr);
 
     /// Registers a user light manager; the user managers are updated together with the built-in
     /// point, spot and projected light managers.
@@ -281,6 +295,9 @@ public:
 private:
     /// Fills in the table that maps the shader variations to their programs.
     static void InitializeShaderVariationTable_();
+    static void GetShader_(const ShaderProgram** program, LightType type, bool specular,
+                           bool has_specular_size, bool has_texture, bool transform_texture,
+                           ShadowType shadow, bool ortho, bool hdr);
 
     /// Recalculates the uniform block data and the light data of the given view.
     void calcContext_(s32 view_index);
@@ -382,13 +399,19 @@ KSYS_CHECK_SIZE_NX150(LightPrePass::Context, 0xce8);
 /// The state of one projected light.
 class LightPrePass::ProjLight {
 public:
+    enum Flag : u8 {
+        Flag_Specular = 1 << 1,
+        Flag_Ortho = 1 << 2,
+        Flag_TextureTransform = 1 << 4,
+    };
+
     /// The per-view GPU data of a light.
     struct Ubo {
         /* 0x00 */ u32 mFlag = 0;
         /// The shadow map of the view, set up by setProjLightShadowMap.
         /* 0x08 */ const agl::TextureSampler* mShadowMapSampler;
-        /// The per-view copy of the projection texture.
-        /* 0x10 */ agl::TextureSampler* mTextureSampler;
+        /// The per-view sampler used for depth comparisons against the supplied shadow map.
+        /* 0x10 */ agl::TextureSampler* mShadowCompareSampler;
         /* 0x18 */ sead::Matrix44f mShadowMtx;
         /* 0x58 */ agl::UniformBlock mBlock;
     };
@@ -405,20 +428,43 @@ public:
     /* 0x000 */ u8 mEnabled = 0;
     /* 0x001 */ u8 _001[0x03];
     /* 0x004 */ u32 mVisibleFlags = 0;
-    /* 0x008 */ u8 _008[0x2c];
+    /* 0x008 */ u8 _008[0x08];
+    /* 0x010 */ sead::Vector3f mPosition;
+    /* 0x01c */ sead::Vector3f mDirection;
+    /* 0x028 */ sead::Vector3f mUp;
     /* 0x034 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
     /* 0x044 */ sead::Color4f mSpecular = {0, 0, 0, 1};
-    /* 0x054 */ u8 _054[0x44];
+    /* 0x054 */ sead::Vector3f mNormalizedDirection;
+    /* 0x060 */ sead::Vector3f mNormalizedUp;
+    /* 0x06c */ f32 mNear;
+    /* 0x070 */ f32 mFar;
+    /* 0x074 */ f32 mFovy;
+    /* 0x078 */ f32 mAspect;
+    /* 0x07c */ f32 mTop;
+    /* 0x080 */ f32 mBottom;
+    /* 0x084 */ f32 mLeft;
+    /* 0x088 */ f32 mRight;
+    /* 0x08c */ f32 mDistDamp;
+    /* 0x090 */ bool mHasTexture;
     /* 0x098 */ TextureSampler mTextureSampler;
-    /* 0x208 */ u8 _208[0x18];
+    /* 0x208 */ sead::Vector2f mTextureOffset;
+    /* 0x210 */ sead::Vector2f mTextureScale;
+    /* 0x218 */ ShadowType mShadowType;
+    /* 0x21c */ f32 mShadowSampleOffset;
     /* 0x220 */ u32 mViewNum = 0;
     /* 0x224 */ u8 _224[0x04];
     /* 0x228 */ Ubo* mUbos = nullptr;
-    /* 0x230 */ u8 _230[0x18];
+    /// For a perspective projection the ratio of half-height to far distance is tan(fovy / 2).
+    /* 0x230 */ f32 mFarHalfHeightRatio;
+    /* 0x234 */ sead::Vector3f mProjectionOrigin;
+    /* 0x240 */ f32 mFarHalfWidth;
+    /* 0x244 */ f32 mFarHalfHeight;
     /* 0x248 */ sead::BoundBox3f mBounds;
-    /* 0x260 */ u8 _260[0x10];
-    /* 0x270 */ TextureData mTextureData;
-    /* 0x398 */ TextureSampler mShadowMapSampler;
+    /// The optional texture loaded through the projected light's debug interface.
+    /* 0x260 */ bool mHasTextureOverride;
+    /* 0x268 */ u8* mTextureOverrideFile;
+    /* 0x270 */ TextureData mTextureOverrideData;
+    /* 0x398 */ TextureSampler mTextureOverrideSampler;
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass::ProjLight, 0x508);
 
@@ -459,7 +505,9 @@ public:
     /// The per-view GPU data of a light.
     struct Ubo {
         /* 0x00 */ u32 mFlag = 0;
-        /* 0x04 */ u8 _04[0x54];
+        /* 0x08 */ const agl::TextureSampler* mShadowMapSampler;
+        /* 0x10 */ agl::TextureSampler* mShadowCompareSampler;
+        /* 0x18 */ sead::Matrix44f mShadowMtx;
         /* 0x58 */ agl::UniformBlock mBlock;
     };
     KSYS_CHECK_SIZE_NX150(Ubo, 0xd0);
@@ -479,7 +527,12 @@ public:
     /* 0x1c */ sead::Vector3f mDirection;
     /* 0x28 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
     /* 0x38 */ sead::Color4f mSpecular = {0, 0, 0, 1};
-    /* 0x48 */ u8 _48[0x18];
+    /* 0x48 */ f32 mHalfAngle;
+    /* 0x4c */ f32 mLength;
+    /* 0x50 */ f32 mDistDamp;
+    /* 0x54 */ f32 mAngleDamp;
+    /* 0x58 */ ShadowType mShadowType;
+    /* 0x5c */ f32 mShadowSampleOffset;
     /* 0x60 */ u32 mViewNum = 0;
     /* 0x68 */ Ubo* mUbos = nullptr;
 };

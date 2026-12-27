@@ -116,7 +116,7 @@ void EscapeBackTurn::calc_() {
         uking::ai::ASHoldEvent event;
         if (uking::ai::checkASHoldEventStart(mActor, 0x29, &event, 0, 0)) {
             mState = 1;
-            startTurn(static_cast<s32>(event.mDuration));
+            startTurn(static_cast<s32>(event.mValue));
         }
         break;
     }

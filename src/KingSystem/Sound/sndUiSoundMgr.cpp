@@ -13,6 +13,11 @@ UiSoundMgr::~UiSoundMgr() {
 
 void UiSoundMgr::init(sead::Heap*) {}
 
+void UiSoundMgr::finalize() {
+    mProcHandle.deleteProc();
+    mProc = nullptr;
+}
+
 bool UiSoundMgr::playSound(const sead::SafeString& name, xlink2::HandleSLink* out) {
     if (!mUserInstanceSLink)
         return false;

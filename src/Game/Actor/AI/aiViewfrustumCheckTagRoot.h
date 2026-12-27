@@ -20,6 +20,14 @@ protected:
     const float* mAllwaysOnDisFromPlayer_m{};
     // map_unit_param at offset 0x40
     const float* mAllwaysOnCamDir_m{};
+    bool mHasBasicSigLink = true;
+
+    void calc_() override;
+
+private:
+    bool shouldTurnOn() const;
+    bool isInCameraViewAngle() const;
 };
+KSYS_CHECK_SIZE_NX150(ViewfrustumCheckTagRoot, 0x50);
 
 }  // namespace uking::ai

@@ -10,12 +10,16 @@ public:
     explicit TemperatureRandSelect(const InitArg& arg);
     ~TemperatureRandSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mBaseChangeRatio_s{};
     // static_param at offset 0x40
@@ -25,5 +29,6 @@ protected:
     // static_param at offset 0x50
     const float* mBaseTemperature_s{};
 };
+KSYS_CHECK_SIZE_NX150(TemperatureRandSelect, 0x58);
 
 }  // namespace uking::ai

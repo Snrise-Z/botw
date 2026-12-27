@@ -15,6 +15,8 @@ public:
     ElementUserTag();
     ~ElementUserTag() override = default;
 
+    Element* getElement() const { return mElement; }
+
 private:
     Element* mElement = nullptr;  // 0x08
     sead::Vector3f mPosition;     // 0x10

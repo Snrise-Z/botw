@@ -23,7 +23,7 @@ public:
     void calcLightSpace(sead::Matrix34f* light_space_view, sead::Matrix44f* light_space_proj,
                         const sead::Matrix34f& cam_view) const;
     void calcLightSpace(sead::Matrix34f* light_space_view, sead::Matrix44f* light_space_proj,
-                        const sead::Vector3f& light_dir) const;
+                        const sead::Vector3f& up) const;
 
     /// The light's view matrix.
     sead::Matrix34f mViewMatrix;  // 0x00

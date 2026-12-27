@@ -1,26 +1,32 @@
 #pragma once
 
-#include <basis/seadTypes.h>
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/Damage/actClothReactionSubUnit.h"
+
+namespace ksys::phys {
+class RigidBody;
+}
 
 namespace uking::act {
 
 /// A cloth reaction sub-unit that reacts to contact with the background (bg) ground.
-class ClothReactionBgGround {
+class ClothReactionBgGround : public ClothReactionSubUnit {
 public:
-    virtual void activate();
-    virtual void deactivate();
-    virtual ~ClothReactionBgGround();
+    void deactivate() override;
+    ~ClothReactionBgGround() override;
+    void resetBone() override;
+    void calc() override;
+    bool shouldSkipCalc() override;
 
-protected:
-    /* 0x08 */ u8 _8[0x28];
+private:
+    ksys::phys::RigidBody* findBgSensorBody() const;
+    bool getBgSensorGroundContact(sead::Vector3f* position, sead::Vector3f* normal);
 
-public:
-    /// Set while the reaction is active.
-    /* 0x30 */ bool mIsActive = false;
-
-protected:
-    /* 0x31 */ u8 _31[0x108 - 0x31];
+    /* 0x0e0 */ sead::Vector3f mCurrentPos{0.0f, -1.0f, 0.0f};
+    /* 0x0ec */ f32 mMoveSpeed = 10.0f;
+    /* 0x0f0 */ bool mHasContact = false;
+    /* 0x0f4 */ f32 mContactOffset = 0.0f;
+    /* 0x0f8 */ bool mUseResetPos = false;
+    /* 0x0fc */ sead::Vector3f mResetPos{0.0f, 0.0f, 0.0f};
 };
 KSYS_CHECK_SIZE_NX150(ClothReactionBgGround, 0x108);
 

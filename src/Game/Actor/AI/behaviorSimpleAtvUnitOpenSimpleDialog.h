@@ -23,6 +23,7 @@ public:
 
     virtual const sead::SafeString& getLabelName();
     virtual bool shouldSuppressDialog();
+    virtual void startDialogTimer();
 
 protected:
     void openDialog();
@@ -35,10 +36,12 @@ protected:
     /* 0x50 */ sead::SafeString mMstxtName;
     /* 0x60 */ sead::SafeString mLabelName;
     /* 0x70 */ void* mSimpleDialogUnitVar{};
-    /* 0x78 */ void* mSimpleDialogUnit{};
-    /* 0x80 */ f32 mDialogTimer{};
-    /* 0x84 */ bool mIsDialogOpen{};
-    /* 0x85 */ bool mIsOnce{};
+    // The acquired reference is to the variable's slot, not directly to its current value.
+    void** mAcquiredDialogSlot = nullptr;
+    f32 mDialogTimer = 0.0f;
+    // Set on an open request, even if the UI did not show a dialog.
+    bool mIsDialogOpen = false;
+    bool mOnceConsumed = false;
 };
 KSYS_CHECK_SIZE_NX150(SimpleAtvUnitOpenSimpleDialog, 0x88);
 

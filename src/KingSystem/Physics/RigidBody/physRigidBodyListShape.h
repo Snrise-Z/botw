@@ -53,6 +53,7 @@ public:
     /// Get the material mask for the shape at the specified index.
     const MaterialMask& getMaterialMask(int index) const;
 
+    ListShape* getListShape() { return mShape; }
     float getVolume() override;
 
 protected:

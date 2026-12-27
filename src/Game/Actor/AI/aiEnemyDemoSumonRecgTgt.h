@@ -17,6 +17,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool shouldSummon() const override;
+    bool summon() override;
+
     // static_param at offset 0x128
     const bool* mOnlyOne_s{};
     // static_param at offset 0x130

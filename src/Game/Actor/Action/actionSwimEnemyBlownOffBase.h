@@ -11,6 +11,11 @@ public:
     ~SwimEnemyBlownOffBase() override;
 
     bool init_(sead::Heap* heap) override;
+    bool isFinished() const override {
+        if (mSkipFirstCalc)
+            return false;
+        return isSinkingBelowFloatDepth() || isActorOnGround();
+    }
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
@@ -39,6 +44,11 @@ protected:
 
     // 0x68
     bool mSkipFirstCalc = true;
+
+private:
+    bool isSinkingBelowFloatDepth() const;
+    bool isActorOnGround() const;
 };
+KSYS_CHECK_SIZE_NX150(SwimEnemyBlownOffBase, 0x70);
 
 }  // namespace uking::action

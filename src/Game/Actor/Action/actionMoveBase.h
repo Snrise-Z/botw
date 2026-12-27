@@ -3,6 +3,10 @@
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::phys {
+class CharacterController;
+}
+
 namespace uking::action {
 
 class MoveBase : public ActionEx {
@@ -24,6 +28,8 @@ protected:
     virtual void onReachTarget();
     /// Returns the distance at which the actor starts checking for obstacles.
     virtual f32 getObstacleCheckDist();
+    virtual void rotateToMoveDir(ksys::phys::CharacterController* controller,
+                                 const sead::Vector3f& dir);
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};

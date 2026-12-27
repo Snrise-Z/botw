@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/actActorLinkEx.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,10 +18,17 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mAliveTime_s{};
     // aitree_variable at offset 0x40
     void* mAttackTargetActorLink_a{};
+
+    /* 0x48 */ ActorLinkEx mAttackTargetActorLink;
+    /* 0x60 */ ksys::Timer mAliveTimer{};
+    /* 0x6c */ f32 mContactTime{};
 };
+KSYS_CHECK_SIZE_NX150(SimpleKokkoRoot, 0x70);
 
 }  // namespace uking::ai

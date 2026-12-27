@@ -9,9 +9,17 @@ namespace agl::cull {
 
 /// An occlusion query that culls a sphere.
 class OcclusionQuerySphere3f : public OcclusionQuery {
+    SEAD_RTTI_OVERRIDE(OcclusionQuerySphere3f, OcclusionQuery)
+
 public:
-    ~OcclusionQuerySphere3f() override;
     s32 getType() const override;
+    ~OcclusionQuerySphere3f() override;
+
+    void calcGPU(UniformBlock* block, s32 index) const override;
+    bool isInside_(const sead::Vector3f& pos) const override;
+    void loadTypeData(DrawContext* draw_context, const UniformBlock& block) const override;
+    void drawIndexStream(DrawContext* draw_context, s32 quality, const UniformBlock& block,
+                         s32 index) const override;
 
     sead::Sphere<sead::Vector3f> mSphere;  // 0x78
 };

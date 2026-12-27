@@ -22,6 +22,10 @@ target_sources(uking PRIVATE
   worldElementChemiFirePlant.h
   worldElementDirectionalWindOrGust.cpp
   worldElementDirectionalWindOrGust.h
+  worldElementGrassFire.cpp
+  worldElementGrassFire.h
+  worldElementLightning.cpp
+  worldElementLightning.h
   worldElementSpark.cpp
   worldElementSpark.h
   worldElementUpdraft.cpp
@@ -36,6 +40,7 @@ target_sources(uking PRIVATE
   worldFirePillar.h
   worldJob.cpp
   worldJob.h
+  worldLightningStrike.h
   worldManager.cpp
   worldManager.h
   worldShootingStar.h
@@ -57,6 +62,8 @@ target_sources(uking PRIVATE
   worldWeatherMgr.cpp
   worldWeatherMgr.h
   worldWind.h
+  worldWindBox.cpp
+  worldWindBox.h
   worldWindCapsule.h
   worldWindMgr.cpp
   worldWindMgr.h

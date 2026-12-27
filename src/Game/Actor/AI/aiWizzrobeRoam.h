@@ -16,6 +16,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToMove();
+    void changeToChangeAltitudeChild();
+    sead::Vector3f calcRandomMoveTargetPos() const;
+    bool raycastTerrainWithActorGroup(sead::Vector3f from, sead::Vector3f to,
+                                      sead::Vector3f* hit) const;
+
     // aitree_variable at offset 0x38
     void* mWizzrobeMagicWeatherUnit_a{};
     // static_param at offset 0x40
@@ -36,6 +43,10 @@ protected:
     const float* mHeightOffset_s{};
     // dynamic_param at offset 0x80
     sead::Vector3f* mCentralPos_d{};
+    /* 0x88 */ s32 mHeightLevel{};
+    /* 0x8c */ s32 mMoveCount{};
+    /* 0x90 */ s32 mNumMoves = 1;
 };
+KSYS_CHECK_SIZE_NX150(WizzrobeRoam, 0x98);
 
 }  // namespace uking::ai

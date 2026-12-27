@@ -10,6 +10,14 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
+namespace ksys::map {
+class Object;
+}
+
 namespace uking::action {
 
 class CameraEventAnimBase : public CameraEvent {
@@ -19,6 +27,12 @@ public:
     ~CameraEventAnimBase() override = default;
 
 protected:
+    bool shouldSetCameraFlag4000() const override;
+    void enterEventImpl_() override;
+    void calcEventImpl_() override;
+    void leaveEventImpl_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
     virtual void resetElapsedTime();
     virtual void updateElapsedTime();
     virtual f32 getElapsedTime() const;
@@ -36,12 +50,23 @@ protected:
     virtual bool isAccept1FrameDelay() const;
     virtual void loadEventParamsImpl_() override;
 
+    void resolveTargetActorLink();
+    void updateTargetActorMtx();
+    void onTargetActorFound(ksys::act::ActorLinkConstDataAccess* accessor);
+    void onTargetPreActorFound(ksys::map::Object* object);
+    void updateTargetActor();
+    void checkTargetWaitTimeout();
+
+    enum class TargetState : s32 { Pending, None, Actor, PreActor };
+    enum class TargetType { None = -1, EventActor, Player, Speaker, NamedActor };
+    static constexpr u8 cHasTargetMtx = 1;
+
     // 0x50
     ksys::act::BaseProcLink mBaseProcLink;
     // 0x60
     sead::Matrix34f mTargetActorMtx;
     // 0x90
-    s32 mTargetState{};
+    TargetState mTargetState = TargetState::Pending;
     // 0x94
     sead::Vector3f mCameraOffset;
     // 0xa0

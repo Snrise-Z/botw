@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+#include "Game/Actor/AI/aiMessageSenderDisableDeleteByDistance.h"
+#include "Game/Actor/AI/aiMessageSenderEnableDeleteByDistance.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+
 namespace uking::ai {
 
 class EnemyTreeWeaponSearchOrBattle : public ksys::act::ai::Ai {
@@ -16,12 +20,21 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
     const float* mSearchDist_s{};
     // static_param at offset 0x48
     const float* mNoSearchDist_s{};
+
+    ksys::act::BaseProcLink mTargetLink;
+    bool mFoundWoodenWeapon{};
+    bool mFoundTree{};
+    MessageSenderDisableDeleteByDistance mDisableDeleteByDistance;
+    MessageSenderEnableDeleteByDistance mEnableDeleteByDistance;
 };
+KSYS_CHECK_SIZE_NX150(EnemyTreeWeaponSearchOrBattle, 0x98);
 
 }  // namespace uking::ai

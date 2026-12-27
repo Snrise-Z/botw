@@ -16,6 +16,9 @@ public:
     void leave() override;
     void loadParams() override;
 
+    const sead::SafeString& getLabelName() override;
+    void startDialogTimer() override;
+
 private:
     /* 0x88 */ u8 _88[0xa8];
 };

@@ -1,28 +1,19 @@
 #pragma once
 
-#include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
-#include "KingSystem/Utils/Types.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshQueryRequest.h"
 
 namespace ksys::phys {
 
 class NavMeshCharacter;
 
-/// Base of a safe-position query that tracks the character the query is run for.
-class SafePosQueryBase {
-public:
-    virtual ~SafePosQueryBase() = default;
-    /// Resets the query state.
-    virtual void reset() { mState = 0; }
-    /// Collects the nav mesh faces around the query point.
-    virtual void collectFaces(void* face);
-
+/// Character-owned queries support RTTI so the action can retrieve its own request.
+class SafePosQueryBase : public NavMeshQueryRequest {
     SEAD_RTTI_BASE(SafePosQueryBase)
+public:
+    explicit SafePosQueryBase(NavMeshCharacter* character) : mNavMeshCharacter(character) {}
 
-    u8 mState = 0;  // 0x8
-    u8 _9 = 0;      // 0x9
-    /// The nav mesh character the query searches a safe position for.
-    NavMeshCharacter* mNavMeshCharacter;  // 0x10
+    NavMeshCharacter* mNavMeshCharacter;
 };
 KSYS_CHECK_SIZE_NX150(SafePosQueryBase, 0x18);
 

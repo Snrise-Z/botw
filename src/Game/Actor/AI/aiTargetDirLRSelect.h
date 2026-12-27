@@ -10,6 +10,10 @@ public:
     explicit TargetDirLRSelect(const InitArg& arg);
     ~TargetDirLRSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
     void enter_(ksys::act::ai::InlineParamPack* params) override;
 
     /// Returns which side of the actor's front direction its enemy target is on: 0 for left,
@@ -17,6 +21,7 @@ public:
     virtual u8 getTargetDirLR();
 
 protected:
+    void calc_() override;
 };
 KSYS_CHECK_SIZE_NX150(TargetDirLRSelect, 0x38);
 

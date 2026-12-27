@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -38,6 +40,14 @@ protected:
     const bool* mIsUseAtCollision_m{};
     // map_unit_param at offset 0x68
     sead::SafeString mXLinkKey_m{};
+
+private:
+    void deleteOrSleepActor();
+
+    /* 0x78 */ f32 mScaleStep{};
+    /* 0x7c */ f32 mTargetScale = 1.0f;
+    /* 0x80 */ eft::Effect mEffect;
 };
+KSYS_CHECK_SIZE_NX150(ExpandChemicalField, 0xa0);
 
 }  // namespace uking::action

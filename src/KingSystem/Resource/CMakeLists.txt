@@ -88,6 +88,8 @@ target_sources(uking PRIVATE
   resCache.h
   resCacheCriticalSection.cpp
   resCacheCriticalSection.h
+  resCameraAnim.cpp
+  resCameraAnim.h
   resCompactedHeap.cpp
   resCompactedHeap.h
   resCompactionMgr.h

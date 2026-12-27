@@ -4,6 +4,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadObjList.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Sound/sndDuckingMgr.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::snd {
@@ -25,6 +26,9 @@ public:
     SoundDuckingGroup() = default;
     virtual ~SoundDuckingGroup();
 
+    bool isClaimed() const { return mClaimed; }
+    void calc();
+
 private:
     /// A target whose volume is being ducked.
     struct Target {
@@ -35,7 +39,7 @@ private:
     KSYS_CHECK_SIZE_NX150(Target, 0x18);
 
     sead::FixedObjList<Target, 8> mTargets;  // 0x08
-    SoundDuckingEntry* mEntry{};             // 0x178
+    DuckingMgr::Entry* mEntry{};             // 0x178
     sead::CriticalSection mCS;               // 0x180
     bool mClaimed{};                         // 0x1c0
 };

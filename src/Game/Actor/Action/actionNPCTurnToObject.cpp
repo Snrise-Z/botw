@@ -24,4 +24,8 @@ void NPCTurnToObject::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
+const char* NPCTurnToObject::getASName() {
+    return "TalkTurn";
+}
+
 }  // namespace uking::action

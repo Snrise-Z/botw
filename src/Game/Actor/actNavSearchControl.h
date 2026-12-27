@@ -2,10 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
-
-namespace ksys::phys {
-class NavMeshCharacter;
-}
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 
 namespace uking::act {
 
@@ -24,6 +21,28 @@ public:
     /// jump was not requested.
     s32 getJumpState() const { return mJumpState; }
     void clearJumpState() { mJumpState = 0; }
+
+    /// Reads the result position only after the navigation search has returned a path.
+    bool getSearchResultPos(sead::Vector3f* out) const {
+        auto* impl = mImpl;
+        if (!impl || (mState != 1 && mState != 3))
+            return false;
+        impl->mCS.lock();
+        out->set(impl->getSearchResultPos());
+        impl->mCS.unlock();
+        return true;
+    }
+
+    /// Reads the nav mesh character's goal while a search is active.
+    bool getSearchGoalPos(sead::Vector3f* out) const {
+        auto* impl = mImpl;
+        if (!impl || mState == -1)
+            return false;
+        impl->mCS.lock();
+        out->set(impl->getSearchGoalPos());
+        impl->mCS.unlock();
+        return true;
+    }
 
     /// The position the nav mesh search is heading for.
     const sead::Vector3f& getGoalPos() const { return mGoalPos; }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionWaterFloatFreeze.h"
+#include "Game/Actor/actAITreeVariableBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +19,8 @@ public:
 protected:
     // aitree_variable at offset 0x78
     void* mCRBOffsetUnit_a{};
+    uking::AITreeVariableBase** mCRBOffsetUnit{};
 };
+KSYS_CHECK_SIZE_NX150(ForceRagdollOffWaterFloatFreeze, 0x88);
 
 }  // namespace uking::action

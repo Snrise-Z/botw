@@ -1,5 +1,6 @@
 #pragma once
 
+#include <xlink2/xlink2HandleSLink.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace aal {
@@ -23,6 +24,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void applyParams() override;
 
 protected:
     void updateWaterBodies();
@@ -33,9 +35,7 @@ protected:
     ksys::phys::BoxRigidBody* mWaterfallBoxSub = nullptr;              // 0x48
     aal::Shape* mWaterShape = nullptr;                                 // 0x50
     aal::Shape* mWaterfallShape = nullptr;                             // 0x58
-    void* _60 = nullptr;                                               // 0x60
-    u32 _68 = 0;                                                       // 0x68
-    u32 _6c;                                                           // 0x6c
+    xlink2::HandleSLink mWaterfallSound;                               // 0x60
     // map_unit_param at offset 0x70
     const int* mWaterMaterial_m{};
     // map_unit_param at offset 0x78
@@ -51,5 +51,6 @@ protected:
     // map_unit_param at offset 0xa0
     const int* mSoundInDoorType_m{};
 };
+KSYS_CHECK_SIZE_NX150(BoxWaterRoot, 0xa8);
 
 }  // namespace uking::ai

@@ -1,11 +1,29 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
+#include <math/seadMatrix.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Sound/sndEnvSePointMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "xlink2/xlink2HandleSLink.h"
+
+namespace aal {
+class Group;
+class IAssetInfoReadable;
+class Listener;
+}  // namespace aal
+
+namespace xlink2 {
+class IUser;
+class SystemSLink;
+class UserInstanceSLink;
+}  // namespace xlink2
+
+namespace ksys::xlink {
+class PropertyTable;
+}
 
 namespace ksys {
 namespace act {
@@ -21,11 +39,14 @@ namespace ksys::snd {
 
 class BgmGroup;
 class BgmMgr;
+class DuckingMgr;
 class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
 class SceneSoundCtrl;
+class SoundAttenuationMgr;
+class SoundDuckingGroupSet;
 class SoundProxyMgr;
 class SoundShieldingAreaMgr;
 class UiSoundMgr;
@@ -62,15 +83,23 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
-    /// Updates the sound system for the frame.
-    void calc();
+    void finalizeEnvSeAndUiSound();
+
+    /// Returns false if sound is not initialized or another update is already running.
+    bool calc();
     /// Updates the audio output mode and settings and recalculates the sound managers that depend
     /// on them. This is the sound work of the frame's invoker-4 job (ksys::frm::MCMgr::invoked4);
     /// calc() runs it as well when that job has not done so already.
     void updateAudioOutputSettings();
 
+    /// Name inferred from the rear speaker gain applied by the surround balance suppliers.
+    f32 getSurroundRearVolumeScale() const;
+
     /// Returns the sound effects manager, stored at offset 0x50.
     FxMgr* getFxMgr() const { return mFxMgr; }
+
+    /// 0x71011fc2d0: returns the default listener from the game's listener poser.
+    aal::Listener* getListener() const;
 
     /// Returns the sound resource manager, stored at offset 0x60.
     ResourceManager* getResourceManager() const { return mResourceManager; }
@@ -81,7 +110,7 @@ public:
     void registerHandle(xlink2::HandleSLink* handle);
 
     // 0x28
-    xlink2::UserInstanceSLink* mSLinkUserInstance{};
+    bool mInitialized = false;
     // 0x30
     BgmMgr* mBgmMgr{};
     // 0x38
@@ -97,11 +126,15 @@ public:
     // 0x60
     ResourceManager* mResourceManager{};
     // 0x68
-    u8 _68[0x10];
+    xlink2::SystemSLink* mSystemSLink{};
+    // 0x70
+    SoundAttenuationMgr* mSoundAttenuationMgr{};
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
-    u8 _80[0x10];
+    DuckingMgr* mDuckingMgr{};
+    // 0x88
+    SoundDuckingGroupSet* mSoundDuckingGroupSet{};
     // 0x90
     ExpressionSoundCtrl* mExpressionSoundCtrl{};
     // 0x98
@@ -120,13 +153,21 @@ public:
     AudioChannelType mAudioChannelType;
 };
 
+/// Duration of one audio frame in seconds, even before the audio settings are available.
+f32 getSoundFrameDelta();
+
 /// Returns the BGM manager, or nullptr if the sound manager has not been created yet.
-/// The body (0x7100ffd71c) has not been decompiled yet; only its behaviour is known.
 BgmMgr* getBgmMgr();
 
 /// Returns the currently selected BGM group, or nullptr if there is none.
 /// The body (0x7100ffd7cc) has not been decompiled yet; only its behaviour is known.
 BgmGroup* getBgmGroup();
+
+/// 0x710105e3d0: creates an SLink user and binds its property definitions and asset reader.
+xlink2::UserInstanceSLink* createSLinkUserInstance(const char* name, sead::Heap* heap,
+                                                   aal::IAssetInfoReadable* reader,
+                                                   xlink2::IUser* user,
+                                                   const xlink::PropertyTable* properties);
 
 /// Emits the SLink asset `asset_key_name` for `actor`, or returns an empty handle.
 /// 0x710105dd24
@@ -137,6 +178,26 @@ xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asse
 /// event in `handle`.
 /// 0x710105ddb8
 void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
+
+xlink2::HandleSLink playExpressionSound(const sead::SafeString& name);
+
+void setSLinkPosition(xlink2::HandleSLink* handle, const sead::Matrix34f& matrix);
+
+/// Returns -1 if the event or its active sound source is no longer available.
+f32 getSLinkPlayingTime(xlink2::HandleSLink& handle);
+
+/// Selects the spatial mode from the actor's chemical state once contact reactions are ready.
+void setActorSLinkSpatialMode(xlink2::HandleSLink* handle, act::Actor* actor);
+/// Selects spatial user parameter mode 1 or 3 on the sounds belonging to the event.
+void setSLinkSpatialMode(xlink2::HandleSLink* handle, bool use_mode_3);
+/// Selects the spatial mode used by map effects.
+void setMapEffectSpatialMode(xlink2::HandleSLink* handle);
+
+/// Collects the largest subtrees under root that contain no excluded groups.
+void collectGroupsExcept(sead::PtrArray<aal::Group>* out, aal::Group* excluded,
+                         aal::Group* root = nullptr);
+void collectGroupsExcept(sead::PtrArray<aal::Group>* out,
+                         const sead::PtrArray<aal::Group>& excluded, aal::Group* root = nullptr);
 
 /// Emits the demo sound for the given sound name using the UI sound manager.
 /// 0x710105df50

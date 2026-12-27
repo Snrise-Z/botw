@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionAnimalMove.h"
 
+#include "Game/Actor/actWeapon.h"
+
 namespace uking::action {
 
 AnimalMove::AnimalMove(const InitArg& arg) : AnimalMoveBase(arg) {}
@@ -26,6 +28,11 @@ void AnimalMove::loadParams_() {
 
 void AnimalMove::calc_() {
     AnimalMoveBase::calc_();
+}
+
+bool AnimalMove::isGoalReached(f32 distance) {
+    const f32 radius = *mFinRadius_s;
+    return radius + act::getWeaponAttackRange(mActor, *mWeaponIdx_s) >= distance;
 }
 
 }  // namespace uking::action

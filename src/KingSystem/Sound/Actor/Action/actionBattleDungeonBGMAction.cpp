@@ -1,5 +1,8 @@
 #include "KingSystem/Sound/Actor/Action/actionBattleDungeonBGMAction.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Sound/sndTestOfStrengthBgmGroup.h"
+
 namespace ksys::snd {
 
 BattleDungeonBGMAction::BattleDungeonBGMAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +24,15 @@ void BattleDungeonBGMAction::leave_() {
 void BattleDungeonBGMAction::loadParams_() {}
 
 void BattleDungeonBGMAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    const bool use_reward = getActor()->checkBasicSig();
+    auto* group = getTestOfStrengthBgmGroup();
+    if (use_reward) {
+        if (group)
+            group->setUseRewardBgm(true);
+    } else {
+        if (group)
+            group->setUseRewardBgm(false);
+    }
 }
 
 }  // namespace ksys::snd

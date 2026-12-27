@@ -13,6 +13,7 @@ target_sources(uking PRIVATE
   xlinkDummyXLinkUser.h
   xlinkErrorCallback.cpp
   xlinkErrorCallback.h
+  xlinkFootStepProc.h
   xlinkGlobalPropertyTable.h
   xlinkInfoData.cpp
   xlinkInfoData.h

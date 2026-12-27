@@ -9,6 +9,7 @@ class SetBoneControlNoSlow : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetBoneControlNoSlow, ksys::act::ai::Behavior)
 public:
     explicit SetBoneControlNoSlow(const InitArg& arg);
+    ~SetBoneControlNoSlow() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

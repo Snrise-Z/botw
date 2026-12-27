@@ -16,9 +16,17 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+    sead::Vector3f* getTargetPos() override;
+    void changeToMove() override;
+
 protected:
+    void findEscapePos(sead::Vector3f* out, const sead::Vector3f& target, f32 distance) const;
+
     // static_param at offset 0x60
     const float* mEscapeDist_s{};
+    /* 0x68 */ sead::Vector3f mEscapePos;
 };
+KSYS_CHECK_SIZE_NX150(OctarockHideEscape, 0x78);
 
 }  // namespace uking::ai

@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void initLookAtParams() override;
+    void applyLookAt(ksys::act::BaseProcLink* link, const sead::Vector3f* pos) override;
 };
 
 }  // namespace uking::action

@@ -12,10 +12,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool isFinished() const override;
+    bool isFailed() const override;
 
-protected:
+private:
+    inline void resetCircleAngle();
+    inline void advanceCircleAngle();
+    void updateCirclePos();
+    inline void changeToMove();
+
     // static_param at offset 0x38
     const float* mBaseDist_s{};
     // static_param at offset 0x40
@@ -24,6 +32,11 @@ protected:
     const float* mSpeed_s{};
     // static_param at offset 0x50
     const float* mUpdateCircleMoveDistance_s{};
+
+    f32 mCircleAngle{};
+    s32 mCircleDirection = 1;
+    sead::Vector3f mCirclePos;
 };
+KSYS_CHECK_SIZE_NX150(SwarmRangeKeepCircleMove, 0x70);
 
 }  // namespace uking::ai

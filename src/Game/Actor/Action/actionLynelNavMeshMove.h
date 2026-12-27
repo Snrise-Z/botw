@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Horse/Action/actionAnimalMoveGuidedBase.h"
+#include "Game/Actor/actLynelMoveTurnLean.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -21,6 +22,8 @@ protected:
 
     // dynamic_param at offset 0x78
     sead::Vector3f* mTargetPos_d{};
+    act::LynelMoveTurnLean mTurnLean;
 };
+KSYS_CHECK_SIZE_NX150(LynelNavMeshMove, 0x98);
 
 }  // namespace uking::action

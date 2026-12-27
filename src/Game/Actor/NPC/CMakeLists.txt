@@ -3,6 +3,7 @@ target_sources(uking PRIVATE
   actNpc.h
   actNpcBase.cpp
   actNpcBase.h
+  actNpcEquipment.cpp
   actPartsActorList.h
   actTravelerRouteMover.h
 )

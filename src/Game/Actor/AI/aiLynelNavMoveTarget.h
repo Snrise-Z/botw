@@ -17,10 +17,18 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void startMove() override;
+    bool canStop() const override;
+
+    bool isAtStopGear() const;
+    void changeToLookAround();
+
     // static_param at offset 0x70
     const int* mStopGear_s{};
     // static_param at offset 0x78
     const float* mCliffCheckDist_s{};
 };
+KSYS_CHECK_SIZE_NX150(LynelNavMoveTarget, 0x80);
 
 }  // namespace uking::ai

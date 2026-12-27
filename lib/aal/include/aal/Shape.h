@@ -22,7 +22,7 @@ namespace aal {
 class Listener;
 class SpatialCalculator;
 
-/// A sound shape. Only the members used by decompiled code are modelled for now.
+/// A sound source with a listener-dependent emission point.
 class Shape : public NamedObj, public IUnifiable, public sead::hostio::Node {
     SEAD_RTTI_BASE(Shape)
 public:
@@ -37,6 +37,11 @@ public:
 
     /// Updates the shape's rotation from the rotation part of the given matrix.
     void setRotate(const sead::Matrix34f& matrix);
+    void setRotate(const sead::Vector3f& rotate);
+
+    bool calcPositionByListener(const Listener& listener, sead::Vector3f* out) const;
+    bool calcPositionForAngle(const Listener& listener, sead::Vector3f* out) const;
+    bool usesSeparateAnglePosition() const { return mFlags.isOnBit(2); }
 
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
@@ -64,8 +69,16 @@ public:
     sead::ListNode mListNode;        // 0x48
     sead::Matrix34f mMatrix;         // 0x58
     sead::Vector3f mPositionOffset;  // 0x88
-    /// Bit 0 keeps setPosition() from updating the shape's matrix.
+    /// Bits 0 and 1 transfer control of translation and rotation to the spatial calculator.
+    /// Bit 2 requests a separate emission point for panning.
     sead::BitFlag8 mFlags;  // 0x94
+
+private:
+    friend class SpatialCalculator;
+
+    void attachSpatialCalculator_(SpatialCalculator* calculator);
+    void detachSpatialCalculator_(SpatialCalculator* calculator);
+    void setActorMatrixFromSpatialCalculator_(const sead::Matrix34f& matrix);
 
 protected:
     /// The spatial calculators currently attached to this shape.

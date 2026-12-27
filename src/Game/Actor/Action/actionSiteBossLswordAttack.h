@@ -1,6 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -10,6 +13,8 @@ public:
     explicit SiteBossLswordAttack(const InitArg& arg);
     ~SiteBossLswordAttack() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -17,6 +22,11 @@ public:
 
 protected:
     void calc_() override;
+    virtual void dampMoveVelocity(f32 ratio);
+    virtual void calcMoveOffset(sead::Vector3f* offset);
+    virtual s32 getAttackAttr();
+    virtual s32 getAttackPower();
+    virtual s32 getAtMinDamage();
 
     // static_param at offset 0x20
     const int* mAtMinDamage_s{};
@@ -52,6 +62,11 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0xa8
     sead::Vector3f* mTargetPos_d{};
+
+    /* 0xb0 */ ksys::VFRValue mRotationSpeed;
+    /* 0xbc */ sead::Matrix33f mRotation;
+    /* 0xe0 */ bool mAttackEventStarted{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossLswordAttack, 0xe8);
 
 }  // namespace uking::action

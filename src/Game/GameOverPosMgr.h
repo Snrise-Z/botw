@@ -18,6 +18,9 @@ public:
     void reset();
     void setGameOverPosition(sead::Vector3f position);
 
+    s32 getGameOverPosCount() const { return mGameOverPosCount; }
+    const sead::Vector3f& getGameOverPosition() const { return mGameOverPosition; }
+
 private:
     sead::Vector3f mGameOverPosition;  // 0x28
 

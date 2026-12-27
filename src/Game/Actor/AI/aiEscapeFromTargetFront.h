@@ -29,8 +29,10 @@ protected:
     const float* mFrontAngle_s{};
     // static_param at offset 0x50
     const bool* mUseCameraFrontByTargetPlayer_s{};
-    // 0x58: not touched by any decompiled function yet.
-    u32 _58{};
+    f32 mElapsedTime{};
+
+private:
+    void getTargetFrontDir(sead::Vector3f* out) const;
 };
 KSYS_CHECK_SIZE_NX150(EscapeFromTargetFront, 0x60);
 

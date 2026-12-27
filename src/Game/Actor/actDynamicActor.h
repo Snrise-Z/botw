@@ -37,6 +37,14 @@ public:
     /// Enables or disables the actor's ragdoll mode.
     void setRagdollMode(bool enabled);
 
+    bool isSmallRagdollReactionEnabled() const { return (mRagdollFlags & 1) != 0; }
+    void setSmallRagdollReactionEnabled(bool enabled) {
+        if (enabled)
+            mRagdollFlags |= 1;
+        else
+            mRagdollFlags &= ~1;
+    }
+
     void enterCalcSetup() override;
     void onEnterCalcInit() override;
     bool handleActorMessage(const ksys::Message* message) override;
@@ -68,7 +76,8 @@ public:
     /* 0x858 */ ksys::act::ActorContactCollector* mContactCollector{};
     /* 0x860 */ u8 _860[0x8];
     /* 0x868 */ RagdollHelper* mRagdollHelper{};
-    /* 0x870 */ u8 _870[0xa69 - 0x870];
+    /* 0x870 */ u8 _870[0xa68 - 0x870];
+    /* 0xa68 */ u8 mRagdollFlags{};
     /// Number of actors that are currently attached to this actor; incremented and decremented
     /// by the corresponding messages.
     /* 0xa69 */ u8 mAttachedActorCount{};

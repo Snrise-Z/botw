@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mMoveCountMin_s{};
     // static_param at offset 0x40
@@ -38,6 +43,14 @@ protected:
     sead::Vector3f* mAttPos_d{};
     // aitree_variable at offset 0x90
     bool* mIsWizzrobeInBattleAreaFlag_a{};
+    /* 0x98 */ sead::Vector3f mMoveTarget;
+    /* 0xa4 */ sead::Vector3f mMoveOffset;
+    /* 0xb0 */ sead::Vector3f mStartPos{0.0f, 0.0f, 0.0f};
+    /* 0xbc */ s32 mMoveCount{};
+    /* 0xc0 */ s32 mNumMoves{};
+    /* 0xc4 */ u32 mSavedLifeGageState{};
+    /* 0xc8 */ bool mHidden{};
 };
+KSYS_CHECK_SIZE_NX150(WizzrobeCombatMove, 0xd0);
 
 }  // namespace uking::ai

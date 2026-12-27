@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiTargetRepeat.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 TargetRepeat::TargetRepeat(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +13,9 @@ bool TargetRepeat::init_(sead::Heap* heap) {
 }
 
 void TargetRepeat::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+    changeChild("行動", &pack);
 }
 
 void TargetRepeat::leave_() {

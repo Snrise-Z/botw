@@ -32,6 +32,8 @@ public:
     u32 getSize() const { return mSize; }
 
 private:
+    friend class VertexAttribute;
+
     static const s32 cStreamNum = 16;
 
     // One entry of the vertex attribute state built from the streams of this buffer.

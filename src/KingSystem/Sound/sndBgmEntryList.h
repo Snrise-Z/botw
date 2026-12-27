@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadOffsetList.h>
 #include <heap/seadHeap.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -8,6 +9,8 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::snd {
+
+class BgmEntry;
 
 /// Holds the named BGM players that the sound system has loaded.
 class BgmEntryList {
@@ -28,13 +31,24 @@ public:
     /// Drops a reference to the entry for `name`.
     void release(const sead::SafeString& name);
 
+    /// Starts or stops an existing entry without acquiring a reference.
+    void start(const sead::SafeString& name);
+    void stop(const sead::SafeString& name, f32 fade_sec);
+
+    void stopAll(f32 fade_sec);
+    void startObserved(f32 fade_sec);
+    void stopObserved(f32 fade_sec);
+    void clear();
+
+    /// The returned entry is not retained. Only the lookup is protected by the lock.
+    BgmEntry* find(const sead::SafeString& name);
+
 private:
-    void* mHead;                             // 0x08
-    void* mTail;                             // 0x10
-    u32 mCount;                              // 0x18
-    u32 mCapacity;                           // 0x1c
-    sead::CriticalSection mCriticalSection;  // 0x20
+    sead::OffsetList<BgmEntry> mEntries;
+    sead::CriticalSection mCriticalSection;
 };
 KSYS_CHECK_SIZE_NX150(BgmEntryList, 0x60);
+
+BgmEntryList* getBgmEntryList();
 
 }  // namespace ksys::snd

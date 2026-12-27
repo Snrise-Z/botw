@@ -31,6 +31,7 @@ namespace ksys::xlink {
 
 class ActorXLinkInstanceBuilder;
 class ActorXLinkUser;
+class FootStepProc;
 class PropertyTable;
 
 /// Manages an actor's ELink and SLink effects.
@@ -76,6 +77,10 @@ public:
 
     explicit ActorEffects(const ActorXLinkInstanceBuilder& builder);
 
+    /// Initializes the actor's XLink users after their names have been resolved by the builder.
+    void init(const ActorXLinkInstanceBuilder& builder, const sead::SafeString& elink_user,
+              const sead::SafeString& slink_user, sead::Heap* heap);
+
     /// Selects the actor's XLink property table from its category or XLink setting and stores it
     /// through @a property_table, updating the effect flags accordingly.
     void init_(const al::ByamlIter& iter, PropertyTable** property_table);
@@ -88,6 +93,9 @@ public:
     void initAfterActorConstruct(sead::Heap* heap);
 
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
+
+    /// Borrows the narrow name or length-prefixed wide name until the effects are refreshed.
+    void setActionName(const void* name_data, bool, bool is_wide, bool);
 
     /// Fades the actor's looping effects and stops its sounds before the actor is deleted.
     void prepareDelete();
@@ -162,7 +170,7 @@ public:
     /* 0x88 */ s32* _88{};
     /* 0x90 */ s32* _90{};
     /* 0x98 */ snd::ResourceList* mSLinkAssetInfoReader{};
-    /* 0xa0 */ void* mFootStepProc{};
+    /* 0xa0 */ FootStepProc* mFootStepProc{};
     /// The actor's NPC voice; only actors with a UMii (NPC) model have one.
     /* 0xa8 */ snd::ActorVoice* mVoice{};
     /* 0xb0 */ void* _b0{};

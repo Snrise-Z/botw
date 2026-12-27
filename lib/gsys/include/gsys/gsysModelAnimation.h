@@ -23,6 +23,7 @@ class Heap;
 }
 
 namespace nn::g3d {
+class ResFile;
 struct SkeletonData;
 }
 
@@ -52,14 +53,14 @@ public:
     /// The partial skeletal animation slot indices of one model unit.
     struct SkeletalAnmData {
         sead::Buffer<u16> mSlotIndices;  // 0x00
-        u16 mState;                      // 0x10
+        u16 mSlotCount;                  // 0x10
     };
     KSYS_CHECK_SIZE_NX150(SkeletalAnmData, 0x18);
 
     /// The data of one material animation of the model resource.
     struct MaterialAnmData {
-        G3dResAnimationEx* mAnimation;  // 0x00
-        sead::Buffer<u32> mData;        // 0x08
+        G3dResAnimationEx* mAnimation;   // 0x00
+        sead::Buffer<s16> mUnitIndices;  // 0x08
     };
     KSYS_CHECK_SIZE_NX150(MaterialAnmData, 0x18);
 
@@ -75,16 +76,33 @@ public:
                      const CreateArg& arg, Model* model, CreateResult* result, sead::Heap* heap,
                      sead::Heap* heap2);
 
+    void finalize();
     ~ModelAnimation() override;
 
     /// Returns the number of skeletal animations held by the model resource.
     s32 getSkeletalAnmNum() const { return mSkeletalAnms.size(); }
 
     s32 getMaterialAnmNum(MaterialAnmType type) const;
+    sead::SafeString getMaterialAnmSlotName(s32 index) const;
+    AnimationAccessKey<MaterialAnmType> searchMaterialAnmKey(MaterialAnmType type,
+                                                             const sead::SafeString& name) const;
     void setSkeletalAnmByKey(s32 index, AnimationAccessKey<SkeletalAnmType> key,
                              const PartialSkeletalAnmBase* partial);
     void setMaterialAnmByKey(s32 index, AnimationAccessKey<MaterialAnmType> key, f32 frame);
-    void setMaterialAnmFrame(s32 index, f32 frame);
+    f32 setMaterialAnmFrame(s32 index, f32 frame);
+    void applyMaterialAnm(Model* model);
+
+    sead::SafeString getMaterialAnmName(AnimationAccessKey<MaterialAnmType> key) const;
+    s32 getMaterialAnmTextureList(Model* model, AnimationAccessKey<MaterialAnmType> key, f32 frame,
+                                  const char** out_names, s32 max_count);
+    void resetMaterialAnmBind(s32 index);
+    AnimationAccessKey<SkeletalAnmType> searchSkeletalKey(const sead::SafeString& name) const;
+    const nn::g3d::ResFile* searchResFile(AnimationAccessKey<SkeletalAnmType> key) const;
+    void clearSkeletalAnm(s32 index);
+    void applySkeletalAnm(Model* model);
+    void applySkeletalAnm(s32 index, ModelNW* unit, bool);
+    void enableBlendBoneWeightCallback(bool enable);
+    bool isMaterialAnmLooped(AnimationAccessKey<MaterialAnmType> key) const;
 
     sead::Buffer<SkeletalAnmSlot>& getSkeletalAnmSlots() { return mSkeletalAnmSlots; }
     sead::Buffer<MaterialAnmSlot>& getMaterialAnmSlots() { return mMaterialAnmSlots; }
@@ -107,6 +125,20 @@ private:
     template <MaterialAnmType type>
     u32 initMaterialAnmData_(Model* model, sead::Heap* heap, u32* size, u32* alignment);
 
+    void applySkeletalAnmImpl_(s32 index, ModelNW* unit);
+
+    const MaterialAnmData& getMaterialAnmData_(MaterialAnmType type, s32 index) const {
+        if (type != MaterialAnmType::Fsp)
+            index += mMaterialAnmTypeEndIndex[int(type) - 1];
+        return mMaterialAnmData[index];
+    }
+    template <MaterialAnmType type>
+    bool isMaterialAnmLooped_(s32 index) const;
+    s32 setMaterialAnmByKey_(s32 index, AnimationAccessKey<MaterialAnmType> key, f32 frame,
+                             s32 binding);
+    template <MaterialAnmType type>
+    s32 setMaterialAnm_(AnimationAccessKey<MaterialAnmType> key, s32 index, s32 binding);
+
     /// The partial skeletal animation data of every model unit.
     sead::Buffer<SkeletalAnmData> mSkeletalAnmData;  // 0x10
     /// Blends the skeletal animations that are applied to the model.
@@ -118,7 +150,7 @@ private:
     /// The run-time data of every material animation of the resources.
     sead::Buffer<MaterialAnmData> mMaterialAnmData;  // 0x70
 
-    /// The index one past the last slot of every material animation type in mMaterialAnmSlots.
+    /// The index one past the last entry of each material animation type in mMaterialAnmData.
     u16 mMaterialAnmTypeEndIndex[6] = {};  // 0x80
     u32 _8c;                               // 0x8c
 

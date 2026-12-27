@@ -59,6 +59,8 @@ public:
     /// Returns whether @a life is at or below @a ratio of the boss's maximum life.
     bool isGivenLifeAtOrBelowMaxRatio(f32 ratio, s32 life);
 
+    bool isDistSqFromHomePosAtLeast(f32 distance_sq) const;
+
     /// Carries out the transition to the second half of the fight; @a ratio is the life ratio
     /// below which the transition may happen and the strings are the aura event names.
     bool transitionToSecondHalf(f32 ratio, const sead::SafeString& event_a,

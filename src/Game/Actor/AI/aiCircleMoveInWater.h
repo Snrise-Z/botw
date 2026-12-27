@@ -17,10 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void initCenterPos() override;
+    void getCenterPos(sead::Vector3f* out) const override;
+
     // static_param at offset 0xe0
     const float* mAllowMoveWaterDepth_s{};
     // dynamic_param at offset 0xe8
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(CircleMoveInWater, 0xf0);
 
 }  // namespace uking::ai

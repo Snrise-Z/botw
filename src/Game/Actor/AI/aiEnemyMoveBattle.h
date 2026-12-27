@@ -3,6 +3,8 @@
 #include "Game/Actor/AI/aiEnemyBattle.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+#include "KingSystem/System/Timer.h"
+
 namespace uking::ai {
 
 class EnemyMoveBattle : public EnemyBattle {
@@ -15,13 +17,22 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x90
     sead::Vector3f* mTargetPos_d{};
     // static_param at offset 0x98
     const int* mLimitMoveTime_s{};
     // static_param at offset 0xa0
     const float* mMoveDist_s{};
+
+    ksys::Timer mMoveTimer{0.0f, 0.0f};
+    ksys::Timer mInCombatTimer{0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(EnemyMoveBattle, 0xc0);
 
 }  // namespace uking::ai

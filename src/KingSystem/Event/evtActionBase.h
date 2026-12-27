@@ -1,14 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <evfl/Action.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace evfl {
-class ActionDoneHandler;
-struct ActionArg;
 struct ResAction;
-class ParamAccessor;
-}  // namespace evfl
+}
 
 namespace ksys::evt {
 
@@ -16,8 +15,6 @@ class ActorBase;
 class ActionContext;
 
 /// Base class for the actions that belong to an event actor.
-///
-/// Only the parts that are needed by ActorBase are modelled so far.
 class ActionBase {
     SEAD_RTTI_BASE(ActionBase)
 
@@ -36,11 +33,20 @@ public:
     virtual void setupParams(ActionContext& context, const evfl::ParamAccessor& params) {}
     virtual void play();
 
+    bool isFinished() const;
+
 private:
+    struct ActionSlot {
+        evfl::ActionDoneHandler handler;
+        ActionContext* context;
+    };
+    KSYS_CHECK_SIZE_NX150(ActionSlot, 0x38);
+
     ActorBase* mParent;                 // 0x08
-    u8 _10[0x710 - 0x10];               // 0x10
+    ActionSlot mSlots[32];              // 0x10
     const evfl::ResAction* mResAction;  // 0x710
-    u32 _718 = 0;                       // 0x718
+    s32 mFramesSinceRequest = 0;        // 0x718
 };
+KSYS_CHECK_SIZE_NX150(ActionBase, 0x720);
 
 }  // namespace ksys::evt

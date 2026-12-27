@@ -42,6 +42,9 @@ public:
     template <typename T>
     bool getMapUnitParam(T* value, const sead::SafeString& key) const;
 
+    template <typename T>
+    bool getAITreeVariable(T** value, const sead::SafeString& key) const;
+
     /// Registers this behavior in the given lists, updating its pending state.
     void set(Behavior** behaviors, Behavior** dynamic_params_behaviors);
     /// Unregisters this behavior from the given lists, updating its pending state.

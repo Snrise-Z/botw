@@ -15,7 +15,14 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToBattle() override;
+    void changeToSwiftAttack() override;
+
 protected:
+    void calc_() override;
+
+    /* 0x1e2 */ bool mCanUseChemicalAttack{true};
 };
+KSYS_CHECK_SIZE_NX150(ChemicalEnemyFindPlayer, 0x1e8);
 
 }  // namespace uking::ai

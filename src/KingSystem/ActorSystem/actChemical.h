@@ -70,6 +70,14 @@ public:
     /// The body (0x7100e381dc) has not been decompiled yet; only its signature is known.
     chm::Object* getStuff(const sead::SafeString& name);
 
+    /// The material determines which of the two simulated temperatures to use.
+    f32 getTemperature() const;
+
+    /// Both SwitchWindmill and DirectToWindDirection ignore stored wind when bit 24 is set.
+    const sead::Vector3f& getWindForRotation() const {
+        return (mFlags & (1u << 24)) ? sead::Vector3f::zero : mWindForRotation;
+    }
+
     /// Starts the ignition of the chemical object: the element is marked as igniting and its
     /// timers and counter are reset, so the chemical simulation burns it on its next update.
     /// The body (0x7100d909a4) has not been decompiled yet; only its signature is known.
@@ -182,7 +190,22 @@ public:
     u8 _c1[0xe4 - 0xc1];  // 0xc1
     /// Velocity of the wind that is currently acting on the chemical object.
     sead::Vector3f mWindVelocity;  // 0xe4
-    u8 _f0[0x14c - 0xf0];          // 0xf0
+    /// Wind vector used by DirectToWindDirection and SwitchWindmill, distinct from mWindVelocity.
+    sead::Vector3f mWindForRotation;  // 0xf0
+    /// Added to mWindVelocity only, not to mWindForRotation.
+    sead::Vector3f mAdditionalWindVelocity;  // 0xfc
+    /// Sum of the environment wind and the wind contributed by elements.
+    sead::Vector3f mCombinedWindVelocity;  // 0x108
+    /// Force carried over between updates using the material's wind_force_remain_rate.
+    sead::Vector3f mRetainedWindForce;        // 0x114
+    sead::Vector3f mEnvironmentWindVelocity;  // 0x120
+    /// A new wind source sets the wind hit flag and updates the stored direction.
+    sead::Vector3f mLastWindHitDirection;  // 0x12c
+    u32 mLastWindSourceId;                 // 0x138
+    /// Successive hits in the same direction increase this blend towards full retention.
+    f32 mWindRetentionBoost;  // 0x13c
+    /// Force computed from the element reaction vector, separately from the retained wind.
+    sead::Vector3f mElementReactionForce;  // 0x140
     f32 mLightningStrikeTimer;     // 0x14c
     u8 _150[0x170 - 0x150];        // 0x150
     /// Gauge value that the UI player's environment gauge is set to.

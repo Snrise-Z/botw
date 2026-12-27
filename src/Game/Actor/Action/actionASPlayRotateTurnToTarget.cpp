@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionASPlayRotateTurnToTarget.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 ASPlayRotateTurnToTarget::ASPlayRotateTurnToTarget(const InitArg& arg)
@@ -29,6 +31,10 @@ void ASPlayRotateTurnToTarget::loadParams_() {
 
 void ASPlayRotateTurnToTarget::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void ASPlayRotateTurnToTarget::updateVelocity() {
+    act::dampHorizontalLinearVelocity(mActor, -sead::Vector3f::ey, 0.1f);
 }
 
 }  // namespace uking::action

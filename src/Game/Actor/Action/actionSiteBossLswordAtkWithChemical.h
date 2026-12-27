@@ -1,7 +1,13 @@
 #pragma once
 
+#include <container/seadBuffer.h>
 #include "Game/Actor/Action/actionSiteBossLswordAttack.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
+#include "KingSystem/System/Timer.h"
+
+namespace ksys::phys {
+class RigidBody;
+}
 
 namespace uking::action {
 
@@ -18,6 +24,9 @@ public:
 
 protected:
     void calc_() override;
+    virtual void getAttackCenterPos(sead::Vector3f* pos);
+    virtual f32 getEmitOffsetFromParent() const;
+    virtual u32 getEmitStartIndex() const;
 
     // static_param at offset 0xe8
     const int* mEmitNum_s{};
@@ -53,6 +62,20 @@ protected:
     sead::SafeString mCallSEKeyAtAtOn_s{};
     // static_param at offset 0x180
     const sead::Vector3f* mEmitActorSpeed_s{};
+
+private:
+    void sleepChemicalPartsAndFadeSLink();
+
+    /* 0x188 */ bool mAttackStarted{};
+    /* 0x189 */ bool mEmissionInterrupted{};
+    /* 0x18a */ bool mAttackSEStarted{};
+    /* 0x18c */ ksys::Timer mEmitTimer;
+    /* 0x198 */ s32 mEmittedCount{};
+    /* 0x1a0 */ ksys::phys::RigidBody* mBgSensor{};
+    /* 0x1a8 */ sead::Buffer<bool> mGroundHits;
+    /* 0x1b8 */ sead::Buffer<sead::Vector3f> mGroundPositions;
+    /* 0x1c8 */ eft::Effect mAttackSE;
 };
+KSYS_CHECK_SIZE_NX150(SiteBossLswordAtkWithChemical, 0x1e8);
 
 }  // namespace uking::action

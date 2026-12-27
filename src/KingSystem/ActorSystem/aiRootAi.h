@@ -83,6 +83,7 @@ public:
     u32 getI() const { return mI; }
     void setI(u32 i) { mI = i; }
     bool isActorDeletedOrDeleting() const;
+    using ActionBase::isActorGoingBackToRootAi;
     /// Returns the flags that control the root AI's state machine.
     const sead::BitFlag16& getRootAiFlags() const { return mRootAiFlags; }
 

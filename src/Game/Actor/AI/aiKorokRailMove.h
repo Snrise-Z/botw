@@ -18,6 +18,17 @@ public:
 
 protected:
     void calc_() override;
+    void changeToMove();
+    void changeToMoveToStopPoint();
+    void changeToStop(f32 wait_frame);
+    void changeToStopChild();
+    void changeToGoToRail(const sead::Vector3f& pos);
+    void changeToNextRailMove();
+    bool isRailBezier() const;
+    f32 getCurrentRailPointWaitFrame() const;
+    void addMoveSpeed(ksys::act::ai::InlineParamPack* params) const;
+    void addRailType(ksys::act::ai::InlineParamPack* params) const;
+
     /// Empty virtual hook shared with the other rail-move AIs; it is never called by the
     /// decompiled code and its body is empty (same slot as BezierRailMove::setupRailMove).
     virtual void setupRailMove();
@@ -27,8 +38,7 @@ protected:
     virtual ksys::map::Rail* getRail();
     /// Advances the position along the rail.
     virtual void advanceRailPos();
-    /// Writes the offset of the actor from @a pos to @a offset, with the vertical component
-    /// aligned to the actor's position.
+    /// The invisible Korok overrides this to ignore the vertical component.
     virtual void calcOffsetFromPos(sead::Vector3f* offset, sead::Vector3f* pos);
     /// Recomputes the current rail progress from the actor's position.
     virtual void resetRailPos();

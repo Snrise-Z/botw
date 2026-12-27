@@ -1,30 +1,53 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
+  aglDepthOfFieldParameter.cpp
   aglDepthShadow.h
+  aglDepthShadowUnit.cpp
   aglDepthShadowUnit.h
+  aglDevTools.cpp
   aglDrawMethod.h
+  aglDynamicTextureAllocator.cpp
+  aglDynamicTextureCache.cpp
+  aglEnvObj.cpp
+  aglEnvObjMgr.cpp
+  aglFog.cpp
   aglFxDecalDrawer.h
+  aglFxOccludedEffectMgr.cpp
   aglFxOccludedEffectMgr.h
+  aglFxOcclusionRenderer.cpp
   aglFxOcclusionRenderer.h
+  aglFxOfxBase.cpp
   aglFxOfxBase.h
+  aglFxOfxLensFlare.cpp
   aglFxRadialBlur.h
   aglGPUMemAddrBase.h
   aglIndexStream.h
   aglIndexStreamBlock.h
   aglLayer.h
+  aglLight.cpp
+  aglLightMap.cpp
   aglLightMapMgr.h
+  aglLightMatrix.cpp
   aglLightMatrix.h
+  aglLightPrePass.cpp
   aglLightPrePass.h
+  aglModelShaderSampler.cpp
+  aglOcclusionQuery.cpp
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
   aglOcclusionQueryCylinder.h
   aglOcclusionQuerySphere3f.h
   aglPlanarReflection.h
+  aglPrimitiveShape.cpp
   aglProjectionShadow.cpp
   aglProjectionShadow.h
   aglRenderer.h
+  aglShaderUtilG3D.cpp
+  aglShadowFrustum.cpp
   aglShadowMask.h
   aglShadowMap.h
+  aglShadowUtil.cpp
+  aglShadowUtil.h
   aglSSAO.cpp
   aglSSAO.h
   aglSSII.h
@@ -32,8 +55,10 @@ target_sources(uking PRIVATE
   aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h
+  aglVertexAttribute.cpp
   aglVertexAttribute.h
   aglVertexBuffer.h
+  aglViewFrustumCulling.cpp
   aglViewFrustumCulling.h
   DrawMethodList.cpp
   DrawMethodList.h

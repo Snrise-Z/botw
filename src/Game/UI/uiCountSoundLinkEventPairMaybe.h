@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -29,9 +30,14 @@ public:
     void invokeEndEventAndClear();
 
 private:
-    eui::Screen* mScreen;             // 0x08
-    sead::SafeString mEvents[2][2];   // 0x10
-    sead::SafeString* mCurrentEvent;  // 0x50
+    struct EventPair {
+        sead::SafeString start = sead::SafeString::cEmptyString;
+        sead::SafeString end = sead::SafeString::cEmptyString;
+    };
+
+    eui::Screen* mScreen;
+    sead::SafeArray<EventPair, 2> mEvents;
+    EventPair* mCurrentEvent;
 };
 KSYS_CHECK_SIZE_NX150(CountSoundLinkEventPairMaybe, 0x58);
 

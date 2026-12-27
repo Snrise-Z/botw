@@ -64,6 +64,9 @@ public:
     /// Owns the occluded effect instances and hooks belonging to a rig type.
     template <typename Rig, typename Impl>
     class OfxResMgr {
+        using Obj = typename OfxRig<Impl>::OfxObj;
+        using Hook = typename OfxRig<Impl>::OfxHook;
+
     public:
         OfxResMgr() = default;
         virtual ~OfxResMgr();
@@ -74,9 +77,26 @@ public:
         /// Releases the hooks of the rig that are bound to the given unit of the model.
         void release(OfxRig<Impl>* rig, Model* model, s32 index);
 
+        /// Binding requires an available hook; neither the pool nor the caller handles exhaustion.
+        Hook* allocHook() {
+            Hook* hook = mFreeHooks.popBack();
+            mUsedHooks.pushBack(hook);
+            return hook;
+        }
+
     private:
-        using Obj = typename OfxRig<Impl>::OfxObj;
-        using Hook = typename OfxRig<Impl>::OfxHook;
+        void freeHook(Hook* hook) {
+            s32 index = 0;
+            for (Hook& used : mUsedHooks) {
+                if (&used == hook) {
+                    mUsedHooks.erase(index);
+                    mFreeHooks.pushBack(hook);
+                    hook->unbind();
+                    return;
+                }
+                ++index;
+            }
+        }
 
         sead::PtrArray<Hook> mFreeHooks;  // 0x08
         sead::PtrArray<Hook> mUsedHooks;  // 0x18
@@ -88,6 +108,13 @@ public:
 
     ModelSceneFx();
     ~ModelSceneFx();
+
+    OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>& getOfxLensFlareResMgr() {
+        return *mOfxLensFlareResMgr;
+    }
+    OfxResMgr<OfxLargeLensFlareRig, OfxLargeLensFlareImpl>& getOfxLargeLensFlareResMgr() {
+        return *mOfxLargeLensFlareResMgr;
+    }
 
     void bind(Model* model) override;
     void unbind(Model* model) override;

@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionFlyingCharacterFreeFallEx.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FlyingCharacterFreeFallEx::FlyingCharacterFreeFallEx(const InitArg& arg)
@@ -13,10 +15,16 @@ bool FlyingCharacterFreeFallEx::init_(sead::Heap* heap) {
 
 void FlyingCharacterFreeFallEx::enter_(ksys::act::ai::InlineParamPack* params) {
     FlyingCharacterFreeFall::enter_(params);
+    if (auto* cc = mActor->getCharacterController()) {
+        mSavedGravityFactor = cc->mGravityFactor;
+        cc->setGravityFactor(*mGravityScaleRate_s);
+    }
 }
 
 void FlyingCharacterFreeFallEx::leave_() {
     FlyingCharacterFreeFall::leave_();
+    if (auto* cc = mActor->getCharacterController())
+        cc->setGravityFactor(mSavedGravityFactor);
 }
 
 void FlyingCharacterFreeFallEx::loadParams_() {

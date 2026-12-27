@@ -1,5 +1,7 @@
 #include "KingSystem/Sound/Actor/Action/actionEventBgmStartAndKeepAction.h"
 
+#include "KingSystem/Sound/sndBgmEntryList.h"
+
 namespace ksys::snd {
 
 EventBgmStartAndKeepAction::EventBgmStartAndKeepAction(const InitArg& arg)
@@ -11,8 +13,9 @@ bool EventBgmStartAndKeepAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void EventBgmStartAndKeepAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void EventBgmStartAndKeepAction::enter_(ksys::act::ai::InlineParamPack*) {
+    getBgmEntryList()->start(mBgmName_d);
+    mHadLiveAssets = false;
 }
 
 void EventBgmStartAndKeepAction::leave_() {

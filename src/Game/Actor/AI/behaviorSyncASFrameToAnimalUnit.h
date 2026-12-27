@@ -9,6 +9,7 @@ class SyncASFrameToAnimalUnit : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SyncASFrameToAnimalUnit, ksys::act::ai::Behavior)
 public:
     explicit SyncASFrameToAnimalUnit(const InitArg& arg);
+    ~SyncASFrameToAnimalUnit() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const s32* mSeqBank{};
+    /* 0x30 */ const s32* mTargetBone{};
 };
 KSYS_CHECK_SIZE_NX150(SyncASFrameToAnimalUnit, 0x38);
 

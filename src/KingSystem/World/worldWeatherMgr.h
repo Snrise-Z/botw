@@ -1,12 +1,10 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
 #include <math/seadVector.h>
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/World/worldDefines.h"
 #include "KingSystem/World/worldJob.h"
-
-/// Undecompiled free function at 0x71010eb5e8; rerolls the wind direction type of every climate.
-void rerollClimateWindDirections();
 
 namespace ksys::world {
 
@@ -23,12 +21,14 @@ public:
 
     void reset();
     void onUnload();
+    static void rerollClimateWindDirections();
     void rerollClimateWindPowers();
 
     void setRainSplashRatio(float ratio) {
-        mUseDebugRainIntensity = 1;
-        mDebugRainIntensity = static_cast<s32>(ratio);
+        mRainIntensityOverrideTimer = 1;
+        mRainIntensityOverride = static_cast<s32>(ratio);
     }
+    void updateRainIntensityOverrideTimer();
 
     static bool isExposureZero();
     void loadInfo();
@@ -36,7 +36,6 @@ public:
     bool isGetPlayerStole2() const;
 
     /// Packs the weather table into the climateWeather arrays and saves them to game data.
-    /// (0x71010eab84, not decompiled yet.)
     void saveClimateWeather();
     void calcNewWeathers();
 
@@ -47,26 +46,37 @@ public:
     /// Updates the far-lightning position and state. (0x71010ec92c, not decompiled yet.)
     void calcLightning();
 
-    /// Applies the weather effect of the given type.
-    /// The body (0x71010ec8b8) has not been decompiled yet; only its signature is known.
+    void updateLightningRequestTimers();
+    void updateLightningDirection(const sead::Vector3f& target);
+    void emitFarLightning();
+    void notifyLightningTargetChanged();
+    void requestLightningCountdownReset();
+    void setLightningStrikeTimer(s32 frames);
+    s32 getLightningStrikeTimer() const;
+
+    /// Refreshes an effect requested by a weather tag or the environment manager.
     void setWeatherEffect(s32 type);
 
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
-
-    /// Returns whether it is currently raining.
-    /// The body (0x71010edf08) has not been decompiled yet; only its signature is known.
     bool isRaining() const;
-
-    /// Returns whether it is currently snowing.
-    /// The body (0x71010edf9c) has not been decompiled yet; only its signature is known.
     bool isSnowing() const;
+    bool isBelowFreezing() const;
 
-    // Useful accessors used by the main screen weather part.
-    WeatherType getForecastWeather(s32 index) const;  // 0x71010eb400
-    bool isBelowFreezing() const;                     // 0x71010ec850
-    WeatherType getWeatherState() const;              // 0x71010ebbf8
-    f32 getTime() const;                              // 0x71010ebae0
+    /// Today's six four-hour intervals start at 04:00 and end with the midnight slot.
+    template <s32 Interval>
+    WeatherType getClimateWeather(Climate climate) const;
+
+    /// Negative indices use the first slot; indices past the forecast return clear skies.
+    WeatherType getForecastWeather(s32 index) const;
+    /// Identifies the active forecast override, not the weather displayed in the first slot.
+    u8 getWeatherState() const;
+    /// Progress through the current four-hour forecast interval.
+    f32 getTime() const;
+
+private:
+    static sead::Vector3f calcFarLightningPosition(f32 distance, f32 angle_offset);
+    bool isLightningStrikePending() const { return mLightningActive && mLightningMode == 3; }
 
 protected:
     void calc_() override;
@@ -87,7 +97,7 @@ public:
     s32 mClimateWeather2[NumClimates];  // 0x1e4
     s32 mClimateWeather3[NumClimates];  // 0x234
 
-    WeatherType mCurrentWeathers[6];  // 0x284
+    sead::SafeArray<WeatherType, 6> mCurrentWeathers;
     u8 _28a[0x28c - 0x28a];           // 0x28a
 
     // Weather blending parameters. They are reset by loadInfo; no decompiled function reads them
@@ -123,12 +133,12 @@ public:
     u32 mLightningFadeMin;        // 0x308
     float mLightningTimeout;      // 0x30c
     float mWeatherBlendMaxDelta;  // 0x310
-    s32 mDebugRainIntensity;      // 0x314
+    s32 mRainIntensityOverride;   // 0x314
     s32 mTimeDivision;            // 0x318
     u32 mWeekDay;                 // 0x31c
     u32 mLightningMode;           // 0x320
-    u32 mLightningTimer;          // 0x324
-    u32 mLightningTimerMax;       // 0x328
+    s32 mLightningTimer;          // 0x324
+    s32 mLightningTimerMax;       // 0x328
     u32 mEffectTimer0;            // 0x32c
     u32 mEffectTimer1;            // 0x330
     u32 mEffectTimer2;            // 0x334
@@ -146,11 +156,11 @@ public:
     u32 mLightningPosTimer;       // 0x364
     u32 mLightningTimerDone;      // 0x368
     u32 mBluffThunderOffTimer;    // 0x36c
-    u32 mLightningCooldown0;      // 0x370
-    u32 mLightningCooldown1;      // 0x374
+    u32 mLightningTargetChangeTimer;
+    u32 mLightningCountdownResetTimer;
     u32 mLastHour;                // 0x378
     u32 mBlueskyRainRate;         // 0x37c
-    u32 mUseDebugRainIntensity;   // 0x380
+    u32 mRainIntensityOverrideTimer;
     u32 mLightningWeatherType;    // 0x384
     s32 mLightningChance0;        // 0x388
     s32 mLightningChance1;        // 0x38c

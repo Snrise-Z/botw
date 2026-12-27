@@ -4,7 +4,6 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
-#include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -44,8 +43,10 @@ namespace uking::act {
 /// The body (0x710073de80) has not been decompiled yet.
 const char* getFallbackBokoWeaponName(const sead::SafeString& name);
 
+class AnimalSupportNormalCalculator;
 class EnemyDamageStatus;
 class EnemyNavCostModifier;
+class NavSearchControl;
 class RideableBase;
 class ClothReactionUnit;
 
@@ -101,12 +102,18 @@ public:
 
     /// Returns whether the enemy should always use the small ragdoll.
     bool isForceSmallRagdoll() override;
+    void setForceSmallRagdoll(bool enabled) { mFlags.changeBit(9, enabled); }
 
     /// Returns whether the enemy uses the horse rider parameters.
     bool usesHorseRiderParams() const override;
 
+    AnimalSupportNormalCalculator* getAnimalSupportNormalCalculator() const {
+        return mAnimalSupportNormalCalculator;
+    }
+
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
+    const sead::Vector3f& getInterestTargetLookAtPos() const { return mInterestTargetLookAtPos; }
 
     /// Returns whether the weapon in slot @a slot is currently held by the player.
     /// The body (0x7100016284) has not been decompiled yet; only its signature is known.
@@ -114,6 +121,17 @@ public:
 
     /// Returns whether the weapon in slot @a slot was lost (dropped or destroyed).
     bool isWeaponSlotLostMaybe(s32 slot);
+
+    /// Tests a weapon type against the EnemyRace EquipableWeapon mask.
+    bool canEquipWeaponType(s32 type) const {
+        return (mEquipableWeaponMask & (1u << (u32(type) & 0x1f))) != 0;
+    }
+
+    /// Adds @a weapon to the list of weapons the enemy has searched for.
+    bool addSearchedWeapon(ksys::act::Actor* weapon);
+
+    /// Removes the entry for @a weapon from the list of weapons the enemy has searched for.
+    void removeSearchedWeapon(ksys::act::Actor* weapon);
 
     /// Removes @a link from the list of weapons the enemy has searched for, if it is in it.
     /// The body (0x7100019d38) has not been decompiled yet; only its signature is known.
@@ -176,6 +194,7 @@ public:
     /// Called when the enemy enters the calc state.
     void onEnterCalcInit() override;
     void preCalc() override;
+    void postCalc() override;
     /// Updates the enemy's velocity, angular velocity and transform from its physics.
     void updateMtxFromPhysics() override;
     /// Writes the matrix the enemy is positioned with into @a out.
@@ -194,6 +213,19 @@ public:
     void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
     /// Called after the enemy's calc begins; @a setter overrides the delta timing.
     void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
+
+    /// A non-owning subscription to the enemy's effect refresh pass.
+    class FrameEndCallback {
+    public:
+        virtual void update(ksys::act::Actor* actor) = 0;
+
+    protected:
+        ~FrameEndCallback() = default;
+    };
+
+    void appendFrameEndCallback(sead::TListNode<FrameEndCallback*>* node) {
+        mFrameEndCallbacks.pushBack(node);
+    }
 
     /// Invokes the frame end callbacks and refreshes the enemy's effects.
     void refreshEffects() override;
@@ -221,6 +253,8 @@ public:
     /// Returns whether the necklace slot @a flag is worn.
     bool checkNecklaceFlag(s32 flag) const;
 
+    bool shouldSkipASBlend() const { return mFlags.isOnBit(10); }
+
 private:
     /* 0x0c30 */ u8 _c30[0x08];
     /* 0x0c38 */ u32 mNumWeaponSlots{};
@@ -245,7 +279,8 @@ public:
     /* 0x0e48 */ sead::Vector3f mInterestTargetOffset;
 
 private:
-    /* 0x0e54 */ sead::Vector3f mField_e54;
+    /// Absolute look-at position used when the interest target has no relative offset.
+    /* 0x0e54 */ sead::Vector3f mInterestTargetLookAtPos;
     /* 0x0e60 */ u32 mField_e60{};
     /* 0x0e64 */ u8 mField_e64{};
 
@@ -265,6 +300,8 @@ private:
     /* 0x0e78 */ DamageStatus* mDamageStatus{};
 
 public:
+    NavSearchControl* getNavSearchControl() const { return mNavSearchControl; }
+
     /// Returns the link to the weapon in slot @a slot, or the link to slot 0 if the enemy has no
     /// such slot. Used by the weapon-changing actions.
     ksys::act::BaseProcLink& getWeaponSlotLink(s32 slot) {
@@ -320,7 +357,7 @@ private:
     /* 0x0f48 */ f32 mRequestedNoticeUIDuration{};
     /* 0x0f4c */ f32 mField_f4c{};
     /* 0x0f50 */ f32 mField_f50 = -1.0f;
-    /* 0x0f54 */ u16 mField_f54{};
+    /* 0x0f54 */ u16 mEquipableWeaponMask{};
 
     /// Back-pointers to this enemy.
     /* 0x0f58 */ Enemy* mField_f58 = this;
@@ -335,7 +372,7 @@ private:
     /* 0x1100 */ ksys::act::BaseProcLink mRideHorseLink;
 
     /// Callbacks that the enemy invokes, with itself as the argument, at the end of every frame.
-    /* 0x1110 */ sead::TList<sead::IDelegate1<Enemy*>*> mFrameEndCallbacks;
+    /* 0x1110 */ sead::TList<FrameEndCallback*> mFrameEndCallbacks;
 
     /// The enemy's parts actor list.
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
@@ -351,7 +388,7 @@ private:
     /// Link to the actor bound to the enemy; it is created from the "BindActor" parameters.
     /* 0x1180 */ ksys::act::BaseProcLink mBindActorLink;
     /* 0x1190 */ void* mField_1190{};
-    /* 0x1198 */ void* mField_1198{};
+    /* 0x1198 */ AnimalSupportNormalCalculator* mAnimalSupportNormalCalculator{};
     /* 0x11a0 */ u32 mField_11a0{};
     /* 0x11a8 */ sead::CriticalSection mField_11a8;
     /* 0x11e8 */ ksys::act::BaseProcLink mField_11e8;
@@ -374,7 +411,7 @@ private:
     /* 0x1258 */ MessageReceiverWolfLinkTargetEnd mWolfLinkTargetEndReceiver;
     /* 0x1290 */ MessageReceiverWolfLinkTargetStart mWolfLinkTargetStartReceiver;
     /* 0x12c8 */ u32 mField_12c8{};
-    /* 0x12d0 */ void* mField_12d0{};
+    /* 0x12d0 */ NavSearchControl* mNavSearchControl{};
     /// The enemy's cloth reaction unit or inverse kinematics controller.
     /* 0x12d8 */ void* mField_12d8{};
     /* 0x12e0 */ sead::Matrix34f mField_12e0;

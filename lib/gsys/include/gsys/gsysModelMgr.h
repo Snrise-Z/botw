@@ -1,10 +1,12 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <codec/seadHashCRC16.h>
 #include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Utils/Types.h"
@@ -57,6 +59,8 @@ public:
     /// A node that holds one model name of the manager.
     class ModelNameNode : public sead::hostio::Node {
     public:
+        explicit ModelNameNode(sead::SafeString name)
+            : mRefCount(0), mHash(sead::HashCRC16::calcStringHash(name.cstr())) {}
         virtual ~ModelNameNode();
 
         s32 mRefCount;  // 0x08
@@ -84,8 +88,8 @@ public:
     ModelScene* getModelScene(s32 index) const { return mModelScenes.unsafeAt(index); }
 
     void initialize(sead::Heap* heap, sead::Heap* heap2);
-    void clearQueue(bool param);
-    void calcFrame(u32 frame, f32 frame_scale);
+    void clearQueue(bool keep_requests);
+    void calcFrame(u32 render_flags, f32 frame_scale);
 
     void calcModel(sead::WorkerMgr* worker);
     void calcQueue(sead::WorkerMgr* worker);
@@ -114,7 +118,14 @@ public:
     f32 getMeterScale() const;
 
 private:
+    friend class ModelRig;
     friend class ParticleMgr;
+
+    enum SortMode : u32 {
+        SortMode_ORName,
+        SortMode_RegisterIndex,
+        SortMode_ViewDepth,
+    };
 
     void appendOR_(Model* model);
 
@@ -146,7 +157,7 @@ private:
     sead::ListImpl* mQueueList = nullptr;             // 0x1d8
     ModelNode mModelNode;                             // 0x1e0
     f32 mFrameScale = 100.0f;                         // 0x1f8
-    u32 mSortMode = 1;                                // 0x1fc
+    SortMode mSortMode = SortMode_RegisterIndex;      // 0x1fc
     u32 mModelCounter = 0;                            // 0x200
     u32 mGeneration = 0;                              // 0x204
 };

@@ -9,6 +9,7 @@ class SetForceSmallRagdoll : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetForceSmallRagdoll, ksys::act::ai::Behavior)
 public:
     explicit SetForceSmallRagdoll(const InitArg& arg);
+    ~SetForceSmallRagdoll() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

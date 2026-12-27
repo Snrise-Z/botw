@@ -1,15 +1,22 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace ksys::res {
+class Handle;
+}
 
 namespace ksys::act {
 
-/// An actor's AI schedule. The actor allocates 0x300 bytes for this object and constructs it
-/// when an AI schedule resource is present.
-///
-/// Only the fields that are currently needed are modelled; everything before the timeline
-/// name is still unknown.
+/// An actor's AI schedule. The actor constructs it when an AI schedule resource is present.
 class Schedule {
 public:
     // 0x00..0x0f: not decompiled yet
@@ -30,28 +37,92 @@ public:
     /// currently driving a node.
     sead::SafeString mCurrentNodeName;  // 0x88
 
-    u8 _98[0x20];  // 0x98..0xb7
+    /// If set, used instead of the current timeline name when testing an Actors.Action condition.
+    sead::SafeString mActionMatchOverride;  // 0x98
+
+    /// The timeline name saved before switching to Meeting. Its anchor remains the destination.
+    sead::SafeString mPreMeetingTimelineName;  // 0xa8
 
     /// Name of the timeline node the NPC is currently moving along. The traveler AIs only update
     /// the NPC's route entry point while this is non-empty; bad weather clears it.
     sead::SafeString mMoveNodeName;  // 0xb8
 
-    u8 _c8[0x5c];  // 0xc8..0x123
+    /// Time remaining before the saved pre-Meeting timeline is discarded.
+    s32 mMeetingGraceFrames = 0;  // 0xc8
 
-    /// Set while the NPC's terror AI is running. It is not the byte the actor's Talk/LockOn
-    /// attention update gates on; that check reads 0x125.
-    bool mIsTerrorActive = false;  // 0x124
+    al::ByamlIter mCurrentTimeline;       // 0xd0
+    al::ByamlIter mDefaultTimeline;       // 0xe0
+    al::ByamlIter mConditionalTimelines;  // 0xf0
+    /// The original timelines from the resource, before quest overrides.
+    al::ByamlIter mResourceConditionalTimelines;  // 0x100
+    al::ByamlIter mResourceDefaultTimeline;       // 0x110
 
-    u8 _125[0xf3];  // 0x125..0x217
+    bool mRestartTimeline = false;         // 0x120
+    bool mRestartTimelinePending = false;  // 0x121
+    bool mTalkEventRequested = false;      // 0x122
+    bool mNearTriggerActive = false;       // 0x123
 
-    /// Timeline names that can be picked for the NPC's schedule; which one is used depends on
-    /// whether the action path matched the timeline node and on whether that node is a rain
-    /// shelter.
-    sead::SafeString mDefaultTimelineName;      // 0x218
-    sead::SafeString mNodeTimelineName;         // 0x228
-    sead::SafeString mRainShelterTimelineName;  // 0x238
+    bool mIsTerrorActive = false;            // 0x124
+    bool mDisableTalkAttention = false;      // 0x125
+    bool mStepStartPending = false;          // 0x126
+    bool mDisableMoveNext = false;           // 0x127
+    bool mMeetsNearActorsCondition = false;  // 0x128
+    bool mNodeChanged = false;               // 0x129
+    bool mQuestStepLinked = false;           // 0x12a
+    bool mIsInitialNode = false;             // 0x12b
+    sead::Heap* mHeap = nullptr;             // 0x130
+    res::Handle* mScheduleHandle = nullptr;  // 0x138
 
-    u8 _248[0xb0];  // 0x248..0x2f7
+    /// Parameters read from the selected Nodes entry. NPCMove takes its own copy on entry.
+    /// Even keys such as IsAlignmentWaitPosition are stored as strings in the schedule.
+    struct NodeParams {
+        NodeParams& operator=(const NodeParams& other);
+
+        sead::SafeString mMoveToAnchorASName;
+        sead::SafeString mMoveToAnchorRainASName;
+        sead::SafeString mWaitAnchorASName;
+        sead::SafeString mWaitAnchorRainASName;
+        sead::SafeString mWaitForScheduleMoveASName;
+        sead::SafeString mMeetingASName;
+        s32 mMoveReactionType = 0;
+        s32 mWaitReactionType = 0;
+        s32 mWaitRainReactionType = 0;
+        s32 mMeetingReactionType = 0;
+        s32 mMovePosture = 0;
+        s32 mWaitPosture = 0;
+        s32 mWaitRainPosture = 0;
+        s32 mMoveTalkTurn = 0;
+        s32 mWaitTalkTurn = 0;
+        s32 mWaitRainTalkTurn = 0;
+        s32 mReturnMoveTimeAfterTalk = 60;
+        s32 mReturnActionTimeAfterTalk = -1;
+        s32 mReturnActionRainTimeAfterTalk = -1;
+        s32 mReactionToApproachDist = 5;
+        sead::SafeString mIsAlignmentWaitPosition;
+        sead::SafeString mIsRainAlignmentWaitPosition;
+        sead::SafeString mIsInheritWaitASToTalk;
+        sead::SafeString mIsRainInheritWaitASToTalk;
+        sead::SafeString mMoveEquipment;
+        sead::SafeString mWaitEquipment;
+        sead::SafeString mWaitRainEquipment;
+        sead::SafeString mEmotion;
+        sead::SafeString mRainEmotion;
+        sead::SafeString mCanBeAwaken;
+        sead::SafeString mReactionToApproach;
+        sead::SafeString mReactionToApproachTurnASName;
+        sead::SafeString mReactionToApproachWaitASName;
+        sead::SafeString mReactionToApproachRain;
+        sead::SafeString mMoveGreetingType;
+        sead::SafeString mWaitGreetingType;
+        sead::SafeString mSleepOnBed;
+    };
+    KSYS_CHECK_SIZE_NX150(NodeParams, 0x1a8);
+
+    NodeParams mNodeParams;               // 0x140
+    f32 mNodeStartTimeOffset = 0.0f;      // 0x2e8
+    u32 mDisplayDistanceMode = 0;         // 0x2ec
+    u32 mDefaultDisplayDistanceMode = 0;  // 0x2f0
+    u32 mTimelineSource = 0;              // 0x2f4: set to 1 for a quest-supplied timeline
 
     /// Schedule state flags; bit 1 is set while an animal timeline AI is driving the actor.
     sead::BitFlag32 mFlags;  // 0x2f8

@@ -21,7 +21,11 @@ public:
     explicit ChemicalElementObserver(ksys::act::ai::ActionBase* owner);
     ~ChemicalElementObserver() override = default;
 
+    bool observeCollisionBody(const CollisionBodyIterator& body) override;
+    bool observeContactPoint(const ksys::phys::ContactPointInfo::Iterator& point) override;
     const sead::Buffer<ObserverContactLayer>* getContactLayers() const override;
+    bool isValidCollisionBody(const CollisionBodyIterator& body) override;
+    bool isValidContactPoint(const ksys::phys::ContactPointInfo::Iterator& point) override;
 
     /// Called for every chemical element instance that the observer collides with. Returns
     /// whether the observation pass should stop; subclasses react to the element and set their

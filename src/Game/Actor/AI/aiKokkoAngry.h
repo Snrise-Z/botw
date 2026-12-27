@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    sead::Vector3f getTargetPos() const override;
+    bool shouldFinish() override;
+    void onActorCreated(ksys::act::BaseProcHandle* handle) override;
 };
+KSYS_CHECK_SIZE_NX150(KokkoAngry, 0x108);
 
 }  // namespace uking::ai

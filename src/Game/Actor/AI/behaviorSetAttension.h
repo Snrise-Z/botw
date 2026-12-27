@@ -9,6 +9,7 @@ class SetAttension : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetAttension, ksys::act::ai::Behavior)
 public:
     explicit SetAttension(const InitArg& arg);
+    ~SetAttension() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x28 */ const s32* mSetState{};
+    /* 0x30 */ sead::SafeString mAttKey;
 };
 KSYS_CHECK_SIZE_NX150(SetAttension, 0x40);
 

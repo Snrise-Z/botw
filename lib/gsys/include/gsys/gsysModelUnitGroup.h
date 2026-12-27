@@ -37,6 +37,8 @@ public:
     ModelUnit* setCurrent(int index);
 
 private:
+    friend class Model;
+
     Model* mModel;                     // 0x08
     sead::PtrArray<ModelInfo> mUnits;  // 0x10
     /// The model unit that is currently selected by the group.

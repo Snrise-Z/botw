@@ -1,6 +1,10 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBoneHandle.h"
 
 namespace uking::action {
 
@@ -17,9 +21,11 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0xe0];
+    gsys::BoneAccessKeyEx mTargetBoneKey;
+    ksys::act::BoneHandle mBoneHandle;
+
     // static_param at offset 0x100
     const float* mSwRadTh_s{};
     // static_param at offset 0x108
@@ -30,6 +36,10 @@ protected:
     const float* mMaxRotSpeed_s{};
     // static_param at offset 0x120
     sead::SafeString mTargetNodeName_s{};
+
+    // Both components are reset together. Only the second is used as the angular speed.
+    sead::Vector2f mRotationState{0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(SwitchWindmill, 0x138);
 
 }  // namespace uking::action

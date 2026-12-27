@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    bool getUsableSlotWeapon(ksys::act::BaseProcLink* out) const;
+    void changeToPickUpShield();
+    bool searchShieldItem(bool check_reachability);
+
     // static_param at offset 0x38
     const int* mShieldIdx_s{};
     // static_param at offset 0x40
@@ -30,6 +38,10 @@ protected:
     const float* mShieldReachDist_s{};
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
+
+    ksys::act::BaseProcLink mShieldLink;
+    bool mCanSearchShield = true;
 };
+KSYS_CHECK_SIZE_NX150(EnemyShieldSearchOrBattle, 0x88);
 
 }  // namespace uking::ai

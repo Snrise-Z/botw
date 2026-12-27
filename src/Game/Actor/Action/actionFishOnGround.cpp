@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionFishOnGround.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 FishOnGround::FishOnGround(const InitArg& arg) : StopBase(arg) {}
@@ -12,10 +15,19 @@ bool FishOnGround::init_(sead::Heap* heap) {
 
 void FishOnGround::enter_(ksys::act::ai::InlineParamPack* params) {
     StopBase::enter_(params);
+    if (auto* cc = mActor->getCharacterController()) {
+        mPrevState = cc->getState();
+        cc->setMotionType(ksys::act::MotionType::InAir);
+    }
+    mFlags.reset(Flag::Changeable);
+    if (!mASKey_s.isEmpty())
+        playAS(mASKey_s.cstr(), true, 0, 0, -1.0f);
 }
 
 void FishOnGround::leave_() {
     StopBase::leave_();
+    if (auto* cc = mActor->getCharacterController())
+        cc->setMotionType(static_cast<ksys::act::MotionType>(mPrevState));
 }
 
 void FishOnGround::loadParams_() {

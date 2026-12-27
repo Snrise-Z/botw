@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiSwarmEscapeDie.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
 
 namespace uking::ai {
 
@@ -13,12 +13,16 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
-protected:
-    // static_param at offset 0x70
-    sead::SafeString mStopActorName_s{};
+private:
+    void wakeAndPlaceSwarmActorAtSwarmCenter();
+
+    /* 0x70 */ sead::SafeString mStopActorName_s{};
+    /* 0x80 */ ksys::act::BaseProcHandle mStopActorHandle;
 };
+KSYS_CHECK_SIZE_NX150(SwarmStopTimerEscape, 0x90);
 
 }  // namespace uking::ai

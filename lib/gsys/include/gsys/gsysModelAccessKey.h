@@ -36,8 +36,8 @@ struct BoneAccessKey {
     BoneAccessKey() { reset(); }
 
     void reset() {
-        model_unit_index = -1;
         bone_index = -1;
+        model_unit_index = -1;
     }
 
     bool isValid() const { return model_unit_index != -1 && bone_index != -1; }

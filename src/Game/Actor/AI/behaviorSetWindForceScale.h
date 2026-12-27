@@ -9,6 +9,7 @@ class SetWindForceScale : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetWindForceScale, ksys::act::ai::Behavior)
 public:
     explicit SetWindForceScale(const InitArg& arg);
+    ~SetWindForceScale() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    const f32* mWindScale = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(SetWindForceScale, 0x30);
 

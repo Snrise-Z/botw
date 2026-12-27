@@ -8,6 +8,7 @@
 #include <environment/aglEnvObjSetMgr.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <lght/aglPlanarReflection.h>
 #include <mc/seadJob.h>
 #include <mc/seadJobQueue.h>
 #include <prim/seadSafeString.h>
@@ -96,6 +97,9 @@ public:
     /// Draws the procedural render unit with the given material index.
     void drawProcedural(s32 index, ModelRenderCache* cache) const;
 
+    /// The first view also supplies the environment data for the cube map.
+    void setEnvStruct(int view, int index, void* data, unsigned long size);
+
     /// Adds the particle group \a group to the view \a view, or to every view when it is negative.
     void addParticleGroup(s32 group, s32 view);
     /// Removes every particle group of the view \a view, or of every view when it is negative.
@@ -118,6 +122,7 @@ public:
 
     /// Records that an environment set has been applied; clearQueue_ consumes the flag again.
     void setEnvSetApplied() { mFlags |= 2; }
+    bool isEnvSetApplied() const { return (mDrawFlags & 2) != 0; }
 
     ModelSceneEnv& getEnv() { return mEnv; }
     const ModelSceneEnv& getEnv() const { return mEnv; }
@@ -137,11 +142,17 @@ public:
 
 private:
     friend class Layer3D;
+    friend class Model;
     friend class ModelDynamicEnvInfo;
     friend class ModelMgr;
     friend class ModelSceneEnv;
     friend class ModelSceneEnv::AreaEnvGetter;
     friend class ParticleMgr;
+
+    void planerReflectionCallback(const agl::lght::PlanarReflection::CallbackArg& arg) const;
+
+    void bind_(Model* model);
+    void unbind_(Model* model);
 
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 

@@ -27,6 +27,8 @@ protected:
     sead::SafeString mSummonBufferKey_s{};
     // aitree_variable at offset 0xf0
     int* mSummonCount_a{};
+    /* 0xf8 */ sead::Matrix34f mSummonMtx{sead::Matrix34f::ident};
 };
+KSYS_CHECK_SIZE_NX150(WizzrobeSummon, 0x128);
 
 }  // namespace uking::action

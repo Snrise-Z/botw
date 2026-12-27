@@ -33,9 +33,6 @@ public:
     /// Recomputes the element's centre (which the element stores in its physics user tag) from
     /// its rigid body. Called by ElementInstance::updateOwnerCenter.
     virtual void updateOwnerCenter();
-    /// Whether the element is updated even while the chemical world defers normal element
-    /// updates. The default implementation returns false; wind elements override it.
-    virtual bool isDynamicElement();
     /// Per-update hook; the element passes the value on to `onUpdate` while it is still part of
     /// a world.
     virtual void update(f32 value);
@@ -51,6 +48,9 @@ public:
     /// Per-update hook; the element passes it on to `onRefresh` while it is still part of a
     /// world.
     virtual void refresh();
+    /// Whether the element is updated even while the chemical world defers normal element
+    /// updates. The default implementation returns false; wind elements override it.
+    virtual bool isDynamicElement();
     /// True while the element's rigid body is part of a physics world.
     virtual bool isAddedToWorld() const;
     /// Updates the debug colour of the element's rigid body from the per-element-type debug colour
@@ -103,8 +103,8 @@ public:
 
     virtual ~ElementBase();
 
-    /// Called by the element after a new ElementInstance was created for it.
-    virtual void emit(const ElementName& name, sead::Heap* heap);
+    /// Called after an ElementInstance is created. Element::emitWrap registers it only on success.
+    virtual bool emit(const ElementName& name, sead::Heap* heap);
     /// Detaches the element's rigid body from the physics world.
     virtual void removeFromWorld();
     /// Detaches the element's rigid body from the physics world and resets its links.
@@ -112,8 +112,8 @@ public:
     /// Releases the element: detaches its physics user tag and immediately removes its rigid body
     /// from the physics world. The default implementation does nothing.
     virtual void destroy();
-    /// Per-element handling that the chemical world runs for every element instance; the world
-    /// passes three flags and the element uses the base no-op.
+    /// Called when the chemical world's update flags change. Grass fire and lightning elements
+    /// use the second flag to fix or release their rigid bodies without losing velocity.
     virtual void emitToWorldMaybe(bool first, bool second, bool third);
     /// Marks the ElementInstance the element belongs to.
     virtual void markInstance();

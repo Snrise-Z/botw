@@ -10,6 +10,7 @@ class GuardToTargetBarrier : public GuardFrontBarrier {
     SEAD_RTTI_OVERRIDE(GuardToTargetBarrier, GuardFrontBarrier)
 public:
     explicit GuardToTargetBarrier(const InitArg& arg);
+    ~GuardToTargetBarrier() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

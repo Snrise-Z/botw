@@ -133,10 +133,12 @@ public:
     }
 
     State getState() const { return mState; }
+    f32 getPlayingTime() const { return mPlayingTime; }
 
     SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
 
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
+    ISpeakerBalanceSupplier* getSpeakerBalanceSupplier() const { return mSpeakerBalanceSupplier; }
 
     friend class ActiveSoundLimiter;
     friend class GroupLimiter;

@@ -1,7 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionGanonWeaponNearAttack.h"
-#include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -18,6 +20,8 @@ public:
 
 protected:
     void calc_() override;
+    virtual void getEmitPos(sead::Vector3f* pos) const;
+    virtual f32 getEmitDistance() const;
 
     // static_param at offset 0xa8
     const int* mEmitNum_s{};
@@ -59,6 +63,19 @@ protected:
     const sead::Vector3f* mEmitActorSpeed_s{};
     // static_param at offset 0x160
     const sead::Vector3f* mEmitBoneRotateOffset_s{};
+
+    /* 0x168 */ ksys::Timer mEmitTimer;
+    /* 0x174 */ s32 mEmittedCount{};
+    /* 0x178 */ bool mAttackStarted{};
+    /* 0x179 */ bool mEmissionInterrupted{};
+    /* 0x17a */ bool mAttackSEStarted{};
+    /* 0x17c */ sead::Matrix34f mEmitBoneMtx;
+    /* 0x1b0 */ eft::Effect mAttackSE;
+
+private:
+    void stopEmitting();
+    void emitChemicalActor(u32 index);
 };
+KSYS_CHECK_SIZE_NX150(GanonAttackWithEmitChemical, 0x1d0);
 
 }  // namespace uking::action

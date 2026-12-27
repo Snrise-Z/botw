@@ -3,11 +3,12 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Event/evtEventXlinkInfo.h"
 #include "KingSystem/Event/evtManager.h"
-#include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/Sound/sndExpressionSoundCtrl.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
 #include "xlink2/xlink2Event.h"
 #include "xlink2/xlink2Handle.h"
 #include "xlink2/xlink2UserInstance.h"
+#include "xlink2/xlink2UserInstanceSLink.h"
 #include "xlink2/xlink2Util.h"
 
 namespace uking::action {
@@ -44,10 +45,9 @@ bool SoundTriggerFadeAction::oneShot_() {
         }
     }
 
-    // Finally fall back to the global sound user.
-    auto* sound_mgr = ksys::snd::SoundMgr::instance();
-    if (sound_mgr->mSLinkUserInstance != nullptr)
-        return fadeSoundHandle(sound_mgr->mSLinkUserInstance);
+    // Finally fall back to the ExpressionSound user.
+    if (auto* user = ksys::snd::ExpressionSoundCtrl::instance()->getUserInstanceSLink())
+        return fadeSoundHandle(user);
 
     return false;
 }

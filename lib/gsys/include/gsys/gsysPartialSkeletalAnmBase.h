@@ -32,6 +32,7 @@ public:
     virtual const BoneAccessKey& getBoneAccessKeyImpl_(s32 index) const = 0;
 
     void initialize(s32 num, sead::Heap* heap);
+    void resetBindFlags() { mBindFlagIndex = 0; }
     void apply(s32 index, const nn::g3d::ResSkeleton* skeleton,
                nn::g3d::SkeletalAnimObj* obj) const;
     void enumratePartialResultBone(Model* model,

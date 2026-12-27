@@ -2,7 +2,8 @@
 
 namespace uking::action {
 
-AnimalLegTurnAutoSpeed::AnimalLegTurnAutoSpeed(const InitArg& arg) : ForkAnimalASPlay(arg) {}
+AnimalLegTurnAutoSpeed::AnimalLegTurnAutoSpeed(const InitArg& arg)
+    : ForkAnimalASPlay(arg), mLegTurn(mActor) {}
 
 AnimalLegTurnAutoSpeed::~AnimalLegTurnAutoSpeed() = default;
 

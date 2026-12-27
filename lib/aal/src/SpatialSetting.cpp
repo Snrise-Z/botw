@@ -8,9 +8,6 @@
 namespace aal {
 
 SpatialSetting::SpatialSetting() {
-    mSpatialCalculatorSetting.mFlags = 0;
-    mSpatialCalculatorSetting.mAreaActiveFlags = 0;
-    mSpatialCalculatorSetting.initialize();
     reset();
 }
 

@@ -1,6 +1,9 @@
 #pragma once
 
+#include "Game/Actor/AI/aiNPCThreatUtils.h"
+#include "Game/Actor/Action/actionMessageSenderHorseRideChase.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -11,8 +14,10 @@ public:
     ~NPCAvoid() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
     // static_param at offset 0x38
@@ -35,6 +40,14 @@ protected:
     sead::Vector3f* mTargetVel_d{};
     // dynamic_param at offset 0x80
     ksys::act::BaseProcLink* mTerrorEmitter_d{};
+
+    /* 0x088 */ ksys::Timer mAlertTimer;
+    /* 0x094 */ ksys::Timer mDiveTimer;
+    /* 0x0a0 */ ksys::Timer mReleaseCrouchTimer;
+    /* 0x0ac */ ksys::Timer mAvoidTimer;
+    /* 0x0b8 */ action::MessageSenderHorseRideChase::Data mHorseFollow;
+    /* 0x110 */ npc_threat::TrackedLinks mTrackedLinks;
 };
+KSYS_CHECK_SIZE_NX150(NPCAvoid, 0x1b0);
 
 }  // namespace uking::ai

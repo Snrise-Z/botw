@@ -30,8 +30,8 @@ class ElementWater : public chm::Element {
     SEAD_RTTI_OVERRIDE(ElementWater, chm::Element)
 public:
     struct Params {
-        f32 mParam20 = 1.0f;   // 0x00
-        f32 mParam24 = 10.0f;  // 0x04
+        f32 mRadius = 1.0f;    // 0x00
+        f32 mSpeed = 10.0f;    // 0x04
         f32 mParam28 = 30.0f;  // 0x08
         u8 mFlags = 1;         // 0x0c
     };
@@ -62,7 +62,7 @@ private:
     act::BaseProcHandle mProcHandle;                      // 0xb8
     act::InstParamPack mInstParams;                       // 0xc8
     u8 _1a0 = 0;                                          // 0x1a0
-    f32 _1a4 = 0.0f;                                      // 0x1a4
+    f32 mRadius = 0.0f;                                   // 0x1a4
     f32 _1a8 = 10.0f;                                     // 0x1a8
     f32 _1ac = 0.75f;                                     // 0x1ac
 };

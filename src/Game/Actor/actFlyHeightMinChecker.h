@@ -15,10 +15,15 @@ public:
     explicit FlyHeightMinChecker(ksys::act::ai::ActionBase* owner);
     virtual ~FlyHeightMinChecker();
 
+    bool loadParams();
+    void reset();
+    void leave();
+
 private:
     /* 0x08 */ const f32* mFlyHeightMin_s{};
     /* 0x10 */ ksys::act::ai::ActionBase* mOwner{};
-    /* 0x18 */ u8 _18[0x8];
+    /* 0x18 */ s32 mFramesUntilGroundCheck{};
+    /* 0x1c */ f32 mMinHeight = -100.0f;
 };
 KSYS_CHECK_SIZE_NX150(FlyHeightMinChecker, 0x20);
 

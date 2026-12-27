@@ -9,6 +9,7 @@ class OctarockConstraint : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(OctarockConstraint, ksys::act::ai::Behavior)
 public:
     explicit OctarockConstraint(const InitArg& arg);
+    ~OctarockConstraint() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Game/Actor/AI/aiNavMove.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +18,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToMove(const sead::Vector3f& pos) override;
+    void searchTargetPos() override;
+    void updateTarget() override;
+    void onMoveFinished() override;
+
     // static_param at offset 0x68
     const int* mLostTime_s{};
     // static_param at offset 0x70
@@ -40,6 +48,23 @@ protected:
     const float* mSearchWeaponTargetDist_s{};
     // dynamic_param at offset 0xc0
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    bool refreshTargetWeapon();
+    bool collectNearbyWeaponCandidates();
+    bool collectUsableWeaponCandidates();
+    void selectNearestCandidateWeapon();
+    void setSearchedWeapon(const ksys::act::BaseProcLink& link);
+    void changeToAngerChild();
+    void changeToWeaponFound();
+
+    /* 0xc8 */ f32 mLostTimer{};
+    /* 0xd0 */ ksys::act::BaseProcLink mSearchedWeaponLink;
+    /* 0xe0 */ sead::Vector3f mLastTargetPos{0.0f, 0.0f, 0.0f};
+    /* 0xf0 */ ksys::act::BaseProcLink mAngerTargetLink;
+    /* 0x100 */ sead::FixedObjList<ksys::act::AwarenessSource, 8> mWeaponCandidates;
+    /* 0x730 */ ksys::Timer mRepathTimer{0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(UnarmedEnemyNoiseTarget, 0x740);
 
 }  // namespace uking::ai

@@ -22,6 +22,9 @@ public:
     /// Returns the actor this bind is attached to if it is still valid, or null. (0x7100d3c5e0)
     Actor* getBoundActorMaybe(Actor* fallback);
 
+    /// Overrides the caller used for the link's access check, not the actor it resolves to.
+    void setAccessingProcOverride(BaseProc* proc) { mAccessingProcOverride = proc; }
+
 protected:
     virtual void update(sead::Matrix34f* mtx) {}
     virtual bool updateAfterWorldMatrix(Actor* actor) { return false; }
@@ -43,7 +46,7 @@ public:
     /* 0x18 */ bool mSyncPhysicsMtx = true;
 
 protected:
-    /* 0x20 */ void* _20 = nullptr;
+    /* 0x20 */ BaseProc* mAccessingProcOverride = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(ActorBind, 0x28);
 

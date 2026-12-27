@@ -1,6 +1,11 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -17,6 +22,9 @@ public:
 
 protected:
     void calc_() override;
+    virtual u32 getAttackType();
+    virtual void getTargetUpDir(sead::Vector3f* out) const;
+    virtual f32 getUpRotateSpeed() const;
 
     // static_param at offset 0x20
     const int* mTime_s{};
@@ -30,8 +38,15 @@ protected:
     const float* mThroughDist_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
-    // 0x50: runtime state used by the base class (not modelled yet)
-    u8 _50[0x88];
+
+    /* 0x50 */ act::IgnoreSmallHitDamageCallback mDamageCallback;
+    /* 0x78 */ sead::Matrix33f mRotation;
+    /* 0x9c */ ksys::Timer mAttackTimer{};
+    /* 0xa8 */ sead::Vector3f mStartPos;
+    /* 0xb4 */ f32 mAttackDistance{};
+    /* 0xb8 */ sead::Vector3f mAttackDir;
+    /* 0xc4 */ ksys::VFRValue mSpeed;
+    /* 0xd0 */ bool mWasElementEnabled{};
 };
 KSYS_CHECK_SIZE_NX150(LinearFlyAttackBase, 0xd8);
 

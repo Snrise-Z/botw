@@ -40,8 +40,13 @@ public:
     void update();
     void stop();
 
-    // 0x08
-    s32 _8 = 0;
+    enum class AnimationState : s32 {
+        Idle,
+        Started,
+        Stopping,
+    };
+
+    AnimationState mAnimationState = AnimationState::Idle;
     /// The request the unit is currently acting on.
     // 0x0c
     RequestState mRequestState = RequestState::None;
@@ -50,8 +55,12 @@ public:
     bool mIsRequestActive = false;
     // 0x14: the MagicWeatherType of the weather to summon.
     s32 mMagicWeatherType = 0;
-    // 0x18
-    u8 _18[0xd8 - 0x18];
+
+private:
+    s32 mMagicTargetIdx = 0;
+    sead::FixedSafeString<64> mStartASName;
+    sead::FixedSafeString<64> mStopASName;
+    ksys::act::Actor* mActor;
 };
 KSYS_CHECK_SIZE_NX150(WizzrobeMagicWeatherUnit, 0xd8);
 

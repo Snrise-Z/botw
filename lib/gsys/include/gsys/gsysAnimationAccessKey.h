@@ -11,12 +11,19 @@ template <typename T>
 class AnimationAccessKey {
 public:
     AnimationAccessKey() : mType(0), mIndex(0) {}
-    AnimationAccessKey(T type) : mType(static_cast<s16>(type)), mIndex(0) {}
+    AnimationAccessKey(T type, s16 index = 0) : mType(s16(type)), mIndex(index) {}
+
+    T getType() const { return static_cast<T>(mType); }
+    s16 getIndex() const { return mIndex; }
+
+    bool operator!=(const AnimationAccessKey& other) const {
+        return sead::BitUtil::bitCast<u32>(*this) != sead::BitUtil::bitCast<u32>(other);
+    }
 
     /// Marks the key as referring to no animation.
     void reset() {
-        mType = -1;
         mIndex = -1;
+        mType = -1;
     }
 
     bool isValid() const {

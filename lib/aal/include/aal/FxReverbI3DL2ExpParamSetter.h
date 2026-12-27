@@ -23,14 +23,30 @@ public:
     void save() override;
     void load() override;
 
-    void setRoom(s32 room, f32 value);
+    void setRoom(s32 room, f32 fade_time);
     void setRoomHf(s32 value);
     void setDecayTime(f32 value);
     void setReverb(s32 value);
-    void setEarlyReflectionFeedbackMaybe(f32 value);
+    void setEarlyReflectionFeedback(f32 value);
 
 private:
     friend class FxReverbI3DL2;
+
+    enum ModifiedBit {
+        Room,
+        RoomHf,
+        DecayTime,
+        DecayHfRatio,
+        Reflections,
+        ReflectionsDelay,
+        Reverb,
+        ReverbDelay,
+        Diffusion,
+        Density,
+        HfReference,
+        EarlyReflectionDelay,
+        EarlyReflectionFeedback,
+    };
 
     /// Room level in millibels.
     s32 mRoom;  // 0x0c
@@ -54,7 +70,8 @@ private:
     f32 mDensity;  // 0x30
     /// High frequency reference in Hz.
     f32 mHfReference;  // 0x34
-    f32 _38;           // 0x38
+    /// Fade time used when the room level changes.
+    f32 mRoomFadeTime;  // 0x38
     /// Early reflection delay in seconds.
     f32 mEarlyReflectionDelay;  // 0x3c
     /// Early reflection feedback.

@@ -1,4 +1,5 @@
 #include "KingSystem/Sound/Actor/Action/actionKillAllDemoSoundAction.h"
+#include "KingSystem/Sound/sndGroupControl.h"
 
 namespace ksys::snd {
 
@@ -8,6 +9,11 @@ KillAllDemoSoundAction::~KillAllDemoSoundAction() = default;
 
 bool KillAllDemoSoundAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool KillAllDemoSoundAction::oneShot_() {
+    stopAllDemoSound();
+    return true;
 }
 
 void KillAllDemoSoundAction::loadParams_() {}

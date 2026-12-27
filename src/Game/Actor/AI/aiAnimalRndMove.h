@@ -23,6 +23,8 @@ protected:
     /// implementation chooses one itself.
     virtual bool requestMoveInDir(const sead::Vector3f* dir);
     virtual bool hasPathToGoal();
+    bool isGoalOutsideHomeRadiusOrNearSelf() const;
+    bool isInNoEntryArea(const sead::Vector3f& pos) const;
 
     // static_param at offset 0x38
     const float* mSearchNextPathRadius_s{};
@@ -54,7 +56,7 @@ protected:
     // 0xa0
     s32 mSearchRetryCount{};
     // 0xa4
-    bool _a4{true};
+    bool mUseTerritory{true};
 };
 
 KSYS_CHECK_SIZE_NX150(AnimalRndMove, 0xa8);

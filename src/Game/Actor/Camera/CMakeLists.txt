@@ -16,8 +16,13 @@ target_sources(uking PRIVATE
   actCameraPackRequestArg.h
   actCameraPose.h
   actCameraSnapshotState.h
+  actCameraState.cpp
   actCameraState.h
+  actCameraTargetLink.cpp
   actCameraTargetLink.h
   actCameraTargetLinkMaybe.h
+  actEditCamera.cpp
   actEditCamera.h
+  actRationalCubicBezier.cpp
+  actRationalCubicBezier.h
 )

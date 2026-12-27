@@ -9,6 +9,7 @@ class OnAnimalSupportNrmCalcFrontRay : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(OnAnimalSupportNrmCalcFrontRay, ksys::act::ai::Behavior)
 public:
     explicit OnAnimalSupportNrmCalcFrontRay(const InitArg& arg);
+    ~OnAnimalSupportNrmCalcFrontRay() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

@@ -52,6 +52,7 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x3b8);
 
+    void setSpeed(f32 speed) { mSpeed = speed; }
     void forceUpdate();
     void forceFrame(f32 frame);
     void copyFrameTo(ModelAutoAnimation* dest) const;

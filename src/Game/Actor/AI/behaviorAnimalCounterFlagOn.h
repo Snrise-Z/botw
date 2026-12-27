@@ -9,6 +9,7 @@ class AnimalCounterFlagOn : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(AnimalCounterFlagOn, ksys::act::ai::Behavior)
 public:
     explicit AnimalCounterFlagOn(const InitArg& arg);
+    ~AnimalCounterFlagOn() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ bool* mAnimalEnableCounterFlag{};
 };
 KSYS_CHECK_SIZE_NX150(AnimalCounterFlagOn, 0x30);
 

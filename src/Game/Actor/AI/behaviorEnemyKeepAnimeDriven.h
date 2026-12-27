@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -9,6 +10,7 @@ class EnemyKeepAnimeDriven : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(EnemyKeepAnimeDriven, ksys::act::ai::Behavior)
 public:
     explicit EnemyKeepAnimeDriven(const InitArg& arg);
+    ~EnemyKeepAnimeDriven() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +19,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    sead::SafeString mTransBoneName;
+    bool mChangedBone = false;
 };
 KSYS_CHECK_SIZE_NX150(EnemyKeepAnimeDriven, 0x40);
 

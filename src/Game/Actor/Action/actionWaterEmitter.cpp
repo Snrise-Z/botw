@@ -66,8 +66,8 @@ void WaterEmitter::calc_() {
     arg.mActor = actor;
     arg.mPosition = calcEmitterWorldPos(*mOffset_s);
     arg.mDirection = dir;
-    arg.mParams.mParam20 = *mRadius_s;
-    arg.mParams.mParam24 = *mSpeed_s * 30.0f;
+    arg.mParams.mRadius = *mRadius_s;
+    arg.mParams.mSpeed = *mSpeed_s * 30.0f;
     // Select the water effect type with one of the effect type bits.
     switch (*mEffectType_s) {
     case 1:

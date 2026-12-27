@@ -2,21 +2,23 @@
 
 #include <basis/seadNew.h>
 
+#include "aal/GroupCallback.h"
 #include "aal/GroupDucker.h"
 #include "aal/GroupLimiter.h"
 
 namespace aal {
 
-// NON_MATCHING: the compiler emits the zeroing of _168/_170 after the zeroing of the four sound
-// counters, while the original emits it before them. The stores are independent and the rest of
-// the function is identical.
+GroupCallback::~GroupCallback() = default;
+
+void GroupCallback::preCalc() {}
+
+void GroupCallback::postCalc() {}
+
 Group::Group()
-    : sead::TTreeNode<Group*>(this), mInitialized(false), mDucker(nullptr), _98(0),
+    : sead::TTreeNode<Group*>(this), mInitialized(false), mDucker(nullptr), mCallback(nullptr),
       mComputedParam(nullptr), mParamBuffer(nullptr), mDuckingVolume(1.0f),
       mDuckingVolumeFloor(0.0f), mDuckingMode(DuckingMode::Min), mAttribute(0),
       mIsDefaultParamSet(true), mLimiter(nullptr), mNumSounds(0) {
-    _168 = 0;
-    _170 = 0;
     mActiveSoundNum = 0;
     mChannelNum = 0;
     mVirtualizedSoundNum = 0;

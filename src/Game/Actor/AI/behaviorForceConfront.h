@@ -9,6 +9,7 @@ class ForceConfront : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(ForceConfront, ksys::act::ai::Behavior)
 public:
     explicit ForceConfront(const InitArg& arg);
+    ~ForceConfront() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

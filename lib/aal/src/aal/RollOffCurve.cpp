@@ -22,6 +22,7 @@
 #include "aal/RollOffCurveStrategyExp.h"
 #include "aal/RollOffCurveStrategyInv.h"
 #include "aal/RollOffCurveStrategyLinear.h"
+#include "aal/RollOffCurveXmlReader.h"
 #include "aal/RollOffCurveXmlWriter.h"
 #include "aal/System.h"
 #include "aal/SystemAccessor.h"
@@ -159,16 +160,9 @@ void RollOffCurve::setupFromResourceReader(const RollOffCurveReader& reader, sea
     setRefDistance(reader.getRefDistance());
     setMaxDistance(reader.getMaxDistance());
     setRollOffFactor(reader.getRollOffFactor());
-
-    const f32 start = reader.getStartValue();
-    if (start >= 0.0f && start <= 1.0f)
-        mStartValue = start;
-
+    setStartValue_(reader.getStartValue());
     mIncreaseMode = reader.isIncreaseMode();
-
-    const f32 culling = reader.getCullingStartDistance();
-    if (culling >= 0.0f)
-        mCullingStartDistance = culling;
+    setCullingStartDistance_(reader.getCullingStartDistance());
 }
 
 void RollOffCurve::draw3DGraph(sead::DrawContext* context, const sead::Camera& camera,
@@ -385,6 +379,38 @@ void RollOffCurve::saveToXmlDocument(bool flag) {
     writer.saveToHostFile(getObjName(), heap, flag);
 
     heap->destroy();
+}
+
+void RollOffCurve::loadFromXmlDocument(const sead::SafeString& path) {
+    sead::Heap* heap =
+        sead::ExpHeap::create(0x100000, "rolloff_curve_reader", System::instance()->getHeap(), 8,
+                              sead::Heap::cHeapDirection_Reverse, false);
+
+    {
+        RollOffCurveXmlReader reader(getObjName(), path, heap);
+        if (reader.isLoaded()) {
+            // Unlike initial resource setup, reloading updates the parameters before replacing
+            // the current strategy.
+            setRefDistance(reader.getRefDistance());
+            setMaxDistance(reader.getMaxDistance());
+            setRollOffFactor(reader.getRollOffFactor());
+            setStartValue_(reader.getStartValue());
+            mIncreaseMode = reader.isIncreaseMode();
+            setCullingStartDistance_(reader.getCullingStartDistance());
+
+            if (mStrategy != nullptr) {
+                delete mStrategy;
+                mStrategy = nullptr;
+            }
+            createAndSetStrategy(reader.getRollOffModel(), System::instance()->getHeap());
+        }
+    }
+
+    heap->destroy();
+}
+
+f32 RollOffCurve::getCullingStartDistance() const {
+    return mCullingStartDistance;
 }
 
 }  // namespace aal

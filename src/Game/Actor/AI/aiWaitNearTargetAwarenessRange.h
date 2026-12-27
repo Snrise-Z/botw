@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -16,6 +18,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    f32 getSensorRangeOffsetByType() const;
+    f32 getTargetDistanceXZ() const;
+    void changeWithTargetPos(const char* child);
+    void requestPath(bool only_if_needed);
+
     // static_param at offset 0x38
     const int* mAddAwarenessRangeType_s{};
     // static_param at offset 0x40
@@ -28,6 +38,9 @@ protected:
     const bool* mUseNavMeshRequest_s{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
+
+    /* 0x68 */ ksys::Timer mRepathTimer;
 };
+KSYS_CHECK_SIZE_NX150(WaitNearTargetAwarenessRange, 0x78);
 
 }  // namespace uking::ai

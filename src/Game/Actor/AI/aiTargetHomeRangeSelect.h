@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    f32 getDistance() override;
 };
 
 }  // namespace uking::ai

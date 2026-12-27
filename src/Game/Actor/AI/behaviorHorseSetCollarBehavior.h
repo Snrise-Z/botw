@@ -9,6 +9,7 @@ class HorseSetCollarBehavior : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(HorseSetCollarBehavior, ksys::act::ai::Behavior)
 public:
     explicit HorseSetCollarBehavior(const InitArg& arg);
+    ~HorseSetCollarBehavior() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    const s32* mHorseShoeFrame{};
 };
 KSYS_CHECK_SIZE_NX150(HorseSetCollarBehavior, 0x30);
 

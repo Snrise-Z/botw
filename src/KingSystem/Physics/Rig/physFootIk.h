@@ -25,6 +25,8 @@ private:
     u8 _34[0xdc - 0x34];          // 0x34
 };
 
+void destroyFootIk(FootIk* foot);
+
 /// Computes the direction the tip of a foot should point in.
 // 0x0000007100f72900
 void calcTipDirection(FootIk* foot, sead::Vector3f* out, const sead::Vector3f& dir);

@@ -8,7 +8,9 @@
 #include <xlink2/xlink2Util.h>
 
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Sound/sndSound.h"
+#include "KingSystem/Terrain/teraSystem.h"
 #include "aal/Handle.h"
 #include "aal/Shape.h"
 #include "aal/ShapeSegment.h"
@@ -74,6 +76,23 @@ void SandfallWithSound::loadParams_() {}
 void SandfallWithSound::calc_() {
     updateSoundPosOnTerrain();
     updateSandfallAndBasinSounds();
+}
+
+void SandfallWithSound::updateSoundPosOnTerrain() {
+    if (!mShape)
+        return;
+    auto* placement = ksys::map::PlacementMgr::instance();
+    if (!placement || !placement->mTeraSystem || !mActor)
+        return;
+
+    const auto position = mActor->getMtx().getTranslation();
+    const sead::Vector2f xz{position.x, position.z};
+    // A failed sample still places the basin at Y = 0.
+    f32 height = 0.0f;
+    ksys::tera::queryTerrainHeight(&height, xz, placement->mTeraSystem, 0xffffffff, 0);
+    mPos.set(position.x, height, position.z);
+    mShape->setPosition(position);
+    mShape->setVector(mPos - position);
 }
 
 void SandfallWithSound::updateSandfallAndBasinSounds() {

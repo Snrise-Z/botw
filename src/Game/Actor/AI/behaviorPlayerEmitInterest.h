@@ -9,6 +9,7 @@ class PlayerEmitInterest : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(PlayerEmitInterest, ksys::act::ai::Behavior)
 public:
     explicit PlayerEmitInterest(const InitArg& arg);
+    ~PlayerEmitInterest() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x28 */ const s32* mLevelBase{};
+    /* 0x30 */ const s32* mLevelNaked{};
+    /* 0x38 */ const bool* mIsTargetNPC{};
 };
 KSYS_CHECK_SIZE_NX150(PlayerEmitInterest, 0x40);
 

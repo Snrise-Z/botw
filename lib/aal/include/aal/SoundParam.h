@@ -43,16 +43,16 @@ public:
 private:
     friend class SoundSource;
 
-    f32 mVolume;        // 0x08
-    f32 mDeviceVolume;  // 0x0c
-    f32 mBusVolume[4];  // 0x10
-    f32 mPitch;         // 0x20
-    f32 mLfe;           // 0x24
-    f32 mLpf;           // 0x28
-    s32 mBiquadType;    // 0x2c
-    f32 mBiquadValue;   // 0x30
-    u32 mAngleIdx;      // 0x34
-    f32 mSpread;        // 0x38
+    f32 mVolume;                            // 0x08
+    f32 mDeviceVolume[DeviceType::size()];  // 0x0c
+    f32 mBusVolume[BusType::size()];        // 0x10
+    f32 mPitch;                             // 0x20
+    f32 mLfe;                               // 0x24
+    f32 mLpf;                               // 0x28
+    s32 mBiquadType;                        // 0x2c
+    f32 mBiquadValue;                       // 0x30
+    u32 mAngleIdx;                          // 0x34
+    f32 mSpread;                            // 0x38
 };
 static_assert(sizeof(SoundParam) == 0x40, "aal::SoundParam size mismatch");
 

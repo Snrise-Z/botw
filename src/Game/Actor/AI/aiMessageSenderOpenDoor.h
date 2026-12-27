@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Game/Actor/System/actLockedProcLink.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
@@ -16,13 +16,18 @@ public:
     ~MessageSenderOpenDoor() override;
 
     void* getUserData() override;
+    void setRequester(ksys::act::Actor* actor) {
+        mRequester.mLock.lock();
+        mRequester.mLink.acquire(actor, false);
+        mRequester.mLock.unlock();
+    }
 
 private:
     static constexpr u32 cMessageType = 0x08000009;
 
-    /// Payload: the link to the door actor.
-    /* 0x18 */ ksys::act::BaseProcLink mDoorLink;
+    /// The door is the recipient; the payload identifies the actor asking it to open.
+    /* 0x18 */ act::LockedProcLink mRequester;
 };
-KSYS_CHECK_SIZE_NX150(MessageSenderOpenDoor, 0x28);
+KSYS_CHECK_SIZE_NX150(MessageSenderOpenDoor, 0x30);
 
 }  // namespace uking::ai

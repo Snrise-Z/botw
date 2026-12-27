@@ -21,9 +21,9 @@ public:
 protected:
     void calc_() override;
 
-    virtual void calcFollowPos(sead::Vector3f* out, const sead::Vector3f& a,
-                               const sead::Vector3f& b, const sead::Vector3f& c,
-                               const sead::Vector3f& d);
+    virtual void calcFollowPos(sead::Vector3f* out, const sead::Vector3f& self_pos,
+                               const sead::Vector3f& target_pos, const sead::Vector3f& target_vel,
+                               const sead::Vector3f& self_dir);
     virtual f32 updateFollowState();
     virtual bool shouldStopOnChildEnd();
     virtual bool shouldPassTargetPos();
@@ -69,14 +69,16 @@ protected:
     ksys::act::BaseProcLink* mTargetActor_d{};
 
 private:
-    /// Bits set by enter_ from the horse's owner and rider state.
     enum class Flag : u8 {
-        IsOwned = 1 << 1,
-        IsRiddenByTarget = 1 << 2,
+        StopOnLeave = 1 << 0,
+        EnabledIgnorePlayer = 1 << 1,
+        FollowingLeader = 1 << 2,
     };
 
-    // 0xc8: throttles how often the target position is updated.
-    ksys::Timer mUpdateTargetPosTimer;
+    f32 mUpdateTargetPosTimer{};
+    /// Negative until the conditions for ending the follow have been met.
+    f32 mSuccessEndTimer{};
+    f32 mPrevDistanceSq{};
     // 0xd4: index of the entry this AI added to the nav mesh target list, or -1.
     s32 mNavMeshTargetIdx = -1;
     // 0xd8: entry used to request a movement slot from the wild horse manager.

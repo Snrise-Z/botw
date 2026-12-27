@@ -21,6 +21,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual void getTurnTargetPos(sead::Vector3f* pos);
 
     // static_param at offset 0x60
     const float* mPosReduceRatio_s{};
@@ -31,7 +32,10 @@ protected:
     // 0x78
     sead::Matrix33f mRotationMtx;
     // 0x9c
-    ksys::VFRValue _9c;
+    ksys::VFRValue mRotSpeed;
+
+private:
+    void updateVelocityAndRotation();
 };
 KSYS_CHECK_SIZE_NX150(SwimRotateBase, 0xa8);
 

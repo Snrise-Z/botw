@@ -85,6 +85,12 @@ bool raycastEntityGroundWithYOffsetActorGroup(const sead::Vector3f& start,
                                               sead::Vector3f* hit_normal, void* hit_info,
                                               f32 y_offset);
 
+/// Casts against ground and objects after applying the same Y offset to both endpoints.
+bool raycastEntityGroundAndObjectWithYOffset(const sead::Vector3f& start, const sead::Vector3f& end,
+                                             s32 type, sead::Vector3f* hit_pos,
+                                             sead::Vector3f* hit_normal, void* hit_info,
+                                             f32 y_offset);
+
 /// Casts a ray from @a start to @a end against the ground, object and rope layers, after adding
 /// @a y_offset to the Y coordinate of both positions. Writes the hit position and hit normal, and
 /// optionally some hit information, to the output pointers. Returns whether the ray hit.

@@ -2,6 +2,9 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/MathUtil.h"
 
 namespace uking::ai {
@@ -26,7 +29,8 @@ EnemyEscapeMove::EnemyEscapeMove(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 EnemyEscapeMove::~EnemyEscapeMove() = default;
 
 bool EnemyEscapeMove::init_(sead::Heap* heap) {
-    return ksys::act::ai::Ai::init_(heap);
+    requestEnemyNavSearchControl(mActor);
+    return true;
 }
 
 void EnemyEscapeMove::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -37,7 +41,34 @@ void EnemyEscapeMove::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
-void EnemyEscapeMove::loadParams_() {}
+void EnemyEscapeMove::loadParams_() {
+    if (mActor->getParam()) {
+        getDynamicParam(&mTargetPos_d, "TargetPos");
+        getStaticParam(&mBehindCheckDist_s, "BehindCheckDist");
+    }
+}
+
+// NON_MATCHING: Clang prepares the null hit position and the second -1.0f argument of the
+// nav-mesh query in the opposite order.
+bool EnemyEscapeMove::isEscapePosReachable(sead::Vector3f* out) const {
+    auto* actor = mActor;
+    sead::Vector3f forward;
+    actor->getMtx().getBase(forward, 2);
+    forward.normalize();
+
+    sead::Vector3f pos;
+    actor->getMtx().getTranslation(pos);
+    auto away = pos - *mTargetPos_d;
+    away.y = 0.0f;
+    away.normalize();
+    if (forward.dot(away) < sead::Mathf::cos(sead::Mathf::deg2rad(60.0f)))
+        return false;
+
+    *out = pos;
+    *out += forward * *mBehindCheckDist_s;
+    return uking::act::checkNavMeshLineOfSightFromActorToPosMaybe(-1.0f, -1.0f, actor, *out,
+                                                                  nullptr, -1);
+}
 
 // NON_MATCHING: pure codegen difference. The original spills two more intermediate values to the
 // stack (the escape direction's y component and one vertex direction's z component) and therefore

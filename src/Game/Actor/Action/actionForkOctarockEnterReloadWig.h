@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionConnectIgniteActorASController.h"
 #include "Game/Actor/Action/actionFork.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -21,6 +22,9 @@ protected:
 
     // aitree_variable at offset 0x30
     void* mOctarockFormChangeUnit_a{};
+    /* 0x38 */ bool mIsHideStateUpdated{};
+    /* 0x40 */ ConnectIgniteActorASController mController;
 };
+KSYS_CHECK_SIZE_NX150(ForkOctarockEnterReloadWig, 0x80);
 
 }  // namespace uking::action

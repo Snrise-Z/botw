@@ -42,4 +42,5 @@ target_sources(uking PRIVATE
   mapRail.h
   mapRailMover.cpp
   mapRailMover.h
+  mapRouteRailMover.h
 )

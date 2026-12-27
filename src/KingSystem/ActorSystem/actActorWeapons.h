@@ -77,6 +77,13 @@ public:
     /// passes false or null.
     bool dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
 
+    /// Drops each equipped weapon and resets its link (0x7100efc3d4).
+    bool dropAllWeapons(const sead::Vector3f* pos, bool spins, bool from_hand, void* drop_params,
+                        bool flag);
+
+    /// Forwards an event join request to the equipped weapons (0x7100efd458).
+    void forwardEventJoinRequest(void* request);
+
     /// Resets any weapon link in this actor's weapon list that points to `actor`.
     void resetBaseProcLinkForActor(Actor* actor);
 

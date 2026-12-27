@@ -20,6 +20,10 @@ protected:
 
     // aitree_variable at offset 0x20
     void* mSimpleDialogUnit_a{};
+
+    // Address of the AI tree pointer slot, retained only on successful acquisition.
+    void** mAcquiredDialogSlot = nullptr;
 };
+KSYS_CHECK_SIZE_NX150(ForkBasicMessageDialogCtrl, 0x30);
 
 }  // namespace uking::action

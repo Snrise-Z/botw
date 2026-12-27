@@ -1,5 +1,6 @@
 #pragma once
 
+#include "KingSystem/ActorSystem/Awareness/actAwarenessHearingSensorParam.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -17,7 +18,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x30];
+    /* 0x28 */ const f32* mNoticeRatio{};
+    /* 0x30 */ const f32* mWarnRatio{};
+    /* 0x38 */ ksys::act::AwarenessHearingSensorParam mOriginalParam;
 };
 KSYS_CHECK_SIZE_NX150(AwnHearingParamChange, 0x58);
 

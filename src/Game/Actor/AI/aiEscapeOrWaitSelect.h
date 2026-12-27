@@ -15,7 +15,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
+private:
+    bool findEscapePos(sead::Vector3f* out) const;
+
     // static_param at offset 0x38
     const float* mEscapeRange_s{};
     // static_param at offset 0x40

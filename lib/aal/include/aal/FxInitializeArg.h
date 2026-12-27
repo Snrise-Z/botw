@@ -14,7 +14,8 @@ public:
     virtual ~FxInitializeArg() = default;
     virtual void save();
 
-    f32 mValue;  // 0x08
+    /// Maximum delay in seconds, used to size the first delay line.
+    f32 mMaxDelay;  // 0x08
 };
 static_assert(sizeof(FxInitializeArg) == 0x10, "aal::FxInitializeArg size mismatch");
 

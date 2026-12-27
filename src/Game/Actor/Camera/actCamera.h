@@ -16,6 +16,7 @@ class CameraAccessor;
 
 /// The camera actor. Only the parts used by the camera AI/action code are modelled so far.
 class Camera : public ksys::act::Actor {
+    SEAD_RTTI_OVERRIDE(Camera, ksys::act::Actor)
 public:
     CameraSnapshotState& getSnapshotState() { return mSnapshotState; }
     const CameraSnapshotState& getSnapshotState() const { return mSnapshotState; }

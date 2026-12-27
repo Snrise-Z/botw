@@ -4,11 +4,15 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <random/seadGlobalRandom.h>
 
+#include "Game/Actor/AI/aiIsEnemyOrAwarenessSearchTargetFilter.h"
 #include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actWeapon.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
@@ -147,6 +151,53 @@ KSYS_ALWAYS_INLINE inline void WizzrobeCombat::requestCreateSummonActor() {
         mSummonActorInfos[chosen].mName.cstr(),
         ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mSummonHandle, nullptr, nullptr,
         1);
+}
+
+bool WizzrobeCombat::hasMissingNumberedPartActor() const {
+    auto* enemy = sead::DynamicCast<act::Enemy>(mActor);
+    if (!enemy)
+        return false;
+
+    sead::FixedSafeString<64> name;
+    for (s32 i = 0; i < *mSummonBufferSize_s; ++i) {
+        name.format("%s_%d", mSummonBufferKey_s.cstr(), i);
+        if (!ksys::act::getActorPartsActor(enemy->getPartsActorList(), name).hasProc())
+            return true;
+    }
+    return false;
+}
+
+// NON_MATCHING: the compiler materializes the first name's contribution to the count as a boolean
+// and shares the filter cleanup between the found and exhausted paths.
+bool WizzrobeCombat::isSummonActorNearby() const {
+    auto* awareness = mActor->getAwareness();
+    if (!awareness)
+        return false;
+
+    s32 count = 0;
+    for (const auto& info : mSummonActorInfos) {
+        if (info.mName.isEmpty())
+            break;
+        ++count;
+    }
+
+    const auto pos = mActor->getMtx().getTranslation();
+    IsEnemyOrAwarenessSearchTargetFilter filter;
+    while (auto* source = awareness->getSourcePool().getNextSource(&filter)) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (!ksys::act::acquireActor(&source->getTargetLink(), &accessor) ||
+            !accessor.isStateCalc())
+            continue;
+
+        const auto diff = pos - accessor.getActorMtx().getTranslation();
+        if (diff.x * diff.x + diff.z * diff.z < 50.0f * 50.0f) {
+            for (s32 i = 0; i < count; ++i) {
+                if (mSummonActorInfos[i].mName == accessor.getName())
+                    return true;
+            }
+        }
+    }
+    return false;
 }
 
 bool WizzrobeCombat::checkNearTargetWithRandomRoll() {

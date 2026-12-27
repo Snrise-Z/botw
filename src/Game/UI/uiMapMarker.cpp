@@ -1,5 +1,6 @@
 #include "Game/UI/uiMapMarker.h"
 
+#include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
 
 #include "Game/UI/uiAppMapIconPart.h"
@@ -7,6 +8,8 @@
 #include "Game/UI/uiMapIconEntry.h"
 #include "Game/UI/uiMapMarkerDungeon.h"
 #include "Game/UI/uiMapMarkerHeroDungeon.h"
+#include "Game/UI/uiMapMarkerMapPin.h"
+#include "Game/UI/uiMapMarkerMapStamp.h"
 #include "Game/UI/uiMapMarkerRemains.h"
 #include "Game/UI/uiMapMarkerStartPoint.h"
 #include "Game/UI/uiMapMarkerWithLocation.h"
@@ -14,6 +17,7 @@
 #include "Game/UI/uiScreenAppMap.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
@@ -196,6 +200,22 @@ void MapMarker::updateFocusInMapRect() {
     }
 }
 
+// NON_MATCHING: the inlined rectangle test groups the two Z comparisons before loading
+// the focus callback, instead of branching to a separate upper-bound test.
+void MapMarkerMapStamp::updateFocusInMapRect() {
+    MapMarker::updateFocusInMapRect();
+    if (sIsMapDemoType0)
+        setFocused(false);
+}
+
+// NON_MATCHING: as for stamps, the compiler groups the two Z comparisons before loading
+// the focus callback instead of branching to a separate upper-bound test.
+void MapMarkerMapPin::updateFocusInMapRect() {
+    MapMarker::updateFocusInMapRect();
+    if (sIsMapDemoType0)
+        setFocused(false);
+}
+
 // NON_MATCHING: same logic; the active map part is reached through a different base address and the
 // screen position comparison branches are laid out in a different order.
 void MapMarker::updateScreenPos() {
@@ -271,6 +291,23 @@ void MapMarker::detachIconEntry() {
     mScale = -1.0f;
     mIconEntry = nullptr;
     mParent = nullptr;
+}
+
+void MapMarkerWithLocation::setIconEntry(MapIconEntry* entry) {
+    if (entry) {
+        entry->mOwnerMarker = this;
+    } else if (mLocationIconEntry) {
+        mLocationIconEntry->mOwnerMarker = nullptr;
+        mLocationIconEntry->detachFromParent();
+    }
+    mLocationIconEntry = entry;
+}
+
+// NON_MATCHING: the inlined base detach keeps the primary entry's address in a register
+// and loads the location entry after clearing the primary entry and animator.
+void MapMarkerWithLocation::detachIconEntry() {
+    MapMarker::detachIconEntry();
+    setIconEntry(nullptr);
 }
 
 bool MapMarker::isVillageIcon() const {
@@ -400,6 +437,84 @@ void MapMarker::setVisibleFlag(bool visible) {
     if (auto* node = mgr->findChangedMarker(this))
         mgr->mChangedMarkers.erase(node);
     mgr->mChangedMarkers.emplaceBack(this);
+}
+
+// Icon kind and type for each marker kind, also used by MapAppDataMgr::initMapMarkerCounts.
+static const s32 sMarkerIconKinds[][2] = {
+    {0x0, 0x0},   {0x1, 0x1},   {0x2, 0x2},   {0x3, 0x3},   {0x4, 0x4},   {0x5, 0x5},
+    {0x6, 0x6},   {0x7, 0x7},   {0x7, 0x8},   {0x7, 0x9},   {0x7, 0xa},   {0x8, 0xb},
+    {0x8, 0xc},   {0x8, 0xd},   {0x8, 0xe},   {0x8, 0xf},   {0x9, 0x10},  {0xb, 0x12},
+    {0xc, 0x13},  {0xd, 0x14},  {0xe, 0x15},  {0xf, 0x16},  {0x10, 0x17}, {0x11, 0x18},
+    {0x12, 0x19}, {0x13, 0x1a}, {0x14, 0x1b}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c},
+    {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c}, {0x15, 0x1c},
+    {0x15, 0x1c}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d}, {0x16, 0x1d},
+    {0x17, 0x1e}, {0xa, 0x11},  {0x18, 0x1f}, {0x19, 0x21},
+};
+
+// NON_MATCHING: setKind compares the kind in a register instead of spilling it to the
+// stack, so the stack frame is smaller.
+void MapMarkerWithLocation::setData(MapMarkerData* data) {
+    setKind(data->mKind);
+    mIconKind = sMarkerIconKinds[sead::Mathi::clamp(data->mKind, 0, 0x2d)][0];
+    mIconType = sMarkerIconKinds[sead::Mathi::clamp(data->mKind, 0, 0x2d)][1];
+    setPos(data->mPos);
+    mFlags = data->mMessageKey ? (mFlags | 0x800) : (mFlags & ~0x800u);
+    mData = data;
+}
+
+void MapMarkerWithLocation::resolveFlagHandles() {
+    auto* data = mData;
+    if (data && data->mFlagName && data->mFlagName[0] != '\0')
+        data->mFlagHandle = ksys::gdt::Manager::instance()->getS32Handle(data->mFlagName);
+}
+
+void MapMarkerWithLocation::resetState() {
+    initFlagStates();
+    MapMarker::resetState();
+}
+
+void MapMarkerWithLocation::refreshVisibilityOnFlagChange() {
+    updateFlagStates();
+    MapMarker::refreshVisibilityOnFlagChange();
+}
+
+void MapMarkerWithLocation::clearStateFlags() {
+    MapMarker::clearStateFlags();
+    mFlags &= ~0x10000u;
+}
+
+void MapMarkerWithLocation::updateVisibility() {
+    if (!mData)
+        return;
+
+    mAreaVisibility = mData->mVisibility;
+    mFlags = mAreaVisibility > 0 ? (mFlags | 0x8000) : (mFlags & ~0x8000u);
+    setVisible((mFlags >> 15) & 1);
+    MapMarkerWithLocation::updateVisibilityOnFlagChange();
+}
+
+void MapMarkerWithLocation::initFlagStates() {
+    mFlags &= ~0x10000u;
+    MapMarkerWithLocation::updateVisibility();
+}
+
+// NON_MATCHING: the compiler selects the old or updated visibility bit conditionally
+// and stores the flags once instead of branching on the change bit after the first store.
+void MapMarkerWithLocation::updateFlagStates() {
+    if (!mData ||
+        !ksys::gdt::Manager::instance()->getParam().get().getBuffer()->hasCopiedS32Flags())
+        return;
+
+    const s32 visibility = mData->mVisibility;
+    const bool changed = (visibility > 0) != ((mFlags >> 15) & 1);
+    mAreaVisibility = visibility;
+    mFlags = changed ? (mFlags | 0x10000) : (mFlags & ~0x10000u);
+    if (mFlags & 0x10000)
+        mFlags = visibility > 0 ? (mFlags | 0x8000) : (mFlags & ~0x8000u);
+}
+
+void MapMarkerWithLocation::updateVisibilityOnFlagChange() {
+    mFlags = (mFlags & 0x8000) ? (mFlags | 0x80) : (mFlags & ~0x80u);
 }
 
 // clang-format off

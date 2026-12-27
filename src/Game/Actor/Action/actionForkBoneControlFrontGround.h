@@ -17,6 +17,7 @@ public:
 
 protected:
     void calc_() override;
+    void getGroundPosBelowTargetOffset(sead::Vector3f* pos, f32 length);
 
     // static_param at offset 0x20
     const sead::Vector3f* mTargetOffset_s{};

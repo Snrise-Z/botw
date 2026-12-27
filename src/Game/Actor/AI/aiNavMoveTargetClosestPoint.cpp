@@ -11,4 +11,9 @@ void NavMoveTargetClosestPoint::loadParams_() {
     getStaticParam(&mSearchRadius_s, "SearchRadius");
 }
 
+bool NavMoveTargetClosestPoint::getApproachDist(f32* distance) {
+    *distance = *mSearchRadius_s;
+    return true;
+}
+
 }  // namespace uking::ai

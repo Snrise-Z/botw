@@ -18,6 +18,7 @@ class ModelScene;
 ///
 /// Only the parts needed by the decompiled gsys::ModelDrawObj code are modelled so far.
 class ModelDynamicEnvInfo : public sead::hostio::Node {
+    friend class ModelNW;
     friend class ModelUnitDrawArray;
 
 public:

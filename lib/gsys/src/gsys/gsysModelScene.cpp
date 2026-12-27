@@ -9,7 +9,9 @@
 #include <mc/seadCoreInfo.h>
 #include <mc/seadWorkerMgr.h>
 #include <pfx/aglpfxHDRCompose.h>
+#include <postfx/aglBloom.h>
 #include <prim/seadMemUtil.h>
+#include <prim/seadScopedLock.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglLightMapMgr.h"
@@ -18,6 +20,7 @@
 #include "gsys/gsysApplicationPackage.h"
 #include "gsys/gsysGBuffer.h"
 #include "gsys/gsysGPUStressAnalyzer.h"
+#include "gsys/gsysModelCubeMapDrawer.h"
 #include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelRenderCache.h"
 #include "gsys/gsysModelSceneConfig.h"
@@ -108,6 +111,68 @@ void ModelScene::Job::invoke() {
     }
 }
 
+void ModelScene::planerReflectionCallback(
+    const agl::lght::PlanarReflection::CallbackArg& arg) const {
+    const auto& context = mViews[arg.mViewIndex];
+    context.drawQueue(arg.mDrawContext, "Model(Reflection/Opa+AlphaMask)",
+                      ModelSceneContext::QueueType::Opa, sead::BitFlag<u32>(0x8000000), 0,
+                      ModelEnum::ShaderAssignType::Reflection,
+                      ModelSceneContext::ViewProjType::ViewProj, 0, 0xffff);
+    context.drawQueue(arg.mDrawContext, "Model(Reflection/Xlu)", ModelSceneContext::QueueType::Xlu,
+                      sead::BitFlag<u32>(0x8000000), 0, ModelEnum::ShaderAssignType::Reflection,
+                      ModelSceneContext::ViewProjType::ViewProj, 0, 0xffff);
+}
+
+// NON_MATCHING: the shared return for a nonzero view or a missing cube map drawer is laid out
+// before the drawer check instead of after the tail call to the cube map's shader context.
+void ModelScene::setEnvStruct(int view, int index, void* data, unsigned long size) {
+    mViews[view].mShaderContext->setEnvStruct(index, data, size);
+    if (view == 0 && mGI.mCubeMapDrawer)
+        mGI.mCubeMapDrawer->mRenderContext.mShaderContext->setEnvStruct(index, data, size);
+}
+
+s32 ModelScene::add_(Layer3D* layer) {
+    auto lock = sead::makeScopedLock(mLayerListCS);
+    int index = 0;
+    for (auto& view : mViews) {
+        if (view.mLayer == layer)
+            return index;
+        ++index;
+    }
+
+    index = 0;
+    for (auto& view : mViews) {
+        if (!view.mLayer) {
+            view.mLayer = layer;
+            return index;
+        }
+        ++index;
+    }
+    return -1;
+}
+
+void ModelScene::remove_(Layer3D* layer) {
+    auto lock = sead::makeScopedLock(mLayerListCS);
+    for (auto& view : mViews) {
+        if (view.mLayer == layer) {
+            view.mLayer = nullptr;
+            break;
+        }
+    }
+}
+
+bool ModelScene::isBoundLayer_() {
+    auto lock = sead::makeScopedLock(mLayerListCS);
+    for (const auto& view : mViews) {
+        const auto* layer = view.mLayer;
+        if (!layer || !layer->mDisplayMask)
+            continue;
+        if (!(layer->mRenderFlags & 0x20) || !layer->mOverlayTexture)
+            return true;
+    }
+    return (mStateFlags & 0x20) != 0;
+}
+
 bool ModelScene::isSnapshotMgrEnabled() const {
     return mOcclusionQueryDrawer != nullptr &&
            mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery);
@@ -119,6 +184,11 @@ void ModelScene::skipDraw() {
 
 void ModelScene::bindEnv_() {
     ModelMgr::instance()->rebindModelScene(this);
+}
+
+void ModelScene::calcModel_(sead::WorkerMgr* worker) {
+    calc(worker, 2, 1, 0);
+    mJobQueue.updateModel((mRenderFlags & 0xc0) != 0xc0, worker);
 }
 
 void ModelScene::calcModelUnit_(sead::WorkerMgr* worker) {
@@ -1139,6 +1209,40 @@ void ModelScene::calcParticleGroupInfo() {
 
 bool ModelScene::isForceZPrePassEnabled(s32 view) const {
     return mBuffer.isZPrePassEnabled(mViews[view]) && mConfig->isZPrePassSelectable();
+}
+
+// NON_MATCHING: the PFX callback's view address is computed with a wider multiply of the same
+// zero-extended view index and stride. The callback is loaded before selecting the view.
+void ModelScene::drawModelXluZPrePass(agl::DrawContext* draw_context, ModelSceneContext* context,
+                                      const agl::TextureData** bloom_depth) const {
+    const auto& pass = mJobQueue.mViewData[context->mRenderViewIndex].mXluZPrePass;
+    const sead::BitFlag<u32> mask(bloom_depth == nullptr ? 0x200000 : 0x20000000);
+    if (!mConfig->isFeatureEnabled(ModelSceneConfig::Feature::XluZPrePass) || !pass.isValid(mask))
+        return;
+
+    if (bloom_depth) {
+        if (mPassCallback) {
+            auto& view = mViews[context->mViewIndex];
+            mPassCallback->drawModelScenePfx(draw_context, 1, const_cast<ModelScene*>(this),
+                                             const_cast<ModelSceneContext*>(&view));
+        }
+        if (mConfig->isBloomCorrectDepth()) {
+            if ((mFeatureFlags & 1) && mPfx.isBloomEnabled(context->mViewIndex)) {
+                const auto* bloom = mPfx.mBloom;
+                if (bloom->isDepthEnabled(1) || bloom->isDepthEnabled(0) ||
+                    bloom->isDepthEnabled(2)) {
+                    auto& screen = mBuffer.mRenderBufferContext->getContext(context->mViewIndex);
+                    screen.mBufferData[0].enableHiZ(false);
+                }
+            }
+            *bloom_depth = nullptr;
+        }
+        if (pass.needsIndirectBuffer())
+            mBuffer.updateIndirectBuffer(draw_context, context, "UpdateIndirect(XluZPrePass)");
+    }
+
+    context->bindDefaultFrameBuffer(draw_context, false);
+    pass.draw(draw_context, *context, mask, true);
 }
 
 void ModelScene::releaseTexture_(agl::DrawContext* draw_context, s32 view) const {

@@ -4,7 +4,7 @@ namespace ksys::act {
 
 ActorBind::ActorBind() {
     mSyncPhysicsMtx = true;
-    _20 = nullptr;
+    mAccessingProcOverride = nullptr;
 }
 
 void ActorBind::resetKey(BaseProcLink*) {}

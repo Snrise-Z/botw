@@ -11,6 +11,8 @@ add_subdirectory(Query)
 add_subdirectory(System)
 
 target_sources(uking PRIVATE
+  actActorFrameCounter.cpp
+  actActorFrameCounter.h
   actActorLink.h
   actActorLinkEx.h
   actActorObserver.cpp
@@ -24,9 +26,13 @@ target_sources(uking PRIVATE
   actActorPoolEntry.h
   actActorTimer.cpp
   actActorTimer.h
+  actActorUnitList.cpp
   actActorUnitList.h
   actAnimalGearSpeed.h
   actAnimalGearSpeedRecord.h
+  actAnimalLegTurn.h
+  actAnimalSupportNormalCalculator.cpp
+  actAnimalSupportNormalCalculator.h
   actArmorBase.cpp
   actArmorBase.h
   actASEvents.cpp
@@ -38,14 +44,19 @@ target_sources(uking PRIVATE
   actBeamBase.cpp
   actBeamBase.h
   actBeamHelper.h
+  actBoneChainBoneHandle.cpp
+  actBoneChainBoneHandle.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
   actBoneLookAtTracker.h
   actBoneOffsetActorBind.cpp
   actBoneOffsetActorBind.h
+  actBonePairLink.cpp
+  actBonePairLink.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
+  actCameraActorHolder.cpp
   actCameraActorHolder.h
   actCarriedData.cpp
   actCarriedData.h
@@ -61,6 +72,8 @@ target_sources(uking PRIVATE
   actDragonBody.cpp
   actDragonBody.h
   actDragonBodySegment.h
+  actDragonBoneHandle.cpp
+  actDragonBoneHandle.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.cpp
@@ -76,6 +89,9 @@ target_sources(uking PRIVATE
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
+  actFootAndSpineRotationRideInfo.cpp
+  actFootAndSpineRotationRideInfo.h
+  actFootRotationRideInfo.cpp
   actFootRotationRideInfo.h
   actGanonBeast.h
   actGanonBeastGrudgeMarkMgr.h
@@ -90,12 +106,16 @@ target_sources(uking PRIVATE
   actGiantEnemy.cpp
   actGiantEnemy.h
   actGiantEnemyDamageCallback.h
+  actGiantEnemyFootIk.h
   actGiantEnemyIk.h
+  actGiantNecklaceBoneCalc.cpp
   actGiantNecklaceBoneCalc.h
   actGiantNecklaceUnit.cpp
   actGiantNecklaceUnit.h
   actGiantPartBoneUnit.h
   actGolemChemicalController.h
+  actGolemFootIk.h
+  actGolemFootIkSolver.h
   actGolemIk.h
   actGuardian.h
   actGuardianAimBeamState.cpp
@@ -108,12 +128,21 @@ target_sources(uking PRIVATE
   actHeroRelicBattleMessage.h
   actHorseRideInfo.cpp
   actHorseRideInfo.h
+  actIsNearbyEatItemOrRemoteBombFilter.cpp
+  actIsNearbyEatItemOrRemoteBombFilter.h
   actLastBoss.cpp
+  actLegIk.cpp
+  actLegIkBase.h
+  actLegIkPair.cpp
+  actLegIkPair.h
+  actLegIkPairBase.h
+  actLegIkPairWithExtraIk.h
   actLineBeam.cpp
   actLineBeam.h
   actLodNoCountTimer.h
   actLynelMoveParam.cpp
   actLynelMoveParam.h
+  actLynelMoveTurnLean.h
   actMapConst.cpp
   actMapConst.h
   actMapConstActive.cpp
@@ -145,6 +174,8 @@ target_sources(uking PRIVATE
   actOffsetActorBind.h
   actOnGroundContact.h
   actPartsVacuumHelper.h
+  actPhysBoneChainLegIk.cpp
+  actPhysBoneChainLegIk.h
   actPriestBossAttackSelector.cpp
   actPriestBossAttackSelector.h
   actRagdollHelper.h
@@ -155,6 +186,8 @@ target_sources(uking PRIVATE
   actRideableBase.cpp
   actRideableBase.h
   actRoot7.h
+  actSandworm.cpp
+  actSandworm.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actSiteBoss.cpp
@@ -165,8 +198,18 @@ target_sources(uking PRIVATE
   actSpeedTerrorEmitter.h
   actSwarm.cpp
   actSwarm.h
+  actSwarmBodyLink.h
+  actSwarmCirclingPlacement.h
+  actSwarmGridPlacement.h
+  actSwarmMainBodyAabbPlacement.h
+  actSwarmPlacement.h
+  actSwarmPlainUnit.h
+  actSwarmRing8Placement.h
+  actSwarmRingStackPlacement.h
   actSwarmUnitBase.cpp
   actSwarmUnitBase.h
+  actSwarmUnitBird.cpp
+  actSwarmUnitBird.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
   actUserEdgeActor.cpp
@@ -178,6 +221,7 @@ target_sources(uking PRIVATE
   actWeaponChemicalEnergy.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWizzrobeMagicWeatherUnit.cpp
   actWizzrobeMagicWeatherUnit.h
   actWolfLink.cpp
   actWolfLink.h

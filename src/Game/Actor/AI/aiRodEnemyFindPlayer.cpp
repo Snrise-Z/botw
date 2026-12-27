@@ -27,4 +27,8 @@ void RodEnemyFindPlayer::loadParams_() {
     getStaticParam(&mMagicAttackDir_s, "MagicAttackDir");
 }
 
+s32 RodEnemyFindPlayer::getWeaponIdx() const {
+    return *mRodWeaponIdx_s;
+}
+
 }  // namespace uking::ai

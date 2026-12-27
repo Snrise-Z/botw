@@ -26,4 +26,8 @@ void AnimalNoCheckMove::calc_() {
     AnimalMove::calc_();
 }
 
+bool AnimalNoCheckMove::isMoveDirClear(const sead::Vector3f& dir, f32 speed) {
+    return true;
+}
+
 }  // namespace uking::action

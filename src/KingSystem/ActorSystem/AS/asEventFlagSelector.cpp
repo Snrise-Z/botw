@@ -3,7 +3,7 @@
 namespace ksys::as {
 
 EventFlagSelector::EventFlagSelector(const InitArg& arg, s32 index, res::ASResource* resource)
-    : StringSelector() {}
+    : StringSelector(arg, index, resource) {}
 
 EventFlagSelector::~EventFlagSelector() {
     mEventFlags.freeBuffer();

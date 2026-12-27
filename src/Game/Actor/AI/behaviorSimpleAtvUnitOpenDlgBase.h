@@ -17,7 +17,7 @@ public:
     void leave() override;
     void loadParams() override;
 
-    virtual void startDialogTimer();
+    void startDialogTimer() override;
     virtual s32 getMessageCount();
     virtual s32 getMessageMask();
 

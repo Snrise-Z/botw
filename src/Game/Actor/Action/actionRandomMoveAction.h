@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadPtrArray.h>
+#include <new>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace ksys::phys {
@@ -37,6 +38,19 @@ protected:
     /// positions that were picked.
     struct TargetPosCandidateList {
         static constexpr s32 cMaxNumCandidates = 16;
+
+        /// calc_ links one free node for each slot before calling collectTargetPosCandidates.
+        void add(const sead::Vector3f& pos) {
+            if (mCandidates.isFull())
+                return;
+            auto* node = mFreeList;
+            if (node)
+                mFreeList = node->mNext;
+            // The link and position share storage. Activate the position only after popping the
+            // node.
+            new (&node->mPos) sead::Vector3f(pos);
+            mCandidates.pushBack(node);
+        }
 
         sead::PtrArray<TargetPosCandidate> mCandidates;  // 0x00
         TargetPosCandidate* mFreeList = nullptr;         // 0x10

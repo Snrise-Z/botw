@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToWanderFly();
+    bool hasWoodContact() const;
+
     // static_param at offset 0x38
     const float* mTerritoryRadius_s{};
     // static_param at offset 0x40
@@ -38,6 +43,10 @@ protected:
     const bool* mIsEnableOnLand_s{};
     // dynamic_param at offset 0x88
     sead::Vector3f* mTargetPos_d{};
+    /* 0x90 */ ksys::Timer mLandingCooldown;
+    /* 0x9c */ f32 mTerritoryRadius{};
+    /* 0xa0 */ bool mTurnAwayFromContact{};
 };
+KSYS_CHECK_SIZE_NX150(FlyInsectRoam, 0xa8);
 
 }  // namespace uking::ai

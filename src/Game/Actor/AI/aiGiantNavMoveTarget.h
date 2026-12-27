@@ -2,6 +2,11 @@
 
 #include <prim/seadDelegate.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
+
+namespace uking::act {
+class NavSearchControl;
+}
 
 namespace ksys::phys {
 class NavMeshCharacter;
@@ -27,7 +32,8 @@ protected:
     void updateGoalPos();
     void changeToGoStraight();
     void changeToLookAroundChild();
-    void tryChangeToMove();
+    bool tryChangeToMove();
+    f32 getReachDist() const;
 
     /// Delegate handed to the nav-mesh face search run by GiantNavMoveTarget::startMove.
     /// Accepts a face when it passes the character's nav-mesh face filter and, when asked to,
@@ -57,6 +63,9 @@ protected:
     const float* mFrontAngle_s{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
+    act::NavSearchControl* mSearchControl{};
+    ksys::Timer mRepathTimer;
 };
+KSYS_CHECK_SIZE_NX150(GiantNavMoveTarget, 0x90);
 
 }  // namespace uking::ai

@@ -5,4 +5,5 @@ target_sources(uking PRIVATE
   aiSignaledSpotBgmTrigger.h
   aiSpotBgmTrigger.cpp
   aiSpotBgmTrigger.h
+  aiSpotBgmTriggerParams.h
 )

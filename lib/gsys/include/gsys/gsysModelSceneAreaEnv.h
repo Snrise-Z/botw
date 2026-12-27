@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <container/seadObjArray.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -18,7 +19,8 @@ class ShaderProgram;
 
 namespace nn::g3d {
 class ResModel;
-}
+struct ResModelData;
+}  // namespace nn::g3d
 
 namespace sead {
 class Heap;
@@ -60,8 +62,8 @@ public:
     /// One shape hit of the per-core work lists used while sampling the environment.
     class ShapeHit {
     public:
-        f32 mDistance;    // 0x00
-        s32 mShapeIndex;  // 0x04
+        f32 mDistance = 0.0f;  // 0x00
+        s32 mShapeIndex = -1;  // 0x04
     };
     KSYS_CHECK_SIZE_NX150(ShapeHit, 0x08);
 
@@ -116,7 +118,7 @@ private:
     friend class ModelSceneEnv;
 
     ModelResource* mModelResource;       // 0x250
-    const nn::g3d::ResModel* mResModel;  // 0x258
+    const nn::g3d::ResModelData* mResModel;  // 0x258
     void* mOwnedBuffer;                  // 0x260: released when bit 0 of mFlags is set
     f32 mLineWidth;                      // 0x268
     u32 mFlags;                          // 0x26c
@@ -127,10 +129,8 @@ private:
     s32 mAreaEnvNum;                                     // 0x2f0
     s32 mAreaEnvSetNum;                                  // 0x2f4
     AreaEnv* mAreaEnv;                                   // 0x2f8
-    s32 mShapeEnvNum;                                    // 0x300
-    ShapeEnv* mShapeEnv;                                 // 0x308
-    s32 mShapeWorkListNum;                               // 0x310
-    ShapeWorkList* mShapeWorkList;                       // 0x318
+    sead::Buffer<ShapeEnv> mShapeEnv;                    // 0x300
+    mutable sead::Buffer<ShapeWorkList> mShapeWorkList;  // 0x310
     sead::FixedSafeString<260> mAreaEnvName;             // 0x320
     sead::FixedSafeString<260> mAreaEnvKeyName;          // 0x438
     bool mExposureEnable;                                // 0x550

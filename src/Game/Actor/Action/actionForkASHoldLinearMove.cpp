@@ -10,8 +10,8 @@ bool ForkASHoldLinearMove::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void ForkASHoldLinearMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void ForkASHoldLinearMove::enter_(ksys::act::ai::InlineParamPack*) {
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkASHoldLinearMove::leave_() {

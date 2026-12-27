@@ -24,6 +24,8 @@ class ActorEffects;
 
 namespace ksys::evt {
 
+class Event;
+
 /// Holds the ELink and SLink user instances and their resources for an event.
 class EventXlinkInfo {
 public:
@@ -42,9 +44,18 @@ public:
 
     /// Acquires the XLink effects of the event's process, or returns nullptr if there is none.
     xlink::ActorEffects* getXLink() const;
+    void joinEvent(Event* event);
+    void leaveEvent();
+
+    bool isSoundHidden(const sead::SafeString& actor_name, const sead::SafeString& key) const;
+    const sead::SafeString& getEffectActorName(s32 index) const;
+    const sead::SafeString& getEffectActorInstance(s32 index) const;
+    const sead::SafeString& getEffectActorKey(s32 index) const;
 
 private:
     bool createProc();
+    bool shouldHideElectricCannons(const sead::SafeString& event_name,
+                                   const sead::SafeString& entry_point) const;
 
     /* 0x08 */ act::BaseProcHandle mProcHandle;
     /* 0x18 */ act::BaseProcLink mProcLink;

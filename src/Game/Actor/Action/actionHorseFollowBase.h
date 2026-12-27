@@ -59,14 +59,11 @@ protected:
     // dynamic_param at offset 0xa8
     sead::Vector3f* mTargetPos_d{};
 
-    // 0xb0
-    s32 mState = -1;
-    // 0xb4
-    f32 mPrevDistance{};
-    // 0xb8
-    f32 mDistance{};
-    // 0xbc
-    u8 mStateFlags{};
+    s32 mNavMeshTargetIdx = -1;
+    f32 mSavedRadiusScale{};
+    f32 mWaitDistanceIncrease{};
+    u8 mTurnFlags{};
 };
+KSYS_CHECK_SIZE_NX150(HorseFollowBase, 0xc0);
 
 }  // namespace uking::action

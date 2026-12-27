@@ -1,13 +1,13 @@
 #pragma once
 
+#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
+
+#include "Game/Actor/actActorUtil.h"
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actCCAccessor.h"
-
-namespace ksys::phys {
-class CharacterController;
-}
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -40,6 +40,15 @@ public:
 protected:
     void calc_() override;
 
+    void alignToGround(ksys::phys::CharacterController* cc) {
+        act::getActorRotationMatrix(&mActorRotationMtx, mActor);
+        sead::Vector3f normal;
+        if (!cc->getGroundNormalMaybe(&normal))
+            normal = -cc->mGravityDir;
+        act::chaseMtx33YAxisVFR(&mActorRotationMtx, normal, 0.8f, sead::Mathf::pi() * 2, 0.0f);
+        act::setCharacterControllerRotationMatrix(&mActorRotationMtx, cc);
+    }
+
     // static_param at offset 0x20
     const float* mPosReduceRatio_s{};
     // static_param at offset 0x28
@@ -53,6 +62,10 @@ protected:
     /// Whether the actor was on the ground the last time it was checked.
     /* 0x64 */ bool mIsOnGround = false;
     /* 0x68 */ ksys::act::CCAccessor mCCAccessor;
+
+private:
+    void startFalling();
+    void land();
 };
 KSYS_CHECK_SIZE_NX150(FlyingCharacterFreeFallBase, 0x70);
 

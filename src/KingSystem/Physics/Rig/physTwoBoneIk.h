@@ -11,6 +11,11 @@ class TwoBoneIk {
 public:
     virtual ~TwoBoneIk();
 
+    /// Releases the auxiliary bone handles before deleting the solver.
+    void destroy();
+    void setWeight(f32 weight);
+    const sead::SafeString& getTipBoneName() const { return mKeyC.getName(); }
+
 private:
     gsys::Model* mModel{};  // 0x08
     /// Reference direction used to determine how the chain bends when solving the IK.

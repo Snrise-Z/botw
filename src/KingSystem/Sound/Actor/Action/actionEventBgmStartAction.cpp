@@ -1,5 +1,7 @@
 #include "KingSystem/Sound/Actor/Action/actionEventBgmStartAction.h"
 
+#include "KingSystem/Sound/sndBgmEntryList.h"
+
 namespace ksys::snd {
 
 EventBgmStartAction::EventBgmStartAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -12,6 +14,11 @@ bool EventBgmStartAction::init_(sead::Heap* heap) {
 
 void EventBgmStartAction::loadParams_() {
     getDynamicParam(&mBgmName_d, "BgmName");
+}
+
+bool EventBgmStartAction::oneShot_() {
+    getBgmEntryList()->start(mBgmName_d);
+    return true;
 }
 
 }  // namespace ksys::snd

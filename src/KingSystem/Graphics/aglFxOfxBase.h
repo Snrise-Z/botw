@@ -1,9 +1,15 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <effect/aglFxOcclusionRenderer.h>
+#include <gfx/seadColor.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
 #include "environment/aglEnvObj.h"
 #include "utility/aglParameter.h"
@@ -25,18 +31,34 @@ class PropertyEvent;
 namespace agl::fx {
 
 class OccludedEffectMgr;
-class OcclusionRenderer;
 
 /// Base class of the occluded effects (Ofx) managed by OccludedEffectMgr.
-///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the interface the decompiled callers need. The virtual functions are
-/// listed in the same order as the original so that virtual calls land on the right slots.
 class OfxBase : public agl::env::EnvObj {
 public:
+    SEAD_RTTI_BASE(OfxBase)
+
+    OfxBase();
+    ~OfxBase() override;
+
     struct CreateArg;
-    struct Context;
-    struct UpdateViewGPUArg;
+
+    /// Per-view projection data shared by the CPU and GPU updates.
+    struct UpdateViewGPUArg {
+        sead::Vector2f mScreenPosition;
+        sead::Vector2f mScreenEdgeRate;
+        f32 mDirectionAngle;
+        sead::Matrix34f mWorldMatrix;
+        sead::Matrix34f mModelViewMatrix;
+        sead::Matrix44f mModelViewProjectionMatrix;
+    };
+    KSYS_CHECK_SIZE_NX150(UpdateViewGPUArg, 0xb4);
+
+    struct Context {
+        UpdateViewGPUArg mUpdateViewGPUArg;
+        bool mVisible;
+        agl::cull::ViewFrustumCulling mCulling;
+    };
+    KSYS_CHECK_SIZE_NX150(Context, 0x2f0);
 
     /// Base class of the effect presets.
     class PresetBase : public agl::env::EnvObj {
@@ -50,7 +72,13 @@ public:
 
         SEAD_RTTI_BASE(OfxBase::PresetBase)
 
+        void setPosition(const sead::Vector3f& position) { mPosition.ref() = position; }
+        void setDirection(const sead::Vector3f& direction) { mDirection.ref() = direction; }
+
         void initialize(s32 index, sead::Heap* heap) override;
+        void initializeOfx(const CreateArg& arg, OccludedEffectMgr* mgr, int index, int,
+                           sead::Heap* heap);
+        void copy(const PresetBase& other);
 
         /// Returns the EnvObj type id of the preset.
         virtual s32 getTypeID() const = 0;
@@ -58,6 +86,8 @@ public:
         virtual void initializeOfxImpl_(const CreateArg& arg, sead::Heap* heap) = 0;
 
     protected:
+        friend class OfxBase;
+
         agl::utl::Parameter<sead::Vector3f> mPosition;               // 0x110
         agl::utl::Parameter<f32> mRadius;                            // 0x138
         agl::utl::Parameter<f32> mCoreRadius;                        // 0x158
@@ -78,8 +108,17 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(PresetBase, 0x2e8);
 
+    /// The effect edits its own copy, not the shared preset selected by name or index.
+    template <typename T = PresetBase>
+    T* getPreset() {
+        return sead::DynamicCast<T>(mpPreset);
+    }
+
+    void initialize(s32 index, sead::Heap* heap) override;
     void setEnable(bool enable);
-    void loadPresetByIndex(int index, bool force);
+    void calc();
+    bool loadPresetByName(const sead::SafeString& name, bool force);
+    bool loadPresetByIndex(int index, bool force);
 
     /// Returns the EnvObj type id of the effect.
     virtual s32 getTypeID() const = 0;
@@ -118,9 +157,16 @@ public:
     virtual void listenPropertyEventImpl_(const sead::hostio::PropertyEvent* event);
 
 private:
-    // The effect's instance state (elements, preset data and renderer state) is not modelled yet;
-    // it occupies everything between the EnvObj base and mDrawFlags.
-    alignas(8) u8 mInstanceData[0xcc8 - 0x110];  // 0x110
+    sead::Buffer<Context> mContexts;        // 0x110
+    const PresetBase* mpParentPreset;       // 0x120
+    PresetBase* mpPreset;                   // 0x128
+    sead::FixedSafeString<32> mPresetName;  // 0x130
+    s32 mPresetIndex;                       // 0x168
+    OcclusionRenderer mOcclusionRenderer;   // 0x170
+    sead::Color4f mDebugSampleColor;        // 0xc90
+    sead::Color4f mDebugSphereColor;        // 0xca0
+    sead::Color4f mDebugCoreColor;          // 0xcb0
+    OccludedEffectMgr* mpMgr;               // 0xcc0
 
 public:
     /// State flags; bit 0x80 requests that drawDebugOfx run for the current frame.

@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionKokkoMove.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+
 namespace uking::action {
 
 KokkoMove::KokkoMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +19,16 @@ void KokkoMove::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void KokkoMove::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* nav = mActor->getNavMeshCharacter();
+    auto* cc = mActor->getCharacterController();
+    if (!nav || !cc)
+        return;
+
+    if (!*mAvoidPlayer_s)
+        nav->clearTargets();
+    cc->setSpeedScale(1.0f);
+    cc->setVelocityScale(0.0f);
+    cc->setSpeed(0.0f);
 }
 
 void KokkoMove::loadParams_() {

@@ -12,6 +12,7 @@ class Heap;
 
 namespace ksys::chm {
 
+class ElementInstance;
 class World;
 
 /// A chemical element that can be spawned in the world. The element owns a sub-heap and a
@@ -58,7 +59,7 @@ public:
     s32 getStateMaybe() const override;
     /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
     u32 getPowerLevel() override;
-    void emit(const ElementName& name, sead::Heap* heap) override;
+    bool emit(const ElementName& name, sead::Heap* heap) override;
     void removeFromWorld() override;
     void removeFromWorldAndResetLinks() override;
     /// Marks the element as released, detaches its physics user tag and immediately removes its
@@ -76,10 +77,11 @@ public:
     void emitWrap(const ElementName& name, World* world);
 
     /// True once the element has been emitted into the chemical world.
-    bool isEmitted() const { return _10 != nullptr; }
+    bool isEmitted() const { return mInstance != nullptr; }
+    ElementInstance* getInstance() const { return mInstance; }
 
 private:
-    void* _10;                // 0x10
+    /* 0x10 */ ElementInstance* mInstance = nullptr;
     u16 mFlags;               // 0x18
     u16 _1a;                  // 0x1a
     void* _20;                // 0x20

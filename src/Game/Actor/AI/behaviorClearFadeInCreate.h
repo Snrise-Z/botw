@@ -9,6 +9,7 @@ class ClearFadeInCreate : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(ClearFadeInCreate, ksys::act::ai::Behavior)
 public:
     explicit ClearFadeInCreate(const InitArg& arg);
+    ~ClearFadeInCreate() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

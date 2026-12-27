@@ -12,9 +12,13 @@ public:
     ~PlayerLookAtObject() override;
 
     bool init_(sead::Heap* heap) override;
+    bool oneShot_() override;
     void loadParams_() override;
 
 protected:
+    void initLookAtParams() override;
+    void applyLookAt(ksys::act::BaseProcLink* link, const sead::Vector3f* pos) override;
+    void applyLookAtToLinkedProc() override;
 };
 
 }  // namespace uking::action

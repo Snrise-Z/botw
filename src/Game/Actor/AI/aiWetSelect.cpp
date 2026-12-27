@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiWetSelect.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actChemical.h"
+
 namespace uking::ai {
 
 WetSelect::WetSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,8 +14,12 @@ bool WetSelect::init_(sead::Heap* heap) {
 }
 
 void WetSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    const auto* chemical = mActor->getChemicalStuff();
+    const f32 wet_rate = chemical && !(chemical->mFlags & (1u << 24)) ? chemical->mScale : 0.0f;
+    changeChild(!chemical || wet_rate < *mWetRateThreashold_s ? "乾燥" : "濡れ", params);
 }
+
+void WetSelect::calc_() {}
 
 void WetSelect::leave_() {
     ksys::act::ai::Ai::leave_();

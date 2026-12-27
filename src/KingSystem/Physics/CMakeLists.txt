@@ -32,6 +32,7 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAI.cpp
     NavMesh/physHavokAI.h
     NavMesh/physHavokAINavMeshChangeTracker.h
+    NavMesh/physNavMeshAreaSearchQuery.h
     NavMesh/physNavMeshBody.h
     NavMesh/physNavMeshBodyRigidBody.h
     NavMesh/physNavMeshCharacter.cpp
@@ -41,6 +42,7 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshFaceFilter.h
     NavMesh/physNavMeshGoalQuery.h
+    NavMesh/physNavMeshLineOfSightRequest.h
     NavMesh/physNavMeshLoadMgr.cpp
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequest.h
@@ -75,10 +77,17 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollResource.h
     Ragdoll/physRagdollRigidBody.cpp
     Ragdoll/physRagdollRigidBody.h
+    Rig/physArmIkController.cpp
+    Rig/physArmIkController.h
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
+    Rig/physBoneChain.cpp
+    Rig/physBoneChain.h
+    Rig/physBoneIkSolver.cpp
+    Rig/physBoneIkSolver.h
     Rig/physFootIk.h
     Rig/physIkController.h
+    Rig/physIkControllerBase.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp

@@ -10,6 +10,10 @@ template class sead::Delegate1<uking::action::HorseRiddenByPlayer,
 
 namespace uking::action {
 
+bool HorseTraceRailRouteMover::matchesRouteIdFilter(const ksys::map::RailRoute* route) const {
+    return RouteRailMover::matchesRouteIdFilter(route) && route->isHorseTraceEnabled();
+}
+
 HorseRiddenByPlayer::HorseRiddenByPlayer(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 HorseRiddenByPlayer::~HorseRiddenByPlayer() = default;

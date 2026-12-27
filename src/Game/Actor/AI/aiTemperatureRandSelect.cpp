@@ -1,5 +1,10 @@
 #include "Game/Actor/AI/aiTemperatureRandSelect.h"
 
+#include <math/seadMathCalcCommon.h>
+#include <random/seadGlobalRandom.h>
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actChemical.h"
+
 namespace uking::ai {
 
 TemperatureRandSelect::TemperatureRandSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,8 +16,30 @@ bool TemperatureRandSelect::init_(sead::Heap* heap) {
 }
 
 void TemperatureRandSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    const auto* chemical = mActor->getChemicalStuff();
+    if (!chemical) {
+        changeChild("行動Ａ", params);
+        return;
+    }
+
+    const f32 delta = chemical->getTemperature() - *mBaseTemperature_s;
+    f32 ratio = 0.0f;
+    if (delta < 0.0f) {
+        if (*museBaseRatioTiming_s == -1)
+            ratio = *mBaseChangeRatio_s;
+    } else if (delta > 0.0f) {
+        if (*museBaseRatioTiming_s == 1)
+            ratio = *mBaseChangeRatio_s;
+    }
+    ratio += delta * *mTemperatureChangeRatio_s;
+    ratio = sead::Mathf::clamp(ratio, 0.0f, 100.0f);
+    if (sead::GlobalRandom::instance()->getF32() * 100.0f < ratio)
+        changeChild("行動Ａ", params);
+    else
+        changeChild("行動Ｂ", params);
 }
+
+void TemperatureRandSelect::calc_() {}
 
 void TemperatureRandSelect::leave_() {
     ksys::act::ai::Ai::leave_();

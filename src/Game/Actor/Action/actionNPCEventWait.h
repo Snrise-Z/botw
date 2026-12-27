@@ -17,6 +17,11 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    /* 0x1c */ f32 mWaitFrames = 0.0f;
+    /* 0x20 */ sead::FixedSafeString<32> mPreviousEmotion;
 };
+KSYS_CHECK_SIZE_NX150(NPCEventWait, 0x58);
 
 }  // namespace uking::action

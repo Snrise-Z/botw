@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -30,6 +32,14 @@ protected:
     sead::SafeString mRigidBodyName_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+    enum class MoveDirection : s32 { Inactive, Forward, Backward };
+    ksys::VFRValue mMoveSpeed;
+    MoveDirection mMoveDirection = MoveDirection::Inactive;
+    bool mNextMoveBackwards = false;
+    bool mCanUseNavMesh = true;
+    bool mCanUseNavMeshOnEnter = true;
 };
+KSYS_CHECK_SIZE_NX150(AnimTimingAttackMove, 0x78);
 
 }  // namespace uking::action

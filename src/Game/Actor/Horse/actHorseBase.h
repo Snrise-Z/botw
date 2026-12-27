@@ -66,10 +66,23 @@ public:
     /// Returns whether the reins actor that belongs to this horse is @a actor. (0x7100e6af2c)
     bool isReinsActor(ksys::act::Actor* actor) const;
 
+    /// Returns the equipment actor if it can be accessed in the current job.
+    HorseReins* getManeGrabbedActor();
+    HorseReins* getReinsActor();
+    HorseReins* getSaddleActor();
+
     /// Returns the reins actor that belongs to this horse, or nullptr if it does not exist.
     HorseReins* getReinsActorConst() const;
     /// Returns the saddle actor that belongs to this horse, or nullptr if it does not exist.
     HorseReins* getSaddleActorConst() const;
+
+    /// Whether the horse can stop swimming at its current water depth.
+    /// The body (0x7100e6bc90) has not been decompiled yet; only its signature is known.
+    bool isWaterShallowEnough();
+
+    /// Changes whether the horse may ignore the player while following its leader.
+    void setIgnorePlayer(bool ignore);
+    bool isIgnoringPlayer() const;
 
     /// Returns the horse's nature.
     s32 getNature();
@@ -89,13 +102,13 @@ public:
     }
 
 public:
-    // 0x840: fields that have not been decompiled yet.
-    u8 _840[0x30];
-    /// Link to the reins actor that belongs to this horse.
-    // 0x870
+    /// The optional reduced mane and the regular mane are switched by sleeping one of the actors.
+    ksys::act::BaseProcLink mReducedManeLink;
+    ksys::act::BaseProcLink mManeLink;
+    /// Separate from the mane models, this is the part the rider grabs in place of reins.
+    ksys::act::BaseProcLink mManeGrabbedLink;
     ksys::act::BaseProcLink mReinsLink;
-    // 0x880: link to an actor that has not been identified yet.
-    u8 _880[0x10];
+    ksys::act::BaseProcLink mSaddleLink;
     /// Guards the horse's equipment: the equipment actor links and the mane model name.
     // 0x890
     mutable sead::CriticalSection mEquipmentCriticalSection;
@@ -139,6 +152,10 @@ public:
     /// The amiibo uid hash used to register the horse, if any.
     // 0xc00
     sead::FixedSafeString<48> mAmiiboUidHash;
+    /// Navigation and character controller speed while swimming.
+    f32 mSwimSpeed{};
+    /// Maximum turn rate in radians per second while swimming.
+    f32 mSwimTurnSpeed{};
 };
 
 /// Marks the horse's equipment as changed (or not), so that it is re-created from the game data.

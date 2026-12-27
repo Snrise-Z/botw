@@ -15,7 +15,7 @@
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Physics/NavMesh/physHavokAI.h"
-#include "KingSystem/Physics/NavMesh/physNavMeshQueryRequest.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshAreaSearchQuery.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshQueryRequestPool.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/World/worldManager.h"
@@ -36,8 +36,8 @@ bool CreateEpona::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: clang elides the intermediate vtable store of NavMeshQueryRequest's base class
-// and schedules the remaining stores differently; the constructed object is identical.
+// NON_MATCHING: The flag checks use separate string stores and an earlier failure block;
+// loads of the query pointer and area parameters are scheduled differently.
 void CreateEpona::enter_(ksys::act::ai::InlineParamPack* params) {
     mHistory = AmiiboMgr::instance()->getAmiiboHistory();
 
@@ -81,21 +81,20 @@ void CreateEpona::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
 
     auto* heap = ksys::phys::HavokAI::instance()->getQueryRequestPool()->getHeap();
-    auto* buffer = static_cast<ksys::phys::NavMeshQueryRequest*>(
-        heap->alloc(sizeof(ksys::phys::NavMeshQueryRequest), 8));
+    void* buffer = heap->alloc(sizeof(ksys::phys::NavMeshAreaSearchQuery), 8);
     if (!buffer) {
         mQuery = nullptr;
         return setFailed();
     }
 
-    mQuery = new (buffer) ksys::phys::NavMeshQueryRequest();
+    mQuery = new (buffer) ksys::phys::NavMeshAreaSearchQuery;
     mQuery->mPosition = AmiiboMgr::instance()->getAmiiboPosition();
     mQuery->mRadius = *mAreaSearchRadius_s;
     mQuery->mCharacterRadius = static_cast<f32>(*mAreaSearchCharacterRadius_s);
-    mQuery->mFlag = 0;
-    mQuery->mSpeed = 2.0f;
-    mQuery->mKind = 1;
-    mQuery->mMaxDistance = *mAreaThreshold_s;
+    mQuery->mUseFilter = 0;
+    mQuery->mSearchDistance = 2.0f;
+    mQuery->mCharacterType = 1;
+    mQuery->mAreaThreshold = *mAreaThreshold_s;
     ksys::phys::HavokAI::instance()->submitQuery(mQuery);
 }
 
@@ -144,10 +143,10 @@ void CreateEpona::calc_() {
 
     if (!mQuery)
         return;
-    if (mQuery->mState != 2)
+    if (!mQuery->isFinished())
         return;
 
-    if (mQuery->mDistance >= mQuery->mMaxDistance) {
+    if (mQuery->mArea >= mQuery->mAreaThreshold) {
         sead::Vector3f pos = mQuery->mResultPosition;
 
         {

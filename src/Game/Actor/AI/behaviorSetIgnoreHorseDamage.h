@@ -1,23 +1,27 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSetDamageCallback.h"
+#include "Game/Actor/Damage/actIgnoreHorseDamageCallback.h"
 
 namespace uking::behavior {
 
-class SetIgnoreHorseDamage : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SetIgnoreHorseDamage, ksys::act::ai::Behavior)
+class SetIgnoreHorseDamage : public SetDamageCallback {
+    SEAD_RTTI_OVERRIDE(SetIgnoreHorseDamage, SetDamageCallback)
+
 public:
     explicit SetIgnoreHorseDamage(const InitArg& arg);
+    ~SetIgnoreHorseDamage() override;
 
     bool init_(sead::Heap* heap) override;
-    void calc() override;
     void enter() override;
+    void calc() override;
     void leave() override;
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x30];
+    ksys::act::DamageCallback* getDamageCallback() override;
+
+    act::IgnoreHorseDamageCallback mDamageCallback;
 };
 KSYS_CHECK_SIZE_NX150(SetIgnoreHorseDamage, 0x58);
 

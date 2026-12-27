@@ -16,7 +16,18 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool canAttackTarget() const override;
+    bool isTargetReachable(bool include_weapon_range) const override;
+    bool isNoticePosReachableMaybe() const override;
+    bool isOnImpassableGround() const override;
+    bool tryChangeChildInNotice() override;
+    bool tryChangeChildInNoticeFallback() override;
+    bool tryChangeChildInBattle() override;
+    bool tryChangeChildInThreaten() override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x140
     const bool* mIsAbleToLand_s{};
     // static_param at offset 0x150

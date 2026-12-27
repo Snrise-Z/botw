@@ -16,11 +16,17 @@ public:
     void leave_() override;
     void loadParams_() override;
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
     bool shouldFlee() override;
+    bool shouldChangeToDeath() override;
+    void changeToDeath() override;
 
 protected:
     // static_param at offset 0xf8
     const bool* mIsEscapeInWater_s{};
+    /* 0x100 */ ksys::Timer mBurnoutTimer;
+    /* 0x10c */ bool mFleeSuppressed{};
 };
+KSYS_CHECK_SIZE_NX150(InsectRoot, 0x110);
 
 }  // namespace uking::ai

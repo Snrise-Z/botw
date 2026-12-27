@@ -1,6 +1,22 @@
 #include "Game/Actor/AI/aiEnemyFindHorseRideTarget.h"
 
+#include <random/seadGlobalRandom.h>
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
+
+namespace {
+
+constexpr u32 cTimerVariation = 5;
+
+f32 randomizeTimer(s32 frames) {
+    // The frame count wraps at 32 bits before the signed conversion to float.
+    const u32 count = u32(frames) + sead::GlobalRandom::instance()->getU32(cTimerVariation);
+    return static_cast<f32>(s32(count));
+}
+
+}  // namespace
 
 EnemyFindHorseRideTarget::EnemyFindHorseRideTarget(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
@@ -11,7 +27,21 @@ bool EnemyFindHorseRideTarget::init_(sead::Heap* heap) {
 }
 
 void EnemyFindHorseRideTarget::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mLostTimerMin = *mLostTimer_s;
+    mLostTimerMax = s32(u32(mLostTimerMin) + cTimerVariation);
+    mLostTimer = randomizeTimer(mLostTimerMin);
+    mChaseTimer = randomizeTimer(*mChaseTime_s);
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*getEnemyTargetPos(mActor), "TargetPos", -1);
+    changeChild("追跡", &pack);
+}
+
+void EnemyFindHorseRideTarget::changeToBattle() {
+    mChaseTimer = randomizeTimer(*mChaseTime_s);
+    ksys::act::ai::InlineParamPack params;
+    params.addVec3(*getEnemyTargetPos(mActor), "TargetPos", -1);
+    changeChild("戦闘", &params);
 }
 
 void EnemyFindHorseRideTarget::leave_() {

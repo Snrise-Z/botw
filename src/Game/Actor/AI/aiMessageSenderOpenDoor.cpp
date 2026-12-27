@@ -2,10 +2,8 @@
 
 namespace uking::ai {
 
-MessageSenderOpenDoor::~MessageSenderOpenDoor() = default;
-
 void* MessageSenderOpenDoor::getUserData() {
-    return &mDoorLink;
+    return &mRequester.mLink;
 }
 
 }  // namespace uking::ai

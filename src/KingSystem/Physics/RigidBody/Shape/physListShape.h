@@ -68,6 +68,10 @@ public:
     /// Get the material mask for the shape at the specified index.
     const MaterialMask& getMaterialMask(int index) const;
 
+    int getNumShapes() const { return mShapes.size(); }
+    Shape* getShape(int index) { return mShapes[index]; }
+    void requestHavokShapeUpdate() { mFlags.set(Flag::NeedsHavokShapeUpdate); }
+
     ShapeType getType() const override { return ShapeType::List; }
     float getVolume() const override;
     hkpShape* getHavokShape() override;

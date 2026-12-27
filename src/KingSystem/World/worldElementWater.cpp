@@ -65,7 +65,7 @@ ElementWater::ElementWater(const InitArg& arg, sead::Heap* heap)
     if (sWaterElementExtraFlag)
         mParams.mFlags |= 2;
 
-    _1a4 = arg.mParams.mParam20;
+    mRadius = arg.mParams.mRadius;
 
     chm::ElementName name;
     name.mName = "water";

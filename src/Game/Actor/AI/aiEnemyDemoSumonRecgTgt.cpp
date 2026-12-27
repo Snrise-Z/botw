@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiEnemyDemoSumonRecgTgt.h"
 
+#include "Game/Actor/actEnemy.h"
+
 namespace uking::ai {
 
 EnemyDemoSumonRecgTgt::EnemyDemoSumonRecgTgt(const InitArg& arg) : EnemyRecognizeTargetBase(arg) {}
@@ -24,6 +26,13 @@ void EnemyDemoSumonRecgTgt::loadParams_() {
     getStaticParam(&mIsBroadCastOnlyOne_s, "IsBroadCastOnlyOne");
     getStaticParam(&mDemoName_s, "DemoName");
     getStaticParam(&mEntryPoint_s, "EntryPoint");
+}
+
+bool EnemyDemoSumonRecgTgt::shouldSummon() const {
+    if (!*mOnlyOne_s)
+        return true;
+    const auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
+    return enemy && enemy->mInterestTargetFlags.isOffBit(9);
 }
 
 }  // namespace uking::ai

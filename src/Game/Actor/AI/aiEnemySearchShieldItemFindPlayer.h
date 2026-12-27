@@ -17,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    bool getUsableSlotWeapon(ksys::act::BaseProcLink* out) const;
+    void changeToPickUpShield();
+    bool searchShield();
+
     // static_param at offset 0x1e8
     const int* mShieldIdx_s{};
     // static_param at offset 0x1f0
@@ -31,6 +38,11 @@ protected:
     const float* mItemChasealeRot_s{};
     // static_param at offset 0x218
     const bool* mCanGrabHeavy_s{};
+
+    /* 0x220 */ ksys::act::BaseProcLink mShieldLink;
+    /* 0x230 */ ksys::act::BaseProcLink mGrabTargetLink;
+    /* 0x240 */ bool mHasLeftArm{true};
 };
+KSYS_CHECK_SIZE_NX150(EnemySearchShieldItemFindPlayer, 0x248);
 
 }  // namespace uking::ai

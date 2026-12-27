@@ -66,7 +66,7 @@ bool HorseRideInfo::tryAttachToRideActor(ksys::act::ActorLinkConstDataAccess* ac
             mHavokAI->resetSearchResultAndRegisterCharacter(navmesh);
     }
 
-    mRideable = access->getRideable();
+    mMountNavMeshCharacter = access->getNavMeshCharacter();
     return true;
 }
 
@@ -106,7 +106,7 @@ void HorseRideInfo::unride() {
             mHavokAI->registerCharacter(navmesh);
     }
 
-    mRideable = nullptr;
+    mMountNavMeshCharacter = nullptr;
 }
 
 bool HorseRideInfo::initRideInfo() {

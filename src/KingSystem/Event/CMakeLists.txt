@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+  evtActionBase.cpp
   evtActionBase.h
   evtActionContext.cpp
   evtActionContext.h
@@ -34,6 +35,7 @@ target_sources(uking PRIVATE
   evtEventFlowControl.h
   evtEventFlowMgr.cpp
   evtEventFlowMgr.h
+  evtEventFlowMgrActorSlot.cpp
   evtEventMgrDebug.h
   evtEventMovie.cpp
   evtEventMovie.h

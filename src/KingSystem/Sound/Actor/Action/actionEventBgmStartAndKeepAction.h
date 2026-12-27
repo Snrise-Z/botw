@@ -18,8 +18,10 @@ public:
 protected:
     void calc_() override;
 
-    // dynamic_param at offset 0x20
     sead::SafeString mBgmName_d{};
+    /// An empty event only signals completion after it has had live assets.
+    bool mHadLiveAssets = false;
 };
+KSYS_CHECK_SIZE_NX150(EventBgmStartAndKeepAction, 0x38);
 
 }  // namespace ksys::snd

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -32,6 +33,23 @@ protected:
     const float* mSpaceDist_s{};
     // static_param at offset 0x70
     const bool* mIsCheckCliff_s{};
+
+    ksys::Timer mCloseDistTimer;
+    ksys::Timer mOutDistTimer;
+    ksys::Timer mTimer;
+
+private:
+    void calc_() override;
+    f32 getTargetDistance() const;
+    bool isTooFar() const;
+    bool shouldBackAway();
+    bool isAwayPosBlockedOrOnValidNavFace();
+    s8 chooseSwimMoveDirection();
+    void changeToSideMove(s8 direction);
+    void changeToTargetMove(const char* child);
+    void updateOutDistTimer();
+    void updateCloseDistTimer();
 };
+KSYS_CHECK_SIZE_NX150(EnemyRangeKeepSwimMove, 0xa0);
 
 }  // namespace uking::ai

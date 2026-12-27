@@ -221,6 +221,9 @@ public:
     /// Records @a position as the position the player was at when the game over happened.
     void recordGameOverPosToHeroPath(const sead::Vector3f& position);
 
+    /// Saves the placed markers in list order and clears the remaining game data slots.
+    void saveMapIconsToGameData();
+
     /// Places a map pin (beacon) at @a pos.
     void placeMapPinWithBeacon(const sead::Vector3f& pos);
 

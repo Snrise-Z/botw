@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void updateLookAtTarget() override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x140
     const float* mSearchExplosiveDist_s{};
 };
