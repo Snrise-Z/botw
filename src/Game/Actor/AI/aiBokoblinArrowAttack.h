@@ -12,7 +12,12 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
@@ -23,6 +28,10 @@ protected:
     const float* mCliffCheckDist_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    bool isArrowPathBlocked() const;
 };
+KSYS_CHECK_SIZE_NX150(BokoblinArrowAttack, 0x60);
 
 }  // namespace uking::ai

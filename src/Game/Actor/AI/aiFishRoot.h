@@ -27,7 +27,10 @@ protected:
     bool shouldFlee() override;
     bool shouldChangeToDeath() override;
     bool shouldDeleteAfterFlee() override;
+    void changeToNormal() override;
+    void changeToFlee() override;
     void changeToDeath() override;
+    void changeToOnGround() override;
 
     /// One node of the fish's spine and tail chain. The last node has no bone of its own.
     struct BoneNode {

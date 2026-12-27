@@ -30,6 +30,9 @@ protected:
     const sead::Vector3f* mFrontDirOfBaseBone_s{};
     // dynamic_param at offset 0x50
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+    bool mShootRequested{};
 };
+KSYS_CHECK_SIZE_NX150(ForkASTrgShootSkyArrow, 0x60);
 
 }  // namespace uking::action

@@ -18,6 +18,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    const sead::SafeString* getBreathName() override;
+    bool isNoAttackTimeOverMaybe() override;
     virtual bool getAttackTargetPos(sead::Vector3f* pos);
 
 protected:

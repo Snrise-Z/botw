@@ -21,7 +21,7 @@ protected:
 
     /// Writes the direction the actor should get up towards to @a out, based on the direction the
     /// actor is moving in.
-    void calcGetUpDir(sead::Vector3f* out);
+    void calcGetUpDir(sead::Vector3f* out) override;
 };
 
 }  // namespace uking::action

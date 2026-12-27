@@ -1,9 +1,14 @@
 #include "Game/Actor/Action/actionArrowShootMove.h"
 
+#include <math/seadMatrix.h>
+#include <math/seadQuat.h>
 #include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/System/VFR.h"
 
 namespace uking::action {
 
@@ -60,5 +65,104 @@ void ArrowShootMove::loadParams_() {
 void ArrowShootMove::calc_() {
     ksys::act::ai::Action::calc_();
 }
+
+void ArrowShootMove::syncAttachedBodyToMainBody() {
+    if (!mAttackRigidBody)
+        return;
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    sead::Vector3f translation;
+    body->getLinearVelocity(&translation);
+    translation = translation * (1.0f / 30.0f);
+    translation *= ksys::VFR::instance()->getDeltaFrame();
+
+    sead::Vector3f axis;
+    body->getAngularVelocity(&axis);
+    axis = axis * (1.0f / 30.0f);
+    axis *= ksys::VFR::instance()->getDeltaFrame();
+
+    sead::Matrix34f transform;
+    body->getTransform(&transform);
+    const auto pos = transform.getTranslation() + translation;
+    const sead::Matrix33f orientation(transform);
+    const f32 angle = axis.normalize();
+    sead::Quatf rotation;
+    rotation.setAxisRadian(axis, angle);
+    sead::Matrix33f delta;
+    delta.fromQuat(rotation);
+    sead::Matrix33f result;
+    result.setMul(orientation, delta);
+    const sead::Matrix34f target(result, pos);
+    mAttackRigidBody->changePositionAndRotation(target);
+}
+
+inline void ArrowShootMove::updateSpeed() {
+    mSpeedVFR += mAccel;
+    if (mAccel < 0.0f)
+        mSpeedVFR.setToMax(mAimSpeed);
+    else if (mAccel > 0.0f)
+        mSpeedVFR.setToMin(mAimSpeed);
+    mSpeedVFR.updateStats();
+}
+
+void ArrowShootMove::updateFallVelocity() {
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    updateSpeed();
+    sead::Vector3f velocity{mVelocity.x, mVelocity.y, mVelocity.z};
+    if (isArrowRelativeVelocityEnabled()) {
+        const auto relative = *mRelativeVel_d;
+        velocity -= relative;
+    }
+    velocity.normalize();
+    velocity = velocity * mSpeedVFR.value + mGravity;
+    if (isArrowRelativeVelocityEnabled()) {
+        const auto relative = *mRelativeVel_d;
+        velocity += relative;
+    }
+    mVelocity = velocity;
+    body->setLinearVelocity(velocity * 30.0f);
+}
+
+void ArrowShootMove::updateVelocity() {
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    updateSpeed();
+    sead::Vector3f dir;
+    calcAimDir(&dir);
+    auto velocity = mSpeedVFR.value * dir;
+    if (isArrowRelativeVelocityEnabled()) {
+        const auto relative = *mRelativeVel_d;
+        velocity += relative;
+    }
+    if (mFlightState == FlightState::Launch) {
+        velocity.normalize();
+        velocity *= 0.01f;
+    }
+    mVelocity = velocity;
+    body->setLinearVelocity(velocity * 30.0f);
+}
+
+f32 ArrowShootMove::getStickOffset() {
+    return 0.5f;
+}
+
+bool ArrowShootMove::isSpecialHitActor(ksys::act::ActorLinkConstDataAccess*) {
+    return false;
+}
+
+void ArrowShootMove::onHitSpecialActor(bool*, ksys::act::ActorLinkConstDataAccess*) {}
+
+f32 ArrowShootMove::getRayCastExtraDist() {
+    return 0.0f;
+}
+
+void ArrowShootMove::onStick() {}
 
 }  // namespace uking::action

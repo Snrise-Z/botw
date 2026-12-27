@@ -36,7 +36,7 @@ void PreductVacuumBurstShoot::shootVacuumedParts(const sead::Vector3f& target_po
     if (mPartsIndex >= mPartsCount)
         return;
 
-    auto* shoot = reinterpret_cast<uking::act::VacuumShoot*>(mShootStorage);
+    auto* shoot = &mVacuumShoot;
     uking::act::calcAndShootVacuumPartsActor(shoot, &target_pos);
 
     sead::Vector3f dir = target_pos - mActor->getMtx().getTranslation();

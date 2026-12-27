@@ -109,6 +109,7 @@ target_sources(uking PRIVATE
     UI/euiRootPane.h
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
+    UI/euiScalableFontTextBoxEx.cpp
     UI/euiScalableFontTextBoxEx.h
     UI/euiScissorPane.h
     UI/euiScreen.cpp

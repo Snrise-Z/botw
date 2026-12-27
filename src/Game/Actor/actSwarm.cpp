@@ -136,8 +136,6 @@ Swarm::InitResult Swarm::init_() {
     return InitResult::Ok;
 }
 
-// NON_MATCHING: The four -1 slot initializers are combined into wider stores and the
-// same value is saved across construction of the message receiver's actor link.
 DamageStatus* Swarm::createDamageStatus(sead::Heap* heap) {
     return new (heap, 8) SwarmDamageStatus(this);
 }

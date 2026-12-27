@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Wait one frame before starting the download, then poll for completion.
+    u32 mState = 0;  // 0x1c
 };
 
 }  // namespace uking::action

@@ -9,6 +9,7 @@ class ChangeCharacterStandingOnFlag : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(ChangeCharacterStandingOnFlag, ksys::act::ai::Behavior)
 public:
     explicit ChangeCharacterStandingOnFlag(const InitArg& arg);
+    ~ChangeCharacterStandingOnFlag() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    const f32* mChangeScaleLimit = nullptr;
+    const bool* mSetValue = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(ChangeCharacterStandingOnFlag, 0x38);
 

@@ -59,6 +59,8 @@ public:
 
     void* getIkController() override;
 
+    const GiantArmorLinks& getArmorLinks() const { return mArmorLinks; }
+
     /// Marks the necklace slot @a flag as worn; only has an effect for Hinoxes with a necklace.
     void setNecklaceFlag(s32 flag);
 

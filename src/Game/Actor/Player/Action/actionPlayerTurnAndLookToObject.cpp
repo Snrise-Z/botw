@@ -1,4 +1,5 @@
 #include "Game/Actor/Player/Action/actionPlayerTurnAndLookToObject.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -16,7 +17,14 @@ void PlayerTurnAndLookToObject::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PlayerTurnAndLookToObject::leave_() {
-    PlayerLookAtObject::leave_();
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->setSpeedScale(1.0f);
+        cc->setAngularVelocity(sead::Vector3f::zero);
+    }
+}
+
+bool PlayerTurnAndLookToObject::isChangeable() const {
+    return false;
 }
 
 void PlayerTurnAndLookToObject::loadParams_() {

@@ -12,7 +12,7 @@ namespace uking::act {
 class SwarmDamageStatus : public DamageStatus {
     SEAD_RTTI_OVERRIDE(SwarmDamageStatus, DamageStatus)
 public:
-    explicit SwarmDamageStatus(ksys::act::Actor* owner) : mOwner(owner) {}
+    explicit SwarmDamageStatus(ksys::act::Actor* owner) : DamageStatus(owner) {}
     ~SwarmDamageStatus() override;
 
     bool init(sead::Heap* heap) override;
@@ -35,11 +35,6 @@ private:
     void applyFireStatusDamage(s32 slot);
     void applyFreezeStatusDamage(s32 slot);
     void applyElectricStatusDamage(s32 slot);
-
-    /* 0x08 */ sead::BitFlag16 mStatusFlags{};
-    /* 0x0a */ sead::BitFlag8 mActorFlags{};
-    /* 0x10 */ ksys::act::Actor* mOwner;
-    /* 0x18 */ s32 mAttackInfoIndex = -1;
 
 public:
     /// Index of the target body affected by each kind of elemental damage.

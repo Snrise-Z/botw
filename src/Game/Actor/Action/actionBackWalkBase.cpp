@@ -1,13 +1,24 @@
 #include "Game/Actor/Action/actionBackWalkBase.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
+// NON_MATCHING: the address of the rotation speed is kept in a register across the parameter clear.
 BackWalkBase::BackWalkBase(const InitArg& arg) : ActionEx(arg) {}
 
 BackWalkBase::~BackWalkBase() = default;
 
 void BackWalkBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ActionEx::enter_(params);
+    if (!mActor->getCharacterController())
+        return;
+
+    mWalkTimer.reset(static_cast<f32>(*mTime_s));
+    mBlockedTimer.reset(20.0f);
+    act::getActorRotationMatrix2(&mRotationMtx, mActor);
+    mRotationSpeed.value = mRotationSpeed.prev_value = mActor->getAngVelocity().length();
+    mFlags.set(Flag::Changeable);
 }
 
 void BackWalkBase::leave_() {

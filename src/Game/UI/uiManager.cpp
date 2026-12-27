@@ -45,15 +45,15 @@ namespace uking::ui {
 // schedules a few stores differently; the calls, their order and their arguments are identical.
 void Manager::init(sead::Heap* heap) {
     ksys::ui::sShowRupeeCountScreen = reinterpret_cast<void*>(&showRupeeCountScreen);
-    ksys::ui::sRequestRupeeScreenCountMode = reinterpret_cast<void*>(&requestRupeeScreenCountMode);
-    ksys::ui::sIsRupeeScreenAddingRupee = reinterpret_cast<void*>(&isRupeeScreenAddingRupee);
+    ksys::ui::sRequestRupeeScreenCountMode = &requestRupeeScreenCountMode;
+    ksys::ui::sIsRupeeScreenAddingRupee = &isRupeeScreenAddingRupee;
     ksys::ui::sTriggerRupeeCountScreen = reinterpret_cast<void*>(&triggerRupeeCountScreen);
     ksys::ui::sCheckWeaponFreeSlotImpl = reinterpret_cast<void*>(&checkWeaponFreeSlotImpl);
     ksys::ui::sIncreasePouchNumImpl = reinterpret_cast<void*>(&increasePouchNumImpl);
-    ksys::ui::sCheckVacancyItemImpl = reinterpret_cast<void*>(&checkVacancyItemImpl);
-    ksys::ui::sGetItemValueImpl = reinterpret_cast<void*>(&getItemValueImpl);
+    ksys::ui::sCheckVacancyItemImpl = &checkVacancyItemImpl;
+    ksys::ui::sGetItemValueImpl = &getItemValueImpl;
     ksys::ui::sGetPorchNum = reinterpret_cast<void*>(&getPorchNum);
-    ksys::ui::sGetPorchNumImpl = reinterpret_cast<void*>(&getPorchNumImpl);
+    ksys::ui::sGetPorchNumImpl = &getPorchNumImpl;
     ksys::ui::sShowQuestStarted = reinterpret_cast<void*>(&showQuestStarted);
     ksys::ui::sShowQuestStepUpdated = reinterpret_cast<void*>(&showQuestStepUpdated);
     ksys::ui::sShowQuestCompleted = reinterpret_cast<void*>(&showQuestCompleted);
@@ -91,7 +91,7 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sIsStableNpcOrHorseGodActor = reinterpret_cast<void*>(&isStableNpcOrHorseGodActor);
     ksys::ui::sLoadHorseLayoutAndColorInfoImpl =
         reinterpret_cast<void*>(&loadHorseLayoutAndColorInfoImpl);
-    ksys::ui::sLoadHorseLayoutResImpl = reinterpret_cast<void*>(&loadHorseLayoutResImpl);
+    ksys::ui::sLoadHorseLayoutResImpl = &loadHorseLayoutResImpl;
     ksys::ui::sHasHorseLayoutLoadFailureImpl =
         reinterpret_cast<void*>(&hasHorseLayoutLoadFailureImpl);
     ksys::ui::sUnloadHorseLayoutImpl = reinterpret_cast<void*>(&unloadHorseLayoutImpl);

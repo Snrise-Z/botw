@@ -1,10 +1,11 @@
 #include "Game/Actor/Action/actionPredictVacuumShoot.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
-PredictVacuumShoot::PredictVacuumShoot(const InitArg& arg) : ksys::act::ai::Action(arg) {
-    uking::act::constructVacuumShootHelper(
-        reinterpret_cast<uking::act::VacuumShoot*>(mShootStorage), mActor);
+PredictVacuumShoot::PredictVacuumShoot(const InitArg& arg)
+    : ksys::act::ai::Action(arg), mVacuumShoot(mActor) {
     mHasTargetPos = false;
     mHasHoldTargetPos = false;
 }
@@ -29,12 +30,18 @@ void PredictVacuumShoot::loadParams_() {
     getStaticParam(&mRotSpd_s, "RotSpd");
     getStaticParam(&mASName_s, "ASName");
     getStaticParam(&mIsReuseBullet_s, "IsReuseBullet");
-    // FIXME: CALL sub_710073ED20 @ 0x710073ed20
-    // FIXME: CALL sub_710073EEE4 @ 0x710073eee4
+    act::loadVacuumShootParams(&mVacuumShoot, this);
+    act::loadVacuumShootTargetVelParam(&mVacuumShoot, this);
 }
 
 void PredictVacuumShoot::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void PredictVacuumShoot::applyPosReduceRatio() {
+    sead::Vector3f gravity;
+    act::getActorGravity(&gravity, mActor);
+    act::dampHorizontalLinearVelocity(mActor, gravity, *mPosReduceRatio_s);
 }
 
 }  // namespace uking::action

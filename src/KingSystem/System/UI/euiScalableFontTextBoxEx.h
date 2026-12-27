@@ -4,6 +4,7 @@
 
 namespace eui {
 
+class FontMgr;
 class LayoutEx;
 class ScalableFontMgr;
 
@@ -23,11 +24,20 @@ public:
     void DrawSelf(nn::ui2d::DrawInfo& draw_info, nn::gfx::CommandBuffer& command_buffer) override;
 
     void reserveRegisterGlyphs_(ScalableFontMgr* mgr);
-    s32 setStringNoPreproces(const char16_t* str, u16 length);
+    s32 setStringNoPreproces(const char16_t* str, u16 length) override;
+    s32 doPreprocess_(sead::BufferedSafeStringBase<char16_t>* out, u32* out_length, u32* line_count,
+                      const char16_t* str, u32 length, s32 arg, bool flag, void* context) override;
 
 private:
-    ScalableFontMgr* mFontMgr;  // 0x160
-    u64 _168;                   // 0x168
+    enum class GlyphState : u32 {
+        NeedsRegistration,
+        WaitingForCache,
+        Ready,
+    };
+
+    FontMgr* mFontMgr;                                       // 0x160
+    GlyphState mGlyphState = GlyphState::NeedsRegistration;  // 0x168
+    u32 mTextureCacheVersion = 0;                            // 0x16c
 };
 KSYS_CHECK_SIZE_NX150(ScalableFontTextBoxEx, 0x170);
 

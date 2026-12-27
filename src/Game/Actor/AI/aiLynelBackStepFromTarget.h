@@ -24,6 +24,10 @@ protected:
     const float* mAddCheckAngle_s{};
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    bool findBackStepPos(sead::Vector3f* out);
 };
+KSYS_CHECK_SIZE_NX150(LynelBackStepFromTarget, 0x58);
 
 }  // namespace uking::ai

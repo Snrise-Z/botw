@@ -1,7 +1,11 @@
 #include "Game/Actor/Action/actionForkASTrgStepMove.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
+// NON_MATCHING: two parameter pairs are cleared earlier, before the vtable store.
 ForkASTrgStepMove::ForkASTrgStepMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 ForkASTrgStepMove::~ForkASTrgStepMove() = default;
@@ -11,7 +15,11 @@ bool ForkASTrgStepMove::init_(sead::Heap* heap) {
 }
 
 void ForkASTrgStepMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mStepDir = mActor->getVelocity();
+    mStepDir.y = 0.0f;
+    mMoveSpeed.value = mMoveSpeed.prev_value = mStepDir.normalize();
+    mStepTimer = -1.0f;
+    act::getActorRotationMatrix(&mRotationMtx, mActor);
 }
 
 void ForkASTrgStepMove::leave_() {

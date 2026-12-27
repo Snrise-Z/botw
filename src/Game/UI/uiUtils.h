@@ -34,6 +34,10 @@ namespace nn::ui2d {
 class Pane;
 }
 
+namespace ksys::frm {
+class SeadController;
+}
+
 namespace ksys::qst {
 class Quest;
 }
@@ -122,10 +126,9 @@ u32 getVfrFrameRateOr30();
 /// Enables or disables the render layer with the given index.
 void setRenderLayerEnabled(s32 layer, bool enabled);
 
-/// @return the given screen's active control, if it is of the kind that handles the on-screen
-/// cursor, or null otherwise.
+/// @return the game controller registered with the screen's UI input wrapper, or null.
 /// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
-eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
+ksys::frm::SeadController* getActiveControlIfAny(eui::Screen* screen);
 
 /// Returns whether the given active event name belongs to an NPC or horse god that must keep its
 /// models loaded.
@@ -1094,7 +1097,7 @@ void setErrorViewerOpen(bool open);
 void minigameScreenMove();
 
 void loadHorseLayoutAndColorInfoImpl(sead::Heap* heap);
-void loadHorseLayoutResImpl();
+bool loadHorseLayoutResImpl();
 bool hasHorseLayoutLoadFailureImpl();
 bool unloadHorseLayoutImpl();
 bool isChallengeWinOpeningOrOpened();

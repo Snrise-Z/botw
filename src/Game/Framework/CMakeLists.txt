@@ -13,4 +13,5 @@ target_sources(uking PRIVATE
   frmSoundCalcThread.h
   frmSystem.cpp
   frmSystem.h
+  frmSystemMotionSensor.cpp
 )

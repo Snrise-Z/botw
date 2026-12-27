@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionArmorBindNodeAction.h"
+#include "Game/Actor/actArmorBase.h"
 
 namespace uking::action {
 
@@ -21,7 +22,17 @@ void ArmorBindNodeAction::loadParams_() {
 }
 
 void ArmorBindNodeAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (auto* bind = getModelBindInfo()) {
+        const auto rotation = *mRotOffsetXyz_d;
+        bind->mMtx.makeRT(rotation, *mPosOffset_d);
+    }
+}
+
+ksys::act::ModelBindInfo* ArmorBindNodeAction::getModelBindInfo() {
+    auto* actor = mActor;
+    if (!sead::IsDerivedFrom<act::ArmorBase>(actor))
+        return nullptr;
+    return &static_cast<act::ArmorBase*>(actor)->mModelBindInfo;
 }
 
 }  // namespace uking::action

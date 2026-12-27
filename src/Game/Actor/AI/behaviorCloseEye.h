@@ -9,6 +9,7 @@ class CloseEye : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(CloseEye, ksys::act::ai::Behavior)
 public:
     explicit CloseEye(const InitArg& arg);
+    ~CloseEye() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x28];
+    /* 0x28 */ sead::SafeString mLeftEyeLidName;
+    /* 0x38 */ sead::SafeString mRightEyeLidName;
+    /* 0x48 */ const sead::Vector3f* mCloseOffset{};
 };
 KSYS_CHECK_SIZE_NX150(CloseEye, 0x50);
 

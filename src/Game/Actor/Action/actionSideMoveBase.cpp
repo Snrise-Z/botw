@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSideMoveBase.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 SideMoveBase::SideMoveBase(const InitArg& arg) : MoveBase(arg) {}
@@ -25,6 +27,16 @@ void SideMoveBase::loadParams_() {
 
 void SideMoveBase::calc_() {
     MoveBase::calc_();
+}
+
+void SideMoveBase::getMoveDir(sead::Vector3f* out) {
+    if (!out)
+        return;
+
+    mActor->getMtx().getBase(*out, 0);
+    out->normalize();
+    if (!*mLeftMove_s)
+        out->negate();
 }
 
 }  // namespace uking::action

@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiGuardianRoam.h"
 
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 GuardianRoam::GuardianRoam(const InitArg& arg) : GuardianAI(arg) {}
@@ -12,6 +15,21 @@ bool GuardianRoam::init_(sead::Heap* heap) {
 
 void GuardianRoam::enter_(ksys::act::ai::InlineParamPack* params) {
     GuardianAI::enter_(params);
+
+    auto* guardian = getGuardian();
+    if (!guardian) {
+        setFailed();
+        return;
+    }
+
+    sead::Vector3f home_pos;
+    guardian->getHomePos(&home_pos);
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(home_pos, "DynTargetPos", -1);
+    pack.addVec3(mActor->getMtx().getTranslation(), "DynStartPos", -1);
+    changeChild("移動", &pack);
+    mMoveAngle = 0.0f;
+    mMoveTimer = 0.0f;
 }
 
 void GuardianRoam::leave_() {

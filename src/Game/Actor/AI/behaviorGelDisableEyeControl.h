@@ -9,6 +9,7 @@ class GelDisableEyeControl : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(GelDisableEyeControl, ksys::act::ai::Behavior)
 public:
     explicit GelDisableEyeControl(const InitArg& arg);
+    ~GelDisableEyeControl() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ const bool* mIsImmediate{};
 };
 KSYS_CHECK_SIZE_NX150(GelDisableEyeControl, 0x30);
 

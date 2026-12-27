@@ -86,6 +86,11 @@ struct TargetInfo;
 /// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
 void syncIsInHyruleCastleAreaToAwarenessMaybe(EnemyRoot* root);
 
+/// Solves for a launch velocity using the actor's gravity and a fixed elevation angle.
+/// On failure @a out_velocity is left unchanged.
+bool calcFixedAngleShootVelocity(sead::Vector3f* out_velocity, ksys::act::Actor* actor,
+                                 const sead::Vector3f& displacement, f32 angle, f32 max_speed);
+
 /// Computes a randomized launch velocity from @a from towards @a target and writes it to
 /// @a out_velocity. @a dir is the (normalized) velocity of the launched part, @a pitch_yaw_min
 /// and @a pitch_yaw_max hold the pitch and yaw limits, and @a speed, @a gravity_y and
@@ -160,6 +165,9 @@ bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 /// Returns whether @a actor is expected to hit the ground during this frame.
 /// The body (0x71005e1064) has not been decompiled yet; only its signature is known.
 bool willHitGroundThisFrame(ksys::act::Actor* actor);
+
+/// Returns a speed ratio based on the clear distance along the actor's horizontal velocity.
+f32 raycastNavMeshAlongVelocityMaybe(ksys::act::Actor* actor);
 
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();

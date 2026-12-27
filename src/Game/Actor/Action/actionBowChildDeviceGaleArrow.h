@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -17,6 +18,13 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
+    enum class State {
+        Orbiting,
+        WaitingToLaunch,
+        Launched,
+    };
 
     // static_param at offset 0x20
     const float* mMaxMoveSpeed_s{};
@@ -34,6 +42,15 @@ protected:
     float* mXRotateAngle_d{};
     // dynamic_param at offset 0x58
     ksys::act::BaseProcLink* mParentActor_d{};
+
+    State mState = State::Orbiting;
+    bool mOpenRequested{};
+    f32 mOrbitAngle{};
+    f32 mRotateSpeed{};
+    f32 mMoveSpeed{};
+    f32 mSpinAngle{};
+    ksys::Timer mLaunchTimer;
 };
+KSYS_CHECK_SIZE_NX150(BowChildDeviceGaleArrow, 0x88);
 
 }  // namespace uking::action

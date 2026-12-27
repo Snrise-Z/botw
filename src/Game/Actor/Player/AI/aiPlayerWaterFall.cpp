@@ -27,7 +27,7 @@ void PlayerWaterFall::enter_(ksys::act::ai::InlineParamPack* params) {
 
     player->mPlayerFlags2 &= ~0x01000000;
     player->putAwayCurrentEquipment(false, false);
-    if (player->mDamageStatus.mFlags & 4)
+    if (player->mDamageStatus.isStatusActive(2))
         player->mDamageStatus.endStatus(2);
 
     ksys::act::ActorLinkConstDataAccess accessor;

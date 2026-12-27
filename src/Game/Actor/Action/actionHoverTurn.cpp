@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionHoverTurn.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 HoverTurn::HoverTurn(const InitArg& arg) : TurnBase(arg) {}
@@ -26,6 +29,11 @@ void HoverTurn::loadParams_() {
 
 void HoverTurn::calc_() {
     TurnBase::calc_();
+}
+
+void HoverTurn::applyPosReduceRatio(f32 ratio) {
+    if (auto* cc = mActor->getCharacterController())
+        act::dampCharacterControllerLinearVelocity(cc, ratio);
 }
 
 }  // namespace uking::action

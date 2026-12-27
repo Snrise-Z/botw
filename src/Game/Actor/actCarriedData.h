@@ -38,6 +38,7 @@ public:
     };
 
     explicit CarriedData(ksys::act::Actor* actor);
+    ~CarriedData();
 
     /// Called by the constraint subclass to make the carried actor inherit the carrier's gravity
     /// and velocity. Does nothing in the base class.

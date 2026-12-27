@@ -10,14 +10,22 @@ public:
     explicit AmbushableWeaponShoot(const InitArg& arg);
     ~AmbushableWeaponShoot() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    void changeToInterceptChild();
 };
+KSYS_CHECK_SIZE_NX150(AmbushableWeaponShoot, 0x40);
 
 }  // namespace uking::ai

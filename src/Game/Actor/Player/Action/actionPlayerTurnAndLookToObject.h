@@ -3,6 +3,10 @@
 #include "Game/Actor/Player/Action/actionPlayerLookAtObject.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::phys {
+class CharacterController;
+}
+
 namespace uking::action {
 
 class PlayerTurnAndLookToObject : public PlayerLookAtObject {
@@ -15,15 +19,23 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
     void calc_() override;
     void initLookAtParams() override;
+    virtual void startTurn();
+    virtual void updateTurn(ksys::phys::CharacterController* cc);
 
     // dynamic_param at offset 0xc8
     bool* mIsUseSlowTurn_d{};
     // dynamic_param at offset 0xd0
     bool* mIsTurnToLookAtPos_d{};
+
+    bool mSkipTurn = false;
+    bool mFacingTarget = false;
+    sead::FixedSafeString<64> mResumeASName{""};
 };
+KSYS_CHECK_SIZE_NX150(PlayerTurnAndLookToObject, 0x138);
 
 }  // namespace uking::action

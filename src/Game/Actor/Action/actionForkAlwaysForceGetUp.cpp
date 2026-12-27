@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkAlwaysForceGetUp.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkAlwaysForceGetUp::ForkAlwaysForceGetUp(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -28,6 +30,21 @@ void ForkAlwaysForceGetUp::loadParams_() {
 
 void ForkAlwaysForceGetUp::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void ForkAlwaysForceGetUp::calcGetUpDir(sead::Vector3f* out) {
+    mActor->getMtx().getBase(*out, 2);
+    const f32 front_y = out->y;
+    out->y = 0.0f;
+    const f32 length = out->normalize();
+    if (length <= sead::Mathf::epsilon() && length >= -sead::Mathf::epsilon()) {
+        // When the actor faces straight up or down, use its local up axis instead.
+        mActor->getMtx().getBase(*out, 1);
+        if (front_y >= 0.0f)
+            out->negate();
+    } else if (mActor->getMtx()(1, 1) < 0.0f) {
+        out->negate();
+    }
 }
 
 }  // namespace uking::action

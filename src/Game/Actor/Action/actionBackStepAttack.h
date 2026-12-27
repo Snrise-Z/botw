@@ -17,6 +17,7 @@ public:
 
 protected:
     void calc_() override;
+    void applyStopRotSpeedRatio() override;
 
     // static_param at offset 0x110
     const int* mWeaponIdx_s{};

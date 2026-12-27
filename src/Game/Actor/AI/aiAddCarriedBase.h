@@ -2,8 +2,8 @@
 
 #include <math/seadMatrix.h>
 #include "Game/Actor/actCarriedDataConstraint.h"
+#include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
-#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::ai {
 
@@ -13,6 +13,8 @@ public:
     explicit AddCarriedBase(const InitArg& arg);
     ~AddCarriedBase() override;
 
+    bool hasUpdateForPreDeleteCb() override;
+    bool updateForPreDelete() override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void calc_() override;
@@ -21,7 +23,7 @@ public:
 
     /// Returns whether the carried actor is too far away from its carrier.
     virtual bool isBeyondFailDistance() const;
-    virtual ksys::act::ModelBindInfo* getModelBindInfo() = 0;
+    virtual ksys::act::ActorBind* getModelBindInfo() = 0;
     virtual void initModelBindInfo() = 0;
     virtual void setModelBindOffsetMtx(const sead::Matrix34f& mtx) = 0;
 
@@ -38,8 +40,7 @@ protected:
     const bool* mIsUseConstraint_s{};
     // static_param at offset 0x50
     sead::SafeString mHoldOnXLinkKey_s{};
-    // 0x60: the carried state, which is written by calc_; not modelled yet
-    u32 _60{};
+    /* 0x60 */ u32 mCarriedState{};
     // 0x68
     uking::act::CarriedDataConstraint mConstraint;
 };

@@ -31,7 +31,7 @@ public:
 
     virtual ksys::act::BaseProcLink& getTargetLink();
     virtual const sead::Vector3f& getTargetPos();
-    virtual sead::SafeString* getBreathName();
+    virtual const sead::SafeString* getBreathName();
     virtual void changeToAttack();
     virtual bool isNoAttackTimeOverMaybe();
     virtual bool canStartAttack();

@@ -30,6 +30,15 @@ protected:
     const bool* mUsereachableCheck_s{};
     // static_param at offset 0x48
     sead::SafeString mASName_s{};
+
+    /* 0x58 */ f32 mMoveSpeed{};
+    /* 0x5c */ sead::Vector3f mLocalMoveDir{0.0f, 0.0f, 1.0f};
+    /* 0x68 */ f32 mDirectionSign = 1.0f;
+
+private:
+    f32 getReachableMoveDistance(f32 distance);
+    void applyAnimMoveVelocity();
 };
+KSYS_CHECK_SIZE_NX150(AnmDirectionMove, 0x70);
 
 }  // namespace uking::action

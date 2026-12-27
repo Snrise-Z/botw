@@ -12,6 +12,10 @@ public:
     ~SmallDamageDirectPreTargetBack() override;
 
 protected:
+    void calcImpactDir(sead::Vector3f* dir, ksys::act::Actor* actor,
+                       uking::act::DamageManagerBase* damage_mgr) override;
+    bool updateImpactDirOnHitMaybe(sead::Vector3f* dir,
+                                   uking::act::DamageManagerBase* damage_mgr) override;
 };
 
 }  // namespace uking::action

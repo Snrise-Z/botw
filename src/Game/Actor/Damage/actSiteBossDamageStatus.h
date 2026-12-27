@@ -1,7 +1,8 @@
 #pragma once
 
 #include "Game/Actor/Damage/actDamageStatus.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/System/actMessageReceiverGerudoHeroSoulGift.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::act {
 
@@ -10,13 +11,23 @@ namespace uking::act {
 class SiteBossDamageStatus : public DamageStatus {
     SEAD_RTTI_OVERRIDE(SiteBossDamageStatus, DamageStatus)
 public:
-    /// Fades out the electric shock effect if it is playing.
-    /// The body (0x71006ee354) has not been decompiled yet; only its signature is known.
+    explicit SiteBossDamageStatus(ksys::act::Actor* owner) : DamageStatus(owner) {}
+    ~SiteBossDamageStatus() override;
+
+    bool init(sead::Heap* heap) override;
+    void reset() override;
+    void updateFromActor() override;
+    bool receiveMessage(const ksys::Message& message) override;
+    void updateStatus() override;
+
     void stopElectricShockEffect();
 
 private:
-    /// The remaining members are not modelled yet.
-    /* 0x08 */ u8 _8[0x78 - 0x8];
+    void applyElectricShockStatusAndEmitEffect();
+
+    /* 0x1c */ bool mElectricShockDisabled{};
+    /* 0x20 */ MessageReceiverGerudoHeroSoulGift mGerudoHeroReceiver;
+    /* 0x58 */ eft::Effect mElectricShockEffect;
 };
 KSYS_CHECK_SIZE_NX150(SiteBossDamageStatus, 0x78);
 

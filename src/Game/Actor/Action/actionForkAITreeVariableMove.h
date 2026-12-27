@@ -44,6 +44,19 @@ protected:
     sead::Vector3f* mDestinationPos_a{};
     // aitree_variable at offset 0x80
     sead::Vector3f* mFacePos_a{};
+
+    enum class MotionTarget : u32 { None, CharacterController, RigidBody };
+
+    /* 0x88 */ sead::Vector3f mPreviousDestination{0.0f, 0.0f, 0.0f};
+    /* 0x94 */ sead::Vector3f mFacingTarget{0.0f, 0.0f, 0.0f};
+    /* 0xa0 */ sead::Vector3f mMoveVelocity{0.0f, 0.0f, 0.0f};
+    /* 0xac */ MotionTarget mMotionTarget = MotionTarget::None;
+    /* 0xb0 */ bool mDestinationChanged{};
+    /* 0xb1 */ bool mDestinationChangedLastFrame{};
+
+private:
+    void updateMoveVelocity();
 };
+KSYS_CHECK_SIZE_NX150(ForkAITreeVariableMove, 0xb8);
 
 }  // namespace uking::action

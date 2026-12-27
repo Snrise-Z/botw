@@ -15,6 +15,10 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
+namespace uking::action {
+class ArmorBindNodeAction;
+}
+
 namespace uking::act {
 
 class ArmorBase;
@@ -41,6 +45,8 @@ void updateArmorExtraHiddenFlagMaybe(ArmorBase* armor);
 /// Base class for the armor actors ("ArmorHead", "ArmorUpper", "ArmorLower", "ArmorExtra2").
 class ArmorBase : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(ArmorBase, ksys::act::Actor)
+    friend class uking::action::ArmorBindNodeAction;
+
 public:
     explicit ArmorBase(const ksys::act::BaseProc::CreateArg& arg);
     ~ArmorBase() override;

@@ -18,9 +18,11 @@ public:
 
 protected:
     void calc_() override;
+    bool canGrabTarget() override;
 
     // static_param at offset 0x38
     const float* mCheckRadius_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkSimpleGrab, 0x40);
 
 }  // namespace uking::action

@@ -42,6 +42,10 @@ protected:
     const sead::Vector3f* mShootRotSpeed_s{};
     // dynamic_param at offset 0x88
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    void calcShootVelocity(sead::Vector3f* velocity, const sead::Vector3f& shoot_pos);
 };
+KSYS_CHECK_SIZE_NX150(ForkFixedAngleVacuumShootTarget, 0x90);
 
 }  // namespace uking::action

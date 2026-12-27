@@ -18,6 +18,9 @@ ksys::act::BaseProcLink* getBulletOwnerLink(ksys::act::ActorLinkConstDataAccess*
 class Bullet : public DynamicActor {
     SEAD_RTTI_OVERRIDE(Bullet, DynamicActor)
 public:
+    /// Returns whether the bullet is being held by the specified owner.
+    static bool isHoldByOwner(const ksys::act::ActorLinkConstDataAccess& accessor,
+                              const ksys::act::ActorLinkConstDataAccess& owner);
     /// Returns whether the accessed actor is a bullet that is being held.
     static bool isHold(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the accessed actor is an arrow that is fitted or being shot.

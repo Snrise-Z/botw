@@ -1,5 +1,12 @@
 #include "Game/Actor/AI/aiGuardianMiniBeamAttack.h"
 
+#include <math/seadMathCalcCommon.h>
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectGuardianMini.h"
+
 namespace uking::ai {
 
 GuardianMiniBeamAttack::GuardianMiniBeamAttack(const InitArg& arg)
@@ -13,6 +20,33 @@ void GuardianMiniBeamAttack::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void GuardianMiniBeamAttack::leave_() {
     GuideBeamAttackEnemyBattle::leave_();
+}
+
+bool GuardianMiniBeamAttack::getAttackTargetPos(sead::Vector3f* pos) {
+    if (!pos)
+        return false;
+    *pos = *getEnemyTargetPos(mActor);
+    return true;
+}
+
+bool GuardianMiniBeamAttack::isNoAttackTimeOverMaybe() {
+    if (*mAttackInterval_s < 0)
+        return BreathAttackEnemyBattle::isNoAttackTimeOverMaybe();
+    return mAttackTimer.value <= sead::Mathf::epsilon();
+}
+
+const sead::SafeString* GuardianMiniBeamAttack::getBreathName() {
+    if (!mBreathName_s.isEmpty())
+        return &mBreathName_s;
+
+    const auto* params = mActor->getParam()->getRes().mGParamList;
+    const auto* mini = params ? params->getGuardianMini() : nullptr;
+    if (mini) {
+        if (*mIsFinalBattle_s)
+            return &mini->mFinalBeamName.ref();
+        return &mini->mBeamName.ref();
+    }
+    return &sead::SafeString::cEmptyString;
 }
 
 void GuardianMiniBeamAttack::loadParams_() {

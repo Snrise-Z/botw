@@ -41,6 +41,13 @@ public:
     AnimButton* FindButtonByNameWithParentParts(const char* name, const char* parent_parts_name);
     AnimButton* FindButtonByNameWithParentLayout(const char* name, const LayoutEx* layout);
     AnimButton* FindButtonByTag(s32 tag);
+    AnimButton* FindButtonByLayout(const LayoutEx* layout) {
+        for (auto& button : mButtons) {
+            if (button.getLayout() == layout)
+                return static_cast<AnimButton*>(&button);
+        }
+        return nullptr;
+    }
 
     /// @return whether a button (other than one being held down) is downing.
     bool IsExistExcludingDown() const;

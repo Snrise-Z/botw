@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadTypedBitFlag.h>
 #include "Game/Actor/AI/aiGuardianAI.h"
 #include "Game/Actor/System/actMessageReceiverLink.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
@@ -26,12 +27,19 @@ public:
     void loadParams_() override;
 
 protected:
+    void changeToSoundReactionChild();
+    void changeToSightReactionChild();
+
+    enum class Request : u32 {
+        Activate = 1 << 0,
+        Suspend = 1 << 1,
+    };
+
     // map_unit_param at offset 0x38
     const bool* mIsSuspended_m{};
     // aitree_variable at offset 0x40
     sead::Vector3f* mForceSetDropPos_a{};
-    // 0x48
-    u8 _48[0x50 - 0x48];
+    /* 0x48 */ sead::TypedBitFlag<Request> mRequests;
     /* 0x50 */ MessageReceiver mMessageReceiver;
 };
 KSYS_CHECK_SIZE_NX150(GuardianRoot, 0x88);

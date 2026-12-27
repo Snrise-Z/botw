@@ -24,10 +24,13 @@ namespace uking::act {
 class CarriedDataConstraint : public CarriedData {
 public:
     explicit CarriedDataConstraint(ksys::act::Actor* actor);
+    ~CarriedDataConstraint();
 
     /// Creates the constraint that attaches the actor to its carrier.
     bool init(sead::Heap* heap);
     void destroyConstraint();
+    /// Pre-deletion waits for the constraint to be disabled.
+    bool isReadyForPreDelete() const;
 
     /// Records the mass and the local inertia of the actor's body before the actor is carried, so
     /// that restoreMassAndInertia can undo the constraint's changes to them.

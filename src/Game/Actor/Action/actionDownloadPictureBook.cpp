@@ -1,5 +1,12 @@
 #include "Game/Actor/Action/actionDownloadPictureBook.h"
 
+#include "Game/UI/uiUtils.h"
+
+namespace uking::ui {
+void startPictureBookDownload();
+bool isPictureBookDownloadDone();
+}  // namespace uking::ui
+
 namespace uking::action {
 
 DownloadPictureBook::DownloadPictureBook(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +18,8 @@ bool DownloadPictureBook::init_(sead::Heap* heap) {
 }
 
 void DownloadPictureBook::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mState = 0;
+    uking::ui::notifyAppToolDownloadEnd();
 }
 
 void DownloadPictureBook::leave_() {
@@ -21,7 +29,15 @@ void DownloadPictureBook::leave_() {
 void DownloadPictureBook::loadParams_() {}
 
 void DownloadPictureBook::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (mState == 2 && uking::ui::isPictureBookDownloadDone())
+        setFinished();
+
+    if (mState == 0) {
+        mState = 1;
+    } else if (mState == 1) {
+        uking::ui::startPictureBookDownload();
+        ++mState;
+    }
 }
 
 }  // namespace uking::action

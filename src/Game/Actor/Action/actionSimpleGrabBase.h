@@ -14,6 +14,7 @@ public:
     void loadParams_() override;
 
 protected:
+    bool canGrabTarget() override;
 };
 
 }  // namespace uking::action

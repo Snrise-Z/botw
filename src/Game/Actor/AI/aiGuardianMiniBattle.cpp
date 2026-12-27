@@ -6,6 +6,10 @@ GuardianMiniBattle::GuardianMiniBattle(const InitArg& arg) : EnemyBattle(arg) {}
 
 GuardianMiniBattle::~GuardianMiniBattle() = default;
 
+bool GuardianMiniBattle::isChangeable() const {
+    return isCurrentChild("戦闘準備") || isCurrentChild("旋回移動");
+}
+
 bool GuardianMiniBattle::init_(sead::Heap* heap) {
     return EnemyBattle::init_(heap);
 }

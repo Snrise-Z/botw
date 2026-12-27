@@ -34,7 +34,7 @@ void PlayerShock::calc_() {
     static_cast<uking::act::Player*>(mActor)->actionCommon();
 
     // The action ends as soon as the player is no longer being electrocuted.
-    if (!(static_cast<uking::act::Player*>(mActor)->mDamageStatus.mFlags & 0x20))
+    if (!static_cast<uking::act::Player*>(mActor)->mDamageStatus.isStatusActive(5))
         setFinished();
 }
 

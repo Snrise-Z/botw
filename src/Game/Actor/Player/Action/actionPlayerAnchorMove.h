@@ -15,6 +15,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool getTargetPos(sead::Vector3f* pos) override;
 
 protected:
     void calc_() override;

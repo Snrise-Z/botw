@@ -324,6 +324,9 @@ bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
 /// @return whether the actor has a body hit from the actor referenced by @a link.
 bool hasBodyHitFromLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
+/// @return whether the actor has a body hit from @a other.
+bool hasBodyHitFromActor(ksys::act::Actor* actor, ksys::act::Actor* other);
+
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
 
@@ -948,6 +951,9 @@ void addAtkBodyToWorldByName(ksys::act::Actor* actor, const sead::SafeString& na
 /// The body (0x71007a2d7c) has not been decompiled yet; only its signature is known.
 void removeAtkBodyFromWorldByName(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Reactivates the named body in the actor's attack sensor group.
+void activateAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
 /// Enables the attack sensor body named @a name on @a actor and assigns @a handler to it.
 /// The body (0x71007a302c) has not been decompiled yet; only its signature is known.
 void enableAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& name,
@@ -1065,6 +1071,10 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
 bool rotateMatrixTowardsDir2(sead::Matrix33f* mtx, const sead::Vector3f& dir,
                              const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
                              f32 min_angle);
+
+/// Rotates @a mtx towards the orientation of @a target with bounded angular steps.
+bool rotateMtx33TowardsMtx34Eased2(sead::Matrix33f* mtx, const sead::Matrix34f& target, f32 ratio,
+                                   f32 max_angle, f32 min_angle);
 
 /// Applies the rotation matrix @a mtx to @a cc.
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,

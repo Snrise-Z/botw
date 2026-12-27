@@ -20,6 +20,7 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
     /// Switches to the shoot child @a child_name after setting up its parameters, placing the arrow
     /// at the actor's position and giving it @a velocity as its first speed.

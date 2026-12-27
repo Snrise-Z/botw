@@ -79,6 +79,15 @@ public:
     /// Disables further electric shock damage on the boss.
     void disableElectricShockDamage();
 
+    void onGerudoHeroElectricShock() {
+        if ((mDamageCallback.mFlags & 0x10) || mStateFlags.isOnBit(10))
+            return;
+        if (mStateFlags.isOnBit(3))
+            mStateFlags.setBit(18);
+        else
+            mDamageCallback.mFlags |= 0x300;
+    }
+
     void unloadResidentEventsA();
     void unloadResidentEventsB();
     void loadAuraResidentEventsIfNeeded(const sead::SafeString& event_a,

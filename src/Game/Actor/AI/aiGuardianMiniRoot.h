@@ -44,6 +44,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void updateSearchShaderAS();
+    void updateDamageColorAS();
+
     // static_param at offset 0x1d8
     const float* mNeckRotRatio_s{};
     // static_param at offset 0x1e0

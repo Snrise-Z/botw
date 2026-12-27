@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiGuardianRoot.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 GuardianRoot::GuardianRoot(const InitArg& arg) : GuardianAI(arg) {}
@@ -16,6 +18,31 @@ bool GuardianRoot::init_(sead::Heap* heap) {
 
 void GuardianRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     GuardianAI::enter_(params);
+}
+
+void GuardianRoot::changeToSoundReactionChild() {
+    sead::Vector3f target_pos;
+    if (!getGuardianSoundReactionTargetPos(this, &target_pos))
+        return;
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    // Unlike the sight reaction, the sound reaction builds the pack but does not pass it on.
+    changeChild("音反応", nullptr);
+    setMode(2);
+    setGuardianStateBit(this, false);
+}
+
+void GuardianRoot::changeToSightReactionChild() {
+    sead::Vector3f target_pos;
+    if (!getGuardianTargetPos(this, &target_pos))
+        return;
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    changeChild("視覚反応", &pack);
+    setMode(4);
+    setGuardianStateBit(this, false);
 }
 
 void GuardianRoot::leave_() {

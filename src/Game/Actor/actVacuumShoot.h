@@ -70,10 +70,8 @@ public:
     // 0xa1: padding that rounds the class size up to its alignment.
     u8 _a1[0x7];
 
-    /// Kept out of line so that the actions that own a VacuumShoot construct it through a single
-    /// call; the original member is trivially constructible and so has no construction code in
-    /// those actions at all, but a call is closer than inlining the SafeString stores into them.
     VacuumShoot();
+    explicit VacuumShoot(ksys::act::Actor* actor);
     /// Declared out of line so that the actions that own a VacuumShoot emit a call to it, like
     /// the original does; its body is otherwise empty.
     ~VacuumShoot();
@@ -89,7 +87,10 @@ bool initVacuumShootHelper(VacuumShoot* state);
 /// Reads the vacuum shoot parameters from @a action into @a state.
 void loadVacuumShootParams(VacuumShoot* state, ksys::act::ai::ActionBase* action);
 
-/// Starts the vacuum shoot on @a state; returns false if the target actor is missing or asleep.
+/// Reads the additional TargetVel parameter used for predictive shots.
+bool loadVacuumShootTargetVelParam(VacuumShoot* state, ksys::act::ai::ActionBase* action);
+
+/// Prepares the parts actor for launch. Returns true only if it is present and asleep.
 bool enterVacuumShootHelper(VacuumShoot* state, ksys::act::ai::ActionBase* action);
 
 /// Returns whether the AS event that fires the vacuumed item has been triggered.

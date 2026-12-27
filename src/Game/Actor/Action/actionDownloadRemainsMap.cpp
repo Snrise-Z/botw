@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionDownloadRemainsMap.h"
 
+namespace uking::ui {
+void startRemainsMapDownload(bool is_player_close);
+bool isRemainsMapDownloadDoneMaybe();
+}  // namespace uking::ui
+
 namespace uking::action {
 
 DownloadRemainsMap::DownloadRemainsMap(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,7 @@ bool DownloadRemainsMap::init_(sead::Heap* heap) {
 }
 
 void DownloadRemainsMap::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    uking::ui::startRemainsMapDownload(*mIsPlayerClose_d);
 }
 
 void DownloadRemainsMap::leave_() {
@@ -23,7 +28,8 @@ void DownloadRemainsMap::loadParams_() {
 }
 
 void DownloadRemainsMap::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (uking::ui::isRemainsMapDownloadDoneMaybe())
+        setFinished();
 }
 
 }  // namespace uking::action

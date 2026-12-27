@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::act {
@@ -19,8 +20,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    /// Returns the actor this AI controls, if it is an enemy.
+    /// Returns the actor this AI controls if it is a Guardian, not a component's parent.
     uking::act::Enemy* getGuardian();
+    void setMode(s32 mode);
 
     /// Returns whether the enemy's target is within the range at which the Guardian fights it.
     bool isTargetInFightRange();
@@ -28,5 +30,11 @@ public:
 protected:
     void calc_() override;
 };
+
+/// Copies the target position from the Guardian or its connected calculation parent.
+bool getGuardianTargetPos(GuardianAI* ai, sead::Vector3f* pos);
+/// Reads the separate position used for sound reactions, not the latest hearing sensor sample.
+bool getGuardianSoundReactionTargetPos(GuardianAI* ai, sead::Vector3f* pos);
+void setGuardianStateBit(GuardianAI* ai, bool enabled);
 
 }  // namespace uking::ai

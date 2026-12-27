@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionForkAITreeVariableMove.h"
 
+#include <math/seadMathCalcCommon.h>
+
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/System/VFR.h"
+
 namespace uking::action {
 
 ForkAITreeVariableMove::ForkAITreeVariableMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -36,6 +41,25 @@ void ForkAITreeVariableMove::loadParams_() {
 
 void ForkAITreeVariableMove::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+// NON_MATCHING: the frame rate is kept in an integer register and the rescaled X and Y components
+// are stored together instead of separately.
+void ForkAITreeVariableMove::updateMoveVelocity() {
+    const f32 speed = *mTargetSpeed_a > 0.0f ? *mTargetSpeed_a : *mTargetSpeed_s;
+    const auto frame_rate = ksys::VFR::instance()->getFrameRate();
+    auto dir = *mDestinationPos_a - mActor->getMtx().getTranslation();
+    const f32 distance = dir.normalize();
+
+    if (*mIsArrivedAtDestination_a && !mDestinationChanged) {
+        mMoveVelocity *= 0.95f;
+        return;
+    }
+
+    mMoveVelocity += dir * ksys::VFR::instance()->getRawDeltaFrame();
+    const f32 length = mMoveVelocity.length();
+    if (length > 0.0f)
+        mMoveVelocity *= sead::Mathf::min(speed * frame_rate, distance * 2.0f) / length;
 }
 
 }  // namespace uking::action

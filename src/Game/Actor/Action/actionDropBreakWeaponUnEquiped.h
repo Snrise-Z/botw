@@ -22,6 +22,11 @@ protected:
     const int* mBoundNum_s{};
     // static_param at offset 0x28
     const int* mKillTimer_s{};
+
+private:
+    /* 0x30 */ f32 mRemainingKillTime{};
+    /* 0x34 */ u32 mBouncesLeft{};
 };
+KSYS_CHECK_SIZE_NX150(DropBreakWeaponUnEquiped, 0x38);
 
 }  // namespace uking::action

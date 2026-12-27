@@ -6,6 +6,7 @@
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
+#include "KingSystem/Utils/seadNinSixAxisSensorAddon.h"
 
 namespace sead {
 class Framework;
@@ -37,17 +38,26 @@ public:
 
         void calcController();
         const sead::Matrix33f& getMotionMtx() const { return mMotionMtx; }
+        f32 getGyroAngularSpeed() const;
 
     private:
         friend class System;
 
-        sead::Vector3f _8;               // 0x08
-        sead::Vector3f _14;              // 0x14
-        sead::Vector3f _20;              // 0x20
-        sead::Vector3f _2c;              // 0x2c
-        sead::Matrix33f mMotionMtx;      // 0x38
-        sead::Matrix33f mPrevMotionMtx;  // 0x5c
-        u8 _80[0x98 - 0x80];             // 0x80
+        bool validateMotionMtx(const sead::NinSixAxisSensorAddon::Sample& sample);
+
+        sead::Vector3f mAngularVelocity = sead::Vector3f::zero;
+        sead::Vector3f mAxisX = sead::Vector3f::ex;
+        sead::Vector3f mAxisY = sead::Vector3f::ey;
+        sead::Vector3f mAxisZ = sead::Vector3f::ez;
+        sead::Matrix33f mMotionMtx = sead::Matrix33f::ident;      // 0x38
+        sead::Matrix33f mPrevMotionMtx = sead::Matrix33f::ident;  // 0x5c
+        bool mHasNewSample = false;
+        s32 mControllerCount = 2;
+        f32 mSmoothedLeftSpeed = 0.0f;
+        f32 mSmoothedRightSpeed = 0.0f;
+        s32 mMotionSyncCounter = 0;
+        bool mIsMotionSynced = false;
+        bool mResetPrevMotionMtx = false;
     };
 
     System();

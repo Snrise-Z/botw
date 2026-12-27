@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::act {
+class ModelBindInfo;
+}
+
 namespace uking::action {
 
 class ArmorBindNodeAction : public ksys::act::ai::Action {
@@ -16,6 +20,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual ksys::act::ModelBindInfo* getModelBindInfo();
 
     // dynamic_param at offset 0x20
     sead::SafeString mBoneName_d{};

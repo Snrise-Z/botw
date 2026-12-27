@@ -2712,6 +2712,7 @@ target_sources(uking PRIVATE
   behaviorCancelMessageSendToParts.h
   behaviorCanRideAnimalTerror.h
   behaviorCastleBarrierCollisionSpecify.h
+  behaviorChangeCharacterStandingOnFlag.cpp
   behaviorChangeCharacterStandingOnFlag.h
   behaviorChangeEnableNearTrigger.cpp
   behaviorChangeEnableNearTrigger.h
@@ -2720,6 +2721,7 @@ target_sources(uking PRIVATE
   behaviorCharacterControllerFormChange.h
   behaviorClearFadeInCreate.cpp
   behaviorClearFadeInCreate.h
+  behaviorCloseEye.cpp
   behaviorCloseEye.h
   behaviorConditionReset.h
   behaviorCreateBgm.h
@@ -2730,6 +2732,7 @@ target_sources(uking PRIVATE
   behaviorCurseGanonBGMApplyLPF.h
   behaviorCutGrass.h
   behaviorDeleteConnectedCalcChild.h
+  behaviorDieEye.cpp
   behaviorDieEye.h
   behaviorDisableBoneController.cpp
   behaviorDisableBoneController.h
@@ -2782,6 +2785,7 @@ target_sources(uking PRIVATE
   behaviorForceSealSilentKill.h
   behaviorGanonBeastFirstMessage.cpp
   behaviorGanonBeastFirstMessage.h
+  behaviorGelDisableEyeControl.cpp
   behaviorGelDisableEyeControl.h
   behaviorGiantDownReaction.cpp
   behaviorGiantDownReaction.h
@@ -2901,6 +2905,7 @@ target_sources(uking PRIVATE
   behaviorPosControl.h
   behaviorPriestBossUrbosasFuryEShock.h
   behaviorRagdollSmallDamageIdxChanger.h
+  behaviorReduceUpwardVelocity.cpp
   behaviorReduceUpwardVelocity.h
   behaviorRemoveNavMeshObj.h
   behaviorRequestEventResident.h

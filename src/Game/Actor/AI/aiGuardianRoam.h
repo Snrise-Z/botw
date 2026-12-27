@@ -21,6 +21,9 @@ protected:
     const int* mMoveTime_s{};
     // static_param at offset 0x40
     const float* mMoveRadius_s{};
+    /* 0x48 */ f32 mMoveAngle{};
+    /* 0x4c */ f32 mMoveTimer{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianRoam, 0x50);
 
 }  // namespace uking::ai

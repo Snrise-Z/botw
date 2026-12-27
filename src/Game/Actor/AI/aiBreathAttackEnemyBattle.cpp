@@ -240,7 +240,7 @@ const sead::Vector3f& BreathAttackEnemyBattle::getTargetPos() {
     return *uking::ai::getEnemyTargetPos(mActor);
 }
 
-sead::SafeString* BreathAttackEnemyBattle::getBreathName() {
+const sead::SafeString* BreathAttackEnemyBattle::getBreathName() {
     return &mBreathName_s;
 }
 

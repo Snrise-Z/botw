@@ -13,8 +13,12 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isFinished() const override;
 
 protected:
+    void calc_() override;
+    virtual void changeToGetUp(ksys::act::ai::InlineParamPack* params);
+
     // static_param at offset 0x38
     const float* mDrownDepth_s{};
     // static_param at offset 0x40

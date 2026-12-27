@@ -20,8 +20,7 @@ protected:
     void calc_() override;
 
     /// Writes the direction the actor should get up towards to @a out.
-    /// The body (0x710013b3fc) has not been decompiled yet; only its signature is known.
-    void calcGetUpDir(sead::Vector3f* out);
+    virtual void calcGetUpDir(sead::Vector3f* out);
 
     // aitree_variable at offset 0x20
     void* mCRBOffsetUnit_a{};

@@ -18,9 +18,11 @@ public:
 
 protected:
     void calc_() override;
+    void getMoveDir(sead::Vector3f* out) override;
 
     // static_param at offset 0xe0
     const bool* mLeftMove_s{};
 };
+KSYS_CHECK_SIZE_NX150(SideMoveBase, 0xe8);
 
 }  // namespace uking::action

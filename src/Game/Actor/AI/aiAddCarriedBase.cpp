@@ -5,7 +5,17 @@ namespace uking::ai {
 AddCarriedBase::AddCarriedBase(const InitArg& arg)
     : ksys::act::ai::Ai(arg), mConstraint(getActor()) {}
 
-AddCarriedBase::~AddCarriedBase() = default;
+AddCarriedBase::~AddCarriedBase() {
+    mConstraint.destroyConstraint();
+}
+
+bool AddCarriedBase::hasUpdateForPreDeleteCb() {
+    return true;
+}
+
+bool AddCarriedBase::updateForPreDelete() {
+    return mConstraint.isReadyForPreDelete();
+}
 
 bool AddCarriedBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);

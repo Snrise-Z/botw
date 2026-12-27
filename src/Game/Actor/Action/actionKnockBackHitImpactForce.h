@@ -27,13 +27,13 @@ public:
 protected:
     void calc_() override;
 
+    f32 getHitImpactForce() const;
+
     /// Writes the direction the damage that hit @a actor came from to @a dir.
-    /// The body (0x71001c97dc) has not been decompiled yet; only its signature is known.
     virtual void calcImpactDir(sead::Vector3f* dir, ksys::act::Actor* actor,
                                uking::act::DamageManagerBase* damage_mgr);
     /// Updates the impact direction @a dir when the actor was hit and returns whether the
     /// recorded damage information is still usable.
-    /// The body (0x71001c97ec) has not been decompiled yet; only its signature is known.
     virtual bool updateImpactDirOnHitMaybe(sead::Vector3f* dir,
                                            uking::act::DamageManagerBase* damage_mgr);
     /// Called when the impact direction is updated by the damage manager.

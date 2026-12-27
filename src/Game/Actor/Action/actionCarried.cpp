@@ -2,9 +2,19 @@
 
 namespace uking::action {
 
-Carried::Carried(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+Carried::Carried(const InitArg& arg) : ksys::act::ai::Action(arg), mConstraint(getActor()) {}
 
-Carried::~Carried() = default;
+Carried::~Carried() {
+    mConstraint.destroyConstraint();
+}
+
+bool Carried::hasUpdateForPreDeleteCb() {
+    return true;
+}
+
+bool Carried::updateForPreDelete() {
+    return mConstraint.isReadyForPreDelete();
+}
 
 bool Carried::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
@@ -31,6 +41,18 @@ void Carried::loadParams_() {
 
 void Carried::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+ksys::act::ModelBindInfo* Carried::getModelBindInfo() {
+    return &mModelBindInfo;
+}
+
+void Carried::setBindMtx(const sead::Matrix34f& mtx) {
+    mModelBindInfo.mMtx = mtx;
+}
+
+bool Carried::waitsForLiftOffsetBeforeHold() const {
+    return true;
 }
 
 }  // namespace uking::action

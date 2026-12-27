@@ -9,6 +9,8 @@ namespace uking::ui {
 /// The controller that handles the touch screen and the sticks for the UI.
 /// Only the parts used by already decompiled code are declared here.
 class TouchController : public GameController {
+    SEAD_RTTI_OVERRIDE(TouchController, GameController)
+
 public:
     TouchController();
     ~TouchController() override;

@@ -55,6 +55,7 @@ target_sources(uking PRIVATE
   actBonePairLink.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
+  actBullet.cpp
   actBullet.h
   actCameraActorHolder.cpp
   actCameraActorHolder.h
@@ -113,6 +114,7 @@ target_sources(uking PRIVATE
   actGiantEnemyIk.h
   actGiantEnemyIkBase.h
   actGiantEnemyLegsIk.h
+  actGiantGuardWeakPointPart.h
   actGiantNecklaceBoneCalc.cpp
   actGiantNecklaceBoneCalc.h
   actGiantNecklaceUnit.cpp

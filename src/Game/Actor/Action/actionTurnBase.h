@@ -1,7 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -41,8 +43,10 @@ protected:
     const bool* mIsChangeable_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
-    // 0x60: turn state not modelled yet
-    u8 _60[0x30];
+
+    /* 0x60 */ ksys::VFRValue mRotationSpeed;
+    /* 0x6c */ sead::Matrix33f mRotationMtx;
 };
+KSYS_CHECK_SIZE_NX150(TurnBase, 0x90);
 
 }  // namespace uking::action

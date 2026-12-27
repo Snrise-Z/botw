@@ -2,8 +2,8 @@
 
 #include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionActionEx.h"
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
-#include "KingSystem/ActorSystem/actIDamageManager.h"
 
 namespace uking::action {
 
@@ -22,8 +22,8 @@ protected:
 
     /// Rotates the actor towards its target.
     virtual void rotateToTarget();
-    /// Writes the horizontal direction from the actor to its target to @a out.
-    virtual void getDirToTarget(sead::Vector3f* out);
+    /// Writes the direction towards the target in the plane perpendicular to @a up.
+    virtual void getDirToTarget(sead::Vector3f* out, const sead::Vector3f& up);
     virtual void playStartAS();
     virtual void playLoopAS();
     virtual void playPreLandAS();
@@ -54,20 +54,18 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x58
-    f32 mMoveSpeed{};
-    // 0x5c
-    sead::Matrix33f mRotation{};
-    // 0x80
-    ksys::act::DamageCallback mDamageCallback{};
-    // 0xa8
-    sead::Vector3f mMoveDir{};
-    // 0xb4
-    f32 mSavedGravity{};
-    // 0xb8
-    f32 mSavedJumpHeight{};
-    // 0xbc
-    s8 mState{};
+    enum class State : s8 { Inactive = -1, Start, Jump, PreLand, End };
+
+    /* 0x58 */ f32 mMoveSpeed{};
+    /* 0x5c */ sead::Matrix33f mRotation;
+    /* 0x80 */ act::IgnoreSmallHitDamageCallback mDamageCallback;
+    /* 0xa8 */ sead::Vector3f mMoveDir{0.0f, 0.0f, 0.0f};
+    /* 0xb4 */ f32 mSavedGravity{};
+    /* 0xb8 */ f32 mSavedJumpHeight{};
+    /* 0xbc */ State mState = State::Inactive;
+
+private:
+    bool isNearGroundWhileFalling();
 };
 KSYS_CHECK_SIZE_NX150(BackStepToTarget, 0xc0);
 

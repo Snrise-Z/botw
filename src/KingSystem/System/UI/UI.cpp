@@ -5,6 +5,8 @@
 
 namespace ksys::ui {
 
+extern const char* const sScreenNames[99];
+
 UI::UI() = default;
 
 UI::~UI() {
@@ -41,6 +43,16 @@ s32 UI::getTradeItemNum() {
     if (screen)
         return screen->getTradeItemNum();
     return mTradeItemNum;
+}
+
+// NON_MATCHING: The compiler loads the external screen name table through the GOT instead of
+// addressing it directly. The name comparison and first-match search are identical.
+s32 getScreenIdxByName(const char* name) {
+    for (s32 i = 0; i < 99; ++i) {
+        if (sead::SafeString(sScreenNames[i]) == name)
+            return i;
+    }
+    return 99;
 }
 
 }  // namespace ksys::ui

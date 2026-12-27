@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include "Game/Actor/System/actTgtHitFilter.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/System/Timer.h"
 
@@ -45,8 +46,19 @@ protected:
     /// Switches to the state used after the actor thaws out.
     virtual void changeToThawed();
 
-    // FIXME: remove this
-    u8 pad_0x38[0x30];
+    class HitFilter : public act::TgtHitFilterCallback {
+    public:
+        bool invoke(const sead::Vector3f& position, const sead::Vector3f& direction,
+                    const ksys::phys::MaterialMask& material_mask_a,
+                    const ksys::phys::MaterialMask& material_mask_b, ksys::phys::RigidBody* body_a,
+                    ksys::phys::RigidBody* body_b, act::AtkSensor* attack_sensor,
+                    act::TgtSensor* target_sensor) override;
+
+        /* 0x08 */ act::TgtHitFilter mEntry{{}, this, nullptr};
+        /* 0x28 */ bool mIgnoreHits;
+    };
+
+    /* 0x38 */ HitFilter mHitFilter{};
     // static_param at offset 0x68
     const int* mInvalidTgtTimerVal_s{};
     // static_param at offset 0x70

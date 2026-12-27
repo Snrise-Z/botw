@@ -1,7 +1,9 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace ksys::phys {
 class CharacterController;
@@ -62,8 +64,16 @@ protected:
     // dynamic_param at offset 0x90
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x98: movement state that has not been decompiled yet
-    u8 _98[0x48];
+    /* 0x98 */ f32 mMoveSpeed{};
+    /* 0x9c */ ksys::Timer mBlockedTimer{0.0f, 0.0f, 1.0f};
+    /* 0xa8 */ sead::Matrix33f mRotationMtx;
+    /* 0xcc */ sead::Vector3f mTargetDir;
+    /* 0xd8 */ f32 mRotationSpeed{};
+
+private:
+    void updateSpeed(f32* speed, f32 current_speed, f32 finish_dist, f32 distance, f32 angle,
+                     bool cliff_ahead, bool facing_wall);
 };
+KSYS_CHECK_SIZE_NX150(MoveBase, 0xe0);
 
 }  // namespace uking::action

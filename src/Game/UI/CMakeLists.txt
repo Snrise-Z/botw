@@ -66,6 +66,8 @@ target_sources(uking PRIVATE
   uiJpegTextureResource.cpp
   uiJpegTextureResource.h
   uiKorokLocation.h
+  uiLayer2D.cpp
+  uiLayer2D.h
   uiLocationInfo.cpp
   uiLocationInfo.h
   uiLocationPointer.h
@@ -220,6 +222,8 @@ target_sources(uking PRIVATE
   uiRuneAppDisplayInfo.h
   uiScreenAkashNum.cpp
   uiScreenAkashNum.h
+  uiScreenAmiiboWindow.cpp
+  uiScreenAmiiboWindow.h
   uiScreenAppCamera.cpp
   uiScreenAppCamera.h
   uiScreenAppHome.cpp
@@ -232,8 +236,11 @@ target_sources(uking PRIVATE
   uiScreenChallengeWin.h
   uiScreenControllerWindow.cpp
   uiScreenControllerWindow.h
+  uiScreenDLCSinJuAkashiNum.cpp
+  uiScreenDLCSinJuAkashiNum.h
   uiScreenEnergyMeterDLC.cpp
   uiScreenEnergyMeterDLC.h
+  uiScreenEx.cpp
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h

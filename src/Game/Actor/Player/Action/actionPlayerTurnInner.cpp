@@ -1,4 +1,5 @@
 #include "Game/Actor/Player/Action/actionPlayerTurnInner.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -15,7 +16,14 @@ void PlayerTurnInner::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PlayerTurnInner::leave_() {
-    PlayerAction::leave_();
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->setSpeedScale(1.0f);
+        cc->setAngularVelocity(sead::Vector3f::zero);
+    }
+}
+
+bool PlayerTurnInner::isChangeable() const {
+    return false;
 }
 
 void PlayerTurnInner::loadParams_() {}

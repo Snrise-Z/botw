@@ -10,6 +10,7 @@ int getPorchNum(const sead::SafeString& name);
 int getItemValue(const sead::SafeString& name);
 void initRupeeCounter();
 bool isRupeeCounterActive();
+bool loadHorseLayoutRes();
 
 /// Calls the UI handler that makes the rupee counter appear. The original symbol is unnamed.
 void callRupeeCounterAppear();
@@ -41,15 +42,15 @@ bool isFadeDemoOrFadeScreenOpened();
 // does not need to depend on the uking::ui headers.
 
 extern void* sShowRupeeCountScreen;
-extern void* sRequestRupeeScreenCountMode;
-extern void* sIsRupeeScreenAddingRupee;
+extern void (*sRequestRupeeScreenCountMode)();
+extern bool (*sIsRupeeScreenAddingRupee)();
 extern void* sTriggerRupeeCountScreen;
 extern void* sCheckWeaponFreeSlotImpl;
 extern void* sIncreasePouchNumImpl;
-extern void* sCheckVacancyItemImpl;
-extern void* sGetItemValueImpl;
+extern int (*sCheckVacancyItemImpl)();
+extern int (*sGetItemValueImpl)(const sead::SafeString&);
 extern void* sGetPorchNum;
-extern void* sGetPorchNumImpl;
+extern int (*sGetPorchNumImpl)(const sead::SafeString&);
 extern void* sShowQuestStarted;
 extern void* sShowQuestStepUpdated;
 extern void* sShowQuestCompleted;
@@ -82,7 +83,7 @@ extern void* sCloseFadeStatusScreenImpl;
 extern void* sSetErrorViewerOpen;
 extern void* sIsStableNpcOrHorseGodActor;
 extern void* sLoadHorseLayoutAndColorInfoImpl;
-extern void* sLoadHorseLayoutResImpl;
+extern bool (*sLoadHorseLayoutResImpl)();
 extern void* sHasHorseLayoutLoadFailureImpl;
 extern void* sUnloadHorseLayoutImpl;
 extern void* sIsChallengeWinOpeningOrOpened;

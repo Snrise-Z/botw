@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionAnmUpDownMove.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 AnmUpDownMove::AnmUpDownMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +13,21 @@ bool AnmUpDownMove::init_(sead::Heap* heap) {
 }
 
 void AnmUpDownMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* cc = mActor->getCharacterController();
+    if (!cc)
+        return setFailed();
+
+    mFlags.reset(Flag::Changeable);
+    playAS(mASName_s.cstr(), false, 0, 0, -1.0f);
+    mCCAccessor.changeMotionType(cc, ksys::act::MotionType::Hover);
 }
 
 void AnmUpDownMove::leave_() {
-    ksys::act::ai::Action::leave_();
+    mCCAccessor.resetMotionType(mCCAccessor.getCharacterController(mActor));
+}
+
+bool AnmUpDownMove::isFinished() const {
+    return isFinishedAS(0, 0);
 }
 
 void AnmUpDownMove::loadParams_() {

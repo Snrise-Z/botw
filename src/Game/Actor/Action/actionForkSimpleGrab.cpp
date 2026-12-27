@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkSimpleGrab.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkSimpleGrab::ForkSimpleGrab(const InitArg& arg) : ForkGrabBase(arg) {}
@@ -25,6 +28,17 @@ void ForkSimpleGrab::loadParams_() {
 
 void ForkSimpleGrab::calc_() {
     ForkGrabBase::calc_();
+}
+
+bool ForkSimpleGrab::canGrabTarget() {
+    auto* child = sead::DynamicCast<ksys::act::Actor>(mActor->getConnectedCalcChild());
+    if (!child)
+        return false;
+    if (act::hasBodyHitFromActor(mActor, child))
+        return true;
+
+    const auto offset = mActor->getMtx().getTranslation() - child->getMtx().getTranslation();
+    return offset.length() <= *mCheckRadius_s;
 }
 
 }  // namespace uking::action

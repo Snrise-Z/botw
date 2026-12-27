@@ -145,6 +145,9 @@ public:
     /// The body (0x7100d90ff0) has not been decompiled yet; only its signature is known.
     void setElementNoHit(bool no_hit);
 
+    /// Energy requested when discharging the chemical after an electric shock (0x7100d945ac).
+    f32 getDischargeEnergy() const;
+
     /// Drains the chemical's energy according to the requested discharge and returns the
     /// resulting energy density. The energy stops at zero; the drain rate is scaled by how
     /// far the current density is below the required voltage.

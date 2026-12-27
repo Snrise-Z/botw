@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Amiibo/amiiboEnum.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -76,6 +77,14 @@ protected:
     const int* mAmiiboCharacterId_m{};
     // map_unit_param at offset 0x1d8
     const int* mAmiiboNumberingId_m{};
+
+private:
+    sead::SafeString getDropTableNameForAmiibo(AmiiboCharacterId character_id,
+                                               AmiiboId amiibo_id) const;
+
+    /* 0x1e0 */ AmiiboCharacterId mCharacterId;
+    /* 0x1e4 */ AmiiboId mAmiiboId;
 };
+KSYS_CHECK_SIZE_NX150(ItemAmiiboSelectDropTable, 0x1e8);
 
 }  // namespace uking::action

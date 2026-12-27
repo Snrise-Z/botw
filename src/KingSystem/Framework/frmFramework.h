@@ -27,6 +27,9 @@ public:
 
     /* 0x20c */ u8 _20c[0x6c];
     /* 0x278 */ nn::oe::OperationMode mOperationMode;
+
+protected:
+    sead::MethodTreeMgr* createMethodTreeMgr_(sead::Heap* heap) override;
 };
 
 }  // namespace ksys::frm

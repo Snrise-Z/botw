@@ -22,5 +22,6 @@ protected:
     // static_param at offset 0xb8
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(SlippedBackWalk, 0xc8);
 
 }  // namespace uking::action

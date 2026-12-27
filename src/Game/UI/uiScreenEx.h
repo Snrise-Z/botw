@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/System/UI/uiScreenBaseEx.h"
 
 namespace sead {
@@ -10,6 +11,7 @@ class SafeStringBase;
 
 namespace nn::ui2d {
 class Pane;
+class Parts;
 }
 
 namespace eui {
@@ -21,8 +23,9 @@ class PartsEx;
 
 namespace uking::ui {
 
-/// Base class of the game's UI screens. Not decompiled yet; only declared here so that the
-/// screens can derive from it.
+class TouchController;
+
+/// Base class of the game's UI screens.
 class ScreenEx : public ksys::ui::ScreenBaseEx {
     SEAD_RTTI_OVERRIDE(ScreenEx, ksys::ui::ScreenBaseEx)
 
@@ -30,6 +33,8 @@ public:
     ScreenEx();
     ~ScreenEx() override;
 
+    /// @return the index in the screen's update list, or -1 for a control not in the list.
+    s32 getControlIndex(const eui::ControlBase* control);
     /// @return the control that was built from the given parts layout, or null.
     eui::ControlBase* findControlByLayout(eui::LayoutEx* layout);
 
@@ -123,13 +128,20 @@ public:
     virtual void notifySlideContentButtonCancelStart();
     virtual void notifySlideContentButtonCancelEnd();
 
-    /// Looks up the pane with the given path in the screen's layout and returns it cast to the
-    /// requested type. @a out, if not null, receives the parent parts pane.
+    /// Looks up a parts pane or a general pane in the screen's layout. Only use the optional
+    /// parent output when the lookup succeeds.
     nn::ui2d::Pane* findPartsPaneByPath(const sead::SafeStringBase<char>& path,
                                         nn::ui2d::Pane** out);
+    nn::ui2d::Pane* findPaneByPath(const sead::SafeStringBase<char>& path, nn::ui2d::Parts** out);
 
     /// Looks up the button with the given parts path in the screen's button group.
     eui::AnimButton* findButtonByPartsPath(const sead::SafeStringBase<char>& path);
+    eui::AnimButton* findButtonByLayout(eui::LayoutEx* layout);
+
+    TouchController* getTouchController();
+    /// Positions are borrowed from the controller's input history for the current update.
+    const sead::Vector2f& getTouchPosIfTouching();
+    const sead::Vector2f& getTouchPos();
 
     /// Sets up the screen's control groups from the given creator table.
     void setCreatorTable(const void* table);
@@ -140,6 +152,9 @@ public:
                                      bool clone_buttons, bool clone_trace_gauge);
 
 private:
+    eui::AnimButton* findNextButtonAfterPane(nn::ui2d::Pane* pane, nn::ui2d::Pane* start,
+                                             bool* reached_start);
+
     // The fields have not been decompiled yet. The class ends with a 400-entry pointer buffer
     // (used by an array) that reaches 0x3610, which is where the derived screens' fields start.
     u8 _300[0x3610 - 0x300];

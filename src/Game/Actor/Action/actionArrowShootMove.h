@@ -20,6 +20,8 @@ namespace uking::action {
 /// @a actor is unused by the original implementation.
 bool isActorLinkValidArrowHitTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
+bool isArrowRelativeVelocityEnabled();
+
 class ArrowShootMove : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(ArrowShootMove, ksys::act::ai::Action)
 public:
@@ -86,27 +88,35 @@ protected:
     // static_param at offset 0x98
     const float* mFallSpeedRatioByRange_s{};
 
-    // Fields below are only used by the parts of this class that have not been decompiled yet.
-    // 0xa0
-    u8 _a0[0x14]{};
+    s32 mAtAttr{};
+    f32 mAtPoint{};
+    f32 mAtRange{};
+    f32 mAtImpulse{};
+    f32 mAtImpact{};
     // 0xb4: the arrow's flight speed
     ksys::VFRValue mSpeedVFR{0.0f};
     // 0xc0
     ksys::VFRVec3f mVecVFR;
     // 0xe4: the direction the arrow is aiming in
     sead::Vector3f mAimDir{0.0f, 0.0f, 0.0f};
-    // 0xf0
-    u8 _f0[0x2c]{};
+    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
+    f32 mAccel{};
+    f32 mAimSpeed{};
+    sead::Vector3f mGravity{0.0f, 0.0f, 0.0f};
+    sead::Vector3f mVelocity{0.0f, 0.0f, 0.0f};
     // 0x11c: the arrow's position when the shot was fired
     sead::Vector3f mShootPos{0.0f, 0.0f, 0.0f};
-    // 0x128
-    u8 _128[0x0c]{};
+    sead::Vector3f mHitPos{0.0f, 0.0f, 0.0f};
     // 0x134
     u8 _134[4];
     // 0x138
     ksys::phys::RigidBody* mAttackRigidBody{};
-    // 0x140: -1 until enter_
-    s8 mState{-1};
+    enum class FlightState : s8 {
+        Launch = -1,
+        Aiming,
+        Falling,
+    };
+    FlightState mFlightState = FlightState::Launch;
     u8 _141[3];
     // 0x144
     s32 _144;
@@ -115,6 +125,11 @@ protected:
     // 0x14a
     u8 _14a;
     u8 _14b[5];
+
+private:
+    void syncAttachedBodyToMainBody();
+    void updateSpeed();
+    void updateFallVelocity();
 };
 KSYS_CHECK_SIZE_NX150(ArrowShootMove, 0x150);
 

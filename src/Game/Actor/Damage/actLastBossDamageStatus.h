@@ -1,24 +1,34 @@
 #pragma once
 
-#include "Game/Actor/Damage/actCommonDamageStatus.h"
+#include "Game/Actor/Damage/actDamageStatus.h"
+#include "Game/Actor/System/actMessageReceiverGerudoHeroSoulGift.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::act {
 
-/// Damage status used by the final boss.
-/// Only the parts needed by LastBoss are modelled so far.
-class LastBossDamageStatus : public CommonDamageStatus {
-    SEAD_RTTI_OVERRIDE(LastBossDamageStatus, CommonDamageStatus)
+/// Handles the Gerudo hero's electric shock during the final boss fight.
+class LastBossDamageStatus : public DamageStatus {
+    SEAD_RTTI_OVERRIDE(LastBossDamageStatus, DamageStatus)
 public:
-    LastBossDamageStatus() = default;
+    explicit LastBossDamageStatus(ksys::act::Actor* owner) : DamageStatus(owner) {}
+    ~LastBossDamageStatus() override;
 
-    /// Stops the electric shock effect currently playing on the boss.
+    bool init(sead::Heap* heap) override;
+    void reset() override;
+    void updateFromActor() override;
+    bool receiveMessage(const ksys::Message& message) override;
+    void updateStatus() override;
+
     void stopElectricShockEffect();
-
     void setElectricShockDisabled(bool disabled) { mElectricShockDisabled = disabled; }
 
 private:
-    /// Set once the boss may no longer be shocked by electricity.
-    /* 0x1c */ bool mElectricShockDisabled = false;
+    void applyGerudoHeroElectricShockWithLastBossFlags();
+
+    /* 0x1c */ bool mElectricShockDisabled{};
+    /* 0x20 */ MessageReceiverGerudoHeroSoulGift mGerudoHeroReceiver;
+    /* 0x58 */ eft::Effect mElectricShockEffect;
 };
+KSYS_CHECK_SIZE_NX150(LastBossDamageStatus, 0x78);
 
 }  // namespace uking::act

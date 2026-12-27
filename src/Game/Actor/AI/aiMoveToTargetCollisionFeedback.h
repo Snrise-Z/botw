@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mCooldownFramesTargetAdjust_s{};
     // static_param at offset 0x40
@@ -36,6 +39,12 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x80
     sead::Vector3f* mMoveAwayFromPos_d{};
+
+    /* 0x88 */ ksys::Timer mAdjustCooldown{0.0f, 0.0f};
+    /* 0x94 */ ksys::Timer mRetryTimer{1.0f, 1.0f, 0.0f};
+    /* 0xa0 */ sead::Vector3f mOriginalTargetPos{0.0f, 0.0f, 0.0f};
+    /* 0xac */ f32 mDistanceScale = 1.0f;
 };
+KSYS_CHECK_SIZE_NX150(MoveToTargetCollisionFeedback, 0xb0);
 
 }  // namespace uking::ai

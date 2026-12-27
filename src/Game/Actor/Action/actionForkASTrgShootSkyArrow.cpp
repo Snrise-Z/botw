@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkASTrgShootSkyArrow.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::action {
 
 ForkASTrgShootSkyArrow::ForkASTrgShootSkyArrow(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -10,12 +12,13 @@ bool ForkASTrgShootSkyArrow::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void ForkASTrgShootSkyArrow::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void ForkASTrgShootSkyArrow::enter_(ksys::act::ai::InlineParamPack*) {
+    mFlags.set(Flag::Changeable);
+    mShootRequested = false;
 }
 
 void ForkASTrgShootSkyArrow::leave_() {
-    ksys::act::ai::Action::leave_();
+    ai::requestEquippedWeaponAction(mActor, *mWeaponIdx_s, 5);
 }
 
 void ForkASTrgShootSkyArrow::loadParams_() {
