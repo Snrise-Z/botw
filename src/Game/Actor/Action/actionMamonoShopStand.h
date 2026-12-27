@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadSphere.h>
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    /* 0x1c */ sead::Sphere<sead::Vector3f> mBoundSphere{sead::Vector3f::zero, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(MamonoShopStand, 0x30);
 
 }  // namespace uking::action

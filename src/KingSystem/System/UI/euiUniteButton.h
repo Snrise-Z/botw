@@ -46,6 +46,7 @@ public:
 
     void SetButtonType(ButtonType type);
     void ForceSetChecked(bool checked);
+    bool isChecked() const { return mChecked; }
 
 private:
     Animator* mAnimatorCheck;          // 0x68

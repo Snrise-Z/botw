@@ -23,20 +23,18 @@ public:
     /// Sets the parts that show the left and right arrows.
     void setArrowLayouts(eui::LayoutEx* left, eui::LayoutEx* right);
 
-    /// Updates the part from its layouts.
-    void updateFromLayouts();
+    /// A bound arrow's open state takes precedence over its supplied direction flag.
+    void updateFromLayouts(bool prev, bool next);
     /// Shows the state for the previous or next page.
     void setPrevNextState(bool prev, bool next);
 
 private:
     eui::LayoutEx* mLayout = nullptr;      // 0x08
     eui::Animator* mAnimator = nullptr;    // 0x10
-    bool mFlag = false;                    // 0x18
-    u8 _19[7];                             // 0x19
+    bool mHasDirection = false;            // 0x18
     eui::LayoutEx* mLeftArrow = nullptr;   // 0x20
     eui::LayoutEx* mRightArrow = nullptr;  // 0x28
-    u8 _30[8];                             // 0x30
 };
-KSYS_CHECK_SIZE_NX150(GuideStatePart, 0x38);
+KSYS_CHECK_SIZE_NX150(GuideStatePart, 0x30);
 
 }  // namespace uking::ui

@@ -134,6 +134,7 @@ public:
     void initBeforeStageGen();
     void initBeforeStageGenB();
     void residentMgrFinish();
+    void resumeResidentEvents() { mResidentFlags &= ~2u; }
     bool isEventStartableAir(const BaseProcLinkForEvent* link);
     /// Returns whether the event @a link refers to is marked as startable in the air in its event
     /// info, without taking the player's state into account.

@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiEnemyDefaultReaction.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -17,6 +18,17 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleDamageInCurrentState(uking::act::DamageManagerBase* damage_mgr,
+                                    s32 damage_type) override;
+    void changeToDamageReaction(uking::act::DamageManagerBase* damage_mgr, s32 damage_type,
+                                bool is_silent_kill,
+                                ksys::act::ai::InlineParamPack* params) override;
+    bool handleDamageWithoutFlinch(s32 damage_type) override;
+    void changeToGust(ksys::act::ai::InlineParamPack* params) override;
+    void changeToBlownOff(ksys::act::ai::InlineParamPack* params) override;
+    void changeToDead(ksys::act::ai::InlineParamPack* params) override;
+
     // static_param at offset 0x68
     sead::SafeString mRootNodeName_s{};
     // static_param at offset 0x78
@@ -41,6 +53,11 @@ protected:
     const bool* mIsChangeWeapon_s{};
     // aitree_variable at offset 0xf0
     int* mGuardianMiniChanceTimeState_a{};
+
+    u8 mJustGuardCounts[3];
+    s32 mDropWeaponSlot{};
+    ksys::act::BaseProcLink mDropDirectionSource;
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniReaction, 0x110);
 
 }  // namespace uking::ai

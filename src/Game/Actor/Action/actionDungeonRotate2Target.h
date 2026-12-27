@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void initCurrentRotateSpeed() override;
+    void updateRotateSpeed() override;
 
     // static_param at offset 0xc8
     const int* mDgnRotDir_s{};

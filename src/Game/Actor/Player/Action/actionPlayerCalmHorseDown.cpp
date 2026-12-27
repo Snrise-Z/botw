@@ -1,4 +1,7 @@
 #include "Game/Actor/Player/Action/actionPlayerCalmHorseDown.h"
+#include "Game/Actor/Horse/actHorseReins.h"
+#include "Game/Actor/actActorUtil.h"
+#include "Game/Actor/actRideable.h"
 
 namespace uking::action {
 
@@ -11,11 +14,24 @@ bool PlayerCalmHorseDown::init_(sead::Heap* heap) {
 }
 
 void PlayerCalmHorseDown::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mCalmDownAnimFramesRemaining = 0.0f;
+    mCalcCount = 0;
+    mFlags.reset(Flag::Changeable);
 }
 
 void PlayerCalmHorseDown::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* mount = act::getRideActor(mActor);
+    if (!mount)
+        return;
+
+    auto* rideable = mount->getRideable();
+    if (!rideable)
+        return;
+
+    if (auto* mane = rideable->getManeGrabbedActor()) {
+        mane->mAttachedActorLink.acquire(nullptr, false);
+        mane->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+    }
 }
 
 void PlayerCalmHorseDown::loadParams_() {

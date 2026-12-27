@@ -18,9 +18,9 @@ NPC::NPC(const ksys::act::BaseProc::CreateArg& arg)
     : NPCBase(arg), mActorAtk(this), mWeapons(this), mDamageMgr(this), mRideInfo(this),
       mPartsActorList(this) {}
 
-// NON_MATCHING: the compiler eliminates the damage manager's primary and secondary base vtable
-// pointer stores as dead stores after inlining ~DamageMgrNPC; the destruction sequence is
-// otherwise identical.
+// NON_MATCHING: the compiler inlines RideInfo's destructor, including the link reset and the
+// call to HorseRideInfo's destructor. The original calls it out of line. NPC's secondary tables
+// still start one slot earlier because its final virtual method, calcDamage, is undeclared.
 NPC::~NPC() = default;
 
 NPC* NPC::construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap) {

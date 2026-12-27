@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleDamageWithoutFlinch(s32 damage_type) override;
+    bool isGuardBreak(uking::act::DamageManagerBase* damage_mgr) override;
+    void changeToBlownOff(ksys::act::ai::InlineParamPack* params) override;
+
     // static_param at offset 0x68
     const bool* mIsChangeEffectiveDamage_s{};
 };

@@ -859,6 +859,9 @@ bool rotateMtx33YAxisTowardsDirEased(sead::Matrix33f* mtx, const sead::Vector3f&
 /// @return whether @a cc's character state is zero; false if @a cc is null.
 bool isCharacterState0(ksys::phys::CharacterController* cc);
 
+/// Sets the maximum linear velocity of each present golem leg body (0x7100708ff0).
+void setGolemLegsMaxLinearVelocity(ksys::act::Actor* actor, f32 max_velocity);
+
 /// Damps the linear velocity of @a body by @a ratio.
 void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
 
@@ -1253,6 +1256,10 @@ struct RefPosVibrateCheckerData;
 
 /// Updates the position history and the stuck timer of @a checker with @a pos.
 void updateRefPosVibrateChecker(RefPosVibrateCheckerData* checker, const sead::Vector3f& pos);
+
+/// Turns @a vec toward @a target, using a linear approach if either vector is zero.
+bool chaseVecFrameRateAdjusted(sead::Vector3f* vec, const sead::Vector3f& target, f32 rate,
+                               f32 max_step, f32 min_step);
 
 /// Moves @a out toward @a target, limiting the step so that the movement is independent of the
 /// frame rate. The body (0x710002fac8) has not been decompiled yet; only its signature is known.

@@ -31,5 +31,6 @@ protected:
     // map_unit_param at offset 0xa0
     const sead::Vector3f* mRemainsWaterBulletOffset_m{};
 };
+KSYS_CHECK_SIZE_NX150(RemainsWaterBulletWait, 0xa8);
 
 }  // namespace uking::action

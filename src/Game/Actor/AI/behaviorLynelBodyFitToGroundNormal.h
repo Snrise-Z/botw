@@ -9,6 +9,7 @@ class LynelBodyFitToGroundNormal : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(LynelBodyFitToGroundNormal, ksys::act::ai::Behavior)
 public:
     explicit LynelBodyFitToGroundNormal(const InitArg& arg);
+    ~LynelBodyFitToGroundNormal() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const f32* mCorrectAngleMax{};
+    /// Address of the AI tree variable, not the control unit itself.
+    /* 0x30 */ void* mLynelBodyControlUnit{};
 };
 KSYS_CHECK_SIZE_NX150(LynelBodyFitToGroundNormal, 0x38);
 

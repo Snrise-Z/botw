@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void initTargetRotateSpeed() override;
+    void initCurrentRotateSpeed() override;
 
     // static_param at offset 0xc8
     const bool* mIsSlowDown_s{};
@@ -26,5 +28,6 @@ protected:
     // dynamic_param at offset 0xd8
     float* mDynAngAccel_d{};
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateAccel, 0xe0);
 
 }  // namespace uking::action

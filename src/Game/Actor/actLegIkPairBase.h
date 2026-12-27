@@ -29,9 +29,32 @@ public:
 protected:
     LegIkPairBase() : IkControllerBase(0) {}
     virtual bool init(sead::Heap* heap, const InitArg* arg);
+
+public:
     virtual LegIkBase* getFirstFootIk();
     virtual LegIkBase* getSecondFootIk();
 
+    const sead::SafeString& getFirstFootBoneName();
+    const sead::SafeString& getSecondFootBoneName();
+
+    void setFirstFootEnabled(bool enabled) {
+        if (getFirstFootIk())
+            getFirstFootIk()->setEnabled(enabled);
+    }
+    void setSecondFootEnabled(bool enabled) {
+        if (getSecondFootIk())
+            getSecondFootIk()->setEnabled(enabled);
+    }
+    void setFirstFootDeepRaycast(bool enabled) {
+        if (getFirstFootIk())
+            getFirstFootIk()->setDeepRaycast(enabled);
+    }
+    void setSecondFootDeepRaycast(bool enabled) {
+        if (getSecondFootIk())
+            getSecondFootIk()->setDeepRaycast(enabled);
+    }
+
+protected:
     void reset() override;
     void calc(const sead::Matrix34f& mtx, bool on_ground, f32 speed,
               ksys::phys::SystemGroupHandler* group_handler) override;

@@ -9,6 +9,7 @@ class LynelStandBody : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(LynelStandBody, ksys::act::ai::Behavior)
 public:
     explicit LynelStandBody(const InitArg& arg);
+    ~LynelStandBody() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,10 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    /* 0x28 */ const f32* mStandRatioFB{};
+    /* 0x30 */ const f32* mStandRatioLR{};
+    /// Address of the AI tree variable, not the control unit itself.
+    /* 0x38 */ void* mLynelBodyControlUnit{};
 };
 KSYS_CHECK_SIZE_NX150(LynelStandBody, 0x40);
 

@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionDungeonRotateAccel.h"
 
+#include <math/seadMathCalcCommon.h>
+
 namespace uking::action {
 
 DungeonRotateAccel::DungeonRotateAccel(const InitArg& arg) : DungeonRotateBase(arg) {}
@@ -16,6 +18,14 @@ void DungeonRotateAccel::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void DungeonRotateAccel::leave_() {
     DungeonRotateBase::leave_();
+}
+
+void DungeonRotateAccel::initTargetRotateSpeed() {
+    mTargetRotateSpeed = *mIsSlowDown_s ? 0.0f : sead::Mathf::deg2rad(*mTiltAngularSpeed_m);
+}
+
+void DungeonRotateAccel::initCurrentRotateSpeed() {
+    mCurrentRotateSpeed = *mDynCurrentAngVel_d;
 }
 
 void DungeonRotateAccel::loadParams_() {

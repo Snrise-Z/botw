@@ -9,6 +9,8 @@ namespace ksys::phys {
 class BoneIkSolver {
 public:
     virtual ~BoneIkSolver();
+    static void destroy(BoneIkSolver* solver);
+    void resetHeightOffset();
 
 private:
     BoneIkSolver() = default;

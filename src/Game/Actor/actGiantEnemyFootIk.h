@@ -14,7 +14,7 @@ class GiantEnemyFootIk : public LegIkBase {
 
 public:
     GiantEnemyFootIk();
-    ~GiantEnemyFootIk() override;
+    ~GiantEnemyFootIk() override = default;
     bool hasGroundHit() const override;
     const sead::Vector3f& getFootPos() const override;
     const sead::SafeString& getBoneName() const override;

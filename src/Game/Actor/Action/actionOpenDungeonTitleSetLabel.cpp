@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionOpenDungeonTitleSetLabel.h"
 
+#include <prim/seadSafeString.h>
+
+#include "KingSystem/System/UI/UI.h"
+
 namespace uking::action {
 
 OpenDungeonTitleSetLabel::OpenDungeonTitleSetLabel(const InitArg& arg)
@@ -12,7 +16,15 @@ bool OpenDungeonTitleSetLabel::init_(sead::Heap* heap) {
 }
 
 void OpenDungeonTitleSetLabel::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* ui = ksys::ui::UI::instance();
+    if (!ui || mLabelName_d.isEmpty()) {
+        setFailed();
+        return;
+    }
+
+    sead::FixedSafeString<256> label(mLabelName_d);
+    sead::FixedSafeString<256> sub_label(mLabelName_d);
+    ui->openMessage(mMstxt_s, label, mSubMstxt_d, sub_label, 1);
 }
 
 void OpenDungeonTitleSetLabel::leave_() {
@@ -26,7 +38,17 @@ void OpenDungeonTitleSetLabel::loadParams_() {
 }
 
 void OpenDungeonTitleSetLabel::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    auto* ui = ksys::ui::UI::instance();
+    if (!ui) {
+        setFailed();
+        return;
+    }
+
+    if (ui->isDungeonTitleClosed())
+        setFinished();
 }
 
 }  // namespace uking::action

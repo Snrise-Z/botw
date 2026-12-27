@@ -18,8 +18,9 @@ public:
 protected:
     void calc_() override;
 
-    // static_param at offset 0x20
-    const float* mScale_s{};
+    /* 0x20 */ const float* mScale_s{};
+    /* 0x28 */ f32 mSavedGravityFactor = 1.0f;
 };
+KSYS_CHECK_SIZE_NX150(ForkGravityScaleChange, 0x30);
 
 }  // namespace uking::action

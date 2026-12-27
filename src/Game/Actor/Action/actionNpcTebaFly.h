@@ -42,6 +42,9 @@ protected:
     const float* mTargetPosRatio_s{};
     // static_param at offset 0x78
     const float* mPlayerApproachCannonDist_s{};
+
+private:
+    sead::Vector3f getRemainsWindActorPos() const;
 };
 
 }  // namespace uking::action

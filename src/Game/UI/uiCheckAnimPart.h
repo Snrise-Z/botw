@@ -8,6 +8,10 @@ class Animator;
 class LayoutEx;
 }  // namespace eui
 
+namespace nn::ui2d {
+class Pane;
+}
+
 namespace uking::ui {
 
 /// A parts layout together with the "Check" animation used to reveal it.
@@ -18,11 +22,13 @@ public:
 
     void init(eui::LayoutEx* layout);
 
-    /// Plays the part's open animation. @a immediate skips straight to the open state.
-    void startOpenAnim(bool immediate);
-    /// Plays the part's check animation forwards (@a checked) or backwards, or stops it
-    /// immediately when @a immediate is set.
-    void setCheckAnim(bool checked, bool immediate);
+    void startOpenAnim(bool animate);
+    void startCloseAnim(bool animate);
+    bool isOpen() const;
+    bool isRootPaneChildOf(const nn::ui2d::Pane* pane) const;
+
+    /// The checked state is the first frame of the Check animation.
+    void setCheckAnim(bool checked, bool animate);
 
 private:
     eui::LayoutEx* mLayout = nullptr;    // 0x08

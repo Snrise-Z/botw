@@ -1,6 +1,17 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+
+namespace ksys::phys {
+class RigidBody;
+}
+
+namespace uking::act {
+class SensorAttackInfo;
+}
 
 namespace uking::ai {
 
@@ -16,6 +27,21 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Sets only the flag for the first arm hit. The caller initializes both flags.
+    void findHitPartFromSensorAttack(bool* hit_right_arm, bool* hit_left_arm);
+
+    class RigidBodyFilter
+        : public sead::IDelegate2R<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bool> {
+    public:
+        explicit RigidBodyFilter(const uking::act::SensorAttackInfo& attack) : mAttack(attack) {}
+        bool invoke(ksys::phys::RigidBody* body, ksys::phys::RigidBody* candidate) override;
+
+    private:
+        const uking::act::SensorAttackInfo& mAttack;
+    };
+
     // static_param at offset 0x38
     const int* mClimbLimitTime_s{};
     // static_param at offset 0x40
@@ -50,6 +76,11 @@ protected:
     float* mGolemClimbedTime_a{};
     // aitree_variable at offset 0x118
     void* mGolemChemicalController_a{};
+
+    bool mFirstFrame = true;
+    ActorTimer mIgnoreBombTimer{mActor, 0.0f, 0.0f};
+    ksys::act::BaseProcLink mLastBombAttacker;
 };
+KSYS_CHECK_SIZE_NX150(GolemReaction, 0x150);
 
 }  // namespace uking::ai

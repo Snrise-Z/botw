@@ -29,6 +29,8 @@ public:
     void onLeaveView() override;
 
 private:
+    friend class ShortCutList;
+
     /// Looks up the slot's icon information on the shortcut screen and shows it.
     void updateSlotIcon();
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -30,11 +31,28 @@ public:
     void clearEntries(bool force);
 
 private:
-    /// The number of guides that init allocated entries for.
-    s32 mNumGuides;  // 0x08
+    struct GuideControl {
+        PartBase* mPart = nullptr;
+        s32 mEntryId = -1;
+    };
+    KSYS_CHECK_SIZE_NX150(GuideControl, 0x10);
+
+    struct GuideEntry {
+        s32 mId = -1;
+        sead::FixedSafeString<256> mMessageId;
+        s32 mButtonIconFrame = 30;
+        s32 mControlIndex = -1;
+    };
+    KSYS_CHECK_SIZE_NX150(GuideEntry, 0x128);
+
+    s32 mNumGuides = 0;  // 0x08
     /// The name of the layout message set that the guide texts are looked up in.
     sead::FixedSafeString<256> mMessageSetName;  // 0x10
-    u8 _128[0x158 - 0x128];                      // 0x128
+    bool mWaitForAllControls = false;            // 0x128
+    sead::Buffer<GuideControl> mControls;        // 0x130
+    sead::Buffer<GuideEntry> mEntries;           // 0x140
+    bool mEntriesPending = false;                // 0x150
+    bool mEntriesApplied = false;                // 0x151
 };
 KSYS_CHECK_SIZE_NX150(ControlGuidePart, 0x158);
 

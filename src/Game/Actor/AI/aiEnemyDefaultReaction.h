@@ -34,16 +34,22 @@ public:
                                         ksys::act::ai::InlineParamPack* params);
     /// Handles damage that does not cause a flinch reaction. Returns whether the override took
     /// care of it; the default implementation returns false.
-    /// The body (0x71002fbfc8) has not been decompiled yet; only its signature is known.
     virtual bool handleDamageWithoutFlinch(s32 damage_type);
-    /// Returns whether the enemy is dead.
-    /// The body (0x7100387fa4) has not been decompiled yet; only its signature is known.
     virtual bool isDead();
+    virtual bool isGuardBreak(uking::act::DamageManagerBase* damage_mgr);
+    virtual void changeToGust(ksys::act::ai::InlineParamPack* params);
+    virtual void changeToBlownOff(ksys::act::ai::InlineParamPack* params);
+    virtual void changeToCollapse(ksys::act::ai::InlineParamPack* params);
+    virtual void changeToDead(ksys::act::ai::InlineParamPack* params);
+    virtual void changeToBigFall(ksys::act::ai::InlineParamPack* params);
+    virtual void beginReaction();
     /// Returns whether the enemy should die.
     /// The body (0x7100387fe4) has not been decompiled yet; only its signature is known.
     virtual bool shouldDie();
 
 protected:
+    void changeToJustGuard(ksys::act::ai::InlineParamPack*);
+
     // static_param at offset 0x38
     const int* mJustGuardTimesMin_s{};
     // static_param at offset 0x40
@@ -52,9 +58,13 @@ protected:
     const int* mSmallDamageCancelTimes_s{};
     // static_param at offset 0x50
     const bool* mInComboSmallDamageNoCancel_s{};
-    // 0x58: naming debt -- state used by the reaction handling that has not been decompiled yet
-    // (handleDamageInCurrentState and changeToDamageReaction).
-    u8 _58[0x10];
+
+    s32 mJustGuardsRemaining{};
+    s32 mSmallDamageCancelsRemaining{};
+    bool mFirstFrame{};
+    /// Guards against attacks with attribute 0x20 set an additional flag on the root AI.
+    bool mReportGuardedAttack{};
+    bool mWasGrabEnabled = true;
 };
 KSYS_CHECK_SIZE_NX150(EnemyDefaultReaction, 0x68);
 

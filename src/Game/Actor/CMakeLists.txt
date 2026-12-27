@@ -98,6 +98,8 @@ target_sources(uking PRIVATE
   actGearASFrameRange.h
   actGelEnemy.h
   actGerudoQueenUtils.h
+  actGiantArmIk.cpp
+  actGiantArmIk.h
   actGiantArmor.cpp
   actGiantArmor.h
   actGiantArmorChemicalState.h
@@ -107,7 +109,10 @@ target_sources(uking PRIVATE
   actGiantEnemy.h
   actGiantEnemyDamageCallback.h
   actGiantEnemyFootIk.h
+  actGiantEnemyIk.cpp
   actGiantEnemyIk.h
+  actGiantEnemyIkBase.h
+  actGiantEnemyLegsIk.h
   actGiantNecklaceBoneCalc.cpp
   actGiantNecklaceBoneCalc.h
   actGiantNecklaceUnit.cpp
@@ -116,6 +121,7 @@ target_sources(uking PRIVATE
   actGolemChemicalController.h
   actGolemFootIk.h
   actGolemFootIkSolver.h
+  actGolemIk.cpp
   actGolemIk.h
   actGuardian.h
   actGuardianAimBeamState.cpp
@@ -140,6 +146,8 @@ target_sources(uking PRIVATE
   actLineBeam.cpp
   actLineBeam.h
   actLodNoCountTimer.h
+  actLynelBodyControlUnit.cpp
+  actLynelBodyControlUnit.h
   actLynelMoveParam.cpp
   actLynelMoveParam.h
   actLynelMoveTurnLean.h
@@ -182,6 +190,7 @@ target_sources(uking PRIVATE
   actRainStopsASKeyState.h
   actRefPosVibrateCheckerData.h
   actRemains.h
+  actRideable.cpp
   actRideable.h
   actRideableBase.cpp
   actRideableBase.h

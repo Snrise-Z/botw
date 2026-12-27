@@ -77,6 +77,7 @@ public:
     void setUiPlayerGrabbedItemIndex(const u32* index);
     void playUseItemAnim(const char* name);
     bool requestEquipItem(const sead::SafeString& name, s32 dye_color, bool x);
+    const sead::SafeString& getRequestedEquipItemName() const { return mName; }
     void equipItemByName(const sead::SafeString& name);
 
     /// Equips the armor with the given name on the UI player. If @a mark_pending is set,

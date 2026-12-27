@@ -7,6 +7,9 @@
 
 namespace uking::act {
 
+Message3DText::Message3DText() = default;
+Message3DText::~Message3DText() = default;
+
 void Message3DText::init(ksys::act::Actor* actor, bool shout) {
     mActor = actor;
 

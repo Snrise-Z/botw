@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool isDead() override;
+    void changeToBlownOff(ksys::act::ai::InlineParamPack* params) override;
+    void changeToCollapse(ksys::act::ai::InlineParamPack* params) override;
 };
+KSYS_CHECK_SIZE_NX150(StalGiantEnemyReaction, 0xc8);
 
 }  // namespace uking::ai

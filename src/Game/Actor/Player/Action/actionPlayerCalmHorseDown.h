@@ -24,6 +24,10 @@ protected:
     const float* mEnergyDecreasePerSec_s{};
     // dynamic_param at offset 0x30
     bool* mHasToPlayRidingOnAS_d{};
+
+    f32 mCalmDownAnimFramesRemaining = 0.0f;
+    s32 mCalcCount = 0;
 };
+KSYS_CHECK_SIZE_NX150(PlayerCalmHorseDown, 0x40);
 
 }  // namespace uking::action

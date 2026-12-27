@@ -44,6 +44,16 @@ public:
         /// animations.
         void init(ksys::as::ASList* as_list);
 
+        /// With no nonzero request, use the gear that is still playing.
+        s32 getRequestedOrCurrentGear() const {
+            return mRequestedGear != 0 ? mRequestedGear : mCurrentGear;
+        }
+
+        bool isChangingGear() const {
+            return (mCurrentGear != mRequestedGear || mGearType != mRequestedGearType) &&
+                   mGearTransitionTimer > 0.0f;
+        }
+
         /// Returns the gear slot whose animation is currently playing, or 0 if none is.
         s32 getPlayingGearSlotMaybe();
 
@@ -231,6 +241,14 @@ public:
     bool updateMoveToDir(u64 gear_type, s32 gear, s32 min_gear, const sead::Vector3f& dir,
                          u32 turn_mode);
 
+    /// Requests a temporary cap of gear 1 or 2. Only a longer request replaces its reason.
+    void requestGearLimit(s32 gear, f32 frames, u32 reason);
+    /// The gear 1 cap takes precedence when both limits are active.
+    u32 getGearLimitReason() const;
+
+    /// Except for stopping, downshift by at most one gear and enter gear 4 only from gear 3 or up.
+    s32 calcAllowedGear(s32 gear) const;
+
     /// Resets the animation state machine and the motion of this rideable when an action ends.
     void resetASAndMotion();
 
@@ -245,6 +263,9 @@ public:
     /// Cancels matching AS requests on the controller. The name list ends with a null pointer.
     void cancelRequestedASByNames(const char* name, ...);
 
+    /// Checks the pending AS against a null-terminated list of names.
+    bool isRequestedASAnyOf(const char* name, ...);
+
     virtual ~RideableBase();
 
     virtual void init();
@@ -254,7 +275,7 @@ public:
     virtual void updatePositionMaybe();
     virtual void updateAS();
     virtual void handleMessage(const ksys::Message& message);
-    virtual void getMaxAllowedGear();
+    virtual s32 getMaxAllowedGear(s32 gear_type);
     virtual f32 getRunnableFramesAtGearTop();
     virtual void getJumpCheckers();
     /// @return a multiplier applied to the gear-top rate; 1 for a generic rideable.
@@ -269,8 +290,8 @@ public:
 
     // 0x08
     sead::Atomic<u32> mFlags;
-    // 0x10
-    void* _10;
+    /// Actor that owns this component, assigned during initialization.
+    ksys::act::Actor* mActor;  // 0x10
     // 0x18
     ASController mASController;
 
@@ -281,8 +302,11 @@ public:
     /// The gear level requested by a gear command message or by the chase AI; 0 when none has
     /// been requested.
     s32 mGearCommand;  // 0x134
-    // 0x138: fields that have not been decompiled yet.
-    u8 _138[0x148 - 0x138];  // 0x138
+    /// The two temporary gear caps count down independently, in frames.
+    f32 mGear1LimitTimer = 0.0f;
+    f32 mGear2LimitTimer = 0.0f;
+    u32 mGear1LimitReason = 0;
+    u32 mGear2LimitReason = 0;
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
     /// Scale applied to the animal unit's animation speeds; set by AI that drives the animal.
@@ -291,7 +315,8 @@ public:
     u8 _158[0x164 - 0x158];  // 0x158
     /// Scale applied to the animation-driven speeds (the "BasePlayRate" animal unit parameter).
     f32 mBasePlayRate;  // 0x164
-    /// The horse's maximum number of gear-top charges (spurs).
+    /// Maximum gear (AnimalUnit.GearMaxNum), not the horse's spur count. The UI uses this
+    /// field to check whether gear 4 is available.
     s32 mGearTopChargeNum;   // 0x168
     u8 _16c[0x170 - 0x16c];  // 0x16c
     /// The "AnimalUnitSpeed" record of this actor, or null if it has none.

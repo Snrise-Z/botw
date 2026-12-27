@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void onASTriggerEvent() override;
 };
 
 }  // namespace uking::action

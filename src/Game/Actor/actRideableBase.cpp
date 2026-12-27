@@ -21,6 +21,46 @@ bool isInFrameRange(f32 frame, f32 start, f32 end) {
 
 }  // namespace
 
+// NON_MATCHING: The original selects the timer and reason by address and shares one comparison.
+// This build emits a separate compare and update for each gear.
+void RideableBase::requestGearLimit(s32 gear, f32 frames, u32 reason) {
+    const auto extend = [frames, reason](f32& timer, u32& active_reason) {
+        if (timer < frames) {
+            timer = frames;
+            active_reason = reason;
+        }
+    };
+
+    if (gear == 1)
+        extend(mGear1LimitTimer, mGear1LimitReason);
+    else if (gear == 2)
+        extend(mGear2LimitTimer, mGear2LimitReason);
+}
+
+// NON_MATCHING: This build folds each reason's address calculation into the load.
+u32 RideableBase::getGearLimitReason() const {
+    if (mGear1LimitTimer > 0.0f)
+        return mGear1LimitReason;
+    if (mGear2LimitTimer > 0.0f)
+        return mGear2LimitReason;
+    return 0;
+}
+
+// NON_MATCHING: The original spills both gears to the stack. This build keeps them in registers
+// and tests the current gear before the request when checking the transition to gear 4.
+s32 RideableBase::calcAllowedGear(s32 gear) const {
+    const s32 current = mASController.getRequestedOrCurrentGear();
+    if (mASController.isChangingGear())
+        return current;
+    if (gear == 0)
+        return 0;
+    if (gear < current)
+        return current - 1;
+    if (gear == 4 && current < 3)
+        return 3;
+    return gear;
+}
+
 void RideableBase::ASController::setGearSlotWeight(s32 seq_idx, f32 weight) {
     ksys::as::ASList* as_list = mASList;
     as_list->setSequenceWeight(0, seq_idx, weight);

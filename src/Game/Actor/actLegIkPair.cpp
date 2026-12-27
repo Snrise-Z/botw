@@ -1,4 +1,7 @@
 #include "Game/Actor/actLegIkPair.h"
+#include "Game/Actor/actGiantEnemyLegsIk.h"
+#include "Game/Actor/actPhysBoneChainLegIk.h"
+#include "KingSystem/Physics/Rig/physBoneIkSolver.h"
 
 namespace uking::act {
 
@@ -25,6 +28,25 @@ void LegIkPairBase::calc(const sead::Matrix34f&, bool, f32, ksys::phys::SystemGr
         first->update();
     if (auto* second = getSecondFootIk())
         second->update();
+}
+
+GiantEnemyLegsIk::~GiantEnemyLegsIk() {
+    for (s32 i = 0; i < 2; ++i)
+        mFeet[i].finalize();
+    if (mHeightIk) {
+        ksys::phys::BoneIkSolver::destroy(mHeightIk);
+        mHeightIk = nullptr;
+    }
+    if (mExtraIk) {
+        delete mExtraIk;
+        mExtraIk = nullptr;
+    }
+}
+
+void GiantEnemyLegsIk::reset() {
+    if (mHeightIk)
+        mHeightIk->resetHeightOffset();
+    LegIkPairBase::reset();
 }
 
 LegIkPair::~LegIkPair() {

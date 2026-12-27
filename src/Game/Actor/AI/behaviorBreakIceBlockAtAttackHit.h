@@ -9,6 +9,7 @@ class BreakIceBlockAtAttackHit : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(BreakIceBlockAtAttackHit, ksys::act::ai::Behavior)
 public:
     explicit BreakIceBlockAtAttackHit(const InitArg& arg);
+    ~BreakIceBlockAtAttackHit() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

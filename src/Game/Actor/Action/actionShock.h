@@ -16,12 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    /// @return whether the weapon in the "WeaponIdx" slot can be dropped.
-    /// The body (0x710024d650) has not been decompiled yet; only its signature is known.
+    bool isFinished() const override;
+
     virtual bool canDropWeapon();
-    /// Drops the weapon in the "WeaponIdx" slot at @a pos.
-    /// The body (0x710024d6f8) has not been decompiled yet; only its signature is known.
-    virtual void dropWeapon(const sead::Vector3f* pos);
+    virtual void dropWeapon(const sead::Vector3f* velocity);
 
 protected:
     void calc_() override;
@@ -45,5 +43,6 @@ protected:
     // 0x68
     ksys::Timer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(Shock, 0x78);
 
 }  // namespace uking::action

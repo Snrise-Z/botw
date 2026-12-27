@@ -27,6 +27,7 @@ public:
     ExtraStaminaGaugePart() = default;
 
     void init(sead::Heap* heap, eui::LayoutEx* layout) override;
+    s32 getCapturePaneCount() const override;
     f32 getValue() const override;
     f32 getMaxValue() const override;
     f32 getGaugeRange() const override;

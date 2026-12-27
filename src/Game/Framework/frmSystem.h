@@ -36,6 +36,7 @@ public:
         static void setInstance(MotionSensor* instance);
 
         void calcController();
+        const sead::Matrix33f& getMotionMtx() const { return mMotionMtx; }
 
     private:
         friend class System;

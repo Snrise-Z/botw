@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionNpcTebaFly.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
+
 namespace uking::action {
 
 NpcTebaFly::NpcTebaFly(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -12,6 +17,23 @@ bool NpcTebaFly::init_(sead::Heap* heap) {
 
 void NpcTebaFly::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
+}
+
+sead::Vector3f NpcTebaFly::getRemainsWindActorPos() const {
+    sead::Vector3f pos = sead::Vector3f::zero;
+    auto* object = mActor->getMapObject();
+    if (!object)
+        return pos;
+    auto* links = object->getLinkData();
+    if (!links)
+        return pos;
+    if (auto* remains = links->findObjectByName("RemainsWind")) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        remains->getActorWithAccessor(accessor);
+        if (accessor.hasProc())
+            accessor.getActorMtx().getTranslation(pos);
+    }
+    return pos;
 }
 
 void NpcTebaFly::leave_() {

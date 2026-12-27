@@ -10,6 +10,9 @@ class Heap;
 
 namespace uking::ui {
 
+s32 getUiLife();
+bool isPlayerPullingSword();
+
 /// The state backing the main screen's heart gauge: it tracks the player's life values, the
 /// life change flags that the gauge part acts on and the "center heart" life change sequence.
 class HeartGaugeState {
@@ -84,15 +87,26 @@ public:
         Flag_Refresh = 1 << 13,
     };
 
+    void initAndRequestHeartHudOpen();
+    void init();
+    void update();
+    void updateWithPreview();
+    void updateCenterHeartSequence();
+    void updateLifeChangeFlags();
+    void updateCenterHeartGaugeDemoScreen();
+
     /// Sets the display flags the heart gauge starts the game with.
     void setInitialDisplayFlags();
 
     /// Updates the gauge's life, maximum life and extra life from the current values.
     void syncLifeValues();
 
-    /// The preview flags. In addition to the flag named here, the bits 0..3 are used by the
-    /// change previews.
+    /// The preview flags. A committed change waits for the gauge to handle it.
     enum PreviewFlag : u8 {
+        PreviewFlag_LifeIncreased = 1 << 0,
+        PreviewFlag_Committed = 1 << 1,
+        PreviewFlag_ChangePending = 1 << 2,
+        PreviewFlag_ChangeNotified = 1 << 3,
         /// Set once the preview values have been synced into the gauge.
         PreviewFlag_Synced = 1 << 4,
     };
@@ -112,11 +126,11 @@ public:
     u8 _3b;                       // 0x3b
     State mState;                 // 0x3c
     /// What kind of life change the sequence is handling.
-    s32 mSubState;  // 0x40
-    u32 _44;        // 0x44
+    s32 mSubState;           // 0x40
+    u32 mSequenceStartLife;  // 0x44
     /// Set by the gauge part once the gauge has finished its pending animation.
-    u8 mAnimFinished;  // 0x48
-    u8 _49;            // 0x49
+    u8 mAnimFinished;     // 0x48
+    u8 mMoveCenterHeart;  // 0x49
     /// Set while the gauge shows the snapshot values instead of the live ones.
     bool mSnapshotActive;  // 0x4a
     u8 _4b;                // 0x4b
@@ -130,8 +144,8 @@ public:
     /// Set while a previewed life gain has not been committed yet.
     bool mLifeGainPreviewChanged;  // 0x60
     /// Preview flags; see @a PreviewFlag.
-    u8 mPreviewFlags;  // 0x61
-    u8 _62;            // 0x62
+    u8 mPreviewFlags;   // 0x61
+    u8 mHeartHudState;  // 0x62
     /// Display flags set by setInitialDisplayFlags.
     u8 mDispFlags;  // 0x63
     u8 _64[0x04];   // 0x64

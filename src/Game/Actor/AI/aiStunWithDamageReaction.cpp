@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiStunWithDamageReaction.h"
+#include "Game/Actor/actEnemy.h"
 
 namespace uking::ai {
 
@@ -11,11 +12,16 @@ bool StunWithDamageReaction::init_(sead::Heap* heap) {
 }
 
 void StunWithDamageReaction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mStunTimer = *mTimer_s;
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor))
+        enemy->mInterestTargetFlags.setBit(3);
+    changeChild("気絶", params);
+    mFirstFrame = true;
 }
 
 void StunWithDamageReaction::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor))
+        enemy->mInterestTargetFlags.resetBit(3);
 }
 
 void StunWithDamageReaction::loadParams_() {

@@ -44,6 +44,8 @@ public:
     bool isMessageOpen() const;
     /// Returns whether the message screen opened with openMessage() has finished closing.
     bool isMessageClosed() const;
+    /// Returns whether the dungeon title opened with openMessage() in mode 1 has closed.
+    bool isDungeonTitleClosed() const;
     /// Closes the demo message screen.
     void closeMessage();
     /// Closes the demo message screen if a message is currently displayed.

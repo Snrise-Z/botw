@@ -20,13 +20,13 @@ public:
     void init(eui::UniteButton* button);
 
     /// Sets the animator to the given frame.
-    void setFrame(s32 frame);
+    void setFrame(u32 frame);
 
-    /// Plays the check animation forwards (@a checked) or backwards.
+    /// Immediately sets the checked state and its animation frame.
     void forceSetChecked(bool checked);
     /// Plays the disable animation.
     void playDisableAnim(bool disable);
-    /// @return whether the check animation is at its checked end.
+    /// @return whether the button is checked.
     bool isChecked() const;
 
 private:

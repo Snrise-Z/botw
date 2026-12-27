@@ -27,5 +27,6 @@ protected:
     // dynamic_param at offset 0x98
     sead::SafeString mThrowPartsName1_d{};
 };
+KSYS_CHECK_SIZE_NX150(GanonThrowMultiTornado, 0xa8);
 
 }  // namespace uking::action

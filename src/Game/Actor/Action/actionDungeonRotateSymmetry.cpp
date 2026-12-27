@@ -1,10 +1,19 @@
 #include "Game/Actor/Action/actionDungeonRotateSymmetry.h"
 
+#include <math/seadMathCalcCommon.h>
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Sound/sndEnvSoundChannel.h"
+
 namespace uking::action {
 
 DungeonRotateSymmetry::DungeonRotateSymmetry(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-DungeonRotateSymmetry::~DungeonRotateSymmetry() = default;
+DungeonRotateSymmetry::~DungeonRotateSymmetry() {
+    if (mRotateHandle) {
+        delete mRotateHandle;
+        mRotateHandle = nullptr;
+    }
+}
 
 bool DungeonRotateSymmetry::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
@@ -15,7 +24,13 @@ void DungeonRotateSymmetry::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void DungeonRotateSymmetry::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (mRotateHandle)
+        ksys::snd::env::fadeChannel(*mRotateHandle);
+}
+
+void DungeonRotateSymmetry::applyParams() {
+    mFieldBodyGroup = mActor->getFieldBodyGroup();
+    mRotateSpeed = sead::Mathf::deg2rad(*mTiltAngularSpeed_m);
 }
 
 void DungeonRotateSymmetry::loadParams_() {

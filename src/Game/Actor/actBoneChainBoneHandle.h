@@ -24,6 +24,9 @@ public:
     /// Sets up a new chain. If already bound, the handle keeps its original bone name.
     bool initFromModelBone(sead::Heap* heap, gsys::Model* model, const sead::SafeString& name);
 
+    f32 getRotationWeight() const { return mRotationWeight; }
+    void setRotationWeight(f32 weight) { mRotationWeight = weight; }
+
     /// Corrects the tip on the chain's model, preserving the animated local translation.
     virtual void applyToModel(gsys::Model* model);
     virtual bool search(const gsys::Model* model);

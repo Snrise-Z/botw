@@ -813,6 +813,9 @@ ksys::act::WeaponBase* getEquippedWeaponChecked(ksys::act::Actor* actor, s32 ind
 bool combatActorDropWeapon(ksys::act::Actor* actor, const sead::Vector3f* pos, s32 index,
                            bool spins, bool from_hand, void* drop_params, bool flag);
 
+/// Notifies the linked player when an enemy goes down (0x71005d7014).
+void notifyLinkedPlayerOfEnemyDownMaybe(ksys::act::Actor* actor);
+
 /// Disables all attention clients, then enables LockOn and AutoAim (0x71005dd2e8).
 void enableOnlyLockOnAndAutoAimAttClients(ksys::act::Actor* actor);
 

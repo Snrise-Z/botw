@@ -4,7 +4,12 @@
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actRideableBase.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/StatisticsMgr.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys {
 class Message;
@@ -25,6 +30,10 @@ public:
     /// Links the rideable actor to the actor riding it and tracks its ride state.
     class ProcLink {
     public:
+        /// Creates a standalone link, as used by the Master Cycle. May return null.
+        static ProcLink* make(sead::Heap* heap);
+        ProcLink();
+
         /// @return the name of the bone the rider is attached to.
         const sead::SafeString& getRiderAttachBoneName() const;
 
@@ -32,10 +41,16 @@ public:
         u32 getRiddenAnimalType() const;
         /// @return whether the rideable actor is the horse that is currently active.
         bool isActiveHorse() const;
+        bool isLinkedToHorseMgr() const;
+
+        /// Both queries resolve the rider anew. The second allows access through the owner's
+        /// connected calc chain when the rider is running a job of the same priority.
+        ksys::act::Actor* getRiderActor() const;
+        ksys::act::Actor* getRiderActorForOwner() const;
 
         virtual ~ProcLink();
 
-        virtual void init();
+        virtual bool init(ksys::act::Actor* actor, sead::Heap* heap);
         virtual void onActorInitMaybe();
         /// @return whether the rideable is an animal (true for horses and the other rideable
         /// creatures, false for the Master Cycle).
@@ -57,28 +72,20 @@ public:
         /// @return the Y offset of the bone that the rider is bound to.
         virtual f32 getRiderBindOffsetY();
         virtual bool handleMessageMaybe(const ksys::Message& message);
-        virtual void m15_null();
+        virtual void onRideStateChanged(u32 previous);
         virtual void m16_null();
 
-        /// The current ride state (low byte) and ride state flags (upper bytes).
-        // 0x08
-        sead::Atomic<u32> mRideState;
-        /// The ride state stored by `setRideState` once a mount transition from the idle state
-        /// has been applied; it is left untouched when the rideable is dismounted again.
-        // 0x0c
-        u32 mAppliedRideState;
-        // 0x10
-        sead::Atomic<u32> mFlags;
-        // 0x14
-        u32 _14;
-        // 0x18
-        ksys::act::Actor* mActor;
-        // 0x20
+        /// Low byte: no rider (0), player (1), enemy (2) or NPC (3). Bit 9 blocks mounting.
+        sead::Atomic<u32> mRideState = 0;
+        /// Updated after the mount notification; dismounting leaves the last rider type intact.
+        u32 mAppliedRideState = 0;
+        sead::Atomic<u32> mFlags = 0;
+        /// The mount owns the link. The link does not keep the rider alive.
+        ksys::act::Actor* mActor = nullptr;
         ksys::act::BaseProcLink mRider;
-        // 0x30
-        u64 _30;
-        // 0x38
-        u32 _38;
+        ksys::StatisticsMgr::Stats* mPlayerSafetyRestartStats = nullptr;
+        /// Height of Saddle_Root relative to the mount's origin at actor initialization.
+        f32 mSaddleRootHeight = 0.0f;
     };
     KSYS_CHECK_SIZE_NX150(ProcLink, 0x40);
 
@@ -99,6 +106,7 @@ public:
     virtual s32 getExtraChargeNum();
     /// @return the number of calm-down frames the animal needs before it can be tamed.
     s32 getCalmDownNum() const;
+    void emitHorseSootheXLink();
     virtual void setRideState(u64 state);
 
     /// @return the currently effective gear of the rideable.

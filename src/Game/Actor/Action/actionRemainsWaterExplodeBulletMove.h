@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionRemainsWaterBulletAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::action {
 
@@ -36,6 +37,16 @@ protected:
     const float* mRemainsWaterBulletAngle_m{};
     // map_unit_param at offset 0xb8
     const sead::Vector3f* mRemainsWaterBulletOffset_m{};
+
+    bool mInWaterEffectStarted = false;
+    eft::Effect mInWaterEffect;
+    f32 mChaseRotSpdMultiplier = 1.0f;
+    f32 mMaxSpeedMultiplier = 1.0f;
+
+private:
+    void updateChaseMultipliers();
+    void calcTargetPosAroundPlayer(sead::Vector3f* pos);
 };
+KSYS_CHECK_SIZE_NX150(RemainsWaterExplodeBulletMove, 0xf0);
 
 }  // namespace uking::action

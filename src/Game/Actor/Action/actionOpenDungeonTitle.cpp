@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionOpenDungeonTitle.h"
 
+#include <prim/seadSafeString.h>
+
+#include "Game/Scene/gameStageInfo.h"
+#include "KingSystem/System/UI/UI.h"
+
 namespace uking::action {
 
 OpenDungeonTitle::OpenDungeonTitle(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,15 @@ bool OpenDungeonTitle::init_(sead::Heap* heap) {
 }
 
 void OpenDungeonTitle::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* ui = ksys::ui::UI::instance();
+    if (!ui) {
+        setFailed();
+        return;
+    }
+
+    sead::FixedSafeString<256> map_name(StageInfo::getCurrentMapName());
+    sead::FixedSafeString<256> sub_map_name(StageInfo::getCurrentMapName());
+    ui->openMessage(mMstxt_s, map_name, mSubMstxt_d, sub_map_name, 1);
 }
 
 void OpenDungeonTitle::leave_() {
@@ -24,7 +37,17 @@ void OpenDungeonTitle::loadParams_() {
 }
 
 void OpenDungeonTitle::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    auto* ui = ksys::ui::UI::instance();
+    if (!ui) {
+        setFailed();
+        return;
+    }
+
+    if (ui->isDungeonTitleClosed())
+        setFinished();
 }
 
 }  // namespace uking::action

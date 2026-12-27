@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleDamageInCurrentState(uking::act::DamageManagerBase* damage_mgr,
+                                    s32 damage_type) override;
+    bool handleDamageWithoutFlinch(s32 damage_type) override;
+    void changeToBlownOff(ksys::act::ai::InlineParamPack* params) override;
 };
 
 }  // namespace uking::ai

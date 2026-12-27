@@ -317,6 +317,9 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
 /// `accessor`. If there is no such link the accessor is reset.
 bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
+/// Acquires the ForSale placement link target, or resets the accessor (0x7100ee2800).
+bool acquireForSaleLinkTarget(ActorLinkConstDataAccess* accessor, Actor* actor);
+
 namespace acc {
 /// Tests the actor's special job type override mask (0x7100d0efa4).
 bool hasSpecialJobTypeOverride(const ActorLinkConstDataAccess& accessor, JobType type);

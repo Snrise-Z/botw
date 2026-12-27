@@ -25,6 +25,9 @@ protected:
     const float* mTiltAngle_m{};
     // aitree_variable at offset 0xd8
     bool* mIsContinueRotateOrMove_a{};
+
+    f32 mTargetRotRad = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateCont, 0xe8);
 
 }  // namespace uking::action

@@ -7,7 +7,9 @@ GuardianMiniReaction::GuardianMiniReaction(const InitArg& arg) : EnemyDefaultRea
 GuardianMiniReaction::~GuardianMiniReaction() = default;
 
 bool GuardianMiniReaction::init_(sead::Heap* heap) {
-    return EnemyDefaultReaction::init_(heap);
+    for (auto& count : mJustGuardCounts)
+        count = 0;
+    return true;
 }
 
 void GuardianMiniReaction::enter_(ksys::act::ai::InlineParamPack* params) {

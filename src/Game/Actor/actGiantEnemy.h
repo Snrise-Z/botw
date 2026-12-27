@@ -69,7 +69,7 @@ private:
     /// Whether the damage reaction should use the callback's material mask.
     /* 0x1550 */ u8 mField_1550{};
     /// The inverse kinematics controller of the giant.
-    /* 0x1558 */ GiantEnemyIk* mIk{};
+    /* 0x1558 */ GiantEnemyIkBase* mIk{};
     /// The rigid body whose center of mass is used as the giant's body center.
     /* 0x1560 */ ksys::phys::RigidBody* mBody{};
     /// Set while the IK should not be advanced by calcBoneControl.

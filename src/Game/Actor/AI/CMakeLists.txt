@@ -2696,11 +2696,13 @@ target_sources(uking PRIVATE
   behaviorBeastGanonBgmStop.h
   behaviorBeastGanonLastBlowOffMes.cpp
   behaviorBeastGanonLastBlowOffMes.h
+  behaviorBeastGanonWPPrincessShout.cpp
   behaviorBeastGanonWPPrincessShout.h
   behaviorBossBgm.cpp
   behaviorBossBgm.h
   behaviorBossBgmDamaged.cpp
   behaviorBossBgmDamaged.h
+  behaviorBreakIceBlockAtAttackHit.cpp
   behaviorBreakIceBlockAtAttackHit.h
   behaviorCameraIndoorFlag.cpp
   behaviorCameraIndoorFlag.h
@@ -2749,6 +2751,7 @@ target_sources(uking PRIVATE
   behaviorEmitHalfLifeDamageSe.h
   behaviorEmitInterest.cpp
   behaviorEmitInterest.h
+  behaviorEnemyFrontNeckRotate.cpp
   behaviorEnemyFrontNeckRotate.h
   behaviorEnemyGanonBgmStop.cpp
   behaviorEnemyGanonBgmStop.h
@@ -2817,8 +2820,11 @@ target_sources(uking PRIVATE
   behaviorLookAtOwnedHorse.cpp
   behaviorLookAtOwnedHorse.h
   behaviorLowCeilingController.h
+  behaviorLynelBodyFitToGroundNormal.cpp
   behaviorLynelBodyFitToGroundNormal.h
+  behaviorLynelGearAttackCollision.cpp
   behaviorLynelGearAttackCollision.h
+  behaviorLynelStandBody.cpp
   behaviorLynelStandBody.h
   behaviorMessageSenderMagneFollowRatio.h
   behaviorNavMeshNonAvoidPlayer.cpp
@@ -2841,6 +2847,7 @@ target_sources(uking PRIVATE
   behaviorNoSensorWaterInNoise.h
   behaviorNoisySwarmPattern.cpp
   behaviorNoisySwarmPattern.h
+  behaviorNpcClerkCheck.cpp
   behaviorNpcClerkCheck.h
   behaviorNPCTerrorNeckControl.h
   behaviorOctarockConstraint.cpp
@@ -2972,10 +2979,12 @@ target_sources(uking PRIVATE
   behaviorShortRangeBattleAlignment.h
   behaviorShowMessage3D.h
   behaviorShowRandomMessage3D.h
+  behaviorSignalControl.cpp
   behaviorSignalControl.h
   behaviorSimpleAtvUnitDlgStop.h
   behaviorSimpleAtvUnitOpDlgRestWpTimeR3.cpp
   behaviorSimpleAtvUnitOpDlgRestWpTimeR3.h
+  behaviorSimpleAtvUnitOpDlgRestWpTimeR3Base.cpp
   behaviorSimpleAtvUnitOpDlgRestWpTimeR3Base.h
   behaviorSimpleAtvUnitOpenDlgBase.cpp
   behaviorSimpleAtvUnitOpenDlgBase.h

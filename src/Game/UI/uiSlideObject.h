@@ -21,7 +21,7 @@ public:
     SlideObject();
     virtual ~SlideObject();
 
-    virtual void update();
+    void Update(f32 step) override;
     virtual void onSetupLayout(bool immediate);
     virtual void onSetupLayout2(bool immediate);
     virtual void onPostUpdate();
@@ -50,6 +50,9 @@ public:
     void focusContentInList(s32 offset, u32 listIndex);
 
 private:
+    friend class ShortCutList;
+    friend class SlideObjectContent;
+
     void calcPagePos(s32 row, s32 page, sead::Vector2f* pos);
     void applyScroll(bool reset);
     SlideObjectContent* getContentByIndexInAll(s32 index);
@@ -62,7 +65,8 @@ private:
     u64 _48;  // 0x48
     u64 _50;  // 0x50
     u64 _58;  // 0x58
-    u64 _60;  // 0x60
+
+    ScreenEx* mScreen;  // 0x60
 
     SlideObjectParams mParams;  // 0x68
 
@@ -83,7 +87,9 @@ private:
 
     sead::Vector2f mPagePos;  // 0x2d0
 
-    s32 _2d8;         // 0x2d8
+    /// The cursor's position across the lists, distinct from the target selection.
+    s32 mCursorIndex;  // 0x2d8
+
     s32 mIndexInAll;  // 0x2dc
     s32 _2e0;         // 0x2e0
     s32 _2e4;         // 0x2e4

@@ -3,6 +3,10 @@
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace xlink2 {
+class HandleSLink;
+}
+
 namespace ksys::phys {
 class StaticCompoundRigidBodyGroup;
 }
@@ -18,6 +22,7 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void applyParams() override;
     void loadParams_() override;
 
     /// Angular velocity of the current rotation, in radians per frame.
@@ -56,20 +61,27 @@ protected:
     const float* mVelocityControlRate_m{};
     // map_unit_param at offset 0x68
     const float* mAngleVelocityControlAccelDeg_m{};
-    // 0x70
-    sead::Vector3f mRotationAxis{};
-    // 0x7c
-    f32 _7c{};
-    // 0x80
-    f32 mCurrentRotRad{};
-    /// Angular velocity of the current rotation, in radians per frame.
-    f32 mCurrentRotateSpeed = 0.0f;  // 0x84
-    // 0x88
-    u8 _88[0x8]{};
-    // 0x90
-    ksys::phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup{};
-    // 0x98
-    u8 _98[0x30]{};
+
+    sead::Vector3f mRotationAxis = sead::Vector3f::ey;
+    s32 mTransformIndex = 0;
+    f32 mCurrentRotRad = 0.0f;
+    f32 mCurrentRotateSpeed = 0.0f;
+    f32 mTargetRotateSpeed = 0.0f;
+    f32 mRotateAccel = 0.0f;
+    ksys::phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup = nullptr;
+    s32 mFieldBodyGroupIdx = -1;
+    xlink2::HandleSLink* mRotateHandle = nullptr;
+    xlink2::HandleSLink* mFixedProxyRotateHandle = nullptr;
+    s32 mRotateSoundFadeDelay = 0;
+    bool mClockwise = false;
+    bool mSuppressGearSound = false;
+    f32 mGearRotationDelta = 1.0f;
+    f32 mCameraPowerOverride = 100.0f;
+    f32 mCameraRangeOverride = 100.0f;
+    bool mOverrideCameraParams = false;
+
+private:
+    f32 getControlledRotateSpeed() const;
 };
 KSYS_CHECK_SIZE_NX150(DungeonRotateBase, 0xc8);
 

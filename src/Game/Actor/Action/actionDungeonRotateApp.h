@@ -23,6 +23,9 @@ protected:
     const int* mRotDirType_s{};
     // dynamic_param at offset 0xd0
     float* mDynTargetAng_d{};
+
+    f32 mTargetRotRad = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateApp, 0xe0);
 
 }  // namespace uking::action

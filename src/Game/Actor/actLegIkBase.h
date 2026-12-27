@@ -28,6 +28,9 @@ public:
 
     bool initWithOwner(sead::Heap* heap, const InitArg* arg, ksys::act::Actor* owner);
 
+    void setEnabled(bool enabled) { mFlags.changeBit(0, !enabled); }
+    void setDeepRaycast(bool enabled) { mUseDeepRaycast = enabled; }
+
     void resetState() {
         mFlags.makeAllZero();
         mUseDeepRaycast = false;

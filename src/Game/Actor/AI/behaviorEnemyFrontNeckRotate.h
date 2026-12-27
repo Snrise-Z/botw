@@ -1,14 +1,14 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorEnemyNeckRotate.h"
 
 namespace uking::behavior {
 
-class EnemyFrontNeckRotate : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(EnemyFrontNeckRotate, ksys::act::ai::Behavior)
+class EnemyFrontNeckRotate : public EnemyNeckRotate {
+    SEAD_RTTI_OVERRIDE(EnemyFrontNeckRotate, EnemyNeckRotate)
 public:
     explicit EnemyFrontNeckRotate(const InitArg& arg);
+    ~EnemyFrontNeckRotate() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +17,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    bool shouldStopLookAt() const override;
+
+    /* 0x38 */ const f32* mFrontAngleXZ{};
 };
 KSYS_CHECK_SIZE_NX150(EnemyFrontNeckRotate, 0x40);
 

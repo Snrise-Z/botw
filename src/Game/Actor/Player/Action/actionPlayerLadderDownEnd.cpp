@@ -1,4 +1,6 @@
 #include "Game/Actor/Player/Action/actionPlayerLadderDownEnd.h"
+#include <math/seadVector.h>
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -9,7 +11,14 @@ void PlayerLadderDownEnd::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PlayerLadderDownEnd::leave_() {
-    PlayerAction::leave_();
+    if (auto* controller = mActor->getCharacterController()) {
+        controller->setMotionType(ksys::act::MotionType::InAir);
+        controller->setVelocity(sead::Vector3f::zero);
+    }
+}
+
+bool PlayerLadderDownEnd::isChangeable() const {
+    return true;
 }
 
 void PlayerLadderDownEnd::calc_() {

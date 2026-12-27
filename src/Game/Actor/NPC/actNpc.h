@@ -292,6 +292,9 @@ const sead::SafeString& getNPCPostureASKeyString(s32 posture);
 /// Returns whether the NPC accessed by @a accessor can guard with its shield.
 bool accNpcCanGuardWithShield(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// Returns whether the accessed NPC has a nonempty current schedule node name (0x7100023244).
+bool accNpcHasCurrentScheduleNode(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// Returns whether the NPC accessed by @a accessor has NPC flag bit 2000 set.
 /// The body (0x7100022fd0) has not been decompiled yet; only its signature is known.
 bool accIsNpcWithFlagBit2000(const ksys::act::ActorLinkConstDataAccess& accessor);

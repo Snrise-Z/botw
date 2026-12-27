@@ -24,6 +24,11 @@ public:
     /// Returns whether any of the dragon's grudge flags ("GrudgeAlive") is set.
     /// The body (0x710000fe10) has not been decompiled yet; only its signature is known.
     bool isGrudgeAlive() const;
+
+    /// Length of the displacement recorded by the dragon's bone movement update.
+    f32 getBoneMoveDeltaLength() const;
+    /// Uses the first axis of the cached pose if the position has not changed.
+    void calcFacingDir(sead::Vector3f* dir) const;
 };
 
 }  // namespace uking::act

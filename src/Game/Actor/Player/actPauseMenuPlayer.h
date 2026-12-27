@@ -9,6 +9,11 @@ namespace uking::act {
 class PauseMenuPlayer : public CombatActor {
     SEAD_RTTI_OVERRIDE(PauseMenuPlayer, CombatActor)
 public:
+    ~PauseMenuPlayer() override;
+
+    void preCalc() override;
+    bool getArrowName(sead::BufferedSafeString* out) const override;
+
     /// Zeroes the item damage resistance levels.
     void clearItemResistLevels();
 

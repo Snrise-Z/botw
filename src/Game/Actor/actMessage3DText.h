@@ -14,7 +14,8 @@ namespace uking::act {
 /// message sets and drives the balloon's countdown through a timer.
 class Message3DText {
 public:
-    Message3DText() = default;
+    Message3DText();
+    ~Message3DText();
 
     /// Builds the message set for @a actor. @a shout selects the "ShoutMsg/Shout_" set used for
     /// shouts; otherwise the "EventFlowMsg/" set is used. For the hidden Korok actors the

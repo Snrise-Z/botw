@@ -16,10 +16,13 @@ public:
     void loadParams_() override;
 
 protected:
-    // static_param at offset 0x38
+    void calc_() override;
+
     const int* mTimer_s{};
-    // static_param at offset 0x40
     const float* mForceEndLifeRatio_s{};
+    f32 mStunTimer{};
+    bool mFirstFrame{};
 };
+KSYS_CHECK_SIZE_NX150(StunWithDamageReaction, 0x50);
 
 }  // namespace uking::ai

@@ -77,6 +77,8 @@ public:
         /* 0x2f0 */ sead::BitFlag8 mFlags;
     };
 
+    s32 getExtraLife() override;
+
     void initResidentActors();
 
     /// Applies the given per-frame velocity to the player's character controller.

@@ -25,6 +25,11 @@ protected:
     const bool* mIsClockWiseRotation_m{};
     // aitree_variable at offset 0xd8
     float* mRotationOffset_a{};
+
+    f32 mInvGearRatio = 0.0f;
+    f32 mRotationDirection = 1.0f;
+    f32 mStartRotRad = 0.0f;
 };
+KSYS_CHECK_SIZE_NX150(DgnObj_DLC_DungeonRotate, 0xf0);
 
 }  // namespace uking::action

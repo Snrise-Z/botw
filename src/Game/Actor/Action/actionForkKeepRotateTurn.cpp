@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionForkKeepRotateTurn.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -11,7 +13,10 @@ bool ForkKeepRotateTurn::init_(sead::Heap* heap) {
 }
 
 void ForkKeepRotateTurn::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* actor = mActor;
+    mRotSpd.value = mRotSpd.prev_value = actor->getAngVelocity().length();
+    act::getActorRotationMatrix(&mRotationMtx, actor);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkKeepRotateTurn::leave_() {

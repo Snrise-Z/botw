@@ -7,6 +7,10 @@ ForkWaitCloseGanonShoutMsgClose::ForkWaitCloseGanonShoutMsgClose(const InitArg& 
 
 ForkWaitCloseGanonShoutMsgClose::~ForkWaitCloseGanonShoutMsgClose() = default;
 
+bool ForkWaitCloseGanonShoutMsgClose::isChangeable() const {
+    return !*mInBeastGanonVoiceSequence_a;
+}
+
 bool ForkWaitCloseGanonShoutMsgClose::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }

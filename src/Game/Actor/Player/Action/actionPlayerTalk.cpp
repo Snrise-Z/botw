@@ -6,6 +6,10 @@ PlayerTalk::PlayerTalk(const InitArg& arg) : PlayerAction(arg) {}
 
 PlayerTalk::~PlayerTalk() = default;
 
+bool PlayerTalk::isChangeable() const {
+    return mIsASHoldEvent;
+}
+
 bool PlayerTalk::init_(sead::Heap* heap) {
     return PlayerAction::init_(heap);
 }

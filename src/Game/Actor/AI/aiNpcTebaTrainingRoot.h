@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiNPCRoot.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "Game/Actor/actMessage3DText.h"
 
 namespace uking::ai {
 
@@ -17,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    /* 0x238 */ act::Message3DText mMessage;
 };
+KSYS_CHECK_SIZE_NX150(NpcTebaTrainingRoot, 0x310);
 
 }  // namespace uking::ai
