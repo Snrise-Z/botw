@@ -11,6 +11,8 @@ public:
     explicit GanonBeastDamageASPlay(const InitArg& arg);
     ~GanonBeastDamageASPlay() override;
 
+    const char* getASName() override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;

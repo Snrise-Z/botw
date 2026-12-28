@@ -2715,6 +2715,7 @@ target_sources(uking PRIVATE
   behaviorCameraTalkFlag.h
   behaviorCancelMessageSendToParts.h
   behaviorCanRideAnimalTerror.h
+  behaviorCastleBarrierCollisionSpecify.cpp
   behaviorCastleBarrierCollisionSpecify.h
   behaviorChangeCharacterStandingOnFlag.cpp
   behaviorChangeCharacterStandingOnFlag.h
@@ -2791,6 +2792,7 @@ target_sources(uking PRIVATE
   behaviorForceFallCliffEdgeChanger.cpp
   behaviorForceFallCliffEdgeChanger.h
   behaviorForceFixed.h
+  behaviorForceSealSilentKill.cpp
   behaviorForceSealSilentKill.h
   behaviorGanonBeastFirstMessage.cpp
   behaviorGanonBeastFirstMessage.h
@@ -2913,6 +2915,7 @@ target_sources(uking PRIVATE
   behaviorPlayerTriggerNoise.cpp
   behaviorPlayerTriggerNoise.h
   behaviorPosControl.h
+  behaviorPriestBossUrbosasFuryEShock.cpp
   behaviorPriestBossUrbosasFuryEShock.h
   behaviorRagdollSmallDamageIdxChanger.h
   behaviorReduceUpwardVelocity.cpp
@@ -2977,6 +2980,7 @@ target_sources(uking PRIVATE
   behaviorSetIgnoreSmallHitDCCallBack.cpp
   behaviorSetIgnoreSmallHitDCCallBack.h
   behaviorSetInfRotSpeedToSpineController.h
+  behaviorSetIsAffectWeak.cpp
   behaviorSetIsAffectWeak.h
   behaviorSetIsCalcSkipProhibited.cpp
   behaviorSetIsCalcSkipProhibited.h

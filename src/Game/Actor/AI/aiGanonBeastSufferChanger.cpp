@@ -6,6 +6,18 @@ GanonBeastSufferChanger::GanonBeastSufferChanger(const InitArg& arg) : ksys::act
 
 GanonBeastSufferChanger::~GanonBeastSufferChanger() = default;
 
+bool GanonBeastSufferChanger::isFailed() const {
+    if (ActionBase::isFailed())
+        return true;
+    return isCurrentChild("通常") && getCurrentChild()->isFailed();
+}
+
+bool GanonBeastSufferChanger::isFinished() const {
+    if (ActionBase::isFinished())
+        return true;
+    return isCurrentChild("通常") && getCurrentChild()->isFinished();
+}
+
 bool GanonBeastSufferChanger::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }

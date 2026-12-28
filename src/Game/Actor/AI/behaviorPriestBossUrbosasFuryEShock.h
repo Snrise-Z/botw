@@ -9,6 +9,7 @@ class PriestBossUrbosasFuryEShock : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(PriestBossUrbosasFuryEShock, ksys::act::ai::Behavior)
 public:
     explicit PriestBossUrbosasFuryEShock(const InitArg& arg);
+    ~PriestBossUrbosasFuryEShock() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +18,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const bool* mElectricShock_s{};
+    /* 0x30 */ bool* mPriestBossUrbosasFuryEShock_a{};
 };
 KSYS_CHECK_SIZE_NX150(PriestBossUrbosasFuryEShock, 0x38);
 
