@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiPriestBoss.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "Game/Actor/AI/aiPriestBossPhase.h"
 
 namespace uking::ai {
 
@@ -17,8 +17,19 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x40
     const bool* mIsSelectOnlyOnce_s{};
+
+private:
+    void selectPhase(PhaseIndex phase);
+
+    PhaseIndex mCurrentPhase = PhaseIndex::Finish;
+    PhaseIndex mPreviousPhase = PhaseIndex::Finish;
+    /// Set after the first selection attempt, even if the phase has no child.
+    bool mSelectionAttempted = false;
 };
+KSYS_CHECK_SIZE_NX150(PriestBossPhaseSelector, 0x58);
 
 }  // namespace uking::ai

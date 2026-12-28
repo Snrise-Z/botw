@@ -1,10 +1,19 @@
 #include "Game/Actor/AI/aiPriestBoss.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+#include "Game/Actor/actAITreeVariableBase.h"
+#include "Game/Actor/actPriestBossMetaAIUnit.h"
+
 namespace uking::ai {
 
 PriestBoss::PriestBoss(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 PriestBoss::~PriestBoss() = default;
+
+uking::act::PriestBossMetaAIUnit* PriestBoss::getPriestBossMetaAIUnit() {
+    return sead::DynamicCast<uking::act::PriestBossMetaAIUnit>(
+        *static_cast<uking::AITreeVariableBase**>(mPriestBossMetaAIUnit_a));
+}
 
 bool PriestBoss::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
