@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -36,6 +37,12 @@ protected:
     sead::SafeString mFlyDisappearASName_s{};
     // map_unit_param at offset 0x90
     sead::SafeString mPlacementType_m{};
+
+    /* 0xa0 */ bool mIsGroundPlacement{true};
+    /* 0xa1 */ bool mInDisappearRange{true};
+    /* 0xa2 */ bool mInAppearRange{};
+    /* 0xa4 */ sead::Vector3f mEntryPos;
 };
+KSYS_CHECK_SIZE_NX150(BackseatKorokLight, 0xb0);
 
 }  // namespace uking::action

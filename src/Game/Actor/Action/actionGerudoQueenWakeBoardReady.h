@@ -1,5 +1,6 @@
 #pragma once
 
+#include <xlink2/xlink2HandleELink.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /* 0x20 */ xlink2::HandleELink mSafetyZone;
 };
+KSYS_CHECK_SIZE_NX150(GerudoQueenWakeBoardReady, 0x30);
 
 }  // namespace uking::action
