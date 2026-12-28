@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionForkGelDisableBodyRot.h"
+#include "Game/Actor/actGelEnemy.h"
 
 namespace uking::action {
 
@@ -11,11 +12,14 @@ bool ForkGelDisableBodyRot::init_(sead::Heap* heap) {
 }
 
 void ForkGelDisableBodyRot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
+    if (auto* gel = sead::DynamicCast<act::GelEnemy>(mActor))
+        gel->mFlags.set(act::GelEnemy::Flag::DisableBodyRoll);
 }
 
 void ForkGelDisableBodyRot::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* gel = sead::DynamicCast<act::GelEnemy>(mActor))
+        gel->mFlags.reset(act::GelEnemy::Flag::DisableBodyRoll);
 }
 
 void ForkGelDisableBodyRot::loadParams_() {}

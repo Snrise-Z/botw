@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiAssassinBossIronBallAttack.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::ai {
 
 AssassinBossIronBallAttack::AssassinBossIronBallAttack(const InitArg& arg)
@@ -12,7 +14,26 @@ bool AssassinBossIronBallAttack::init_(sead::Heap* heap) {
 }
 
 void AssassinBossIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (areAssassinBossPartsActorsReadyMaybe(this))
+        changeChild("攻撃", params);
+    else
+        changeChild("準備完了待ち", params);
+}
+
+void AssassinBossIronBallAttack::calc_() {
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("準備完了待ち"))
+            setFailed();
+        else
+            setFinished();
+        return;
+    }
+
+    if (child->isChangeable() && areAssassinBossPartsActorsReadyMaybe(this) &&
+        !isCurrentChild("攻撃")) {
+        changeChild("攻撃");
+    }
 }
 
 void AssassinBossIronBallAttack::leave_() {

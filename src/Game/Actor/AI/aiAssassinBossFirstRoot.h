@@ -29,7 +29,14 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool shouldForceWarpAvoid() override;
+    void changeToForceWarpAvoid() override;
+
 protected:
+    DamageCallback mDamageCallback;
+    // Tracks the requested mode of TgtBarrier, not whether the body was found.
+    bool mBarrierActive{};
 };
+KSYS_CHECK_SIZE_NX150(AssassinBossFirstRoot, 0x2e0);
 
 }  // namespace uking::ai

@@ -33,4 +33,12 @@ void LastBossShootNormalArrowRoot::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LastBossShootNormalArrowRoot::isFinished() const {
+    if (!isCurrentChild("終了"))
+        return false;
+
+    const auto* child = getCurrentChild();
+    return child->isFinished() || child->isFailed();
+}
+
 }  // namespace uking::ai

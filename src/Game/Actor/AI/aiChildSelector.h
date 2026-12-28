@@ -10,6 +10,8 @@ public:
     explicit ChildSelector(const InitArg& arg);
     ~ChildSelector() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void calc_() override;
@@ -26,5 +28,6 @@ protected:
     // static_param at offset 0x40
     const bool* mIsCheckEveryFrame_s{};
 };
+KSYS_CHECK_SIZE_NX150(ChildSelector, 0x48);
 
 }  // namespace uking::ai

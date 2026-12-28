@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionGearStop.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 GearStop::GearStop(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,13 @@ bool GearStop::init_(sead::Heap* heap) {
 }
 
 void GearStop::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* actor = mActor;
+    if (auto* body = actor->getMainBody()) {
+        const f32 speed = body->getAngularVelocity().length();
+        mAngularSpeed.value = speed;
+        mAngularSpeed.prev_value = speed;
+    }
+    actor->emitBasicSigOff();
 }
 
 void GearStop::leave_() {
@@ -24,7 +33,18 @@ void GearStop::loadParams_() {
 }
 
 void GearStop::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* actor = mActor;
+    mAngularSpeed *= *mRotateDamp_m;
+    mAngularSpeed.updateStats();
+
+    if (auto* body = actor->getMainBody()) {
+        sead::Vector3f axis = actor->getMtx().getBase(2);
+        axis.normalize();
+        if (*mDgnRotDir_m == 0)
+            axis.negate();
+        axis *= mAngularSpeed.value;
+        body->setAngularVelocity(axis);
+    }
 }
 
 }  // namespace uking::action

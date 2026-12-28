@@ -1,5 +1,9 @@
 #include "Game/Actor/AI/aiLastBossWeaponAttackRoot.h"
 
+#include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 LastBossWeaponAttackRoot::LastBossWeaponAttackRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -14,8 +18,18 @@ void LastBossWeaponAttackRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 }
 
+void LastBossWeaponAttackRoot::changeToStandby() {
+    if (auto* awareness = mActor->getAwareness())
+        awareness->setSensorScale(1.0f);
+
+    ksys::act::ai::InlineParamPack params;
+    params.addBool(true, "IsResetEndTime", -1);
+    changeChild("待機", &params);
+}
+
 void LastBossWeaponAttackRoot::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* awareness = mActor->getAwareness())
+        awareness->disable();
 }
 
 void LastBossWeaponAttackRoot::loadParams_() {

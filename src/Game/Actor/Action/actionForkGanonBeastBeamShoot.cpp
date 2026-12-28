@@ -1,13 +1,24 @@
 #include "Game/Actor/Action/actionForkGanonBeastBeamShoot.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::action {
 
-ForkGanonBeastBeamShoot::ForkGanonBeastBeamShoot(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+ForkGanonBeastBeamShoot::ForkGanonBeastBeamShoot(const InitArg& arg) : ksys::act::ai::Action(arg) {
+    act::initBeamHelper(&mBeamHelper, getActor());
+    mIsShooting = false;
+}
 
-ForkGanonBeastBeamShoot::~ForkGanonBeastBeamShoot() = default;
+ForkGanonBeastBeamShoot::~ForkGanonBeastBeamShoot() {
+    act::finalizeBeamActor(&mBeamHelper);
+}
 
 bool ForkGanonBeastBeamShoot::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    sead::Vector3f dir = *mBeamDir_s;
+    dir.normalize();
+    act::createBeamActor(&mBeamHelper, heap, mBeamActorName_s, mBeamActorKey_s, mBeamBoneName_s,
+                         *mMuzzleOffset_s, dir, *mBeamRange_s, 250.0f, -1);
+    return true;
 }
 
 void ForkGanonBeastBeamShoot::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -15,7 +26,10 @@ void ForkGanonBeastBeamShoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ForkGanonBeastBeamShoot::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (mIsShooting) {
+        mIsShooting = false;
+        act::sendBeamStopMessage(&mBeamHelper, false);
+    }
 }
 
 void ForkGanonBeastBeamShoot::loadParams_() {
@@ -28,7 +42,16 @@ void ForkGanonBeastBeamShoot::loadParams_() {
 }
 
 void ForkGanonBeastBeamShoot::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (ai::checkASAttackEventActive(getActor(), nullptr, 0, 0)) {
+        if (!mIsShooting) {
+            mIsShooting = true;
+            act::sendBeamStartMessage(&mBeamHelper, false);
+        }
+    } else if (mIsShooting) {
+        mIsShooting = false;
+        act::sendBeamStopMessage(&mBeamHelper, false);
+    }
+    act::updateBeamActor(&mBeamHelper);
 }
 
 }  // namespace uking::action

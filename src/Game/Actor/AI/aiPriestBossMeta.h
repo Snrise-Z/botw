@@ -4,7 +4,8 @@
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
-}
+class BaseProcLink;
+}  // namespace ksys::act
 
 namespace uking::act {
 class PriestBossMetaAIUnit;
@@ -30,6 +31,11 @@ public:
     uking::act::PriestBossMetaAIUnit* getPriestBossMetaAIUnit();
 
 protected:
+    void calc_() override;
+
+    /// Updates @a link if the entry actor can be acquired, then checks the resulting link.
+    bool acquireEntryActorLink(s32 index, ksys::act::BaseProcLink* link) const;
+
     // aitree_variable at offset 0x38
     int* mMetaAILife_a{};
     // aitree_variable at offset 0x40
@@ -37,5 +43,6 @@ protected:
     // aitree_variable at offset 0x48
     void* mPriestBossMetaAIUnit_a{};
 };
+KSYS_CHECK_SIZE_NX150(PriestBossMeta, 0x50);
 
 }  // namespace uking::ai

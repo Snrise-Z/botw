@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -22,6 +23,9 @@ protected:
     const int* mDgnRotDir_m{};
     // map_unit_param at offset 0x28
     const float* mRotateDamp_m{};
+
+    /* 0x30 */ ksys::VFRValue mAngularSpeed;
 };
+KSYS_CHECK_SIZE_NX150(GearStop, 0x40);
 
 }  // namespace uking::action

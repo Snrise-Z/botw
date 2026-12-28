@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actBeamHelper.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -30,6 +31,10 @@ protected:
     const sead::Vector3f* mMuzzleOffset_s{};
     // static_param at offset 0x60
     const sead::Vector3f* mBeamDir_s{};
+
+    act::BeamHelper mBeamHelper;
+    bool mIsShooting;
 };
+KSYS_CHECK_SIZE_NX150(ForkGanonBeastBeamShoot, 0x130);
 
 }  // namespace uking::action

@@ -15,6 +15,7 @@ public:
     void leave_() override;
     void loadParams_() override;
     void calc_() override;
+    bool isFinished() const override;
 
 protected:
     // static_param at offset 0x38

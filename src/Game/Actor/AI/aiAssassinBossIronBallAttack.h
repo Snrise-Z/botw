@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     friend bool areAssassinBossPartsActorsReadyMaybe(AssassinBossIronBallAttack* ai);
     friend bool isAnyAssassinBossPartsActorMagneGrabbed(AssassinBossIronBallAttack* ai);
 

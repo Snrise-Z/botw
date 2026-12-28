@@ -1,5 +1,8 @@
 #include "KingSystem/ActorSystem/actActorCaptureMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
@@ -61,6 +64,26 @@ void ActorCaptureMgr::loadCaptureParam() {
     mRes.mCameraInfoObj.copy(param->mCameraInfoObj);
     mRes.mActorInfoObj.copy(param->mActorInfoObj);
     mRes.mLightInfoObj.copy(param->mLightInfoObj);
+}
+
+const char* ActorCaptureMgr::getCapturedActorName() const {
+    constexpr u32 cTryLookupCaptureActorByNameTag = 0xf2bc0087;
+    const char* name = mActor->getName().getStringTop();
+    const Actor* actor = nullptr;
+    if (InfoData::instance()->hasTag(name, cTryLookupCaptureActorByNameTag)) {
+        if (auto* mgr = BaseProcMgr::instance()) {
+            using Filter = BaseProcMgr::ProcFilter;
+            auto* proc = mgr->getProc(mStr, Filter::Initializing | Filter::SkipAccessCheck);
+            actor = sead::DynamicCast<Actor>(proc);
+        }
+    }
+    if (!actor)
+        actor = mActor;
+
+    // The capture name is borrowed from the selected actor's link, not the lookup key.
+    const auto* param = actor->getParam();
+    const auto* link = param ? param->getRes().mActorLink : nullptr;
+    return link ? link->getUsers().getActorCapture() : nullptr;
 }
 
 }  // namespace ksys::act

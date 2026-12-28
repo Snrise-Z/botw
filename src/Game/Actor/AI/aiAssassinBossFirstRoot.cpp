@@ -28,6 +28,16 @@ void AssassinBossFirstRoot::loadParams_() {
     AssassinBossRootBase::loadParams_();
 }
 
+bool AssassinBossFirstRoot::shouldForceWarpAvoid() {
+    return mDamageCallback.mShouldForceWarpAvoid;
+}
+
+void AssassinBossFirstRoot::changeToForceWarpAvoid() {
+    AssassinBossRootBase::changeToForceWarpAvoid();
+    mDamageCallback.mShouldForceWarpAvoid = false;
+    mDamageCallback.mIsReactionTriggered = false;
+}
+
 // NON_MATCHING: register allocation of the this pointer and of the reaction output argument differs
 // from the original.
 void AssassinBossFirstRoot::DamageCallback::call(u32* damage, s32* impulse, u32* min_damage,

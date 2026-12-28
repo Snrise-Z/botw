@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -31,6 +33,14 @@ protected:
     const float* mMoveDis_m{};
     // map_unit_param at offset 0x50
     const float* mMoveSpeed_m{};
+
+    /* 0x58 */ sead::Vector3f mCurOffset = sead::Vector3f::zero;
+    /* 0x64 */ sead::Vector3f mTargetOffset = sead::Vector3f::zero;
+    /* 0x70 */ sead::Vector3f mMoveDir = sead::Vector3f::ey;
+
+private:
+    sead::Matrix34f calcShutterMtx() const;
 };
+KSYS_CHECK_SIZE_NX150(ShutterOpen, 0x80);
 
 }  // namespace uking::action
