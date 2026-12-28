@@ -12,6 +12,22 @@ bool PriestBossNormalQuickRecover::init_(sead::Heap* heap) {
 
 void PriestBossNormalQuickRecover::enter_(ksys::act::ai::InlineParamPack* params) {
     PriestBoss::enter_(params);
+    if (*mIsFromRagdoll_d)
+        changeChild("ラグドールから復帰", nullptr);
+    else
+        changeChild("ダウンから復帰", nullptr);
+}
+
+void PriestBossNormalQuickRecover::calc_() {
+    PriestBoss::calc_();
+
+    auto* child = getCurrentChild();
+    if (child && (child->isFinished() || child->isFailed())) {
+        if (child->isFinished())
+            setFinished();
+        else
+            setFailed();
+    }
 }
 
 void PriestBossNormalQuickRecover::leave_() {

@@ -4,11 +4,16 @@ namespace uking::action {
 
 Angry::Angry(const InitArg& arg) : ActionWithAS(arg) {}
 
+bool Angry::isChangeable() const {
+    return false;
+}
+
 bool Angry::init_(sead::Heap* heap) {
     return ActionWithAS::init_(heap);
 }
 
 void Angry::enter_(ksys::act::ai::InlineParamPack* params) {
+    playAS("Angry", false, 0, 0, -1.0f);
     ActionWithAS::enter_(params);
 }
 

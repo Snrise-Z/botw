@@ -10,6 +10,7 @@ class Angry : public ActionWithAS {
 public:
     explicit Angry(const InitArg& arg);
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -18,5 +19,6 @@ public:
 protected:
     void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(Angry, 0x30);
 
 }  // namespace uking::action

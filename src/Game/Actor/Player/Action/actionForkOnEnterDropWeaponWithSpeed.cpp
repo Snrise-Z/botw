@@ -13,6 +13,7 @@ bool ForkOnEnterDropWeaponWithSpeed::init_(sead::Heap* heap) {
 
 void ForkOnEnterDropWeaponWithSpeed::enter_(ksys::act::ai::InlineParamPack* params) {
     ForkDropWeapon::enter_(params);
+    dropWeapon();
 }
 
 void ForkOnEnterDropWeaponWithSpeed::leave_() {

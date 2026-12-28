@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void applyForbid() override;
+    void releaseForbid() override;
 
     // map_unit_param at offset 0x20
     const bool* mNonAutoPlacementAnimal_m{};
@@ -33,6 +35,13 @@ protected:
     const bool* mNonAutoPlacementMaterial_m{};
     // map_unit_param at offset 0x50
     const bool* mNonEnemySearchPlayer_m{};
+
+private:
+    template <typename F>
+    void forEachForbiddenCategory(F change) const;
+
+    /* 0x58 */ bool mForbidApplied{};
 };
+KSYS_CHECK_SIZE_NX150(PlayerInAreaAutoEnemyForbidTag, 0x60);
 
 }  // namespace uking::action

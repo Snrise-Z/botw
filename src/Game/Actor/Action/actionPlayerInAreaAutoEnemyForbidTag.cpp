@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionPlayerInAreaAutoEnemyForbidTag.h"
 
+#include "Game/AutoPlacement/AutoPlacementMgr.h"
+
 namespace uking::action {
 
 PlayerInAreaAutoEnemyForbidTag::PlayerInAreaAutoEnemyForbidTag(const InitArg& arg)
@@ -8,7 +10,11 @@ PlayerInAreaAutoEnemyForbidTag::PlayerInAreaAutoEnemyForbidTag(const InitArg& ar
 PlayerInAreaAutoEnemyForbidTag::~PlayerInAreaAutoEnemyForbidTag() = default;
 
 bool PlayerInAreaAutoEnemyForbidTag::init_(sead::Heap* heap) {
-    return BasicSignalForbidTag::init_(heap);
+    if (!BasicSignalForbidTag::init_(heap))
+        return false;
+
+    mForbidApplied = false;
+    return true;
 }
 
 void PlayerInAreaAutoEnemyForbidTag::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -17,6 +23,7 @@ void PlayerInAreaAutoEnemyForbidTag::enter_(ksys::act::ai::InlineParamPack* para
 
 void PlayerInAreaAutoEnemyForbidTag::leave_() {
     BasicSignalForbidTag::leave_();
+    releaseForbid();
 }
 
 void PlayerInAreaAutoEnemyForbidTag::loadParams_() {
@@ -32,6 +39,45 @@ void PlayerInAreaAutoEnemyForbidTag::loadParams_() {
 
 void PlayerInAreaAutoEnemyForbidTag::calc_() {
     BasicSignalForbidTag::calc_();
+}
+
+template <typename F>
+void PlayerInAreaAutoEnemyForbidTag::forEachForbiddenCategory(F change) const {
+    if (*mNonAutoPlacementAnimal_m)
+        change(1);
+    if (*mNonAutoPlacementBird_m)
+        change(4);
+    if (*mNonAutoPlacementEnemy_m)
+        change(0);
+    if (*mNonAutoPlacementFish_m)
+        change(3);
+    if (*mNonAutoPlacementInsect_m)
+        change(2);
+    if (*mNonAutoPlacementMaterial_m)
+        change(5);
+    if (*mNonEnemySearchPlayer_m)
+        change(6);
+}
+
+void PlayerInAreaAutoEnemyForbidTag::applyForbid() {
+    if (mForbidApplied)
+        return;
+
+    if (auto* mgr = AutoPlacementMgr::instance())
+        forEachForbiddenCategory([mgr](s32 category) { mgr->changeStopCount(category, true); });
+
+    // Latch the transition even when the placement manager is unavailable.
+    mForbidApplied = true;
+}
+
+void PlayerInAreaAutoEnemyForbidTag::releaseForbid() {
+    if (!mForbidApplied)
+        return;
+
+    if (auto* mgr = AutoPlacementMgr::instance())
+        forEachForbiddenCategory([mgr](s32 category) { mgr->changeStopCount(category, false); });
+
+    mForbidApplied = false;
 }
 
 }  // namespace uking::action

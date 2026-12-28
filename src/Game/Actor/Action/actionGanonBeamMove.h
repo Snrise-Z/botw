@@ -18,6 +18,11 @@ public:
 
 protected:
     void calc_() override;
+    bool shouldReflect(const act::AttackInfo* info) override;
+    bool shouldDeflect(const act::AttackInfo* info) override;
+    void getReflectDir(sead::Vector3f* dir) override;
+    s32 getAttackPower() override;
+    s32 getAttackPowerForPlayer() override;
 
     // map_unit_param at offset 0x70
     const int* mAttackPower_m{};
@@ -25,6 +30,10 @@ protected:
     const int* mAttackPowerForPlayer_m{};
     // map_unit_param at offset 0x80
     const sead::Vector3f* mPosOffset_m{};
+
+private:
+    sead::Vector3f mOwnerPos;
 };
+KSYS_CHECK_SIZE_NX150(GanonBeamMove, 0x98);
 
 }  // namespace uking::action
