@@ -1,10 +1,35 @@
 #include "Game/Actor/AI/aiGolemRootBase.h"
 
+#include "Game/Actor/AI/aiGiantParts.h"
+
 namespace uking::ai {
 
 GolemRootBase::GolemRootBase(const InitArg& arg) : EnemyRoot(arg) {}
 
-GolemRootBase::~GolemRootBase() = default;
+GolemRootBase::~GolemRootBase() {
+    deletePartsActors();
+    deleteChemicalFieldActor();
+    mGolemChemicalController.mParts.freeBuffer();
+}
+
+void GolemRootBase::deletePartsActors() {
+    auto* enemy = sead::DynamicCast<act::Enemy>(mActor);
+    if (!enemy)
+        return;
+
+    auto* parts = enemy->getPartsActorList();
+    giant::deletePartActor(parts, mUpperArmL_PartsKey_s);
+    giant::deletePartActor(parts, mLowerArmL_PartsKey_s);
+    giant::deletePartActor(parts, mUpperArmR_PartsKey_s);
+    giant::deletePartActor(parts, mLowerArmR_PartsKey_s);
+}
+
+void GolemRootBase::deleteChemicalFieldActor() {
+    if (auto* enemy = sead::DynamicCast<act::Enemy>(mActor)) {
+        const auto& key = mChemicalFieldKey_s;
+        giant::deletePartActor(enemy->getPartsActorList(), key);
+    }
+}
 
 bool GolemRootBase::init_(sead::Heap* heap) {
     return EnemyRoot::init_(heap);

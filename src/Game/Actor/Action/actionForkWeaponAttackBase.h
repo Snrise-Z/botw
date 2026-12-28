@@ -3,6 +3,10 @@
 #include "Game/Actor/Action/actionForkAttackWithWeaponOrWithout.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::as {
+struct ASEvent;
+}
+
 namespace uking::action {
 
 class ForkWeaponAttackBase : public ForkAttackWithWeaponOrWithout {
@@ -18,6 +22,13 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual void startAttack(s32 weapon_idx, f32 value, const sead::SafeString* direction,
+                             bool continuation);
+    virtual void endAttack();
+    virtual bool checkAttackEventStart(ksys::as::ASEvent* event);
+    virtual bool checkAttackEventEnd();
+    virtual s32 getWeaponIdx() const;
 
     // static_param at offset 0x50
     const int* mSeqBank_s{};

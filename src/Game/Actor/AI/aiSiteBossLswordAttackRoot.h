@@ -14,8 +14,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mHighSlashRate_s{};
     // static_param at offset 0x40
@@ -40,6 +43,11 @@ protected:
     bool* mIsAttackPatternFixed_d{};
     // dynamic_param at offset 0x90
     bool* mIsCancelAttack_d{};
+
+private:
+    void changeToPreAttackStandby(const sead::Vector3f& target_pos, bool move_side);
+    void changeToStandbyChild(const sead::Vector3f& target_pos);
+    void changeToFlameVortex(const sead::Vector3f& target_pos, const sead::Vector3f& dest_pos);
 };
 
 }  // namespace uking::ai

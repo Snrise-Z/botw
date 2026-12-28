@@ -9,6 +9,7 @@ class SiteBossSetFlinchFlag : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SiteBossSetFlinchFlag, ksys::act::ai::Behavior)
 public:
     explicit SiteBossSetFlinchFlag(const InitArg& arg);
+    ~SiteBossSetFlinchFlag() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

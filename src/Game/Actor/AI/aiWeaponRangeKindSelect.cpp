@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiWeaponRangeKindSelect.h"
+#include "Game/Actor/AI/aiUtil.h"
 
 namespace uking::ai {
 
@@ -9,7 +10,22 @@ bool WeaponRangeKindSelect::init_(sead::Heap* heap) {
 }
 
 void WeaponRangeKindSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (isUnarmed(mActor)) {
+        changeChild("素手", params);
+        return;
+    }
+
+    switch (getEquippedWeaponTypeBySlot(mActor, *mWeaponIdx_s)) {
+    case 3:
+        changeChild("遠隔武器", params);
+        break;
+    case -1:
+        changeChild("非武器装備", params);
+        break;
+    default:
+        changeChild("近接武器", params);
+        break;
+    }
 }
 
 void WeaponRangeKindSelect::leave_() {

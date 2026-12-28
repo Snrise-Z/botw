@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkWeaponAttackWithAtkBody.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::action {
 
 ForkWeaponAttackWithAtkBody::ForkWeaponAttackWithAtkBody(const InitArg& arg)
@@ -26,6 +28,11 @@ void ForkWeaponAttackWithAtkBody::loadParams_() {
 
 void ForkWeaponAttackWithAtkBody::calc_() {
     ForkWeaponAttack::calc_();
+}
+
+void ForkWeaponAttackWithAtkBody::endAttack() {
+    ForkWeaponAttackBase::endAttack();
+    act::removeAtkBodyFromWorldByName(mActor, mAtkBodyName_s);
 }
 
 }  // namespace uking::action

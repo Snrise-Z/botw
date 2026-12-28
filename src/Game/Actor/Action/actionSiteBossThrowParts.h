@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -10,6 +11,7 @@ public:
     explicit SiteBossThrowParts(const InitArg& arg);
     ~SiteBossThrowParts() override;
 
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -17,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+    virtual const sead::Vector3f* getIgniteOffset();
+    virtual const sead::Vector3f* getIgniteRotate();
+    virtual const sead::SafeString& getPartsName();
+    virtual void throwParts();
 
     // static_param at offset 0x20
     const float* mIgniteSpeed_s{};
@@ -50,6 +56,11 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0xb0
     ksys::act::BaseProcHandle** mIgniteBaseProcHandle_d{};
+    sead::Vector3f mPrevTargetPos;
+
+private:
+    bool calcPredictedTargetPos(sead::Vector3f* pos);
 };
+KSYS_CHECK_SIZE_NX150(SiteBossThrowParts, 0xc8);
 
 }  // namespace uking::action

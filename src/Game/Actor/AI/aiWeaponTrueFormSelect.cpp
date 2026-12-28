@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiWeaponTrueFormSelect.h"
+#include "Game/Actor/actWeapon.h"
 
 namespace uking::ai {
 
@@ -10,8 +11,12 @@ bool WeaponTrueFormSelect::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-void WeaponTrueFormSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+void WeaponTrueFormSelect::enter_(ksys::act::ai::InlineParamPack*) {
+    auto* weapon = sead::DynamicCast<act::Weapon>(mActor);
+    if (weapon && weapon->isTrueFormMasterSword())
+        changeChild("真の姿");
+    else
+        changeChild("仮の姿");
 }
 
 void WeaponTrueFormSelect::leave_() {

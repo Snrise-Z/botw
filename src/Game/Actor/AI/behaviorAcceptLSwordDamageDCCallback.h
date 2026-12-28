@@ -1,17 +1,21 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSetDamageCallback.h"
+#include "Game/Actor/Damage/actAcceptLSwordDamageCallback.h"
 
 namespace uking::behavior {
 
-class AcceptLSwordDamageDCCallback : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(AcceptLSwordDamageDCCallback, ksys::act::ai::Behavior)
+class AcceptLSwordDamageDCCallback : public SetDamageCallback {
+    SEAD_RTTI_OVERRIDE(AcceptLSwordDamageDCCallback, SetDamageCallback)
 public:
     explicit AcceptLSwordDamageDCCallback(const InitArg& arg);
+    ~AcceptLSwordDamageDCCallback() override;
+
+protected:
+    ksys::act::DamageCallback* getDamageCallback() override;
 
 private:
-    /* 0x28 */ u8 _28[0x30];
+    act::AcceptLSwordDamageCallback mDamageCallback;
 };
 KSYS_CHECK_SIZE_NX150(AcceptLSwordDamageDCCallback, 0x58);
 

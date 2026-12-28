@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -40,10 +42,9 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 
-    // 0x58: state used by calc_() that is not decompiled yet.
-    u8 _58[0xc]{};
-    // 0x64: state used by calc_() that is not decompiled yet.
-    u8 _64[0x24];
+    /* 0x58 */ ksys::Timer mBlockedTimer;
+    /* 0x64 */ sead::Matrix33f mRotationMtx;
 };
+KSYS_CHECK_SIZE_NX150(TackleMove, 0x88);
 
 }  // namespace uking::action

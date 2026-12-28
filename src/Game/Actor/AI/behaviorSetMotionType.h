@@ -9,6 +9,7 @@ class SetMotionType : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetMotionType, ksys::act::ai::Behavior)
 public:
     explicit SetMotionType(const InitArg& arg);
+    ~SetMotionType() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

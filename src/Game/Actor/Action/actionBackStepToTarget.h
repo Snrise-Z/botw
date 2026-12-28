@@ -39,6 +39,8 @@ protected:
     virtual void calcJumpVelocity(f32* out_speed, sead::Vector3f* out_dir);
     virtual f32 getJumpHeight();
 
+    void rotateCharacterControllerTowardsReversedDir();
+
     // static_param at offset 0x20
     const float* mStopSpeedRatio_s{};
     // static_param at offset 0x28

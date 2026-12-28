@@ -15,6 +15,8 @@ class GiantArmIk : public ksys::phys::IkControllerBase {
 public:
     ~GiantArmIk() override;
 
+    void clearRightArmFlags() { mArms[1].flags.makeAllZero(); }
+
 private:
     struct Arm {
         ~Arm() {

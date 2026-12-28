@@ -9,6 +9,7 @@ class ConditionReset : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(ConditionReset, ksys::act::ai::Behavior)
 public:
     explicit ConditionReset(const InitArg& arg);
+    ~ConditionReset() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -18,7 +19,11 @@ public:
     void onChangeChild() override;
 
 private:
-    /* 0x28 */ u8 _28[0x18];
+    void resetConditions();
+
+    const bool* mIsResetBurn_s{};
+    const bool* mIsResetIce_s{};
+    const bool* mIsResetElectric_s{};
 };
 KSYS_CHECK_SIZE_NX150(ConditionReset, 0x40);
 

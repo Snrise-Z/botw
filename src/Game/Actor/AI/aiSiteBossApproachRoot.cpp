@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiSiteBossApproachRoot.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 SiteBossApproachRoot::SiteBossApproachRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -27,6 +29,13 @@ void SiteBossApproachRoot::loadParams_() {
     getStaticParam(&mDoAttack_s, "DoAttack");
     getDynamicParam(&mIsMoveSide_d, "IsMoveSide");
     getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+void SiteBossApproachRoot::changeToMoveChild(const sead::Vector3f& move_dst_pos) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+    pack.addVec3(move_dst_pos, "MoveDstPos", -1);
+    changeChild("移動", &pack);
 }
 
 }  // namespace uking::ai

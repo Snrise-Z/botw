@@ -3233,6 +3233,7 @@ target_sources(uking PRIVATE
   actionWarpToScheduleAnchor.h
   actionWarpToStaticAnchor.cpp
   actionWarpToStaticAnchor.h
+  actionWarpTransform.h
   actionWaterDepthMoveBase.cpp
   actionWaterDepthMoveBase.h
   actionWaterEmitter.cpp

@@ -10,12 +10,15 @@ public:
     explicit WeaponOnetimeUse(const InitArg& arg);
     ~WeaponOnetimeUse() override;
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // dynamic_param at offset 0x40

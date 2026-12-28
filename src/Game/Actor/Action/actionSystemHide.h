@@ -17,6 +17,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual bool shouldHide() const;
 
     // static_param at offset 0x20
     const bool* mIsOnAttention_s{};
@@ -33,5 +34,6 @@ protected:
     /// Whether the chemical was enabled before disablePhysicsAndChemical turned it off.
     bool mChemicalWasEnabled{};
 };
+KSYS_CHECK_SIZE_NX150(SystemHide, 0x40);
 
 }  // namespace uking::action

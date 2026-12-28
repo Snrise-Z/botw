@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -33,6 +35,14 @@ protected:
     const int* mPursuingAttackInterval_s{};
     // static_param at offset 0x78
     const float* mPursuingAttackStartAng_s{};
+
+    /* 0x80 */ ksys::Timer mStandbyTimer{0.0f, 0.0f};
+    /* 0x90 */ act::IgnoreSmallHitDamageCallback mDamageCallback;
+    /* 0xb8 */ ksys::Timer mPursuingAttackTimer{0.0f, 0.0f};
+
+private:
+    void changeToStandby();
 };
+KSYS_CHECK_SIZE_NX150(MoriblinUnarmedBattle, 0xc8);
 
 }  // namespace uking::ai

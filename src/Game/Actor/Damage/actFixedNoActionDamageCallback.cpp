@@ -1,0 +1,11 @@
+#include "Game/Actor/Damage/actFixedNoActionDamageCallback.h"
+
+namespace uking::act {
+
+void FixedNoActionDamageCallback::call(u32* damage, s32* impulse, u32* min_damage,
+                                       u32* reaction_type, u32* damage_type, u64 damage_info) {
+    if (*damage_type != u32(-1))
+        *damage_type = 1;
+}
+
+}  // namespace uking::act

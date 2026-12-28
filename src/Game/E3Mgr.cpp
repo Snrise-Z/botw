@@ -1,5 +1,7 @@
 #include "E3Mgr.h"
 #include "Game/AutoPlacement/AutoPlacementMgr.h"
+#include "Game/Event/eventDemoCall.h"
+#include "KingSystem/Framework/frmSeadController.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "controller/seadController.h"
@@ -8,7 +10,6 @@
 
 /* Not yet attempted:
  * E3Mgr::calc - Requires SeadController and globals
- * updateDemoTimeouts - Requires SeadController
  * isFadeScreenOpen - Requires RTTI from not decompiled classes
  */
 
@@ -17,6 +18,7 @@ using PlacementMgr = ksys::map::PlacementMgr;
 namespace uking {
 
 bool isStageSelectState();
+bool isFadeScreenOpen();
 
 SEAD_SINGLETON_DISPOSER_IMPL(E3Mgr)
 
@@ -176,6 +178,32 @@ void E3Mgr::_auto3() {
         if (test)
             test->a00 |= 0x40;
     }
+}
+
+void E3Mgr::updateDemoTimeouts() {
+    s32 limit = mDemoTimeLimit;
+    if (mDemoTimeLimitOverride > -2)
+        limit = mDemoTimeLimitOverride;
+    if (limit < 0)
+        return;
+
+    if (!isRidDemo()) {
+        const auto idle_frames = ksys::frm::SeadController::getInstance()->getIdleFrame();
+        const bool fading = isFadeScreenOpen();
+        const bool timeline = event::eventMgrIsActiveEventTimeline();
+        if (fading || idle_frames == 0 || timeline)
+            mTick2.setNow();
+
+        if (mTick2.diffToNow().toS64() / sead::TickSpan::cFrequency >= 120) {
+            if (isRidDemo())
+                mIsRidDemo = true;
+            else
+                mIsPlayTimeExceeded = true;
+        }
+    }
+
+    if (limit <= mTick1.diffToNow().toS64() / sead::TickSpan::cFrequency)
+        mIsDemoTimeExceeded = true;
 }
 
 }  // namespace uking

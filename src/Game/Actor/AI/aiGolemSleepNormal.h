@@ -1,7 +1,9 @@
 #pragma once
 
+#include "Game/Actor/AI/aiMessageSenderWeakPointLockOnDisable.h"
+#include "Game/Actor/AI/aiMessageSenderWeakPointLockOnEnable.h"
 #include "Game/Actor/AI/aiSleepNormal.h"
-#include "KingSystem/ActorSystem/actAiAi.h"
+#include "Game/Actor/Damage/actNoReactionDamageCallback.h"
 
 namespace uking::ai {
 
@@ -15,10 +17,17 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool handleAck_(const ksys::MessageAck& ack) override;
 
 protected:
-    // aitree_variable at offset 0x60
-    void* mGolemChemicalController_a{};
+    void calc_() override;
+    void changeToWakeUp() override;
+
+    /* 0x60 */ void* mGolemChemicalController_a{};
+    /* 0x68 */ act::NoReactionDamageCallback mDamageCallback;
+    /* 0x90 */ MessageSenderWeakPointLockOnEnable mEnableLockOn;
+    /* 0xa8 */ MessageSenderWeakPointLockOnDisable mDisableLockOn;
 };
+KSYS_CHECK_SIZE_NX150(GolemSleepNormal, 0xc0);
 
 }  // namespace uking::ai

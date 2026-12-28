@@ -34,6 +34,7 @@ target_sources(uking PRIVATE
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
+    UI/euiBoxCursorNode.cpp
     UI/euiBoxCursorNode.h
     UI/euiButtonBase.cpp
     UI/euiButtonBase.h
@@ -106,6 +107,7 @@ target_sources(uking PRIVATE
     UI/euiPartsEx.h
     UI/euiPictureEx.h
     UI/euiPictureMaterial.h
+    UI/euiRootPane.cpp
     UI/euiRootPane.h
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h

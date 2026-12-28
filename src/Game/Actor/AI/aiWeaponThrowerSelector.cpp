@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiWeaponThrowerSelector.h"
+#include "Game/Actor/actWeapon.h"
 
 namespace uking::ai {
 
@@ -11,8 +12,16 @@ bool WeaponThrowerSelector::init_(sead::Heap* heap) {
 }
 
 void WeaponThrowerSelector::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    const auto* weapon = sead::DynamicCast<act::Weapon>(mActor);
+    if (weapon && weapon->mStateFlags.isOn(act::Weapon::Flag::ThrowActive) &&
+        weapon->mAtkBody == weapon->mAtkPlayerBody) {
+        changeChild("プレイヤが投げた", params);
+    } else {
+        changeChild("その他が投げた", params);
+    }
 }
+
+void WeaponThrowerSelector::calc_() {}
 
 void WeaponThrowerSelector::leave_() {
     ksys::act::ai::Ai::leave_();

@@ -1,5 +1,9 @@
 #include "Game/Actor/AI/aiSiteBossShootNormalArrowRoot.h"
 
+#include "Game/Actor/actSiteBoss.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::ai {
 
 SiteBossShootNormalArrowRoot::SiteBossShootNormalArrowRoot(const InitArg& arg)
@@ -48,6 +52,48 @@ void SiteBossShootNormalArrowRoot::loadParams_() {
     getStaticParam(&mReflectOffset_s, "ReflectOffset");
     getDynamicParam(&mIsCancelAttack_d, "IsCancelAttack");
     getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+// NON_MATCHING: Only the operands of the final Y and Z additions are exchanged. The XZ test
+// rejects NaNs, and both Y operands come from the same position component.
+void SiteBossShootNormalArrowRoot::pushOutToKeepDistanceXZ() {
+    sead::Vector3f pos;
+    mActor->getMtx().getTranslation(pos);
+    sead::Vector3f target;
+    getShootTargetPos(&target);
+
+    sead::Vector3f dir{pos.x - target.x, 0.0f, pos.z - target.z};
+    if (dir.x * dir.x + dir.z * dir.z <= sead::Mathf::square(*mKeepDistance_s)) {
+        dir.normalize();
+        auto dest = dir * *mKeepDistance_s + target;
+        dest.y = pos.y;
+        pos += (dest - pos) * 0.2f;
+        if (auto* cc = mActor->getCharacterController())
+            cc->setPosition(pos);
+    }
+}
+
+void SiteBossShootNormalArrowRoot::registerCreatedArrow(ksys::act::Actor* actor, s32 index) {
+    if (auto* boss = sead::DynamicCast<act::SiteBoss>(mActor))
+        boss->mChildActors.setNormalArrow(actor, index);
+}
+
+void SiteBossShootNormalArrowRoot::changeToChildDeviceShoot() {
+    changeChild("子機発射");
+}
+
+void SiteBossShootNormalArrowRoot::onStartHold() {}
+
+void SiteBossShootNormalArrowRoot::onHoldTimerEnd() {}
+
+void SiteBossShootNormalArrowRoot::onAllArrowsShotMaybe() {}
+
+bool SiteBossShootNormalArrowRoot::canContinueShooting() {
+    return true;
+}
+
+bool SiteBossShootNormalArrowRoot::isChangeable() const {
+    return false;
 }
 
 }  // namespace uking::ai

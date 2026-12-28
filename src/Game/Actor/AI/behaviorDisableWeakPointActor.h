@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Game/Actor/System/actMessageSenderDisableWeakPoint.h"
+#include "Game/Actor/System/actMessageSenderEnableWeakPoint.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -9,6 +11,7 @@ class DisableWeakPointActor : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(DisableWeakPointActor, ksys::act::ai::Behavior)
 public:
     explicit DisableWeakPointActor(const InitArg& arg);
+    ~DisableWeakPointActor() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;
@@ -17,7 +20,11 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x40];
+    void sendToWeakPoint(act::MessageSender& sender);
+
+    /* 0x28 */ sead::SafeString mWeakPointKey;
+    /* 0x38 */ act::MessageSenderDisableWeakPoint mDisable;
+    /* 0x50 */ act::MessageSenderEnableWeakPoint mEnable;
 };
 KSYS_CHECK_SIZE_NX150(DisableWeakPointActor, 0x68);
 

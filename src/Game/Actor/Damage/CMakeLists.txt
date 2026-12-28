@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
     actAcceptOnlyBombDamageCallback.cpp
     actAcceptOnlyBombDamageCallback.h
     actAllNoDamageDamageCallback.h
+    actAppearFromTargetDamageCallback.cpp
+    actAppearFromTargetDamageCallback.h
     actBlowOffDamageCallback.cpp
     actBlowOffDamageCallback.h
     actBossDamageStatus.cpp
@@ -41,10 +43,14 @@ target_sources(uking PRIVATE
     actDamageReactionTable.h
     actDamageStatus.cpp
     actDamageStatus.h
+    actDefenselessDamageCallback.cpp
     actDefenselessDamageCallback.h
+    actFixedNoActionDamageCallback.cpp
+    actFixedNoActionDamageCallback.h
     actIgnoreDrownDamageCallback.cpp
     actIgnoreDrownDamageCallback.h
     actIgnoreHorseDamageCallback.h
+    actIgnoreReboundDamageCallback.h
     actIgnoreSmallHitDamageCallback.h
     actMasterSwordEvilSource.cpp
     actMiniGolemLiftedDamageCallback.cpp
@@ -52,9 +58,17 @@ target_sources(uking PRIVATE
     actMasterSwordEvilSourceList.cpp
     actMasterSwordEvilSourceList.h
     actMiniGolemLiftedDamageCallback.h
+    actNoReactionDamageCallback.h
+    actNoWeakHitReactionDamageCallback.cpp
+    actNoWeakHitReactionDamageCallback.h
+    actPillarCrackDamageCallback.cpp
     actPillarCrackDamageCallback.h
+    actPlayerDamageCallback.cpp
+    actPlayerDamageCallback.h
     actPlayerDamageStatus.cpp
     actPlayerDamageStatus.h
+    actPopPoolDamageAttrDamageCallback.cpp
+    actPopPoolDamageAttrDamageCallback.h
     actRegisteredEnemyList.h
     actSiteBossDamageStatus.h
     actStruct20.h

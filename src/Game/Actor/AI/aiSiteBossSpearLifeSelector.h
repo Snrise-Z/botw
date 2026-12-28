@@ -10,16 +10,29 @@ public:
     explicit SiteBossSpearLifeSelector(const InitArg& arg);
     ~SiteBossSpearLifeSelector() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const float* mPatternChangeLife2_s{};
     // static_param at offset 0x40
     const float* mPatternChangeLife3_s{};
+    s32 mPattern{};
+
+private:
+    void changeToPatternChildByHpRate();
+    void changeToPatternChild(const char* name);
+    void changeToPattern1Child();
+    void changeToPattern2Child();
+    void changeToPattern3Child();
 };
+KSYS_CHECK_SIZE_NX150(SiteBossSpearLifeSelector, 0x50);
 
 }  // namespace uking::ai

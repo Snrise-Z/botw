@@ -9,6 +9,7 @@ class DisableForbidJob : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(DisableForbidJob, ksys::act::ai::Behavior)
 public:
     explicit DisableForbidJob(const InitArg& arg);
+    ~DisableForbidJob() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

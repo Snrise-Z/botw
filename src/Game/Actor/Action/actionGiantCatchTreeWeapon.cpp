@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionGiantCatchTreeWeapon.h"
 
+#include "Game/Actor/actGiantArmIk.h"
+#include "Game/Actor/actGiantEnemy.h"
+
 namespace uking::action {
 
 GiantCatchTreeWeapon::GiantCatchTreeWeapon(const InitArg& arg) : Catch(arg) {}
@@ -15,6 +18,10 @@ void GiantCatchTreeWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void GiantCatchTreeWeapon::leave_() {
+    if (auto* giant = sead::DynamicCast<act::GiantEnemy>(mActor)) {
+        if (auto* arms = sead::DynamicCast<act::GiantArmIk>(giant->getArmIk()))
+            arms->clearRightArmFlags();
+    }
     Catch::leave_();
 }
 

@@ -52,6 +52,9 @@ protected:
     const sead::Vector3f* mChaseDistOffset_s{};
     // dynamic_param at offset 0xd0
     bool* mIsAttackPatternFixed_d{};
+
+private:
+    void changeToStandbyOrBrokenSpearStandby(const sead::Vector3f& target_pos);
 };
 
 }  // namespace uking::ai

@@ -4,6 +4,8 @@
 
 namespace uking::act {
 
+class SiteBoss;
+
 /// The "talk hint" message balloon that a site boss displays while the player is near it.
 class SiteBossTalkHint {
 public:
@@ -19,7 +21,7 @@ public:
     /// The body (0x71007224dc) has not been decompiled yet; only its signature is known.
     void init(s32 type, s32 life_threshold, s32 life_drop_threshold);
 
-    /* 0x000 */ u8 _0[0x8];
+    /* 0x000 */ SiteBoss* mOwner{};
     /// Whether the talk hint's message balloon is currently shown.
     /* 0x008 */ bool mIsShowing{};
     /* 0x009 */ u8 _9[0x258 - 0x9];

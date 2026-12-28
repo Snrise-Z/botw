@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiSiteBossShootArrowRoot.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 SiteBossShootArrowRoot::SiteBossShootArrowRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -45,6 +47,13 @@ void SiteBossShootArrowRoot::loadParams_() {
     getDynamicParam(&mIsAttackPatternFixed_d, "IsAttackPatternFixed");
     getDynamicParam(&mIsCancelAttack_d, "IsCancelAttack");
     getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+void SiteBossShootArrowRoot::changeToStandby(bool reset_end_time) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addBool(reset_end_time, "IsResetEndTime", -1);
+    pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+    changeChild("待機", &pack);
 }
 
 }  // namespace uking::ai

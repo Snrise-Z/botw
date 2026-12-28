@@ -45,10 +45,9 @@ public:
     bool handleMessage_(const ksys::Message& message) override;
     void loadParams_() override;
 
-    /// Returns the reaction type reported by @a mgr.
-    virtual s32 getDamageReactionTypeMaybe(ksys::act::IDamageManager* mgr);
-    /// Returns the damage attribute stored by @a mgr, or 0 if it is not a DamageManagerBase.
-    virtual s32 getDamageAttrMaybe(ksys::act::IDamageManager* mgr);
+    virtual s32 getDamageType(ksys::act::IDamageManager* mgr);
+    /// Only the game's DamageMgr stores the flags forwarded to the owner.
+    virtual u32 getDamageFlags(ksys::act::IDamageManager* mgr);
 
 protected:
     // static_param at offset 0x38

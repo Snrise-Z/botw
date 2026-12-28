@@ -20,11 +20,9 @@ public:
     void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
-    // The virtual functions this class adds to the vtable, in declaration order. None of them
-    // have been decompiled yet; the declarations are only here so that the vtable layout of the
-    // derived classes is preserved.
     virtual bool isHoldTimeOver();
     virtual void changeToChildDeviceShoot();
     virtual void changeToHold(bool is_start, f32 hold_time);
@@ -151,6 +149,9 @@ protected:
     gsys::BoneAccessKeyEx mBoneAccessKey1;
     // 0x300
     gsys::BoneAccessKeyEx mBoneAccessKey2;
+
+private:
+    void pushOutToKeepDistanceXZ();
 };
 KSYS_CHECK_SIZE_NX150(SiteBossShootNormalArrowRoot, 0x338);
 

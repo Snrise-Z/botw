@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace ksys::phys {
+enum class MotionType;
+}
+
 namespace uking::ai {
 
 class WeaponRootAI : public ksys::act::ai::Ai {
@@ -16,6 +20,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void setBodyMotionType(ksys::phys::MotionType motion_type);
+
     // FIXME: remove this
     u8 pad_0x38[0x48];
     // static_param at offset 0x80

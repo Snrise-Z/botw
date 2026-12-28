@@ -1,5 +1,10 @@
 #include "Game/Actor/AI/aiWeaponRootAI.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+
 namespace uking::ai {
 
 WeaponRootAI::WeaponRootAI(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -24,6 +29,20 @@ void WeaponRootAI::loadParams_() {
     getStaticParam(&mLandNoiseLevel_s, "LandNoiseLevel");
     getMapUnitParam(&mIsFixedPlace_m, "IsFixedPlace");
     getMapUnitParam(&mIsEmitLandNoise_m, "IsEmitLandNoise");
+}
+
+void WeaponRootAI::setBodyMotionType(ksys::phys::MotionType motion_type) {
+    const sead::SafeString group_name = "Body";
+    auto* physics = mActor->getPhysics();
+    if (!physics)
+        return;
+
+    auto* group = physics->findBodyGroupByName(group_name);
+    if (!group)
+        return;
+
+    if (auto* body = group->findBodyByHavokName("Body"))
+        body->changeMotionType(motion_type);
 }
 
 }  // namespace uking::ai

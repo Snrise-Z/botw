@@ -1,5 +1,6 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <nn/ui2d/ui2d_Pane.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -17,7 +18,7 @@ public:
     NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
 
 private:
-    LayoutEx* mLayout;  // 0xe0
+    nn::ui2d::Layout* mRootLayout;  // 0xe0
     u64 _e8;            // 0xe8
 };
 KSYS_CHECK_SIZE_NX150(RootPane, 0xf0);

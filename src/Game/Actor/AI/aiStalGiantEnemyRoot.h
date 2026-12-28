@@ -29,6 +29,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+private:
+    void deleteWeakPointActors();
+
 protected:
     // static_param at offset 0x7c0
     sead::SafeString mActorNameChin_s{};

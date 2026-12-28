@@ -68,6 +68,9 @@ protected:
     bool* mIsCancelAttack_d{};
     // dynamic_param at offset 0x108
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    void changeToStandby(bool reset_end_time);
 };
 
 }  // namespace uking::ai

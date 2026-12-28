@@ -1,10 +1,23 @@
 #include "Game/Actor/AI/aiForestGiantRoot.h"
 
+#include <prim/seadFormatPrint.h>
+#include "Game/Actor/AI/aiGiantParts.h"
+
 namespace uking::ai {
 
-ForestGiantRoot::ForestGiantRoot(const InitArg& arg) : EnemyRoot(arg) {}
+// NON_MATCHING: the compiler stores the first contact callback's vtable before computing the
+// second address point, reusing one register for both. Both callbacks get the same mass limit.
+ForestGiantRoot::ForestGiantRoot(const InitArg& arg) : EnemyRoot(arg), mNecklace(mActor) {}
 
-ForestGiantRoot::~ForestGiantRoot() = default;
+ForestGiantRoot::~ForestGiantRoot() {
+    deleteWeakPointPartsActors();
+}
+
+// NON_MATCHING: the formatter's 64-byte format-mark buffer is twice the original size. This
+// shifts the name, index and accessor on the stack without changing their lifetimes.
+void ForestGiantRoot::deleteWeakPointPartsActors() {
+    giant::deleteWeakPointActors(mActor);
+}
 
 bool ForestGiantRoot::init_(sead::Heap* heap) {
     return EnemyRoot::init_(heap);
@@ -15,36 +28,33 @@ void ForestGiantRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ForestGiantRoot::leave_() {
+    mNecklace.leave();
     EnemyRoot::leave_();
 }
 
+// NON_MATCHING: the larger format-mark buffer shifts the stack locals and adds a saved register.
+// The four formatted keys and all parameter lookups are unchanged.
 void ForestGiantRoot::loadParams_() {
     EnemyRoot::loadParams_();
-    // FIXME: CALL _ZNK4sead22BufferedSafeStringBaseIcE22assureTerminationImpl_Ev @ 0x7100b0ce00
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
+    sead::FixedSafeString<64> name;
+    for (u32 i = 0; i < u32(mWeakPointNodes.size()); ++i) {
+        {
+            sead::StringCutOffPrintFormatter formatter(&name);
+            formatter << "WeakPointNode%d", i;
+            formatter.flush();
+        }
+        getStaticParam(&mWeakPointNodes[i], name);
+    }
     getStaticParam(&mIsDamageToEnemy_s, "IsDamageToEnemy");
     getAITreeVariable(&mIgnoreGiantArmorCondition_a, "IgnoreGiantArmorCondition");
     getAITreeVariable(&mGiantNecklaceUnit_a, "GiantNecklaceUnit");
-    // FIXME: CALL sub_7100706E98 @ 0x7100706e98
+    mNecklace.loadParams(this);
+}
+
+bool ForestGiantRoot::handleMessage_(const ksys::Message& message) {
+    if (mNecklace.handleMessage(message))
+        return true;
+    return EnemyRoot::handleMessage_(message);
 }
 
 }  // namespace uking::ai

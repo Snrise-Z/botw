@@ -1,14 +1,15 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSetDamageCallback.h"
+#include "Game/Actor/Damage/actDefenselessDamageCallback.h"
 
 namespace uking::behavior {
 
-class SetDefenselessDCCallback : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SetDefenselessDCCallback, ksys::act::ai::Behavior)
+class SetDefenselessDCCallback : public SetDamageCallback {
+    SEAD_RTTI_OVERRIDE(SetDefenselessDCCallback, SetDamageCallback)
 public:
     explicit SetDefenselessDCCallback(const InitArg& arg);
+    ~SetDefenselessDCCallback() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -16,8 +17,11 @@ public:
     void leave() override;
     void loadParams() override;
 
+protected:
+    ksys::act::DamageCallback* getDamageCallback() override;
+
 private:
-    /* 0x28 */ u8 _28[0x30];
+    act::DefenselessDamageCallback mDamageCallback;
 };
 KSYS_CHECK_SIZE_NX150(SetDefenselessDCCallback, 0x58);
 

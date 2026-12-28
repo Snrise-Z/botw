@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/Action/actionActionEx.h"
+#include "Game/Actor/actMoveTrigger.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -30,6 +33,18 @@ protected:
     const float* mRotSpeed_s{};
     // dynamic_param at offset 0x48
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+    enum class State : s32 { Aiming, Recovery };
+
+    /* 0x50 */ bool mKickSucceeded{};
+    /* 0x54 */ State mState = State::Aiming;
+    /* 0x58 */ sead::Matrix33f mRotationMtx;
+    /* 0x7c */ ksys::VFRValue mRotationSpeed;
+    /* 0x88 */ act::MoveTrigger mMoveTrigger;
+
+private:
+    void rotateTowardTarget();
 };
+KSYS_CHECK_SIZE_NX150(Kick, 0xa8);
 
 }  // namespace uking::action

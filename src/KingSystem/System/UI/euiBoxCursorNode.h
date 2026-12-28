@@ -36,8 +36,9 @@ public:
 
     virtual void initialize(AnimButton* button, Screen* screen);
     virtual bool isMovable(DrawTarget target) const;
-    virtual bool isDecidable(DrawTarget target, bool require_decided) const;
+    virtual bool isDecidable(DrawTarget target, bool require_repeat) const;
 
+    void eraseNodeFromRouteNodes(const BoxCursorNode* node);
     void getPosition(sead::Vector2f* pos) const;
 
     sead::ListNode mListNode;       // 0x08

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadBuffer.h>
+#include <prim/seadSafeString.h>
 #include "Game/Actor/actAITreeVariableBase.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -13,8 +14,12 @@ class GolemChemicalController : public AITreeVariableBase {
 public:
     /// The body (0x7100708d44) has not been decompiled yet; only its signature is known.
     GolemChemicalController();
+    ~GolemChemicalController() override;
 
     struct Part {
+        /// Detaches the effect callback if the event still has this part's creation ID.
+        ~Part();
+
         /* 0x00 */ u8 _00[0xb0];
         /* 0xb0 */ u32 mState{};
         /* 0xb4 */ bool mIsChemicalVanished{};

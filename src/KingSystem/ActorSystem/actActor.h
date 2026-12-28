@@ -203,6 +203,8 @@ public:
         /// Set on actors that are currently airborne, e.g. while an ascending current lifts them
         /// (RisingAirOneTime) or while a thrown chemical ball is in flight (DragonChemicalBall).
         IsInAir = 0x2c,
+        /// Set while the DisableForbidJob behavior is active.
+        JobForbiddingDisabled = 0x2d,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
@@ -418,6 +420,8 @@ public:
     bool sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data, bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                           bool ack);
+    void sendMessageOnProcessingThread(const MesTransceiverId& dest, const MessageType& type,
+                                       void* user_data, bool ack);
 
     /// Emits a message to the actors linked to this actor's placement object.
     void emitMessage(MessageType type, void* user_data);

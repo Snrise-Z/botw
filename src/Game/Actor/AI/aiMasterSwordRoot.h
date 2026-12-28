@@ -19,6 +19,9 @@ public:
 protected:
     // aitree_variable at offset 0xf0
     void* mMagicCreateUnit_a{};
+
+private:
+    void changeToMasterSwordChallengeChild();
 };
 
 }  // namespace uking::ai

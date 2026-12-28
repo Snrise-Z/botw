@@ -14,11 +14,17 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
+
+    bool canAttack() override;
+    bool isTargetInAttackAngle() override;
+    void setAttackParams(ksys::act::ai::InlineParamPack* params) override;
 
 protected:
     // static_param at offset 0x90
     const float* mForceAttackArea_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForestGiantBattle, 0x98);
 
 }  // namespace uking::ai

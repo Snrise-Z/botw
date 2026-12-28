@@ -2,16 +2,27 @@
 
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
 
 namespace uking::act {
 
-/// The world position and separating normal of one of an actor's ground contacts.
+/// A ground or steep-surface contact recorded by an actor's contact collector.
 struct OnGroundContact {
-    /* 0x00 */ sead::Vector3f position;
-    /* 0x0c */ sead::Vector3f separatingNormal;
+    void setContactRecord(const sead::Vector3f& pos, const sead::Vector3f& normal,
+                          const ksys::act::ActorLinkConstDataAccess* other,
+                          const ksys::phys::MaterialMask& other_material,
+                          const ksys::phys::MaterialMask& material);
+
+    /* 0x00 */ sead::Vector3f position{0.0f, 0.0f, 0.0f};
+    /* 0x0c */ sead::Vector3f separatingNormal{0.0f, 0.0f, 1.0f};
     /* 0x18 */ ksys::act::BaseProcLink link;
-    /* 0x28 */ u8 _28[0x30];
+    ksys::phys::MaterialMask material;
+    ksys::phys::MaterialMask otherMaterial;
 };
 KSYS_CHECK_SIZE_NX150(OnGroundContact, 0x58);
 

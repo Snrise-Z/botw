@@ -23,4 +23,9 @@ void CircleMovePos::loadParams_() {
     getDynamicParam(&mCentralPos_d, "CentralPos");
 }
 
+void CircleMovePos::getCenterPos(sead::Vector3f* pos) {
+    if (pos)
+        pos->set(*mCentralPos_d);
+}
+
 }  // namespace uking::ai

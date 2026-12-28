@@ -3,6 +3,7 @@
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "Game/Actor/Damage/actDamageMgr.h"
 #include "Game/Actor/Damage/actStruct20.h"
 #include "Game/Actor/System/actSensorAttackInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -21,7 +22,10 @@ WeakPointRoot::WeakPointRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 WeakPointRoot::~WeakPointRoot() = default;
 
 bool WeakPointRoot::init_(sead::Heap* heap) {
-    return ksys::act::ai::Ai::init_(heap);
+    mOwnerActorLink = mActor->getCreateArgBaseProcLink();
+    mOwnerActorLink.hasProc();
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsNoSystemDelete);
+    return true;
 }
 
 void WeakPointRoot::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -29,7 +33,18 @@ void WeakPointRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void WeakPointRoot::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* mgr = mActor->getDamageMgr())
+        mgr->removeDamageCallback(&mDamageCallback);
+}
+
+s32 WeakPointRoot::getDamageType(ksys::act::IDamageManager* mgr) {
+    return mgr->getDamageType();
+}
+
+u32 WeakPointRoot::getDamageFlags(ksys::act::IDamageManager* mgr) {
+    if (auto* damage = sead::DynamicCast<act::DamageMgr>(mgr))
+        return damage->mDamageFlags;
+    return 0;
 }
 
 void WeakPointRoot::loadParams_() {

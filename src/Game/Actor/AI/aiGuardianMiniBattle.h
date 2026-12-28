@@ -18,6 +18,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void changeToBattlePrepare() override;
+
     // static_param at offset 0x90
     sead::SafeString mRootNodeName_s{};
     // static_param at offset 0xa0

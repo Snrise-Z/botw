@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+    void getTargetPos(sead::Vector3f* out) override;
+    f32 getTargetSpeed() override;
+    f32 getSpeedChaseRatio() override;
 
     // static_param at offset 0xc0
     const float* mTargetSandOffset_s{};

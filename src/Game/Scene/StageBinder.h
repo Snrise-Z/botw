@@ -22,7 +22,13 @@ class StageBinder {
     SEAD_RTTI_BASE(StageBinder)
 
 public:
+    StageBinder();
     virtual ~StageBinder();
+
+    /// Unloads the stage without discarding the binder and its stage arguments.
+    void destroyStage();
+    /// The stage belongs to the binder and can be null between loads.
+    Stage* getStage() const;
 
     /// Identifies the kind of stage this binder describes.
     virtual s32 getType() const = 0;

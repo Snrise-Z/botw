@@ -1,14 +1,15 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include "Game/Actor/AI/behaviorSetDamageCallback.h"
+#include "Game/Actor/Damage/actAcceptOnlyBombDamageCallback.h"
 
 namespace uking::behavior {
 
-class SetAcceptOnlyBombDCCallback : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(SetAcceptOnlyBombDCCallback, ksys::act::ai::Behavior)
+class SetAcceptOnlyBombDCCallback : public SetDamageCallback {
+    SEAD_RTTI_OVERRIDE(SetAcceptOnlyBombDCCallback, SetDamageCallback)
 public:
     explicit SetAcceptOnlyBombDCCallback(const InitArg& arg);
+    ~SetAcceptOnlyBombDCCallback() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -16,8 +17,13 @@ public:
     void leave() override;
     void loadParams() override;
 
+protected:
+    ksys::act::DamageCallback* getDamageCallback() override;
+
 private:
-    /* 0x28 */ u8 _28[0x40];
+    const bool* mIsThroughEffectiveDamage{};
+    const bool* mIsThroughDieAttribute{};
+    act::AcceptOnlyBombDamageCallback mDamageCallback;
 };
 KSYS_CHECK_SIZE_NX150(SetAcceptOnlyBombDCCallback, 0x68);
 

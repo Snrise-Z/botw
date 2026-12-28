@@ -32,6 +32,9 @@ protected:
     bool* mIsMoveSide_d{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
+
+private:
+    void changeToMoveChild(const sead::Vector3f& move_dst_pos);
 };
 
 }  // namespace uking::ai

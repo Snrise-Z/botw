@@ -1,5 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -11,9 +14,12 @@ public:
     ~WarpToGameDataVec3f() override;
 
     bool init_(sead::Heap* heap) override;
+    bool oneShot_() override;
     void loadParams_() override;
 
 protected:
+    virtual void calcWarpMatrix();
+
     // dynamic_param at offset 0x20
     float* mDestinationX_d{};
     // dynamic_param at offset 0x28
@@ -28,6 +34,10 @@ protected:
     sead::SafeString mGameDataVec3fWarpToPos_d{};
     // dynamic_param at offset 0x58
     sead::SafeString mGameDataVec3fRotDir_d{};
+
+    sead::Matrix34f mWarpMtx = sead::Matrix34f::ident;
+    sead::Vector3f mScale = sead::Vector3f::ones;
 };
+KSYS_CHECK_SIZE_NX150(WarpToGameDataVec3f, 0xa8);
 
 }  // namespace uking::action

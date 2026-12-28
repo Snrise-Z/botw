@@ -244,6 +244,7 @@ target_sources(uking PRIVATE
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
+  uiScreenFactory.cpp
   uiScreenFactory.h
   uiScreenGameOver.cpp
   uiScreenGameOver.h
@@ -344,4 +345,5 @@ target_sources(uking PRIVATE
   uiUtils.h
   uiWeatherForecastTable.h
   uiWeatherForecastValue.h
+  uiYunBoIconInfo.h
 )

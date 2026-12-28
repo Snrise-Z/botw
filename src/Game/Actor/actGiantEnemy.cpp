@@ -89,7 +89,7 @@ void GiantEnemy::beforeModelMatrixUpdate() {}
 bool GiantEnemy::calcBoneControl() {
     const bool result = Enemy::calcBoneControl();
 
-    if (!mField_1568 && mIk)
+    if (!mIkSuspended && mIk)
         mIk->calc();
 
     return result;

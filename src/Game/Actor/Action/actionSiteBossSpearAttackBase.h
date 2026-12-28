@@ -14,9 +14,13 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool isFinished() const override;
 
 protected:
     void calc_() override;
+    virtual s32 getAttackAttr();
+    virtual s32 getAttackPower();
+    virtual s32 getAtMinDamage();
 
     // static_param at offset 0x20
     const int* mAtMinDamage_s{};

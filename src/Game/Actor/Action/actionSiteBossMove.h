@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual const sead::Vector3f* getTargetPos();
 
     // static_param at offset 0x20
     const float* mSpeed_s{};
@@ -34,6 +36,14 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mMoveDstPos_d{};
+
+    f32 mSpeed{};
+    sead::Vector3f mVelocity;
+    sead::Vector3f mMoveDstPos;
+    sead::Matrix33f mRotation;
+    f32 mUpdownPhase{};
+    f32 mFarDistanceTime{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossMove, 0xb0);
 
 }  // namespace uking::action

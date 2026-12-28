@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionSystemHide.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -24,7 +25,17 @@ void SystemHide::loadParams_() {
 }
 
 void SystemHide::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    if (shouldHide()) {
+        mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+        setFailed();
+    }
+}
+
+bool SystemHide::shouldHide() const {
+    return mActor->isInTimeAndWeather();
 }
 
 }  // namespace uking::action

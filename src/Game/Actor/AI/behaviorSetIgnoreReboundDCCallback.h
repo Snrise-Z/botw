@@ -1,7 +1,7 @@
 #pragma once
 
+#include "Game/Actor/Damage/actIgnoreReboundDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
 
 namespace uking::behavior {
 
@@ -9,6 +9,7 @@ class SetIgnoreReboundDCCallback : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(SetIgnoreReboundDCCallback, ksys::act::ai::Behavior)
 public:
     explicit SetIgnoreReboundDCCallback(const InitArg& arg);
+    ~SetIgnoreReboundDCCallback() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;
@@ -17,7 +18,10 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x40];
+    const bool* mEnableRebound{};
+    const bool* mEnableReboundStrong{};
+    const bool* mEnableReboundSuper{};
+    act::IgnoreReboundDamageCallback mDamageCallback;
 };
 KSYS_CHECK_SIZE_NX150(SetIgnoreReboundDCCallback, 0x68);
 

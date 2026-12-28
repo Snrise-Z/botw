@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiLynelBattle.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 LynelBattle::LynelBattle(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -35,6 +38,14 @@ void LynelBattle::loadParams_() {
     getStaticParam(&mBreathPartsKey1_s, "BreathPartsKey1");
     getStaticParam(&mBreathPartsKey2_s, "BreathPartsKey2");
     getAITreeVariable(&mLynelAIFlags_a, "LynelAIFlags");
+}
+
+void LynelBattle::changeToMeleeBattle() {
+    mCloseBattleCount = s32(u32(mCloseBattleCount) + 1);
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(*getEnemyTargetPos(mActor), "TargetPos", -1);
+    changeChild("近接戦闘", &pack);
 }
 
 }  // namespace uking::ai

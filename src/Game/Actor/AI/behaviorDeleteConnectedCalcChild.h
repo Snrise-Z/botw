@@ -9,6 +9,7 @@ class DeleteConnectedCalcChild : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(DeleteConnectedCalcChild, ksys::act::ai::Behavior)
 public:
     explicit DeleteConnectedCalcChild(const InitArg& arg);
+    ~DeleteConnectedCalcChild() override;
 
     bool init_(sead::Heap* heap) override;
     void calc() override;

@@ -60,6 +60,8 @@ public:
     void* getIkController() override;
 
     const GiantArmorLinks& getArmorLinks() const { return mArmorLinks; }
+    void setIkSuspended(bool suspended) { mIkSuspended = suspended; }
+    ksys::phys::IkControllerBase* getArmIk() const { return mIk ? mIk->getArmIk() : nullptr; }
 
     /// Marks the necklace slot @a flag as worn; only has an effect for Hinoxes with a necklace.
     void setNecklaceFlag(s32 flag);
@@ -75,7 +77,7 @@ private:
     /// The rigid body whose center of mass is used as the giant's body center.
     /* 0x1560 */ ksys::phys::RigidBody* mBody{};
     /// Set while the IK should not be advanced by calcBoneControl.
-    /* 0x1568 */ u8 mField_1568{};
+    /* 0x1568 */ u8 mIkSuspended{};
     /// Units that are notified when the giant's calc state changes.
     /* 0x1570 */ ActorUnitList mUnitList;
 };
@@ -91,5 +93,8 @@ void deleteGiantArmors(GiantArmorLinks* links);
 void forwardEventJoinRequestToGiantArmors(GiantArmorLinks* links, void* request);
 /// Lets the giant armour pieces linked to @a links react to @a giant's movement.
 void updateLinkedGiantArmors(GiantArmorLinks* links, GiantEnemy* giant);
+
+/// Sets the speed limit on each of the golem's four leg bodies that is present.
+void setGolemLegsMaxLinearVelocity(ksys::act::Actor* actor, f32 max_velocity);
 
 }  // namespace uking::act

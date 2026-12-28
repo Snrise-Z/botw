@@ -14,11 +14,17 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
+    bool shouldChangeToReaction() override;
     void changeToReaction() override;
     void changeToNormal() override;
+
+private:
+    void deletePartsActors();
+    void deleteChemicalFieldActor();
 
 protected:
     // static_param at offset 0x1d8

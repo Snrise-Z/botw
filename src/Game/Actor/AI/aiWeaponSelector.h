@@ -14,7 +14,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
+private:
+    void changeToEquippedWeaponChild(ksys::act::ai::InlineParamPack* params);
 };
 
 }  // namespace uking::ai

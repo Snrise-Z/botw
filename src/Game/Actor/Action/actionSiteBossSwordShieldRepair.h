@@ -18,6 +18,10 @@ public:
 
 protected:
     void calc_() override;
+
+    bool mSkipRepair{};
+    s32 mSkippedRepairCount{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossSwordShieldRepair, 0x50);
 
 }  // namespace uking::action

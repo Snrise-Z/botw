@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiWeaponPrepareSelect.h"
+#include "Game/Actor/AI/aiUtil.h"
 
 namespace uking::ai {
 
@@ -11,8 +12,13 @@ bool WeaponPrepareSelect::init_(sead::Heap* heap) {
 }
 
 void WeaponPrepareSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (isEquippedWeaponPreparedMaybe(mActor, *mWeaponIdx_s))
+        changeChild("完了", params);
+    else
+        changeChild("未完", params);
 }
+
+void WeaponPrepareSelect::calc_() {}
 
 void WeaponPrepareSelect::leave_() {
     ksys::act::ai::Ai::leave_();

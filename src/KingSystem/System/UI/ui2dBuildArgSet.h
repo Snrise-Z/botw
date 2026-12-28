@@ -17,7 +17,7 @@ struct BuildArgSet {
     u8 _0[0x18];                                 // 0x00
     TextSearcher* mTextSearcher;                 // 0x18
     Layout* mLayout;                             // 0x20
-    u8 _28[0x8];                                 // 0x28
+    Layout* mRootLayout;                         // 0x28
     BuildResSet* mBuildResSet;                   // 0x30
     BuildResSet* mPartsBuildResSet;              // 0x38
     u8 mFlags;                                   // 0x40

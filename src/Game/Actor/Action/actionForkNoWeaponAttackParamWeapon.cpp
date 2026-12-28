@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkNoWeaponAttackParamWeapon.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkNoWeaponAttackParamWeapon::ForkNoWeaponAttackParamWeapon(const InitArg& arg)
@@ -11,12 +14,13 @@ bool ForkNoWeaponAttackParamWeapon::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-void ForkNoWeaponAttackParamWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+void ForkNoWeaponAttackParamWeapon::enter_(ksys::act::ai::InlineParamPack*) {
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkNoWeaponAttackParamWeapon::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* body = mActor->findPhysicsBodyByName(act::getStr_Atk().cstr(), mAtkBodyName_s.cstr());
+    act::removeAttackRigidBodyFromWorld(body);
 }
 
 void ForkNoWeaponAttackParamWeapon::loadParams_() {

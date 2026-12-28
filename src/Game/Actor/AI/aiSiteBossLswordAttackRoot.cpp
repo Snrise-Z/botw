@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiSiteBossLswordAttackRoot.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 SiteBossLswordAttackRoot::SiteBossLswordAttackRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -31,6 +34,41 @@ void SiteBossLswordAttackRoot::loadParams_() {
     getStaticParam(&mForceApproachCount_s, "ForceApproachCount");
     getDynamicParam(&mIsAttackPatternFixed_d, "IsAttackPatternFixed");
     getDynamicParam(&mIsCancelAttack_d, "IsCancelAttack");
+}
+
+void SiteBossLswordAttackRoot::changeToPreAttackStandby(const sead::Vector3f& target_pos,
+                                                        bool move_side) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    pack.addBool(move_side, "IsMoveSide", -1);
+    changeChild("攻撃前待機", &pack);
+}
+
+void SiteBossLswordAttackRoot::changeToStandbyChild(const sead::Vector3f& target_pos) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    pack.addBool(false, "IsResetEndTime", -1);
+    changeChild("待機", &pack);
+}
+
+bool SiteBossLswordAttackRoot::isChangeable() const {
+    if (isCurrentChild("待機") || isCurrentChild("攻撃前待機"))
+        return true;
+    return Ai::isChangeable();
+}
+
+void SiteBossLswordAttackRoot::changeToFlameVortex(const sead::Vector3f& target_pos,
+                                                   const sead::Vector3f& dest_pos) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    pack.addVec3(dest_pos, "DestPos", -1);
+    auto* target = getEnemyTargetLink(mActor);
+    if (!target) {
+        setFailed();
+        return;
+    }
+    pack.addActor(*target, "TargetActor", -1);
+    changeChild("火炎渦", &pack);
 }
 
 }  // namespace uking::ai

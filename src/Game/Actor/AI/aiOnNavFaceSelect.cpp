@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiOnNavFaceSelect.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+
 namespace uking::ai {
 
 OnNavFaceSelect::OnNavFaceSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,11 @@ bool OnNavFaceSelect::init_(sead::Heap* heap) {
 }
 
 void OnNavFaceSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    auto* nav = mActor->getNavMeshCharacter();
+    if (!nav || (nav->getNavMeshInfo() & 0xffff) == 0x17)
+        changeChild("ナビメッシュ無し", params);
+    else
+        changeChild("ナビメッシュ有り", params);
 }
 
 void OnNavFaceSelect::leave_() {

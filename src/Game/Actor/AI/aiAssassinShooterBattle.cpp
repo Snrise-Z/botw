@@ -1,5 +1,10 @@
 #include "Game/Actor/AI/aiAssassinShooterBattle.h"
 
+#include <math/seadMathCalcCommon.h>
+#include "Game/Actor/AI/aiUtil.h"
+#include "Game/RayCastHelper.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 AssassinShooterBattle::AssassinShooterBattle(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -26,6 +31,23 @@ void AssassinShooterBattle::loadParams_() {
     getStaticParam(&mTerritoryDist_s, "TerritoryDist");
     getStaticParam(&mTiredGrHeight_s, "TiredGrHeight");
     getStaticParam(&mIntervalIntensity_s, "IntervalIntensity");
+}
+
+bool AssassinShooterBattle::isTargetGroundedOutsideDistRange() {
+    auto* actor = mActor;
+    const auto target = *getEnemyTargetPos(actor);
+    const auto pos = actor->getMtx().getTranslation();
+    const sead::Vector2f delta{target.x - pos.x, target.z - pos.z};
+
+    auto ground = *getEnemyTargetPos(mActor);
+    ground.y += 0.1f;
+    const auto down = -sead::Vector3f::ey;
+    if (!act::raycastBgAlongDirMaybe(*mTiredGrHeight_s + 0.1f, &ground, ground, down))
+        return false;
+
+    const f32 dist_sq = delta.squaredLength();
+    return dist_sq > sead::Mathf::square(*mWarpDistFar_s) ||
+           dist_sq < sead::Mathf::square(*mWarpDistNear_s);
 }
 
 }  // namespace uking::ai

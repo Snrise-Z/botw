@@ -1,6 +1,14 @@
 #include "Game/Actor/AI/aiStalGiantEnemyRoot.h"
 
+#include "Game/Actor/AI/aiGiantParts.h"
+
 namespace uking::ai {
+
+// NON_MATCHING: the formatter's 64-byte format-mark buffer is twice the original size. This
+// shifts the name, index and accessor on the stack without changing their lifetimes.
+void StalGiantEnemyRoot::deleteWeakPointActors() {
+    giant::deleteWeakPointActors(mActor);
+}
 
 StalGiantEnemyRoot::StalGiantEnemyRoot(const InitArg& arg) : StalEnemyRoot(arg) {}
 

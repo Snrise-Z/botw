@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::action {
 
@@ -22,6 +23,8 @@ protected:
     sead::SafeString mTransformKey_s{};
     // static_param at offset 0x30
     sead::SafeString mTrueFormKey_s{};
+    /* 0x40 */ eft::Effect mTrueFormEffect;
 };
+KSYS_CHECK_SIZE_NX150(WeaponTrueFormEftCtrl, 0x60);
 
 }  // namespace uking::action

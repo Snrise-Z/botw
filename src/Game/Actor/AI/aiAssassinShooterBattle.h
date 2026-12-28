@@ -41,6 +41,11 @@ protected:
     const float* mTiredGrHeight_s{};
     // static_param at offset 0x68
     const float* mIntervalIntensity_s{};
+
+    /* 0x70 */ f32 mTiredTimer{};
+    /* 0x74 */ s32 mTiredTimeMin{};
+    /* 0x78 */ s32 mTiredTimeMax{};
 };
+KSYS_CHECK_SIZE_NX150(AssassinShooterBattle, 0x80);
 
 }  // namespace uking::ai

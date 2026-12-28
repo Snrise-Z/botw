@@ -392,6 +392,9 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 /// Returns the first slot containing a shield, or -1 if none does (0x71005db96c).
 s32 findShieldSlotIndex(ksys::act::Actor* actor);
 
+/// Checks for a weapon in calc state whose slot's active flag is clear (0x71005db904).
+bool isEquippedWeaponDrawnMaybe(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns the weapon type id of the weapon the actor has equipped in slot @a slot, or -1 if
 /// there is none.
 /// The body (0x71005dbb60) has not been decompiled yet; only its signature is known.

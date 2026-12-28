@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForestGiantWakeUp.h"
 
+#include "Game/Actor/actDynamicActor.h"
+
 namespace uking::action {
 
 ForestGiantWakeUp::ForestGiantWakeUp(const InitArg& arg) : PlayASForAnimalUnit(arg) {}
@@ -12,9 +14,13 @@ bool ForestGiantWakeUp::init_(sead::Heap* heap) {
 
 void ForestGiantWakeUp::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayASForAnimalUnit::enter_(params);
+    if (auto* actor = sead::DynamicCast<act::DynamicActor>(mActor))
+        actor->setSmallRagdollReactionEnabled(false);
 }
 
 void ForestGiantWakeUp::leave_() {
+    if (auto* actor = sead::DynamicCast<act::DynamicActor>(mActor))
+        actor->setSmallRagdollReactionEnabled(true);
     PlayASForAnimalUnit::leave_();
 }
 

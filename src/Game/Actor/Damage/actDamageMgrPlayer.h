@@ -5,8 +5,6 @@
 namespace uking::act {
 
 /// The damage manager used by the player actor.
-///
-/// Only the out-of-world timer and the independent damage checks are modelled so far.
 class DamageMgrPlayer : public DamageMgr {
     SEAD_RTTI_OVERRIDE(DamageMgrPlayer, DamageMgr)
 public:
@@ -18,6 +16,8 @@ public:
     bool shouldIgnoreImpulseDamage(ksys::act::BaseProcLink* link) override;
     bool isIceBreakableByAtk() override;
 
+    void markHitByBeamosBeam() { mHitByBeamosBeam = true; }
+
     /// Timer that runs while the player is outside the world's usable area. PlayerBase's
     /// isOutOfWorldMaybe and the abyss/death check read it.
     /* 0x22c */ f32 mOutOfWorldTimer;
@@ -25,6 +25,8 @@ public:
 private:
     /// Whether the timer was active before this frame's update.
     /* 0x230 */ bool mWasOutOfWorldTimerActive;
+    /* 0x231 */ bool mIgnoreRequestedImpulseDamage = false;
+    /* 0x232 */ bool mHitByBeamosBeam = false;
 };
 KSYS_CHECK_SIZE_NX150(DamageMgrPlayer, 0x238);
 

@@ -115,6 +115,10 @@ public:
 
     /// Reads the cached ground hit flag, without testing for ground contact (0x7100f5f128).
     bool hasGroundHit() const;
+    /// The listener caches the first qualifying steep contact on a ground layer.
+    /// Only read its position and normal when hasGroundHit() is true.
+    const sead::Vector3f& getGroundHitPosition() const;
+    const sead::Vector3f& getGroundHitNormal() const;
 
     /// Writes the normal of the ground the controller is standing on to @a out.
     /// Returns false and leaves @a out untouched if no ground normal is available.

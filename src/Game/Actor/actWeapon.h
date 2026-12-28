@@ -343,6 +343,8 @@ public:
 
     /// Flags stored in mStateFlags.
     enum class Flag : u16 {
+        /// WeaponThrowerSelector tests this flag and the attack body, not IsThrown.
+        ThrowActive = 0x2,
         /// Set in postCalc while isHeld(). isHeld() returns it while the weapon is in the held
         /// attachment state.
         IsHeld = 0x4,

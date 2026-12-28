@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Game/Actor/Action/actionBackStepBase.h"
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -17,7 +19,18 @@ public:
 
 protected:
     void calc_() override;
+    void playStartAS() override;
+    void playLoopAS() override;
+    void playPreLandAS() override;
+    void playEndAS() override;
     void applyStopRotSpeedRatio() override;
+
+    enum class AttackState : s32 { Inactive = -1, Attacking, SlowingDown };
+
+    /* 0xc8 */ ksys::VFRValue mAttackMoveSpeed{0.0f};
+    /* 0xd8 */ act::IgnoreSmallHitDamageCallback mAttackDamageCallback;
+    /* 0x100 */ sead::Vector3f mAttackMoveDir{0.0f, 0.0f, 0.0f};
+    /* 0x10c */ f32 mAttackMoveDuration{};
 
     // static_param at offset 0x110
     const int* mWeaponIdx_s{};
@@ -29,6 +42,9 @@ protected:
     const float* mJustAvoidBackDist_s{};
     // static_param at offset 0x130
     const float* mJustAvoidAngle_s{};
+
+    /* 0x138 */ AttackState mAttackState = AttackState::Inactive;
 };
+KSYS_CHECK_SIZE_NX150(BackStepAttack, 0x140);
 
 }  // namespace uking::action

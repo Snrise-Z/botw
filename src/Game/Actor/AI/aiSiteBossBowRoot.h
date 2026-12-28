@@ -25,6 +25,10 @@ protected:
     const int* mReflectArrowAttackPower_s{};
     // static_param at offset 0x110
     sead::SafeString mDemoName_s{};
+
+private:
+    void deletePartsActor(s32 index);
+    void wakeUpPartsActor(s32 index);
 };
 
 }  // namespace uking::ai

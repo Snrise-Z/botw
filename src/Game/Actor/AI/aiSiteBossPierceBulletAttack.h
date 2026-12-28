@@ -13,9 +13,17 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
 
 protected:
+    bool isHoldTimeOver() override;
+    void changeToShootArrow() override;
+    void onStartHold() override;
+    void onHoldTimerEnd() override;
+    void onShootArrow() override;
+    s32 getAtAttr() override;
+    void registerCreatedArrow(ksys::act::Actor* actor, s32 index) override;
 };
 
 }  // namespace uking::ai

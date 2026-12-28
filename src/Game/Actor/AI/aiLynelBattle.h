@@ -48,6 +48,14 @@ protected:
     sead::SafeString mBreathPartsKey2_s{};
     // aitree_variable at offset 0xd0
     int* mLynelAIFlags_a{};
+
+    /* 0xd8 */ s32 mCloseBattleCount{};
+    /* 0xdc */ s32 mThroughAttackCount{};
+    /* 0xe0 */ s32 mHornAttackRatePenalty{};
+    /* 0xe4 */ s32 mRoarRatePenalty{};
+
+    void changeToMeleeBattle();
 };
+KSYS_CHECK_SIZE_NX150(LynelBattle, 0xe8);
 
 }  // namespace uking::ai

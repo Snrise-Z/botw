@@ -823,10 +823,13 @@ target_sources(uking PRIVATE
   aiGiantEnemyFindPlayer.h
   aiGiantEscapeFromDamageWater.cpp
   aiGiantEscapeFromDamageWater.h
+  aiGiantHeavyBodyContactCallback.h
+  aiGiantHeavyBodyOrLayerContactCallback.h
   aiGiantNavMoveTarget.cpp
   aiGiantNavMoveTarget.h
   aiGiantNavMoveWithFirstAction.cpp
   aiGiantNavMoveWithFirstAction.h
+  aiGiantParts.h
   aiGiantRoamSelect.cpp
   aiGiantRoamSelect.h
   aiGiantSleepNormal.cpp
@@ -2658,6 +2661,7 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorAcceptLSwordDamageDCCallback.cpp
   behaviorAcceptLSwordDamageDCCallback.h
   behaviorActorFlagSetterAttensionNotice.cpp
   behaviorActorFlagSetterAttensionNotice.h
@@ -2723,6 +2727,7 @@ target_sources(uking PRIVATE
   behaviorClearFadeInCreate.h
   behaviorCloseEye.cpp
   behaviorCloseEye.h
+  behaviorConditionReset.cpp
   behaviorConditionReset.h
   behaviorCreateBgm.h
   behaviorCreateEasel.h
@@ -2731,6 +2736,7 @@ target_sources(uking PRIVATE
   behaviorCurseGanonBGMApplyLPF.cpp
   behaviorCurseGanonBGMApplyLPF.h
   behaviorCutGrass.h
+  behaviorDeleteConnectedCalcChild.cpp
   behaviorDeleteConnectedCalcChild.h
   behaviorDieEye.cpp
   behaviorDieEye.h
@@ -2739,10 +2745,12 @@ target_sources(uking PRIVATE
   behaviorDisableCloth.h
   behaviorDisableContactLayer.cpp
   behaviorDisableContactLayer.h
+  behaviorDisableForbidJob.cpp
   behaviorDisableForbidJob.h
   behaviorDisableGiantArmorWeakPoint.h
   behaviorDisableSkipCalcCloth.cpp
   behaviorDisableSkipCalcCloth.h
+  behaviorDisableWeakPointActor.cpp
   behaviorDisableWeakPointActor.h
   behaviorElevatorBaseEmitPassingSe.cpp
   behaviorElevatorBaseEmitPassingSe.h
@@ -2778,6 +2786,7 @@ target_sources(uking PRIVATE
   behaviorFootstepSilencer.h
   behaviorForceConfront.cpp
   behaviorForceConfront.h
+  behaviorForceDispLifeGage.cpp
   behaviorForceDispLifeGage.h
   behaviorForceFallCliffEdgeChanger.cpp
   behaviorForceFallCliffEdgeChanger.h
@@ -2805,6 +2814,7 @@ target_sources(uking PRIVATE
   behaviorGuardTgtControl.h
   behaviorGuardToTargetBarrier.cpp
   behaviorGuardToTargetBarrier.h
+  behaviorHideLifeGage.cpp
   behaviorHideLifeGage.h
   behaviorHitIceBlockBreak.cpp
   behaviorHitIceBlockBreak.h
@@ -2922,6 +2932,7 @@ target_sources(uking PRIVATE
   behaviorSealNoticePlayerSound.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorSetAcceptOnlyBombDCCallback.cpp
   behaviorSetAcceptOnlyBombDCCallback.h
   behaviorSetAllNoDamageDCCallback.h
   behaviorSetAllOneDamageDCCallback.h
@@ -2931,6 +2942,7 @@ target_sources(uking PRIVATE
   behaviorSetAttension.h
   behaviorSetAttensionASEvent.cpp
   behaviorSetAttensionASEvent.h
+  behaviorSetBasicThrownEnemyDCCallback.cpp
   behaviorSetBasicThrownEnemyDCCallback.h
   behaviorSetBattleNodeBasisSelfPosBattle.h
   behaviorSetBoneControlNoSlow.cpp
@@ -2943,11 +2955,13 @@ target_sources(uking PRIVATE
   behaviorSetCollisionImpulseScale.h
   behaviorSetDamageCallback.cpp
   behaviorSetDamageCallback.h
+  behaviorSetDefenselessDCCallback.cpp
   behaviorSetDefenselessDCCallback.h
   behaviorSetDefenselessInAirDCCallback.h
   behaviorSetEnableResetToInitialState.h
   behaviorSetEnemyChemicalPower.cpp
   behaviorSetEnemyChemicalPower.h
+  behaviorSetFixedNoActionDCCallBack.cpp
   behaviorSetFixedNoActionDCCallBack.h
   behaviorSetForceSmallRagdoll.cpp
   behaviorSetForceSmallRagdoll.h
@@ -2958,20 +2972,27 @@ target_sources(uking PRIVATE
   behaviorSetIgnoreHorseDamage.cpp
   behaviorSetIgnoreHorseDamage.h
   behaviorSetIgnoreMultiDamageDCCallback.h
+  behaviorSetIgnoreReboundDCCallback.cpp
   behaviorSetIgnoreReboundDCCallback.h
+  behaviorSetIgnoreSmallHitDCCallBack.cpp
   behaviorSetIgnoreSmallHitDCCallBack.h
   behaviorSetInfRotSpeedToSpineController.h
   behaviorSetIsAffectWeak.h
+  behaviorSetIsCalcSkipProhibited.cpp
   behaviorSetIsCalcSkipProhibited.h
+  behaviorSetJustAvoidHit1DamageDCCB.cpp
   behaviorSetJustAvoidHit1DamageDCCB.h
   behaviorSetLocalBoneOffset.cpp
   behaviorSetLocalBoneOffset.h
   behaviorSetLocalBoneOffsetRandom.cpp
   behaviorSetLocalBoneOffsetRandom.h
+  behaviorSetMotionType.cpp
   behaviorSetMotionType.h
   behaviorSetNoReactionDCCallBack.h
   behaviorSetNoWeakHitReactionDCCallBack.h
+  behaviorSetPlayerLargeAttackDeathDCCB.cpp
   behaviorSetPlayerLargeAttackDeathDCCB.h
+  behaviorSetPopPoolDamageAttrDCCallback.cpp
   behaviorSetPopPoolDamageAttrDCCallback.h
   behaviorSetRagdollBodyForceKeyframed.cpp
   behaviorSetRagdollBodyForceKeyframed.h
@@ -3002,6 +3023,7 @@ target_sources(uking PRIVATE
   behaviorSimpleAtvUnitOpenDlgRnd3.h
   behaviorSimpleAtvUnitOpenSimpleDialog.cpp
   behaviorSimpleAtvUnitOpenSimpleDialog.h
+  behaviorSiteBossSetFlinchFlag.cpp
   behaviorSiteBossSetFlinchFlag.h
   behaviorSoundStateLoad.h
   behaviorSpeedEmitInterest.cpp
@@ -3044,5 +3066,6 @@ target_sources(uking PRIVATE
   behaviorXLinkCreateModelTracks.h
   behaviorXLinkCreateToParts.cpp
   behaviorXLinkCreateToParts.h
+  behaviorYunBoIconInfo.cpp
   behaviorYunBoIconInfo.h
 )

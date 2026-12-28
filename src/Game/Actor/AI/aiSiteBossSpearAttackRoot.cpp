@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiSiteBossSpearAttackRoot.h"
 
+#include "Game/Actor/actSiteBoss.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 SiteBossSpearAttackRoot::SiteBossSpearAttackRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -37,6 +40,17 @@ void SiteBossSpearAttackRoot::loadParams_() {
     getStaticParam(&mChaseDist_s, "ChaseDist");
     getStaticParam(&mChaseDistOffset_s, "ChaseDistOffset");
     getDynamicParam(&mIsAttackPatternFixed_d, "IsAttackPatternFixed");
+}
+
+void SiteBossSpearAttackRoot::changeToStandbyOrBrokenSpearStandby(
+    const sead::Vector3f& target_pos) {
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(target_pos, "TargetPos", -1);
+    auto* boss = sead::DynamicCast<act::SiteBoss>(mActor);
+    if (boss && boss->mFlags.isOnBit(13))
+        changeChild("槍壊れ待機", &pack);
+    else
+        changeChild("待機", &pack);
 }
 
 }  // namespace uking::ai

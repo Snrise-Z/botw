@@ -177,13 +177,13 @@ public:
         /// Backup of mFlags, taken by the first AI or action that sets a flag and restored when
         /// that AI or action leaves.
         /* 0x03 */ u8 mSavedFlags{};
+        /* 0x04 */ f32 mTargetOffsetLowAtRotate{};
+        /* 0x08 */ f32 mSavedTargetOffsetLowAtRotate{};
+        /* 0x0c */ f32 mTargetOffsetHighAtRotate{};
+        /* 0x10 */ f32 mSavedTargetOffsetHighAtRotate{};
     };
     /* 0x2378 */ SpearState mSpearState{};
 
-private:
-    /* 0x237c */ u8 _237c[0x2390 - 0x237c];
-
-public:
     /// The talk hint balloon shown while the player is near the boss.
     /* 0x2390 */ SiteBossTalkHint mTalkHint;
 

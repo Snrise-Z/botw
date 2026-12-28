@@ -28,6 +28,8 @@ public:
 
     void clearUpdateFlag_();
 
+    s32 getIdleFrame() const { return mIdleFrame; }
+
     static s32 getListNodeOffset() { return offsetof(SeadController, mListNode); }
 
     static SeadController* getInstance();
