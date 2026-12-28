@@ -22,6 +22,8 @@ public:
     virtual void changeToAntiAttack(ksys::act::ai::InlineParamPack* params);
 
 protected:
+    bool isPlayerAimingAtActor() const;
+
     // 0x38
     ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
 };

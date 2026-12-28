@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool hasPreDeleteCb() override;
+    void onPreDelete() override;
+
 protected:
     // static_param at offset 0x38
     const int* mForceRecoverHitMax_s{};

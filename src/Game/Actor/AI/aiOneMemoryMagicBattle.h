@@ -13,12 +13,16 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool canChangeToMagicAttack() override;
 
 protected:
     // static_param at offset 0xe0
     sead::SafeString mMemoryPartsName_s{};
 };
+KSYS_CHECK_SIZE_NX150(OneMemoryMagicBattle, 0xf0);
 
 }  // namespace uking::ai

@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiLastBossRoot.h"
 
+#include "Game/Actor/actLastBoss.h"
+
 namespace uking::ai {
 
 LastBossRoot::LastBossRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -28,6 +30,17 @@ void LastBossRoot::loadParams_() {
     getStaticParam(&mAuraEntryName_s, "AuraEntryName");
     getStaticParam(&mAuraWallEntry_s, "AuraWallEntry");
     getStaticParam(&mAuraDemoDownEntry_s, "AuraDemoDownEntry");
+}
+
+bool LastBossRoot::hasPreDeleteCb() {
+    return true;
+}
+
+void LastBossRoot::onPreDelete() {
+    if (auto* boss = sead::DynamicCast<act::LastBoss>(mActor)) {
+        boss->unloadResidentEventsA();
+        boss->unloadResidentEventsB();
+    }
 }
 
 }  // namespace uking::ai

@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionDungeonEntranceASPlay.h"
 
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 DungeonEntranceASPlay::DungeonEntranceASPlay(const InitArg& arg) : NullASPlay(arg) {}
@@ -11,6 +15,15 @@ bool DungeonEntranceASPlay::init_(sead::Heap* heap) {
 }
 
 void DungeonEntranceASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    auto* actor = mActor;
+    sead::Vector3f pos;
+    actor->getMtx().getTranslation(pos);
+    sead::SafeString name;
+    if (!mSetDgnName_s.isEmpty())
+        actor->getASList()->goLimpFromHeadShotMaybe(0x40, mSetDgnName_s, 0);
+    else if (uking::ui::findDungeonNameForPositionImpl(name, pos, 5.0f))
+        actor->getASList()->goLimpFromHeadShotMaybe(0x40, name, 0);
+
     NullASPlay::enter_(params);
 }
 

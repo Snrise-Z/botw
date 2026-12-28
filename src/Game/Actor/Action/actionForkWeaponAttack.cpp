@@ -11,4 +11,8 @@ void ForkWeaponAttack::loadParams_() {
     getStaticParam(&mWeaponIdx_s, "WeaponIdx");
 }
 
+s32 ForkWeaponAttack::getWeaponIdx() const {
+    return *mWeaponIdx_s;
+}
+
 }  // namespace uking::action

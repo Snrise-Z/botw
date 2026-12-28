@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+private:
+    void changeToFireChild(const sead::Vector3f& target_pos);
+
 protected:
     // static_param at offset 0x38
     const int* mAttackPowerForPlayer_s{};

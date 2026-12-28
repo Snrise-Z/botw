@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionDungeonMoveAlwaysVibrateCam.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 DungeonMoveAlwaysVibrateCam::DungeonMoveAlwaysVibrateCam(const InitArg& arg) : DungeonMove(arg) {}
@@ -15,6 +18,16 @@ void DungeonMoveAlwaysVibrateCam::enter_(ksys::act::ai::InlineParamPack* params)
 }
 
 void DungeonMoveAlwaysVibrateCam::leave_() {
+    // Normal arrival already plays the stop effect in DungeonMove::calc_.
+    if (!isFinished()) {
+        auto* actor = mActor;
+        auto* proxy = findSoundProxyObject();
+        if (!*mIsSilentOnSuccess_s || !actor->checkGimmickSuccessSignal()) {
+            uking::ai::playDungeonStopSoundAndVibration(actor, *mCameraPattern_m, false, proxy,
+                                                        *mCameraPower_m, *mCameraRange_m);
+        }
+    }
+
     DungeonMove::leave_();
 }
 

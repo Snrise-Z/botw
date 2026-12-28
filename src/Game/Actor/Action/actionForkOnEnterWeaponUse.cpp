@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkOnEnterWeaponUse.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::action {
 
 ForkOnEnterWeaponUse::ForkOnEnterWeaponUse(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,8 @@ bool ForkOnEnterWeaponUse::init_(sead::Heap* heap) {
 }
 
 void ForkOnEnterWeaponUse::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    ai::requestEquippedWeaponAction(mActor, *mWeaponIdx_s, 1);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkOnEnterWeaponUse::leave_() {

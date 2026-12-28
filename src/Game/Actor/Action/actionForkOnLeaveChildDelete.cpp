@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkOnLeaveChildDelete.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ForkOnLeaveChildDelete::ForkOnLeaveChildDelete(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +13,13 @@ bool ForkOnLeaveChildDelete::init_(sead::Heap* heap) {
 }
 
 void ForkOnLeaveChildDelete::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkOnLeaveChildDelete::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* child = sead::DynamicCast<ksys::act::Actor>(mActor->getConnectedCalcChild()))
+        child->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+    mActor->resetConnectedCalcChild(*mForceDelete_s);
 }
 
 void ForkOnLeaveChildDelete::loadParams_() {

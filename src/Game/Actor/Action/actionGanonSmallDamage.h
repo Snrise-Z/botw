@@ -11,6 +11,7 @@ public:
     explicit GanonSmallDamage(const InitArg& arg);
     ~GanonSmallDamage() override;
 
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -24,5 +25,6 @@ protected:
     // static_param at offset 0xa0
     sead::SafeString mAS_s{};
 };
+KSYS_CHECK_SIZE_NX150(GanonSmallDamage, 0xb0);
 
 }  // namespace uking::action

@@ -1,6 +1,9 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -16,6 +19,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool ensureEnemyTargetFromAwareness();
+
+    sead::SafeArray<ksys::act::BaseProcHandle, 4> mWeaponHandles;
+    sead::SafeArray<ksys::act::BaseProcLink, 4> mWeaponLinks;
 };
+KSYS_CHECK_SIZE_NX150(GanonNormalRoot, 0xb8);
 
 }  // namespace uking::ai

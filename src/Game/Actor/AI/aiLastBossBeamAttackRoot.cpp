@@ -1,5 +1,9 @@
 #include "Game/Actor/AI/aiLastBossBeamAttackRoot.h"
 
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 LastBossBeamAttackRoot::LastBossBeamAttackRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -36,6 +40,17 @@ void LastBossBeamAttackRoot::loadParams_() {
     getStaticParam(&mIsChangeable_s, "IsChangeable");
     getStaticParam(&mIsCreateGuardEffect_s, "IsCreateGuardEffect");
     getStaticParam(&mReflectOffset_s, "ReflectOffset");
+}
+
+void LastBossBeamAttackRoot::changeToFireChild(const sead::Vector3f& target_pos) {
+    ksys::act::ai::InlineParamPack params;
+    params.addVec3(target_pos, "TargetPos", -1);
+    if (auto* enemy = sead::DynamicCast<act::Enemy>(mActor)) {
+        const sead::SafeString parts_name = "Beam";
+        auto& beam = ksys::act::getActorPartsActor(enemy->getPartsActorList(), parts_name);
+        params.addActor(beam, "IgniteActor", -1);
+    }
+    changeChild("発射", &params);
 }
 
 }  // namespace uking::ai

@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionForkOnEnterCharCtrlInvalid.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 ForkOnEnterCharCtrlInvalid::ForkOnEnterCharCtrlInvalid(const InitArg& arg)
@@ -12,7 +16,11 @@ bool ForkOnEnterCharCtrlInvalid::init_(sead::Heap* heap) {
 }
 
 void ForkOnEnterCharCtrlInvalid::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* cc = mActor->getCharacterController())
+        cc->removeFromWorld();
+    else if (auto* body = mActor->getMainBody())
+        body->removeFromWorld();
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkOnEnterCharCtrlInvalid::leave_() {
