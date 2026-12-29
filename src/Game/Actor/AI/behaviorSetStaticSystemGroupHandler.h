@@ -17,7 +17,8 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x10];
+    /* 0x28 */ const s32* mType{};
+    /* 0x30 */ const bool* mOnLeaveReset{};
 };
 KSYS_CHECK_SIZE_NX150(SetStaticSystemGroupHandler, 0x38);
 

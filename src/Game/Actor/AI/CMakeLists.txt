@@ -2791,6 +2791,7 @@ target_sources(uking PRIVATE
   behaviorForceDispLifeGage.h
   behaviorForceFallCliffEdgeChanger.cpp
   behaviorForceFallCliffEdgeChanger.h
+  behaviorForceFixed.cpp
   behaviorForceFixed.h
   behaviorForceSealSilentKill.cpp
   behaviorForceSealSilentKill.h
@@ -2890,6 +2891,7 @@ target_sources(uking PRIVATE
   behaviorOnChangeXLinkCreateForLocator.h
   behaviorOnChangeXLinkCreateTrgDrop.cpp
   behaviorOnChangeXLinkCreateTrgDrop.h
+  behaviorOnLeaveResetAttackInterval.cpp
   behaviorOnLeaveResetAttackInterval.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
@@ -2914,6 +2916,7 @@ target_sources(uking PRIVATE
   behaviorPlayerSlipXLinkEventBehavior.h
   behaviorPlayerTriggerNoise.cpp
   behaviorPlayerTriggerNoise.h
+  behaviorPosControl.cpp
   behaviorPosControl.h
   behaviorPriestBossUrbosasFuryEShock.cpp
   behaviorPriestBossUrbosasFuryEShock.h
@@ -3001,6 +3004,7 @@ target_sources(uking PRIVATE
   behaviorSetRagdollBodyForceKeyframed.cpp
   behaviorSetRagdollBodyForceKeyframed.h
   behaviorSetReceivedImpulseRate.h
+  behaviorSetStaticSystemGroupHandler.cpp
   behaviorSetStaticSystemGroupHandler.h
   behaviorSetThroughArrow.h
   behaviorSetThroughCloseWeapon.h

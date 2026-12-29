@@ -17,7 +17,7 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x8];
+    /* 0x28 */ const f32* mImpulse{};
 };
 KSYS_CHECK_SIZE_NX150(PosControl, 0x30);
 
