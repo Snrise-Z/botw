@@ -30,6 +30,9 @@ protected:
     sead::SafeString mDisappearASName_s{};
     // map_unit_param at offset 0x60
     sead::SafeString mPlacementType_m{};
+
+    /* 0x70 */ bool mShouldDisappear{};
 };
+KSYS_CHECK_SIZE_NX150(BackseatKorokWait, 0x78);
 
 }  // namespace uking::action

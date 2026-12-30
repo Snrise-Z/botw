@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 
 namespace uking::ai {
 
@@ -12,8 +13,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+private:
+    void changeChildWithTargetPos(const char* name) {
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+        changeChild(name, &pack);
+    }
+
+    void changeToMoveChild();
 
 protected:
     // static_param at offset 0x38
@@ -40,6 +51,10 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0x90
     void* mPriestBossMetaAIUnit_a{};
+
+private:
+    bool mTriedMoveFromWait = false;
 };
+KSYS_CHECK_SIZE_NX150(PriestBossWalkAttack, 0xa0);
 
 }  // namespace uking::ai

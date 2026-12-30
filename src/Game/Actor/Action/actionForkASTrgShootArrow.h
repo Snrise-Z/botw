@@ -41,6 +41,10 @@ protected:
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
     /* 0x70 */ bool mHasShot = false;
+
+private:
+    /// Always writes the target. Returns whether the shot also needs a custom origin.
+    bool calcTargetPosWithRandomOffset(sead::Vector3f* origin, sead::Vector3f* target_pos);
 };
 KSYS_CHECK_SIZE_NX150(ForkASTrgShootArrow, 0x78);
 

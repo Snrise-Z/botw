@@ -20,7 +20,12 @@ void Towing::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void Towing::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* cc = mActor->getCharacterController()) {
+        cc->setAngularVelocity(sead::Vector3f::zero);
+        cc->setSpeed(0.0f);
+        cc->setMotionType(ksys::act::MotionType::InAir);
+        cc->setGravityFactor(1.0f);
+    }
 }
 
 void Towing::loadParams_() {
@@ -34,6 +39,26 @@ void Towing::loadParams_() {
     getStaticParam(&mAttFrontRate_s, "AttFrontRate");
     getStaticParam(&mSandCheckLength_s, "SandCheckLength");
     getStaticParam(&mSandCheckAngle_s, "SandCheckAngle");
+}
+
+void Towing::updateDashState() {
+    switch (mDashState) {
+    case 1:
+        if (mSpeed >= *mMaxSpeed_s) {
+            mDashState = 2;
+            mKeepTimer.reset(*mKeepMaxTime_s);
+        }
+        break;
+    case 2:
+        mKeepTimer.update();
+        if (mKeepTimer.value <= sead::Mathf::epsilon())
+            mDashState = 3;
+        break;
+    case 3:
+        if (mSpeed <= *mStandardSpeed_s)
+            mDashState = 0;
+        break;
+    }
 }
 
 // NON_MATCHING: clang folds the OR of the on-ground flag in the low-speed path away, dropping two

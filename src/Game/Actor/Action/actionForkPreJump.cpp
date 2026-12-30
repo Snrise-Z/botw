@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionForkPreJump.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -22,6 +24,11 @@ void ForkPreJump::loadParams_() {}
 
 void ForkPreJump::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+bool ForkPreJump::isFinished() const {
+    return mActor->getASList()->invokeSequenceCallback(0x44, nullptr, 0, 0,
+                                                       &ksys::as::getASEventForFirstSlot, 0, true);
 }
 
 }  // namespace uking::action

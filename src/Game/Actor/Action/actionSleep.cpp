@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSleep.h"
 
+#include "Game/Actor/actEnemy.h"
+
 namespace uking::action {
 
 Sleep::Sleep(const InitArg& arg) : StopBase(arg) {}
@@ -16,6 +18,8 @@ void Sleep::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void Sleep::leave_() {
     StopBase::leave_();
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor))
+        enemy->mInterestTargetFlags.resetBit(8);
 }
 
 void Sleep::loadParams_() {
